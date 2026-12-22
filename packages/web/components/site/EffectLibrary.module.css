@@ -486,12 +486,12 @@
 .preview {
   height: auto;
   aspect-ratio: 1.08 / 1;
-  border: 1px solid var(--border);
+  border: 0;
   border-radius: 11px;
   background-color: #0d0d0d;
-  transition: border-color 180ms ease, transform 180ms ease;
+  transition: transform 180ms ease, background-color 180ms ease;
 }
-.card:hover .preview { border-color: var(--border-strong); transform: translateY(-3px); }
+.card:hover .preview { transform: translateY(-3px); background-color: #111111; }
 .cardBody { padding: 12px 1px 0; }
 .titleRow { align-items: baseline; }
 .cardBody h3 { font-size: 15px; font-weight: 600; }
