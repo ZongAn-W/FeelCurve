@@ -83,3 +83,12 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Quiet, rules-first sections */
+.band { border-top-color: var(--border); padding-block: clamp(56px, 7vw, 94px); }
+.kicker { color: var(--accent); }
+.header h2 { font-size: clamp(30px, 4vw, 48px); letter-spacing: -0.05em; }
+.items { gap: 0; margin-top: 32px; border-top: 1px solid var(--border); }
+.item { border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent; padding: 22px 0; box-shadow: none; }
+.badge { border: 0; border-radius: 0; background: transparent; padding: 0; color: var(--faint); }
+.item dt { margin-top: 10px; }

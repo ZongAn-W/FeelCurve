@@ -191,3 +191,13 @@
     grid-template-columns: 1fr;
   }
 }
+
+.section { border-top-color: var(--border); padding-block: clamp(56px, 7vw, 94px); }
+.kicker { color: var(--accent); }
+.head h2 { font-size: clamp(30px, 4vw, 48px); letter-spacing: -0.05em; }
+.grid { gap: 14px; margin-top: 30px; }
+.card { border-color: var(--border); border-radius: 10px; background: #0f0f0f; padding: 16px; box-shadow: none; }
+.cardTag { border-color: var(--border); background: transparent; }
+.mock { min-height: 142px; border-color: var(--border); border-radius: 7px; background: #080808; }
+.ctaRow { border-color: var(--border); border-radius: 8px; background: transparent; box-shadow: none; }
+.cta { border-radius: 6px; }

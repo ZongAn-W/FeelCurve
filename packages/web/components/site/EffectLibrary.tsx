@@ -194,6 +194,25 @@ export function EffectLibrary() {
           </p>
         </div>
 
+        <div
+          className={styles.libraryTypes}
+          role="list"
+          aria-label={locale === "zh" ? "效果库内容类型" : "Effect library types"}
+        >
+          <span className={`${styles.libraryType} ${styles.libraryTypeActive}`} role="listitem">
+            {locale === "zh" ? "微交互" : "Micro-interactions"} <b>{liveModules.length}</b>
+          </span>
+          <span className={styles.libraryType} role="listitem">
+            {locale === "zh" ? "可复制提示词" : "Prompt-ready"} <b>{liveModules.length}</b>
+          </span>
+          <span className={styles.libraryType} role="listitem">
+            {locale === "zh" ? "实时舞台" : "Live demos"} <b>{liveModules.length}</b>
+          </span>
+          <span className={styles.libraryType} role="listitem">
+            {locale === "zh" ? "已验证" : "Verified"} <b>{liveModules.length}</b>
+          </span>
+        </div>
+
         <div className={styles.controls}>
           <div
             className={styles.categories}

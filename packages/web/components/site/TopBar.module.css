@@ -190,32 +190,34 @@
   }
 }
 
-/* Studio shell refresh */
+/* 21st-inspired compact navigation */
 .header {
-  border-bottom-color: rgba(125, 217, 255, 0.12);
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+  background: rgba(7, 7, 7, 0.9);
 }
 
-.bar { height: 68px; }
-.compact .bar { height: 60px; }
-.left { gap: 36px; }
-.brand { gap: 11px; }
+.bar { height: 56px; }
+.compact .bar { height: 52px; }
+.left { gap: 26px; }
+.brand { gap: 8px; }
 .mark {
-  width: 30px;
-  height: 30px;
-  border-radius: 10px;
-  background: linear-gradient(145deg, var(--primary), #9be84c);
-  box-shadow: 0 0 0 4px rgba(216, 255, 93, 0.08), 0 8px 24px -10px rgba(216, 255, 93, 0.8);
+  width: 25px;
+  height: 25px;
+  border-radius: 7px;
+  background: var(--primary);
+  box-shadow: none;
 }
-.wordmark { font-size: 16px; font-weight: 700; }
-.latin { color: var(--accent); }
-.nav a { height: 36px; }
-.nav a:hover, .iconBtn:hover, .locale:hover, .login:hover { background: var(--accent-soft); }
-.iconBtn, .locale, .login { height: 36px; }
+.wordmark { font-size: 15px; font-weight: 650; }
+.latin { display: none; }
+.nav { gap: 2px; }
+.nav a { height: 30px; border-radius: 6px; padding-inline: 9px; }
+.nav a:hover, .iconBtn:hover, .locale:hover, .login:hover { background: #171717; }
+.iconBtn, .locale, .login { height: 30px; }
 .cta {
-  height: 36px;
-  border-radius: 999px;
-  padding-inline: 16px;
-  box-shadow: 0 10px 24px -14px rgba(216, 255, 93, 0.9);
+  height: 30px;
+  border-radius: 6px;
+  padding-inline: 12px;
+  box-shadow: none;
 }
 
-@media (max-width: 640px) { .bar { height: 58px; } }
+@media (max-width: 640px) { .bar { height: 54px; } }
