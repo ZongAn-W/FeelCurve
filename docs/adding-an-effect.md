@@ -1,0 +1,66 @@
+# 新增动效指南
+
+本文档说明如何向 FeelCurve 添加一个新的可交互微交互动效，并确保它通过所有自动化校验。
+
+---
+
+## 1. 需要创建的文件
+
+假设新动效的 slug 为 `my-effect`（小写字母 + 连字符），需要准备以下文件：
+
+### A. 组件与演示（`packages/web/components/effects/`）
+
+1. **`MyEffect.tsx`**：可独立复用的真实组件。
+   - 这是用户点开详情页「源码」Tab 时看到的真实文件，同时也是 `spec.sourcePath` 指向的目标。
+   - 必须支持 `prefers-reduced-motion` 降级与基本的键盘可访问性。
+2. **`MyEffectDemo.tsx`**：供效果库卡片和详情页舞台使用的演示封装。
+   - 接收 `{ params, locale, compact?: boolean }`。
+   - `compact={true}` 用于首页效果库卡片（建议精简辅助说明文字，保持居中干净）；`compact={false}` 用于详情页完整舞台。
+   - 样式请使用舞台语义类（`text-ink`、`text-muted`、`text-faint`、`border-line`、`bg-surface` 等），不要硬编码仅适用于某一种主题的灰黑色。
+
+### B. 规格与提示词（`packages/web/content/effects/my-effect/`）
+
+参考现有目录（如 `packages/web/content/effects/magnetic-button/`），建立 4 个文件：
+
+1. **`constants.ts`**：集中定义默认参数、物理常量或文案常量，供组件和 `spec.ts` 共用。
+2. **`spec.ts`**：导出 `EffectSpec`，需包含：
+   - `slug`、`status`（`"live"` 或 `"building"`）、`category`（`pointer` / `scroll` / `text` / `layout`）、`sourcePath`（`components/effects/MyEffect.tsx`）。
+   - 完整的中英文 `name`、`tagline`、`description`，至少 3 个 `tags`。
+   - `params`（至少 2 个参数；数值参数需满足 `min < max`、`step > 0` 且 `default` 落在步进网格上）。
+   - `stacks`（覆盖 `react`、`vanilla`、`gsap`、`vue` 四个栈的文件列表、依赖与实现要点）。
+   - `checklist`（中英文各 **7 条** 验收自检项，单测会严格校验条数）。
+3. **`prompt.ts`**：导出 `buildMyEffectPrompt(request)`，基于 `packages/web/content/effects/shared/prompt.ts` 拼装完整版（`full`）、精简版（`compact`）、改造版（`retrofit`）以及通用栈（`auto`）的中英文提示词。
+4. **`index.ts`**：组合 `spec`、`Demo` 与 `buildPrompt`，导出 `EffectModule`（同时导出仅含 `spec + buildPrompt` 的纯数据模块供 `prompt-modules.ts` 使用）。
+
+---
+
+## 2. 注册到索引与分类
+
+1. **`packages/web/content/effects/registry.ts`**：将新模块加入 `effectModules`。
+2. **`packages/web/content/effects/prompt-modules.ts`**：在**相同位置**将对应的纯数据模块加入 `promptModules`（两份列表顺序不一致会在导入期直接抛错）。
+3. **`packages/web/lib/effect-catalog.ts`**：确认新动效的 `slug` 或 `category` 能正确归入首页的 4 个浏览分组之一（按钮与开关 / 文字与数字 / 内容与反馈 / 卡片与布局）。
+
+---
+
+## 3. 验证清单
+
+完成后在仓库根目录执行：
+
+```bash
+npm run typecheck --workspace @feelcurve/web
+npm test --workspace @feelcurve/web
+```
+
+单元测试会自动检查以下约束：
+
+- 中英文规格字段完整、slug 唯一、`sourcePath` 指向真实存在的组件文件；
+- 所有参数默认值在 `[min, max]` 范围且对齐 `step` 网格；
+- 所有 4 种技术栈 + 通用模式 × 3 种变体 × 中英文均能生成合法提示词，无未解析模板或 `undefined`；
+- 改造版在未粘贴源码时明确要求 AI 先索取组件，粘贴源码后原样保留代码围栏；
+- `registry.ts` 与 `prompt-modules.ts` 顺序和 spec 引用完全一致。
+
+如需导出最新静态提示词文件，可执行：
+
+```bash
+npm run export:prompts --workspace @feelcurve/web
+```

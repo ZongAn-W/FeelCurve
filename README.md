@@ -1,62 +1,151 @@
 # FeelCurve（手感）
 
-> 看得上的动效，复制成提示词。
+> 调好动效，复制给 AI。
 
-Monorepo 结构（npm workspaces）：
+FeelCurve 是一个可在线试玩调参的微交互动效与提示词库。内置 15 个真实运行的交互组件，拖动滑块调整参数时，右侧提示词里的数值同步更新，支持 React / Vue / 原生 JS / GSAP / 通用模式及中英文一键复制。
 
-- `packages/web` — Next.js 前端（动效展示站）
-- `packages/api` — NestJS 后端（登录接口；后续可扩展上传等）
+线上地址：https://feelcurve.com
+
+---
+
+## 核心特性
+
+- **真实可交互组件**：15 个微交互覆盖按钮开关、文字数字、内容反馈、卡片布局四类场景，直接在页面内试手感。
+- **参数与提示词同步**：组件预览、提示词数值、分享链接共用同一份参数定义；支持完整版、精简版、现有组件改造版三种模式。
+- **多技术栈输出**：内置 `React + Tailwind + Motion`、`Vue 3 + Tailwind`、`Vanilla HTML/CSS/JS`、`React + GSAP 3` 以及自动探测项目依赖的「通用」模式。
+- **双主题工作台**：支持清爽浅色 / 冷灰暗色一键切换，详情页采用左预览+调参、右吸顶提示词的双栏布局，预览舞台可独立切换深/浅背景。
+- **可选账号系统**：不登录即可浏览、调参、复制与分享；后端提供邮箱密码与 GitHub OAuth 登录，方便后续扩展收藏或自定义上传。
+
+## 内置动效（15）
+
+| 分类 | 效果 |
+| --- | --- |
+| 按钮与开关 | 磁吸按钮（`magnetic-button`）、液态玻璃按钮（`liquid-glass-button`）、提交按钮三段变形（`submit-button`）、果冻开关（`jelly-toggle`）、长按确认删除（`hold-to-delete`） |
+| 文字与数字 | 文字逐字浮现（`staggered-text`）、数字滚动（`animated-number`）、数字滚轴（`digit-roller`） |
+| 内容与反馈 | 骨架屏流光（`skeleton-shimmer`）、列表错落入场（`stagger-list`）、浮层退场（`toast-exit`） |
+| 卡片与布局 | 光斑卡片（`spotlight-card`）、导航滑动指示条（`nav-indicator`）、弹窗入场（`modal-entrance`）、圆形主题揭示（`theme-reveal`） |
+
+---
+
+## 技术栈与目录结构
+
+项目使用 npm workspaces 管理 Monorepo：
+
+```text
+.
+├── packages/
+│   ├── web/                  # Next.js 16 + React 19 + Tailwind CSS v4 + Motion
+│   │   ├── app/(swiss)/      # 默认前端路由（首页、详情工作台、登录注册、隐私页）
+│   │   ├── app/(classic)/    # 经典版路由（/classic）
+│   │   ├── app/api/health/   # 只读健康检查接口 GET /api/health
+│   │   ├── components/       # 页面组件、详情工作台与 15 个真实动效源码
+│   │   ├── content/effects/  # 动效规格、参数常量、提示词生成器与注册表
+│   │   ├── lib/              # 分类检索、URL 参数序列化、i18n、埋点与剪贴板工具
+│   │   ├── scripts/          # 提示词批量导出与浏览器端验收脚本
+│   │   └── tests/            # 单元测试（node:test + tsx）
+│   └── api/                  # NestJS 11 + Prisma 6 + SQLite
+│       ├── prisma/           # schema.prisma 与本地 SQLite 数据库
+│       └── src/              # 认证接口（/api/auth/*）与健康检查
+├── deploy/                   # Nginx、PM2、安全头配置与一键更新脚本
+├── docs/                     # 架构说明、新增动效指南与设计调研记录
+└── update.cmd                # Windows 一键构建并发布到服务器的入口
+```
+
+---
 
 ## 本地开发
 
+环境要求：**Node.js 22+**、npm。
+
+### 1. 安装依赖
+
 ```bash
 npm install
-npm run dev:web    # http://localhost:3000
-npm run dev:api    # http://localhost:3001
 ```
 
-## 登录与账号（可选）
+### 2. 仅启动前端（无需数据库即可浏览与调参）
 
-`packages/api` 提供邮箱密码和 GitHub OAuth 登录，前端页面为 `/login`、`/register`；不登录仍可浏览、调参和复制。登录态使用 httpOnly Cookie（`fc_session`，7 天），密码以 bcrypt 哈希保存。
+```bash
+npm run dev:web
+```
 
-接口：
+打开 `http://localhost:3000`。
 
-- `POST /api/auth/register`、`POST /api/auth/login`、`POST /api/auth/logout`、`GET /api/auth/me`
-- `GET /api/auth/github`、`GET /api/auth/github/callback`
+### 3. 启动登录后端（可选）
 
-### 本地配置
-
-1. 复制 `packages/api/.env.example` 为 `packages/api/.env`，至少填入 `JWT_SECRET`；需要 GitHub 登录时再填 OAuth App 的 Client ID/Secret。
-2. 初始化 SQLite 数据库（schema 变化后重新执行）：
+1. 复制 `packages/api/.env.example` 为 `packages/api/.env`，至少填写 `JWT_SECRET`（可用 `openssl rand -hex 32` 生成）。需要 GitHub 登录时再填 OAuth App 的 Client ID / Secret。
+2. 初始化或同步 SQLite 表结构：
 
    ```bash
    npm run db:push
    ```
 
-3. 可选：复制 `packages/web/.env.example` 为 `packages/web/.env.local`。默认 API 地址已是 `http://localhost:3001`，本地通常不用改。
-4. 分别启动 `npm run dev:api` 和 `npm run dev:web`。
+3. 启动 API 服务（默认 `http://localhost:3001`）：
 
-GitHub OAuth App 的 Authorization callback URL 填 `http://localhost:3001/api/auth/github/callback`。本地不配置 GitHub 也能使用邮箱登录；生产环境把 `WEB_APP_URL`、`API_PUBLIC_URL`、`CORS_ORIGIN` 改成实际 HTTPS 地址，重新生成 `JWT_SECRET`，并在构建前端时设置 `NEXT_PUBLIC_API_URL`（默认值只适用于本地）。生产建议让 API 与站点同源，或放在同一可注册域名的子域下，否则 `SameSite=Lax` 的会话 Cookie 不会被发送。
+   ```bash
+   npm run dev:api
+   ```
 
-当前边界：尚无邮箱验证、找回密码、账号自助删除和登录限流；退出只清除浏览器 Cookie，已签发的 JWT 在 7 天内仍然有效。上线公网前建议补登录限流，并评估缩短会话有效期。
+> 前端默认请求 `http://localhost:3001`，本地通常无需配置 `packages/web/.env.local`。生产构建时需设置 `NEXT_PUBLIC_API_URL`。
 
-## 更新服务器网站
+---
 
-保存代码后，在 Windows 上双击根目录的 `update.cmd`，或在项目目录运行：
+## 常用命令
 
-```powershell
-.\update.cmd
-```
+| 命令 | 说明 |
+| --- | --- |
+| `npm run dev:web` | 启动 Next.js 前端开发服务器（`http://localhost:3000`） |
+| `npm run dev:api` | 启动 NestJS 后端开发服务器（`http://localhost:3001`） |
+| `npm run build:web` | 构建前端生产产物 |
+| `npm run build:api` | 构建后端生产产物 |
+| `npm run db:push` | 将 Prisma schema 推送到数据库 |
+| `npm test --workspace @feelcurve/web` | 运行前端全部 40 项单元测试（规格、提示词、URL 同步等） |
+| `npm run typecheck --workspace @feelcurve/web` | 运行前端 TypeScript 类型检查 |
+| `npm run export:prompts --workspace @feelcurve/web` | 批量导出所有动效的 Markdown 提示词到 `packages/web/exports/` |
 
-脚本会打包当前保存的代码、上传并在服务器构建，构建成功后切换版本；失败时保留或恢复旧版本。私钥放在 Git 忽略的 `.secrets/_feelcurve-ecs.pem`。运行条件、打包范围和回退步骤见 [部署说明](deploy/README.md)。
+---
 
-## 数据库
+## 环境变量
 
-Prisma + SQLite，schema 在 `packages/api/prisma/schema.prisma`。
-`DATABASE_URL` 走环境变量，默认 `file:./dev.db`，上服务器时改成文件绝对路径或换 Postgres 均可。
+### `packages/api/.env`
+
+| 变量 | 必填 | 说明 |
+| --- | --- | --- |
+| `DATABASE_URL` | 是 | Prisma 数据库连接串，本地默认 `file:./dev.db` |
+| `PORT` | 否 | API 监听端口，默认 `3001` |
+| `JWT_SECRET` | 是 | 会话 JWT 签名密钥（生产未设置时拒绝启动） |
+| `WEB_APP_URL` | 是 | 前端地址，用于 OAuth 登录后回跳 |
+| `CORS_ORIGIN` | 是 | 允许跨域访问的前端 Origin |
+| `API_PUBLIC_URL` | 是 | API 公网地址，用于拼接 GitHub OAuth 回调地址 |
+| `GITHUB_CLIENT_ID` | 否 | GitHub OAuth App Client ID（留空时仅保留邮箱登录） |
+| `GITHUB_CLIENT_SECRET` | 否 | GitHub OAuth App Client Secret |
+| `GITHUB_CALLBACK_URL` | 否 | 自定义回调地址，默认 `${API_PUBLIC_URL}/api/auth/github/callback` |
+
+### `packages/web/.env.local`
+
+| 变量 | 必填 | 说明 |
+| --- | --- | --- |
+| `NEXT_PUBLIC_API_URL` | 否 | 前端请求的 API 地址（构建时注入），本地默认 `http://localhost:3001` |
+
+---
+
+## 登录与安全边界
+
+- 认证接口：`POST /api/auth/register`、`POST /api/auth/login`、`POST /api/auth/logout`、`GET /api/auth/me`、`GET /api/auth/github`、`GET /api/auth/github/callback`。
+- 会话使用 `httpOnly` Cookie（`fc_session`，`SameSite=Lax`，有效期 7 天），密码经 `bcryptjs` 哈希保存。生产环境建议让 API 与站点同源或同主域。
+- 当前已知边界：暂未实现邮箱验证、找回密码、账号自助删除与登录限流；登出仅清除浏览器 Cookie，已签发的 JWT 在有效期内仍有效。上线公网开放注册前建议补充登录限流并评估缩短会话时长。
+
+---
+
+## 更多文档
+
+- [架构与核心机制](docs/architecture.md)：数据流、双主题与动效舞台、认证分流及注册表校验
+- [新增动效指南](docs/adding-an-effect.md)：从零添加一个动效组件、规格与提示词的完整步骤
+- [服务器部署与运维](deploy/README.md)：一键发布（`update.cmd`）、Nginx / HTTPS、安全响应头、Umami / Sentry 与回退流程
+
+---
 
 ## 许可
 
 - 代码：MIT，见 [LICENSE](LICENSE)。
-- 提示词、文案和文档内容：CC BY 4.0，见 [LICENSE-CONTENT](LICENSE-CONTENT)。
-- 最终许可证由项目所有者确认。如果希望限制商用，可以把内容许可改为 CC BY-NC 4.0；修改前请确认它符合你的分发方式。
+- 提示词、文案与文档内容：CC BY 4.0，见 [LICENSE-CONTENT](LICENSE-CONTENT)。
