@@ -6,7 +6,6 @@ import { useLocale } from "@/components/providers/Providers";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { liveModules } from "@/content/effects/registry";
 import { defaultParams, type EffectModule } from "@/content/effects/types";
-import { demoSurface } from "@/lib/demo-surface";
 import {
   effectGroups,
   filterEffectModules,
@@ -18,27 +17,26 @@ import styles from "./EffectLibrary.module.css";
 
 const copy = {
   zh: {
-    description: "每一个都可以亲手试。找到喜欢的，再调成你的手感。",
+    description: "可以直接在卡片里试效果，点「调参」进工作台微调。",
     search: "搜索效果",
     placeholder: "搜索名称或关键词…",
-    clearSearch: "清空搜索",
+    clearSearch: "清空",
     categories: "按类型筛选效果",
     clearFilters: "清除筛选",
     open: "调参",
     copyPrompt: "复制提示词",
     copied: "已复制",
     copyFailed: "复制失败",
-    stacksLabel: "技术栈",
+    stacksLabel: "种技术栈",
     emptyTitle: "没有找到匹配的效果",
     emptyDescription: "换个关键词，或清除筛选看看其他效果。",
-    upcoming: "接下来，还会有更多手感。",
-    upcomingName: "滚动视差正在制作中",
+    upcoming: "更多动效陆续更新中 · 下一批：滚动视差、手势抽屉",
   },
   en: {
-    description: "Try every effect live. Find one you like, then make it feel like yours.",
+    description: "Try any component right in the card, or open Tune to adjust parameters.",
     search: "Search effects",
-    placeholder: "Search names or keywords…",
-    clearSearch: "Clear search",
+    placeholder: "Search by name or keyword…",
+    clearSearch: "Clear",
     categories: "Filter effects by type",
     clearFilters: "Clear filters",
     open: "Tune",
@@ -47,9 +45,8 @@ const copy = {
     copyFailed: "Copy failed",
     stacksLabel: "stacks",
     emptyTitle: "No matching effects",
-    emptyDescription: "Try a different keyword, or clear your filters to explore more.",
-    upcoming: "More good motion is on the way.",
-    upcomingName: "Scroll parallax is in the works",
+    emptyDescription: "Try a different keyword, or clear your filters.",
+    upcoming: "More effects coming soon · Next: Scroll Parallax, Gesture Drawer",
   },
 } as const;
 
@@ -67,10 +64,9 @@ type CardProps = {
   locale: Locale;
   content: (typeof copy)[Locale];
   categoryLabel: string;
-  index: number;
 };
 
-function EffectCard({ module, locale, content, categoryLabel, index }: CardProps) {
+function EffectCard({ module, locale, content, categoryLabel }: CardProps) {
   const { spec, Demo, buildPrompt } = module;
   const stackCount = Object.keys(spec.stacks).length;
   const prompt = useMemo(
@@ -90,27 +86,18 @@ function EffectCard({ module, locale, content, categoryLabel, index }: CardProps
       aria-labelledby={`effect-card-${spec.slug}`}
       className={styles.card}
     >
-      <div className={styles.cardHead}>
-        <span className={styles.cardIndex} aria-hidden>
-          {String(index + 1).padStart(2, "0")}
-        </span>
-        <span className={styles.category}>{categoryLabel}</span>
-        <span className={styles.liveMark} aria-hidden>
-          LIVE
-        </span>
-      </div>
-
       <div
-        className={`${styles.preview} swissDemo swissCard`}
+        className={`${styles.preview} demoStage swissCard`}
         data-stage={spec.slug}
-        data-surface={demoSurface(spec.slug)}
       >
         <div
           className={styles.demo}
-          style={{
-            "--preview-scale": spec.previewScale ?? 1,
-            width: spec.previewWidth ? `${spec.previewWidth}px` : undefined,
-          } as CSSProperties}
+          style={
+            {
+              "--preview-scale": spec.previewScale ?? 1,
+              width: spec.previewWidth ? `${spec.previewWidth}px` : undefined,
+            } as CSSProperties
+          }
         >
           <Demo
             params={{ ...defaultParams(spec), ...(spec.previewParams ?? {}) }}
@@ -121,34 +108,42 @@ function EffectCard({ module, locale, content, categoryLabel, index }: CardProps
       </div>
 
       <div className={styles.cardBody}>
-        <h3 id={`effect-card-${spec.slug}`}>
-          <Link href={`/effects/${spec.slug}`} data-effect-link={spec.slug}>
-            {spec.name[locale]}
-          </Link>
-        </h3>
+        <div className={styles.titleRow}>
+          <h3 id={`effect-card-${spec.slug}`}>
+            <Link href={`/effects/${spec.slug}`} data-effect-link={spec.slug}>
+              {spec.name[locale]}
+            </Link>
+          </h3>
+          <span className={styles.categoryPill}>{categoryLabel}</span>
+        </div>
+
         <p className={styles.tagline}>{spec.tagline[locale]}</p>
+
         <div className={styles.cardFoot}>
-          <p className={styles.meta}>
-            <span>
-              {stackCount} {content.stacksLabel}
-            </span>
-            <span>{spec.category?.toUpperCase() ?? "MOTION"}</span>
-          </p>
-          <CopyButton
-            text={prompt}
-            label={content.copyPrompt}
-            copiedLabel={content.copied}
-            failedLabel={content.copyFailed}
-            variant="ghost"
-            className={styles.copyAction}
-            analytics={{
-              slug: spec.slug,
-              surface: "library_card",
-              stack: "react",
-              variant: "full",
-              lang: locale,
-            }}
-          />
+          <span className={styles.meta}>
+            {stackCount} {content.stacksLabel}
+          </span>
+
+          <div className={styles.cardActions}>
+            <CopyButton
+              text={prompt}
+              label={content.copyPrompt}
+              copiedLabel={content.copied}
+              failedLabel={content.copyFailed}
+              variant="ghost"
+              className={styles.copyAction}
+              analytics={{
+                slug: spec.slug,
+                surface: "library_card",
+                stack: "react",
+                variant: "full",
+                lang: locale,
+              }}
+            />
+            <Link href={`/effects/${spec.slug}`} className={styles.tuneLink}>
+              {content.open}
+            </Link>
+          </div>
         </div>
       </div>
     </article>
@@ -182,45 +177,24 @@ export function EffectLibrary() {
       aria-labelledby="effects-title"
     >
       <div className={`shell ${styles.inner}`}>
-        <div className={styles.topline}>
-          <p>03 — {locale === "zh" ? "效果库" : "Effect library"}</p>
-          <p>
-            {String(liveModules.length).padStart(2, "0")}{" "}
-            {locale === "zh" ? "个可用效果" : "live entries"}
+        <div className={styles.headingRow}>
+          <div>
+            <h2 id="effects-title">{t.effects.label}</h2>
+            <p className={styles.description}>{content.description}</p>
+          </div>
+          <p
+            className={styles.resultCount}
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+          >
+            {locale === "zh"
+              ? `共 ${modules.length} / ${liveModules.length} 个效果`
+              : `${modules.length} of ${liveModules.length} effects`}
           </p>
         </div>
 
-        <div className={styles.headingRow}>
-          <h2 id="effects-title">{t.effects.label}</h2>
-          <div className={styles.headingAside}>
-            <p className={styles.description}>{content.description}</p>
-          </div>
-        </div>
-
         <div className={styles.controls}>
-          <div className={styles.search} role="search">
-            <label htmlFor="effect-search">{content.search}</label>
-            <div className={styles.searchLine}>
-              <input
-                id="effect-search"
-                ref={searchRef}
-                type="search"
-                name="effect-search"
-                autoComplete="off"
-                placeholder={content.placeholder}
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                aria-controls="effect-results"
-              />
-              <span aria-hidden>⌕</span>
-              {query && (
-                <button type="button" onClick={clearSearch}>
-                  {content.clearSearch}
-                </button>
-              )}
-            </div>
-          </div>
-
           <div
             className={styles.categories}
             role="group"
@@ -235,29 +209,64 @@ export function EffectLibrary() {
                 onClick={() => setGroup(id)}
               >
                 <span>{label[locale]}</span>
-                <span className={styles.categoryCount}>
-                  {String(groupCounts[id]).padStart(2, "0")}
-                </span>
+                <span className={styles.categoryCount}>{groupCounts[id]}</span>
               </button>
             ))}
           </div>
 
-          <p
-            className={styles.resultCount}
-            role="status"
-            aria-live="polite"
-            aria-atomic="true"
-          >
-            {locale === "zh"
-              ? `${modules.length} / ${liveModules.length} 个效果`
-              : `${modules.length} of ${liveModules.length} effects`}
-          </p>
+          <div className={styles.search} role="search">
+            <label htmlFor="effect-search" className="sr-only">
+              {content.search}
+            </label>
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 16 16"
+              fill="none"
+              aria-hidden
+              className={styles.searchIcon}
+            >
+              <circle
+                cx="7"
+                cy="7"
+                r="4.6"
+                stroke="currentColor"
+                strokeWidth="1.4"
+              />
+              <path
+                d="m10.6 10.6 3 3"
+                stroke="currentColor"
+                strokeWidth="1.4"
+                strokeLinecap="round"
+              />
+            </svg>
+            <input
+              id="effect-search"
+              ref={searchRef}
+              type="search"
+              name="effect-search"
+              autoComplete="off"
+              placeholder={content.placeholder}
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              aria-controls="effect-results"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={clearSearch}
+                className={styles.clearBtn}
+              >
+                {content.clearSearch}
+              </button>
+            )}
+          </div>
         </div>
 
         <div id="effect-results" className={styles.results}>
           {modules.length > 0 ? (
             <div className={styles.grid}>
-              {modules.map((module, index) => {
+              {modules.map((module) => {
                 const { spec } = module;
                 const category = effectGroups.find(
                   ({ id }) => id === getEffectGroup(spec),
@@ -269,16 +278,12 @@ export function EffectLibrary() {
                     locale={locale}
                     content={content}
                     categoryLabel={category.label[locale]}
-                    index={index}
                   />
                 );
               })}
             </div>
           ) : (
             <div className={styles.empty}>
-              <p className={styles.emptyIndex} aria-hidden>
-                00
-              </p>
               <h3>{content.emptyTitle}</h3>
               <p>{content.emptyDescription}</p>
               <button type="button" onClick={clearFilters}>
@@ -290,20 +295,16 @@ export function EffectLibrary() {
 
         <div className={styles.endRow}>
           {filtered && modules.length > 0 ? (
-            <button type="button" onClick={clearFilters}>
+            <button
+              type="button"
+              onClick={clearFilters}
+              className={styles.clearAllBtn}
+            >
               {content.clearFilters}
-              <span aria-hidden>×</span>
             </button>
           ) : (
-            <aside className={styles.upcoming}>
-              <span aria-hidden>04 — NEXT</span>
-              <p>{content.upcoming}</p>
-              <p>{content.upcomingName}</p>
-            </aside>
+            <p className={styles.upcoming}>{content.upcoming}</p>
           )}
-          <p className={styles.endMark}>
-            FEELCURVE / MOTION INDEX
-          </p>
         </div>
       </div>
     </section>

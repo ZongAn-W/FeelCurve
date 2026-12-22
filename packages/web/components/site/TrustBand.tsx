@@ -5,38 +5,46 @@ import styles from "./TrustBand.module.css";
 
 const copy = {
   zh: {
-    kicker: "不是效果描述，\n是一份可执行的工程需求",
-    meta: "一份源数据，三个约束。提示词不是写出来的，是推导出来的。",
+    kicker: "为什么好用",
+    title: "为什么拿来就能用",
+    meta: "把参数、文件范围和边界情况提前写死，省去和 AI 反复拉扯细节。",
     items: [
       {
-        title: "数字规格",
-        desc: "每个像素、每段时长都从同一份参数源生成。滑块动过，提示词里的数字就跟着动。",
+        badge: "PARAMS",
+        title: "参数跟滑块同步",
+        desc: "像素、刚度、阻尼和时长都直接取自你刚调好的值，页面里什么手感，提示词里就是什么数字。",
       },
       {
-        title: "文件契约",
-        desc: "只许新建一个文件、限定依赖白名单，不顺手改你的全局样式，也不装无关的包。",
+        badge: "SCOPE",
+        title: "只新建一个文件",
+        desc: "限定新建的文件路径和依赖，不让 AI 顺手改你的全局样式，也不会乱装多余的包。",
       },
       {
-        title: "验收清单",
-        desc: "末尾强制 AI 逐条自检布局位移、键盘可用、reduced-motion 与移动端行为。",
+        badge: "CHECKS",
+        title: "自带边界自检",
+        desc: "提示词末尾附带键盘焦点、布局偏移、reduced-motion 降级和触屏行为检查。",
       },
     ],
   },
   en: {
-    kicker: "Not an effect description —\nan executable engineering brief",
-    meta: "One source of numbers. Three constraints. The prompt is derived, not written.",
+    kicker: "How it works",
+    title: "Built to work on the first paste",
+    meta: "Exact numbers, strict file scope, and edge cases written upfront so you spend less time correcting AI output.",
     items: [
       {
-        title: "Numeric spec",
-        desc: "Every pixel and duration comes from one params source. Move a slider and the numbers in the prompt move with it.",
+        badge: "PARAMS",
+        title: "Synced with sliders",
+        desc: "Every pixel, stiffness, damping, and duration comes straight from the values you just tuned.",
       },
       {
-        title: "File contract",
-        desc: "One named file, a dependency whitelist. No rewriting your global styles, no stray packages.",
+        badge: "SCOPE",
+        title: "Single-file scope",
+        desc: "Pins the exact output file and allowed packages so the AI won't touch global CSS or add extra dependencies.",
       },
       {
-        title: "Acceptance list",
-        desc: "The AI must self-check layout shift, keyboard access, reduced motion and mobile behavior before it answers.",
+        badge: "CHECKS",
+        title: "Edge-case checklist",
+        desc: "Includes checks for keyboard focus, layout shift, reduced-motion fallback, and touch screens.",
       },
     ],
   },
@@ -55,34 +63,17 @@ export function TrustBand() {
       }
     >
       <div className={`shell ${styles.inner}`}>
-        <div className={styles.topline}>
-          <p>02 — {locale === "zh" ? "方法" : "Method"}</p>
-          <p>SPEC / CONTRACT / ACCEPTANCE</p>
-        </div>
-
-        <div className={styles.statement}>
-          <h2 className={locale === "en" ? styles.statementEnglish : undefined}>
-            {content.kicker.split("\n").map((line) => (
-              <span key={line}>{line}</span>
-            ))}
-          </h2>
-          <div className={styles.meta}>
-            <p>{content.meta}</p>
-            <p className={styles.metaIndex} aria-hidden>
-              [ 03 ]
-            </p>
-          </div>
-        </div>
+        <header className={styles.header}>
+          <p className={styles.kicker}>{content.kicker}</p>
+          <h2>{content.title}</h2>
+          <p className={styles.meta}>{content.meta}</p>
+        </header>
 
         <dl className={styles.items}>
-          {content.items.map((item, index) => (
+          {content.items.map((item) => (
             <div key={item.title} className={styles.item}>
-              <dt>
-                <span className={styles.index} aria-hidden>
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                {item.title}
-              </dt>
+              <span className={styles.badge}>{item.badge}</span>
+              <dt>{item.title}</dt>
               <dd>{item.desc}</dd>
             </div>
           ))}

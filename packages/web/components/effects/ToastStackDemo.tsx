@@ -108,17 +108,14 @@ export function ToastExitDemo({
       className="w-[340px] max-w-full"
     >
       <div
-        className="panel relative overflow-hidden p-4"
-        style={{ height: TOAST_EXIT.demo.height }}
+        className={compact ? "relative overflow-hidden px-3 py-2" : "panel relative overflow-hidden p-4"}
+        style={{ height: compact ? 228 : TOAST_EXIT.demo.height }}
       >
         {compact && (
-          <div className="absolute left-4 top-4 flex items-center gap-2">
-            <span aria-hidden="true" className="h-1.5 w-1.5 bg-[#DA291C]" />
-            <span className="font-mono text-[8px] uppercase tracking-[0.14em] text-[#111111]/50">
-              {locale === "zh" ? "通知流" : "Notification stream"}
-            </span>
-            <span className="ml-2 font-mono text-[8px] text-[#111111]/35">
-              {copy.connected ? "LIVE" : ""}
+          <div className="absolute left-3 top-3 flex items-center gap-2">
+            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#4ade80]" />
+            <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-muted">
+              {locale === "zh" ? "通知流" : "Notifications"}
             </span>
           </div>
         )}

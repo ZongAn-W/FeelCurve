@@ -36,12 +36,12 @@ export function HoldToDeleteDemo({
       }
     >
       {compact && (
-        <div className="flex w-full max-w-[300px] items-center gap-2 border-b border-[#111111]/20 pb-3">
-          <span aria-hidden="true" className="h-1.5 w-1.5 bg-[#DA291C]" />
-          <span className="font-mono text-[8px] uppercase tracking-[0.14em] text-[#111111]/55">
+        <div className="flex w-full max-w-[260px] items-center gap-2 border-b border-white/10 pb-2.5">
+          <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#f87171]" />
+          <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-muted">
             {zh ? "危险操作" : "Destructive action"}
           </span>
-          <span className="ml-auto font-mono text-[8px] text-[#111111]/40">
+          <span className="ml-auto font-mono text-[9px] text-faint">
             {seconds}s
           </span>
         </div>

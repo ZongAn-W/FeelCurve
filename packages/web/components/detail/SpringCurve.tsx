@@ -40,29 +40,29 @@ export function SpringCurve({
           x2="200"
           y1={zeroY}
           y2={zeroY}
-          stroke="rgba(17, 17, 17, 0.35)"
+          stroke="var(--border-strong)"
           strokeWidth="1"
-          strokeDasharray="2 3"
+          strokeDasharray="3 3"
         />
         <path
           d={response.path}
           fill="none"
-          stroke="var(--red)"
-          strokeWidth="1.5"
-          strokeLinecap="butt"
-          strokeLinejoin="miter"
+          stroke="var(--accent)"
+          strokeWidth="1.75"
+          strokeLinecap="round"
+          strokeLinejoin="round"
         />
       </svg>
-      <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-0">
-        <div className="border-t border-ink pt-1.5">
+      <dl className="mt-3 grid grid-cols-2 gap-3">
+        <div className="rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-2">
           <dt className="mono-label">{overshootLabel}</dt>
-          <dd className="mt-1 text-[12px] font-bold tabular-nums text-ink">
+          <dd className="num mt-0.5 text-[13px] font-semibold text-[var(--ink)]">
             {response.overshoot.toFixed(1)}%
           </dd>
         </div>
-        <div className="border-t border-ink pt-1.5">
+        <div className="rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-2">
           <dt className="mono-label">{settleLabel}</dt>
-          <dd className="mt-1 text-[12px] font-bold tabular-nums text-ink">
+          <dd className="num mt-0.5 text-[13px] font-semibold text-[var(--ink)]">
             {response.settle.toFixed(2)}s
           </dd>
         </div>
