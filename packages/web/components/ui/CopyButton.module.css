@@ -30,14 +30,14 @@
 }
 
 .ghost {
-  border-color: var(--border-strong);
-  background: var(--surface);
+  border-color: transparent;
+  background: var(--surface-subtle);
   color: var(--ink);
 }
 
 .ghost:hover {
   background: var(--surface-subtle);
-  border-color: var(--ink-secondary);
+  border-color: transparent;
 }
 
 .button[data-copy-status="copied"] {

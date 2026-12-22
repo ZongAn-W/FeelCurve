@@ -465,12 +465,13 @@
 .categories::-webkit-scrollbar { display: none; }
 .categories button {
   height: 32px;
-  border-color: var(--border);
+  border: 0;
   border-radius: 6px;
-  background: transparent;
+  background: #151515;
   padding-inline: 11px;
 }
-.categories button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: #080808; }
+.categories button:hover { background: #202020; color: var(--ink); }
+.categories button[aria-pressed="true"] { background: var(--ink); color: #080808; }
 .search { width: min(290px, 100%); height: 34px; border-color: var(--border-strong); border-radius: 6px; background: #111111; }
 .search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .results { margin-top: 24px; }
@@ -503,8 +504,10 @@
 .cardActions { opacity: 0.72; transition: opacity 150ms ease; }
 .card:hover .cardActions, .card:focus-within .cardActions { opacity: 1; }
 .copyAction, .tuneLink { min-height: 28px; border-radius: 6px; font-size: 11px; }
-.tuneLink { border-color: var(--border); background: #111111; }
-.tuneLink:hover { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); }
+.copyAction { border-color: transparent !important; background: #151515; }
+.copyAction:hover { border-color: transparent !important; background: #202020; }
+.tuneLink { border: 0; background: #151515; }
+.tuneLink:hover { background: var(--primary); color: var(--primary-fg); }
 .upcoming { border-color: var(--border); background: transparent; }
 
 @media (max-width: 1200px) {
