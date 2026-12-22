@@ -24,7 +24,6 @@ import {
   type Variant,
 } from "@/content/effects/types";
 import { writeTextToClipboard } from "@/lib/clipboard";
-import { demoSurface } from "@/lib/demo-surface";
 import {
   buildEffectPath,
   buildEffectUrl,
@@ -49,27 +48,31 @@ export function EffectView({ slug, sourceCode }: EffectViewProps) {
   return <EffectWorkbench key={slug} module={module} sourceCode={sourceCode} />;
 }
 
-function EffectWorkbench({ module, sourceCode }: { module: EffectModule; sourceCode: string }) {
+function EffectWorkbench({
+  module,
+  sourceCode,
+}: {
+  module: EffectModule;
+  sourceCode: string;
+}) {
   const { spec, Demo } = module;
   const { locale, t } = useLocale();
   const [params, setParams] = useState<Params>(() => defaultParams(spec));
   const [stack, setStack] = useState<PromptStack>("react");
   const [variant, setVariant] = useState<Variant>("full");
   const [promptLang, setPromptLang] = useState<PromptLang>(locale);
-  // Only the current page owns pasted source; it never enters shared URLs or exports.
   const [existingSource, setExistingSource] = useState("");
   const [outputTab, setOutputTab] = useState<"prompt" | "source">("prompt");
+  const [stageTheme, setStageTheme] = useState<"dark" | "light">("dark");
   const [ready, setReady] = useState(false);
-  const [shareStatus, setShareStatus] = useState<
-    "idle" | "shared" | "failed"
-  >("idle");
+  const [shareStatus, setShareStatus] = useState<"idle" | "shared" | "failed">(
+    "idle",
+  );
   const restoredRef = useRef(false);
   const interactedRef = useRef(false);
   const explicitPromptLangRef = useRef(false);
-  const stackSelectRef = useRef<HTMLSelectElement>(null);
 
   useEffect(() => {
-    // StrictMode mounts effects twice in development; restore from the URL once.
     if (restoredRef.current) return;
     restoredRef.current = true;
     const { state, explicitPromptLang } = readEffectPageState(
@@ -85,15 +88,11 @@ function EffectWorkbench({ module, sourceCode }: { module: EffectModule; sourceC
     setReady(true);
   }, [spec, locale]);
 
-  // Prompt language follows the UI language until the user (or a shared link)
-  // explicitly chooses one.
   useEffect(() => {
     if (!ready || explicitPromptLangRef.current) return;
     setPromptLang(locale);
   }, [locale, ready]);
 
-  // Never write defaults over a shared URL before restoration has finished.
-  // We also wait for a real interaction, so opening a clean URL leaves it clean.
   useEffect(() => {
     if (!ready || !interactedRef.current) return;
     const next = buildEffectPath(window.location.href, spec, {
@@ -168,7 +167,14 @@ function EffectWorkbench({ module, sourceCode }: { module: EffectModule; sourceC
   }, [params, promptLang, spec, stack, variant]);
 
   const prompt = useMemo(
-    () => module.buildPrompt({ params, stack, variant, lang: promptLang, existingSource }),
+    () =>
+      module.buildPrompt({
+        params,
+        stack,
+        variant,
+        lang: promptLang,
+        existingSource,
+      }),
     [module, params, stack, variant, promptLang, existingSource],
   );
 
@@ -195,12 +201,15 @@ function EffectWorkbench({ module, sourceCode }: { module: EffectModule; sourceC
   const categoryLabel =
     CATEGORY_LABELS[spec.category]?.[locale] ?? spec.category.toUpperCase();
   const verified = spec.verified.status === "verified";
-  const stackLabel = stack === "auto" ? t.detail.autoStack : spec.stacks[stack].label;
+  const stackLabel =
+    stack === "auto" ? t.detail.autoStack : spec.stacks[stack].label;
   const otherName = spec.name[locale === "zh" ? "en" : "zh"];
 
-  const variantLabels = locale === "zh"
-    ? { full: "完整版", compact: "精简版", retrofit: "改造版" }
-    : { full: "Full", compact: "Compact", retrofit: "Retrofit" };
+  const variantLabels =
+    locale === "zh"
+      ? { full: "完整版", compact: "精简版", retrofit: "改造版" }
+      : { full: "Full", compact: "Compact", retrofit: "Retrofit" };
+
   const renderCopyAction = (surface: "effect_desktop" | "effect_mobile") => (
     <CopyButton
       text={prompt}
@@ -222,7 +231,10 @@ function EffectWorkbench({ module, sourceCode }: { module: EffectModule; sourceC
     <div className="min-h-screen">
       <TopBar compact />
       <main className={styles.main}>
-        <nav className={styles.crumbs} aria-label={locale === "zh" ? "面包屑" : "Breadcrumb"}>
+        <nav
+          className={styles.crumbs}
+          aria-label={locale === "zh" ? "面包屑" : "Breadcrumb"}
+        >
           <Link href="/#effects">{t.effects.label}</Link>
           <span aria-hidden>/</span>
           <span>{categoryLabel}</span>
@@ -230,133 +242,151 @@ function EffectWorkbench({ module, sourceCode }: { module: EffectModule; sourceC
           <span aria-current="page">{spec.name[locale]}</span>
         </nav>
 
-        <div className={styles.layout}>
-          <aside className={styles.rail}>
-            <div className={styles.titleRow}>
+        <header className={styles.topHeader}>
+          <div className={styles.titleBlock}>
+            <div className={styles.titleLine}>
               <h1>{spec.name[locale]}</h1>
               <span className={styles.altName}>{otherName}</span>
+              <span
+                className={`${styles.statusBadge} ${verified ? styles.statusVerified : ""}`}
+              >
+                {verified ? t.detail.verifiedDone : t.detail.verifiedPending}
+              </span>
             </div>
             <p className={styles.tagline}>{spec.tagline[locale]}</p>
+          </div>
 
-            <dl className={styles.meta}>
-              <div>
-                <dt>{locale === "zh" ? "分类" : "Category"}</dt>
-                <dd>{categoryLabel}</dd>
-              </div>
-              <div>
-                <dt>{locale === "zh" ? "技术栈" : "Stacks"}</dt>
-                <dd>{STACKS.length}</dd>
-              </div>
-              <div>
-                <dt>{locale === "zh" ? "参数" : "Params"}</dt>
-                <dd>{spec.params.length}</dd>
-              </div>
-              <div>
-                <dt>{locale === "zh" ? "状态" : "Status"}</dt>
-                <dd className={verified ? styles.verified : undefined}>
-                  {verified ? t.detail.verifiedDone : t.detail.verifiedPending}
-                </dd>
-              </div>
-            </dl>
-
-            <div className={styles.actions}>
-              {renderCopyAction("effect_desktop")}
-              <a
-                href="#prompt-output"
-                className={styles.promptLink}
-                onClick={() => setOutputTab("prompt")}
+          <div
+            className={styles.toolbar}
+            aria-label={locale === "zh" ? "提示词配置" : "Prompt configuration"}
+          >
+            <label className={styles.selectWrap}>
+              <span className="sr-only">{t.detail.stack}</span>
+              <select
+                value={stack}
+                onChange={(event) =>
+                  handleStackChange(event.target.value as PromptStack)
+                }
+                aria-label={t.detail.stack}
               >
-                {locale === "zh" ? "查看提示词" : "View prompt"}
-              </a>
-            </div>
+                <option value="auto">{t.detail.autoStack}</option>
+                {STACKS.map((item) => (
+                  <option key={item} value={item}>
+                    {spec.stacks[item].label}
+                  </option>
+                ))}
+              </select>
+            </label>
 
             <div
-              className={styles.controls}
-              aria-label={locale === "zh" ? "提示词设置" : "Prompt settings"}
+              className={styles.segmented}
+              role="group"
+              aria-label={t.detail.variant}
             >
-              <label className={styles.controlField}>
-                <span>{t.detail.stack}</span>
-                <select
-                  ref={stackSelectRef}
-                  value={stack}
-                  onChange={(event) => handleStackChange(event.target.value as PromptStack)}
-                >
-                  <option value="auto">{t.detail.autoStack}</option>
-                  {STACKS.map((item) => (
-                    <option key={item} value={item}>{spec.stacks[item].label}</option>
-                  ))}
-                </select>
-              </label>
-              <label className={styles.controlField}>
-                <span>{t.detail.variant}</span>
-                <select
-                  value={variant}
-                  onChange={(event) => handleVariantChange(event.target.value as Variant)}
-                >
-                  {VARIANTS.map((item) => (
-                    <option key={item} value={item}>{variantLabels[item]}</option>
-                  ))}
-                </select>
-              </label>
-              <label className={styles.controlField}>
-                <span>{t.detail.promptLang}</span>
-                <select
-                  value={promptLang}
-                  onChange={(event) => handlePromptLangChange(event.target.value as PromptLang)}
-                >
-                  <option value="zh">中文</option>
-                  <option value="en">English</option>
-                </select>
-              </label>
-            </div>
-
-            <p className={styles.selectionHint}>
-              {stack === "auto" ? <span>{t.detail.autoStackHint}</span> : (
+              {VARIANTS.map((item) => (
                 <button
+                  key={item}
                   type="button"
-                  className={styles.autoStackAction}
-                  onClick={() => {
-                    handleStackChange("auto");
-                    stackSelectRef.current?.focus();
-                  }}
+                  aria-pressed={variant === item}
+                  onClick={() => handleVariantChange(item)}
+                  title={t.detail.variantHints[item]}
                 >
-                  {t.detail.useAutoStack}
+                  {variantLabels[item]}
                 </button>
-              )}
-              {t.detail.variantHints[variant]}
-              {variant === "retrofit" && (
-                <a href="#prompt-output" onClick={() => setOutputTab("prompt")}>
-                  {locale === "zh" ? "附加现有组件" : "Attach your component"}
-                </a>
-              )}
-            </p>
-          </aside>
-
-          <section className={styles.preview} aria-labelledby="preview-title" data-effect-preview>
-            <div className={styles.previewHeader}>
-              <h2 id="preview-title">{locale === "zh" ? "实时预览" : "Live preview"}</h2>
-              <span>{categoryLabel}</span>
+              ))}
             </div>
+
             <div
-              className={`${styles.stage} swissDemo`}
-              data-surface={demoSurface(spec.slug)}
+              className={styles.segmented}
+              role="group"
+              aria-label={t.detail.promptLang}
             >
-              <Demo params={params} locale={locale} />
+              <button
+                type="button"
+                aria-pressed={promptLang === "zh"}
+                onClick={() => handlePromptLangChange("zh")}
+              >
+                中
+              </button>
+              <button
+                type="button"
+                aria-pressed={promptLang === "en"}
+                onClick={() => handlePromptLangChange("en")}
+              >
+                EN
+              </button>
             </div>
-            <div className={styles.previewFooter}>
-              <span>
-                {spec.category === "pointer" ? (
-                  <>
-                    <span className="pointer-only">{t.detail.stageHints.pointer}</span>
-                    <span className="touch-only">{t.detail.stageHintTouch}</span>
-                  </>
-                ) : t.detail.stageHints[spec.category]}
-              </span>
-              <span className={styles.reduced}>{t.detail.reduced}</span>
-            </div>
-          </section>
 
-          <div className={styles.params}>
+            <div className={styles.desktopCopy}>
+              {renderCopyAction("effect_desktop")}
+            </div>
+          </div>
+        </header>
+
+        <div className={styles.workbench}>
+          <div className={styles.leftCol}>
+            <section
+              className={styles.previewCard}
+              aria-labelledby="preview-title"
+              data-effect-preview
+            >
+              <div className={styles.previewHeader}>
+                <div className={styles.previewTitleGroup}>
+                  <span className={styles.liveDot} aria-hidden />
+                  <h2 id="preview-title">
+                    {locale === "zh" ? "实时预览" : "Live preview"}
+                  </h2>
+                  <span className={styles.categoryTag}>{categoryLabel}</span>
+                </div>
+
+                <div
+                  className={styles.stageToggle}
+                  role="group"
+                  aria-label={t.detail.theme}
+                >
+                  <button
+                    type="button"
+                    aria-pressed={stageTheme === "dark"}
+                    onClick={() => setStageTheme("dark")}
+                  >
+                    {t.detail.themeDark}
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={stageTheme === "light"}
+                    onClick={() => setStageTheme("light")}
+                  >
+                    {t.detail.themeLight}
+                  </button>
+                </div>
+              </div>
+
+              <div
+                className={`${styles.stage} demoStage`}
+                data-stage-theme={stageTheme}
+              >
+                <Demo params={params} locale={locale} />
+              </div>
+
+              <div className={styles.previewFooter}>
+                <span>
+                  {spec.category === "pointer" ? (
+                    <>
+                      <span className="pointer-only">
+                        {t.detail.stageHints.pointer}
+                      </span>
+                      <span className="touch-only">
+                        {t.detail.stageHintTouch}
+                      </span>
+                    </>
+                  ) : (
+                    t.detail.stageHints[spec.category]
+                  )}
+                </span>
+                <span className={styles.reduced}>{t.detail.reduced}</span>
+              </div>
+            </section>
+
             <ParamControls
               spec={spec}
               params={params}
@@ -366,43 +396,33 @@ function EffectWorkbench({ module, sourceCode }: { module: EffectModule; sourceC
               shareStatus={shareStatus}
             />
           </div>
+
+          <div id="prompt-output" className={styles.rightCol} tabIndex={-1}>
+            <PromptPanel
+              module={module}
+              params={params}
+              demoSourceCode={sourceCode}
+              prompt={prompt}
+              variant={variant}
+              existingSource={existingSource}
+              onExistingSourceChange={setExistingSource}
+              tab={outputTab}
+              onTabChange={setOutputTab}
+              analytics={{
+                slug: spec.slug,
+                surface: "prompt_panel",
+                stack,
+                variant,
+                lang: promptLang,
+              }}
+            />
+          </div>
         </div>
 
-        <section className={styles.howto} aria-labelledby="howto-title">
-          <h2 id="howto-title">{t.steps.label}</h2>
-          <ol>
-            {t.steps.items.map((item, index) => (
-              <li key={item.title}>
-                <span className={styles.howtoNumber}>{String(index + 1).padStart(2, "0")}</span>
-                <strong>{item.title}</strong>
-                <span>{item.desc}</span>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <div id="prompt-output" className={styles.output} tabIndex={-1}>
-          <PromptPanel
-            module={module}
-            params={params}
-            demoSourceCode={sourceCode}
-            prompt={prompt}
-            variant={variant}
-            existingSource={existingSource}
-            onExistingSourceChange={setExistingSource}
-            tab={outputTab}
-            onTabChange={setOutputTab}
-            analytics={{
-              slug: spec.slug,
-              surface: "prompt_panel",
-              stack,
-              variant,
-              lang: promptLang,
-            }}
-          />
-        </div>
-
-        <section className={styles.documentation} aria-label={locale === "zh" ? "规格与使用说明" : "Specs and guidance"}>
+        <section
+          className={styles.documentation}
+          aria-label={locale === "zh" ? "规格与使用说明" : "Specs and guidance"}
+        >
           <details className={styles.disclosure}>
             <summary>{t.detail.specTitle}</summary>
             <div className={styles.disclosureBody}>
@@ -417,21 +437,31 @@ function EffectWorkbench({ module, sourceCode }: { module: EffectModule; sourceC
               </dl>
             </div>
           </details>
+
           <details className={styles.disclosure}>
             <summary>{t.detail.verify.title}</summary>
             <div className={styles.disclosureBody}>
               <p>{t.detail.verify.note}</p>
               <ol className={styles.checklist}>
-                {spec.checklist[locale].map((item) => <li key={item}>{item}</li>)}
+                {spec.checklist[locale].map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
               </ol>
               <p className={styles.verification}>
-                <span>{verified ? t.detail.verifiedDone : t.detail.verifiedPending}</span>
+                <span>
+                  {verified ? t.detail.verifiedDone : t.detail.verifiedPending}
+                </span>
                 {spec.verified.note?.[locale]}
               </p>
             </div>
           </details>
+
           <details className={styles.disclosure}>
-            <summary>{locale === "zh" ? "提示词如何还原这个效果" : "How the prompt recreates this effect"}</summary>
+            <summary>
+              {locale === "zh"
+                ? "提示词如何还原这个效果"
+                : "How the prompt recreates this effect"}
+            </summary>
             <div className={styles.disclosureBody}>
               <p>{t.detail.fidelity.subtitle}</p>
               <dl className={styles.guidance}>
@@ -447,13 +477,19 @@ function EffectWorkbench({ module, sourceCode }: { module: EffectModule; sourceC
         </section>
       </main>
 
-      <div className={styles.footerSlot}>
-        <SiteFooter />
-      </div>
+      <SiteFooter />
 
-      <div className={styles.mobileCopy} aria-label={locale === "zh" ? "复制当前提示词" : "Copy current prompt"}>
+      <div
+        className={styles.mobileCopy}
+        aria-label={
+          locale === "zh" ? "复制当前提示词" : "Copy current prompt"
+        }
+      >
         <div>
-          <span>{variantLabels[variant]} / {promptLang === "zh" ? "中文" : "English"}</span>
+          <span>
+            {variantLabels[variant]} ·{" "}
+            {promptLang === "zh" ? "中文" : "English"}
+          </span>
           <p>{stackLabel}</p>
         </div>
         {renderCopyAction("effect_mobile")}

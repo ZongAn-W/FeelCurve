@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useId, useMemo, useRef, type KeyboardEvent } from "react";
+import {
+  useCallback,
+  useId,
+  useMemo,
+  useRef,
+  type KeyboardEvent,
+} from "react";
 import { useLocale } from "@/components/providers/Providers";
 import { promptStats } from "@/content/effects/shared/prompt";
 import {
@@ -31,13 +37,48 @@ type PromptPanelProps = {
 type Tab = "prompt" | "source";
 const TABS: Tab[] = ["prompt", "source"];
 
+function highlightNumbers(segment: string, keyPrefix: string) {
+  const pattern =
+    /((?:(?:刚度|阻尼|质量|stiffness|damping|mass)\s+)\d+(?:\.\d+)?|\b\d+\.\d+(?:px|ms|s|deg|%|rem|em|×|x)?\b|\b\d+(?:px|ms|s|deg|%|rem|em|×)\b)/gi;
+  const tokens = segment.split(pattern);
+  return tokens.map((tok, i) => {
+    if (!tok) return null;
+    const prefixMatch =
+      /^(刚度\s+|阻尼\s+|质量\s+|stiffness\s+|damping\s+|mass\s+)(\d+(?:\.\d+)?)$/i.exec(
+        tok,
+      );
+    if (prefixMatch) {
+      return (
+        <span key={`${keyPrefix}-p-${i}`}>
+          {prefixMatch[1]}
+          <span className="prompt-num">{prefixMatch[2]}</span>
+        </span>
+      );
+    }
+    if (
+      /^(?:\d+\.\d+(?:px|ms|s|deg|%|rem|em|×|x)?|\d+(?:px|ms|s|deg|%|rem|em|×))$/i.test(
+        tok,
+      )
+    ) {
+      return (
+        <span key={`${keyPrefix}-n-${i}`} className="prompt-num">
+          {tok}
+        </span>
+      );
+    }
+    return <span key={`${keyPrefix}-t-${i}`}>{tok}</span>;
+  });
+}
+
 function Inline(line: string) {
   const parts = line.split(/(`[^`]+`)/g);
   return parts.map((part, index) =>
     part.startsWith("`") && part.endsWith("`") && part.length > 2 ? (
-      <code key={index} className="prompt-inline-code">{part.slice(1, -1)}</code>
+      <code key={index} className="prompt-inline-code">
+        {part.slice(1, -1)}
+      </code>
     ) : (
-      <span key={index}>{part}</span>
+      <span key={index}>{highlightNumbers(part, String(index))}</span>
     ),
   );
 }
@@ -46,7 +87,6 @@ type PromptBlock =
   | { kind: "text"; lines: string[] }
   | { kind: "code"; lang: string; code: string };
 
-/** Keep a pasted component in its code fence instead of treating it as prose. */
 function parsePrompt(text: string): PromptBlock[] {
   const lines = text.split("\n");
   const blocks: PromptBlock[] = [];
@@ -86,7 +126,11 @@ function PromptBody({ text }: { text: string }) {
       {blocks.map((block, blockIndex) => {
         if (block.kind === "code") {
           return (
-            <pre key={`code-${blockIndex}`} data-prompt-code={block.lang || "text"} className={styles.codeBlock}>
+            <pre
+              key={`code-${blockIndex}`}
+              data-prompt-code={block.lang || "text"}
+              className={styles.codeBlock}
+            >
               {block.code}
             </pre>
           );
@@ -94,10 +138,16 @@ function PromptBody({ text }: { text: string }) {
         return block.lines.map((line, lineIndex) => {
           const key = `${blockIndex}-${lineIndex}`;
           if (line.startsWith("## ")) {
-            return <p key={key} className={styles.promptHeading}>{line.slice(3)}</p>;
+            return (
+              <p key={key} className={styles.promptHeading}>
+                {line.slice(3)}
+              </p>
+            );
           }
           if (line.trim().length === 0) {
-            return <p key={key} className={styles.blankLine} aria-hidden="true" />;
+            return (
+              <p key={key} className={styles.blankLine} aria-hidden="true" />
+            );
           }
           return <p key={key}>{Inline(line)}</p>;
         });
@@ -128,11 +178,15 @@ export function PromptPanel({
   const stats = useMemo(() => promptStats(prompt), [prompt]);
   const hasExistingSource = existingSource.trim().length > 0;
 
-  function handleTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, current: Tab) {
+  function handleTabKeyDown(
+    event: KeyboardEvent<HTMLButtonElement>,
+    current: Tab,
+  ) {
     const index = TABS.indexOf(current);
     let next: Tab;
     if (event.key === "ArrowRight") next = TABS[(index + 1) % TABS.length];
-    else if (event.key === "ArrowLeft") next = TABS[(index + TABS.length - 1) % TABS.length];
+    else if (event.key === "ArrowLeft")
+      next = TABS[(index + TABS.length - 1) % TABS.length];
     else if (event.key === "Home") next = TABS[0];
     else if (event.key === "End") next = TABS[TABS.length - 1];
     else return;
@@ -146,11 +200,15 @@ export function PromptPanel({
     for (const stackItem of PROMPT_STACKS) {
       for (const variantItem of VARIANTS) {
         for (const langItem of ["zh", "en"] as Locale[]) {
-          // Pasted source stays out of the batch export and shared state.
           parts.push(
             `# ${spec.slug} · ${stackItem} · ${variantItem} · ${langItem}`,
             "",
-            module.buildPrompt({ params, stack: stackItem, variant: variantItem, lang: langItem }),
+            module.buildPrompt({
+              params,
+              stack: stackItem,
+              variant: variantItem,
+              lang: langItem,
+            }),
             "",
             "---",
             "",
@@ -158,7 +216,9 @@ export function PromptPanel({
         }
       }
     }
-    const blob = new Blob([parts.join("\n")], { type: "text/markdown;charset=utf-8" });
+    const blob = new Blob([parts.join("\n")], {
+      type: "text/markdown;charset=utf-8",
+    });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
@@ -170,13 +230,25 @@ export function PromptPanel({
   }, [module, params, spec.slug]);
 
   return (
-    <section id="effect-output" className={styles.panel} aria-label={locale === "zh" ? "提示词与源码" : "Prompt and source"}>
+    <section
+      id="effect-output"
+      className={styles.panel}
+      aria-label={locale === "zh" ? "提示词与源码" : "Prompt and source"}
+    >
       <header className={styles.header}>
-        <div role="tablist" aria-label={locale === "zh" ? "查看提示词或源码" : "View prompt or source"} className={styles.tabs}>
+        <div
+          role="tablist"
+          aria-label={
+            locale === "zh" ? "查看提示词或源码" : "View prompt or source"
+          }
+          className={styles.tabs}
+        >
           {TABS.map((item) => (
             <button
               key={item}
-              ref={(element) => { tabRefs.current[item] = element; }}
+              ref={(element) => {
+                tabRefs.current[item] = element;
+              }}
               type="button"
               role="tab"
               id={`${baseId}-tab-${item}`}
@@ -190,6 +262,7 @@ export function PromptPanel({
             </button>
           ))}
         </div>
+
         <div className={styles.actions}>
           {tab === "prompt" && (
             <button
@@ -214,13 +287,24 @@ export function PromptPanel({
         </div>
       </header>
 
-      <div role="tabpanel" id={`${baseId}-panel-prompt`} aria-labelledby={`${baseId}-tab-prompt`} hidden={tab !== "prompt"}>
+      <div
+        role="tabpanel"
+        id={`${baseId}-panel-prompt`}
+        aria-labelledby={`${baseId}-tab-prompt`}
+        hidden={tab !== "prompt"}
+      >
         {variant === "retrofit" && (
-          <div className={styles.retrofit} data-retrofit-source-state={hasExistingSource ? "filled" : "empty"}>
+          <div
+            className={styles.retrofit}
+            data-retrofit-source-state={hasExistingSource ? "filled" : "empty"}
+          >
             <div className={styles.retrofitHeading}>
               <label htmlFor={sourceInputId}>{t.detail.retrofitSource}</label>
               <div className={styles.sourceActions}>
-                <span>{existingSource.length.toLocaleString()} {t.detail.retrofitSourceChars}</span>
+                <span>
+                  {existingSource.length.toLocaleString()}{" "}
+                  {t.detail.retrofitSourceChars}
+                </span>
                 {existingSource.length > 0 && (
                   <button
                     type="button"
@@ -246,25 +330,49 @@ export function PromptPanel({
               placeholder={t.detail.retrofitSourcePlaceholder}
             />
             <p id={sourceHintId}>{t.detail.retrofitSourceHint}</p>
-            <p className={hasExistingSource ? styles.sourceReady : ""} role="status">
-              {hasExistingSource ? t.detail.retrofitSourceReady : t.detail.retrofitSourceEmpty}
+            <p
+              className={hasExistingSource ? styles.sourceReady : ""}
+              role="status"
+            >
+              {hasExistingSource
+                ? t.detail.retrofitSourceReady
+                : t.detail.retrofitSourceEmpty}
             </p>
           </div>
         )}
-        <div className={`prompt-scroll ${styles.scroll}`} tabIndex={0} role="region" aria-label={locale === "zh" ? "完整提示词内容" : "Full prompt content"}>
+        <div
+          className={`prompt-scroll ${styles.scroll}`}
+          tabIndex={0}
+          role="region"
+          aria-label={
+            locale === "zh" ? "完整提示词内容" : "Full prompt content"
+          }
+        >
           <PromptBody text={prompt} />
         </div>
         <footer className={styles.footer}>
           <span>{t.detail.promptNote}</span>
           <span className={styles.stats}>
-            {stats.chars.toLocaleString()} {t.detail.statsChars} · {stats.tokens.toLocaleString()} {t.detail.statsTokens} · {stats.lines} {t.detail.statsLines}
+            {stats.chars.toLocaleString()} {t.detail.statsChars} ·{" "}
+            {stats.tokens.toLocaleString()} {t.detail.statsTokens} ·{" "}
+            {stats.lines} {t.detail.statsLines}
           </span>
         </footer>
       </div>
 
-      <div role="tabpanel" id={`${baseId}-panel-source`} aria-labelledby={`${baseId}-tab-source`} hidden={tab !== "source"}>
+      <div
+        role="tabpanel"
+        id={`${baseId}-panel-source`}
+        aria-labelledby={`${baseId}-tab-source`}
+        hidden={tab !== "source"}
+      >
         <div className={styles.sourcePath}>{spec.sourcePath}</div>
-        <div className={`prompt-scroll ${styles.scroll}`} tabIndex={0} role="region" aria-label={t.detail.sourceTitle}>
+        <div
+          className={`prompt-scroll ${styles.scroll}`}
+          tabIndex={0}
+          role="region"
+          aria-label={t.detail.sourceTitle}
+        >
           <pre className={styles.sourceCode}>{demoSourceCode}</pre>
         </div>
         <p className={styles.sourceNote}>{t.detail.sourceNote}</p>

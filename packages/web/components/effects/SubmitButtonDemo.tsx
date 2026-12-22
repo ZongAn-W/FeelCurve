@@ -34,18 +34,17 @@ export function SubmitButtonDemo({
   return (
     <div
       data-demo="submit-button"
-      className="relative mx-auto flex min-h-[280px] w-full max-w-[360px] flex-col items-center justify-center gap-7 overflow-hidden rounded-2xl border border-line bg-surface px-6 py-10"
+      className={
+        compact
+          ? "relative mx-auto flex w-full max-w-[300px] flex-col items-center justify-center gap-4 px-4 py-4"
+          : "relative mx-auto flex min-h-[280px] w-full max-w-[360px] flex-col items-center justify-center gap-7 overflow-hidden rounded-2xl border border-line bg-surface px-6 py-10"
+      }
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-10 top-0 h-24 bg-[radial-gradient(ellipse_at_top,rgba(201,244,90,0.09),rgba(201,244,90,0)_70%)]"
-      />
-
-      {compact && (
-        <div className="relative flex w-full max-w-[300px] items-center justify-between border-b border-[#111111]/25 pb-2 text-[8px] uppercase tracking-[0.14em] text-[#111111]/50">
-          <span>Form / 01</span>
-          <span>Idle</span>
-        </div>
+      {!compact && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-10 top-0 h-24 bg-[radial-gradient(ellipse_at_top,rgba(201,244,90,0.09),rgba(201,244,90,0)_70%)]"
+        />
       )}
 
       <div className="relative flex flex-col items-center gap-3">
@@ -69,8 +68,8 @@ export function SubmitButtonDemo({
       </div>
 
       {compact ? (
-        <p className="relative text-[8px] uppercase tracking-[0.14em] text-[#111111]/45">
-          {zh ? "点击提交 / 三段变形" : "Press to send / three-stage morph"}
+        <p className="relative font-mono text-[9.5px] uppercase tracking-[0.1em] text-faint">
+          {zh ? "点击体验三段变形" : "Click to morph"}
         </p>
       ) : (
         <div className="relative flex flex-col items-center gap-3 text-[11px]">
