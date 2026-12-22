@@ -401,3 +401,21 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Studio library refresh */
+.library { position: relative; border-top-color: rgba(125, 217, 255, 0.14); padding-top: clamp(64px, 8vw, 112px); }
+.headingRow h2 { font-size: clamp(36px, 5vw, 68px); letter-spacing: -0.055em; }
+.description { max-width: 42ch; font-size: 15px; }
+.categories button { border-radius: 999px; border-color: var(--border-strong); background: rgba(13, 18, 32, 0.5); }
+.categories button[aria-pressed="true"] { border-color: var(--primary); background: var(--primary); color: var(--primary-fg); }
+.search { border-color: var(--accent-border); border-radius: 999px; background: rgba(13, 18, 32, 0.56); }
+.grid { gap: 22px; }
+.card { border-color: var(--border-strong); border-radius: 22px; background: rgba(13, 18, 32, 0.72); padding: 9px; box-shadow: var(--shadow-card); }
+.card:hover { border-color: var(--accent-border); transform: translateY(-4px); }
+.preview { height: 278px; border-radius: 16px; border-color: rgba(125, 217, 255, 0.14); }
+.cardBody { padding: 16px 10px 8px; }
+.cardBody h3 { font-size: 17px; }
+.categoryPill { border-color: var(--accent-border); background: var(--accent-soft); color: var(--accent); }
+.tuneLink { border-radius: 999px; border-color: var(--accent-border); background: var(--accent-soft); }
+.tuneLink:hover { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); }
+.upcoming { border-color: var(--accent-border); background: rgba(13, 18, 32, 0.5); }

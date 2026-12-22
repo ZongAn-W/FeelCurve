@@ -378,3 +378,41 @@
     transform: scale(0.82);
   }
 }
+
+/* Studio hero refresh */
+.hero {
+  position: relative;
+  padding-top: clamp(54px, 7vw, 104px);
+  padding-bottom: clamp(64px, 8vw, 112px);
+  isolation: isolate;
+}
+.hero::before {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 760px;
+  background: radial-gradient(ellipse 60% 50% at 72% 22%, rgba(125, 217, 255, 0.11), transparent 70%), radial-gradient(ellipse 40% 45% at 6% 4%, rgba(216, 255, 93, 0.07), transparent 70%);
+  content: "";
+  pointer-events: none;
+}
+.headerGrid { grid-template-columns: minmax(0, 1.3fr) minmax(250px, 0.7fr); align-items: start; gap: 28px 70px; }
+.copyCol { max-width: 790px; }
+.eyebrow { border-color: var(--accent-border); background: rgba(13, 18, 32, 0.72); }
+.eyebrowDot { background: var(--primary); box-shadow: 0 0 0 4px rgba(216, 255, 93, 0.1), 0 0 14px rgba(216, 255, 93, 0.8); }
+.title { max-width: 10ch; margin-top: 22px; font-size: clamp(48px, 7.6vw, 104px); line-height: 0.96; letter-spacing: -0.065em; }
+.titleAccent { color: var(--primary); text-shadow: 0 0 40px rgba(216, 255, 93, 0.12); }
+.lead { max-width: 47ch; margin-top: 24px; color: var(--ink-secondary); font-size: 17px; }
+.primary, .secondary { min-height: 46px; border-radius: 999px; padding-inline: 20px; }
+.primary { box-shadow: 0 14px 30px -16px rgba(216, 255, 93, 0.95); }
+.secondary { border-color: var(--accent-border); background: rgba(13, 18, 32, 0.5); }
+.facts { gap: 12px; padding-top: 16px; }
+.facts > div { border: 0; border-top: 1px solid var(--accent-border); border-radius: 0; background: transparent; padding: 14px 2px 12px; box-shadow: none; }
+.facts dd { font-size: 22px; }
+.workbenchCard { border-color: var(--accent-border); background: rgba(13, 18, 32, 0.84); box-shadow: var(--shadow-float); }
+.stagePane { padding: 16px; gap: 12px; }
+.stageCanvas { min-height: 310px; border-radius: 18px; border-color: rgba(125, 217, 255, 0.16); }
+.promptPane { background: rgba(7, 10, 18, 0.8); }
+.promptPane .paneBar { background: rgba(13, 18, 32, 0.9); }
+.quickSliders { border-radius: 16px; background: rgba(17, 24, 39, 0.72); border-color: var(--border-strong); }
+
+@media (max-width: 980px) { .headerGrid { grid-template-columns: 1fr; } }

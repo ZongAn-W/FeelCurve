@@ -189,3 +189,33 @@
     display: inline;
   }
 }
+
+/* Studio shell refresh */
+.header {
+  border-bottom-color: rgba(125, 217, 255, 0.12);
+}
+
+.bar { height: 68px; }
+.compact .bar { height: 60px; }
+.left { gap: 36px; }
+.brand { gap: 11px; }
+.mark {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: linear-gradient(145deg, var(--primary), #9be84c);
+  box-shadow: 0 0 0 4px rgba(216, 255, 93, 0.08), 0 8px 24px -10px rgba(216, 255, 93, 0.8);
+}
+.wordmark { font-size: 16px; font-weight: 700; }
+.latin { color: var(--accent); }
+.nav a { height: 36px; }
+.nav a:hover, .iconBtn:hover, .locale:hover, .login:hover { background: var(--accent-soft); }
+.iconBtn, .locale, .login { height: 36px; }
+.cta {
+  height: 36px;
+  border-radius: 999px;
+  padding-inline: 16px;
+  box-shadow: 0 10px 24px -14px rgba(216, 255, 93, 0.9);
+}
+
+@media (max-width: 640px) { .bar { height: 58px; } }

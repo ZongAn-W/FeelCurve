@@ -16,8 +16,8 @@
   --color-ink: #f4f4f6;
   --color-muted: #a1a1aa;
   --color-faint: #71717a;
-  --color-accent: #c9f45a;
-  --color-accent-dim: #8fae3f;
+  --color-accent: #d8ff5d;
+  --color-accent-dim: #91ad31;
 
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI Variable",
     "Segoe UI", "PingFang SC", "HarmonyOS Sans SC", "Hiragino Sans GB",
@@ -29,23 +29,23 @@
 :root,
 [data-theme="light"] {
   color-scheme: light;
-  --bg: #fafafa;
+  --bg: #f5f7fb;
   --surface: #ffffff;
-  --surface-subtle: #f4f4f5;
-  --surface-hover: #eaecef;
+  --surface-subtle: #eef2f7;
+  --surface-hover: #e2e8f0;
   --surface-elevated: rgba(255, 255, 255, 0.84);
-  --ink: #09090b;
-  --ink-secondary: #3f3f46;
-  --muted: #6e6e77;
-  --faint: #a1a1aa;
-  --border: rgba(9, 9, 11, 0.08);
-  --border-strong: rgba(9, 9, 11, 0.16);
+  --ink: #0b1220;
+  --ink-secondary: #334155;
+  --muted: #64748b;
+  --faint: #94a3b8;
+  --border: rgba(15, 23, 42, 0.1);
+  --border-strong: rgba(15, 23, 42, 0.18);
   --primary: #18181b;
   --primary-fg: #fafafa;
   --primary-hover: #27272a;
-  --accent: #2563eb;
-  --accent-soft: rgba(37, 99, 235, 0.09);
-  --accent-border: rgba(37, 99, 235, 0.25);
+  --accent: #5477ff;
+  --accent-soft: rgba(84, 119, 255, 0.1);
+  --accent-border: rgba(84, 119, 255, 0.28);
   --success: #15803d;
   --success-soft: rgba(21, 128, 61, 0.1);
   --danger: #dc2626;
@@ -68,35 +68,35 @@
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg: #09090b;
-  --surface: #111114;
-  --surface-subtle: #18181c;
-  --surface-hover: #222228;
-  --surface-elevated: rgba(17, 17, 20, 0.82);
-  --ink: #fafafa;
-  --ink-secondary: #d4d4d8;
-  --muted: #a1a1aa;
-  --faint: #71717a;
-  --border: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.16);
-  --primary: #fafafa;
-  --primary-fg: #09090b;
-  --primary-hover: #e4e4e7;
-  --accent: #60a5fa;
-  --accent-soft: rgba(96, 165, 250, 0.13);
-  --accent-border: rgba(96, 165, 250, 0.3);
+  --bg: #070a12;
+  --surface: #0d1220;
+  --surface-subtle: #111827;
+  --surface-hover: #182236;
+  --surface-elevated: rgba(13, 18, 32, 0.78);
+  --ink: #f5f7ff;
+  --ink-secondary: #c5cde0;
+  --muted: #8290ac;
+  --faint: #56627d;
+  --border: rgba(125, 217, 255, 0.1);
+  --border-strong: rgba(125, 217, 255, 0.2);
+  --primary: #d8ff5d;
+  --primary-fg: #0a110d;
+  --primary-hover: #e5ff8c;
+  --accent: #7dd9ff;
+  --accent-soft: rgba(125, 217, 255, 0.11);
+  --accent-border: rgba(125, 217, 255, 0.3);
   --success: #4ade80;
   --success-soft: rgba(74, 222, 128, 0.13);
   --danger: #f87171;
   --danger-soft: rgba(248, 113, 113, 0.13);
 
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4),
-    0 8px 20px -8px rgba(0, 0, 0, 0.5);
-  --shadow-card-hover: 0 8px 24px -4px rgba(0, 0, 0, 0.6),
-    0 20px 40px -12px rgba(0, 0, 0, 0.7);
-  --shadow-float: 0 24px 64px -12px rgba(0, 0, 0, 0.72),
-    0 0 0 1px rgba(255, 255, 255, 0.1);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 18px 45px -24px rgba(0, 0, 0, 0.9);
+  --shadow-card-hover: 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 24px 55px -22px rgba(0, 0, 0, 0.95);
+  --shadow-float: 0 26px 80px -26px rgba(0, 0, 0, 0.95),
+    0 0 0 1px rgba(125, 217, 255, 0.12);
 
   --paper: var(--bg);
   --red: var(--accent);
@@ -110,11 +110,11 @@
   --col-gap: clamp(14px, 1.5vw, 22px);
   --section-space: clamp(56px, 6.5vw, 96px);
 
-  --radius-xs: 6px;
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 20px;
+  --radius-xs: 5px;
+  --radius-sm: 9px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 26px;
 
   --type-label: 11px;
   --type-caption: 12.5px;
@@ -151,7 +151,22 @@ body {
   font-weight: 400;
   line-height: 1.6;
   font-kerning: normal;
+  background-image: radial-gradient(circle at 20% -10%, rgba(125, 217, 255, 0.08), transparent 32rem),
+    radial-gradient(circle at 90% 8%, rgba(216, 255, 93, 0.06), transparent 26rem);
   transition: background-color 180ms ease, color 180ms ease;
+}
+
+body::before {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.34;
+  background-image: linear-gradient(rgba(125, 217, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(125, 217, 255, 0.025) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: linear-gradient(to bottom, black, transparent 82%);
+  content: "";
 }
 
 h1,
@@ -348,8 +363,8 @@ input[type="range"]::-webkit-slider-runnable-track {
   border-radius: 999px;
   background: linear-gradient(
     to right,
-    var(--ink) 0%,
-    var(--ink) var(--fill, 50%),
+    var(--accent) 0%,
+    var(--accent) var(--fill, 50%),
     var(--border-strong) var(--fill, 50%),
     var(--border-strong) 100%
   );
@@ -364,7 +379,7 @@ input[type="range"]::-moz-range-track {
 input[type="range"]::-moz-range-progress {
   height: 4px;
   border-radius: 999px;
-  background: var(--ink);
+  background: var(--accent);
 }
 
 input[type="range"]::-webkit-slider-thumb {
@@ -373,7 +388,7 @@ input[type="range"]::-webkit-slider-thumb {
   margin-top: -5px;
   height: 14px;
   width: 14px;
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid var(--accent);
   border-radius: 999px;
   background: var(--surface);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
@@ -383,7 +398,7 @@ input[type="range"]::-webkit-slider-thumb {
 input[type="range"]::-moz-range-thumb {
   height: 14px;
   width: 14px;
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid var(--accent);
   border-radius: 999px;
   background: var(--surface);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
@@ -396,7 +411,7 @@ input[type="range"]:hover::-webkit-slider-thumb {
 
 input[type="range"]:active::-webkit-slider-thumb {
   transform: scale(1.18);
-  background: var(--ink);
+  background: var(--accent);
 }
 
 /* --- prompt body ---------------------------------------------------- */

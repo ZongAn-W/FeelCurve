@@ -47,7 +47,7 @@ function readStoredTheme(): SiteTheme {
   if (attr === "dark" || attr === "light") return attr;
   const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
   if (stored === "dark" || stored === "light") return stored;
-  return "light";
+  return "dark";
 }
 
 export function Providers({ children }: { children: React.ReactNode }) {
