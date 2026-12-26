@@ -57,12 +57,15 @@ EffectSpec + 当前 Params
 
 前端外壳样式位于 `packages/web/app/(swiss)/globals.css`：
 
-- **外壳双主题**：通过 `<html data-theme="light | dark">` 切换全站语义 CSS 变量（`--bg`、`--surface`、`--ink`、`--border`、`--primary`、`--accent` 等）。`layout.tsx` 注入了一段极简同步初始化脚本读取 `localStorage["fc-theme"]`，避免首屏闪烁。
+- **外壳双主题**：通过 `<html data-theme="light | dark">` 切换全站语义 CSS 变量（`--bg`、`--surface`、`--ink`、`--border`、`--primary`、`--accent` 等）。`layout.tsx` 注入了一段极简同步初始化脚本读取 `localStorage["fc-theme"]`（缺省或无效时回退 `dark`），在首帧绘制前设置 `data-theme`，避免的是 CSS 主题配色的首屏闪烁。它不会初始化 React 状态：`Providers` 首次客户端渲染固定以 `theme="light"`、`locale="zh"` 启动，挂载后才从存储同步，因此依赖主题/语言的 DOM（如首页视频素材）在水合前仍按 `light + zh` 输出，详见下文「首页演示视频」。
 - **动效舞台独立作用域（`.demoStage`）**：15 个动效组件自身使用了基于 Tailwind `@theme` 的语义色（`--color-surface`、`--color-line`、`--color-ink` 等）以及各自的圆角和光影。`.demoStage` 仅向内部注入干净的深色或浅色舞台环境变量（`data-stage-theme="dark | light"`），**绝不覆盖组件的 `border-radius`、阴影或内部色彩**，确保每个组件呈现原本的设计质感。
+- **自托管品牌字体**：默认 Swiss 外壳的 `IBM Plex Sans SC`（400 / 500 / 600）与 `Smiley Sans`（400 italic，得意黑）只打包站点实际用到的字形，WOFF2 子集与 OFL 许可位于 `packages/web/app/(swiss)/fonts/`，由同目录的 `fonts.css` 引入。`packages/web/scripts/subset-fonts.py` 扫描 `packages/web` 源码（跳过 `node_modules`、`.next`、`scripts`、`tests`）收集字符，再从 `node_modules/@fontsource` 源字体生成子集。新增中文文案或动效文字引入新字符后需要重新运行脚本，否则缺失字形会回退到系统 CJK 字体；完整命令见 README「字体子集重建」。
 
 ### 首页演示视频
 
-首页正常渲染时，`HomeHero` 中的工作台是一段静态演示视频：按 `theme × locale` 选择 `public/demos/hero-demo-<theme>-<locale>.mp4` 与同名 `-poster.webp`。`<video>` 设为 `muted / autoPlay / loop / playsInline`（`preload="metadata"`），外层 `<Link>` 整卡跳转到 `/effects/magnetic-button` 并用 `aria-label` 提供可访问名称；仅面向 PC 视口设计，不单独做移动端布局。
+首页正常渲染并完成水合后，`HomeHero` 中的工作台是一段静态演示视频：按 `theme × locale` 选择 `public/demos/hero-demo-<theme>-<locale>.mp4` 与对应的 `hero-demo-<theme>-<locale>-poster.webp`。`<video>` 设为 `muted / autoPlay / loop / playsInline`（`preload="metadata"`），外层 `<Link>` 整卡跳转到 `/effects/magnetic-button` 并用 `aria-label` 提供可访问名称；仅面向 PC 视口设计，不单独做移动端布局。
+
+**素材切换时机（已知限制）**：服务端渲染和首次客户端渲染时，`HomeHero` 从 `Providers` 读到的初始状态始终是 `light` + `zh`，因此输出到 HTML 里的 `<video>`、`<source>` 与 `poster` 总是 `hero-demo-light-zh.*`。水合后挂载的 `useEffect` 才读取实际主题与语言并触发重新渲染，用新的 `key` 切换为对应变体，再加载并开始播放。因此深色或英文访客在 JS 完成水合前会先看到浅色中文海报或视频：热缓存下窗口约数百毫秒（线上实测约 0.77 秒切换素材、约 1.4 秒开始播放），冷缓存或慢网络会按 JS 下载时间放大。`layout.tsx` 的主题初始化脚本只设置 `data-theme` 供 CSS 使用，不会提前改变视频源。若要彻底消除这段素材不匹配，需要在 JS 水合前同步修正视频素材（例如早期内联脚本或纯 CSS 选片）；在修复前应将其视为已知首屏限制，而不是由主题初始化脚本已经解决。
 
 原本可交互的工作台抽到 `components/site/HeroWorkbench.tsx`，只在 `/?hero-record=1` 时渲染。`scripts/record-hero-demo.mjs` 通过 `puppeteer-core` 驱动真实鼠标事件操作该工作台：进入磁场→默认参数磁吸→把 `pull` 从 12 拖到 28→把 `stiffness` 从 260 拖到 520→强磁吸→两项参数依次复位→模糊焦点并隐藏录制用假光标→等待弹簧稳定。每次拖动后脚本校验 `input.value` 与提示词数字同步；录制结束时校验按钮几何回到初始位置（首尾可无缝循环）。CDP screencast 按 1440×1000 CSS 像素捕获，裁剪卡片内部 1278×434，由 ffmpeg 编码为 60fps H.264 MP4 并导出 WebP 海报。
 

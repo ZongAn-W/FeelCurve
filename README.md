@@ -43,7 +43,7 @@ FeelCurve 是一个可在线试玩调参的微交互动效与提示词库。内�
 │   │   ├── content/effects/  # 动效规格、参数常量、提示词生成器与注册表
 │   │   ├── lib/              # 分类检索、URL 参数序列化、i18n、埋点与剪贴板工具
 │   │   ├── public/demos/     # 首页演示视频（4 套 mp4 + WebP 海报）
-│   │   ├── scripts/          # 提示词批量导出、首页演示视频录制与浏览器端验收脚本
+│   │   ├── scripts/          # 提示词批量导出、首页演示视频录制、字体子集生成与浏览器端验收脚本
 │   │   └── tests/            # 单元测试（node:test + tsx）
 │   └── api/                  # NestJS 11 + Prisma 6 + SQLite
 │       ├── prisma/           # schema.prisma 与本地 SQLite 数据库
@@ -57,7 +57,7 @@ FeelCurve 是一个可在线试玩调参的微交互动效与提示词库。内�
 
 ## 本地开发
 
-环境要求：**Node.js 22+**、npm。
+环境要求：**Node.js 22+**、npm。仅重录首页演示视频或重建字体子集时，另外需要 Python 3（见下文对应小节）；运行浏览器回归脚本需要本机安装 Chrome 或 Edge。
 
 ### 1. 安装依赖
 
@@ -105,6 +105,8 @@ npm run dev:web
 | `npm run typecheck --workspace @feelcurve/web` | 运行前端 TypeScript 类型检查 |
 | `npm run export:prompts --workspace @feelcurve/web` | 批量导出所有动效的 Markdown 提示词到 `packages/web/exports/` |
 | `npm run record:hero-demo --workspace @feelcurve/web` | 重录首页演示视频（默认录制 4 套；环境与步骤见下文） |
+| `python packages/web/scripts/subset-fonts.py` | 按当前源码重新生成内部品牌字体子集（需要 `fonttools`、`brotli`；新增中文文案后运行，见下文） |
+| `node packages/web/scripts/verify.mjs` | 对已启动的站点运行浏览器回归脚本（默认 `VERIFY_BASE=http://127.0.0.1:3100`；属于尚未适配 Swiss 外壳的历史脚本，见下文） |
 
 ### 重录首页演示视频
 
@@ -112,14 +114,53 @@ npm run dev:web
 
 ```bash
 # 终端 A：启动被录制的页面（脚本默认 DEMO_BASE=http://127.0.0.1:3100）
-npm run dev:web -- -p 3100
+npm run dev --workspace @feelcurve/web -- -p 3100
 
 # 终端 B：录制全部 4 套；也可只录指定组合并保留原始帧
 npm run record:hero-demo --workspace @feelcurve/web
 npm run record:hero-demo --workspace @feelcurve/web -- dark-en --keep-frames
 ```
 
-录制脚本 `packages/web/scripts/record-hero-demo.mjs` 使用仓库已安装的 `puppeteer-core` 驱动本机 Edge/Chrome（可用 `CHROME_PATH` 指定浏览器），再用 `ffmpeg` 编码 H.264 60fps MP4 并导出 WebP 海报（可用 `FFMPEG_PATH` 指定；找不到时会尝试通过 `python` 导入 `imageio-ffmpeg` 取得其内置 ffmpeg，未安装时先执行 `python -m pip install imageio-ffmpeg`）。`DEMO_BASE` 可指向其他端口；`--keep-frames` 会把原始 JPEG 帧保留在 `output/hero-demo/<variant>/frames/`。录制完成后确认脚本日志显示 `loop delta 0.000px`，并提交更新后的视频与海报。修改工作台文案、主题颜色或交互参数后应重新录制，避免视频与页面不一致。
+录制脚本 `packages/web/scripts/record-hero-demo.mjs` 使用仓库已安装的 `puppeteer-core` 驱动本机 Edge/Chrome（可用 `CHROME_PATH` 指定浏览器），再用 `ffmpeg` 编码 H.264 60fps MP4 并导出 WebP 海报（可用 `FFMPEG_PATH` 指定；找不到时会尝试通过 `python` 导入 `imageio-ffmpeg` 取得其内置 ffmpeg，未安装时先执行 `python -m pip install imageio-ffmpeg`）。`DEMO_BASE` 可指向其他端口；`--keep-frames` 会把原始 JPEG 帧保留在 `output/hero-demo/<variant>/frames/`。录制完成后确认脚本日志显示 `loop delta 0.000px`，并提交更新后的视频与海报。修改首页工作台（`HeroWorkbench` / `HomeHero`）的文案、外观或底色、主题变量或交互参数后应重新录制，避免视频与页面不一致。
+
+### 字体子集重建
+
+默认的 Swiss 外壳使用自托管品牌字体：`IBM Plex Sans SC`（400 / 500 / 600）与 `Smiley Sans`（400 italic，得意黑）。样式在 `packages/web/app/(swiss)/fonts.css`，四个 WOFF2 子集与 SIL OFL 许可文件位于 `packages/web/app/(swiss)/fonts/`。
+
+子集由 `packages/web/scripts/subset-fonts.py` 生成：扫描 `packages/web` 下除 `node_modules`、`.next`、`scripts`、`tests` 外的 `.ts` / `.tsx` / `.js` / `.mjs` / `.css` 文件，收集源码中实际出现过的字符，再从 `node_modules/@fontsource` 的完整字体裁出所需字形，因此不需要手工维护字符表。
+
+新增或修改中文文案、动效内文字后，如果引入了此前没有的字符，请重新生成子集；否则新字会回退到系统 CJK 字体，与品牌字体不一致。先在仓库根目录安装前端依赖（提供 `@fontsource` 源字体），再执行：
+
+```bash
+python -m pip install fonttools brotli
+python packages/web/scripts/subset-fonts.py
+```
+
+脚本会打印字符清单大小以及每个字体的压缩前后体积与字形数。确认 `packages/web/app/(swiss)/fonts/` 下的 WOFF2 有更新后一并提交。
+
+### 浏览器端验收（历史脚本）
+
+仓库还保留一份针对早期外壳编写的浏览器回归脚本 `packages/web/scripts/verify.mjs`，使用仓库已安装的 `puppeteer-core` 驱动本机无头 Chrome / Edge。它覆盖首页结构与效果库卡片、键盘可达性、详情页滑块与提示词同步、复制与导出下载、分享链接、源码 / 改造版、390×844 触屏视口，以及全部 15 个详情页的 Demo 与提示词渲染。每项输出 `PASS` / `FAIL`，末尾汇总通过数，存在失败项时以非零状态码退出。
+
+> **注意**：该脚本尚未适配当前默认的 Swiss 外壳，部分断言已经过时，例如要求顶部导航为 `Method` 在 `Effects` 之前、导航字体族包含 `SF Pro Text`。在当前版本上运行会出现 FAIL，因此暂时不能作为通过门禁，只适合作为交互检查项参考或迁移起点。
+
+如需运行（例如迁移脚本时自测），先让站点监听默认地址 `http://127.0.0.1:3100`：
+
+```bash
+# 终端 A：生产构建启动
+npm run build:web
+npm run start --workspace @feelcurve/web -- -p 3100
+
+# 终端 B：运行脚本
+node packages/web/scripts/verify.mjs
+```
+
+也可以先用 `npm run dev --workspace @feelcurve/web -- -p 3100` 启动开发服务器。支持的环境变量：
+
+- `VERIFY_BASE`：被验收站点的 Origin，默认 `http://127.0.0.1:3100`。
+- `CHROME_PATH`：Chrome / Edge 可执行文件路径；未设置时按 macOS、Windows、Linux 的常见安装路径查找，找不到会报错并提示设置该变量。
+
+每次运行的截图、下载文件与临时浏览器 profile 写入 `output/verify-<时间戳>/`。
 
 ---
 

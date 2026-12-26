@@ -64,3 +64,14 @@ npm test --workspace @feelcurve/web
 ```bash
 npm run export:prompts --workspace @feelcurve/web
 ```
+
+### 新增文案与字体子集
+
+默认 Swiss 外壳使用自托管品牌字体（`IBM Plex Sans SC` 与 `Smiley Sans`），只打包生成子集时从 `packages/web` 源码（`.ts` / `.tsx` / `.js` / `.mjs` / `.css`）收集到的字符。如果新动效的规格文案、Demo 内文字、提示词文案或其它界面文案引入了此前没有出现过的汉字或符号，需要重建字体子集：
+
+```bash
+python -m pip install fonttools brotli
+python packages/web/scripts/subset-fonts.py
+```
+
+否则这些新字符会回退到系统 CJK 字体，与其它页面字形不一致。脚本自动扫描源码，不需要手工维护字符表；提交时带上 `packages/web/app/(swiss)/fonts/` 下重新生成的 WOFF2 文件。完整说明见 README「字体子集重建」。
