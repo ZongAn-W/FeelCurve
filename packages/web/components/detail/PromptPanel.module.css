@@ -266,3 +266,69 @@
 .promptHeading { border: 1px solid var(--accent-border); border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
 .codeBlock { border-color: var(--border-strong); border-radius: 14px; background: var(--surface-subtle); }
 .footer { background: var(--surface-subtle); border-top-color: var(--border-strong); }
+
+/* Tonal prompt panel — no visible borders, depth from filled bands */
+.panel {
+  border-color: transparent;
+  box-shadow: var(--shadow-card);
+}
+
+.header,
+.tabs,
+.promptHeading,
+.codeBlock,
+.footer,
+.retrofit,
+.retrofit textarea,
+.sourcePath,
+.sourceNote,
+.scroll :global(.prompt-inline-code) {
+  border-color: transparent;
+}
+
+/* Light theme: white body between cool-grey header/footer bands. */
+:global([data-theme="light"]) .panel {
+  background: #ffffff;
+  box-shadow: 0 20px 45px -34px rgba(9, 9, 11, 0.18);
+}
+:global([data-theme="light"]) .header,
+:global([data-theme="light"]) .footer {
+  background: #eef2f7;
+}
+:global([data-theme="light"]) .tabs {
+  background: #ffffff;
+}
+:global([data-theme="light"]) .codeBlock {
+  background: #eef2f7;
+}
+:global([data-theme="light"]) .retrofit textarea {
+  background: #ffffff;
+}
+
+/* Dark theme: #141417 body, #202025 header/footer, #28282e inline code. */
+:global([data-theme="dark"]) .panel {
+  background: #141417;
+  box-shadow: 0 26px 60px -34px rgba(0, 0, 0, 0.9);
+}
+:global([data-theme="dark"]) .header,
+:global([data-theme="dark"]) .footer {
+  background: #202025;
+}
+:global([data-theme="dark"]) .tabs {
+  background: #101013;
+}
+:global([data-theme="dark"]) .codeBlock {
+  background: #1b1b20;
+}
+:global([data-theme="dark"]) .scroll :global(.prompt-inline-code) {
+  background: #28282e;
+  color: #f4f4f6;
+}
+:global([data-theme="dark"]) .retrofit,
+:global([data-theme="dark"]) .sourcePath,
+:global([data-theme="dark"]) .sourceNote {
+  background: #1b1b20;
+}
+:global([data-theme="dark"]) .retrofit textarea {
+  background: #101013;
+}

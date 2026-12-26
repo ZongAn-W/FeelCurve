@@ -251,3 +251,122 @@
 .curve { border-top-color: var(--border-strong); }
 .footer { border-top-color: var(--border-strong); }
 .share { color: var(--accent); }
+
+/* Tonal controls — depth comes from filled bands, never visible borders */
+.panel,
+.reset,
+.toggle,
+.booleans,
+.curve,
+.curveBody dl > div,
+.footer,
+.share,
+.share[data-share-status] {
+  border-color: transparent;
+}
+
+.reset:hover,
+.toggle:hover,
+.share:hover {
+  border-color: transparent;
+}
+
+.numbers:empty {
+  display: none;
+}
+
+.numbers,
+.booleans,
+.curve {
+  border-radius: 14px;
+  background: var(--surface-subtle);
+}
+
+.numbers {
+  margin-top: 18px;
+  padding: 16px 16px 10px;
+}
+
+.booleans {
+  margin-top: 12px;
+  border: 0;
+  padding: 12px;
+}
+
+.curve {
+  margin-top: 12px;
+  border: 0;
+  padding: 0 14px 12px;
+}
+
+.curveBody dl > div {
+  border: 0;
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+/* Light theme: white controls panel with cool-grey bands and white controls. */
+:global([data-theme="light"]) .panel {
+  background: #ffffff;
+}
+:global([data-theme="light"]) .reset {
+  background: #e2e8f0;
+  color: #475569;
+}
+:global([data-theme="light"]) .reset:hover {
+  background: #cbd5e1;
+  color: var(--ink);
+}
+:global([data-theme="light"]) .toggle {
+  background: #ffffff;
+  color: var(--muted);
+}
+:global([data-theme="light"]) .toggle:hover {
+  background: #e2e8f0;
+  color: var(--ink);
+}
+:global([data-theme="light"]) .curveBody dl > div {
+  background: #ffffff;
+}
+
+/* Dark theme: #131316 panel → #1b1b20 control bands → #24242a raised readouts. */
+:global([data-theme="dark"]) .panel {
+  background: #131316;
+  box-shadow: 0 26px 60px -34px rgba(0, 0, 0, 0.9);
+}
+:global([data-theme="dark"]) .numbers,
+:global([data-theme="dark"]) .booleans,
+:global([data-theme="dark"]) .curve {
+  background: #1b1b20;
+}
+:global([data-theme="dark"]) .reset {
+  background: #202025;
+  color: #c7c7cc;
+}
+:global([data-theme="dark"]) .reset:hover {
+  background: #2a2a31;
+  color: var(--ink);
+}
+:global([data-theme="dark"]) .toggle {
+  background: #25252b;
+  color: #b9b9c2;
+}
+:global([data-theme="dark"]) .toggle:hover {
+  background: #2f2f38;
+  color: var(--ink);
+}
+:global([data-theme="dark"]) .curveBody dl > div {
+  background: #24242a;
+}
+
+/* Boolean toggles reuse the primary-filled active language of tabs/segments. */
+.toggle[aria-pressed="true"],
+.toggle[aria-pressed="true"]:hover {
+  border-color: transparent;
+  background: var(--primary);
+  color: var(--primary-fg);
+}
+.toggle[aria-pressed="true"] > .toggleDot {
+  background: var(--primary-fg);
+  box-shadow: none;
+}

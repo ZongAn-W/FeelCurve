@@ -60,6 +60,27 @@ EffectSpec + 当前 Params
 - **外壳双主题**：通过 `<html data-theme="light | dark">` 切换全站语义 CSS 变量（`--bg`、`--surface`、`--ink`、`--border`、`--primary`、`--accent` 等）。`layout.tsx` 注入了一段极简同步初始化脚本读取 `localStorage["fc-theme"]`，避免首屏闪烁。
 - **动效舞台独立作用域（`.demoStage`）**：15 个动效组件自身使用了基于 Tailwind `@theme` 的语义色（`--color-surface`、`--color-line`、`--color-ink` 等）以及各自的圆角和光影。`.demoStage` 仅向内部注入干净的深色或浅色舞台环境变量（`data-stage-theme="dark | light"`），**绝不覆盖组件的 `border-radius`、阴影或内部色彩**，确保每个组件呈现原本的设计质感。
 
+### 首页演示视频
+
+首页正常渲染时，`HomeHero` 中的工作台是一段静态演示视频：按 `theme × locale` 选择 `public/demos/hero-demo-<theme>-<locale>.mp4` 与同名 `-poster.webp`。`<video>` 设为 `muted / autoPlay / loop / playsInline`（`preload="metadata"`），外层 `<Link>` 整卡跳转到 `/effects/magnetic-button` 并用 `aria-label` 提供可访问名称；仅面向 PC 视口设计，不单独做移动端布局。
+
+原本可交互的工作台抽到 `components/site/HeroWorkbench.tsx`，只在 `/?hero-record=1` 时渲染。`scripts/record-hero-demo.mjs` 通过 `puppeteer-core` 驱动真实鼠标事件操作该工作台：进入磁场→默认参数磁吸→把 `pull` 从 12 拖到 28→把 `stiffness` 从 260 拖到 520→强磁吸→两项参数依次复位→模糊焦点并隐藏录制用假光标→等待弹簧稳定。每次拖动后脚本校验 `input.value` 与提示词数字同步；录制结束时校验按钮几何回到初始位置（首尾可无缝循环）。CDP screencast 按 1440×1000 CSS 像素捕获，裁剪卡片内部 1278×434，由 ffmpeg 编码为 60fps H.264 MP4 并导出 WebP 海报。
+
+工作台卡片（含录制态）不使用可见的组件分隔线，而是用底色层级分区：浅色主题是白卡片叠加浅灰蓝控件底；暗色主题从页面近黑逐级抬到炭灰——左侧工作区为第一层，舞台画布、滑杆容器及右侧顶栏/底栏为更亮的独立底色块。原 1px 边框位置保留为透明占位，视觉上无描边，同时保持 1278×434 的录制裁剪几何不变。
+
+修改 `HeroWorkbench` 文案、主题变量、`HomeHero.module.css` 的工作台外观/底色、磁吸效果参数或演示节奏后，需要运行 `npm run record:hero-demo --workspace @feelcurve/web` 重新生成四份视频和海报（详见根目录 README）。
+
+### 调参页底色分层
+
+`/effects/[slug]` 调参页（`components/detail/*`）沿用与首页工作台一致的“底色代替边框”规则：页面 chrome 不显示可见描边，原 1px 边框位置保留为透明占位，避免布局跳动；只有舞台内 Demo 自身的样式、滑块圆点/轨道等原生控件造型，以及实心主操作按钮保留。
+
+- **`EffectView.module.css`**：顶部工具栏（技术栈下拉、完整/精简/改造分段、状态标签、舞台深浅切换、文档折叠）全部无可见边框。暗色主题按页面 `#070707` → 面板 `#131316` / 提示词主体 `#141417` → 预览卡 `#18181c` → 舞台画布 `#222228`（点阵与顶部高光同首页）逐级提亮；展开的文档正文为 `#18181c`，内部规格项、指南卡与读数块为 `#222228`。舞台画布的新底色只在页面深色且舞台为深色时生效，舞台切到浅色仍使用 `.demoStage[data-stage-theme="light"]` 的浅灰点阵。浅色主题为白色面板，文档正文为 `#eef2f7`，规格项/指南卡为白色块。
+- **`ParamControls.module.css`**：参数面板为 `#131316`（亮色白底）；滑块组、布尔开关组与手感曲线折叠统一放在圆角填充色带中（亮色 `#eef2f7`，暗色 `#1b1b20`），曲线读数块为 `#24242a`（亮色白色）。重置/复制带参链接改用中性填充色，激活的布尔开关与分段按钮统一为 `--primary` 填充 + `--primary-fg` 文字，不再使用绿色描边或蓝字。
+- **`PromptPanel.module.css`**：提示词/源码面板去掉外框与内部横向分隔线，暗色主体 `#141417`，顶栏/底栏 `#202025`，正文代码块 `#1b1b20`，行内代码 `#28282e`；改造版输入区、源码路径与底部说明条同样用填充色块区分。亮色面板为白底，顶栏/底栏与代码块为 `#eef2f7`。`.prompt-inline-code` 的全局 1px 边框在面板内被透明覆盖。
+- **`SpringCurve.tsx`**：统计读数框移除 Tailwind `border` 类，仅保留圆角与底色。
+
+以上外观调整不改变首页视频内容；若再修改首页工作台的底色/文案，仍需重录四套演示视频。
+
 ---
 
 ## 5. 可观测性与健康检查

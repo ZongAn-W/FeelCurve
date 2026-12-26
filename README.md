@@ -14,6 +14,7 @@ FeelCurve 是一个可在线试玩调参的微交互动效与提示词库。内�
 - **参数与提示词同步**：组件预览、提示词数值、分享链接共用同一份参数定义；支持完整版、精简版、现有组件改造版三种模式。
 - **多技术栈输出**：内置 `React + Tailwind + Motion`、`Vue 3 + Tailwind`、`Vanilla HTML/CSS/JS`、`React + GSAP 3` 以及自动探测项目依赖的「通用」模式。
 - **双主题工作台**：支持清爽浅色 / 冷灰暗色一键切换，详情页采用左预览+调参、右吸顶提示词的双栏布局，预览舞台可独立切换深/浅背景。
+- **首页演示视频**：首页的磁吸按钮工作台播放约 15 秒的无声循环演示（浅色/暗色 × 中文/英文共四份素材），整张卡片可点击进入完整工作台；真实拖拽调参在各动效详情页与 `/?hero-record=1` 中可用。
 - **可选账号系统**：不登录即可浏览、调参、复制与分享；后端提供邮箱密码与 GitHub OAuth 登录，方便后续扩展收藏或自定义上传。
 
 ## 内置动效（15）
@@ -41,7 +42,8 @@ FeelCurve 是一个可在线试玩调参的微交互动效与提示词库。内�
 │   │   ├── components/       # 页面组件、详情工作台与 15 个真实动效源码
 │   │   ├── content/effects/  # 动效规格、参数常量、提示词生成器与注册表
 │   │   ├── lib/              # 分类检索、URL 参数序列化、i18n、埋点与剪贴板工具
-│   │   ├── scripts/          # 提示词批量导出与浏览器端验收脚本
+│   │   ├── public/demos/     # 首页演示视频（4 套 mp4 + WebP 海报）
+│   │   ├── scripts/          # 提示词批量导出、首页演示视频录制与浏览器端验收脚本
 │   │   └── tests/            # 单元测试（node:test + tsx）
 │   └── api/                  # NestJS 11 + Prisma 6 + SQLite
 │       ├── prisma/           # schema.prisma 与本地 SQLite 数据库
@@ -102,6 +104,22 @@ npm run dev:web
 | `npm test --workspace @feelcurve/web` | 运行前端全部 40 项单元测试（规格、提示词、URL 同步等） |
 | `npm run typecheck --workspace @feelcurve/web` | 运行前端 TypeScript 类型检查 |
 | `npm run export:prompts --workspace @feelcurve/web` | 批量导出所有动效的 Markdown 提示词到 `packages/web/exports/` |
+| `npm run record:hero-demo --workspace @feelcurve/web` | 重录首页演示视频（默认录制 4 套；环境与步骤见下文） |
+
+### 重录首页演示视频
+
+首页卡片播放的是预录的无声循环视频，素材位于 `packages/web/public/demos/hero-demo-{light,dark}-{zh,en}.mp4` 及对应的 `-poster.webp`。录制时页面通过 `/?hero-record=1` 挂载真实交互工作台，再用真实指针事件完成磁吸、拖动滑块与参数复位。
+
+```bash
+# 终端 A：启动被录制的页面（脚本默认 DEMO_BASE=http://127.0.0.1:3100）
+npm run dev:web -- -p 3100
+
+# 终端 B：录制全部 4 套；也可只录指定组合并保留原始帧
+npm run record:hero-demo --workspace @feelcurve/web
+npm run record:hero-demo --workspace @feelcurve/web -- dark-en --keep-frames
+```
+
+录制脚本 `packages/web/scripts/record-hero-demo.mjs` 使用仓库已安装的 `puppeteer-core` 驱动本机 Edge/Chrome（可用 `CHROME_PATH` 指定浏览器），再用 `ffmpeg` 编码 H.264 60fps MP4 并导出 WebP 海报（可用 `FFMPEG_PATH` 指定；找不到时会尝试通过 `python` 导入 `imageio-ffmpeg` 取得其内置 ffmpeg，未安装时先执行 `python -m pip install imageio-ffmpeg`）。`DEMO_BASE` 可指向其他端口；`--keep-frames` 会把原始 JPEG 帧保留在 `output/hero-demo/<variant>/frames/`。录制完成后确认脚本日志显示 `loop delta 0.000px`，并提交更新后的视频与海报。修改工作台文案、主题颜色或交互参数后应重新录制，避免视频与页面不一致。
 
 ---
 

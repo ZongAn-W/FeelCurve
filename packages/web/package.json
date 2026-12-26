@@ -8,7 +8,8 @@
     "start": "next start",
     "test": "tsx --test tests/*.test.ts",
     "typecheck": "tsc --noEmit",
-    "export:prompts": "tsx scripts/export-prompts.ts"
+    "export:prompts": "tsx scripts/export-prompts.ts",
+    "record:hero-demo": "node scripts/record-hero-demo.mjs"
   },
   "dependencies": {
     "@sentry/nextjs": "^11.11.0",
