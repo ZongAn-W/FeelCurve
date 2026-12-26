@@ -21,7 +21,7 @@ export const staggerListSpec: EffectSpec = {
   },
   description: {
     zh: `列表第一次出现时，每一行用 ${STAGGER_LIST.defaults.duration}ms 做一次 fade-up：透明度从 0 到 1，位置从下方 ${STAGGER_LIST.defaults.rise}px 回到 0，缓动 ${STAGGER_LIST.easing}，fill-mode both 保证第一帧就是初始态，不会先闪出最终态。相邻两行相差 ${STAGGER_LIST.defaults.stagger}ms，延迟在第 ${STAGGER_LIST.defaults.cap} 项之后封顶，长列表不会越等越久。入场一个挂载周期只播一次，父组件重渲染不会重播；要重播就得重新挂载列表。`,
-    en: `The first time the list appears, every row fades up over ${STAGGER_LIST.defaults.duration}ms: opacity 0 → 1 while it travels ${STAGGER_LIST.defaults.rise}px up to rest, eased with ${STAGGER_LIST.easing}, filled both ways so the first frame already sits at the initial state instead of flashing the end state. Rows start ${STAGGER_LIST.defaults.stagger}ms apart and the delay caps after item ${STAGGER_LIST.defaults.cap}, so long lists never crawl. The entrance plays once per mount — a parent re-render never replays it; remount the list to replay.`,
+    en: `The first time the list appears, every row fades up over ${STAGGER_LIST.defaults.duration}ms: opacity 0 → 1 while it travels ${STAGGER_LIST.defaults.rise}px up to rest, eased with ${STAGGER_LIST.easing}, filled both ways so the first frame already sits at the initial state instead of flashing the end state. Rows start ${STAGGER_LIST.defaults.stagger}ms apart and the delay caps after item ${STAGGER_LIST.defaults.cap}, so long lists never crawl. The entrance plays once per mount; a parent re-render never replays it, so remount the list to replay.`,
   },
   tags: ["list", "stagger", "entrance"],
   params: [
@@ -146,7 +146,7 @@ export const staggerListSpec: EffectSpec = {
         en: [
           'Add `"use client"`; build the tween inside `useEffect` with `gsap.context()` and clean up with `ctx.revert()` so parent re-renders never rebuild it.',
           "For every row: `gsap.fromTo(row, { opacity: 0, y: rise }, { opacity: 1, y: 0, duration: duration / 1000, delay: Math.min(index, cap) * stagger / 1000, ease: \"power2.out\", overwrite: \"auto\" })`.",
-          "GSAP has no exact equivalent of `cubic-bezier(0.2, 0.8, 0.2, 1)`; `power2.out` approximates the same hand. Duration, rise and delay must be exact.",
+          "GSAP has no exact equivalent of `cubic-bezier(0.2, 0.8, 0.2, 1)`; `power2.out` approximates the same feel. Duration, rise and delay must be exact.",
           "Animate `transform` and `opacity` only; replaying means remounting (new key) — never replay a tween on an already mounted list.",
           "Export `StaggerList` with the same props as the React version (defaults from constants).",
         ],
@@ -184,8 +184,8 @@ export const staggerListSpec: EffectSpec = {
   verified: {
     status: "pending",
     note: {
-      zh: "提示词与演示已同源生成；尚未在真实 Cursor / Claude Code 项目中做回归。",
-      en: "Demo and prompt share one spec; not yet regression-tested in a real Cursor / Claude Code project.",
+      zh: "提示词与演示共用同一套参数；尚未在真实 Cursor / Claude Code 项目中实测。",
+      en: "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project.",
     },
   },
   checklist: {

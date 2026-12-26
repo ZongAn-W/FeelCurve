@@ -119,7 +119,7 @@ export function AnimatedNumberDemo({
 
         <div className="mt-2.5 flex h-[50px] items-end gap-1">
           <span className="pb-[3px] text-[13px] font-medium text-faint">
-            ¥
+            {zh ? "¥" : "$"}
           </span>
           <AnimatedNumber
             value={value}
@@ -187,7 +187,7 @@ export function AnimatedNumberDemo({
             {nonFinite
               ? zh
                 ? "NaN 已透传 — 点击恢复"
-                : "NaN passed through — click to restore"
+                : "NaN passed through. Click to restore"
               : zh
                 ? "传入 NaN（非有限值原样透传）"
                 : "Pass NaN (non-finite values render as-is)"}
@@ -196,7 +196,7 @@ export function AnimatedNumberDemo({
           <p className="text-center font-mono text-[9px] uppercase tracking-[0.1em] text-faint">
             {zh
               ? "连点刷新：从当前显示值改道重数"
-              : "Click refresh mid-count — it retargets from the number on screen"}
+              : "Click refresh mid-count to retarget from the number on screen"}
           </p>
         </>
       )}

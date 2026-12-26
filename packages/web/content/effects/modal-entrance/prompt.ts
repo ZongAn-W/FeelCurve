@@ -76,7 +76,7 @@ function behaviorLines(stack: PromptStack, lang: Locale): string[] {
     "- Closing: switch both transition durations to `closeMs` and reverse the targets; unmount on the panel's `transitionend` (opacity or transform). A click on the scrim closes only when `event.target === event.currentTarget`.",
     "- Focus: focus the panel on the first open frame (before the animation can finish); trap Tab inside the panel by wrapping the first and last focusable elements; Escape closes; restore focus to the element captured before opening.",
     "- Keep the dialog mounted while it closes so the reverse transition is visible; it may unmount immediately when `prefers-reduced-motion` is active.",
-    "- ARIA must stay valid at every state: `role=\"dialog\"`, `aria-modal=\"true\"`, labelled by the title, described by the description.",
+    "- ARIA must stay valid at every state: `role=\"dialog\"`, `aria-modal=\"true\"`, labeled by the title, described by the description.",
   ];
   const zh: string[] = [
     "- 状态机：`closed --open=true--> mounting（提交关闭态：遮罩 opacity 0，面板 opacity 0 / translateY(offset) / scale(scale)）--强制 reflow--> open（遮罩与面板过渡开始，焦点移入，陷阱生效）--open=false--> closing（同一组属性反向播放，时长用 closeMs）--面板 transitionend--> closed（卸载节点，焦点归还）`。",
@@ -161,7 +161,7 @@ function compactRules(stack: Stack, lang: Locale): string[] {
   const en = [
     "- Scrim opacity 0 → 1 linear; panel opacity + translateY + scale in, both on the exact durations and the cubic-bezier(0.2, 0.8, 0.2, 1) curve; close reverses with the shorter closeMs.",
     "- Focus enters the panel on the first open frame and the Tab trap is active immediately; Escape/scrim close and return focus to the trigger.",
-    "- Overlay is absolute inside its host container, never fixed over the page; role=dialog + aria-modal + labelled/described ids.",
+    "- Overlay is absolute inside its host container, never fixed over the page; role=dialog + aria-modal + labeled/described ids.",
     stack === "vanilla"
       ? "- Zero dependencies; toggle data-state, force one reflow, listen for transitionend, expose `destroy()`."
       : stack === "gsap"

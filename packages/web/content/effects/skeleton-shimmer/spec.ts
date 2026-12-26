@@ -20,7 +20,7 @@ export const skeletonShimmerSpec: EffectSpec = {
   name: { zh: "骨架屏流光", en: "Skeleton Shimmer" },
   tagline: {
     zh: "先占好位置，再让光扫过去",
-    en: "Brace the layout, then sweep the light",
+    en: "Hold the layout in place while the shimmer sweeps across",
   },
   description: {
     zh: `数据还没回来时，用和真实内容同尺寸的 ${BLOCKS} 个骨架块先占住布局；一道 ${C.sweep.backgroundSize.split(" ")[0]} 宽的高光带以 ${C.defaults.duration}ms 从右向左扫过（background-position ${C.sweep.from.split(" ")[0]} → ${C.sweep.to.split(" ")[0]}，循环），每块再延迟 ${C.defaults.stagger}ms 依次起扫。深色 / 浅色两套 alpha，加载完成后整棵骨架直接卸载，真实内容占同一个盒子。`,
@@ -191,8 +191,8 @@ export const skeletonShimmerSpec: EffectSpec = {
   verified: {
     status: "pending",
     note: {
-      zh: "提示词与演示已同源生成；尚未在真实 Cursor / Claude Code 项目中做回归。",
-      en: "Demo and prompt share one spec; not yet regression-tested in a real Cursor / Claude Code project.",
+      zh: "提示词与演示共用同一套参数；尚未在真实 Cursor / Claude Code 项目中实测。",
+      en: "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project.",
     },
   },
   checklist: {

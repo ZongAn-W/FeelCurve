@@ -16,8 +16,8 @@ export const animatedNumberSpec: EffectSpec = {
   category: "text",
   name: { zh: "数字滚动", en: "Animated Number" },
   tagline: {
-    zh: "数字不是跳过去的，是一路数过去的",
-    en: "Numbers don't jump — they count",
+    zh: "数值变化时，从旧值平滑数到新值",
+    en: "Smoothly count from the old value to the new one",
   },
   description: {
     zh: `金额、指标或计数器换值时，用 ${ANIMATED_NUMBER.defaults.duration}ms 的 rAF 补间把旧值数到新值；进度来自手写的 ${ANIMATED_NUMBER.easing} 曲线（Newton 迭代反解 t）。动画途中再换目标会从当前显示值改道重数，NaN / Infinity 等非有限值原样透传。`,
@@ -174,8 +174,8 @@ export const animatedNumberSpec: EffectSpec = {
   verified: {
     status: "pending",
     note: {
-      zh: "提示词与演示已同源生成；尚未在真实 Cursor / Claude Code 项目中做回归。",
-      en: "Demo and prompt share one spec; not yet regression-tested in a real Cursor / Claude Code project.",
+      zh: "提示词与演示共用同一套参数；尚未在真实 Cursor / Claude Code 项目中实测。",
+      en: "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project.",
     },
   },
   checklist: {

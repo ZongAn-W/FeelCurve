@@ -54,13 +54,13 @@ export function SpringCurve({
         />
       </svg>
       <dl className="mt-3 grid grid-cols-2 gap-3">
-        <div className="rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-2">
+        <div className="rounded-lg bg-[var(--surface-subtle)] px-3 py-2">
           <dt className="mono-label">{overshootLabel}</dt>
           <dd className="num mt-0.5 text-[13px] font-semibold text-[var(--ink)]">
             {response.overshoot.toFixed(1)}%
           </dd>
         </div>
-        <div className="rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-2">
+        <div className="rounded-lg bg-[var(--surface-subtle)] px-3 py-2">
           <dt className="mono-label">{settleLabel}</dt>
           <dd className="num mt-0.5 text-[13px] font-semibold text-[var(--ink)]">
             {response.settle.toFixed(2)}s

@@ -49,7 +49,7 @@ const COPY: Record<Locale, Copy> = {
       settings: {
         label: "设置",
         title: "设置",
-        body: "演示参数与提示词数值同源，改时长即时生效。",
+        body: "演示参数和提示词实时同步，调时长立刻生效。",
       },
     },
   },
@@ -70,7 +70,7 @@ const COPY: Record<Locale, Copy> = {
       activity: {
         label: "Activity",
         title: "Activity",
-        body: "Twelve parameter tweaks in the last 24 hours, all travelling on the same easing curve.",
+        body: "Twelve parameter tweaks in the last 24 hours, all traveling on the same easing curve.",
       },
       insights: {
         label: "Insights",
@@ -80,7 +80,7 @@ const COPY: Record<Locale, Copy> = {
       settings: {
         label: "Settings",
         title: "Settings",
-        body: "Demo values share one source with the prompt, so duration edits apply instantly.",
+        body: "Demo values stay in sync with the prompt, so duration edits apply immediately.",
       },
     },
   },

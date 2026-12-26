@@ -134,10 +134,10 @@ export function AuthView({
       <main className={`shell ${styles.main}`}>
         <header className={styles.head}>
           <div className={styles.topline}>
-            <span>07 — ACCESS / {locale === "zh" ? "账户" : "Account"}</span>
+            <span>FEELCURVE / {locale === "zh" ? "账号" : "Account"}</span>
             <strong>{isLogin ? "SIGN IN" : "CREATE ACCOUNT"}</strong>
           </div>
-          <p className={styles.index}>[ 01 / {t.auth.account} ]</p>
+          <p className={styles.index}>{t.auth.account}</p>
           <h1
             className={`${styles.title} ${locale === "en" ? styles.titleEnglish : ""}`}
           >
@@ -167,7 +167,7 @@ export function AuthView({
         <section className={styles.panel} aria-label={t.auth.account}>
           <div className={styles.panelTop}>
             <span>{isLogin ? "SIGN IN / FORM" : "REGISTER / FORM"}</span>
-            <span>2026 — 01</span>
+            <span>FEELCURVE</span>
           </div>
 
           {loading ? (

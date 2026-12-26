@@ -26,8 +26,8 @@ export function StaggeredTextDemo({
   const blur = readNumber(params, "blur", STAGGERED.defaults.blur);
   const text =
     locale === "zh"
-      ? "把喜欢的手感\n复制成提示词"
-      : "Motion you love,\ncopied as a prompt.";
+      ? "调好动效，\n复制给 AI。"
+      : "Tune motion,\npaste to AI.";
 
   return (
     <div

@@ -141,7 +141,7 @@ export function DigitRollerDemo({
           aria-atomic="true"
         >
           <span className="pb-[9px] text-[13px] font-medium text-faint">
-            ¥
+            {zh ? "¥" : "$"}
           </span>
           <DigitRoller
             value={value}

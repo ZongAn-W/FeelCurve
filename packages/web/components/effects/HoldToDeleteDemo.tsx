@@ -58,8 +58,8 @@ export function HoldToDeleteDemo({
             : `Hold ${seconds} seconds to delete the project`
         }
         messages={{
-          holding: zh ? "按住中，松开取消" : "Holding — release to cancel",
-          cancelled: zh ? "已取消" : "Cancelled",
+          holding: zh ? "按住中，松开取消" : "Holding. Release to cancel.",
+          cancelled: zh ? "已取消" : "Canceled",
           deleted: zh ? "已删除" : "Deleted",
         }}
         deleted={deleted}
@@ -79,7 +79,7 @@ export function HoldToDeleteDemo({
             </button>
           ) : (
             <span className="mono-label">
-              {zh ? `按住 ${seconds} 秒确认` : `Hold ${seconds} s to confirm`}
+              {zh ? `按住 ${seconds} 秒确认` : `Hold ${seconds}s to confirm`}
             </span>
           )}
         </div>
@@ -90,7 +90,7 @@ export function HoldToDeleteDemo({
           <p className="text-[12px] leading-relaxed text-muted">
             {zh
               ? "按住不放，进度环走完才真正删除；中途松开、指针移出或按 Escape 都会取消并退回去。"
-              : "Press and hold until the ring fills; releasing early, leaving the button or pressing Escape cancels and retreats it."}
+              : "Press and hold until the ring fills; releasing early, leaving the button, or pressing Escape cancels and rewinds the ring."}
           </p>
           <p className="mono-label">
             {zh

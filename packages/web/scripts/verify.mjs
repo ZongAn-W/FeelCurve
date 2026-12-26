@@ -407,7 +407,7 @@ try {
 
   await page.screenshot({ path: path.join(OUT, "home-desktop.png"), fullPage: true });
 
-  // ---------- liquid glass button: swatches + squash ----------
+  // ---------- liquid glass button: single aurora backdrop + squash ----------
   await page.goto(`${BASE}/effects/liquid-glass-button`, {
     waitUntil: "domcontentloaded",
   });
@@ -415,44 +415,30 @@ try {
     timeout: 15000,
   });
   const glassSwatches = await page.$$eval("[data-pattern-option]", (nodes) =>
-    nodes.map((node) => node.getAttribute("data-pattern-option")),
+    nodes.length,
   );
   check(
-    "glass stage offers four textures",
-    glassSwatches.length === 4 &&
-      ["medallion", "cloud", "brocade", "aurora"].every((id) =>
-        glassSwatches.includes(id),
-      ),
-    glassSwatches.join(", "),
+    "glass stage has no backdrop picker",
+    glassSwatches === 0,
+    String(glassSwatches),
   );
-  const glassInitial = await page.$eval(
+  const glassBackdrop = await page.$eval(
     "[data-active-pattern]",
     (node) => node.getAttribute("data-active-pattern"),
   );
-  check("glass stage starts on the medallion", glassInitial === "medallion");
-
-  await page.click('[data-pattern-option="cloud"]');
-  const glassSwitched = await waitFor(
-    () =>
-      page.evaluate(
-        () =>
-          document
-            .querySelector("[data-active-pattern]")
-            ?.getAttribute("data-active-pattern") === "cloud",
-      ),
-    3000,
-  );
   check(
-    "clicking a swatch changes the surface under the glass",
-    glassSwitched,
+    "glass stage uses only the aurora backdrop",
+    glassBackdrop === "aurora",
+    String(glassBackdrop),
   );
 
   const glassPrompt = await promptText(page);
   check(
-    "glass prompt keeps the translucency and thickness specs",
+    "glass prompt keeps the single capsule and translucency specs",
     glassPrompt.includes("LiquidGlassButton") &&
-      glassPrompt.includes("backdrop-filter: blur(10px)") &&
-      glassPrompt.includes("9px glass edge"),
+      glassPrompt.includes("backdrop-filter") &&
+      glassPrompt.includes("saturate(1.8) brightness(1.03)") &&
+      !/thickness|glass edge|厚边|厚度/i.test(glassPrompt),
     glassPrompt.slice(0, 120),
   );
 

@@ -229,7 +229,7 @@ function EffectWorkbench({
 
   return (
     <div className="min-h-screen">
-      <TopBar compact />
+      <TopBar compact homeAction />
       <main className={styles.main}>
         <nav
           className={styles.crumbs}

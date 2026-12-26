@@ -57,8 +57,36 @@ EffectSpec + 当前 Params
 
 前端外壳样式位于 `packages/web/app/(swiss)/globals.css`：
 
-- **外壳双主题**：通过 `<html data-theme="light | dark">` 切换全站语义 CSS 变量（`--bg`、`--surface`、`--ink`、`--border`、`--primary`、`--accent` 等）。`layout.tsx` 注入了一段极简同步初始化脚本读取 `localStorage["fc-theme"]`，避免首屏闪烁。
+- **外壳双主题**：通过 `<html data-theme="light | dark">` 切换全站语义 CSS 变量（`--bg`、`--surface`、`--ink`、`--border`、`--primary`、`--accent` 等）。`layout.tsx` 注入了一段极简同步初始化脚本读取 `localStorage["fc-theme"]`（缺省或无效时回退 `dark`），在首帧绘制前设置 `data-theme`，避免的是 CSS 主题配色的首屏闪烁。它不会初始化 React 状态：`Providers` 首次客户端渲染固定以 `theme="light"`、`locale="zh"` 启动，挂载后才从存储同步，因此依赖主题/语言的 DOM（如首页视频素材）在水合前仍按 `light + zh` 输出，详见下文「首页演示视频」。
 - **动效舞台独立作用域（`.demoStage`）**：15 个动效组件自身使用了基于 Tailwind `@theme` 的语义色（`--color-surface`、`--color-line`、`--color-ink` 等）以及各自的圆角和光影。`.demoStage` 仅向内部注入干净的深色或浅色舞台环境变量（`data-stage-theme="dark | light"`），**绝不覆盖组件的 `border-radius`、阴影或内部色彩**，确保每个组件呈现原本的设计质感。
+- **自托管品牌字体**：默认 Swiss 外壳的 `IBM Plex Sans SC`（400 / 500 / 600）与 `Smiley Sans`（400 italic，得意黑）只打包站点实际用到的字形，WOFF2 子集与 OFL 许可位于 `packages/web/app/(swiss)/fonts/`，由同目录的 `fonts.css` 引入。`packages/web/scripts/subset-fonts.py` 扫描 `packages/web` 源码（跳过 `node_modules`、`.next`、`scripts`、`tests`）收集字符，再从 `node_modules/@fontsource` 源字体生成子集。新增中文文案或动效文字引入新字符后需要重新运行脚本，否则缺失字形会回退到系统 CJK 字体；完整命令见 README「字体子集重建」。
+
+### 首页演示视频
+
+首页正常渲染并完成水合后，`HomeHero` 中的工作台是一段静态演示视频：按 `theme × locale` 选择 `public/demos/hero-demo-<theme>-<locale>.mp4` 与对应的 `hero-demo-<theme>-<locale>-poster.webp`。`<video>` 设为 `muted / autoPlay / loop / playsInline`（`preload="metadata"`），外层 `<Link>` 整卡跳转到 `/effects/magnetic-button` 并用 `aria-label` 提供可访问名称；仅面向 PC 视口设计，不单独做移动端布局。
+
+**素材切换时机（已知限制）**：服务端渲染和首次客户端渲染时，`HomeHero` 从 `Providers` 读到的初始状态始终是 `light` + `zh`，因此输出到 HTML 里的 `<video>`、`<source>` 与 `poster` 总是 `hero-demo-light-zh.*`。水合后挂载的 `useEffect` 才读取实际主题与语言并触发重新渲染，用新的 `key` 切换为对应变体，再加载并开始播放。因此深色或英文访客在 JS 完成水合前会先看到浅色中文海报或视频：热缓存下窗口约数百毫秒（线上实测约 0.77 秒切换素材、约 1.4 秒开始播放），冷缓存或慢网络会按 JS 下载时间放大。`layout.tsx` 的主题初始化脚本只设置 `data-theme` 供 CSS 使用，不会提前改变视频源。若要彻底消除这段素材不匹配，需要在 JS 水合前同步修正视频素材（例如早期内联脚本或纯 CSS 选片）；在修复前应将其视为已知首屏限制，而不是由主题初始化脚本已经解决。
+
+原本可交互的工作台抽到 `components/site/HeroWorkbench.tsx`，只在 `/?hero-record=1` 时渲染。`scripts/record-hero-demo.mjs` 通过 `puppeteer-core` 驱动真实鼠标事件操作该工作台：进入磁场→默认参数磁吸→把 `pull` 从 12 拖到 28→把 `stiffness` 从 260 拖到 520→强磁吸→两项参数依次复位→模糊焦点并隐藏录制用假光标→等待弹簧稳定。每次拖动后脚本校验 `input.value` 与提示词数字同步；录制结束时校验按钮几何回到初始位置（首尾可无缝循环）。CDP screencast 按 1440×1000 CSS 像素捕获，裁剪卡片内部 1278×434，由 ffmpeg 编码为 60fps H.264 MP4 并导出 WebP 海报。
+
+工作台卡片（含录制态）不使用可见的组件分隔线，而是用底色层级分区：浅色主题是白卡片叠加浅灰蓝控件底；暗色主题从页面近黑逐级抬到炭灰——左侧工作区为第一层，舞台画布、滑杆容器及右侧顶栏/底栏为更亮的独立底色块。原 1px 边框位置保留为透明占位，视觉上无描边，同时保持 1278×434 的录制裁剪几何不变。
+
+修改 `HeroWorkbench` 文案、主题变量、`HomeHero.module.css` 的工作台外观/底色、磁吸效果参数或演示节奏后，需要运行 `npm run record:hero-demo --workspace @feelcurve/web` 重新生成四份视频和海报（详见根目录 README）。
+
+### 顶栏主题揭示
+
+顶栏的明暗主题按钮直接复用 `components/effects/ThemeReveal.tsx`，而不是另写一份揭示逻辑：`ThemeReveal` 新增可选的 `bare`（去掉演示用的胶囊样式）、`ariaLabel`、`title` 与 `children`（自定义触发内容）属性，默认不传时仍是 `/effects/theme-reveal` 里的演示按钮。`TopBar` 传入 `bare`、原图标按钮的 `className`、`storageKey={THEME_STORAGE_KEY}`（`fc-theme`）与 `onThemeChange={setTheme}`，沿用 Provider 的主题状态；点击后新主题从指针位置以 350ms `ease-out` 的 `clip-path: circle()` 扩散，键盘触发时从按钮中心开始。没有 View Transitions API 时使用 120ms 透明度降级，`prefers-reduced-motion` 下直接切换。揭示期间 Chromium 会把指针命中交给顶层快照，因此 350ms 内的第二次物理鼠标点击不会落到按钮；组件仍保留 `pendingThemeRef` 与 `skipTransition()` 守卫，处理能被送达的快速激活（键盘或程序化触发）。
+
+### 调参页底色分层
+
+`/effects/[slug]` 调参页（`components/detail/*`）沿用与首页工作台一致的“底色代替边框”规则：页面 chrome 不显示可见描边，原 1px 边框位置保留为透明占位，避免布局跳动；只有舞台内 Demo 自身的样式、滑块圆点/轨道等原生控件造型，以及实心主操作按钮保留。
+
+- **`EffectView.module.css`**：顶部工具栏（技术栈下拉、完整/精简/改造分段、状态标签、舞台深浅切换、文档折叠）全部无可见边框。暗色主题按页面 `#070707` → 面板 `#131316` / 提示词主体 `#141417` → 预览卡 `#18181c` → 舞台画布 `#222228`（点阵与顶部高光同首页）逐级提亮；展开的文档正文为 `#18181c`，内部规格项、指南卡与读数块为 `#222228`。舞台画布的新底色只在页面深色且舞台为深色时生效，舞台切到浅色仍使用 `.demoStage[data-stage-theme="light"]` 的浅灰点阵。浅色主题为白色面板，文档正文为 `#eef2f7`，规格项/指南卡为白色块。
+- **`ParamControls.module.css`**：参数面板为 `#131316`（亮色白底）；滑块组、布尔开关组与手感曲线折叠统一放在圆角填充色带中（亮色 `#eef2f7`，暗色 `#1b1b20`），曲线读数块为 `#24242a`（亮色白色）。重置/复制带参链接改用中性填充色，激活的布尔开关与分段按钮统一为 `--primary` 填充 + `--primary-fg` 文字，不再使用绿色描边或蓝字。
+- **`PromptPanel.module.css`**：提示词/源码面板去掉外框与内部横向分隔线，暗色主体 `#141417`，顶栏/底栏 `#202025`，正文代码块 `#1b1b20`，行内代码 `#28282e`；改造版输入区、源码路径与底部说明条同样用填充色块区分。亮色面板为白底，顶栏/底栏与代码块为 `#eef2f7`。`.prompt-inline-code` 的全局 1px 边框在面板内被透明覆盖。
+- **`SpringCurve.tsx`**：统计读数框移除 Tailwind `border` 类，仅保留圆角与底色。
+
+以上外观调整不改变首页视频内容；若再修改首页工作台的底色/文案，仍需重录四套演示视频。
 
 ---
 

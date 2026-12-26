@@ -160,7 +160,7 @@ export function EffectLibrary() {
             {locale === "zh" ? "实时舞台" : "Live demos"} <b>{liveModules.length}</b>
           </span>
           <span className={styles.libraryType} role="listitem">
-            {locale === "zh" ? "已验证" : "Verified"} <b>{liveModules.length}</b>
+            {locale === "zh" ? "源码可看" : "Source included"} <b>{liveModules.length}</b>
           </span>
         </div>
 

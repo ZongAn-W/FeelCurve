@@ -160,6 +160,40 @@
   box-shadow: var(--shadow-card);
 }
 
+/* --- Homepage demo video ------------------------------------------- */
+
+.videoCard {
+  display: block;
+}
+
+.demoLink {
+  display: block;
+  overflow: hidden;
+  border-radius: inherit;
+  color: inherit;
+  line-height: 0;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.demoLink:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+
+.demoVideo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1278 / 434;
+  object-fit: cover;
+  background: var(--surface-subtle);
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
 .stagePane {
   display: flex;
   flex-direction: column;
@@ -477,4 +511,76 @@
 @media (max-width: 640px) {
   .title { max-width: 11ch; font-size: clamp(40px, 12vw, 58px); }
   .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Background-only separation: no visible borders inside the workbench --- */
+.workbenchCard,
+.stagePane,
+.stageCanvas,
+.quickSliders,
+.promptPane .paneBar,
+.stackTag,
+.promptExcerpt code,
+.promptFoot {
+  border-color: transparent;
+}
+
+/* Light theme keeps its existing surfaces; only the former border-only
+   separators get explicit tonal counterparts. */
+:global([data-theme="light"]) .stackTag {
+  background: #e2e8f0;
+}
+:global([data-theme="light"]) .promptExcerpt code {
+  background: #eef2f7;
+}
+:global([data-theme="light"]) .promptFoot {
+  background: #eef2f7;
+}
+
+/* Dark theme — tonal elevation instead of visible borders --------------- */
+:global([data-theme="dark"]) .workbenchCard {
+  border-color: transparent;
+  background: #131316;
+  box-shadow: 0 26px 60px -34px rgba(0, 0, 0, 0.9);
+}
+:global([data-theme="dark"]) .stagePane {
+  border-right-color: transparent;
+  background: #18181c;
+}
+:global([data-theme="dark"]) .workbenchCard .stageCanvas {
+  border-color: transparent;
+  background-color: #222228;
+  background-image: radial-gradient(
+      ellipse 80% 60% at 50% 0%,
+      rgba(255, 255, 255, 0.075),
+      transparent 70%
+    ),
+    radial-gradient(rgba(255, 255, 255, 0.11) 1px, transparent 1px);
+  background-size: 100% 100%, 22px 22px;
+  background-position: center;
+}
+:global([data-theme="dark"]) .quickSliders {
+  border-color: transparent;
+  background: #25252b;
+}
+:global([data-theme="dark"]) .promptPane {
+  background: #141417;
+}
+:global([data-theme="dark"]) .promptPane .paneBar {
+  border-bottom-color: transparent;
+  background: #202025;
+}
+:global([data-theme="dark"]) .stackTag {
+  border-color: transparent;
+  background: #2b2b32;
+  color: #a7a7b2;
+}
+:global([data-theme="dark"]) .promptExcerpt code {
+  border-color: transparent;
+  background: #28282e;
+  color: #f4f4f6;
+}
+:global([data-theme="dark"]) .promptFoot {
+  border-top-color: transparent;
+  background: #202025;
 }

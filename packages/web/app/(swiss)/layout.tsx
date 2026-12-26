@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "FeelCurve · 手感",
     description:
-      "看得上的动效，复制成提示词。带完整规格、文件契约和验收清单的动效提示词库。",
+      "调好动效，复制给 AI。带精确参数、文件范围和验收清单的微交互提示词库。",
     url: "/",
     siteName: "FeelCurve",
     locale: "zh_CN",
@@ -42,7 +42,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "FeelCurve · 手感",
     description:
-      "看得上的动效，复制成提示词。带完整规格、文件契约和验收清单的动效提示词库。",
+      "调好动效，复制给 AI。带精确参数、文件范围和验收清单的微交互提示词库。",
   },
 };
 

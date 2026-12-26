@@ -21,7 +21,7 @@ export const spotlightCardSpec: EffectSpec = {
   },
   description: {
     zh: "指针在卡片表面移动时，一束柔和的径向光跟随指针，1px 边框同步点亮；卡片朝指针方向轻微倾斜，离开后弹回原位。位置只用 CSS 变量与 transform 驱动，不触发重排。",
-    en: "As the pointer moves across the card, a soft radial light follows it and the 1px border lights up with it. The card tilts toward the pointer and springs back when it leaves — driven only by CSS variables and transforms, so nothing reflows.",
+    en: "As the pointer moves across the card, a soft radial light follows it and the 1px border lights up with it. The card tilts toward the pointer and springs back when it leaves, driven only by CSS variables and transforms so nothing reflows.",
   },
   tags: ["pointer", "gradient", "border", "card"],
   params: [
@@ -186,8 +186,8 @@ export const spotlightCardSpec: EffectSpec = {
   verified: {
     status: "pending",
     note: {
-      zh: "提示词与演示已同源生成；尚未在真实 Cursor / Claude Code 项目中做回归。",
-      en: "Demo and prompt share one spec; not yet regression-tested in a real Cursor / Claude Code project.",
+      zh: "提示词与演示共用同一套参数；尚未在真实 Cursor / Claude Code 项目中实测。",
+      en: "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project.",
     },
   },
   checklist: {

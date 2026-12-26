@@ -17,7 +17,7 @@ import styles from "./EffectLibrary.module.css";
 
 const copy = {
   zh: {
-    description: "每一个都可以亲手试。找到喜欢的，再调成你的手感。",
+    description: "每个效果都能直接在卡片里试玩，点进详情页微调参数。",
     search: "搜索效果",
     placeholder: "搜索名称或关键词…",
     clearSearch: "清空搜索",
@@ -30,11 +30,11 @@ const copy = {
     stacksLabel: "技术栈",
     emptyTitle: "没有找到匹配的效果",
     emptyDescription: "换个关键词，或清除筛选看看其他效果。",
-    upcoming: "接下来，还会有更多手感。",
+    upcoming: "更多动效陆续补充中。",
     upcomingName: "滚动视差正在制作中",
   },
   en: {
-    description: "Try every effect live. Find one you like, then make it feel like yours.",
+    description: "Try every effect live, then open any card to tweak its parameters.",
     search: "Search effects",
     placeholder: "Search names or keywords…",
     clearSearch: "Clear search",
@@ -47,7 +47,7 @@ const copy = {
     stacksLabel: "stacks",
     emptyTitle: "No matching effects",
     emptyDescription: "Try a different keyword, or clear your filters to explore more.",
-    upcoming: "More good motion is on the way.",
+    upcoming: "More effects on the way.",
     upcomingName: "Scroll parallax is in the works",
   },
 } as const;

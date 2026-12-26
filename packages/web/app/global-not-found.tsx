@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { GlobalNotFoundView } from "./GlobalNotFoundView";
 
 export const metadata: Metadata = {
   title: "404 · 页面不存在 — FeelCurve",
@@ -120,47 +121,12 @@ const styles = `
 
 export default function GlobalNotFound() {
   return (
-    <html lang="zh-CN">
+    <html lang="zh-CN" suppressHydrationWarning>
       <head>
         <style dangerouslySetInnerHTML={{ __html: styles }} />
       </head>
       <body>
-        <main className="page">
-          <div className="top">
-            <span>
-              <span className="red">404 / NOT FOUND</span> — FEELCURVE
-            </span>
-            <span className="muted">ZÜRICH / SHANGHAI — 2026</span>
-          </div>
-
-          <div className="body">
-            <p className="number" aria-hidden="true">
-              4<span>0</span>4
-            </p>
-            <div className="copy">
-              <h1>
-                <span>这个页面</span>
-                <span style={{ color: "#da291c" }}>不存在。</span>
-              </h1>
-              <p>
-                地址可能写错了，或者页面已经移动。你可以回到新版界面，或者继续使用经典版界面。
-              </p>
-              <div className="actions">
-                <a href="/">
-                  新版首页
-                </a>
-                <a href="/classic">
-                  经典版首页
-                </a>
-              </div>
-            </div>
-          </div>
-
-          <div className="bottom">
-            <span>FEELCURVE / 404</span>
-            <span>MOTION / PROMPT / 2026</span>
-          </div>
-        </main>
+        <GlobalNotFoundView />
       </body>
     </html>
   );

@@ -24,7 +24,7 @@ export const themeRevealSpec: EffectSpec = {
   },
   description: {
     zh: `点击按钮，新主题从指针位置长成一个圆，用 clip-path 铺满整个页面：旧画面在圆外保持静止，DOM 不复用也不复制。${duration}ms 的 ease-out 由 View Transitions API 的 ::view-transition-new(root) 与 Web Animations API 驱动；不支持 View Transitions 的浏览器直接切换，可选的 ${fadeDuration}ms 淡入作为降级。组件默认把主题写回 <html data-theme> 与 localStorage，也接受自定义 target 与回调，因此可以只在一个舞台里切换明暗。`,
-    en: `Clicking the button grows the next theme out of the pointer as a circle: clip-path fills the page while the old frame stays frozen outside it — no DOM is reused or copied. The ${duration}ms ease-out runs on ::view-transition-new(root) through the View Transitions API plus the Web Animations API. Browsers without View Transitions switch instantly, with an optional ${fadeDuration}ms fade as the fallback. The component writes the theme back to <html data-theme> and localStorage by default, and accepts a custom target plus a callback so it can toggle a single stage instead of the whole site.`,
+    en: `Clicking the button grows the next theme out of the pointer as a circle: clip-path fills the page while the old frame stays frozen outside it, so no DOM is reused or copied. The ${duration}ms ease-out runs on ::view-transition-new(root) through the View Transitions API plus the Web Animations API. Browsers without View Transitions switch instantly, with an optional ${fadeDuration}ms fade as the fallback. The component writes the theme back to <html data-theme> and localStorage by default, and accepts a custom target plus a callback so it can toggle a single stage instead of the whole site.`,
   },
   tags: ["theme", "view-transitions", "clip-path"],
   params: [
@@ -75,7 +75,7 @@ export const themeRevealSpec: EffectSpec = {
         ],
         en: [
           'Add `"use client"` at the top of the file; import `flushSync` from `react-dom`.',
-          "Resolve the origin on click: use `clientX` / `clientY` when `event.detail > 0`; a keyboard click (`detail === 0`) uses the centre of the button; when `fromClick` is false use the centre of the target (the whole viewport by default).",
+          "Resolve the origin on click: use `clientX` / `clientY` when `event.detail > 0`; a keyboard click (`detail === 0`) uses the center of the button; when `fromClick` is false use the center of the target (the whole viewport by default).",
           "Feature-detect `document.startViewTransition` first; when it exists run `document.startViewTransition(() => { flushSync(() => applyTheme); })`. `data-theme` and localStorage must be written synchronously inside that callback, otherwise the new snapshot still shows the old theme.",
           'After `transition.ready`, animate `clip-path` on `::view-transition-new(root)` via `document.documentElement.animate(..., { pseudoElement: "::view-transition-new(root)" })`, from `circle(0px at Xpx Ypx)` to `circle(Rpx at Xpx Ypx)`, with the duration and easing from props.',
           'Add `::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }` in a `<style>` tag, otherwise the old page cross-fades too. To scope the reveal to one container, give it a `view-transition-name` and animate `::view-transition-new(<name>)`.',
@@ -106,7 +106,7 @@ export const themeRevealSpec: EffectSpec = {
         en: [
           "`theme-reveal.js` exports `themeReveal(button, options = {})` returning `{ destroy(), toggle() }`; `theme-reveal.css` holds the view-transition pseudo-element rules and the button styling.",
           "There is no React: write the theme synchronously inside the `startViewTransition` update callback. Never defer it with `setTimeout` or `requestAnimationFrame`, or the snapshot still shows the old theme.",
-          "Read the click point from `event.clientX` / `event.clientY`; use the button centre when `event.detail === 0` (keyboard); use the target centre when `fromClick: false`. Compute the radius with the formula below.",
+          "Read the click point from `event.clientX` / `event.clientY`; use the button center when `event.detail === 0` (keyboard); use the target center when `fromClick: false`. Compute the radius with the formula below.",
           "Inside `transition.ready.then()` animate clip-path via `document.documentElement.animate(..., { pseudoElement })`; after `transition.finished` clear the temporary `view-transition-name` and state; on rapid clicks call `skipTransition()` on the stored transition.",
           "`destroy()` removes every listener, cancels the running transition and drops temporary styles. Without View Transitions, switch instantly; when `fade: true`, degrade to a 120ms opacity fade.",
         ],
@@ -161,8 +161,8 @@ export const themeRevealSpec: EffectSpec = {
         ],
         en: [
           'Single-file component with `<script setup lang="ts">`; do not add any dependency.',
-          "Resolve the origin in the click handler: the click point when `clientX` / `clientY` exist, the button centre for keyboard activation, the target centre when `fromClick` is false; then feature-detect `document.startViewTransition`.",
-          "Run `startViewTransition(() => { write dataset.theme and localStorage synchronously })`; never wait for `nextTick` before writing the theme, or the new snapshot still shows the old colours.",
+          "Resolve the origin in the click handler: the click point when `clientX` / `clientY` exist, the button center for keyboard activation, the target center when `fromClick` is false; then feature-detect `document.startViewTransition`.",
+          "Run `startViewTransition(() => { write dataset.theme and localStorage synchronously })`; never wait for `nextTick` before writing the theme, or the new snapshot still shows the old colors.",
           'After `transition.ready`, animate clip-path with `document.documentElement.animate(..., { pseudoElement })`; add `animation: none` for `::view-transition-old(root)` / `::view-transition-new(root)` in the component `<style>`.',
           "`skipTransition()` in `onUnmounted` and remove the temporary `view-transition-name`; with `prefers-reduced-motion: reduce` apply the final theme directly.",
         ],
@@ -173,8 +173,8 @@ export const themeRevealSpec: EffectSpec = {
   verified: {
     status: "pending",
     note: {
-      zh: "提示词与演示已同源生成；尚未在真实 Cursor / Claude Code 项目中做回归。",
-      en: "Demo and prompt share one spec; not yet regression-tested in a real Cursor / Claude Code project.",
+      zh: "提示词与演示共用同一套参数；尚未在真实 Cursor / Claude Code 项目中实测。",
+      en: "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project.",
     },
   },
   checklist: {
@@ -194,7 +194,7 @@ export const themeRevealSpec: EffectSpec = {
       "The boundingBox of `<html>` and of the demo stage is identical before and after the switch — no horizontal scrollbar, layout jump or scroll-position change.",
       "With prefers-reduced-motion: reduce there is no circular expansion and no fade; the theme reaches its final state in ≤1ms.",
       "Tab focuses the toggle button and shows a 2px focus ring, and both Enter and Space complete the switch; the ring is never covered by the reveal animation.",
-      "Zero console errors; rapid clicks never stack two transitions (the old one is cancelled with `skipTransition()`); without View Transitions the theme switches instantly with no translucent leftover.",
+      "Zero console errors; rapid clicks never stack two transitions (the old one is canceled with `skipTransition()`); without View Transitions the theme switches instantly with no translucent leftover.",
     ],
   },
   previewParams: {

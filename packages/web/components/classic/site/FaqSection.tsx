@@ -18,7 +18,7 @@ const copy = {
       },
       {
         q: "复制完之后怎么用？",
-        a: "粘贴给 Claude Code、Cursor 或任何能写代码的 AI。完整版会按文件契约只新建一个文件；改造版会先读你贴进去的源码，再给最小改动方案。",
+        a: "粘贴给 Claude Code、Cursor 或任何能写代码的 AI。完整版会按文件范围限制只新建一个文件；改造版会先读你贴进去的源码，再给最小改动方案。",
       },
       {
         q: "为什么提示词里全是数字？",
@@ -36,21 +36,21 @@ const copy = {
   },
   en: {
     kicker: "FAQ",
-    title: "Before you copy,\nyou might ask",
+    title: "Common\nquestions",
     note: "Something else?",
     link: "Open an issue on GitHub",
     items: [
       {
         q: "Is it free? Do I need an account?",
-        a: "Free, with no copy limit — no account required. Signing in is optional; it currently identifies your account and keeps you signed in, and never limits copying. Every effect, parameter and prompt is generated in your browser.",
+        a: "Free, with no copy limit and no account required. Signing in is optional; it currently identifies your account and keeps you signed in, and never limits copying. Every effect, parameter, and prompt is generated in your browser.",
       },
       {
         q: "What do I do after copying?",
-        a: "Paste it into Claude Code, Cursor or any coding agent. The full variant creates exactly one file under the file contract; retrofit reads the source you paste and proposes the smallest diff.",
+        a: "Paste it into Claude Code, Cursor or any coding agent. The full variant creates exactly one file within the file scope; retrofit reads the source you paste and proposes the smallest diff.",
       },
       {
         q: "Why is the prompt full of numbers?",
-        a: "Those numbers are the feel you just tuned. The prompt explicitly tells the AI not to change them — otherwise the result is no longer the effect you picked.",
+        a: "Those numbers are the exact values you just tuned. The prompt explicitly tells the AI not to change them, so the result matches the effect you picked.",
       },
       {
         q: "Does it support my stack?",

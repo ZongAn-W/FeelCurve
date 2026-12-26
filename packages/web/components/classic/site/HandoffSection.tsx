@@ -8,13 +8,13 @@ const FEATURED = "magnetic-button";
 
 const copy = {
   zh: {
-    kicker: "提示词之后",
-    title: "复制之后，\n落到你的项目里",
+    kicker: "怎么用",
+    title: "贴进你常用的\nAI 工具",
     subtitle: "同一份提示词，三种工作方式。完整版只新建一个文件，改造版只给建议。",
     cards: [
       {
         name: "Claude Code",
-        desc: "在终端里粘贴，按文件契约落盘。",
+        desc: "在终端里粘贴，按指定路径直接生成单文件。",
         lines: ["$ claude", "> paste the prompt", "✓ components/effects/MagneticButton.tsx", "✓ 1 file created · 0 deps added"],
       },
       {
@@ -32,8 +32,8 @@ const copy = {
     ctaHint: "以磁吸按钮为例，复制提示词再粘贴给 AI。",
   },
   en: {
-    kicker: "AFTER THE COPY",
-    title: "Where the prompt\nlands",
+    kicker: "USAGE",
+    title: "Paste into your\nAI coding tool",
     subtitle: "One prompt, three workflows. The full variant adds exactly one file; retrofit only suggests changes.",
     cards: [
       {
@@ -53,7 +53,7 @@ const copy = {
       },
     ],
     cta: "Open a full example",
-    ctaHint: "Start with Magnetic Button — copy the prompt and paste it into your AI.",
+    ctaHint: "Start with Magnetic Button. Copy the prompt and paste it into your AI.",
   },
 } as const;
 

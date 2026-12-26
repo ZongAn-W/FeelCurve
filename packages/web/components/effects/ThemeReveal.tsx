@@ -108,7 +108,14 @@ export type ThemeRevealProps = {
   /** scope the reveal to target by giving its snapshot a view-transition-name */
   viewTransitionName?: string;
   label?: string;
+  /** accessible name for the trigger; defaults to the visible label */
+  ariaLabel?: string;
+  title?: string;
   className?: string;
+  /** render custom trigger content instead of the built-in icon and label */
+  children?: React.ReactNode;
+  /** drop the built-in pill styling so the host can style the trigger itself */
+  bare?: boolean;
   onThemeChange?: (theme: ThemeRevealTheme) => void;
 };
 
@@ -120,7 +127,11 @@ export function ThemeReveal({
   storageKey = C.themes.storageKey,
   viewTransitionName,
   label = "Toggle theme",
+  ariaLabel,
+  title,
   className,
+  children,
+  bare = false,
   onThemeChange,
 }: ThemeRevealProps) {
   const buttonRef = useRef<HTMLButtonElement | null>(null);
@@ -358,51 +369,65 @@ export function ThemeReveal({
         ref={buttonRef}
         type="button"
         onClick={handleClick}
-        aria-pressed={theme === C.themes.light}
+        aria-pressed={bare ? undefined : theme === C.themes.light}
+        aria-label={ariaLabel ?? (children ? undefined : label)}
+        title={title}
         data-theme-state={theme}
-        className={[
-          "inline-flex h-9 select-none items-center gap-2 rounded-full border px-3.5 text-[11.5px] font-medium tracking-[-0.01em] outline-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[#c9f45a]",
-          className ?? "",
-        ]
-          .filter(Boolean)
-          .join(" ")}
-        style={{
-          background: "rgba(127, 127, 127, 0.14)",
-          borderColor: "rgba(127, 127, 127, 0.32)",
-          color: "inherit",
-          touchAction: "manipulation",
-        }}
+        className={
+          bare
+            ? className
+            : [
+                "inline-flex h-9 select-none items-center gap-2 rounded-full border px-3.5 text-[11.5px] font-medium tracking-[-0.01em] outline-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[#c9f45a]",
+                className ?? "",
+              ]
+                .filter(Boolean)
+                .join(" ")
+        }
+        style={
+          bare
+            ? { touchAction: "manipulation" }
+            : {
+                background: "rgba(127, 127, 127, 0.14)",
+                borderColor: "rgba(127, 127, 127, 0.32)",
+                color: "inherit",
+                touchAction: "manipulation",
+              }
+        }
       >
-        <span aria-hidden="true" className="inline-flex">
-          {theme === C.themes.dark ? (
-            <svg
-              width="13"
-              height="13"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-            >
-              <circle cx="12" cy="12" r="4" />
-              <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4" />
-            </svg>
-          ) : (
-            <svg
-              width="13"
-              height="13"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1Z" />
-            </svg>
-          )}
-        </span>
-        <span>{label}</span>
+        {children ?? (
+          <>
+            <span aria-hidden="true" className="inline-flex">
+              {theme === C.themes.dark ? (
+                <svg
+                  width="13"
+                  height="13"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                >
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4" />
+                </svg>
+              ) : (
+                <svg
+                  width="13"
+                  height="13"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1Z" />
+                </svg>
+              )}
+            </span>
+            <span>{label}</span>
+          </>
+        )}
       </button>
     </>
   );

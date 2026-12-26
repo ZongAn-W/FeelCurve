@@ -1,7 +1,8 @@
 "use client";
 
 import * as Sentry from "@sentry/nextjs";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { LOCALE_STORAGE_KEY, type Locale } from "@/lib/i18n";
 
 const PAPER = "#f2efe8";
 const INK = "#111111";
@@ -16,12 +17,25 @@ export default function GlobalError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const [locale, setLocale] = useState<Locale>("zh");
+
   useEffect(() => {
     Sentry.captureException(error);
   }, [error]);
 
+  useEffect(() => {
+    try {
+      const stored = window.localStorage.getItem(LOCALE_STORAGE_KEY);
+      if (stored === "en" || stored === "zh") setLocale(stored);
+    } catch {
+      // Ignore storage access errors.
+    }
+  }, []);
+
+  const zh = locale === "zh";
+
   return (
-    <html lang="zh-CN">
+    <html lang={zh ? "zh-CN" : "en"} suppressHydrationWarning>
       <body
         style={{
           margin: 0,
@@ -103,7 +117,7 @@ export default function GlobalError({
                   letterSpacing: "-0.05em",
                 }}
               >
-                页面出错了
+                {zh ? "页面出错了" : "Something went wrong"}
               </h1>
               <p
                 style={{
@@ -114,7 +128,9 @@ export default function GlobalError({
                   lineHeight: 1.8,
                 }}
               >
-                请重试；如果问题持续出现，可以稍后再来。
+                {zh
+                  ? "请重试；如果问题持续出现，可以稍后再来。"
+                  : "Try again. If this keeps happening, check back in a moment."}
               </p>
               <button
                 type="button"
@@ -140,7 +156,8 @@ export default function GlobalError({
                   textTransform: "uppercase",
                 }}
               >
-                重试 <span style={{ fontSize: "13px", fontWeight: 400 }}>↻</span>
+                {zh ? "重试" : "Try again"}{" "}
+                <span style={{ fontSize: "13px", fontWeight: 400 }}>↻</span>
               </button>
             </div>
           </section>
@@ -159,8 +176,8 @@ export default function GlobalError({
               textTransform: "uppercase",
             }}
           >
-            <span>FEELCURVE / SYSTEM RECOVERY</span>
-            <span>ZÜRICH · SHANGHAI / 2026</span>
+            <span>FEELCURVE / ERROR 500</span>
+            <span>FEELCURVE · 2026</span>
           </div>
         </main>
       </body>

@@ -340,7 +340,7 @@ export function SkeletonShimmerDemo({
       <p className="text-center font-mono text-[9px] uppercase tracking-[0.1em] text-faint">
         {zh
           ? `切换状态：骨架整棵卸载，真实内容占同一个盒子 · ${duration}ms`
-          : `Toggle state — the skeleton unmounts, real content holds the same box · ${duration}ms`}
+          : `Toggle state: the skeleton unmounts and real content holds the same box · ${duration}ms`}
       </p>
         </>
       )}

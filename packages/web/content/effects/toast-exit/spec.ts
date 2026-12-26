@@ -16,12 +16,12 @@ export const toastExitSpec: EffectSpec = {
   category: "layout",
   name: { zh: "浮层退场", en: "Toast Exit" },
   tagline: {
-    zh: "进来时滑得进来，走的时候先停住再离开",
-    en: "Toasts slide in, freeze, then leave on their own axis",
+    zh: "滑入停留，退场前冻结内容再滑出",
+    en: "Slides in, holds, then freezes its text before sliding out",
   },
   description: {
     zh: `右下角的浮动提示：入场从停靠点内侧 translateX(-${TOAST_EXIT.defaults.travel}px) 处淡入并滑到位置（${TOAST_EXIT.defaults.enterMs}ms，${TOAST_EXIT.enterEase}）；停留 ${TOAST_EXIT.defaults.holdMs}ms 后自动退场，或点关闭立刻退场。退场前先给当前文案拍快照，再沿同一轴滑向 translateX(+${TOAST_EXIT.defaults.travel}px) 并淡出（${TOAST_EXIT.defaults.exitMs}ms，${TOAST_EXIT.exitEase}），期间 pointer-events:none 且带 data-exiting，animationend 之后才真正卸载。最多 ${TOAST_EXIT.maxStack} 条垂直堆叠，每条占据固定槽位，谁也不会把别人推着位移；同一段文案还在屏上时不会重复入栈。`,
-    en: `A floating notice in the bottom-right corner: it enters from translateX(-${TOAST_EXIT.defaults.travel}px) and fades in to rest over ${TOAST_EXIT.defaults.enterMs}ms with ${TOAST_EXIT.enterEase}; after ${TOAST_EXIT.defaults.holdMs}ms it leaves on its own, or immediately when dismissed. Before leaving it freezes the current text into a snapshot, then slides out along the same axis to translateX(+${TOAST_EXIT.defaults.travel}px) while fading (${TOAST_EXIT.defaults.exitMs}ms, ${TOAST_EXIT.exitEase}); it is pointer-events:none with data-exiting during the exit and only unmounts on animationend. Up to ${TOAST_EXIT.maxStack} toasts stack vertically in fixed slots — no toast pushes another around — and identical text never stacks twice while it is still on screen.`,
+    en: `A floating notice in the bottom-right corner: it enters from translateX(-${TOAST_EXIT.defaults.travel}px) and fades in to rest over ${TOAST_EXIT.defaults.enterMs}ms with ${TOAST_EXIT.enterEase}; after ${TOAST_EXIT.defaults.holdMs}ms it leaves on its own, or immediately when dismissed. Before leaving it freezes the current text into a snapshot, then slides out along the same axis to translateX(+${TOAST_EXIT.defaults.travel}px) while fading (${TOAST_EXIT.defaults.exitMs}ms, ${TOAST_EXIT.exitEase}); it is pointer-events:none with data-exiting during the exit and only unmounts on animationend. Up to ${TOAST_EXIT.maxStack} toasts stack vertically in fixed slots so no toast pushes another around, and identical text never stacks twice while it is still on screen.`,
   },
   tags: ["toast", "exit", "stack"],
   params: [
@@ -184,8 +184,8 @@ export const toastExitSpec: EffectSpec = {
   verified: {
     status: "pending",
     note: {
-      zh: "提示词与演示已同源生成；尚未在真实 Cursor / Claude Code 项目中做回归。",
-      en: "Demo and prompt share one spec; not yet regression-tested in a real Cursor / Claude Code project.",
+      zh: "提示词与演示共用同一套参数；尚未在真实 Cursor / Claude Code 项目中实测。",
+      en: "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project.",
     },
   },
   checklist: {

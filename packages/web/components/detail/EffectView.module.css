@@ -554,3 +554,117 @@
     display: inline;
   }
 }
+
+/* Tonal workbench — depth comes from surface colours, not component borders */
+.topHeader,
+.statusBadge,
+.statusVerified,
+.selectWrap select,
+.segmented,
+.previewCard,
+.stage[data-stage-theme],
+.stageToggle,
+.disclosure,
+.disclosureBody,
+.specGrid > div,
+.guidance > div,
+.mobileCopy {
+  border-color: transparent;
+}
+
+.selectWrap select:hover,
+.selectWrap select:focus-visible {
+  border-color: transparent;
+}
+
+.disclosure {
+  padding: 0;
+}
+
+.disclosure summary {
+  padding: 14px 20px;
+}
+
+.disclosureBody {
+  border-top-color: transparent;
+  border-radius: 0 0 16px 16px;
+  padding: 18px 20px 22px;
+}
+
+.specGrid {
+  gap: 8px 10px;
+}
+
+.specGrid > div {
+  border-bottom-color: transparent;
+  border-radius: 10px;
+  padding: 9px 12px;
+}
+
+.verification {
+  border-left: 0;
+  border-radius: 10px;
+  padding: 12px 14px;
+  background: var(--accent-soft);
+}
+
+.guidance > div {
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+/* Light theme: white cards on a cool-grey page, with grey-blue blocks inside. */
+:global([data-theme="light"]) .disclosure {
+  background: #ffffff;
+}
+:global([data-theme="light"]) .disclosureBody {
+  background: #eef2f7;
+}
+:global([data-theme="light"]) .specGrid > div,
+:global([data-theme="light"]) .guidance > div {
+  background: #ffffff;
+}
+
+/* Dark theme: page #070707 → resting panels #131316 → raised blocks #18181c/#222228. */
+:global([data-theme="dark"]) .selectWrap select {
+  background: #1a1a1f;
+}
+:global([data-theme="dark"]) .selectWrap select:hover {
+  background: #25252b;
+}
+:global([data-theme="dark"]) .segmented {
+  background: #17171b;
+}
+:global([data-theme="dark"]) .previewCard {
+  background: #18181c;
+  box-shadow: 0 26px 60px -34px rgba(0, 0, 0, 0.9);
+}
+:global([data-theme="dark"]) .stage[data-stage-theme="dark"] {
+  background-color: #222228;
+  background-image: radial-gradient(
+      ellipse 80% 60% at 50% 0%,
+      rgba(255, 255, 255, 0.075),
+      transparent 70%
+    ),
+    radial-gradient(rgba(255, 255, 255, 0.11) 1px, transparent 1px);
+  background-size: 100% 100%, 22px 22px;
+  background-position: center;
+}
+:global([data-theme="dark"]) .stageToggle {
+  background: #131316;
+}
+:global([data-theme="dark"]) .stageToggle button[aria-pressed="true"] {
+  background: #2c2c34;
+  color: var(--ink);
+  box-shadow: none;
+}
+:global([data-theme="dark"]) .disclosure {
+  background: #131316;
+}
+:global([data-theme="dark"]) .disclosureBody {
+  background: #18181c;
+}
+:global([data-theme="dark"]) .specGrid > div,
+:global([data-theme="dark"]) .guidance > div {
+  background: #222228;
+}

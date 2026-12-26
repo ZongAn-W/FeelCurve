@@ -20,7 +20,7 @@ export const digitRollerSpec: EffectSpec = {
   },
   description: {
     zh: `金额或指标换值时，把数字逐位拆成一个个独立的纵向滚轴：每一位都在自己的窗口里沿 0–9 轨道向上滚，至少滚 ${DIGIT_ROLLER.defaults.cycles} 整圈，再在 ${DIGIT_ROLLER.defaults.duration}ms 总时长内停到目标数字；相邻数字按 ${DIGIT_ROLLER.defaults.stagger}ms 错峰启动，整串数字像老虎机一样依次落定。只改每根滚轴的 translateY，滚动中换目标会从当前半格位置继续，窗口高度与数字宽度始终锁定；reduced-motion 时直接落位。`,
-    en: `When a price or metric changes, the number is split into one independent vertical reel per digit. Each reel travels its own 0–9 track, covers at least ${DIGIT_ROLLER.defaults.cycles} full lap and lands on the target digit within a ${DIGIT_ROLLER.defaults.duration}ms total roll; neighbouring digits start ${DIGIT_ROLLER.defaults.stagger}ms apart so the string settles like a slot machine. Only each reel's translateY changes, retargeting mid-flight continues from the current fractional row, the window height and digit width stay locked, and reduced motion jumps straight to the result.`,
+    en: `When a price or metric changes, the number is split into one independent vertical reel per digit. Each reel travels its own 0–9 track, covers at least ${DIGIT_ROLLER.defaults.cycles} full lap and lands on the target digit within a ${DIGIT_ROLLER.defaults.duration}ms total roll; neighboring digits start ${DIGIT_ROLLER.defaults.stagger}ms apart so the string settles like a slot machine. Only each reel's translateY changes, retargeting mid-flight continues from the current fractional row, the window height and digit width stay locked, and reduced motion jumps straight to the result.`,
   },
   tags: ["number", "odometer", "roll", "reel"],
   params: [
@@ -171,8 +171,8 @@ export const digitRollerSpec: EffectSpec = {
   verified: {
     status: "pending",
     note: {
-      zh: "提示词与演示已同源生成；尚未在真实 Cursor / Claude Code 项目中做回归。",
-      en: "Demo and prompt share one spec; not yet regression-tested in a real Cursor / Claude Code project.",
+      zh: "提示词与演示共用同一套参数；尚未在真实 Cursor / Claude Code 项目中实测。",
+      en: "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project.",
     },
   },
   checklist: {
@@ -187,9 +187,9 @@ export const digitRollerSpec: EffectSpec = {
     ],
     en: [
       "Every digit rolls on a value change (including digits whose target is unchanged), and only track transforms change; window height, digit width and the overall layout stay fixed.",
-      "Total time equals duration exactly: the first digit starts immediately, neighbours follow the specified stagger (capped at 45% of the total), the last digit settles exactly at duration, and every window shows its target digit at the end.",
+      "Total time equals duration exactly: the first digit starts immediately, neighbors follow the specified stagger (capped at 45% of the total), the last digit settles exactly at duration, and every window shows its target digit at the end.",
       "Every reel travels at least cycles full laps; a digit whose target is unchanged still makes one full lap, then normalizes by taking the row modulo 10 without a visual jump.",
-      "A second value change mid-flight continues from the half-row currently on screen — it never restarts from the top or jumps to the new row; the old rAF is cancelled so two frames never write the same track.",
+      "A second value change mid-flight continues from the half-row currently on screen — it never restarts from the top or jumps to the new row; the old rAF is canceled so two frames never write the same track.",
       "Digits use tabular-nums inside fixed-width windows; commas / minus signs / currency symbols stay static; non-finite values render as static text with no reels.",
       "Under prefers-reduced-motion a change lands on the target in ≤1ms without creating a rAF; the first paint never animates; Next / Reset are keyboard operable with a visible focus ring.",
       "Screen readers read the complete value once while reel tracks are aria-hidden; zero console errors; no rAF or timer survives unmount.",

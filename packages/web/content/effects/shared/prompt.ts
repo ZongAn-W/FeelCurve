@@ -86,7 +86,7 @@ export function assembleFull(sections: FullSections): string {
     heading(en ? "TASK" : "任务"),
     sections.task,
     "",
-    heading(en ? "FILE CONTRACT" : "文件契约"),
+    heading(en ? "FILE SCOPE" : "文件范围"),
     ...sections.contract,
     "",
   );
@@ -159,13 +159,13 @@ export function assembleRetrofit(sections: RetrofitSections): string {
     heading(en ? "ROLE" : "角色"),
     en
       ? `You are retrofitting an existing component in a project that uses ${sections.context}. Do not rewrite it — add the interaction and keep everything else.`
-      : `你会改造一个已有组件，项目使用 ${sections.context}。不要重写这个组件——只把动效加进去，其余保持不变。`,
+      : `请改造下面这个已有组件，项目技术栈是 ${sections.context}。不要重写整个组件，只把动效加进去，其余保持不变。`,
     "",
     heading(en ? "MY EXISTING COMPONENT" : "我的现有组件"),
     hasSource
       ? en
         ? "The code below is the real component I pasted. Preserve its public props, markup structure and visual design."
-        : "下面的代码块是我实际粘贴的现有组件。保留它的对外 props、结构（markup）与视觉。"
+        : "下面的代码块是我实际粘贴的现有组件。请保留原有 props、DOM 结构和样式。"
       : en
         ? "No component source was provided. Ask me to paste the full component before writing any code. Do not treat placeholder text as source, and do not guess the component."
         : "我没有提供现有组件源码。先向我索取完整组件，再动手写代码；不要把任何占位文字当成源码，也不要猜测组件内容。",
@@ -185,7 +185,7 @@ export function assembleRetrofit(sections: RetrofitSections): string {
     heading(en ? "CHANGE" : "改动"),
     sections.task,
     "",
-    heading(en ? "FILE CONTRACT" : "文件契约"),
+    heading(en ? "FILE SCOPE" : "文件范围"),
     hasSource
       ? en
         ? "- Modify only the file I pasted. Keep its export name, props API and styles."
