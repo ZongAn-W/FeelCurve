@@ -56,7 +56,7 @@ export function ParamControls({
       <p className={styles.description}>
         {locale === "zh"
           ? "边调边看，提示词同步更新。"
-          : "Tune it live. The prompt updates with you."}
+          : "Adjust the sliders; the prompt updates live."}
       </p>
 
       <div className={styles.numbers}>

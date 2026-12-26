@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "FeelCurve · 手感 / Classic",
   description:
-    "FeelCurve 经典版：看得上的动效，复制成提示词。带完整规格、文件契约和验收清单的动效提示词库。",
+    "FeelCurve 经典版：调好动效，复制给 AI。带精确参数、文件范围和验收清单的微交互提示词库。",
   robots: { index: false, follow: true },
   alternates: {
     canonical: "/classic",

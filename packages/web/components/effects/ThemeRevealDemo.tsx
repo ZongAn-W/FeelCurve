@@ -210,7 +210,7 @@ export function ThemeRevealDemo({
             {zh ? "布局 / 主题切换" : "LAYOUT / THEME TOGGLE"}
           </p>
           <h3 className="tr-title">
-            {zh ? "把主题画成一个圆" : "Paint the theme as a circle"}
+            {zh ? "从点击处圆形切主题" : "Circular theme switch from click"}
           </h3>
           <p className="tr-copy">
             {zh
@@ -274,7 +274,7 @@ export function ThemeRevealDemo({
               : "origin: click"
             : zh
               ? "起点：舞台中心"
-              : "origin: centre"}
+              : "origin: center"}
         </span>
         {!fade ? (
           <span className="tr-chip">

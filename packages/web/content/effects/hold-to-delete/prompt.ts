@@ -41,7 +41,7 @@ function specLines(p: HoldValues, lang: Locale): string[] {
       `- Button box: ${B.button.width}px × ${B.button.height}px, border-radius ${B.button.radius}px, padding 0 ${B.button.paddingX}px, font-size ${B.button.fontSize}px, ${B.button.gap}px icon/label gap. This box is locked and must never animate.`,
       `- Progress ring: an SVG overlay ${B.ring.outset}px outside the button box, stroke ${p.ringWidth}px (the ringWidth param), pathLength 100, perimeter ≈ ${perimeter}px user units, drawn clockwise from the top with round caps; dashed so that the visible arc is \`stroke-dashoffset = 100 × (1 − progress)\` and the track stays ${B.colors.ringTrack}.`,
       `- Hold: on pointerdown (or keydown Space / Enter) the progress goes from 0 to 1 linearly over ${n(p.holdMs)}ms. Only a full ring confirms — the delete fires on the frame progress reaches exactly 1, once.`,
-      `- Cancel: releasing early, pointerleave, pointercancel, keyup or Escape stops the countdown and retreats the ring to empty over at most ${n(p.resetMs)}ms (proportional to the progress already shown), then removes the inline transition. Nothing is deleted.`,
+      `- Cancel: releasing early, pointerleave, pointercancel, keyup or Escape stops the countdown and rewinds the ring to empty over at most ${n(p.resetMs)}ms (proportional to the progress already shown), then removes the inline transition. Nothing is deleted.`,
       `- Deleted frame: border ${B.colors.deleted.border}, background ${B.colors.deleted.background}, text ${B.colors.deleted.text}, check icon and the copy "已删除 / Deleted"; the ring is removed (dashoffset 100). The demo offers Undo, which resets to idle and re-arms the hold.`,
       `- Idle visuals: border ${B.colors.idle.border}, background ${B.colors.idle.background}, text ${B.colors.idle.text}; while holding, border ${B.colors.holding.border} and background ${B.colors.holding.background}; the progress stroke is ${B.colors.ringProgress}, turning ${B.colors.ringComplete} on completion.`,
       "- Only `stroke-dashoffset`, `transform`, `opacity`, `background-color`, `border-color` and `color` may change. Never animate width, height, top, left, margin or padding.",
@@ -62,34 +62,34 @@ function behaviorLines(stack: PromptStack, p: HoldValues, lang: Locale): string[
   const cleanup =
     stack === "auto"
       ? lang === "en"
-        ? "- Use the detected host lifecycle to cancel the progress frame loop and retreat timer, remove pointer and keyboard listeners including any window keyup listener, and restore temporary styles; never update state after teardown."
+        ? "- Use the detected host lifecycle to cancel the progress frame loop and rewind timer, remove pointer and keyboard listeners including any window keyup listener, and restore temporary styles; never update state after teardown."
         : "- 按识别出的宿主生命周期取消进度帧循环与回退计时器，移除指针和键盘监听（包括可能的 window keyup 监听），并还原临时样式；销毁后不要更新状态。"
       : stack === "vanilla"
       ? lang === "en"
-        ? "- Remove every listener inside `destroy()`, cancel the rAF and the retreat timer, and restore all inline styles so nothing keeps running after teardown."
+        ? "- Remove every listener inside `destroy()`, cancel the rAF and the rewind timer, and restore all inline styles so nothing keeps running after teardown."
         : "- 所有监听都在 `destroy()` 中移除，取消 rAF 与回退 timer，并还原所有行内样式；销毁后不允许有任何逻辑继续运行。"
       : stack === "vue"
         ? lang === "en"
-          ? "- Clean up in `onUnmounted`: cancel the rAF, clear the retreat timer and remove the window-level keyup listener."
+          ? "- Clean up in `onUnmounted`: cancel the rAF, clear the rewind timer and remove the window-level keyup listener."
           : "- 在 `onUnmounted` 中清理：取消 rAF、清掉回退 timer，并移除 window 级 keyup 监听。"
         : stack === "gsap"
           ? lang === "en"
             ? "- Kill the progress tween on every cancel and on unmount; never create a tween per pointermove."
             : "- 每次取消和卸载时都 kill 进度补间；绝不在每次 pointermove 里新建补间。"
           : lang === "en"
-            ? "- Clean up on unmount: cancel the rAF, clear the retreat timer and leave no state updates after teardown."
+            ? "- Clean up on unmount: cancel the rAF, clear the rewind timer and leave no state updates after teardown."
             : "- 卸载时清理：取消 rAF、清掉回退 timer，销毁后不要有任何状态更新。";
 
   if (lang === "en") {
     return [
       "- The trigger is a real `<button type=\"button\">`; pointerdown / keydown start the countdown and pointerup / pointerleave / pointercancel / keyup / Escape cancel it.",
-      `- Text state machine: idle --pointerdown | keydown(Space/Enter)--> holding (progress 0 → 1 linearly over ${n(p.holdMs)}ms, rAF driver) --> confirmed (progress hit exactly 1, onConfirm fired once) --> deleted; holding --pointerup | pointerleave | pointercancel | keyup | Escape--> cancelling (ring retreats over ≤${n(p.resetMs)}ms) --> idle; deleted --undo--> idle; any state --reduced motion--> same hold duration, only the state transitions collapse to ≤1ms.`,
+      `- Text state machine: idle --pointerdown | keydown(Space/Enter)--> holding (progress 0 → 1 linearly over ${n(p.holdMs)}ms, rAF driver) --> confirmed (progress hit exactly 1, onConfirm fired once) --> deleted; holding --pointerup | pointerleave | pointercancel | keyup | Escape--> canceling (ring rewinds over ≤${n(p.resetMs)}ms) --> idle; deleted --undo--> idle; any state --reduced motion--> same hold duration, only the state transitions collapse to ≤1ms.`,
       "- Guard re-entry: while a hold is active ignore further pointerdown / repeated keydown (`event.repeat`), and after confirmation do not start another hold until the parent resets. Never set `disabled` — it would drop focus.",
       stack === "auto"
         ? "- Drive progress with one `requestAnimationFrame` loop that writes `stroke-dashoffset` directly; do not rerender the component or update reactive state every frame, and do not chain timeouts."
         : "- Drive progress with one `requestAnimationFrame` loop that writes `stroke-dashoffset` directly; do not put the running progress into React state and do not chain timeouts.",
-      `- Cancel path: stop the rAF, add \`transition: stroke-dashoffset ${n(p.resetMs)}ms linear\` and retreat the ring to empty at the ratio already shown, then remove the inline transition after the retreat ends.`,
-      "- Keyboard and a11y: the button is focusable, `aria-label` states how many seconds to hold, an `aria-live=\"polite\"` node announces start / cancelled / deleted, focus-visible outline is 2px #C9F45A at 3px offset, and the accessible name never changes mid-gesture.",
+      `- Cancel path: stop the rAF, add \`transition: stroke-dashoffset ${n(p.resetMs)}ms linear\` and rewind the ring to empty at the ratio already shown, then remove the inline transition after the rewind ends.`,
+      "- Keyboard and a11y: the button is focusable, `aria-label` states how many seconds to hold, an `aria-live=\"polite\"` node announces start / canceled / deleted, focus-visible outline is 2px #C9F45A at 3px offset, and the accessible name never changes mid-gesture.",
       `- prefers-reduced-motion: keep holdMs at ${n(p.holdMs)}ms and the linear progress in real time; only the cancel / delete visual state changes collapse to ≤1ms. A destructive delay must not be shortened.`,
       cleanup,
     ];
@@ -147,9 +147,9 @@ function forbiddenLines(
     return [
       "- Do not change the interaction semantics, the accessible name or when the delete actually fires; this is a visual upgrade of the same destructive action, not a new interaction.",
       "- Do not animate width, height, top, left, margin or padding frame by frame — the button box is locked and the ring is an absolute overlay.",
-      "- Do not chain `setTimeout`s or drive progress with `setInterval`; one rAF loop, cancelled on release and unmount.",
+      "- Do not chain `setTimeout`s or drive progress with `setInterval`; one rAF loop, canceled on release and unmount.",
       holdRule,
-      "- Do not use `disabled`, `pointer-events: none` or `setPointerCapture` in a way that stops pointerleave / pointercancel from cancelling the hold.",
+      "- Do not use `disabled`, `pointer-events: none` or `setPointerCapture` in a way that stops pointerleave / pointercancel from canceling the hold.",
       "- Do not fire `onConfirm` twice, and never confirm on pointerup before the ring is completely full.",
       "- No TODOs, no `// rest of the code`, no `any`, no console.log, no commented-out experiments.",
       "- Do not hardcode a hold or reset duration other than the `holdMs` / `resetMs` props (falling back to the documented defaults).",
@@ -179,12 +179,12 @@ const acceptanceLines = (lang: Locale): string[] => spec.checklist[lang];
 
 function compactRules(stack: Stack, p: HoldValues, lang: Locale): string[] {
   const en = [
-    `- Hold ${n(p.holdMs)}ms to delete: the ${B.defaults.ringWidth}px ring fills linearly and must reach exactly 100% before \`onConfirm\` fires once; early release / pointerleave / pointercancel / keyup / Escape retreats it over ${n(p.resetMs)}ms.`,
+    `- Hold ${n(p.holdMs)}ms to delete: the ${B.defaults.ringWidth}px ring fills linearly and must reach exactly 100% before \`onConfirm\` fires once; early release / pointerleave / pointercancel / keyup / Escape rewinds it over ${n(p.resetMs)}ms.`,
     `- The ${B.button.width}px × ${B.button.height}px box never changes; the ring is an absolute SVG overlay with \`pathLength={100}\` and \`stroke-dashoffset\` progress.`,
     "- Never `disabled`; keep the native button, focus-visible, aria-label with the hold seconds and an aria-live status; guard re-entry while holding.",
     "- Reduced motion must not shorten the countdown; only the cancel / delete state transitions collapse to ≤1ms.",
     stack === "vanilla"
-      ? "- Zero dependencies: rAF for progress, CSS transition only for the retreat; expose `holdToDelete(root, options)` returning `{ reset, destroy }`."
+      ? "- Zero dependencies: rAF for progress, CSS transition only for the rewind; expose `holdToDelete(root, options)` returning `{ reset, destroy }`."
       : stack === "gsap"
         ? "- One `gsap.fromTo` on `stroke-dashoffset` with `ease: \"none\"`; kill it on cancel / unmount, and use Motion nowhere."
         : stack === "vue"
@@ -238,7 +238,7 @@ export function buildHoldToDeletePrompt({
 
   const task =
     lang === "en"
-      ? `Build a hold-to-confirm delete button inside a ${B.button.width}px × ${B.button.height}px box. Pressing fills a ${p.ringWidth}px progress ring linearly over ${n(p.holdMs)}ms; only a full ring fires the delete once. Releasing early, leaving the button or cancelling with the keyboard retreats the ring over ${n(p.resetMs)}ms and deletes nothing. The button is a real focusable <button>: holding Space / Enter starts the countdown, keyup cancels and Escape aborts. After deletion the button shows a green "Deleted" frame; the demo offers Undo. Never shorten the countdown for reduced motion.`
+      ? `Build a hold-to-confirm delete button inside a ${B.button.width}px × ${B.button.height}px box. Pressing fills a ${p.ringWidth}px progress ring linearly over ${n(p.holdMs)}ms; only a full ring fires the delete once. Releasing early, leaving the button or canceling with the keyboard rewinds the ring over ${n(p.resetMs)}ms and deletes nothing. The button is a real focusable <button>: holding Space / Enter starts the countdown, keyup cancels and Escape aborts. After deletion the button shows a green "Deleted" frame; the demo offers Undo. Never shorten the countdown for reduced motion.`
       : `实现一个长按确认删除按钮，按钮盒 ${B.button.width}px × ${B.button.height}px。按下后 ${p.ringWidth}px 的进度环在 ${n(p.holdMs)}ms 内线性填满，只有填满才触发一次删除；提前松开、指针移出按钮或用键盘取消，环在 ${n(p.resetMs)}ms 内退回且不删除。按钮是真实的 <button>：按住 Space / Enter 开始计时，keyup 取消、Escape 作废；删除后变成绿色"已删除"帧，demo 提供撤销。reduced motion 下也不允许缩短倒计时。`;
 
   const codeFence = stack === "vanilla" ? "js" : stack === "vue" ? "vue" : "tsx";

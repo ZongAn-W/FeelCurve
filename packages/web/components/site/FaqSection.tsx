@@ -42,7 +42,7 @@ const copy = {
     items: [
       {
         q: "Is it free? Do I need an account?",
-        a: "Free with no copy limits — no account needed. Everything runs in your browser.",
+        a: "Free with no copy limits and no account needed. Everything runs in your browser.",
       },
       {
         q: "How do I use the copied prompt?",

@@ -1,0 +1,280 @@
+"use client";
+
+import Link from "next/link";
+import { TopBar } from "@/components/classic/site/TopBar";
+import { useLocale } from "@/components/providers/Providers";
+import { ICP_LICENSE, ICP_LICENSE_URL } from "@/lib/site-info";
+
+const CONTACT_EMAIL = "3032441139@qq.com";
+
+const sectionClass = "border-t border-line pt-6";
+const headingClass = "text-[18px] font-medium tracking-[-0.01em] text-ink";
+const bodyClass = "mt-3 text-[14px] leading-7 text-muted";
+const listClass =
+  "mt-3 list-disc space-y-2 pl-5 text-[14px] leading-7 text-muted marker:text-accent";
+const linkClass =
+  "break-words text-accent underline decoration-accent/40 underline-offset-4 transition-colors hover:text-ink";
+const codeClass =
+  "rounded bg-white/[0.06] px-1.5 py-0.5 font-mono text-[12px] text-ink";
+
+export function PrivacyView() {
+  const { locale } = useLocale();
+  const zh = locale === "zh";
+
+  return (
+    <div className="min-h-screen">
+      <TopBar />
+      <main className="mx-auto w-full max-w-[860px] px-5 pb-20 pt-12 sm:px-6 sm:pt-16">
+        <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-accent">
+          Privacy
+        </p>
+        <h1 className="mt-4 text-[32px] font-medium tracking-[-0.03em] text-ink sm:text-[40px]">
+          {zh ? "隐私说明" : "Privacy"}
+        </h1>
+        <p className="mt-3 text-[13px] text-faint">
+          {zh ? "最近更新：" : "Last updated: "}
+          <time dateTime="2026-11-11">2026-11-11</time>
+        </p>
+
+        {zh ? (
+          <>
+            <p className="mt-6 max-w-[68ch] text-[14px] leading-7 text-muted">
+              本页说明 FeelCurve（https://feelcurve.com）当前实际处理的数据。浏览、调参和复制提示词不要求登录；你可以选择用邮箱密码或 GitHub 创建账号。本站不提供支付或上传功能，提示词正文和源码不会发送到统计或错误上报服务。
+            </p>
+
+            <div className="mt-10 space-y-9">
+              <section className={sectionClass}>
+                <h2 className={headingClass}>1. 账号与登录（可选）</h2>
+                <p className={bodyClass}>
+                  不登录也可以使用效果库、调参和复制提示词。注册或登录时，我们会处理以下数据：
+                </p>
+                <ul className={listClass}>
+                  <li>
+                    邮箱地址。使用邮箱注册时，还会保存你填写的昵称（可选）和密码哈希（bcrypt）；本站不保存明文密码。
+                  </li>
+                  <li>
+                    使用 GitHub 登录时，从 GitHub 接收账号 ID、已验证邮箱、昵称和头像地址，用于创建或关联账号。授权过程会将浏览器跳转到 GitHub，GitHub 对数据的处理适用其隐私政策。
+                  </li>
+                  <li>
+                    登录会话 Cookie <code className={codeClass}>fc_session</code>
+                    （httpOnly、SameSite=Lax，有效期 7 天），以及 GitHub 授权过程中的临时 Cookie{" "}
+                    <code className={codeClass}>fc_github_state</code>
+                    （10 分钟）。它们只用于保持登录和防止授权请求被伪造，不用于广告跟踪。
+                  </li>
+                  <li>
+                    账号数据用于识别账号和保持登录状态；除法律要求或保障服务安全外，不会出售或分享给第三方。
+                  </li>
+                  <li>
+                    账号数据保留至你要求删除账号。可发送邮件至下方联系邮箱申请删除，删除后无法恢复。目前暂未提供邮箱验证、找回密码或账号自助删除功能。
+                  </li>
+                </ul>
+              </section>
+
+              <section className={sectionClass}>
+                <h2 className={headingClass}>2. 访问日志</h2>
+                <p className={bodyClass}>
+                  站点由 Nginx 提供服务，会记录访问时间、IP 地址、请求路径、HTTP 状态、来源页面以及浏览器/设备信息。这些日志用于安全防护、故障排查和了解站点可用性。
+                </p>
+                <p className={bodyClass}>
+                  保留期：Nginx 日志按日轮转，保留 14 个归档，约 15 天；应用进程日志由 PM2 轮转，最多保留 14 个文件，单文件上限 10MB。
+                </p>
+              </section>
+
+              <section className={sectionClass}>
+                <h2 className={headingClass}>3. 匿名访问统计（当前启用）</h2>
+                <p className={bodyClass}>
+                  本站使用 Umami Cloud 统计页面访问，记录页面路径、来源、浏览器/操作系统、国家或地区，以及复制提示词时的
+                  <code className={codeClass}>copy_prompt</code>
+                  事件。该事件只包含效果标识、复制入口、技术栈、版本和提示词语言，不包含提示词正文、源码、邮箱或账号信息。
+                </p>
+                <p className={bodyClass}>
+                  用途是了解哪些效果和页面被使用，以改进内容与交互。Umami 不使用 Cookie 做跨站跟踪；Umami Cloud 的 Hobby 计划保留统计数据 6 个月。
+                </p>
+                <p className={bodyClass}>
+                  第三方：Umami Cloud（
+                  <a
+                    className={linkClass}
+                    href="https://umami.is/"
+                    target="_blank"
+                    rel="noreferrer noopener"
+                  >
+                    umami.is
+                  </a>
+                  ）。
+                </p>
+              </section>
+
+              <section className={sectionClass}>
+                <h2 className={headingClass}>4. 错误上报（当前未启用）</h2>
+                <p className={bodyClass}>
+                  代码中已预留 Sentry 错误上报，但当前 DSN 为空，因此不会向 Sentry 发送错误。未来如启用，异常时可能发送错误堆栈、页面 URL、浏览器/设备信息；配置为不采集用户信息、不采集请求体，也不主动附加提示词或源码。保留期以 Sentry 项目设置为准。
+                </p>
+                <p className={bodyClass}>
+                  第三方：Sentry（
+                  <a
+                    className={linkClass}
+                    href="https://sentry.io/"
+                    target="_blank"
+                    rel="noreferrer noopener"
+                  >
+                    sentry.io
+                  </a>
+                  ，当前未启用）。
+                </p>
+              </section>
+
+              <section className={sectionClass}>
+                <h2 className={headingClass}>5. 主机与第三方服务</h2>
+                <p className={bodyClass}>
+                  站点运行在阿里云 ECS 上；主机商可能按云服务条款处理基础网络与安全日志。使用 GitHub 登录时，GitHub 会作为第三方身份提供方参与（见第 1 节）。除上文列出的 Umami Cloud、Sentry、GitHub 和阿里云外，本站没有接入广告、画像或其他第三方跟踪服务。
+                </p>
+              </section>
+
+              <section className={sectionClass}>
+                <h2 className={headingClass}>6. 联系</h2>
+                <p className={bodyClass}>
+                  如对数据处理有疑问，可发送邮件至{" "}
+                  <a className={linkClass} href={`mailto:${CONTACT_EMAIL}`}>
+                    {CONTACT_EMAIL}
+                  </a>
+                  。
+                </p>
+                <p className={bodyClass}>
+                  如果你主动发邮件，我们会收到你的邮箱地址和邮件内容，仅用于回复该问题。
+                </p>
+              </section>
+            </div>
+          </>
+        ) : (
+          <>
+            <p className="mt-6 max-w-[68ch] text-[14px] leading-7 text-muted">
+              This page describes the data FeelCurve (https://feelcurve.com) currently handles. Browsing, tuning parameters, and copying prompts do not require an account. You may optionally sign up with email and password or GitHub. This site has no payments or file uploads, and prompt text and source code are never sent to analytics or error reporting.
+            </p>
+
+            <div className="mt-10 space-y-9">
+              <section className={sectionClass}>
+                <h2 className={headingClass}>1. Accounts &amp; Sign-in (optional)</h2>
+                <p className={bodyClass}>
+                  You can browse the library, tune parameters, and copy prompts without signing in. If you register or sign in, we process:
+                </p>
+                <ul className={listClass}>
+                  <li>
+                    Your email address. Email sign-up also stores an optional display name and a bcrypt password hash; plaintext passwords are never stored.
+                  </li>
+                  <li>
+                    With GitHub sign-in, we receive your GitHub account ID, verified email, display name, and avatar URL to create or link your account. Authorization redirects through GitHub and is subject to GitHub&apos;s privacy policy.
+                  </li>
+                  <li>
+                    Session cookie <code className={codeClass}>fc_session</code> (httpOnly, SameSite=Lax, 7 days) and a temporary GitHub OAuth cookie{" "}
+                    <code className={codeClass}>fc_github_state</code> (10 minutes). These are only used to keep you signed in and prevent CSRF, never for ad tracking.
+                  </li>
+                  <li>
+                    Account data is used only to identify your account and maintain sessions. It is never sold or shared with third parties except as required by law or to protect service security.
+                  </li>
+                  <li>
+                    Account data is kept until you ask us to delete it. Email the contact address below to request permanent deletion. Email verification, password reset, and self-serve deletion are not available yet.
+                  </li>
+                </ul>
+              </section>
+
+              <section className={sectionClass}>
+                <h2 className={headingClass}>2. Access Logs</h2>
+                <p className={bodyClass}>
+                  The site is served behind Nginx, which logs request timestamps, IP addresses, paths, HTTP status codes, referrers, and browser/device user agents. Logs are used for security, debugging, and uptime monitoring.
+                </p>
+                <p className={bodyClass}>
+                  Retention: Nginx logs rotate daily and keep 14 archives (~15 days). Application process logs rotate via PM2, keeping up to 14 files capped at 10MB each.
+                </p>
+              </section>
+
+              <section className={sectionClass}>
+                <h2 className={headingClass}>3. Anonymous Analytics (active)</h2>
+                <p className={bodyClass}>
+                  We use Umami Cloud to count page views, recording paths, referrers, browser/OS, country or region, and{" "}
+                  <code className={codeClass}>copy_prompt</code> events when you copy a prompt. That event only includes the effect slug, copy location, stack, prompt variant, and prompt language. It never contains prompt text, source code, email addresses, or account data.
+                </p>
+                <p className={bodyClass}>
+                  Analytics help us see which effects and pages are useful. Umami does not use cross-site tracking cookies, and Umami Cloud&apos;s Hobby plan retains data for 6 months.
+                </p>
+                <p className={bodyClass}>
+                  Provider: Umami Cloud (
+                  <a
+                    className={linkClass}
+                    href="https://umami.is/"
+                    target="_blank"
+                    rel="noreferrer noopener"
+                  >
+                    umami.is
+                  </a>
+                  ).
+                </p>
+              </section>
+
+              <section className={sectionClass}>
+                <h2 className={headingClass}>4. Error Reporting (disabled)</h2>
+                <p className={bodyClass}>
+                  Sentry error reporting is wired into the codebase, but the DSN is currently empty so no errors are sent. If enabled in the future, crash reports may include stack traces, page URLs, and browser/device info; it is configured to exclude user identity, request bodies, prompts, and source code. Retention follows Sentry project settings.
+                </p>
+                <p className={bodyClass}>
+                  Provider: Sentry (
+                  <a
+                    className={linkClass}
+                    href="https://sentry.io/"
+                    target="_blank"
+                    rel="noreferrer noopener"
+                  >
+                    sentry.io
+                  </a>
+                  , currently disabled).
+                </p>
+              </section>
+
+              <section className={sectionClass}>
+                <h2 className={headingClass}>5. Hosting &amp; Third-Party Services</h2>
+                <p className={bodyClass}>
+                  The site runs on Alibaba Cloud ECS, which may process infrastructure network and security logs under its terms. GitHub acts as an identity provider if you use GitHub sign-in (see Section 1). Aside from Umami Cloud, Sentry, GitHub, and Alibaba Cloud, no ad networks, profiling scripts, or other third-party trackers are used.
+                </p>
+              </section>
+
+              <section className={sectionClass}>
+                <h2 className={headingClass}>6. Contact</h2>
+                <p className={bodyClass}>
+                  Questions about data handling? Email{" "}
+                  <a className={linkClass} href={`mailto:${CONTACT_EMAIL}`}>
+                    {CONTACT_EMAIL}
+                  </a>
+                  .
+                </p>
+                <p className={bodyClass}>
+                  If you email us, we receive your email address and message content solely to reply to your inquiry.
+                </p>
+              </section>
+            </div>
+          </>
+        )}
+
+        <div className="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6 text-[12px] text-muted">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <Link href="/classic" className="transition-colors hover:text-ink">
+              {zh ? "回首页" : "Home"}
+            </Link>
+            <Link
+              href="/classic#effects"
+              className="transition-colors hover:text-ink"
+            >
+              {zh ? "效果库" : "Library"}
+            </Link>
+          </div>
+          <a
+            href={ICP_LICENSE_URL}
+            target="_blank"
+            rel="noreferrer noopener"
+            className="transition-colors hover:text-ink"
+          >
+            {ICP_LICENSE}
+          </a>
+        </div>
+      </main>
+    </div>
+  );
+}

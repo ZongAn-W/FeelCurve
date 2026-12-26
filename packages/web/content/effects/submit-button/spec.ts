@@ -22,7 +22,7 @@ export const submitButtonSpec: EffectSpec = {
   },
   description: {
     zh: `点下按钮后它不会立刻变成 loading，而是分三段变形：文字在 ${SUBMIT.defaults.shrinkMs}ms 内淡出并缩小，按钮宽度从始至终锁在 ${SUBMIT.button.width}px；接着出现一圈虚线环并匀速旋转 ${SUBMIT.timeline.spinMs}ms 一圈，开启呼吸时整环以 ${SUBMIT.breathe.ms}ms 的节奏一收一放；${SUBMIT.timeline.loadingMs}ms 的固定加载窗结束后，按钮底色转绿，对勾用描边动画在 ${SUBMIT.defaults.checkMs}ms 内画出来，同时按钮在 ${SUBMIT.defaults.bounceMs}ms 内轻微过冲落定。成功态停留 ${SUBMIT.defaults.successMs}ms 后复位；失败分支显示红色叉号，${SUBMIT.timeline.errorMs}ms 后回到可点击状态。演示面板可以勾选“模拟提交失败”来走错误分支。`,
-    en: `The button never snaps straight to a spinner. The label fades and shrinks for ${SUBMIT.defaults.shrinkMs}ms while the button keeps its ${SUBMIT.button.width}px width from start to finish; then a dashed ring appears and makes one ${SUBMIT.timeline.spinMs}ms revolution, breathing in and out on a ${SUBMIT.breathe.ms}ms cycle when enabled. After a fixed ${SUBMIT.timeline.loadingMs}ms loading window the fill turns green, the check strokes itself in over ${SUBMIT.defaults.checkMs}ms, and the button settles with a ${SUBMIT.defaults.bounceMs}ms overshoot. Success holds for ${SUBMIT.defaults.successMs}ms before resetting; the failure branch shows a red cross and returns to idle after ${SUBMIT.timeline.errorMs}ms. The demo panel has a “simulate failure” switch to exercise that branch.`,
+    en: `The button never snaps straight to a spinner. The label fades and shrinks for ${SUBMIT.defaults.shrinkMs}ms while the button keeps its ${SUBMIT.button.width}px width from start to finish; then a dashed ring appears and makes one ${SUBMIT.timeline.spinMs}ms revolution, breathing in and out on a ${SUBMIT.breathe.ms}ms cycle when enabled. After a fixed ${SUBMIT.timeline.loadingMs}ms loading window the fill turns green, the check strokes itself in over ${SUBMIT.defaults.checkMs}ms, and the button settles with a ${SUBMIT.defaults.bounceMs}ms overshoot. Success holds for ${SUBMIT.defaults.successMs}ms before resetting; the failure branch shows a red cross and returns to idle after ${SUBMIT.timeline.errorMs}ms. The demo panel has a “simulate failure” switch to test the error state.`,
   },
   tags: ["button", "submit", "state-machine", "loading"],
   params: [
@@ -97,7 +97,7 @@ export const submitButtonSpec: EffectSpec = {
         ],
         en: [
           'Add `"use client"`; hold the five phases `idle | shrinking | loading | success | error` in `useState`, with all four durations and `breathe` coming from props (defaults from constants).',
-          "Lock the layout: the button is fixed at `width: 236px; height: 54px`, and the label, dashed ring, check and cross are all absolutely positioned, centred layers — swapping content can never reflow it.",
+          "Lock the layout: the button is fixed at `width: 236px; height: 54px`, and the label, dashed ring, check and cross are all absolutely positioned, centered layers — swapping content can never reflow it.",
           "`shrinking`: label `opacity → 0`, `scale → 0.82` over `shrinkMs`. `loading`: render an SVG dashed circle and rotate it 360° linear, forever, one turn per `timeline.spinMs`; when `breathe` is true the whole ring also pulses `scale`/`opacity`.",
           "`success`: background and border turn green; the check strokes in with `pathLength: 0 → 1` over `checkMs` (`strokeLinecap: round`); the button settles through `scale [1, 1.05, 1]` over `bounceMs`; hold `successMs`, then reset.",
           "Advance each phase from a single `useEffect` timeout (one per phase, cleared in cleanup) — never nest `setTimeout` inside another callback. With `simulateError`, loading goes to a red `error` state for `timeline.errorMs`, then back to idle.",
@@ -186,7 +186,7 @@ export const submitButtonSpec: EffectSpec = {
         en: [
           'Single-file component with `<script setup lang="ts">` and no new dependencies; declare the four durations and `breathe` through `withDefaults(defineProps<Props>(), { ... })`.',
           "Keep the five phases in a `ref`; advance them from a `watch(phase)` that holds exactly one `setTimeout` and clears it on every transition; clear every timer in `onUnmounted`.",
-          "Label and button colour use `transition` (`shrinkMs`); the dashed ring spin and breathing live in scoped `@keyframes sb-spin` / `sb-breathe`, with the durations injected as CSS vars `--sb-spin` and `--sb-breathe` from constants.",
+          "Label and button color use `transition` (`shrinkMs`); the dashed ring spin and breathing live in scoped `@keyframes sb-spin` / `sb-breathe`, with the durations injected as CSS vars `--sb-spin` and `--sb-breathe` from constants.",
           "Check drawing: put a `transition` on `stroke-dashoffset` with `--sb-check` (`checkMs`); after success run a `sb-pop` keyframe to overshoot within `bounceMs`.",
           'When `matchMedia("(prefers-reduced-motion: reduce)")` matches, a click jumps straight to the final success state; keep the real `<button type="button">`, let Enter/Space trigger it natively, never `disabled` mid-animation, keep the focus ring, and expose `aria-busy` plus `aria-live` status text.',
         ],
@@ -197,8 +197,8 @@ export const submitButtonSpec: EffectSpec = {
   verified: {
     status: "pending",
     note: {
-      zh: "提示词与演示已同源生成；尚未在真实 Cursor / Claude Code 项目中做回归。",
-      en: "Demo and prompt share one spec; not yet regression-tested in a real Cursor / Claude Code project.",
+      zh: "提示词与演示共用同一套参数；尚未在真实 Cursor / Claude Code 项目中实测。",
+      en: "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project.",
     },
   },
   checklist: {
@@ -215,7 +215,7 @@ export const submitButtonSpec: EffectSpec = {
       "All four durations and the `breathe` flag are driven by props and default exactly to spec: 300 / 280 / 460 / 900 ms, width 236px, height 54px.",
       "At a 60–80ms sample every intermediate value sits strictly between its endpoints: the label's opacity between 1 and 0 while shrinking, the check's stroke between 0 and 1 while drawing — never a jump cut.",
       "The end frame back at idle has no leftovers: label opacity 1 and scale 1, the ring and check layers unmounted, and no inline transform left on the button.",
-      "The button's parent container keeps the exact same bounding box through all three stages (236px locked width); only transforms and colours inside the button move, so the page never jitters.",
+      "The button's parent container keeps the exact same bounding box through all three stages (236px locked width); only transforms and colors inside the button move, so the page never jitters.",
       "With prefers-reduced-motion a click lands on the final state in ≤1ms: no shrink, no spin, the check already complete, then the reset after successMs.",
       "The whole interaction is keyboard-complete: the button is focusable, Enter/Space submits, focus is never lost mid-animation, the focus-visible ring is visible, and aria-busy / aria-live announce the state correctly.",
       "Zero console errors; after unmount or reset every timeout and animation is cleaned up, leaving no pending timers or animation frames.",

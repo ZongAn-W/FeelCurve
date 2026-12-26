@@ -18,7 +18,7 @@ export const navIndicatorSpec: EffectSpec = {
   name: { zh: "导航滑动指示条", en: "Nav Indicator" },
   tagline: {
     zh: "指示条贴着激活项滑过去，换行时立刻归位",
-    en: "A measured bar glides under the active tab — and snaps when the nav wraps",
+    en: "A measured bar glides under the active tab, and snaps when the nav wraps",
   },
   description: {
     zh: `导航里只有一条绝对定位的指示条，它不随每个标签各画一条，而是每次激活变化时读取激活标签的 \`offsetLeft\` / \`offsetWidth\`，用 ${NAV_INDICATOR.defaults.duration}ms cubic-bezier(0.2, 0.8, 0.2, 1) 滑过去。首次挂载不做动画；过渡结束后清空内联 \`left\` / \`width\`，位置交给 CSS 变量承接，窗口缩放时重新测量而不会被写死的像素拉偏。导航容器用 \`ResizeObserver\` 观察，窄屏换行时直接跳位，不横穿两行。`,
@@ -169,8 +169,8 @@ export const navIndicatorSpec: EffectSpec = {
   verified: {
     status: "pending",
     note: {
-      zh: "提示词与演示已同源生成；尚未在真实 Cursor / Claude Code 项目中做回归。",
-      en: "Demo and prompt share one spec; not yet regression-tested in a real Cursor / Claude Code project.",
+      zh: "提示词与演示共用同一套参数；尚未在真实 Cursor / Claude Code 项目中实测。",
+      en: "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project.",
     },
   },
   checklist: {

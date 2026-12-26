@@ -48,7 +48,7 @@ function specLines(p: JellyValues, lang: Locale): string[] {
       `- Release: pick the side from the flick velocity when |velocity| > ${formatNumber(B.drag.flickThreshold, 0)}px/s, otherwise from whether x passed ${B.track.travel / 2}px. Then a spring returns x, scaleX and scaleY together within ${formatNumber(p.duration, 0)}ms: visualDuration ${n(p.duration / 1000)}s, bounce ${n(bounce)} (stretch × ${B.drag.releaseBounce}), velocity clamped to ±${formatNumber(B.drag.maxVelocity, 0)}px/s. The deformation is exactly 1 on the last frame.`,
       `- Velocity tracking: keep the last two pointermove samples (Δx / Δt in px/s) for the release; do not accumulate pointer history and do not compute velocity from the whole gesture.`,
       `- Click vs drag: movements of at most ${formatNumber(p.dragSlop, 0)}px count as a click. A click toggles the state without any stretch, and only the spring carries x to the other side.`,
-      `- Colours: off track background ${B.trackOff.background}, border ${B.trackOff.border}, knob ${B.knobOff.background}; on track background ${B.trackOn.background}, border ${B.trackOn.border}, knob ${B.knobOn.background}. Cross-fade over ${B.colorMs}ms. Knob shadow is static: \`${B.knob.shadow}\` off, \`${B.knob.onShadow}\` on.`,
+      `- Colors: off track background ${B.trackOff.background}, border ${B.trackOff.border}, knob ${B.knobOff.background}; on track background ${B.trackOn.background}, border ${B.trackOn.border}, knob ${B.knobOn.background}. Cross-fade over ${B.colorMs}ms. Knob shadow is static: \`${B.knob.shadow}\` off, \`${B.knob.onShadow}\` on.`,
       "- Only transform, opacity, background-color, border-color and box-shadow may animate. The track never changes size.",
     ];
   }
@@ -96,7 +96,7 @@ function behaviorLines(stack: PromptStack, p: JellyValues, lang: Locale): string
           ? "- In `onUnmounted` remove every window-level listener, release pointer capture and clear the animationend handler; no animation may survive the component."
           : "- 在 `onUnmounted` 中移除所有 window 级监听、释放 pointer capture、清掉 animationend 处理，组件卸载后不允许动画继续。"
         : lang === "en"
-          ? "- Stop every running `animate()` control and clear the stored pointer samples on unmount or when the drag is cancelled; no state updates after teardown."
+          ? "- Stop every running `animate()` control and clear the stored pointer samples on unmount or when the drag is canceled; no state updates after teardown."
           : "- 卸载或取消拖动时停止所有运行中的 `animate()` 控制并清空指针采样；销毁后不要有任何状态更新。";
   return lang === "en" ? [...en, cleanup] : [...zh, cleanup];
 }
@@ -178,7 +178,7 @@ function compactRules(stack: Stack, p: JellyValues, lang: Locale): string[] {
     `- 104 × 48 track, 36px knob, 6px inset, 56px travel; drag with pointer capture, x = clamp(startX + dx, 0, 56px).`,
     `- Stretch: p = min(${formatNumber(p.maxStretch, 0)}px, |dx|); scaleX = 1 + p / 36, scaleY = 1 − ${n(p.stretch)} × p / 36; origin on the trailing edge; back to exactly 1 on release.`,
     `- Release spring: visualDuration ${n(p.duration / 1000)}s, bounce ${n(p.stretch * B.drag.releaseBounce)}, velocity clamped to ±${formatNumber(B.drag.maxVelocity, 0)}px/s; ≤ ${formatNumber(p.dragSlop, 0)}px counts as a click (no stretch).`,
-    "- Colours cross-fade in 220ms; the track never resizes; only transform / opacity / colours / box-shadow animate.",
+    "- Colors cross-fade in 220ms; the track never resizes; only transform / opacity / colors / box-shadow animate.",
     "- prefers-reduced-motion: no stretch, instant toggle; role=switch + aria-checked stay in sync; never disabled.",
     stack === "vanilla"
       ? "- Zero dependencies: pointer events + pointer capture, semi-implicit spring in rAF; expose `jellyToggle(root, options)` with `destroy()`."

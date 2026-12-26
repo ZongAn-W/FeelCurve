@@ -1,6 +1,6 @@
 # 新增动效指南
 
-本文档说明如何向 FeelCurve 添加一个新的可交互微交互动效，并确保它通过所有自动化校验。
+本文档说明如何向 FeelCurve 添加一个新的可交互微交互动效，并确保它通过所有自动化校验。文案写法、术语统一与中英文风格约束见 [文案规范](copywriting.md)。
 
 ---
 
@@ -66,6 +66,8 @@ npm run export:prompts --workspace @feelcurve/web
 ```
 
 ### 新增文案与字体子集
+
+编写规格文案、提示词和 Demo 内文字前，请先核对 [文案规范](copywriting.md)（去 AI 腔、美式英语统一、术语表与双语要求）。
 
 默认 Swiss 外壳使用自托管品牌字体（`IBM Plex Sans SC` 与 `Smiley Sans`），只打包生成子集时从 `packages/web` 源码（`.ts` / `.tsx` / `.js` / `.mjs` / `.css`）收集到的字符。如果新动效的规格文案、Demo 内文字、提示词文案或其它界面文案引入了此前没有出现过的汉字或符号，需要重建字体子集：
 

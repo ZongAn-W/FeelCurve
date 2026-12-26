@@ -16,12 +16,12 @@ export const holdToDeleteSpec: EffectSpec = {
   category: "pointer",
   name: { zh: "长按确认删除", en: "Hold to Delete" },
   tagline: {
-    zh: "按住不放，进度环走完才真正删除——松早一点就作废",
+    zh: "按住不放，进度环走完才真正删除，松早一点就作废",
     en: "Hold the button until the ring fills; let go early and nothing is deleted",
   },
   description: {
-    zh: `一个 ${HOLD.button.width}px × ${HOLD.button.height}px 的删除按钮，外面贴着一圈 ${HOLD.defaults.ringWidth}px 的进度环。按下后进度在 ${HOLD.defaults.holdMs}ms 内线性填满，填满的瞬间才触发删除；中途松开、指针移出（pointerleave / pointercancel）或用键盘提前抬键都会在 ${HOLD.defaults.resetMs}ms 内把进度退回去，删除不会发生。键盘同样可完成：聚焦后按住 Space 或 Enter 开始计时，keyup 取消，Escape 直接作废。删除成功后按钮切到绿色的"已删除"帧，demo 里提供"撤销"恢复。长按计时在减少动态效果下也不会被缩短，安全相关的时长不允许变成装饰参数。`,
-    en: `A ${HOLD.button.width}px × ${HOLD.button.height}px delete button wrapped in a ${HOLD.defaults.ringWidth}px progress ring. Pressing fills the ring linearly over ${HOLD.defaults.holdMs}ms and only a full ring triggers the delete; releasing early, leaving the button (pointerleave / pointercancel) or lifting a key early retreats the progress over ${HOLD.defaults.resetMs}ms and nothing is deleted. It is keyboard-complete: focus the button, hold Space or Enter to start the countdown, keyup cancels and Escape aborts. A completed hold switches to a green "deleted" frame; the demo offers "Undo". The hold countdown is never shortened under reduced motion — a destructive delay is not decoration.`,
+    zh: `一个 ${HOLD.button.width}px × ${HOLD.button.height}px 的删除按钮，外面贴着一圈 ${HOLD.defaults.ringWidth}px 的进度环。按下后进度在 ${HOLD.defaults.holdMs}ms 内线性填满，填满的瞬间才触发删除；中途松开、指针移出（pointerleave / pointercancel）或用键盘提前抬键都会在 ${HOLD.defaults.resetMs}ms 内把进度退回去，删除不会发生。键盘同样可完成：聚焦后按住 Space 或 Enter 开始计时，keyup 取消，Escape 直接作废。删除成功后按钮切到绿色的"已删除"帧，demo 里提供"撤销"恢复。长按计时在减少动态效果下也不会缩短，避免误触删除。`,
+    en: `A ${HOLD.button.width}px × ${HOLD.button.height}px delete button wrapped in a ${HOLD.defaults.ringWidth}px progress ring. Pressing fills the ring linearly over ${HOLD.defaults.holdMs}ms and only a full ring triggers the delete; releasing early, leaving the button (pointerleave / pointercancel) or lifting a key early rewinds the progress over ${HOLD.defaults.resetMs}ms and nothing is deleted. It is keyboard-complete: focus the button, hold Space or Enter to start the countdown, keyup cancels and Escape aborts. A completed hold switches to a green "deleted" frame; the demo offers "Undo". The hold countdown is never shortened under reduced motion to prevent accidental deletion.`,
   },
   tags: ["hold", "delete", "progress", "safety"],
   params: [
@@ -67,7 +67,7 @@ export const holdToDeleteSpec: EffectSpec = {
       deps: [],
       depsNote: {
         zh: "无。用 `requestAnimationFrame` 驱动进度，CSS transition 只负责取消时的回退；不要新增依赖。",
-        en: "none. Drive progress with `requestAnimationFrame` and use a CSS transition only for the cancel retreat; do not add dependencies.",
+        en: "none. Drive progress with `requestAnimationFrame` and use a CSS transition only for the cancel rewind; do not add dependencies.",
       },
       notes: {
         zh: [
@@ -82,9 +82,9 @@ export const holdToDeleteSpec: EffectSpec = {
           'Add `"use client"`; support both controlled and uncontrolled use: `deleted` comes from the parent and `onConfirm` fires exactly once on the frame the ring completes.',
           "The ring is an absolutely positioned SVG `<rect>` over the button box with `pathLength={100}` and `stroke-dasharray: 100`; progress is `stroke-dashoffset = 100 * (1 - progress)`. The ring must never affect layout, so the 216 × 52 button box stays exactly the same while holding.",
           "On `onPointerDown` record `performance.now()` and start a `requestAnimationFrame` loop: `progress = min(1, (now - start) / holdMs)`, writing `strokeDashoffset` directly every frame — no React state per frame. When progress reaches 1, cancel the rAF and call `onConfirm()` once.",
-          "Every cancel path — `onPointerUp`, `onPointerLeave`, `onPointerCancel`, `onKeyUp` for Space/Enter and Escape — calls the same `cancel()`: stop the rAF, add `transition: stroke-dashoffset <resetMs>ms linear` and retreat the dashoffset to 100 at the remaining ratio `progress * resetMs`, then remove the inline transition when it finishes.",
-          "Keyboard: in keydown call `preventDefault()` for Space / Enter to start (ignore `event.repeat`) and cancel on keyup. Keep a real `<button type=\"button\">` that is always focusable and never `disabled`. The `aria-label` states how many seconds to hold, and an `aria-live=\"polite\"` node announces start / cancelled / deleted.",
-          "Under `prefers-reduced-motion: reduce` the cancel and delete state changes collapse to ≤1ms, but the holdMs countdown must never be shortened (safety requirement) and progress still advances in real time; the green deleted frame appears immediately. Clear the rAF, retreat timer and listeners on unmount or when `deleted` changes.",
+          "Every cancel path — `onPointerUp`, `onPointerLeave`, `onPointerCancel`, `onKeyUp` for Space/Enter and Escape — calls the same `cancel()`: stop the rAF, add `transition: stroke-dashoffset <resetMs>ms linear` and rewind the dashoffset to 100 at the remaining ratio `progress * resetMs`, then remove the inline transition when it finishes.",
+          "Keyboard: in keydown call `preventDefault()` for Space / Enter to start (ignore `event.repeat`) and cancel on keyup. Keep a real `<button type=\"button\">` that is always focusable and never `disabled`. The `aria-label` states how many seconds to hold, and an `aria-live=\"polite\"` node announces start / canceled / deleted.",
+          "Under `prefers-reduced-motion: reduce` the cancel and delete state changes collapse to ≤1ms, but the holdMs countdown must never be shortened (safety requirement) and progress still advances in real time; the green deleted frame appears immediately. Clear the rAF, rewind timer and listeners on unmount or when `deleted` changes.",
         ],
       },
     },
@@ -111,7 +111,7 @@ export const holdToDeleteSpec: EffectSpec = {
         en: [
           "`hold-to-delete.js` exports `holdToDelete(root, options = {})` returning `{ reset, destroy }`; `hold-to-delete.css` owns the button skin, the ring's `stroke-dashoffset` transition and the deleted frame.",
           'Markup: a real `<button type="button">` with icon, label and an absolutely positioned `<svg>` ring (`rect` + `pathLength="100"`); `--hold-progress` on `root` is for debugging only and never the render source.',
-          "pointerdown starts a rAF loop writing `ring.style.strokeDashoffset`; pointerup / pointerleave / pointercancel call `cancel()`, which adds a `transition` at the remaining ratio, retreats and clears the inline style. Keyboard keydown (Space/Enter, ignore `event.repeat`) / keyup take the same path and Escape cancels outright.",
+          "pointerdown starts a rAF loop writing `ring.style.strokeDashoffset`; pointerup / pointerleave / pointercancel call `cancel()`, which adds a `transition` at the remaining ratio, rewinds and clears the inline style. Keyboard keydown (Space/Enter, ignore `event.repeat`) / keyup take the same path and Escape cancels outright.",
           "Clear the inline transition from a `transitionend` listener with `{ once: true }`; `reset()` restores progress, styles and the `aria-live` text; `destroy()` cancels the rAF, clears timers, removes every listener and restores inline styles.",
           "`prefers-reduced-motion: reduce` only shortens the cancel/delete state transitions — holdMs and progress still run in real time; the button stays focusable and is never `disabled`.",
         ],
@@ -140,7 +140,7 @@ export const holdToDeleteSpec: EffectSpec = {
         en: [
           'Add `"use client"`; keep the button, ring and gsap tween handles in `useRef`s and `kill()` them on unmount.',
           'Drive progress with `gsap.fromTo(ring, { strokeDashoffset: 100 }, { strokeDashoffset: 0, duration: holdMs / 1000, ease: "none", onComplete: confirm })`; the ring is an absolutely positioned SVG with `pathLength={100}` and no layout impact.',
-          'On cancel read the completed ratio from `tl.progress()` and retreat with `gsap.to(ring, { strokeDashoffset: 100, duration: (resetMs / 1000) * tl.progress(), ease: "none" })`; on confirm switch to the green final frame and call `onConfirm()`.',
+          'On cancel read the completed ratio from `tl.progress()` and rewind with `gsap.to(ring, { strokeDashoffset: 100, duration: (resetMs / 1000) * tl.progress(), ease: "none" })`; on confirm switch to the green final frame and call `onConfirm()`.',
           'Keyboard keydown/keyup and pointer down/up/leave/cancel all go through the same `start()` / `cancel()`; when reduced motion is requested skip decorative transitions but keep the holdMs duration and `ease: "none"` linear progress untouched.',
           "Do not use Motion, do not create a tween per pointermove, and always kill the previous tween on unmount, on `deleted` changes and on cancel.",
         ],
@@ -169,8 +169,8 @@ export const holdToDeleteSpec: EffectSpec = {
         en: [
           "`<script setup lang=\"ts\">` with `withDefaults(defineProps<Props>(), { ... })` for holdMs / resetMs / ringWidth / deleted / label, and `emit(\"confirm\")` once the ring completes.",
           'The template is a real `<button type="button">` plus an absolutely positioned SVG ring (`rect`, `pathLength="100"`); write progress to `ringRef` `style.strokeDashoffset` instead of a reactive state per frame.',
-          "pointerdown records the origin and starts the rAF; pointerup / pointerleave / pointercancel / keyup / Escape call `cancel()`, which adds a `transition` at the remaining ratio, retreats, then clears the inline transition after `transitionend`.",
-          "`onUnmounted` cancels the rAF, clears the retreat timer and removes window listeners; keyboard Space/Enter `preventDefault()` on keydown (ignoring `event.repeat`) and cancel on keyup.",
+          "pointerdown records the origin and starts the rAF; pointerup / pointerleave / pointercancel / keyup / Escape call `cancel()`, which adds a `transition` at the remaining ratio, rewinds, then clears the inline transition after `transitionend`.",
+          "`onUnmounted` cancels the rAF, clears the rewind timer and removes window listeners; keyboard Space/Enter `preventDefault()` on keydown (ignoring `event.repeat`) and cancel on keyup.",
           "`matchMedia(\"(prefers-reduced-motion: reduce)\")` only shortens cancel/delete state transitions; holdMs and the linear progress stay in real time. The button is always focusable and never `disabled`.",
         ],
       },
@@ -180,8 +180,8 @@ export const holdToDeleteSpec: EffectSpec = {
   verified: {
     status: "pending",
     note: {
-      zh: "提示词与演示已同源生成；尚未在真实 Cursor / Claude Code 项目中做回归。",
-      en: "Demo and prompt share one spec; not yet regression-tested in a real Cursor / Claude Code project.",
+      zh: "提示词与演示共用同一套参数；尚未在真实 Cursor / Claude Code 项目中实测。",
+      en: "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project.",
     },
   },
   checklist: {
@@ -190,18 +190,18 @@ export const holdToDeleteSpec: EffectSpec = {
       "按下后 60–80ms 采样：`stroke-dashoffset` 严格处于满值与该时刻应有值之间（既不是 0 也不是 100），按钮边框/背景处于过渡中的中间色，说明进度是连续推进而不是瞬跳。",
       "结束帧无残留：确认时 `stroke-dashoffset` 精确为 0；取消时精确回到满值，且回退过渡结束后内联 `transition` 已被移除，没有仍在运行的 rAF、timer 或过渡。",
       "整个按住、取消与删除过程中按钮父容器的 boundingBox 完全不变（216 × 52px），环只是绝对定位的覆盖层，不参与布局，页面不抖动、不出现滚动条跳动。",
-      "prefers-reduced-motion 下取消与删除的状态切换 ≤1ms；但长按计时 holdMs 不允许被缩短或跳过，进度仍按真实时间线性推进（破坏性操作的等待是安全语义，不是装饰，此条与通用验收的差异是有意为之）。",
+      "prefers-reduced-motion 下取消与删除的状态切换 ≤1ms；但长按计时 holdMs 不缩短也不跳过，进度仍按真实时间线性推进（防误触需求，特意保留）。",
       "键盘可完成完整操作：按钮可聚焦、Tab 后 focus-visible 为 2px #C9F45A、外扩 3px；按住 Space / Enter 在 keydown 开始计时、keyup 取消，Escape 直接作废；`aria-label` 写明需按住几秒，`aria-live` 播报开始 / 取消 / 已删除，且永不设置 `disabled`。",
       "零 console 报错；pointerup / pointerleave / pointercancel / 卸载后 rAF 与回退 timer 均已清理，没有残留的事件监听或指针捕获。",
     ],
     en: [
-      `Dimensions, progress and all three params are exact: button ${HOLD.button.width} × ${HOLD.button.height}px with radius ${HOLD.button.radius}px; the ring stroke is exactly ${HOLD.defaults.ringWidth}px (follows ringWidth when tuned), fills linearly from empty over ${HOLD.defaults.holdMs}ms and retreats over ${HOLD.defaults.resetMs}ms on cancel; the deleted frame's copy and green state switch exactly.`,
+      `Dimensions, progress and all three params are exact: button ${HOLD.button.width} × ${HOLD.button.height}px with radius ${HOLD.button.radius}px; the ring stroke is exactly ${HOLD.defaults.ringWidth}px (follows ringWidth when tuned), fills linearly from empty over ${HOLD.defaults.holdMs}ms and rewinds over ${HOLD.defaults.resetMs}ms on cancel; the deleted frame's copy and green state switch exactly.`,
       "Sample 60–80ms after pressing: `stroke-dashoffset` sits strictly between the full value and the value expected at that time (neither 0 nor 100), and the button border/background is mid-transition — proof the progress advances continuously instead of jumping.",
-      "The end frame has no leftovers: on confirm `stroke-dashoffset` is exactly 0; on cancel it is exactly back to full, the inline `transition` is removed when the retreat ends, and no rAF, timer or transition is still running.",
+      "The end frame has no leftovers: on confirm `stroke-dashoffset` is exactly 0; on cancel it is exactly back to full, the inline `transition` is removed when the rewind ends, and no rAF, timer or transition is still running.",
       "The button's parent container keeps exactly the same bounding box (216 × 52px) through hold, cancel and delete; the ring is an absolutely positioned overlay with no layout impact, so the page never jitters or shifts its scroll position.",
-      "Under prefers-reduced-motion the cancel and delete state changes are ≤1ms, but the holdMs countdown must never be shortened or skipped and progress still advances linearly in real time — the destructive delay is safety semantics, not decoration; this deliberate difference from the generic checklist is intended.",
-      "The whole interaction is keyboard-complete: the button is focusable, focus-visible is 2px #C9F45A at 3px offset, holding Space / Enter starts on keydown and keyup cancels, Escape aborts; the `aria-label` states how many seconds to hold, `aria-live` announces start / cancelled / deleted, and `disabled` is never used.",
-      "Zero console errors; after pointerup / pointerleave / pointercancel / unmount the rAF and retreat timer are cleared and no listeners or pointer captures are left behind.",
+      "Under prefers-reduced-motion the cancel and delete state changes are ≤1ms, but the holdMs countdown is never shortened or skipped and progress still advances linearly in real time to prevent accidental deletion.",
+      "The whole interaction is keyboard-complete: the button is focusable, focus-visible is 2px #C9F45A at 3px offset, holding Space / Enter starts on keydown and keyup cancels, Escape aborts; the `aria-label` states how many seconds to hold, `aria-live` announces start / canceled / deleted, and `disabled` is never used.",
+      "Zero console errors; after pointerup / pointerleave / pointercancel / unmount the rAF and rewind timer are cleared and no listeners or pointer captures are left behind.",
     ],
   },
   previewParams: {
@@ -228,7 +228,7 @@ export const holdToDeleteSpec: EffectSpec = {
         mono: true,
       },
       {
-        label: locale === "zh" ? "取消回退" : "Cancel retreat",
+        label: locale === "zh" ? "取消回退" : "Cancel rewind",
         value: `${resetMs} ms`,
         mono: true,
       },

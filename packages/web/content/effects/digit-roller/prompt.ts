@@ -37,7 +37,7 @@ function specLines(p: DigitRollerValues, lang: Locale): string[] {
   if (lang === "en") {
     return [
       `- Total roll time: ${n(p.duration)}ms from the first digit starting to the last digit settling. The final frame must show the exact target value — no reel may stop between two rows.`,
-      `- Stagger: ${n(p.stagger)}ms between neighbouring digits (count digit characters only), capped so it never exceeds 45% of the total. \`maxDelay = min(stagger × (digitCount − 1), duration × 0.45)\`; digit i starts at \`maxDelay × i / (digitCount − 1)\` ms and each digit's own tween lasts \`duration − maxDelay\` ms, so the last digit settles at exactly \`duration\`. With one digit, \`maxDelay = 0\`.`,
+      `- Stagger: ${n(p.stagger)}ms between neighboring digits (count digit characters only), capped so it never exceeds 45% of the total. \`maxDelay = min(stagger × (digitCount − 1), duration × 0.45)\`; digit i starts at \`maxDelay × i / (digitCount − 1)\` ms and each digit's own tween lasts \`duration − maxDelay\` ms, so the last digit settles at exactly \`duration\`. With one digit, \`maxDelay = 0\`.`,
       `- Reel geometry: a window shows exactly one row. The track contains 0–9 repeated five times (${C.strip.rows} rows total), each row ${C.display.rowEm}em tall. The window is ${C.display.windowWidthCh}ch wide and ${C.display.rowEm}em tall with \`overflow: hidden\` and a vertical mask (\`transparent 0%\`, \`#000 ${C.display.maskTop}%\`, \`#000 ${C.display.maskBottom}%\`, \`transparent 100%\`). Digits use \`font-variant-numeric: tabular-nums\` and \`font-feature-settings: "tnum" 1, "lnum" 1\`.`,
       `- Travel: on every value change each digit — including a digit whose target is unchanged — travels at least ${n(p.cycles)} full lap(s). \`from\` is the current fractional row; on a retarget first rebase \`from = from mod 10\`. The destination row is \`to = digit + 10 × ceil((from + 10 × cycles − digit) / 10)\`. Every frame writes \`translate3d(0, −(from + (to − from) × eased) × ${C.display.rowEm}em, 0)\`.`,
       `- Progress: hand-written \`${C.easing}\` — control points P1 (${C.curve.x1}, ${C.curve.y1}) and P2 (${C.curve.x2}, ${C.curve.y2}). Solve x(t) = progress with Newton-Raphson (max ${C.solver.maxIterations} iterations, ε=${C.solver.epsilon}) to get t, then read y(t); y is the eased progress.`,
@@ -73,7 +73,7 @@ function behaviorLines(stack: PromptStack, lang: Locale): string[] {
       : "  `rolling` —(unmount)→ `cancelled` (cancel every rAF; never set state or write DOM afterwards)",
     "- Every digit animates on every value change, even when its target digit is identical; that identical digit still makes at least one full lap.",
     "- Only digit windows rotate; punctuation, signs and currency symbols are static flex items of the same height.",
-    "- The resting reels must show exactly the formatted target: no neighbouring row may peek through the window or the mask at rest.",
+    "- The resting reels must show exactly the formatted target: no neighboring row may peek through the window or the mask at rest.",
     "- Keep the host layout still: fixed window width in `ch`, fixed row height in `em`, tabular figures, `overflow: hidden`. No width / height / top / left animation and no text reflow while rolling.",
     "- `aria-label` / role / visible copy belong to the surrounding UI: do not invent, rename or remove them.",
   ];

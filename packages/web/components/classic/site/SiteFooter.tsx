@@ -12,11 +12,11 @@ const FIRST_EFFECT = liveModules[0]?.spec.slug ?? "magnetic-button";
 
 const copy = {
   zh: {
-    kicker: "挑一个手感",
-    title: "带走一个，跑起来看看",
+    kicker: "挑个效果",
+    title: "复制一个，跑起来看看",
     ctaPrimary: "打开磁吸按钮",
     ctaSecondary: "浏览全部效果",
-    tagline: "看得上的动效，复制成提示词。",
+    tagline: "调好动效，复制给 AI。",
     columns: {
       effects: "效果",
       categories: "分类",
@@ -35,11 +35,11 @@ const copy = {
     built: "Next.js · Motion · Tailwind",
   },
   en: {
-    kicker: "PICK A FEEL",
-    title: "Take one and see it run",
+    kicker: "TRY AN EFFECT",
+    title: "Copy one and see it run",
     ctaPrimary: "Open Magnetic Button",
     ctaSecondary: "Browse all effects",
-    tagline: "Motion you love, copied as a prompt.",
+    tagline: "Tune motion, paste to AI.",
     columns: {
       effects: "Effects",
       categories: "Categories",
@@ -54,7 +54,7 @@ const copy = {
     license: "Code: MIT",
     contentLicense: "Content: CC BY 4.0",
     privacy: "Privacy",
-    note: "Demo and prompt are generated from one spec.",
+    note: "Demo and prompt share the same spec.",
     built: "Next.js · Motion · Tailwind",
   },
 } as const;

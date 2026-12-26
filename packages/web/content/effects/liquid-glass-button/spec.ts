@@ -21,8 +21,8 @@ export const liquidGlassButtonSpec: EffectSpec = {
     en: "A clear, lightweight glass message button with a jelly snap",
   },
   description: {
-    zh: `一枚通透的液态玻璃消息按钮：一层毛玻璃让深色极光底纹透出来，1px 高光边勾出干净的单层胶囊，指针扫过时留下柔和的光泽；按下时轻轻压扁，松手后过冲回弹，像一块果冻。演示舞台只用与全站一致的墨黑极光光场作背景。`,
-    en: `A clear liquid-glass message button: a frosted capsule lets a dark aurora glow show through, a 1px specular rim traces one clean pill, and a soft sheen follows the pointer. Pressing squashes it gently; releasing springs back past rest like jelly. The stage uses a single ink-black aurora light field that matches the rest of the site.`,
+    zh: `一枚通透的液态玻璃消息按钮：一层毛玻璃让深色极光底纹透出来，1px 高光边勾出干净的单层胶囊，指针扫过时留下柔和的光泽；按下时轻轻压扁，松手后过冲回弹，像一块果冻。演示舞台使用深色渐变背景。`,
+    en: `A clear liquid-glass message button: a frosted capsule lets a dark aurora glow show through, a 1px specular rim traces one clean pill, and a soft sheen follows the pointer. Pressing squashes it gently; releasing springs back past rest like jelly. The stage uses a dark gradient backdrop that matches the rest of the site.`,
   },
   tags: ["glass", "blur", "button", "jelly"],
   params: [
@@ -183,8 +183,8 @@ export const liquidGlassButtonSpec: EffectSpec = {
   verified: {
     status: "pending",
     note: {
-      zh: "提示词与演示已同源生成；尚未在真实 Cursor / Claude Code 项目中做回归。",
-      en: "Demo and prompt share one spec; not yet regression-tested in a real Cursor / Claude Code project.",
+      zh: "提示词与演示共用同一套参数；尚未在真实 Cursor / Claude Code 项目中实测。",
+      en: "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project.",
     },
   },
   checklist: {

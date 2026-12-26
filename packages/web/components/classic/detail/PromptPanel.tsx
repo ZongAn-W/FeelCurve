@@ -257,7 +257,11 @@ export function PromptPanel({
         <footer className={styles.footer}>
           <span>{t.detail.promptNote}</span>
           <span className={styles.stats}>
-            {stats.chars.toLocaleString()} {t.detail.statsChars} · {stats.tokens.toLocaleString()} {t.detail.statsTokens} · {stats.lines} {t.detail.statsLines}
+            {stats.chars.toLocaleString()} {t.detail.statsChars} ·{" "}
+            {locale === "zh"
+              ? `约 ${stats.tokens.toLocaleString()} ${t.detail.statsTokens}`
+              : `~${stats.tokens.toLocaleString()} ${t.detail.statsTokens}`}{" "}
+            · {stats.lines} {t.detail.statsLines}
           </span>
         </footer>
       </div>

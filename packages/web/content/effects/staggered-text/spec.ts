@@ -20,7 +20,7 @@ export const staggeredTextSpec: EffectSpec = {
   },
   description: {
     zh: `把标题按「中文单字 / 英文单词」拆分，每个单元从下方 ${STAGGERED.defaults.rise}px、${STAGGERED.defaults.blur}px 模糊里浮现，按 ${STAGGERED.defaults.stagger}ms 的间隔依次入场。整段文字只占一次布局，动画结束后不留位移。`,
-    en: `Splits a heading into units (CJK characters, Latin words), then lifts each one out of a ${STAGGERED.defaults.rise}px offset and ${STAGGERED.defaults.blur}px blur, ${STAGGERED.defaults.stagger}ms apart. The paragraph is laid out once — nothing shifts after the animation ends.`,
+    en: `Splits a heading into units (CJK characters, Latin words), then lifts each one out of a ${STAGGERED.defaults.rise}px offset and ${STAGGERED.defaults.blur}px blur, ${STAGGERED.defaults.stagger}ms apart. The paragraph is laid out once, so nothing shifts after the animation ends.`,
   },
   tags: ["text", "stagger", "blur", "entrance"],
   params: [
@@ -179,8 +179,8 @@ export const staggeredTextSpec: EffectSpec = {
   verified: {
     status: "pending",
     note: {
-      zh: "提示词与演示已同源生成；尚未在真实 Cursor / Claude Code 项目中做回归。",
-      en: "Demo and prompt share one spec; not yet regression-tested in a real Cursor / Claude Code project.",
+      zh: "提示词与演示共用同一套参数；尚未在真实 Cursor / Claude Code 项目中实测。",
+      en: "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project.",
     },
   },
   checklist: {

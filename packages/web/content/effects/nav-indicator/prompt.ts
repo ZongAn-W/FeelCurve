@@ -83,7 +83,7 @@ function behaviorLines(stack: PromptStack, lang: Locale): string[] {
     "  `mount` → measure → `rest` (no transition).",
     "  `rest` --(selection changes, single row, motion allowed)--> `sliding` --(transitionend on left)--> `rest` (inline left/width cleared, CSS variables updated).",
     "  `rest` --(selection changes while wrapped, or reduced motion)--> `rest` (snap, transition disabled).",
-    "  `sliding` --(container resize / window resize)--> `rest` (snap to the measured position, running transition cancelled).",
+    "  `sliding` --(container resize / window resize)--> `rest` (snap to the measured position, running transition canceled).",
     "- The selected tab is controlled when `value` is passed (`onChange` fires) and uncontrolled with `defaultValue` otherwise; clicking a tab selects it, clicking the active tab again is a no-op.",
     "- Keyboard: roving tabindex — only the active tab is reachable with Tab. ArrowLeft / ArrowRight / ArrowUp / ArrowDown move the selection and focus together; Home / End jump to the first / last tab; Enter and Space activate via the native button click. The focus ring is 2px #C9F45A at 2px offset and is never covered by the bar.",
     "- ARIA: the inner list is `role=\"tablist\"` with `aria-label`; every tab is a `role=\"tab\"` button with `aria-selected` and (when a panel id is given) `aria-controls`.",

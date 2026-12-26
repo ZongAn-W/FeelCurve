@@ -5,14 +5,14 @@ import styles from "./TrustBand.module.css";
 
 const copy = {
   zh: {
-    kicker: "不是效果描述，是一份可执行的工程需求",
+    kicker: "参数、文件范围和验收项一次写死",
     items: [
       {
         title: "数字规格",
-        desc: "每个像素、每段时长都从同一份参数源生成。滑块动过，提示词里的数字就跟着动。",
+        desc: "滑块调的像素和时长会直接填进提示词，页面里什么手感，提示词里就是什么数字。",
       },
       {
-        title: "文件契约",
+        title: "文件范围",
         desc: "只许新建一个文件、限定依赖白名单，不顺手改你的全局样式，也不装无关的包。",
       },
       {
@@ -22,19 +22,19 @@ const copy = {
     ],
   },
   en: {
-    kicker: "Not an effect description — an executable engineering brief",
+    kicker: "Exact parameters, file scope, and edge-case checks upfront",
     items: [
       {
         title: "Numeric spec",
-        desc: "Every pixel and duration comes from one params source. Move a slider and the numbers in the prompt move with it.",
+        desc: "Every pixel and duration comes straight from the sliders you tuned. Move a slider and the numbers in the prompt update immediately.",
       },
       {
-        title: "File contract",
+        title: "File scope",
         desc: "One named file, a dependency whitelist. No rewriting your global styles, no stray packages.",
       },
       {
-        title: "Acceptance list",
-        desc: "The AI must self-check layout shift, keyboard access, reduced motion and mobile behavior before it answers.",
+        title: "Verification checklist",
+        desc: "The AI must self-check layout shift, keyboard access, reduced motion, and mobile behavior before it answers.",
       },
     ],
   },

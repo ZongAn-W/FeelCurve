@@ -27,7 +27,7 @@ export function HomeHero() {
           <p className={styles.lead}>
             {locale === "zh"
               ? "挑一个喜欢的效果，现场调出手感，再把提示词带到你的 AI 编程工具里。"
-              : "Find an effect you love. Tune it live, then bring the prompt to your AI coding tool."}
+              : "Pick an effect, tune it live, then paste the prompt into your AI coding tool."}
           </p>
           <div className={styles.actions}>
             <a href="#effects" className={styles.primary}>

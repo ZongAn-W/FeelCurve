@@ -24,7 +24,7 @@ export const modalEntranceSpec: EffectSpec = {
   },
   description: {
     zh: `打开时遮罩以 ${D.overlayMs}ms 线性淡入，面板从 opacity 0、translateY(${D.offset}px)、scale(${D.scale}) 过渡到最终态，用时 ${D.panelMs}ms，曲线 cubic-bezier(0.2, 0.8, 0.2, 1)。关闭时同一组属性反向播放，但压缩到 ${D.closeMs}ms，比打开更短，打断感更轻。焦点在打开后的第一帧就进入面板并立即启用键盘陷阱，不等动画；Esc 或点击遮罩关闭后，焦点回到触发按钮。动画只改 transform 与 opacity，reduced-motion 下几乎瞬时。演示把弹窗放在卡片的绝对定位容器里，不会覆盖整站。`,
-    en: `On open the scrim fades in linearly over ${D.overlayMs}ms while the panel travels from opacity 0, translateY(${D.offset}px) and scale(${D.scale}) to its resting state over ${D.panelMs}ms on cubic-bezier(0.2, 0.8, 0.2, 1). Closing reverses the same properties in ${D.closeMs}ms — shorter than the entrance, so interruptions feel light. Focus enters the panel on the first frame and the keyboard trap is live immediately, decoupled from the animation; Escape or a scrim click closes and returns focus to the trigger. Only transform and opacity animate, and reduced-motion collapses the transition to nearly instant. The demo scopes the dialog to an absolutely positioned container inside the card, so it never covers the page.`,
+    en: `On open the scrim fades in linearly over ${D.overlayMs}ms while the panel travels from opacity 0, translateY(${D.offset}px) and scale(${D.scale}) to its resting state over ${D.panelMs}ms on cubic-bezier(0.2, 0.8, 0.2, 1). Closing reverses the same properties in ${D.closeMs}ms, shorter than the entrance so interruptions feel light. Focus enters the panel on the first frame and the keyboard trap is live immediately, decoupled from the animation; Escape or a scrim click closes and returns focus to the trigger. Only transform and opacity animate, and reduced-motion collapses the transition to nearly instant. The demo scopes the dialog to an absolutely positioned container inside the card, so it never covers the page.`,
   },
   tags: ["modal", "overlay", "entrance"],
   params: [
@@ -201,8 +201,8 @@ export const modalEntranceSpec: EffectSpec = {
   verified: {
     status: "pending",
     note: {
-      zh: "提示词与演示已同源生成；尚未在真实 Cursor / Claude Code 项目中做回归。",
-      en: "Demo and prompt share one spec; not yet regression-tested in a real Cursor / Claude Code project.",
+      zh: "提示词与演示共用同一套参数；尚未在真实 Cursor / Claude Code 项目中实测。",
+      en: "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project.",
     },
   },
   checklist: {

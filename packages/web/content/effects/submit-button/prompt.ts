@@ -152,7 +152,7 @@ function forbiddenLines(
       "- Do not animate width, height, padding, top, left, margin or box-shadow — the button box is locked at 236px × 54px.",
       "- Do not set `disabled` while the animation runs and do not use it as the phase guard.",
       "- Do not chain nested `setTimeout` calls or use `setInterval` for the phases; one timeout per phase, always cleared.",
-      "- Do not skip the fixed 760ms loading window or shorten it — it is part of the contract, not a tunable.",
+      "- Do not skip the fixed 760ms loading window or shorten it — it is a fixed spec, not a tunable.",
       "- Do not hardcode timings other than the props above; every duration comes from the props with the documented defaults.",
       "- Do not change the interaction semantics, the accessible name or the moment the request starts; one click is still one request.",
       "- No TODOs, no `// rest of the code`, no `any`, no console.log, no commented-out experiments.",
@@ -168,7 +168,7 @@ function forbiddenLines(
     "- 不要用动画改变 width / height / padding / top / left / margin / box-shadow——按钮盒锁死 236px × 54px。",
     "- 动画期间不要设置 `disabled`，也不要用它当阶段守卫。",
     "- 不要嵌套 `setTimeout` 或用 `setInterval` 推进阶段；每个阶段一个 timeout，且必须清理。",
-    "- 不要跳过或缩短固定的 760ms 加载窗——它是契约的一部分，不是可调参数。",
+    "- 不要跳过或缩短固定的 760ms 加载窗，这是固定规格，不要当成可调参数。",
     "- 除上面的 props 外不要硬编码任何时长；所有时长都从 props 读取，缺省回落到文档给出的默认值。",
     "- 不要改变交互语义、可访问名称或请求发起的时机；一次点击仍然只发一次请求。",
     "- 不要留 TODO、不要写 `// 其余代码`、不要用 `any`、不要 console.log、不要留注释掉的实验代码。",
@@ -188,7 +188,7 @@ function compactRules(stack: Stack, p: SubmitValues, lang: Locale): string[] {
     `- One click runs three stages with fixed windows: label out ${n(p.shrinkMs)}ms, spinner ${B.timeline.loadingMs}ms, success hold ${n(p.successMs)}ms; the ${B.button.width}px × ${B.button.height}px box never changes.`,
     `- Spinner: ${B.ring.size}px dashed SVG circle spinning one turn per ${B.timeline.spinMs}ms; check draws over ${n(p.checkMs)}ms and the ${n(p.bounceMs)}ms overshoot settles it.`,
     "- Never `disabled` mid-animation; keep the native button, focus-visible and aria-busy; guard re-clicks on the phase.",
-    "- prefers-reduced-motion jumps straight to the final success frame; only transform/opacity/colour may animate.",
+    "- prefers-reduced-motion jumps straight to the final success frame; only transform/opacity/color may animate.",
     stack === "vanilla"
       ? "- Zero dependencies: CSS transitions + `requestAnimationFrame` for the spin; expose `submitButton(button, options)` returning `{ destroy() }`."
       : stack === "gsap"

@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "FeelCurve — Motion, copied as prompts.";
+export const alt = "FeelCurve — Tune motion, paste to AI.";
 export const size = {
   width: 1200,
   height: 630,
@@ -73,8 +73,8 @@ export default function OpengraphImage() {
               color: "rgba(17,17,17,.55)",
             }}
           >
-            <span>Motion → Prompt / Archive</span>
-            <span>Zürich / Shanghai · 2026</span>
+            <span>FeelCurve · Micro-interactions</span>
+            <span>feelcurve.com</span>
           </div>
         </div>
 
@@ -88,7 +88,7 @@ export default function OpengraphImage() {
               lineHeight: 0.92,
             }}
           >
-            Motion you love,
+            Tune motion,
           </div>
           <div
             style={{
@@ -101,7 +101,7 @@ export default function OpengraphImage() {
               lineHeight: 0.92,
             }}
           >
-            copied as a prompt.
+            paste to AI.
           </div>
         </div>
 
@@ -118,8 +118,8 @@ export default function OpengraphImage() {
             color: "rgba(17,17,17,.62)",
           }}
         >
-          <span>Live specimens — specifications — acceptance checks</span>
-          <span style={{ display: "flex", color: "#111111", fontWeight: 700 }}>FeelCurve / 01</span>
+          <span>Live previews · exact parameters · ready-to-paste prompts</span>
+          <span style={{ display: "flex", color: "#111111", fontWeight: 700 }}>FeelCurve</span>
         </div>
       </div>
     ),

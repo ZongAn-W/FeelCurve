@@ -91,7 +91,7 @@ function outputLines(lang: Locale, variant: Variant, acceptanceCount: number): s
   if (lang === "en") {
     return [
       "- Once the environment is known, briefly state the identified stack and evidence, followed by the files you will change. If essential context is missing, ask for that context and stop before producing code.",
-      "- Then provide complete code for every changed file, each labelled with its actual path. Do not output placeholders, omitted code or unrelated files.",
+      "- Then provide complete code for every changed file, each labeled with its actual path. Do not output placeholders, omitted code or unrelated files.",
       ...(variant === "retrofit"
         ? ["- After the code, add a short `changed:` list (at most 5 items) describing the changes and their purpose."]
         : []),

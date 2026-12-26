@@ -37,7 +37,7 @@ export function MagneticButtonDemo({
         scale={readNumber(params, "scale", MAGNETIC.defaults.scale)}
         glow={readBool(params, "glow", MAGNETIC.defaults.glow)}
       >
-        {locale === "zh" ? "拿走这个手感" : "Take this feel"}
+        {locale === "zh" ? "试试磁吸效果" : "Try magnetic pull"}
       </MagneticButton>
     </div>
   );

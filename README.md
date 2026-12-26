@@ -200,6 +200,7 @@ node packages/web/scripts/verify.mjs
 
 - [架构与核心机制](docs/architecture.md)：数据流、双主题与动效舞台、认证分流及注册表校验
 - [新增动效指南](docs/adding-an-effect.md)：从零添加一个动效组件、规格与提示词的完整步骤
+- [文案规范](docs/copywriting.md)：中英文写法、去 AI 腔规则、全站术语表及改动后的字体/视频联动清单
 - [服务器部署与运维](deploy/README.md)：一键发布（`update.cmd`）、Nginx / HTTPS、安全响应头、Umami / Sentry 与回退流程
 
 ---

@@ -28,7 +28,7 @@ type HoldToDeleteProps = {
 
 const DEFAULT_MESSAGES: HoldToDeleteMessages = {
   holding: "Hold to delete",
-  cancelled: "Cancelled",
+  cancelled: "Canceled",
   deleted: "Deleted",
 };
 

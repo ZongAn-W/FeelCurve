@@ -98,7 +98,7 @@ export const jellyToggleSpec: EffectSpec = {
           'Add `"use client"`; support both controlled (`checked` / `onChange`) and uncontrolled (`defaultChecked`) use, with all four tunables coming from props (defaults from constants).',
           'Bind every pointer event to the real `<button type="button" role="switch">`: `onPointerDown` calls `setPointerCapture(pointerId)` and records the origin, `onPointerMove` derives `dx` from `clientX`, and `onPointerUp` / `onPointerCancel` release capture and settle.',
           "While dragging, follow the pointer with `animate(knob, { x, scaleX, scaleY }, { duration: 0 })`: `x = clamp(startX + dx, 0, travel)`; stretch pixels `p = min(maxStretch, |dx|)`, with `scaleX = 1 + p / knobSize` and `scaleY = 1 - stretch * p / knobSize`; anchor `transform-origin` on the trailing edge (left when dragging right, right when dragging left).",
-          'Release: if `|velocity| > flickThreshold` flip towards the flick, otherwise use whether `x` passed `travel / 2`; then `animate` back with `{ type: "spring", visualDuration: Math.max(minVisualDuration, duration / 1000), bounce: stretch * releaseBounce, velocity: clamp(velocity, ±maxVelocity) }` on `x`, `scaleX` and `scaleY` together.',
+          'Release: if `|velocity| > flickThreshold` flip toward the flick, otherwise use whether `x` passed `travel / 2`; then `animate` back with `{ type: "spring", visualDuration: Math.max(minVisualDuration, duration / 1000), bounce: stretch * releaseBounce, velocity: clamp(velocity, ±maxVelocity) }` on `x`, `scaleX` and `scaleY` together.',
           "Treat `|dx| <= dragSlop` as a click: no stretch, just toggle and spring `x` to the other side; keyboard-generated clicks (`event.detail === 0`) take the same path. Call `preventDefault()` on the pointer events and give the button `[touch-action:pan-y]` so vertical page scroll still works.",
           "Under `prefers-reduced-motion: reduce` the drag only updates `x` with no stretch, and both release and keyboard toggles land on the final state in ≤1ms; on unmount stop every `animate()` control and release pointer capture so nothing keeps running.",
         ],
@@ -125,10 +125,10 @@ export const jellyToggleSpec: EffectSpec = {
           "`destroy()` 取消 rAF、移除 pointer / click / keydown 监听并还原内联样式；`prefers-reduced-motion: reduce` 时不写拉伸、不加弹簧，直接落终态。",
         ],
         en: [
-          "`jelly-toggle.js` exports `jellyToggle(root, options = {})` returning `{ setOn, destroy }`; `jelly-toggle.css` owns the track, knob and colour cross-fade (`colorMs`), while position and deformation use `transform` only.",
+          "`jelly-toggle.js` exports `jellyToggle(root, options = {})` returning `{ setOn, destroy }`; `jelly-toggle.css` owns the track, knob and color cross-fade (`colorMs`), while position and deformation use `transform` only.",
           "Markup: a real `<button role=\"switch\" type=\"button\">` containing a track layer and a knob layer; listen to pointerdown / pointermove / pointerup / pointercancel and call `setPointerCapture` in pointerdown.",
           "While dragging write the knob inline `transform: translateX(<x>px) scale(<sx>, <sy>)` (x / sx / sy are live numbers) directly — no rAF needed; on release start a semi-implicit spring rAF loop (stiffness derived from `duration`, damping chosen so the velocity decays) that also returns `scaleX` / `scaleY` to 1.",
-          "Click classification: `|dx| <= dragSlop` toggles the state; keyboard clicks (`event.detail === 0`) toggle directly; `setOn()` must also sync `aria-checked`, the track colour and the knob colour.",
+          "Click classification: `|dx| <= dragSlop` toggles the state; keyboard clicks (`event.detail === 0`) toggle directly; `setOn()` must also sync `aria-checked`, the track color and the knob color.",
           "`destroy()` cancels the rAF loop, removes pointer / click / keydown listeners and restores the inline styles; under `prefers-reduced-motion: reduce` write no stretch and run no spring — jump straight to the final state.",
         ],
       },
@@ -148,7 +148,7 @@ export const jellyToggleSpec: EffectSpec = {
       notes: {
         zh: [
           "文件顶部加 `\"use client\"`；拖动跟手与松手回弹都放在一个 `gsap.context()` 里，卸载或重新拖动前 `context.revert()` / `tweens.killTweensOf(knob)`。",
-          "pointerdown 记录起点并 `setPointerCapture`；pointermove 用 `gsap.set(knob, { x, scaleX, scaleY, transformOrigin })` 直接跟手，数值公式与契约一致（`p = min(maxStretch, |dx|)`）。",
+          "pointerdown 记录起点并 `setPointerCapture`；pointermove 用 `gsap.set(knob, { x, scaleX, scaleY, transformOrigin })` 直接跟手，数值公式与规格一致（`p = min(maxStretch, |dx|)`）。",
           "松手用 `gsap.to(knob, { x: target, scaleX: 1, scaleY: 1, duration: duration / 1000, ease: \"elastic.out(1, 0.5)\" })` 近似弹簧过冲；速度方向由 move 事件最后两帧的 `deltaX / dt` 判断并做阈值过滤。",
           "点击（`|dx| <= dragSlop` 或 `event.detail === 0` 的键盘 click）只切换状态并用 `gsap.to` 移动 `x`，不触发按压缩放；颜色过渡交给 CSS `transition`（`colorMs`）。",
           "`prefers-reduced-motion` 时所有 `gsap.to` 换成 `gsap.set` 直接落终态；卸载时杀掉全部补间与 pointer capture，`aria-checked` 始终与状态同步。",
@@ -157,7 +157,7 @@ export const jellyToggleSpec: EffectSpec = {
           'Add `"use client"`; drive both the drag-follow and the release inside one `gsap.context()`, reverting it on unmount or before re-dragging with `tweens.killTweensOf(knob)`.',
           "On pointerdown record the origin and `setPointerCapture`; on pointermove follow with `gsap.set(knob, { x, scaleX, scaleY, transformOrigin })` using the same formulas as the spec (`p = min(maxStretch, |dx|)`).",
           'Release with `gsap.to(knob, { x: target, scaleX: 1, scaleY: 1, duration: duration / 1000, ease: "elastic.out(1, 0.5)" })` for a spring-like overshoot; decide the direction from the last two move frames\' `deltaX / dt`, filtered by the threshold.',
-          'For clicks (`|dx| <= dragSlop`, or keyboard clicks where `event.detail === 0`) toggle the state and only `gsap.to` the `x`, with no press stretch; colour transitions stay in CSS `transition` (`colorMs`).',
+          'For clicks (`|dx| <= dragSlop`, or keyboard clicks where `event.detail === 0`) toggle the state and only `gsap.to` the `x`, with no press stretch; color transitions stay in CSS `transition` (`colorMs`).',
           "Under `prefers-reduced-motion` every `gsap.to` becomes `gsap.set` straight to the final state; kill all tweens and pointer capture on unmount, and keep `aria-checked` in sync with the state at all times.",
         ],
       },
@@ -184,7 +184,7 @@ export const jellyToggleSpec: EffectSpec = {
         ],
         en: [
           'Single-file component with `<script setup lang="ts">` and no new dependencies; declare the four tunables and default `checked` through `withDefaults(defineProps<Props>(), { ... })`.',
-          'The template is a real `<button type="button" role="switch" :aria-checked="on" @pointerdown="...">` with two inner `span`s for the track and the knob; colour transitions live in a scoped `<style>` `transition`.',
+          'The template is a real `<button type="button" role="switch" :aria-checked="on" @pointerdown="...">` with two inner `span`s for the track and the knob; color transitions live in a scoped `<style>` `transition`.',
           "While dragging bind a reactive `drag` object (`{ dx, x, scaleX, scaleY }`) and render the knob through `:style=\"{ transform: ... }\"`; on pointerup choose the target side from `dx` and the tracked velocity.",
           "Do the rebound with a scoped `@keyframes` plus CSS variables: `--jelly-duration` and `--jelly-bounce` are injected from props, and the keyframes go from the current deformation to `scale(1)`; remove the inline `transform` when it finishes so nothing is left behind.",
           '`onUnmounted` releases pointer capture and removes window-level listeners; when `matchMedia("(prefers-reduced-motion: reduce)")` matches, the drag writes no stretch and release toggles instantly, while the keyboard `click` path stays identical to the pointer path.',
@@ -196,8 +196,8 @@ export const jellyToggleSpec: EffectSpec = {
   verified: {
     status: "pending",
     note: {
-      zh: "提示词与演示已同源生成；尚未在真实 Cursor / Claude Code 项目中做回归。",
-      en: "Demo and prompt share one spec; not yet regression-tested in a real Cursor / Claude Code project.",
+      zh: "提示词与演示共用同一套参数；尚未在真实 Cursor / Claude Code 项目中实测。",
+      en: "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project.",
     },
   },
   checklist: {
@@ -215,7 +215,7 @@ export const jellyToggleSpec: EffectSpec = {
       "At a 60–80ms sample after release, the knob's x sits strictly between start and target, `scaleX` between 1 and its peak, and `scaleY` between 1 and its trough — continuous spring frames, never a jump cut.",
       "The end frame has no leftovers: `scaleX` / `scaleY` are exactly 1, `x` is exactly 0 or 56, no stray `transform-origin` or inline transform remains on the knob, and no animation is still running.",
       "The button's parent container keeps exactly the same bounding box through the drag, stretch and rebound (104px track); only the knob's transform moves, so the page never jitters or shifts its scroll position.",
-      "Under prefers-reduced-motion the drag produces no stretch, release and keyboard toggles land on the final state in ≤1ms, and aria-checked plus the colour state stay correct.",
+      "Under prefers-reduced-motion the drag produces no stretch, release and keyboard toggles land on the final state in ≤1ms, and aria-checked plus the color state stay correct.",
       'The whole interaction is keyboard-complete: Tab focuses the switch, Space / Enter toggles it, role="switch" and aria-checked stay in sync, focus-visible is 2px #C9F45A at 3px offset, and the control is never unfocusable.',
       "Zero console errors; after pointerup / pointercancel / unmount the pointer capture is released and no listeners, rAF loops or animations are left behind.",
     ],
