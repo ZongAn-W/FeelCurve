@@ -75,6 +75,25 @@ export function TopBar({ compact = false }: { compact?: boolean }) {
             className={styles.nav}
             aria-label={locale === "zh" ? "主导航" : "Main navigation"}
           >
+            <Link
+              href="/"
+              onClick={(event) => {
+                if (window.location.pathname !== "/") return;
+                event.preventDefault();
+                if (window.location.hash) {
+                  window.history.replaceState(null, "", "/");
+                }
+                window.scrollTo({
+                  top: 0,
+                  behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
+                    .matches
+                    ? "auto"
+                    : "smooth",
+                });
+              }}
+            >
+              {t.nav.home}
+            </Link>
             <a href="/#effects">{t.nav.effects}</a>
             <a href="/#method">{t.nav.method}</a>
             <a href="/#faq">{t.nav.about}</a>
@@ -123,10 +142,14 @@ export function TopBar({ compact = false }: { compact?: boolean }) {
             href={REPO_URL}
             target="_blank"
             rel="noreferrer noopener"
-            className={styles.iconBtn}
+            className={styles.github}
             aria-label={t.nav.github}
           >
             <GithubIcon />
+            <span className={styles.githubLabel}>{t.nav.github}</span>
+            <span className={styles.githubArrow} aria-hidden>
+              ↗
+            </span>
           </a>
 
           {loading ? (

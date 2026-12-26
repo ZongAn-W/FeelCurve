@@ -7,6 +7,7 @@ export const dict = {
     brand: "手感",
     brandLatin: "FeelCurve",
     nav: {
+      home: "首页",
       effects: "效果库",
       method: "方法论",
       about: "关于",
@@ -202,6 +203,7 @@ export const dict = {
     brand: "FeelCurve",
     brandLatin: "手感",
     nav: {
+      home: "Home",
       effects: "Effects",
       method: "Method",
       about: "About",
