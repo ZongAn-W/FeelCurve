@@ -73,6 +73,10 @@ EffectSpec + 当前 Params
 
 修改 `HeroWorkbench` 文案、主题变量、`HomeHero.module.css` 的工作台外观/底色、磁吸效果参数或演示节奏后，需要运行 `npm run record:hero-demo --workspace @feelcurve/web` 重新生成四份视频和海报（详见根目录 README）。
 
+### 顶栏主题揭示
+
+顶栏的明暗主题按钮直接复用 `components/effects/ThemeReveal.tsx`，而不是另写一份揭示逻辑：`ThemeReveal` 新增可选的 `bare`（去掉演示用的胶囊样式）、`ariaLabel`、`title` 与 `children`（自定义触发内容）属性，默认不传时仍是 `/effects/theme-reveal` 里的演示按钮。`TopBar` 传入 `bare`、原图标按钮的 `className`、`storageKey={THEME_STORAGE_KEY}`（`fc-theme`）与 `onThemeChange={setTheme}`，沿用 Provider 的主题状态；点击后新主题从指针位置以 350ms `ease-out` 的 `clip-path: circle()` 扩散，键盘触发时从按钮中心开始。没有 View Transitions API 时使用 120ms 透明度降级，`prefers-reduced-motion` 下直接切换。揭示期间 Chromium 会把指针命中交给顶层快照，因此 350ms 内的第二次物理鼠标点击不会落到按钮；组件仍保留 `pendingThemeRef` 与 `skipTransition()` 守卫，处理能被送达的快速激活（键盘或程序化触发）。
+
 ### 调参页底色分层
 
 `/effects/[slug]` 调参页（`components/detail/*`）沿用与首页工作台一致的“底色代替边框”规则：页面 chrome 不显示可见描边，原 1px 边框位置保留为透明占位，避免布局跳动；只有舞台内 Demo 自身的样式、滑块圆点/轨道等原生控件造型，以及实心主操作按钮保留。

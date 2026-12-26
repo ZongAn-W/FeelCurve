@@ -132,6 +132,11 @@
   color: var(--ink);
 }
 
+.iconBtn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .accountPending {
   width: 32px;
   height: 32px;

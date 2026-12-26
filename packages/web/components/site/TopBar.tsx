@@ -1,8 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { ThemeReveal } from "@/components/effects/ThemeReveal";
 import { useAuth } from "@/components/providers/AuthProvider";
-import { useLocale, useTheme } from "@/components/providers/Providers";
+import {
+  THEME_STORAGE_KEY,
+  useLocale,
+  useTheme,
+} from "@/components/providers/Providers";
 import { liveModules } from "@/content/effects/registry";
 import { AccountMenu } from "./AccountMenu";
 import { CommandPalette } from "./CommandPalette";
@@ -46,10 +51,38 @@ function GithubIcon() {
   );
 }
 
-export function TopBar({ compact = false }: { compact?: boolean }) {
+export function TopBar({
+  compact = false,
+  homeAction = false,
+}: {
+  compact?: boolean;
+  /** Tuning pages already are the destination of the default CTA, so swap it for a way back home. */
+  homeAction?: boolean;
+}) {
   const { locale, toggleLocale, t } = useLocale();
-  const { theme, toggleTheme } = useTheme();
+  const { theme, setTheme } = useTheme();
   const { user, loading } = useAuth();
+  const actionHref = homeAction ? "/" : `/effects/${FIRST_EFFECT}`;
+  const actionLabel = homeAction ? t.auth.backHome : t.nav.cta;
+  const actionShortLabel = homeAction
+    ? locale === "zh" ? "首页" : "Home"
+    : locale === "zh" ? "调参" : "Tune";
+  const themeToggleLabel =
+    theme === "light"
+      ? locale === "zh"
+        ? "切换到深色主题"
+        : "Switch to dark theme"
+      : locale === "zh"
+        ? "切换到浅色主题"
+        : "Switch to light theme";
+  const themeToggleTitle =
+    theme === "light"
+      ? locale === "zh"
+        ? "深色模式"
+        : "Dark mode"
+      : locale === "zh"
+        ? "浅色模式"
+        : "Light mode";
 
   return (
     <header className={`${styles.header} ${compact ? styles.compact : ""}`}>
@@ -103,31 +136,17 @@ export function TopBar({ compact = false }: { compact?: boolean }) {
         <div className={styles.actions}>
           <CommandPalette />
 
-          <button
-            type="button"
-            onClick={toggleTheme}
+          <ThemeReveal
+            bare
             className={styles.iconBtn}
-            aria-label={
-              theme === "light"
-                ? locale === "zh"
-                  ? "切换到深色主题"
-                  : "Switch to dark theme"
-                : locale === "zh"
-                  ? "切换到浅色主题"
-                  : "Switch to light theme"
-            }
-            title={
-              theme === "light"
-                ? locale === "zh"
-                  ? "深色模式"
-                  : "Dark mode"
-                : locale === "zh"
-                  ? "浅色模式"
-                  : "Light mode"
-            }
+            storageKey={THEME_STORAGE_KEY}
+            label={themeToggleLabel}
+            ariaLabel={themeToggleLabel}
+            title={themeToggleTitle}
+            onThemeChange={setTheme}
           >
             {theme === "light" ? <MoonIcon /> : <SunIcon />}
-          </button>
+          </ThemeReveal>
 
           <button
             type="button"
@@ -162,11 +181,9 @@ export function TopBar({ compact = false }: { compact?: boolean }) {
             </Link>
           )}
 
-          <Link href={`/effects/${FIRST_EFFECT}`} className={styles.cta}>
-            <span className={styles.ctaText}>{t.nav.cta}</span>
-            <span className={styles.ctaShort}>
-              {locale === "zh" ? "调参" : "Tune"}
-            </span>
+          <Link href={actionHref} className={styles.cta}>
+            <span className={styles.ctaText}>{actionLabel}</span>
+            <span className={styles.ctaShort}>{actionShortLabel}</span>
           </Link>
         </div>
       </div>
