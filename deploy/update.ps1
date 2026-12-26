@@ -119,6 +119,13 @@ try {
     if (-not $SourceBuild) {
         Write-Host '[1/4] Building the web app locally...'
         $env:NEXT_TELEMETRY_DISABLED = '1'
+        # The API origin is inlined into the browser bundle. A missing value
+        # falls back to localhost in lib/auth.ts, which breaks sign-in on the
+        # deployed HTTPS site even though the server-side API is healthy.
+        if (-not $env:NEXT_PUBLIC_API_URL) {
+            $env:NEXT_PUBLIC_API_URL = 'https://feelcurve.com'
+        }
+        Write-Host "NEXT_PUBLIC_API_URL=$env:NEXT_PUBLIC_API_URL"
         Invoke-Native -Program 'npm' -Arguments @('run', 'build:web')
         $buildIdPath = Join-Path $projectRoot 'packages\web\.next\BUILD_ID'
         if (-not (Test-Path -LiteralPath $buildIdPath -PathType Leaf)) {
