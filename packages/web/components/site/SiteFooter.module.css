@@ -124,3 +124,9 @@
     grid-template-columns: 1fr;
   }
 }
+
+.footer { background: var(--surface); border-top-color: var(--border); }
+.main { padding-top: clamp(46px, 6vw, 72px); }
+.markSquare { border-radius: 7px; background: var(--primary); }
+.columns h3 { color: var(--muted); font-size: 11px; font-weight: 500; }
+.bottom { border-top-color: var(--border); }

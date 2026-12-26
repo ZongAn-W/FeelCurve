@@ -26,8 +26,10 @@
 
 .head h2 {
   margin-top: 8px;
+  font-family: var(--font-display);
   font-size: var(--type-h2);
-  font-weight: 700;
+  font-style: italic;
+  font-weight: 400;
   line-height: 1.2;
 }
 
@@ -126,3 +128,12 @@
     gap: 24px;
   }
 }
+
+.section { border-top-color: var(--border); padding-block: clamp(56px, 7vw, 94px); }
+.kicker { color: var(--accent); }
+.head h2 { font-size: clamp(30px, 4vw, 48px); letter-spacing: -0.05em; }
+.items { gap: 0; }
+.item { border: 0; border-top: 1px solid var(--border); border-radius: 0; background: transparent; padding-inline: 0; box-shadow: none; }
+.item:last-child { border-bottom: 1px solid var(--border); }
+.item summary { padding-block: 18px; }
+.question { font-size: 14px; font-weight: 500; }

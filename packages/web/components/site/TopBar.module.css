@@ -189,3 +189,35 @@
     display: inline;
   }
 }
+
+/* 21st-inspired compact navigation */
+.header {
+  border-bottom-color: var(--border);
+  background: var(--surface-elevated);
+}
+
+.bar { height: 56px; }
+.compact .bar { height: 52px; }
+.left { gap: 26px; }
+.brand { gap: 8px; }
+.mark {
+  width: 25px;
+  height: 25px;
+  border-radius: 7px;
+  background: var(--primary);
+  box-shadow: none;
+}
+.wordmark { font-size: 15px; font-weight: 650; }
+.latin { display: none; }
+.nav { gap: 2px; }
+.nav a { height: 30px; border-radius: 6px; padding-inline: 9px; }
+.nav a:hover, .iconBtn:hover, .locale:hover, .login:hover { background: var(--surface-hover); }
+.iconBtn, .locale, .login { height: 30px; }
+.cta {
+  height: 30px;
+  border-radius: 6px;
+  padding-inline: 12px;
+  box-shadow: none;
+}
+
+@media (max-width: 640px) { .bar { height: 54px; } }

@@ -254,3 +254,15 @@
     max-height: 520px;
   }
 }
+
+/* Studio prompt panel refresh */
+.panel { border-color: var(--accent-border); border-radius: 20px; background: var(--surface); box-shadow: var(--shadow-float); }
+.header { min-height: 60px; background: var(--surface-subtle); border-bottom-color: var(--border-strong); padding-inline: 16px; }
+.tabs { border-color: var(--accent-border); border-radius: 999px; background: var(--surface); }
+.tabs button { border-radius: 999px; }
+.tabs button[aria-selected="true"] { background: var(--primary); color: var(--primary-fg); box-shadow: 0 8px 18px -12px rgba(216, 255, 93, 0.9); }
+.export { border-radius: 999px; }
+.scroll { max-height: calc(100vh - 250px); padding: 22px 22px 28px; }
+.promptHeading { border: 1px solid var(--accent-border); border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+.codeBlock { border-color: var(--border-strong); border-radius: 14px; background: var(--surface-subtle); }
+.footer { background: var(--surface-subtle); border-top-color: var(--border-strong); }
