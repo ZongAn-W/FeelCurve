@@ -1,9 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useRef, useState, type CSSProperties } from "react";
-import { useLocale } from "@/components/providers/Providers";
-import { CopyButton } from "@/components/ui/CopyButton";
+import { useRef, useState, type CSSProperties } from "react";
+import { useLocale, useTheme } from "@/components/providers/Providers";
 import { liveModules } from "@/content/effects/registry";
 import { defaultParams, type EffectModule } from "@/content/effects/types";
 import {
@@ -24,10 +23,6 @@ const copy = {
     categories: "按类型筛选效果",
     clearFilters: "清除筛选",
     open: "调参",
-    copyPrompt: "复制提示词",
-    copied: "已复制",
-    copyFailed: "复制失败",
-    stacksLabel: "种技术栈",
     emptyTitle: "没有找到匹配的效果",
     emptyDescription: "换个关键词，或清除筛选看看其他效果。",
     upcoming: "更多动效陆续更新中 · 下一批：滚动视差、手势抽屉",
@@ -40,10 +35,6 @@ const copy = {
     categories: "Filter effects by type",
     clearFilters: "Clear filters",
     open: "Tune",
-    copyPrompt: "Copy prompt",
-    copied: "Copied",
-    copyFailed: "Copy failed",
-    stacksLabel: "stacks",
     emptyTitle: "No matching effects",
     emptyDescription: "Try a different keyword, or clear your filters.",
     upcoming: "More effects coming soon · Next: Scroll Parallax, Gesture Drawer",
@@ -63,23 +54,11 @@ type CardProps = {
   module: EffectModule;
   locale: Locale;
   content: (typeof copy)[Locale];
-  categoryLabel: string;
 };
 
-function EffectCard({ module, locale, content, categoryLabel }: CardProps) {
-  const { spec, Demo, buildPrompt } = module;
-  const stackCount = Object.keys(spec.stacks).length;
-  const prompt = useMemo(
-    () =>
-      buildPrompt({
-        params: defaultParams(spec),
-        stack: "react",
-        variant: "full",
-        lang: locale,
-      }),
-    [buildPrompt, locale, spec],
-  );
-
+function EffectCard({ module, locale, content }: CardProps) {
+  const { spec, Demo } = module;
+  const { theme } = useTheme();
   return (
     <article
       data-effect-card={spec.slug}
@@ -89,6 +68,7 @@ function EffectCard({ module, locale, content, categoryLabel }: CardProps) {
       <div
         className={`${styles.preview} demoStage swissCard`}
         data-stage={spec.slug}
+        data-stage-theme={theme}
       >
         <div
           className={styles.demo}
@@ -108,43 +88,14 @@ function EffectCard({ module, locale, content, categoryLabel }: CardProps) {
       </div>
 
       <div className={styles.cardBody}>
-        <div className={styles.titleRow}>
-          <h3 id={`effect-card-${spec.slug}`}>
-            <Link href={`/effects/${spec.slug}`} data-effect-link={spec.slug}>
-              {spec.name[locale]}
-            </Link>
-          </h3>
-          <span className={styles.categoryPill}>{categoryLabel}</span>
-        </div>
-
-        <p className={styles.tagline}>{spec.tagline[locale]}</p>
-
-        <div className={styles.cardFoot}>
-          <span className={styles.meta}>
-            {stackCount} {content.stacksLabel}
-          </span>
-
-          <div className={styles.cardActions}>
-            <CopyButton
-              text={prompt}
-              label={content.copyPrompt}
-              copiedLabel={content.copied}
-              failedLabel={content.copyFailed}
-              variant="ghost"
-              className={styles.copyAction}
-              analytics={{
-                slug: spec.slug,
-                surface: "library_card",
-                stack: "react",
-                variant: "full",
-                lang: locale,
-              }}
-            />
-            <Link href={`/effects/${spec.slug}`} className={styles.tuneLink}>
-              {content.open}
-            </Link>
-          </div>
-        </div>
+        <h3 id={`effect-card-${spec.slug}`}>
+          <Link href={`/effects/${spec.slug}`} data-effect-link={spec.slug}>
+            {spec.name[locale]}
+          </Link>
+        </h3>
+        <Link href={`/effects/${spec.slug}`} className={styles.tuneLink}>
+          {content.open}
+        </Link>
       </div>
     </article>
   );
@@ -285,21 +236,14 @@ export function EffectLibrary() {
         <div id="effect-results" className={styles.results}>
           {modules.length > 0 ? (
             <div className={styles.grid}>
-              {modules.map((module) => {
-                const { spec } = module;
-                const category = effectGroups.find(
-                  ({ id }) => id === getEffectGroup(spec),
-                )!;
-                return (
-                  <EffectCard
-                    key={spec.slug}
-                    module={module}
-                    locale={locale}
-                    content={content}
-                    categoryLabel={category.label[locale]}
-                  />
-                );
-              })}
+              {modules.map((module) => (
+                <EffectCard
+                  key={module.spec.slug}
+                  module={module}
+                  locale={locale}
+                  content={content}
+                />
+              ))}
             </div>
           ) : (
             <div className={styles.empty}>

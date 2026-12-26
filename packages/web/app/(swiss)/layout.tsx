@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import "./fonts.css";
 import "./globals.css";
 import { Analytics } from "@/components/analytics/Analytics";
 import { Providers } from "@/components/providers/Providers";

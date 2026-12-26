@@ -192,8 +192,8 @@
 
 /* 21st-inspired compact navigation */
 .header {
-  border-bottom-color: rgba(255, 255, 255, 0.08);
-  background: rgba(7, 7, 7, 0.9);
+  border-bottom-color: var(--border);
+  background: var(--surface-elevated);
 }
 
 .bar { height: 56px; }
@@ -211,7 +211,7 @@
 .latin { display: none; }
 .nav { gap: 2px; }
 .nav a { height: 30px; border-radius: 6px; padding-inline: 9px; }
-.nav a:hover, .iconBtn:hover, .locale:hover, .login:hover { background: #171717; }
+.nav a:hover, .iconBtn:hover, .locale:hover, .login:hover { background: var(--surface-hover); }
 .iconBtn, .locale, .login { height: 30px; }
 .cta {
   height: 30px;

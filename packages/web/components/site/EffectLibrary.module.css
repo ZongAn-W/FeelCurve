@@ -17,8 +17,10 @@
 }
 
 .headingRow h2 {
+  font-family: var(--font-display);
   font-size: var(--type-h2);
-  font-weight: 700;
+  font-style: italic;
+  font-weight: 400;
   line-height: 1.15;
 }
 
@@ -423,6 +425,8 @@
 /* 21st-inspired browse surface */
 .library {
   border-top-color: var(--border);
+  background: var(--bg);
+  color: var(--ink);
   padding-top: clamp(48px, 6vw, 78px);
   padding-bottom: clamp(70px, 8vw, 112px);
 }
@@ -466,17 +470,19 @@
 .categories button {
   height: 32px;
   border: 0;
-  border-radius: 6px;
-  background: #151515;
+  border-radius: 999px;
+  background: var(--surface-subtle);
   padding-inline: 11px;
 }
-.categories button:hover { background: #202020; color: var(--ink); }
-.categories button[aria-pressed="true"] { background: var(--ink); color: #080808; }
-.search { width: min(290px, 100%); height: 34px; border-color: var(--border-strong); border-radius: 6px; background: #111111; }
+.categories button:hover { background: var(--surface-hover); color: var(--ink); }
+.categories button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.categories button[aria-pressed="true"] .categoryCount { color: var(--bg); opacity: 0.72; }
+.search { width: min(290px, 100%); height: 36px; border-color: transparent; border-radius: 999px; background: var(--surface-subtle); }
 .search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .results { margin-top: 24px; }
-.grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 30px 16px; }
+.grid { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 16px; row-gap: clamp(36px, 4vw, 64px); }
 .card {
+  position: relative;
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -484,31 +490,77 @@
   box-shadow: none;
 }
 .card:hover { border-color: transparent; box-shadow: none; transform: none; }
+.card:hover,
+.card:focus-within { z-index: 2; }
 .preview {
   height: auto;
-  aspect-ratio: 1.08 / 1;
+  aspect-ratio: 4 / 3;
   border: 0;
-  border-radius: 11px;
-  background-color: #0d0d0d;
-  transition: transform 180ms ease, background-color 180ms ease;
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.025);
+  transition: transform 220ms cubic-bezier(0.2, 0.75, 0.25, 1),
+    box-shadow 220ms ease;
 }
-.card:hover .preview { transform: translateY(-3px); background-color: #111111; }
-.cardBody { padding: 12px 1px 0; }
+.card:hover .preview,
+.card:focus-within .preview { transform: translateY(-5px); box-shadow: 0 14px 28px -18px rgba(0, 0, 0, 0.35); }
+.cardBody {
+  display: flex;
+  flex: 0 0 auto;
+  position: absolute;
+  z-index: 1;
+  top: calc(100% - 7px);
+  right: 0;
+  left: 0;
+  max-height: 0;
+  align-items: center;
+  justify-content: space-between;
+  flex-direction: row;
+  gap: 12px;
+  overflow: hidden;
+  padding: 0 1px;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: max-height 220ms ease, padding 220ms ease, opacity 180ms ease,
+    transform 220ms ease;
+  pointer-events: none;
+}
+.card:hover .cardBody,
+.card:focus-within .cardBody {
+  max-height: 64px;
+  padding-top: 12px;
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
 .titleRow { align-items: baseline; }
-.cardBody h3 { font-size: 15px; font-weight: 600; }
+.cardBody h3 { min-width: 0; font-size: 15px; font-weight: 600; }
+.cardBody h3 a { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cardBody h3 a:hover { color: var(--accent); }
 .categoryPill { border: 0; background: transparent; padding: 0; color: var(--faint); font-size: 10.5px; }
 .tagline { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; margin-top: 5px; color: var(--muted); font-size: 12.5px; }
-.cardFoot { padding-top: 12px; }
-.meta { color: var(--faint); font-size: 10.5px; }
-.cardActions { opacity: 0.72; transition: opacity 150ms ease; }
-.card:hover .cardActions, .card:focus-within .cardActions { opacity: 1; }
-.copyAction, .tuneLink { min-height: 28px; border-radius: 6px; font-size: 11px; }
-.copyAction { border-color: transparent !important; background: #151515; }
-.copyAction:hover { border-color: transparent !important; background: #202020; }
-.tuneLink { border: 0; background: #151515; }
+.tuneLink { flex: none; min-height: 32px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--surface-subtle); padding-inline: 13px; font-size: 12px; }
 .tuneLink:hover { background: var(--primary); color: var(--primary-fg); }
 .upcoming { border-color: var(--border); background: transparent; }
+
+@media (hover: none) {
+  .grid { row-gap: 26px; }
+
+  .cardBody {
+    position: static;
+    max-height: 64px;
+    padding-top: 12px;
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preview,
+  .cardBody {
+    transition: none;
+  }
+}
 
 @media (max-width: 1200px) {
   .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }

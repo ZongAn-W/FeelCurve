@@ -237,7 +237,7 @@
 }
 
 /* Studio controls refresh */
-.panel { border-color: var(--accent-border); border-radius: 20px; background: rgba(13, 18, 32, 0.76); padding: 20px; }
+.panel { border-color: var(--accent-border); border-radius: 20px; background: var(--surface); padding: 20px; }
 .header h2 { font-size: 15px; }
 .reset, .share { border-color: var(--accent-border); border-radius: 999px; background: var(--accent-soft); }
 .description { color: var(--ink-secondary); }
