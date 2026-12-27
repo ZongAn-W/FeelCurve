@@ -2,7 +2,7 @@
 
 > 调好动效，复制给 AI。
 
-FeelCurve 是一个可在线试玩调参的微交互动效与提示词库。内置 15 个真实运行的交互组件，拖动滑块调整参数时，右侧提示词里的数值同步更新，支持 React / Vue / 原生 JS / GSAP / 通用模式及中英文一键复制。
+FeelCurve 是一个可在线试玩调参的微交互动效与提示词库。内置 20 个真实运行的交互组件，拖动滑块调整参数时，右侧提示词里的数值同步更新，支持 React / Vue / 原生 JS / GSAP / 通用模式及中英文一键复制。
 
 线上地址：https://feelcurve.com
 
@@ -10,21 +10,21 @@ FeelCurve 是一个可在线试玩调参的微交互动效与提示词库。内�
 
 ## 核心特性
 
-- **真实可交互组件**：15 个微交互覆盖按钮开关、文字数字、内容反馈、卡片布局四类场景，直接在页面内试手感。
+- **真实可交互组件**：20 个微交互覆盖按钮开关、文字数字、内容反馈、卡片布局四类场景，直接在页面内试手感。
 - **参数与提示词同步**：组件预览、提示词数值、分享链接共用同一份参数定义；支持完整版、精简版、现有组件改造版三种模式。
 - **多技术栈输出**：内置 `React + Tailwind + Motion`、`Vue 3 + Tailwind`、`Vanilla HTML/CSS/JS`、`React + GSAP 3` 以及自动探测项目依赖的「通用」模式。
 - **双主题工作台**：支持清爽浅色 / 冷灰暗色一键切换，详情页采用左预览+调参、右吸顶提示词的双栏布局，预览舞台可独立切换深/浅背景。
 - **首页演示视频**：首页的磁吸按钮工作台播放约 15 秒的无声循环演示（浅色/暗色 × 中文/英文共四份素材），整张卡片可点击进入完整工作台；真实拖拽调参在各动效详情页与 `/?hero-record=1` 中可用。
 - **可选账号系统**：不登录即可浏览、调参、复制与分享；后端提供邮箱密码与 GitHub OAuth 登录，方便后续扩展收藏或自定义上传。
 
-## 内置动效（15）
+## 内置动效（20）
 
 | 分类 | 效果 |
 | --- | --- |
 | 按钮与开关 | 磁吸按钮（`magnetic-button`）、液态玻璃按钮（`liquid-glass-button`）、提交按钮三段变形（`submit-button`）、果冻开关（`jelly-toggle`）、长按确认删除（`hold-to-delete`） |
-| 文字与数字 | 文字逐字浮现（`staggered-text`）、数字滚动（`animated-number`）、数字滚轴（`digit-roller`） |
-| 内容与反馈 | 骨架屏流光（`skeleton-shimmer`）、列表错落入场（`stagger-list`）、浮层退场（`toast-exit`） |
-| 卡片与布局 | 光斑卡片（`spotlight-card`）、导航滑动指示条（`nav-indicator`）、弹窗入场（`modal-entrance`）、圆形主题揭示（`theme-reveal`） |
+| 文字与数字 | 文字逐字浮现（`staggered-text`）、数字滚动（`animated-number`）、数字滚轴（`digit-roller`）、文字解码（`text-scramble`） |
+| 内容与反馈 | 骨架屏流光（`skeleton-shimmer`）、列表错落入场（`stagger-list`）、浮层退场（`toast-exit`）、点赞粒子爆发（`like-burst`） |
+| 卡片与布局 | 光斑卡片（`spotlight-card`）、导航滑动指示条（`nav-indicator`）、弹窗入场（`modal-entrance`）、圆形主题揭示（`theme-reveal`）、3D 倾斜卡片（`tilt-card`）、Dock 图标放大（`dock-magnification`）、堆叠卡片滑动（`swipe-stack`） |
 
 ---
 
@@ -39,7 +39,7 @@ FeelCurve 是一个可在线试玩调参的微交互动效与提示词库。内�
 │   │   ├── app/(swiss)/      # 默认前端路由（首页、详情工作台、登录注册、隐私页）
 │   │   ├── app/(classic)/    # 经典版路由（/classic）
 │   │   ├── app/api/health/   # 只读健康检查接口 GET /api/health
-│   │   ├── components/       # 页面组件、详情工作台与 15 个真实动效源码
+│   │   ├── components/       # 页面组件、详情工作台与 20 个真实动效源码
 │   │   ├── content/effects/  # 动效规格、参数常量、提示词生成器与注册表
 │   │   ├── lib/              # 分类检索、URL 参数序列化、i18n、埋点与剪贴板工具
 │   │   ├── public/demos/     # 首页演示视频（4 套 mp4 + WebP 海报）
@@ -106,6 +106,7 @@ npm run dev:web
 | `npm run export:prompts --workspace @feelcurve/web` | 批量导出所有动效的 Markdown 提示词到 `packages/web/exports/` |
 | `npm run record:hero-demo --workspace @feelcurve/web` | 重录首页演示视频（默认录制 4 套；环境与步骤见下文） |
 | `python packages/web/scripts/subset-fonts.py` | 按当前源码重新生成内部品牌字体子集（需要 `fonttools`、`brotli`；新增中文文案后运行，见下文） |
+| `node packages/web/scripts/verify-interactive.mjs` | 在已启动的站点验收第一批五个交互动效，覆盖 Swiss 和 Classic |
 | `node packages/web/scripts/verify.mjs` | 对已启动的站点运行浏览器回归脚本（默认 `VERIFY_BASE=http://127.0.0.1:3100`；属于尚未适配 Swiss 外壳的历史脚本，见下文） |
 
 ### 重录首页演示视频
@@ -138,9 +139,15 @@ python packages/web/scripts/subset-fonts.py
 
 脚本会打印字符清单大小以及每个字体的压缩前后体积与字形数。确认 `packages/web/app/(swiss)/fonts/` 下的 WOFF2 有更新后一并提交。
 
+### 五个新动效的浏览器验收
+
+用 `npm run dev --workspace @feelcurve/web -- -p 3100` 启动站点，在另一个终端运行 `node packages/web/scripts/verify-interactive.mjs`。已有站点可通过 `VERIFY_BASE` 指定地址。脚本会尝试打开本机 Chrome 或 Edge，也可以用 `CHROME_PATH` 指定浏览器可执行文件。
+
+脚本检查两套首页和十个详情页的移动端布局，再试拖动回弹、触摸换卡、键盘操作、参数链接、提示词和系统减少动态效果设置。断言失败或页面抛出异常时，进程以非零状态退出。
+
 ### 浏览器端验收（历史脚本）
 
-仓库还保留一份针对早期外壳编写的浏览器回归脚本 `packages/web/scripts/verify.mjs`，使用仓库已安装的 `puppeteer-core` 驱动本机无头 Chrome / Edge。它覆盖首页结构与效果库卡片、键盘可达性、详情页滑块与提示词同步、复制与导出下载、分享链接、源码 / 改造版、390×844 触屏视口，以及全部 15 个详情页的 Demo 与提示词渲染。每项输出 `PASS` / `FAIL`，末尾汇总通过数，存在失败项时以非零状态码退出。
+仓库还保留一份针对早期外壳编写的浏览器回归脚本 `packages/web/scripts/verify.mjs`，使用仓库已安装的 `puppeteer-core` 驱动本机无头 Chrome / Edge。它覆盖首页结构与效果库卡片、键盘可达性、详情页滑块与提示词同步、复制与导出下载、分享链接、源码 / 改造版、390×844 触屏视口，以及全部 20 个详情页的 Demo 与提示词渲染。每项输出 `PASS` / `FAIL`，末尾汇总通过数，存在失败项时以非零状态码退出。
 
 > **注意**：该脚本尚未适配当前默认的 Swiss 外壳，部分断言已经过时，例如要求顶部导航为 `Method` 在 `Effects` 之前、导航字体族包含 `SF Pro Text`。在当前版本上运行会出现 FAIL，因此暂时不能作为通过门禁，只适合作为交互检查项参考或迁移起点。
 
@@ -199,6 +206,7 @@ node packages/web/scripts/verify.mjs
 ## 更多文档
 
 - [架构与核心机制](docs/architecture.md)：数据流、双主题与动效舞台、认证分流及注册表校验
+- [动效候选清单](docs/effect-roadmap.md) 收录 34 个候选的交互方式、调参建议和分批计划。
 - [新增动效指南](docs/adding-an-effect.md)：从零添加一个动效组件、规格与提示词的完整步骤
 - [文案规范](docs/copywriting.md)：中英文写法、去 AI 腔规则、全站术语表及改动后的字体/视频联动清单
 - [服务器部署与运维](deploy/README.md)：一键发布（`update.cmd`）、Nginx / HTTPS、安全响应头、Umami / Sentry 与回退流程

@@ -1,7 +1,9 @@
 import { animatedNumber } from "./animated-number";
 import { digitRoller } from "./digit-roller";
+import { dockMagnification } from "./dock-magnification";
 import { holdToDelete } from "./hold-to-delete";
 import { jellyToggle } from "./jelly-toggle";
+import { likeBurst } from "./like-burst";
 import { liquidGlassButton } from "./liquid-glass-button";
 import { magneticButton } from "./magnetic-button";
 import { modalEntrance } from "./modal-entrance";
@@ -13,7 +15,10 @@ import { spotlightCard } from "./spotlight-card";
 import { staggerList } from "./stagger-list";
 import { staggeredText } from "./staggered-text";
 import { submitButton } from "./submit-button";
+import { swipeStack } from "./swipe-stack";
+import { textScramble } from "./text-scramble";
 import { themeReveal } from "./theme-reveal";
+import { tiltCard } from "./tilt-card";
 import { toastExit } from "./toast-exit";
 import type { EffectModule } from "./types";
 
@@ -33,6 +38,11 @@ export const effectModules: EffectModule[] = [
   navIndicator,
   modalEntrance,
   themeReveal,
+  tiltCard,
+  dockMagnification,
+  textScramble,
+  likeBurst,
+  swipeStack,
 ];
 
 // Fail at import time (dev and production build) if the two lists drift.

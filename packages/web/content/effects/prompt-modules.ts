@@ -2,10 +2,14 @@ import { buildAnimatedNumberPrompt } from "./animated-number/prompt";
 import { animatedNumberSpec } from "./animated-number/spec";
 import { buildDigitRollerPrompt } from "./digit-roller/prompt";
 import { digitRollerSpec } from "./digit-roller/spec";
+import { buildDockMagnificationPrompt } from "./dock-magnification/prompt";
+import { dockMagnificationSpec } from "./dock-magnification/spec";
 import { buildHoldToDeletePrompt } from "./hold-to-delete/prompt";
 import { holdToDeleteSpec } from "./hold-to-delete/spec";
 import { buildJellyTogglePrompt } from "./jelly-toggle/prompt";
 import { jellyToggleSpec } from "./jelly-toggle/spec";
+import { buildLikeBurstPrompt } from "./like-burst/prompt";
+import { likeBurstSpec } from "./like-burst/spec";
 import { buildLiquidGlassPrompt } from "./liquid-glass-button/prompt";
 import { liquidGlassButtonSpec } from "./liquid-glass-button/spec";
 import { buildMagneticPrompt } from "./magnetic-button/prompt";
@@ -24,8 +28,14 @@ import { buildStaggeredPrompt } from "./staggered-text/prompt";
 import { staggeredTextSpec } from "./staggered-text/spec";
 import { buildSubmitButtonPrompt } from "./submit-button/prompt";
 import { submitButtonSpec } from "./submit-button/spec";
+import { buildSwipeStackPrompt } from "./swipe-stack/prompt";
+import { swipeStackSpec } from "./swipe-stack/spec";
+import { buildTextScramblePrompt } from "./text-scramble/prompt";
+import { textScrambleSpec } from "./text-scramble/spec";
 import { buildThemeRevealPrompt } from "./theme-reveal/prompt";
 import { themeRevealSpec } from "./theme-reveal/spec";
+import { buildTiltCardPrompt } from "./tilt-card/prompt";
+import { tiltCardSpec } from "./tilt-card/spec";
 import { buildToastPrompt } from "./toast-exit/prompt";
 import { toastExitSpec } from "./toast-exit/spec";
 import type { EffectSpec, PromptArgs } from "./types";
@@ -56,4 +66,9 @@ export const promptModules: PromptModule[] = [
   { spec: navIndicatorSpec, buildPrompt: buildNavIndicatorPrompt },
   { spec: modalEntranceSpec, buildPrompt: buildModalEntrancePrompt },
   { spec: themeRevealSpec, buildPrompt: buildThemeRevealPrompt },
+  { spec: tiltCardSpec, buildPrompt: buildTiltCardPrompt },
+  { spec: dockMagnificationSpec, buildPrompt: buildDockMagnificationPrompt },
+  { spec: textScrambleSpec, buildPrompt: buildTextScramblePrompt },
+  { spec: likeBurstSpec, buildPrompt: buildLikeBurstPrompt },
+  { spec: swipeStackSpec, buildPrompt: buildSwipeStackPrompt },
 ];

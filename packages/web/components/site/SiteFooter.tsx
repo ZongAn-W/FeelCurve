@@ -11,7 +11,7 @@ const REPO_URL = "https://github.com/ZongAn-W/FeelCurve";
 
 const copy = {
   zh: {
-    tagline: "调好动效，复制给 AI。15 个可在线调参的微交互组件与提示词。",
+    tagline: `调好动效，复制给 AI。${liveModules.length} 个可在线调参的微交互组件与提示词。`,
     columns: {
       effects: "全部效果",
       categories: "分类",
@@ -29,7 +29,7 @@ const copy = {
     built: "Next.js · Motion · Tailwind CSS",
   },
   en: {
-    tagline: "Tune motion, paste to AI. 15 interactive micro-interactions with live-synced prompts.",
+    tagline: `Tune motion, paste to AI. Try ${liveModules.length} micro-interactions with prompts that update as you adjust the controls.`,
     columns: {
       effects: "All effects",
       categories: "Categories",

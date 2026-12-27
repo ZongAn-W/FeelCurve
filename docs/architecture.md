@@ -58,7 +58,7 @@ EffectSpec + 当前 Params
 前端外壳样式位于 `packages/web/app/(swiss)/globals.css`：
 
 - **外壳双主题**：通过 `<html data-theme="light | dark">` 切换全站语义 CSS 变量（`--bg`、`--surface`、`--ink`、`--border`、`--primary`、`--accent` 等）。`layout.tsx` 注入了一段极简同步初始化脚本读取 `localStorage["fc-theme"]`（缺省或无效时回退 `dark`），在首帧绘制前设置 `data-theme`，避免的是 CSS 主题配色的首屏闪烁。它不会初始化 React 状态：`Providers` 首次客户端渲染固定以 `theme="light"`、`locale="zh"` 启动，挂载后才从存储同步，因此依赖主题/语言的 DOM（如首页视频素材）在水合前仍按 `light + zh` 输出，详见下文「首页演示视频」。
-- **动效舞台独立作用域（`.demoStage`）**：15 个动效组件自身使用了基于 Tailwind `@theme` 的语义色（`--color-surface`、`--color-line`、`--color-ink` 等）以及各自的圆角和光影。`.demoStage` 仅向内部注入干净的深色或浅色舞台环境变量（`data-stage-theme="dark | light"`），**绝不覆盖组件的 `border-radius`、阴影或内部色彩**，确保每个组件呈现原本的设计质感。
+- **动效舞台独立作用域（`.demoStage`）**：20 个动效组件自身使用了基于 Tailwind `@theme` 的语义色（`--color-surface`、`--color-line`、`--color-ink` 等）以及各自的圆角和光影。`.demoStage` 仅向内部注入干净的深色或浅色舞台环境变量（`data-stage-theme="dark | light"`），**绝不覆盖组件的 `border-radius`、阴影或内部色彩**，确保每个组件呈现原本的设计质感。
 - **自托管品牌字体**：默认 Swiss 外壳的 `IBM Plex Sans SC`（400 / 500 / 600）与 `Smiley Sans`（400 italic，得意黑）只打包站点实际用到的字形，WOFF2 子集与 OFL 许可位于 `packages/web/app/(swiss)/fonts/`，由同目录的 `fonts.css` 引入。`packages/web/scripts/subset-fonts.py` 扫描 `packages/web` 源码（跳过 `node_modules`、`.next`、`scripts`、`tests`）收集字符，再从 `node_modules/@fontsource` 源字体生成子集。新增中文文案或动效文字引入新字符后需要重新运行脚本，否则缺失字形会回退到系统 CJK 字体；完整命令见 README「字体子集重建」。
 
 ### 首页演示视频

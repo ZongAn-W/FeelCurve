@@ -20,12 +20,15 @@ test("the catalog groups every live effect once under a useful browsing category
       "jelly-toggle",
       "hold-to-delete",
     ],
-    text: ["staggered-text", "animated-number", "digit-roller"],
-    feedback: ["skeleton-shimmer", "stagger-list", "toast-exit"],
-    layout: ["spotlight-card", "nav-indicator", "modal-entrance", "theme-reveal"],
+    text: ["staggered-text", "animated-number", "digit-roller", "text-scramble"],
+    feedback: ["skeleton-shimmer", "stagger-list", "toast-exit", "like-burst"],
+    layout: [
+      "spotlight-card", "nav-indicator", "modal-entrance", "theme-reveal",
+      "tilt-card", "dock-magnification", "swipe-stack",
+    ],
   };
 
-  assert.equal(liveModules.length, 15);
+  assert.equal(liveModules.length, 20);
   assert.deepEqual(
     effectGroups.map(({ id }) => id),
     ["all", "buttons", "text", "feedback", "layout"],
