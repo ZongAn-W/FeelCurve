@@ -2,6 +2,14 @@
 
 当前同时部署前端展示站与登录 API，访问地址为 https://feelcurve.com（HTTP 自动跳转到 HTTPS）。Web 运行在 127.0.0.1:3000，登录 API 运行在 127.0.0.1:3001；账号数据保存在独立目录 `/opt/feelcurve-data/feelcurve.db`。
 
+## 提示词复制统计
+
+原有 SQLite 库由 Prisma db push 管理。首次启用统计时先用 SQLite 在线备份接口备份生产库，确认备份的 integrity_check 返回 ok。在独立的 API 发布目录运行 prisma generate 和 npm run build。核对生产库尚无 PromptCopy 表后，通过 prisma db execute --file prisma/changes/20261227_prompt_copy.sql --schema prisma/schema.prisma 执行一次增量建表。已按新版 schema 建库的环境跳过这一步。不要重置数据库。
+
+先切换 API，确认 GET /api/effects/copies 返回全部在线动效，旧版登录、收藏、点赞仍可用，再运行 Web 发布脚本。Nginx 将 /api/effects/ 转发至 3001，并覆盖 X-Real-IP。回滚时先还原 Web，再还原 API 目录，保留新增表和其余数据。
+
+每个地址每分钟最多提交 30 次，窗口内按动效和随机请求编号去重。当前限制保存在单个 API 进程内，重启后重新计时。新增动效时同步更新 packages/api/src/copies/catalog.ts 并先发布 API。统计只保存各类提示词的累计次数，无法还原按日趋势。
+
 ## 登录后端上线记录（2026-11-11 已执行）
 
 - API 独立目录 `/opt/feelcurve-api`，不随 Web 发布目录切换。PM2 进程 `feelcurve-api`：`cwd=/opt/feelcurve-api`、`node dist/main.js`、端口 3001、`--max-memory-restart 300M`；`pm2 save` 已包含该进程。

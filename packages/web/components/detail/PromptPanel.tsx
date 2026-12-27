@@ -282,7 +282,7 @@ export function PromptPanel({
             failedLabel={t.toast.failed}
             variant="ghost"
             className={styles.copyButton}
-            analytics={analytics}
+            analytics={tab === "prompt" ? analytics : undefined}
           />
         </div>
       </header>

@@ -100,6 +100,8 @@ export const dict = {
       building: "开发中",
       open: "打开效果",
       tune: "调参",
+      mostCopied: "最多复制",
+      copies: (value: string) => "已复制 " + value + (value.endsWith("万") || value.endsWith("亿") ? "次" : " 次"),
       replay: "重播预览",
       empty: "更多效果正在制作中",
     },
@@ -320,6 +322,8 @@ export const dict = {
       building: "BUILDING",
       open: "Open effect",
       tune: "Tune",
+      mostCopied: "Most copied",
+      copies: (value: string) => value + (value === "1" ? " copy" : " copies"),
       replay: "Replay preview",
       empty: "More effects in the works",
     },
@@ -447,6 +451,16 @@ export const dict = {
 } as const;
 
 export type Dictionary = (typeof dict)["zh"];
+
+export function formatCopies(count: number, locale: Locale) {
+  const language = locale === "zh" ? "zh-CN" : "en-US";
+  const exact = count.toLocaleString(language);
+  const number = count < 10_000 ? exact : count.toLocaleString(language, {
+    notation: "compact", maximumFractionDigits: 1,
+  });
+  const copies = dict[locale].effects.copies;
+  return { number, label: copies(number), full: copies(exact) };
+}
 
 export function getDict(locale: Locale): Dictionary {
   return dict[locale] as unknown as Dictionary;
