@@ -5,5 +5,13 @@ export const SITE_URL = "https://feelcurve.com";
 
 export const SITE_NAME = "FeelCurve";
 
+export const shareImage = {
+  url: SITE_URL + "/opengraph-image",
+  width: 1200,
+  height: 630,
+  type: "image/png",
+  alt: "FeelCurve — Tune motion, paste to AI.",
+};
+
 export const ICP_LICENSE = "皖ICP备2026040127号";
 export const ICP_LICENSE_URL = "https://beian.miit.gov.cn/";

@@ -1,13 +1,9 @@
 import { ImageResponse } from "next/og";
+import { shareImage } from "@/lib/site-info";
 
-export const alt = "FeelCurve — Tune motion, paste to AI.";
-export const size = {
-  width: 1200,
-  height: 630,
-};
-export const contentType = "image/png";
+export const dynamic = "force-static";
 
-export default function OpengraphImage() {
+export function GET() {
   return new ImageResponse(
     (
       <div
@@ -190,6 +186,6 @@ export default function OpengraphImage() {
         </div>
       </div>
     ),
-    { ...size },
+    { width: shareImage.width, height: shareImage.height },
   );
 }
