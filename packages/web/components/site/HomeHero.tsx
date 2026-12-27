@@ -33,15 +33,11 @@ function demoAssets(theme: SiteTheme, locale: Locale) {
 
 const copy = {
   zh: {
-    badge: "开源免费 · 15 个可交互微交互",
-    lead: "15 个可直接试玩的微交互组件。拖滑块调好手感，复制提示词就能放进项目里。",
     browse: "浏览效果库",
     try: "打开磁吸按钮",
     openWorkbench: "打开磁吸按钮完整工作台",
   },
   en: {
-    badge: "Open source · 15 micro-interactions",
-    lead: "15 interactive motion components you can try right here. Adjust the feel with sliders, copy the prompt, and drop it into your app.",
     browse: "Browse effects",
     try: "Open Magnetic Button",
     openWorkbench: "Open the Magnetic Button workbench",
@@ -68,7 +64,7 @@ export function HomeHero() {
           <div className={styles.copyCol}>
             <div className={styles.eyebrow}>
               <span className={styles.eyebrowDot} aria-hidden />
-              <span>{content.badge}</span>
+              <span>{t.hero.eyebrow.replace("{count}", String(liveModules.length))}</span>
             </div>
 
             <h1 id="home-title" className={styles.title}>
@@ -76,7 +72,7 @@ export function HomeHero() {
               <span className={styles.titleAccent}>{t.hero.titleAccent}</span>
             </h1>
 
-            <p className={styles.lead}>{content.lead}</p>
+            <p className={styles.lead}>{t.hero.lead}</p>
 
             <div className={styles.actions}>
               <a href="#effects" className={styles.primary}>

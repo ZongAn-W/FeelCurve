@@ -37,11 +37,11 @@ export function TopBar({ compact = false }: { compact?: boolean }) {
               <span className="absolute h-1 w-1 translate-x-[5px] translate-y-[5px] rounded-full bg-[#0A0B08]/70" />
               <span className="absolute h-1 w-1 -translate-x-[5px] translate-y-[5px] rounded-full bg-[#0A0B08]/40" />
             </span>
-            <span className="flex items-baseline gap-2">
+            <span className="flex items-baseline gap-2 max-[365px]:sr-only">
               <span className="text-[14px] font-semibold tracking-tight">
                 {t.brand}
               </span>
-              <span className="hidden font-mono text-[9.5px] uppercase tracking-[0.16em] text-faint min-[400px]:inline">
+              <span className="hidden font-mono text-[9.5px] uppercase tracking-[0.16em] text-faint min-[540px]:inline">
                 {t.brandLatin}
               </span>
             </span>

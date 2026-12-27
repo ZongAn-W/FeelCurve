@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "FeelCurve · 手感",
   description:
-    "调好动效，复制给 AI。15 个可在线试玩调参的微交互组件，复制提示词就能放进项目里。",
+    "调好动效，复制给 AI。在线试玩按钮、文字和卡片动效，调整参数后复制中英文提示词。",
   keywords: [
     "动效提示词",
     "micro-interaction",

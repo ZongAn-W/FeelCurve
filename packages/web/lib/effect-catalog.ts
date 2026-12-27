@@ -20,7 +20,7 @@ export function getEffectGroup(spec: EffectSpec): Exclude<EffectGroup, "all"> {
     return "buttons";
   }
   if (spec.category === "text") return "text";
-  if (["skeleton", "list", "toast"].some((tag) => tags.has(tag))) {
+  if (["skeleton", "list", "toast", "reaction"].some((tag) => tags.has(tag))) {
     return "feedback";
   }
   return "layout";

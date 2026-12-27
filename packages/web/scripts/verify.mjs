@@ -275,6 +275,11 @@ try {
     "nav-indicator",
     "modal-entrance",
     "theme-reveal",
+    "tilt-card",
+    "dock-magnification",
+    "text-scramble",
+    "like-burst",
+    "swipe-stack",
   ];
 
   const cardTags = await page.$$eval("[data-effect-card]", (cards) =>

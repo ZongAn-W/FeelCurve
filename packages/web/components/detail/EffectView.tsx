@@ -370,7 +370,9 @@ function EffectWorkbench({
 
               <div className={styles.previewFooter}>
                 <span>
-                  {spec.category === "pointer" ? (
+                  {spec.stageHint ? (
+                    spec.stageHint[locale]
+                  ) : spec.category === "pointer" ? (
                     <>
                       <span className="pointer-only">
                         {t.detail.stageHints.pointer}

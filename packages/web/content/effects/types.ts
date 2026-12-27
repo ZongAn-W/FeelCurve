@@ -65,6 +65,8 @@ export type EffectSpec = {
   category: "pointer" | "scroll" | "text" | "layout";
   name: Localized;
   tagline: Localized;
+  /** Specific instructions for effects with multiple input methods. */
+  stageHint?: Localized;
   description: Localized;
   tags: string[];
   params: ParamDef[];
