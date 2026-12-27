@@ -1,36 +1,126 @@
-# FeelCurve（手感）
+<p align="center">
+  <a href="https://feelcurve.com/">
+    <img src="docs/readme/banner.svg" width="100%" alt="FeelCurve（手感） · 调好动效，复制给 AI。">
+  </a>
+</p>
 
-> 调好动效，复制给 AI。
+<p align="center">
+  <strong>FeelCurve · 可在线调参的微交互动效库</strong><br>
+  拖动滑块，动效预览和 AI 提示词同步更新。
+</p>
 
-FeelCurve 是一个可在线试玩调参的微交互动效与提示词库。内置 25 个真实运行的交互组件，拖动滑块调整参数时，右侧提示词里的数值同步更新，支持 React / Vue / 原生 JS / GSAP / 通用模式及中英文一键复制。
+<p align="center">
+  <a href="https://feelcurve.com/effects"><strong>动效库</strong></a> ·
+  <a href="https://feelcurve.com/effects/magnetic-button"><strong>试玩磁吸按钮</strong></a> ·
+  <a href="#本地运行">本地运行</a> ·
+  <a href="docs/adding-an-effect.md">新增动效</a>
+</p>
 
-线上地址：https://feelcurve.com
+<a href="https://feelcurve.com/effects/magnetic-button">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="packages/web/public/demos/hero-demo-dark-zh-poster.webp">
+    <source media="(prefers-reduced-motion: reduce)" srcset="packages/web/public/demos/hero-demo-light-zh-poster.webp">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark.webp">
+    <img src="docs/readme/light.webp" width="100%" alt="打开磁吸按钮工作台。演示中拖动吸附距离和弹簧刚度滑块，右侧提示词同步更新。">
+  </picture>
+</a>
 
----
+## 试试磁吸按钮
 
-## 核心特性
+1. **比较手感**。在电脑上打开 [吸附 16px](https://feelcurve.com/effects/magnetic-button?pull=16) 和 [吸附 32px](https://feelcurve.com/effects/magnetic-button?pull=32)。把指针移到按钮边缘再移开，比较按钮跟随和回弹的幅度。
+2. **复制提示词**。新建组件选「完整版」，修改现有组件选「改造版」，只看关键要求选「精简版」。把提示词贴给 Cursor 或 Claude Code 即可。
+3. **分享设置**。点击「复制参数链接」，同事打开后就能看到相同的动效参数、技术栈、提示词版本和语言。
 
-- **真实可交互组件**：25 个微交互覆盖按钮开关、文字数字、内容反馈、卡片布局四类场景，直接在页面内试手感。
-- **参数与提示词同步**：组件预览、提示词数值、分享链接共用同一份参数定义；支持完整版、精简版、现有组件改造版三种模式。
-- **多技术栈输出**：内置 `React + Tailwind + Motion`、`Vue 3 + Tailwind`、`Vanilla HTML/CSS/JS`、`React + GSAP 3` 以及自动探测项目依赖的「通用」模式。
-- **双主题工作台**：支持清爽浅色 / 冷灰暗色一键切换，详情页采用左预览+调参、右吸顶提示词的双栏布局，预览舞台可独立切换深/浅背景。
-- **首页演示视频**：首页的磁吸按钮工作台播放约 15 秒的无声循环演示（浅色/暗色 × 中文/英文共四份素材），整张卡片可点击进入完整工作台；真实拖拽调参在各动效详情页与 `/?hero-record=1` 中可用。
-- **可选账号系统**：不登录即可浏览、调参、复制与分享；后端提供邮箱密码与 GitHub OAuth 登录，方便后续扩展收藏或自定义上传。
+提示词支持 React + Tailwind + Motion、Vue 3 + Tailwind、原生 HTML/CSS/JS 和 React + GSAP 3。选「通用（自动适配）」，让 AI 根据项目里已有的依赖来实现。
 
-## 内置动效（25）
+## 动效目录
 
-| 分类 | 效果 |
+点击名称进入工作台，无需登录就能调参、查看源码或复制中英文提示词。完整版会写明文件范围，并附上 7 项验收清单。
+
+| 分类 | 25 个可试玩的动效 |
 | --- | --- |
-| 按钮与开关 | 磁吸按钮（`magnetic-button`）、液态玻璃按钮（`liquid-glass-button`）、提交按钮三段变形（`submit-button`）、果冻开关（`jelly-toggle`）、长按确认删除（`hold-to-delete`） |
-| 文字与数字 | 文字逐字浮现（`staggered-text`）、数字滚动（`animated-number`）、数字滚轴（`digit-roller`）、文字解码（`text-scramble`）、滚动文字点亮（`scroll-text-reveal`） |
-| 内容与反馈 | 骨架屏流光（`skeleton-shimmer`）、列表错落入场（`stagger-list`）、浮层退场（`toast-exit`）、点赞粒子爆发（`like-burst`） |
-| 卡片与布局 | 光斑卡片（`spotlight-card`）、导航滑动指示条（`nav-indicator`）、弹窗入场（`modal-entrance`）、圆形主题揭示（`theme-reveal`）、3D 倾斜卡片（`tilt-card`）、Dock 图标放大（`dock-magnification`）、堆叠卡片滑动（`swipe-stack`）、滚动卡片层叠（`scroll-card-stack`）、多层滚动视差（`scroll-parallax`）、滚动缩放图片（`scroll-image-zoom`）、隐藏式导航栏（`auto-hide-nav`） |
+| **按钮与开关** | [磁吸按钮](https://feelcurve.com/effects/magnetic-button) · [液态玻璃按钮](https://feelcurve.com/effects/liquid-glass-button) · [提交按钮三段变形](https://feelcurve.com/effects/submit-button) · [果冻开关](https://feelcurve.com/effects/jelly-toggle) · [长按确认删除](https://feelcurve.com/effects/hold-to-delete) |
+| **文字与数字** | [文字逐字浮现](https://feelcurve.com/effects/staggered-text) · [数字滚动](https://feelcurve.com/effects/animated-number) · [数字滚轴](https://feelcurve.com/effects/digit-roller) · [文字解码](https://feelcurve.com/effects/text-scramble) |
+| **内容与反馈** | [骨架屏流光](https://feelcurve.com/effects/skeleton-shimmer) · [列表错落入场](https://feelcurve.com/effects/stagger-list) · [浮层退场](https://feelcurve.com/effects/toast-exit) · [点赞粒子爆发](https://feelcurve.com/effects/like-burst) |
+| **卡片与布局** | [光斑卡片](https://feelcurve.com/effects/spotlight-card) · [导航滑动指示条](https://feelcurve.com/effects/nav-indicator) · [弹窗入场](https://feelcurve.com/effects/modal-entrance) · [圆形主题揭示](https://feelcurve.com/effects/theme-reveal) · [3D 倾斜卡片](https://feelcurve.com/effects/tilt-card) · [Dock 图标放大](https://feelcurve.com/effects/dock-magnification) · [堆叠卡片滑动](https://feelcurve.com/effects/swipe-stack) |
+| **滚动动效** | [滚动文字点亮](https://feelcurve.com/effects/scroll-text-reveal) · [滚动卡片层叠](https://feelcurve.com/effects/scroll-card-stack) · [多层滚动视差](https://feelcurve.com/effects/scroll-parallax) · [滚动缩放图片](https://feelcurve.com/effects/scroll-image-zoom) · [隐藏式导航栏](https://feelcurve.com/effects/auto-hide-nav) |
 
----
+## 本地运行
 
-## 技术栈与目录结构
+准备好 **Node.js 22+** 和 **npm**，在仓库根目录运行以下命令。
 
-项目使用 npm workspaces 管理 Monorepo：
+```bash
+npm install
+npm run dev:web
+```
+
+打开 [localhost:3000](http://localhost:3000) 即可预览、调参和复制提示词，无需启动 API 或配置数据库。
+
+<details>
+<summary><strong>启用邮箱或 GitHub 登录</strong> · NestJS 11、Prisma 6 和 SQLite</summary>
+
+1. 复制 `packages/api/.env.example` 为 `packages/api/.env`，保留本地默认配置并填写 `JWT_SECRET`（可用 `openssl rand -hex 32` 生成）。需要 GitHub 登录时再填 OAuth App 的 Client ID / Secret。
+2. 初始化或同步 SQLite 表结构。
+
+   ```bash
+   npm run db:push
+   ```
+
+3. 启动 API 服务，默认地址为 `http://localhost:3001`。
+
+   ```bash
+   npm run dev:api
+   ```
+
+> 前端默认请求 `http://localhost:3001`，本地通常无需配置 `packages/web/.env.local`。生产构建时需设置 `NEXT_PUBLIC_API_URL`。
+
+### 环境变量
+
+#### `packages/api/.env`
+
+| 变量 | 必填 | 说明 |
+| --- | --- | --- |
+| `DATABASE_URL` | 是 | Prisma 数据库连接串，本地默认 `file:./dev.db` |
+| `PORT` | 否 | API 监听端口，默认 `3001` |
+| `JWT_SECRET` | 是 | 会话 JWT 签名密钥（生产未设置时拒绝启动） |
+| `WEB_APP_URL` | 是 | 前端地址，用于 OAuth 登录后回跳 |
+| `CORS_ORIGIN` | 是 | 允许跨域访问的前端 Origin |
+| `API_PUBLIC_URL` | 是 | API 公网地址，用于拼接 GitHub OAuth 回调地址 |
+| `GITHUB_CLIENT_ID` | 否 | GitHub OAuth App Client ID（留空时仅保留邮箱登录） |
+| `GITHUB_CLIENT_SECRET` | 否 | GitHub OAuth App Client Secret |
+| `GITHUB_CALLBACK_URL` | 否 | 自定义回调地址，默认 `${API_PUBLIC_URL}/api/auth/github/callback` |
+
+#### `packages/web/.env.local`
+
+| 变量 | 必填 | 说明 |
+| --- | --- | --- |
+| `NEXT_PUBLIC_API_URL` | 否 | 前端请求的 API 地址（构建时注入），本地默认 `http://localhost:3001` |
+
+### 登录与安全边界
+
+- 认证接口：`POST /api/auth/register`、`POST /api/auth/login`、`POST /api/auth/logout`、`GET /api/auth/me`、`GET /api/auth/github`、`GET /api/auth/github/callback`。
+- 会话使用 `httpOnly` Cookie（`fc_session`，`SameSite=Lax`，有效期 7 天），密码经 `bcryptjs` 哈希保存。生产环境建议让 API 与站点同源或同主域。
+- 当前已知边界：暂未实现邮箱验证、找回密码、账号自助删除与登录限流；登出仅清除浏览器 Cookie，已签发的 JWT 在有效期内仍有效。上线公网开放注册前建议补充登录限流并评估缩短会话时长。
+
+</details>
+
+## 开发与贡献
+
+项目用 npm workspaces 管理。前端基于 Next.js 16、React 19、Tailwind CSS v4 和 Motion，登录服务位于 [packages/api](packages/api)。
+
+遇到问题或想推荐新动效，欢迎 [提交 Issue](https://github.com/ZongAn-W/FeelCurve/issues)。如果问题只在特定参数下出现，可以附上参数链接。
+
+想新增动效，可以对照磁吸按钮的 [组件实现](packages/web/components/effects/MagneticButton.tsx)、[参数与验收清单](packages/web/content/effects/magnetic-button/spec.ts) 和 [提示词模板](packages/web/content/effects/magnetic-button/prompt.ts)，按 [新增动效指南](docs/adding-an-effect.md) 注册。
+
+提交前在仓库根目录运行类型检查和前端测试。
+
+```bash
+npm run typecheck --workspace @feelcurve/web
+npm test --workspace @feelcurve/web
+```
+
+<details>
+<summary><strong>目录结构与常用命令</strong></summary>
 
 ```text
 .
@@ -52,47 +142,6 @@ FeelCurve 是一个可在线试玩调参的微交互动效与提示词库。内�
 └── update.cmd                # Windows 一键构建并发布到服务器的入口
 ```
 
----
-
-## 本地开发
-
-环境要求：**Node.js 22+**、npm。仅重录首页演示视频或重建字体子集时，另外需要 Python 3（见下文对应小节）；运行浏览器回归脚本需要本机安装 Chrome 或 Edge。
-
-### 1. 安装依赖
-
-```bash
-npm install
-```
-
-### 2. 仅启动前端（无需数据库即可浏览与调参）
-
-```bash
-npm run dev:web
-```
-
-打开 `http://localhost:3000`。
-
-### 3. 启动登录后端（可选）
-
-1. 复制 `packages/api/.env.example` 为 `packages/api/.env`，至少填写 `JWT_SECRET`（可用 `openssl rand -hex 32` 生成）。需要 GitHub 登录时再填 OAuth App 的 Client ID / Secret。
-2. 初始化或同步 SQLite 表结构：
-
-   ```bash
-   npm run db:push
-   ```
-
-3. 启动 API 服务（默认 `http://localhost:3001`）：
-
-   ```bash
-   npm run dev:api
-   ```
-
-> 前端默认请求 `http://localhost:3001`，本地通常无需配置 `packages/web/.env.local`。生产构建时需设置 `NEXT_PUBLIC_API_URL`。
-
----
-
-## 常用命令
-
 | 命令 | 说明 |
 | --- | --- |
 | `npm run dev:web` | 启动 Next.js 前端开发服务器（`http://localhost:3000`） |
@@ -100,44 +149,20 @@ npm run dev:web
 | `npm run build:web` | 构建前端生产产物 |
 | `npm run build:api` | 构建后端生产产物 |
 | `npm run db:push` | 将 Prisma schema 推送到数据库 |
-| `npm test --workspace @feelcurve/web` | 运行前端全部 70 项单元测试（规格、提示词、URL 同步等） |
+| `npm test --workspace @feelcurve/web` | 运行前端单元测试（规格、提示词、URL 同步等） |
 | `npm run typecheck --workspace @feelcurve/web` | 运行前端 TypeScript 类型检查 |
 | `npm run export:prompts --workspace @feelcurve/web` | 批量导出所有动效的 Markdown 提示词到 `packages/web/exports/` |
 | `npm run record:hero-demo --workspace @feelcurve/web` | 重录首页演示视频（默认录制 4 套；环境与步骤见下文） |
 | `python packages/web/scripts/subset-fonts.py` | 按当前源码重新生成内部品牌字体子集（需要 `fonttools`、`brotli`；新增中文文案后运行，见下文） |
 | `node packages/web/scripts/verify-interactive.mjs` | 在已启动的站点验收第一批五个交互动效 |
 | `node packages/web/scripts/verify-existing-effects.mjs` | 在已启动的站点验收原有 15 项动效的页面与主要交互 |
+| `node packages/web/scripts/verify-scroll.mjs` | 检查 5 个滚动动效的桌面和触屏交互 |
 | `node packages/web/scripts/verify.mjs` | 对已启动的站点运行浏览器回归脚本（默认 `VERIFY_BASE=http://127.0.0.1:3100`；属于尚未适配当前页面结构的历史脚本，见下文） |
 
-### 重录首页演示视频
+</details>
 
-首页卡片播放的是预录的无声循环视频，素材位于 `packages/web/public/demos/hero-demo-{light,dark}-{zh,en}.mp4` 及对应的 `-poster.webp`。录制时页面通过 `/?hero-record=1` 挂载真实交互工作台，再用真实指针事件完成磁吸、拖动滑块与参数复位。
-
-```bash
-# 终端 A：启动被录制的页面（脚本默认 DEMO_BASE=http://127.0.0.1:3100）
-npm run dev --workspace @feelcurve/web -- -p 3100
-
-# 终端 B：录制全部 4 套；也可只录指定组合并保留原始帧
-npm run record:hero-demo --workspace @feelcurve/web
-npm run record:hero-demo --workspace @feelcurve/web -- dark-en --keep-frames
-```
-
-录制脚本 `packages/web/scripts/record-hero-demo.mjs` 使用仓库已安装的 `puppeteer-core` 驱动本机 Edge/Chrome（可用 `CHROME_PATH` 指定浏览器），再用 `ffmpeg` 编码 H.264 60fps MP4 并导出 WebP 海报（可用 `FFMPEG_PATH` 指定；找不到时会尝试通过 `python` 导入 `imageio-ffmpeg` 取得其内置 ffmpeg，未安装时先执行 `python -m pip install imageio-ffmpeg`）。`DEMO_BASE` 可指向其他端口；`--keep-frames` 会把原始 JPEG 帧保留在 `output/hero-demo/<variant>/frames/`。录制完成后确认脚本日志显示 `loop delta 0.000px`，并提交更新后的视频与海报。修改首页工作台（`HeroWorkbench` / `HomeHero`）的文案、外观或底色、主题变量或交互参数后应重新录制，避免视频与页面不一致。
-
-### 字体子集重建
-
-站点使用自托管品牌字体：`IBM Plex Sans SC`（400 / 500 / 600）与 `Smiley Sans`（400 italic，得意黑）。样式在 `packages/web/app/(site)/fonts.css`，四个 WOFF2 子集与 SIL OFL 许可文件位于 `packages/web/app/(site)/fonts/`。
-
-子集由 `packages/web/scripts/subset-fonts.py` 生成：扫描 `packages/web` 下除 `node_modules`、`.next`、`scripts`、`tests` 外的 `.ts` / `.tsx` / `.js` / `.mjs` / `.css` 文件，收集源码中实际出现过的字符，再从 `node_modules/@fontsource` 的完整字体裁出所需字形，因此不需要手工维护字符表。
-
-新增或修改中文文案、动效内文字后，如果引入了此前没有的字符，请重新生成子集；否则新字会回退到系统 CJK 字体，与品牌字体不一致。先在仓库根目录安装前端依赖（提供 `@fontsource` 源字体），再执行：
-
-```bash
-python -m pip install fonttools brotli
-python packages/web/scripts/subset-fonts.py
-```
-
-脚本会打印字符清单大小以及每个字体的压缩前后体积与字形数。确认 `packages/web/app/(site)/fonts/` 下的 WOFF2 有更新后一并提交。
+<details>
+<summary><strong>浏览器验收</strong> · 交互、滚动与历史脚本</summary>
 
 ### 交互和滚动动效的浏览器验收
 
@@ -171,50 +196,59 @@ node packages/web/scripts/verify.mjs
 
 每次运行的截图、下载文件与临时浏览器 profile 写入 `output/verify-<时间戳>/`。
 
----
+</details>
 
-## 环境变量
+<details>
+<summary><strong>维护演示视频、README 动图和字体</strong></summary>
 
-### `packages/api/.env`
+### 重录首页演示视频
 
-| 变量 | 必填 | 说明 |
-| --- | --- | --- |
-| `DATABASE_URL` | 是 | Prisma 数据库连接串，本地默认 `file:./dev.db` |
-| `PORT` | 否 | API 监听端口，默认 `3001` |
-| `JWT_SECRET` | 是 | 会话 JWT 签名密钥（生产未设置时拒绝启动） |
-| `WEB_APP_URL` | 是 | 前端地址，用于 OAuth 登录后回跳 |
-| `CORS_ORIGIN` | 是 | 允许跨域访问的前端 Origin |
-| `API_PUBLIC_URL` | 是 | API 公网地址，用于拼接 GitHub OAuth 回调地址 |
-| `GITHUB_CLIENT_ID` | 否 | GitHub OAuth App Client ID（留空时仅保留邮箱登录） |
-| `GITHUB_CLIENT_SECRET` | 否 | GitHub OAuth App Client Secret |
-| `GITHUB_CALLBACK_URL` | 否 | 自定义回调地址，默认 `${API_PUBLIC_URL}/api/auth/github/callback` |
+首页卡片播放的是预录的无声循环视频，素材位于 `packages/web/public/demos/hero-demo-{light,dark}-{zh,en}.mp4` 及对应的 `-poster.webp`。录制时页面通过 `/?hero-record=1` 挂载真实交互工作台，再用真实指针事件完成磁吸、拖动滑块与参数复位。
 
-### `packages/web/.env.local`
+```bash
+# 终端 A：启动被录制的页面（脚本默认 DEMO_BASE=http://127.0.0.1:3100）
+npm run dev --workspace @feelcurve/web -- -p 3100
 
-| 变量 | 必填 | 说明 |
-| --- | --- | --- |
-| `NEXT_PUBLIC_API_URL` | 否 | 前端请求的 API 地址（构建时注入），本地默认 `http://localhost:3001` |
+# 终端 B：录制全部 4 套；也可只录指定组合并保留原始帧
+npm run record:hero-demo --workspace @feelcurve/web
+npm run record:hero-demo --workspace @feelcurve/web -- dark-en --keep-frames
+```
 
----
+录制脚本 `packages/web/scripts/record-hero-demo.mjs` 使用仓库已安装的 `puppeteer-core` 驱动本机 Edge/Chrome（可用 `CHROME_PATH` 指定浏览器），再用 `ffmpeg` 编码 H.264 60fps MP4 并导出 WebP 海报（可用 `FFMPEG_PATH` 指定；找不到时会尝试通过 `python` 导入 `imageio-ffmpeg` 取得其内置 ffmpeg，未安装时先执行 `python -m pip install imageio-ffmpeg`）。`DEMO_BASE` 可指向其他端口；`--keep-frames` 会把原始 JPEG 帧保留在 `output/hero-demo/<variant>/frames/`。录制完成后确认脚本日志显示 `loop delta 0.000px`，并提交更新后的视频与海报。修改首页工作台（`HeroWorkbench` / `HomeHero`）的文案、外观或底色、主题变量或交互参数后应重新录制，避免视频与页面不一致。
 
-## 登录与安全边界
+### 更新 README 动图
 
-- 认证接口：`POST /api/auth/register`、`POST /api/auth/login`、`POST /api/auth/logout`、`GET /api/auth/me`、`GET /api/auth/github`、`GET /api/auth/github/callback`。
-- 会话使用 `httpOnly` Cookie（`fc_session`，`SameSite=Lax`，有效期 7 天），密码经 `bcryptjs` 哈希保存。生产环境建议让 API 与站点同源或同主域。
-- 当前已知边界：暂未实现邮箱验证、找回密码、账号自助删除与登录限流；登出仅清除浏览器 Cookie，已签发的 JWT 在有效期内仍有效。上线公网开放注册前建议补充登录限流并评估缩短会话时长。
+在仓库根目录用支持 `libwebp_anim` 的 FFmpeg 转换两份中文录屏。
 
----
+```bash
+ffmpeg -i packages/web/public/demos/hero-demo-light-zh.mp4 -an -vf fps=20 -c:v libwebp_anim -quality 85 -compression_level 4 -loop 0 docs/readme/light.webp
+ffmpeg -i packages/web/public/demos/hero-demo-dark-zh.mp4 -an -vf fps=20 -c:v libwebp_anim -quality 85 -compression_level 4 -loop 0 docs/readme/dark.webp
+```
+
+### 字体子集重建
+
+站点使用自托管品牌字体：`IBM Plex Sans SC`（400 / 500 / 600）与 `Smiley Sans`（400 italic，得意黑）。样式在 `packages/web/app/(site)/fonts.css`，四个 WOFF2 子集与 SIL OFL 许可文件位于 `packages/web/app/(site)/fonts/`。
+
+子集由 `packages/web/scripts/subset-fonts.py` 生成：扫描 `packages/web` 下除 `node_modules`、`.next`、`scripts`、`tests` 外的 `.ts` / `.tsx` / `.js` / `.mjs` / `.css` 文件，收集源码中实际出现过的字符，再从 `node_modules/@fontsource` 的完整字体裁出所需字形，因此不需要手工维护字符表。
+
+修改站点中文文案后，请重新生成子集。确认已安装 Python 3 和上述源字体，再在仓库根目录运行以下命令。
+
+```bash
+python -m pip install fonttools brotli
+python packages/web/scripts/subset-fonts.py
+```
+
+脚本会打印字符清单大小以及每个字体的压缩前后体积与字形数。确认 `packages/web/app/(site)/fonts/` 下的 WOFF2 有更新后一并提交。
+
+</details>
 
 ## 更多文档
 
-- [架构与核心机制](docs/architecture.md)：数据流、双主题与动效舞台、认证分流及注册表校验
-- [动效候选清单](docs/effect-roadmap.md) 记录前两批的收录情况、第三至第十批计划新增的 40 个动效，以及按用途分组的 70 个备选动效。
-- [新增动效指南](docs/adding-an-effect.md)：从零添加一个动效组件、规格与提示词的完整步骤
-- [文案规范](docs/copywriting.md)：中英文写法、去 AI 腔规则、全站术语表及改动后的字体/视频联动清单
-- [服务器部署与运维](deploy/README.md)：一键发布（`update.cmd`）、Nginx / HTTPS、安全响应头、Umami / Sentry 与回退流程
-
----
+- [架构与核心机制](docs/architecture.md) 介绍参数、预览和提示词如何同步。
+- [动效候选清单](docs/effect-roadmap.md) 列出了已收录的动效和后续计划。
+- [文案规范](docs/copywriting.md) 统一中英文术语，说明修改文案后需要更新哪些素材。
+- [部署与运维](deploy/README.md) 涵盖发布、Nginx、HTTPS、监控和回退。
 
 ## 许可
 
-本项目以 [AGPL-3.0](LICENSE) 授权。你可以按许可自由使用、修改和分发，也可以用于商业项目；修改后的版本如果通过网络向公众提供服务，需要按 AGPL-3.0 公开对应的源代码。完整条款见 [LICENSE](LICENSE)。
+代码采用 [AGPL-3.0](LICENSE)。提示词、文档等文字内容采用 [CC BY 4.0](LICENSE-CONTENT-CC-BY-4.0)。
