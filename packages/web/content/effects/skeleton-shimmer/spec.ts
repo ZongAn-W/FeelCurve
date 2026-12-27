@@ -2,6 +2,7 @@ import type { Locale } from "@/lib/i18n";
 import { SKELETON_SHIMMER } from "./constants";
 import {
   formatNumber,
+  readBool,
   readNumber,
   type EffectSpec,
   type Params,
@@ -68,6 +69,12 @@ export const skeletonShimmerSpec: EffectSpec = {
       step: 1,
       default: C.defaults.radius,
     },
+    {
+      kind: "boolean",
+      key: "unifiedSweep",
+      label: { zh: "整卡扫光", en: "Continuous sweep" },
+      default: C.defaults.unifiedSweep,
+    },
   ],
   stacks: {
     react: {
@@ -84,18 +91,18 @@ export const skeletonShimmerSpec: EffectSpec = {
       },
       notes: {
         zh: [
-          '文件顶部加 `"use client"`；导出 `<SkeletonShimmer duration stagger sheen radius tone label />`，props 默认值等于规格里的数值。',
+          '文件顶部加 `"use client"`；导出 `<SkeletonShimmer duration stagger sheen radius tone label unifiedSweep />`，props 默认值等于规格里的数值。',
           `骨架固定 ${BLOCKS} 块：媒体 ${C.structure.media.height}px、标题 ${C.structure.title.height}px、正文 ${C.structure.body.widths.length} 行 ${C.structure.body.lineHeight}px、页脚头像 ${C.structure.footer.avatar}px + 两行 ${C.structure.footer.lineHeights[0]}/${C.structure.footer.lineHeights[1]}px；所有尺寸放进常量，真实内容复用同一套。`,
-          `组件内用 <style> 注入带前缀的 scoped CSS：每块 \`::after\` 画 200% 宽的 linear-gradient(90deg, transparent, rgba(255,255,255,sheen), transparent)，@keyframes 把 background-position 从 ${C.sweep.from.split(" ")[0]} 扫到 ${C.sweep.to.split(" ")[0]}；animation: var(--sk-duration) linear infinite，animation-delay: i × stagger，animation-fill-mode: both。`,
+          `组件内用 <style> 注入带前缀的 scoped CSS。默认（unifiedSweep 关闭）每块 \`::after\` 画 200% 宽的 linear-gradient(90deg, transparent, rgba(255,255,255,sheen), transparent)，@keyframes 把 background-position 从 ${C.sweep.from.split(" ")[0]} 扫到 ${C.sweep.to.split(" ")[0]}；animation: var(--sk-duration) linear infinite，animation-delay: i × stagger，animation-fill-mode: both。unifiedSweep 开启时改为一层整卡宽的渐变，用 transform 从 translateX(-100%) 移到 translateX(100%)，放在带共用遮罩的绝对定位层里；遮罩按实测的 8 个骨架块坐标在卡片坐标内拼成圆角矩形，ResizeObserver 更新，逐块延迟在此模式下不生效。`,
           "明暗两套 alpha 通过 tone prop 切换 CSS 变量：dark 块 rgba(255,255,255,0.06)、sheen = sheen；light 块 rgba(9,11,16,0.09)、sheen = sheen × 2。",
-          '外层 role="status" aria-busy="true" aria-live="polite" + 视觉隐藏的「加载中」文案，每块 aria-hidden；加载完成由父级整个卸载骨架，不做假动画；prefers-reduced-motion 下 `::after` 用 animation:none !important + opacity:0 !important。',
+          '外层 role="status" aria-busy="true" aria-live="polite" + 视觉隐藏的「加载中」文案，每块 aria-hidden；加载完成由父级整个卸载骨架，不做假动画；prefers-reduced-motion 下 `::after` 用 animation:none !important + opacity:0 !important，整卡扫光层直接隐藏。',
         ],
         en: [
-          'Add `"use client"` at the top; export `<SkeletonShimmer duration stagger sheen radius tone label />` with prop defaults equal to the spec values.',
+          'Add `"use client"` at the top; export `<SkeletonShimmer duration stagger sheen radius tone label unifiedSweep />` with prop defaults equal to the spec values.',
           `Render exactly ${BLOCKS} blocks: media ${C.structure.media.height}px, title ${C.structure.title.height}px, ${C.structure.body.widths.length} body lines ${C.structure.body.lineHeight}px, footer avatar ${C.structure.footer.avatar}px + two lines ${C.structure.footer.lineHeights[0]}/${C.structure.footer.lineHeights[1]}px. Keep every dimension in constants and reuse the same set for the real content.`,
-          `Inject prefixed scoped CSS with an internal <style>: each block's \`::after\` paints a 200%-wide linear-gradient(90deg, transparent, rgba(255,255,255,sheen), transparent) and a @keyframes rule moves background-position from ${C.sweep.from.split(" ")[0]} to ${C.sweep.to.split(" ")[0]}; animation: var(--sk-duration) linear infinite, animation-delay: i × stagger, animation-fill-mode: both.`,
+          `Inject prefixed scoped CSS with an internal <style>. By default (unifiedSweep off) each block's \`::after\` paints a 200%-wide linear-gradient(90deg, transparent, rgba(255,255,255,sheen), transparent) and a @keyframes rule moves background-position from ${C.sweep.from.split(" ")[0]} to ${C.sweep.to.split(" ")[0]}; animation: var(--sk-duration) linear infinite, animation-delay: i × stagger, animation-fill-mode: both. When unifiedSweep is on, render one card-wide gradient in an absolutely positioned layer masked by the 8 measured rounded block rects and move it with transform from translateX(-100%) to translateX(100%); update the mask with ResizeObserver, and note that per-block stagger has no effect in this mode.`,
           "Switch the two alpha sets with the tone prop through CSS variables: dark block rgba(255,255,255,0.06) with sheen = sheen; light block rgba(9,11,16,0.09) with sheen = sheen × 2.",
-          'Outer element: role="status", aria-busy="true", aria-live="polite" plus a visually hidden "Loading" label; every block is aria-hidden. The parent unmounts the whole skeleton when loading finishes — no fake transitions; under prefers-reduced-motion set `::after` animation:none !important and opacity:0 !important.',
+          'Outer element: role="status", aria-busy="true", aria-live="polite" plus a visually hidden "Loading" label; every block is aria-hidden. The parent unmounts the whole skeleton when loading finishes — no fake transitions; under prefers-reduced-motion set `::after` animation:none !important and opacity:0 !important, and hide the unified sweep layer.',
         ],
       },
     },
@@ -197,20 +204,20 @@ export const skeletonShimmerSpec: EffectSpec = {
   },
   checklist: {
     zh: [
-      `滑动时长严格等于 duration（默认 ${C.defaults.duration}ms）：800ms / 2400ms 两端都能正常循环；逐块延迟严格等于 stagger（默认 ${C.defaults.stagger}ms），第 ${BLOCKS} 块延迟 ${(BLOCKS - 1) * C.defaults.stagger}ms。`,
-      `任取一块，60–80ms 时的 background-position 严格处于 ${C.sweep.from.split(" ")[0]} 与 ${C.sweep.to.split(" ")[0]} 之间，说明高光真的在移动而不是静止。`,
+      `滑动时长严格等于 duration（默认 ${C.defaults.duration}ms）：800ms / 2400ms 两端都能正常循环；默认模式下逐块延迟严格等于 stagger（默认 ${C.defaults.stagger}ms），第 ${BLOCKS} 块延迟 ${(BLOCKS - 1) * C.defaults.stagger}ms；整卡模式忽略该延迟。`,
+      `默认模式下任取一块，60–80ms 时的 background-position 严格处于 ${C.sweep.from.split(" ")[0]} 与 ${C.sweep.to.split(" ")[0]} 之间；整卡模式下是一层整卡宽渐变按 transform 移动，只照亮 8 个骨架区域，卡片间隙不出现光带。`,
       "加载完成后骨架整棵卸载：DOM 里不残留骨架块、不残留进行中的 CSS 动画 / GSAP tween；深色 / 浅色两套 alpha 与规格一致。",
       "骨架与真实内容盒子尺寸一致：切换加载中 / 已加载前后卡片高度都是 260px，boundingBox 稳定，不抖动、不换行。",
-      "prefers-reduced-motion 时 ::after 的 animation 立即为 none、opacity 为 0，骨架静态可见（≤1ms 内生效），不出现位移。",
+      "prefers-reduced-motion 时 ::after 的 animation 立即为 none、opacity 为 0，整卡扫光层隐藏，骨架静态可见（≤1ms 内生效），不出现位移。",
       "键盘可完成 Demo 里的全部操作（Tab 聚焦、Enter / Space 切换加载状态与明暗），焦点环清晰可见。",
       "0 console 报错；加载状态来回切换不抛错；卸载后没有残留的计时器、监听或注入的 <style>。",
     ],
     en: [
-      `The sweep lasts exactly \`duration\` (default ${C.defaults.duration}ms) at both ends of its 800–2400ms range, and block i starts exactly \`i × stagger\` (default ${C.defaults.stagger}ms) later, so block ${BLOCKS} waits ${(BLOCKS - 1) * C.defaults.stagger}ms.`,
-      `Sampled 60–80ms in, any block's background-position is strictly between ${C.sweep.from.split(" ")[0]} and ${C.sweep.to.split(" ")[0]} — proof the sheen is actually moving.`,
+      `The sweep lasts exactly \`duration\` (default ${C.defaults.duration}ms) at both ends of its 800–2400ms range; in the default mode block i starts exactly \`i × stagger\` (default ${C.defaults.stagger}ms) later, so block ${BLOCKS} waits ${(BLOCKS - 1) * C.defaults.stagger}ms, while the continuous mode ignores that stagger.`,
+      `In the default mode any block's background-position at 60–80ms is strictly between ${C.sweep.from.split(" ")[0]} and ${C.sweep.to.split(" ")[0]}; in continuous mode one card-wide gradient moves by transform and lights only the 8 skeleton regions, with no sheen in the gaps.`,
       "Once loading completes the skeleton unmounts entirely: no skeleton nodes left, no running CSS animation / GSAP tween, and both the dark and light alpha sets match the spec.",
       "Skeleton and real content share the same boxes: the card is 260px tall in both loading and loaded states, and the bounding box never jumps or wraps.",
-      "Under prefers-reduced-motion the ::after animation is none and opacity 0 at once (≤1ms); the skeleton stays static with no movement.",
+      "Under prefers-reduced-motion the ::after animation is none and opacity 0 at once (≤1ms), the continuous sweep layer is hidden, and the skeleton stays static with no movement.",
       "Every demo control is keyboard operable (Tab to focus, Enter / Space to toggle loading and tone) with a clearly visible focus ring.",
       "Zero console errors; flipping the loading state back and forth never throws; after unmount no timer, listener or injected <style> is left behind.",
     ],
@@ -226,6 +233,7 @@ export const skeletonShimmerSpec: EffectSpec = {
   extraRows: (params: Params, locale: Locale): SpecRow[] => {
     const stagger = readNumber(params, "stagger", C.defaults.stagger);
     const sheen = readNumber(params, "sheen", C.defaults.sheen);
+    const unified = readBool(params, "unifiedSweep", C.defaults.unifiedSweep);
     return [
       {
         label: locale === "zh" ? "高光渐变" : "Sheen",
@@ -234,8 +242,11 @@ export const skeletonShimmerSpec: EffectSpec = {
       },
       {
         label: locale === "zh" ? "块序" : "Block order",
-        value:
-          locale === "zh"
+        value: unified
+          ? locale === "zh"
+            ? `${BLOCKS} 块共用遮罩 · 整卡连续扫光`
+            : `${BLOCKS} blocks share one mask · continuous sweep`
+          : locale === "zh"
             ? `${BLOCKS} 块 · 0 → ${formatNumber((BLOCKS - 1) * stagger, 0)}ms`
             : `${BLOCKS} blocks · 0 → ${formatNumber((BLOCKS - 1) * stagger, 0)}ms`,
       },

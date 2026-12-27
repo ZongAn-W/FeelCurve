@@ -19,5 +19,7 @@ export const STAGGERED = {
     duration: 520,
     rise: 22,
     blur: 6,
+    wordMode: false,
+    maxDelayMs: 0,
   },
 };

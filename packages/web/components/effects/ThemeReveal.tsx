@@ -138,6 +138,7 @@ export function ThemeReveal({
   const transitionRef = useRef<ViewTransition | null>(null);
   const sequenceRef = useRef(0);
   const scopedElementRef = useRef<HTMLElement | null>(null);
+  const fadeAnimationsRef = useRef<Animation[]>([]);
   /** The theme the next click should start from, including a pending transition. */
   const pendingThemeRef = useRef<ThemeRevealTheme | null>(null);
   const [theme, setTheme] = useState<ThemeRevealTheme>(C.themes.dark);
@@ -171,7 +172,20 @@ export function ThemeReveal({
     }
   }, [scopedName]);
 
+  const stopFades = useCallback(() => {
+    const animations = fadeAnimationsRef.current;
+    fadeAnimationsRef.current = [];
+    animations.forEach((animation) => {
+      try {
+        animation.cancel();
+      } catch {
+        /* the animation may already have finished */
+      }
+    });
+  }, []);
+
   const stopTransition = useCallback(() => {
+    stopFades();
     sequenceRef.current += 1;
     const pending = transitionRef.current;
     transitionRef.current = null;
@@ -183,12 +197,13 @@ export function ThemeReveal({
       }
     }
     releaseScopedElement();
-  }, [releaseScopedElement]);
+  }, [releaseScopedElement, stopFades]);
 
   // Never leave a running transition or a temporary view-transition-name behind.
   useEffect(() => {
     return () => {
       sequenceRef.current += 1;
+      stopFades();
       const pending = transitionRef.current;
       transitionRef.current = null;
       if (pending) {
@@ -202,7 +217,7 @@ export function ThemeReveal({
       scopedElementRef.current = null;
       if (element) element.style.viewTransitionName = "";
     };
-  }, []);
+  }, [stopFades]);
 
   const commitTheme = useCallback(
     (element: HTMLElement, next: ThemeRevealTheme) => {
@@ -265,6 +280,9 @@ export function ThemeReveal({
     const sequence = sequenceRef.current;
 
     const commit = () => {
+      // A skipped transition may still run its update callback late; never let
+      // an outdated click overwrite the theme chosen by a newer one.
+      if (sequenceRef.current !== sequence) return;
       flushSync(() => commitTheme(surface.element, next));
     };
 
@@ -275,7 +293,7 @@ export function ThemeReveal({
         ? surface.document.documentElement
         : surface.element;
       try {
-        fadeNode.animate(
+        const animation = fadeNode.animate(
           [{ opacity: C.fade.from }, { opacity: 1 }],
           {
             duration: C.fade.duration,
@@ -283,6 +301,14 @@ export function ThemeReveal({
             fill: "none",
           },
         );
+        fadeAnimationsRef.current = [...fadeAnimationsRef.current, animation];
+        const forget = () => {
+          fadeAnimationsRef.current = fadeAnimationsRef.current.filter(
+            (item) => item !== animation,
+          );
+        };
+        animation.addEventListener("finish", forget, { once: true });
+        animation.addEventListener("cancel", forget, { once: true });
       } catch {
         /* WAAPI can be unavailable in very old browsers */
       }

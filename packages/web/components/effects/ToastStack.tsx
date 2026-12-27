@@ -11,11 +11,12 @@ import {
 import { TOAST_EXIT } from "@/content/effects/toast-exit/constants";
 
 const T = TOAST_EXIT.toast;
+const PITCH = T.height + T.gap;
 
 /**
- * Two keyframes: the toast enters from the left of its resting spot (the
- * "right side" is expressed by moving in from -travel and leaving towards
- * +travel) and leaves through the same axis in the opposite direction.
+ * The outer slot only owns vertical position (a transform), while the inner
+ * toast owns horizontal entrance / exit keyframes. Keeping the two layers
+ * separate lets closeGaps compact the stack without fighting the exit motion.
  */
 const STYLES = `@keyframes toast-exit-in {
   from {
@@ -39,6 +40,16 @@ const STYLES = `@keyframes toast-exit-in {
   }
 }
 
+.toast-exit-slot {
+  position: absolute;
+  transition: transform var(--toast-shift-duration, ${TOAST_EXIT.gapShiftMs}ms) var(--toast-shift-ease, ${TOAST_EXIT.gapEase});
+  will-change: transform;
+}
+
+.toast-exit-slot[data-close-gaps="false"] {
+  transition: none;
+}
+
 .toast-exit-item {
   animation: toast-exit-in var(--toast-enter-duration, ${TOAST_EXIT.defaults.enterMs}ms) ${TOAST_EXIT.enterEase} both;
 }
@@ -49,6 +60,10 @@ const STYLES = `@keyframes toast-exit-in {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .toast-exit-slot {
+    transition: none !important;
+  }
+
   .toast-exit-item {
     animation: none !important;
     opacity: 1 !important;
@@ -77,6 +92,10 @@ export type ToastStackProps = {
   holdMs?: number;
   /** Maximum number of simultaneous toasts. */
   max?: number;
+  /** Pull remaining toasts into the vacated slot after an exit completes. */
+  closeGaps?: boolean;
+  /** Keep toasts until dismissed manually; the host owns their lifetime. */
+  persistent?: boolean;
   /** Accessible label of every close button. */
   closeLabel?: string;
   className?: string;
@@ -131,6 +150,8 @@ export const ToastStack = forwardRef<ToastStackHandle, ToastStackProps>(
       travel = TOAST_EXIT.defaults.travel,
       holdMs = TOAST_EXIT.defaults.holdMs,
       max = TOAST_EXIT.maxStack,
+      closeGaps = TOAST_EXIT.defaults.closeGaps,
+      persistent = false,
       closeLabel = "Dismiss",
       className,
     },
@@ -144,10 +165,23 @@ export const ToastStack = forwardRef<ToastStackHandle, ToastStackProps>(
     const nextId = useRef(0);
     const holdTimers = useRef(new Map<number, number>());
     const exitTimers = useRef(new Map<number, number>());
+    const holdRemaining = useRef(new Map<number, number>());
+    const holdStartedAt = useRef(new Map<number, number>());
+    const pauseReasons = useRef(new Map<number, Set<string>>());
+    const closeGapsRef = useRef(closeGaps);
+    const persistentRef = useRef(persistent);
+    closeGapsRef.current = closeGaps;
+    persistentRef.current = persistent;
 
     const commit = (next: ToastEntry[]) => {
-      listRef.current = next;
-      setToasts(next);
+      // With closeGaps the array index is the slot, so removing an entry after
+      // its exit pulls every later toast down by exactly one pitch. Fixed-slot
+      // mode keeps the assigned slot numbers untouched.
+      const normalized = closeGapsRef.current
+        ? next.map((entry, index) => ({ ...entry, slot: index }))
+        : next;
+      listRef.current = normalized;
+      setToasts(normalized);
     };
 
     const clearHold = (id: number) => {
@@ -156,6 +190,9 @@ export const ToastStack = forwardRef<ToastStackHandle, ToastStackProps>(
         window.clearTimeout(timer);
         holdTimers.current.delete(id);
       }
+      holdRemaining.current.delete(id);
+      holdStartedAt.current.delete(id);
+      pauseReasons.current.delete(id);
     };
 
     const clearExit = (id: number) => {
@@ -172,6 +209,54 @@ export const ToastStack = forwardRef<ToastStackHandle, ToastStackProps>(
       const list = listRef.current;
       if (!list.some((toast) => toast.id === id)) return;
       commit(list.filter((toast) => toast.id !== id));
+    };
+
+    const startHold = (id: number, remaining: number) => {
+      const timer = holdTimers.current.get(id);
+      if (timer !== undefined) window.clearTimeout(timer);
+      holdTimers.current.delete(id);
+      if (persistentRef.current) return;
+      holdRemaining.current.set(id, remaining);
+      holdStartedAt.current.set(id, Date.now());
+      const next = window.setTimeout(() => {
+        holdTimers.current.delete(id);
+        holdStartedAt.current.delete(id);
+        beginExit(id);
+      }, remaining);
+      holdTimers.current.set(id, next);
+    };
+
+    const pauseHold = (id: number, reason: string) => {
+      const toast = listRef.current.find((entry) => entry.id === id);
+      if (!toast || toast.exiting || persistentRef.current) return;
+      const reasons = pauseReasons.current.get(id) ?? new Set<string>();
+      if (reasons.has(reason)) return;
+      reasons.add(reason);
+      pauseReasons.current.set(id, reasons);
+
+      const timer = holdTimers.current.get(id);
+      if (timer !== undefined) {
+        window.clearTimeout(timer);
+        holdTimers.current.delete(id);
+        const startedAt = holdStartedAt.current.get(id);
+        if (startedAt !== undefined) {
+          const remaining = holdRemaining.current.get(id) ?? holdMs;
+          holdRemaining.current.set(id, Math.max(0, remaining - (Date.now() - startedAt)));
+          holdStartedAt.current.delete(id);
+        }
+      }
+    };
+
+    const resumeHold = (id: number, reason: string) => {
+      const reasons = pauseReasons.current.get(id);
+      if (!reasons) return;
+      reasons.delete(reason);
+      if (reasons.size > 0) return;
+      const toast = listRef.current.find((entry) => entry.id === id);
+      if (!toast || toast.exiting || persistentRef.current) return;
+      const remaining = holdRemaining.current.get(id);
+      if (remaining === undefined) return;
+      startHold(id, remaining);
     };
 
     const beginExit = (id: number) => {
@@ -214,7 +299,7 @@ export const ToastStack = forwardRef<ToastStackHandle, ToastStackProps>(
       const used = new Set(list.map((toast) => toast.slot));
       let slot = 0;
       while (used.has(slot) && slot < max) slot += 1;
-      if (slot >= max) return;
+      if (!closeGapsRef.current && slot >= max) return;
 
       const id = nextId.current;
       nextId.current += 1;
@@ -222,12 +307,8 @@ export const ToastStack = forwardRef<ToastStackHandle, ToastStackProps>(
         ...list,
         { id, message: text, snapshot: null, kind, slot, exiting: false },
       ]);
-
-      const timer = window.setTimeout(() => {
-        holdTimers.current.delete(id);
-        beginExit(id);
-      }, holdMs);
-      holdTimers.current.set(id, timer);
+      pauseReasons.current.set(id, new Set());
+      if (!persistentRef.current) startHold(id, holdMs);
     };
 
     useImperativeHandle(ref, () => ({ push }));
@@ -238,6 +319,9 @@ export const ToastStack = forwardRef<ToastStackHandle, ToastStackProps>(
         holdTimers.current.clear();
         exitTimers.current.forEach((timer) => window.clearTimeout(timer));
         exitTimers.current.clear();
+        holdRemaining.current.clear();
+        holdStartedAt.current.clear();
+        pauseReasons.current.clear();
       };
     }, []);
 
@@ -251,58 +335,80 @@ export const ToastStack = forwardRef<ToastStackHandle, ToastStackProps>(
             "--toast-travel": `${travel}px`,
             "--toast-enter-duration": `${enterMs}ms`,
             "--toast-exit-duration": `${exitMs}ms`,
+            "--toast-shift-duration": `${TOAST_EXIT.gapShiftMs}ms`,
+            "--toast-shift-ease": TOAST_EXIT.gapEase,
           };
           const error = toast.kind === "error";
           return (
             <div
               key={toast.id}
-              role={error ? "alert" : "status"}
-              data-toast={toast.kind}
-              data-exiting={toast.exiting ? "true" : "false"}
-              className={`toast-exit-item pointer-events-auto absolute flex items-center gap-2.5 border shadow-[0_12px_28px_rgba(0,0,0,0.35)] ${
-                error
-                  ? "border-[#ff8b7a]/25 bg-[#1a1213]/95"
-                  : "border-[#c9f45a]/25 bg-[#12151a]/95"
-              }`}
+              className="toast-exit-slot"
+              data-close-gaps={closeGaps ? "true" : "false"}
               style={{
                 ...vars,
-                width: T.width,
-                height: T.height,
-                maxWidth: "calc(100% - 24px)",
                 right: T.inset,
-                bottom: T.inset + toast.slot * (T.height + T.gap),
-                borderRadius: T.radius,
-                paddingInline: T.paddingX,
-              }}
-              onAnimationEnd={(event) => {
-                if (event.animationName === "toast-exit-out") remove(toast.id);
+                bottom: T.inset,
+                width: T.width,
+                maxWidth: `calc(100% - ${T.inset * 2}px)`,
+                transform: `translateY(${-toast.slot * PITCH}px)`,
               }}
             >
-              <ToastIcon kind={toast.kind} />
-              <p
-                className="min-w-0 flex-1 truncate text-[#edeef0]"
-                style={{ fontSize: T.titleSize }}
+              <div
+                role={error ? "alert" : "status"}
+                data-toast={toast.kind}
+                data-exiting={toast.exiting ? "true" : "false"}
+                className={`toast-exit-item pointer-events-auto flex w-full items-center gap-2.5 border shadow-[0_12px_28px_rgba(0,0,0,0.35)] ${
+                  error
+                    ? "border-[#ff8b7a]/25 bg-[#1a1213]/95"
+                    : "border-[#c9f45a]/25 bg-[#12151a]/95"
+                }`}
+                style={{
+                  height: T.height,
+                  borderRadius: T.radius,
+                  paddingInline: T.paddingX,
+                }}
+                onPointerEnter={() => pauseHold(toast.id, "hover")}
+                onPointerLeave={() => resumeHold(toast.id, "hover")}
+                onFocus={(event) => {
+                  if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;
+                  pauseHold(toast.id, "focus");
+                }}
+                onBlur={(event) => {
+                  if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;
+                  resumeHold(toast.id, "focus");
+                }}
+                onAnimationEnd={(event) => {
+                  if (event.animationName === "toast-exit-out") remove(toast.id);
+                }}
               >
-                {toast.snapshot ?? toast.message}
-              </p>
-              <button
-                type="button"
-                aria-label={closeLabel}
-                onClick={() => beginExit(toast.id)}
-                className="grid h-6 w-6 shrink-0 place-items-center rounded-full text-[#9a9ca1] transition-colors hover:bg-white/10 hover:text-[#edeef0]"
-              >
-                <svg
-                  viewBox="0 0 16 16"
-                  className="h-3 w-3"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                  aria-hidden
+                <ToastIcon kind={toast.kind} />
+                <p
+                  className="min-w-0 flex-1 truncate text-[#edeef0]"
+                  style={{ fontSize: T.titleSize }}
                 >
-                  <path d="M4.2 4.2l7.6 7.6M11.8 4.2l-7.6 7.6" />
-                </svg>
-              </button>
+                  {toast.snapshot ?? toast.message}
+                </p>
+                <button
+                  type="button"
+                  aria-label={closeLabel}
+                  disabled={toast.exiting}
+                  tabIndex={toast.exiting ? -1 : undefined}
+                  onClick={() => beginExit(toast.id)}
+                  className="grid h-6 w-6 shrink-0 place-items-center rounded-full text-[#9a9ca1] transition-colors hover:bg-white/10 hover:text-[#edeef0] disabled:pointer-events-none"
+                >
+                  <svg
+                    viewBox="0 0 16 16"
+                    className="h-3 w-3"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    aria-hidden
+                  >
+                    <path d="M4.2 4.2l7.6 7.6M11.8 4.2l-7.6 7.6" />
+                  </svg>
+                </button>
+              </div>
             </div>
           );
         })}

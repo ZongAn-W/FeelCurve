@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
@@ -7,12 +8,12 @@ import {
   useTheme,
   type SiteTheme,
 } from "@/components/providers/Providers";
-import { liveModules } from "@/content/effects/registry";
+import { livePromptModules } from "@/content/effects/prompt-modules";
 import type { Locale } from "@/lib/i18n";
-import { HeroWorkbench } from "./HeroWorkbench";
 import styles from "./HomeHero.module.css";
 
-const FEATURED = (liveModules[0]?.spec.slug ?? "magnetic-button") as string;
+const HeroWorkbench = dynamic(() => import("./HeroWorkbench").then((mod) => mod.HeroWorkbench));
+const FEATURED = (livePromptModules[0]?.spec.slug ?? "magnetic-button") as string;
 
 /** Intrinsic size of every recorded hero demo (see scripts/record-hero-demo.mjs). */
 const DEMO_WIDTH = 1278;
@@ -64,7 +65,7 @@ export function HomeHero() {
           <div className={styles.copyCol}>
             <div className={styles.eyebrow}>
               <span className={styles.eyebrowDot} aria-hidden />
-              <span>{t.hero.eyebrow.replace("{count}", String(liveModules.length))}</span>
+              <span>{t.hero.eyebrow.replace("{count}", String(livePromptModules.length))}</span>
             </div>
 
             <h1 id="home-title" className={styles.title}>
@@ -75,9 +76,9 @@ export function HomeHero() {
             <p className={styles.lead}>{t.hero.lead}</p>
 
             <div className={styles.actions}>
-              <a href="#effects" className={styles.primary}>
+              <Link href="/effects" className={styles.primary}>
                 {content.browse}
-              </a>
+              </Link>
               <Link href={`/effects/${FEATURED}`} className={styles.secondary}>
                 {content.try}
               </Link>
@@ -87,7 +88,7 @@ export function HomeHero() {
           <dl className={styles.facts}>
             <div>
               <dt>{t.hero.statEffects}</dt>
-              <dd>{liveModules.length}</dd>
+              <dd>{livePromptModules.length}</dd>
             </div>
             <div>
               <dt>{t.hero.statStacks}</dt>

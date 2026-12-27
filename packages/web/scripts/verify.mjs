@@ -280,6 +280,11 @@ try {
     "text-scramble",
     "like-burst",
     "swipe-stack",
+    "scroll-text-reveal",
+    "scroll-card-stack",
+    "scroll-parallax",
+    "scroll-image-zoom",
+    "auto-hide-nav",
   ];
 
   const cardTags = await page.$$eval("[data-effect-card]", (cards) =>
@@ -287,7 +292,7 @@ try {
   );
   check(
     "home cards are not one big link",
-    cardTags.length === liveSlugs.length &&
+    cardTags.length === 8 &&
       cardTags.every((tag) => tag === "ARTICLE"),
     `${cardTags.length} cards`,
   );
@@ -296,8 +301,8 @@ try {
     links.map((link) => link.getAttribute("data-effect-link")),
   );
   check(
-    "each effect has its own detail link",
-    liveSlugs.every((slug) => detailLinks.includes(slug)),
+    "each featured effect has its own detail link",
+    new Set(detailLinks).size === 8 && detailLinks.every((slug) => liveSlugs.includes(slug)),
     detailLinks.join(", "),
   );
 

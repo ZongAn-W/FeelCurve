@@ -34,18 +34,6 @@
   gap: 9px;
 }
 
-.mark {
-  display: grid;
-  width: 26px;
-  height: 26px;
-  flex: none;
-  place-items: center;
-  border-radius: 7px;
-  background: var(--primary);
-  color: var(--primary-fg);
-  box-shadow: var(--shadow-xs);
-}
-
 .wordmark {
   font-size: 15px;
   font-weight: 600;
@@ -205,13 +193,6 @@
 .compact .bar { height: 52px; }
 .left { gap: 26px; }
 .brand { gap: 8px; }
-.mark {
-  width: 25px;
-  height: 25px;
-  border-radius: 7px;
-  background: var(--primary);
-  box-shadow: none;
-}
 .wordmark { font-size: 15px; font-weight: 650; }
 .latin { display: none; }
 .nav { gap: 2px; }

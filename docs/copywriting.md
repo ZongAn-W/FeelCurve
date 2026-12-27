@@ -84,7 +84,7 @@
 
 ## 4. 全站术语表
 
-同一概念在 Swiss 版、Classic 版、动效规格、提示词与 FAQ 中必须使用一致叫法：
+同一概念在站点文案、动效规格、提示词与 FAQ 中必须使用一致叫法：
 
 | 概念 | 中文 | 英文 | 避免写法 |
 | --- | --- | --- | --- |
@@ -105,7 +105,7 @@
 
 ### 5.1 界面字典与站点组件
 
-- 公共文案集中在 `packages/web/lib/i18n.ts`；新增或修改文案时同步检查 Swiss 版（`packages/web/components/site/`、`components/detail/`）与 Classic 版（`packages/web/components/classic/`），不要只改一套。
+- 公共文案集中在 `packages/web/lib/i18n.ts`；新增或修改文案时同步检查首页与详情页组件（`packages/web/components/site/`、`components/detail/`），不要只改一个页面。
 - 复用同一含义的状态词时优先引用 `i18n.ts`，避免各组件硬编码出不同译法。
 
 ### 5.2 独立路由与错误页
@@ -135,11 +135,11 @@
 ### 6.1 联动资源更新
 
 1. **新增/修改任意中文文案 → 重建字体子集**
-   Swiss 外壳自托管的 `IBM Plex Sans SC` 与 `Smiley Sans` 按源码字符裁剪，引入新汉字或新符号后必须重建，否则会回退到系统字体：
+   站点自托管的 `IBM Plex Sans SC` 与 `Smiley Sans` 按源码字符裁剪，引入新汉字或新符号后必须重建，否则会回退到系统字体：
    ```bash
    python packages/web/scripts/subset-fonts.py
    ```
-   提交 `packages/web/app/(swiss)/fonts/*.woff2`。
+   提交 `packages/web/app/(site)/fonts/*.woff2`。
 
 2. **改动首页工作台文案或磁吸按钮 Demo → 重录 4 套演示视频**
    涉及 `HomeHero`、`HeroWorkbench`、`MagneticButtonDemo` 或 `magnetic-button` 提示词摘要时，启动本地服务后执行：

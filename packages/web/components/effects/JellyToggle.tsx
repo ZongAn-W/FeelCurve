@@ -33,13 +33,67 @@ type DragState = {
   pointerId: number;
   startClientX: number;
   startX: number;
-  lastClientX: number;
-  lastTime: number;
-  /** px / ms */
-  velocity: number;
+  samples: JellySample[];
   dx: number;
   moved: boolean;
 };
+
+export type JellySample = { x: number; time: number };
+
+/** Only the last 90 ms of pointer samples is used to judge a flick. */
+export const JELLY_SAMPLE_WINDOW_MS = 90;
+
+export function pruneJellySamples(
+  samples: JellySample[],
+  now: number,
+): JellySample[] {
+  return samples.filter((sample) => now - sample.time <= JELLY_SAMPLE_WINDOW_MS);
+}
+
+/**
+ * Pointer velocity in px/s over the sampled window. Identical timestamps, a
+ * missing start sample, or a stale last movement all yield 0.
+ */
+export function jellyReleaseVelocity(samples: JellySample[]): number {
+  const end = samples.at(-1);
+  if (!end || samples.length < 2) return 0;
+  const first = samples[0];
+  if (!first) return 0;
+  const dt = end.time - first.time;
+  if (!Number.isFinite(dt) || dt <= 0) return 0;
+  return ((end.x - first.x) * 1000) / dt;
+}
+
+/** Decide the next checked state from a release point and its recent samples. */
+export function jellyReleaseTarget(
+  startX: number,
+  dx: number,
+  samples: JellySample[],
+): boolean {
+  const velocity = jellyReleaseVelocity(samples);
+  if (Math.abs(velocity) > JELLY.drag.flickThreshold) return velocity > 0;
+  const x = clamp(startX + dx, 0, JELLY.track.travel);
+  return x > JELLY.track.travel / 2;
+}
+
+/** Drag stretch grows slightly with speed, capped by maxStretch. */
+export function jellyDragStretch(
+  dx: number,
+  velocityPxPerSecond: number,
+  stretch: number,
+  maxStretch: number,
+): { scaleX: number; scaleY: number } {
+  const speedFactor = Math.min(
+    1,
+    Math.abs(velocityPxPerSecond) / JELLY.drag.maxVelocity,
+  );
+  const stretchedPx = Math.min(
+    maxStretch,
+    Math.abs(dx) * (1 + 0.2 * speedFactor),
+  );
+  const ratio = stretchedPx / JELLY.knob.size;
+  return { scaleX: 1 + ratio, scaleY: 1 - stretch * ratio };
+}
 
 const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, value));
@@ -64,6 +118,7 @@ export function JellyToggle({
   const isControlled = checked !== undefined;
   const on = isControlled ? checked : internalOn;
 
+  const buttonRef = useRef<HTMLButtonElement>(null);
   const knobRef = useRef<HTMLSpanElement>(null);
   const dragRef = useRef<DragState | null>(null);
   const dragAnimationRef = useRef<ReturnType<typeof animate> | null>(null);
@@ -99,7 +154,7 @@ export function JellyToggle({
   }, [on, targetXFor]);
 
   const settle = useCallback(
-    (desiredOn: boolean, velocityPxPerMs: number) => {
+    (desiredOn: boolean, velocityPxPerSecond: number) => {
       const knob = knobRef.current;
       if (!knob) return;
       dragAnimationRef.current?.stop();
@@ -119,8 +174,8 @@ export function JellyToggle({
         visualDuration: springDuration,
         bounce: springBounce,
       };
-      const velocityPxPerSecond = clamp(
-        velocityPxPerMs * 1000,
+      const velocity = clamp(
+        velocityPxPerSecond,
         -JELLY.drag.maxVelocity,
         JELLY.drag.maxVelocity,
       );
@@ -131,7 +186,7 @@ export function JellyToggle({
         reduceMotion
           ? { duration: 0, onComplete: () => setDragDirection(0) }
           : {
-              x: { ...spring, velocity: velocityPxPerSecond },
+              x: { ...spring, velocity },
               scaleX: spring,
               scaleY: spring,
               onComplete: () => setDragDirection(0),
@@ -142,7 +197,7 @@ export function JellyToggle({
   );
 
   const paintDrag = useCallback(
-    (startX: number, dx: number) => {
+    (startX: number, dx: number, velocityPxPerSecond: number) => {
       const knob = knobRef.current;
       if (!knob) return;
       const x = clamp(startX + dx, 0, JELLY.track.travel);
@@ -150,42 +205,59 @@ export function JellyToggle({
         animate(knob, { x, scaleX: 1, scaleY: 1 }, { duration: 0 });
         return;
       }
-      const stretchedPx = Math.min(maxStretch, Math.abs(dx));
-      const ratio = stretchedPx / JELLY.knob.size;
+      const { scaleX, scaleY } = jellyDragStretch(
+        dx,
+        velocityPxPerSecond,
+        stretch,
+        maxStretch,
+      );
       dragAnimationRef.current?.stop();
       dragAnimationRef.current = animate(
         knob,
-        {
-          x,
-          scaleX: 1 + ratio,
-          scaleY: 1 - stretch * ratio,
-        },
+        { x, scaleX, scaleY },
         { duration: 0 },
       );
     },
     [maxStretch, stretch, reduceMotion],
   );
 
+  const commitTarget = useCallback(
+    (next: boolean, velocityPxPerSecond: number) => {
+      if (next !== on) {
+        if (!isControlled) {
+          skipSyncRef.current = true;
+          setInternalOn(next);
+        }
+        onChange?.(next);
+      }
+      // Controlled switches settle toward the value the parent actually
+      // passes; the sync effect animates to it as soon as the prop changes.
+      settle(isControlled ? on : next, velocityPxPerSecond);
+    },
+    [on, isControlled, onChange, settle],
+  );
+
   const toggleFromClick = useCallback(() => {
-    const next = !on;
-    if (next !== on) {
-      skipSyncRef.current = true;
-      if (!isControlled) setInternalOn(next);
-      onChange?.(next);
-    }
-    settle(next, 0);
-  }, [on, isControlled, onChange, settle]);
+    commitTarget(!on, 0);
+  }, [on, commitTarget]);
+
+  const trackSample = useCallback(
+    (drag: DragState, clientX: number, time: number) => {
+      drag.samples.push({ x: clientX, time });
+      drag.samples = pruneJellySamples(drag.samples, time);
+    },
+    [],
+  );
 
   const handlePointerDown = (event: ReactPointerEvent<HTMLButtonElement>) => {
     if (event.pointerType === "mouse" && event.button !== 0) return;
+    if (!event.isPrimary || dragRef.current) return;
     const startX = readCurrentX();
     dragRef.current = {
       pointerId: event.pointerId,
       startClientX: event.clientX,
       startX,
-      lastClientX: event.clientX,
-      lastTime: performance.now(),
-      velocity: 0,
+      samples: [{ x: event.clientX, time: event.timeStamp }],
       dx: 0,
       moved: false,
     };
@@ -204,14 +276,7 @@ export function JellyToggle({
     if (!drag || drag.pointerId !== event.pointerId) return;
     const dx = event.clientX - drag.startClientX;
     drag.dx = dx;
-
-    const now = performance.now();
-    const dt = now - drag.lastTime;
-    if (dt > 0) {
-      drag.velocity = (event.clientX - drag.lastClientX) / dt;
-    }
-    drag.lastClientX = event.clientX;
-    drag.lastTime = now;
+    trackSample(drag, event.clientX, event.timeStamp);
 
     if (!drag.moved) {
       if (Math.abs(dx) <= dragSlop) return;
@@ -222,7 +287,7 @@ export function JellyToggle({
     setDragDirection((previous) =>
       previous === nextDirection ? previous : nextDirection,
     );
-    paintDrag(drag.startX, dx);
+    paintDrag(drag.startX, dx, jellyReleaseVelocity(drag.samples));
   };
 
   const finishDrag = useCallback(
@@ -231,23 +296,15 @@ export function JellyToggle({
       if (!drag) return;
       dragRef.current = null;
       try {
-        knobRef.current?.releasePointerCapture?.(drag.pointerId);
+        buttonRef.current?.releasePointerCapture?.(drag.pointerId);
       } catch {
         // the pointer may already be gone
       }
 
       if (!cancel && drag.moved && Math.abs(drag.dx) > dragSlop) {
-        const flicking =
-          Math.abs(drag.velocity) * 1000 > JELLY.drag.flickThreshold;
-        const nextOn = flicking
-          ? drag.velocity > 0
-          : drag.startX + drag.dx > JELLY.track.travel / 2;
-        if (nextOn !== on) {
-          skipSyncRef.current = true;
-          if (!isControlled) setInternalOn(nextOn);
-          onChange?.(nextOn);
-        }
-        settle(nextOn, drag.velocity);
+        const velocity = jellyReleaseVelocity(drag.samples);
+        const nextOn = jellyReleaseTarget(drag.startX, drag.dx, drag.samples);
+        commitTarget(nextOn, velocity);
         return;
       }
 
@@ -258,12 +315,13 @@ export function JellyToggle({
 
       settle(on, 0);
     },
-    [dragSlop, on, isControlled, onChange, settle, toggleFromClick],
+    [dragSlop, on, settle, toggleFromClick, commitTarget],
   );
 
   const handlePointerUp = (event: ReactPointerEvent<HTMLButtonElement>) => {
     const drag = dragRef.current;
     if (!drag || drag.pointerId !== event.pointerId) return;
+    trackSample(drag, event.clientX, event.timeStamp);
     finishDrag(false);
   };
 
@@ -273,8 +331,10 @@ export function JellyToggle({
     finishDrag(true);
   };
 
-  const handleLostCapture = () => {
-    if (dragRef.current) finishDrag(true);
+  const handleLostCapture = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    finishDrag(true);
   };
 
   const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -321,6 +381,7 @@ export function JellyToggle({
 
   return (
     <button
+      ref={buttonRef}
       type="button"
       role="switch"
       aria-checked={on}

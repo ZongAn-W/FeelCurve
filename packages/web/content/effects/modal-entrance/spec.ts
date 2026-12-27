@@ -23,8 +23,8 @@ export const modalEntranceSpec: EffectSpec = {
     en: "The scrim fades, the panel lifts and scales; closing is quicker",
   },
   description: {
-    zh: `打开时遮罩以 ${D.overlayMs}ms 线性淡入，面板从 opacity 0、translateY(${D.offset}px)、scale(${D.scale}) 过渡到最终态，用时 ${D.panelMs}ms，曲线 cubic-bezier(0.2, 0.8, 0.2, 1)。关闭时同一组属性反向播放，但压缩到 ${D.closeMs}ms，比打开更短，打断感更轻。焦点在打开后的第一帧就进入面板并立即启用键盘陷阱，不等动画；Esc 或点击遮罩关闭后，焦点回到触发按钮。动画只改 transform 与 opacity，reduced-motion 下几乎瞬时。演示把弹窗放在卡片的绝对定位容器里，不会覆盖整站。`,
-    en: `On open the scrim fades in linearly over ${D.overlayMs}ms while the panel travels from opacity 0, translateY(${D.offset}px) and scale(${D.scale}) to its resting state over ${D.panelMs}ms on cubic-bezier(0.2, 0.8, 0.2, 1). Closing reverses the same properties in ${D.closeMs}ms, shorter than the entrance so interruptions feel light. Focus enters the panel on the first frame and the keyboard trap is live immediately, decoupled from the animation; Escape or a scrim click closes and returns focus to the trigger. Only transform and opacity animate, and reduced-motion collapses the transition to nearly instant. The demo scopes the dialog to an absolutely positioned container inside the card, so it never covers the page.`,
+    zh: `打开时遮罩以 ${D.overlayMs}ms 线性淡入，面板从 opacity 0、translateY(${D.offset}px)、scale(${D.scale}) 过渡到最终态，用时 ${D.panelMs}ms，曲线 cubic-bezier(0.2, 0.8, 0.2, 1)。关闭时同一组属性反向播放，但压缩到 ${D.closeMs}ms，比打开更短，打断感更轻。焦点在打开后的第一帧就进入面板并立即启用键盘陷阱：Tab 与 Shift+Tab 在可见、可用的控件间循环，从面板本身也能进入首尾控件，关闭态加 inert。Esc 或点击遮罩关闭后，焦点回到触发按钮；重新打开会清掉旧的关闭计时，迟到的 transitionend 不会卸载它。动画只改 transform 与 opacity，reduced-motion 下几乎瞬时。演示把弹窗放在卡片的绝对定位容器里，不会覆盖整站。`,
+    en: `On open the scrim fades in linearly over ${D.overlayMs}ms while the panel travels from opacity 0, translateY(${D.offset}px) and scale(${D.scale}) to its resting state over ${D.panelMs}ms on cubic-bezier(0.2, 0.8, 0.2, 1). Closing reverses the same properties in ${D.closeMs}ms, shorter than the entrance so interruptions feel light. Focus enters the panel on the first frame and the trap is live immediately: Tab and Shift+Tab cycle through visible, enabled, non-inert controls, work from the panel itself, and keep focus on the panel when there are none; the closed overlay is inert. Escape or a scrim click closes and returns focus to the trigger, while a reopened dialog ignores late close events. Only transform and opacity animate, and reduced-motion collapses the transition to nearly instant. The demo scopes the dialog to an absolutely positioned container inside the card, so it never covers the page.`,
   },
   tags: ["modal", "overlay", "entrance"],
   params: [
@@ -212,7 +212,7 @@ export const modalEntranceSpec: EffectSpec = {
       "过渡结束后面板 opacity 为 1、transform 归零，节点上没有残留的内联 left/top/height 或未清理的监听。",
       "打开、关闭、中途反向再打开时，页面容器 boundingBox 不抖动，卡片外内容不位移。",
       "prefers-reduced-motion: reduce 时打开与关闭都 ≤1ms 且直接到最终态，不出现中间帧。",
-      "键盘可以完成打开、面板内 Tab 循环与 Esc 关闭，关闭后焦点回到触发按钮，焦点环始终可见。",
+      "键盘可以完成打开、面板内 Tab 与 Shift+Tab 循环（包括从面板本身进入首尾控件）与 Esc 关闭，关闭后焦点回到触发按钮；关闭中立刻重新打开不会被旧的 transitionend 卸载。",
       "控制台 0 报错或警告：无 React key/hydration 警告，无缺失 transition 目标，无未处理的 DOM 异常。",
     ],
     en: [
@@ -221,7 +221,7 @@ export const modalEntranceSpec: EffectSpec = {
       "After the transition the panel is at opacity 1 with a zeroed transform, no leftover inline left/top/height and no dangling listeners.",
       "Opening, closing and reversing mid-flight never jitters the page bounding box, and content outside the card never shifts.",
       "prefers-reduced-motion: reduce makes both open and close ≤1ms straight to the final state, with no intermediate frame.",
-      "The keyboard alone can open the dialog, tab in a loop inside the panel and close with Escape; focus returns to the trigger and the focus ring stays visible.",
+      "The keyboard alone can open the dialog, cycle with Tab and Shift+Tab inside the panel (including from the panel itself) and close with Escape; focus returns to the trigger, and reopening during close is not unmounted by a late transitionend.",
       "Zero console errors or warnings — no React key/hydration warning, no missing transition target, no uncaught DOM exception.",
     ],
   },

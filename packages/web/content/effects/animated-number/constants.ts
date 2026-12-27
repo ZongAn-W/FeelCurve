@@ -7,6 +7,7 @@ export const ANIMATED_NUMBER = {
     duration: 420,
     precision: 0,
     separators: true,
+    adaptiveDuration: false,
   },
   /** CSS spelling of the curve, reused verbatim in the prompt */
   easing: "cubic-bezier(0.2, 0.8, 0.2, 1)",

@@ -25,6 +25,7 @@ type SpotlightValues = {
   intensity: number;
   tilt: number;
   scale: number;
+  contentDepth: number;
   borderHighlight: boolean;
 };
 
@@ -34,6 +35,7 @@ function readValues(params: Params): SpotlightValues {
     intensity: readNumber(params, "intensity", C.defaults.intensity),
     tilt: readNumber(params, "tilt", C.defaults.tilt),
     scale: readNumber(params, "scale", C.defaults.scale),
+    contentDepth: readNumber(params, "contentDepth", C.defaults.contentDepth),
     borderHighlight: readBool(
       params,
       "borderHighlight",
@@ -44,10 +46,10 @@ function readValues(params: Params): SpotlightValues {
 
 function specLines(p: SpotlightValues, lang: Locale): string[] {
   const ringEn = p.borderHighlight
-    ? `- Border highlight: 1px ring painted with the same radial gradient at ${C.borderGlow}, centered on the pointer, using 1px padding + \`mask-composite: exclude\` (WebKit: \`WebkitMaskComposite: "xor"\`).`
+    ? `- Border highlight: 1px ring painted with the same radial gradient at ${C.borderGlow}, centered on the pointer and sharing the glow's opacity, using 1px padding + \`mask-composite: exclude\` (WebKit: \`WebkitMaskComposite: "xor"\`).`
     : "- Border highlight: off — do not paint the ring, just the 1px border.";
   const ringZh = p.borderHighlight
-    ? `- 边框高光：1px 边框用同一束径向渐变绘制，颜色 ${C.borderGlow}、圆心跟随指针；用 1px padding + \`mask-composite: exclude\`（WebKit 用 \`WebkitMaskComposite: "xor"\`）把渐变裁到边框上。`
+    ? `- 边框高光：1px 边框用同一束径向渐变绘制，颜色 ${C.borderGlow}、圆心跟随指针，透明度与光斑使用同一个值；用 1px padding + \`mask-composite: exclude\`（WebKit 用 \`WebkitMaskComposite: "xor"\`）把渐变裁到边框上。`
     : "- 边框高光：关闭，只保留 1px 普通边框。";
 
   if (lang === "en") {
@@ -60,6 +62,7 @@ function specLines(p: SpotlightValues, lang: Locale): string[] {
       `- Spotlight: \`radial-gradient(${n(p.size)}px circle at <pointer> , rgba(${C.spotlightRgb}, ${n(p.intensity)}), transparent 65%)\` where <pointer> is tracked in percent of the card via CSS variables \`--mx\` / \`--my\`.`,
       ringEn,
       `- Content: eyebrow ${C.content.eyebrowSize}px mono, letter-spacing ${C.content.eyebrowTracking}, color ${C.content.eyebrowColor}; title ${C.content.titleSize}px / ${C.content.titleWeight} / ${C.content.titleLineHeight}, color ${C.card.fg}; description ${C.content.descriptionSize}px / ${C.content.descriptionLineHeight}, color ${C.card.muted}, max ${C.content.descriptionMaxCh}ch.`,
+      `- Content depth: translate the content layer by \`translateZ(${n(p.contentDepth)}px)\` relative to the card so tilt creates parallax. Keep \`transform-style: preserve-3d\` on the card and the content layer, with a ${C.card.perspective}px perspective; clip the glow and border in their own inner layer instead of putting \`overflow: hidden\` on the 3D card.`,
       "- Animate only `transform`, `opacity` and paint-only background updates.",
     ];
   }
@@ -73,6 +76,7 @@ function specLines(p: SpotlightValues, lang: Locale): string[] {
     `- 光斑：\`radial-gradient(${n(p.size)}px circle at <指针位置>, rgba(${C.spotlightRgb}, ${n(p.intensity)}), transparent 65%)\`，指针位置用卡片内的百分比写入 CSS 变量 \`--mx\` / \`--my\`。`,
     ringZh,
     `- 内容：眉标 ${C.content.eyebrowSize}px 等宽、字距 ${C.content.eyebrowTracking}、颜色 ${C.content.eyebrowColor}；标题 ${C.content.titleSize}px / ${C.content.titleWeight} / ${C.content.titleLineHeight}，颜色 ${C.card.fg}；描述 ${C.content.descriptionSize}px / ${C.content.descriptionLineHeight}，颜色 ${C.card.muted}，最多 ${C.content.descriptionMaxCh}ch。`,
+    `- 内容纵深：内容层相对卡片做 \`translateZ(${n(p.contentDepth)}px)\`，让倾斜产生视差。卡片与内容层都保持 \`transform-style: preserve-3d\`，透视 ${C.card.perspective}px；光斑和边框放在单独的内层里裁剪，不要给 3D 卡片本身加 \`overflow: hidden\`。`,
     "- 只允许改变 `transform`、`opacity`，以及不触发重排的背景绘制。",
   ];
 }
@@ -80,10 +84,10 @@ function specLines(p: SpotlightValues, lang: Locale): string[] {
 function behaviorLines(stack: PromptStack, lang: Locale): string[] {
   const en: string[] = [
     stack === "auto"
-      ? "- Bind pointer events on the card itself; update the pointer position with mutable values or CSS variables without rerendering the component or updating reactive state every frame."
-      : "- Bind pointer events on the card itself; update the pointer position without React state (motion values or CSS variables).",
-    `- pointerenter: fade the spotlight in and spring the scale to ${"the configured scale"}; pointerleave: spring tilt and scale back to rest and fade the spotlight out.`,
-    "- Touch: the spotlight follows the touch point, but there is no tilt and no scale.",
+      ? "- Bind pointer events on an untransformed outer host element; update the pointer position with mutable values or CSS variables without rerendering the component or updating reactive state every frame."
+      : "- Bind pointer events on an untransformed outer host element; update the pointer position without React state (motion values or CSS variables).",
+    `- pointerenter: fade the spotlight in and spring the scale to ${"the configured scale"}; pointerdown sets the first-frame position immediately, before any pointermove; pointerleave or pointercancel springs tilt and scale back to rest and fades the spotlight and border out together.`,
+    "- Touch: the spotlight follows the touch point from pointerdown onward, but there is no tilt and no scale.",
     "- Keyboard: the CTA inside the card is a real button/link; focus-visible outline 2px #C9F45A with 3px offset. The card itself does not tilt on focus.",
     "- `prefers-reduced-motion: reduce`: no tilt, no scale; keep a static centered spotlight (no pointer tracking, no fade animation) and keep the border highlight.",
     "- Fast pointer movement must not queue animations or cause jitter; leaving the card mid-frame always returns it to rest.",
@@ -91,10 +95,10 @@ function behaviorLines(stack: PromptStack, lang: Locale): string[] {
   ];
   const zh: string[] = [
     stack === "auto"
-      ? "- 指针事件绑在卡片自身上；指针位置用可变值或 CSS 变量更新，不要逐帧重新渲染组件或更新响应式状态。"
-      : "- 指针事件绑在卡片自身上；指针位置不要走 React state（用 motion value 或 CSS 变量）。",
-    "- pointerenter：光斑淡入、缩放到设定值；pointerleave：倾斜与缩放弹回原位、光斑淡出。",
-    "- 触屏：光斑跟随触点，但不倾斜、不缩放。",
+      ? "- 指针事件绑在不做变换的外层宿主上；指针位置用可变值或 CSS 变量更新，不要逐帧重新渲染组件或更新响应式状态。"
+      : "- 指针事件绑在不做变换的外层宿主上；指针位置不要走 React state（用 motion value 或 CSS 变量）。",
+    "- pointerenter：光斑淡入、缩放到设定值；pointerdown 立即把光斑放到第一帧的指针位置，不等 pointermove；pointerleave 或 pointercancel 把倾斜与缩放弹回原位，光斑与边框一起淡出。",
+    "- 触屏：从 pointerdown 起光斑跟随触点，但不倾斜、不缩放。",
     "- 键盘：卡片内的 CTA 必须是真实按钮/链接，focus-visible 显示 2px #C9F45A、外扩 3px 的描边；卡片聚焦时不倾斜。",
     "- `prefers-reduced-motion: reduce`：不倾斜、不缩放；保留居中的静态光斑（不跟随指针、不做淡入动画）与边框高光。",
     "- 指针快速移动时不能堆积动画或抖动；中途离开卡片必须回到静止状态。",
@@ -170,9 +174,9 @@ const acceptanceLines = (lang: Locale): string[] => spec.checklist[lang];
 
 function compactRules(stack: Stack, lang: Locale): string[] {
   const en = [
-    "- Pointer events on the card; CSS variables for the glow position; no per-frame React state.",
-    "- Leave always springs rotation and scale back to 0 / 1 and fades the glow; reduced motion keeps the centered glow and ring static.",
-    "- Touch: glow follows, no tilt. Keyboard: CTA keeps a focus-visible ring.",
+    "- Pointer events on an untransformed host; CSS variables for the glow position; no per-frame React state.",
+    "- pointerdown positions the glow on the first frame; leave or cancel always springs rotation and scale back to 0 / 1 and fades glow and border together; reduced motion keeps the centered glow and ring static.",
+    "- Touch: glow follows, no tilt. Content floats at translateZ(contentDepth); keyboard: CTA keeps a focus-visible ring.",
     stack === "vanilla"
       ? "- Zero dependencies; `requestAnimationFrame` spring or a 220ms transform transition."
       : stack === "gsap"
@@ -183,9 +187,9 @@ function compactRules(stack: Stack, lang: Locale): string[] {
     "- Only transform / opacity / paint; no layout animation; no extra dependencies; no `any`, no TODOs; do not modify other files.",
   ];
   const zh = [
-    "- 指针事件绑在卡片上；光斑位置用 CSS 变量；不要每帧走 React state。",
-    "- 离开时旋转、缩放必定弹回 0 / 1，光斑淡出；reduced-motion 下光斑与边框保持静态。",
-    "- 触屏光斑跟随但不倾斜；键盘聚焦时 CTA 保留 focus-visible 描边。",
+    "- 指针事件绑在不做变换的宿主上；光斑位置用 CSS 变量；不要每帧走 React state。",
+    "- pointerdown 第一帧就定位光斑；离开或取消时旋转、缩放必定弹回 0 / 1，光斑与边框一起淡出；reduced-motion 下光斑与边框保持静态。",
+    "- 触屏光斑跟随但不倾斜；内容按 translateZ(contentDepth) 浮起；键盘聚焦时 CTA 保留 focus-visible 描边。",
     stack === "vanilla"
       ? "- 零依赖；`requestAnimationFrame` 弹簧或 220ms transform transition。"
       : stack === "gsap"

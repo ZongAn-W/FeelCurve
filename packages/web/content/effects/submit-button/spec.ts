@@ -21,7 +21,7 @@ export const submitButtonSpec: EffectSpec = {
     en: "One submit: the label collapses, a dashed ring spins up, then a green check draws itself in",
   },
   description: {
-    zh: `点下按钮后它不会立刻变成 loading，而是分三段变形：文字在 ${SUBMIT.defaults.shrinkMs}ms 内淡出并缩小，按钮宽度从始至终锁在 ${SUBMIT.button.width}px；接着出现一圈虚线环并匀速旋转 ${SUBMIT.timeline.spinMs}ms 一圈，开启呼吸时整环以 ${SUBMIT.breathe.ms}ms 的节奏一收一放；${SUBMIT.timeline.loadingMs}ms 的固定加载窗结束后，按钮底色转绿，对勾用描边动画在 ${SUBMIT.defaults.checkMs}ms 内画出来，同时按钮在 ${SUBMIT.defaults.bounceMs}ms 内轻微过冲落定。成功态停留 ${SUBMIT.defaults.successMs}ms 后复位；失败分支显示红色叉号，${SUBMIT.timeline.errorMs}ms 后回到可点击状态。演示面板可以勾选“模拟提交失败”来走错误分支。`,
+    zh: `点下按钮后，文字在 ${SUBMIT.defaults.shrinkMs}ms 内淡出并缩小，按钮宽度从始至终锁在 ${SUBMIT.button.width}px；接着出现一圈虚线环并匀速旋转 ${SUBMIT.timeline.spinMs}ms 一圈，开启呼吸时整环以 ${SUBMIT.breathe.ms}ms 的节奏一收一放；${SUBMIT.timeline.loadingMs}ms 的固定加载窗结束后，按钮底色转绿，对勾用描边动画在 ${SUBMIT.defaults.checkMs}ms 内画出来，同时按钮在 ${SUBMIT.defaults.bounceMs}ms 内轻微过冲落定。成功态停留 ${SUBMIT.defaults.successMs}ms 后复位，回弹超出停留时间的部分会被截断；失败分支显示红色叉号，${SUBMIT.timeline.errorMs}ms 后回到可点击状态。演示面板可以勾选“模拟提交失败”来走错误分支。`,
     en: `The button never snaps straight to a spinner. The label fades and shrinks for ${SUBMIT.defaults.shrinkMs}ms while the button keeps its ${SUBMIT.button.width}px width from start to finish; then a dashed ring appears and makes one ${SUBMIT.timeline.spinMs}ms revolution, breathing in and out on a ${SUBMIT.breathe.ms}ms cycle when enabled. After a fixed ${SUBMIT.timeline.loadingMs}ms loading window the fill turns green, the check strokes itself in over ${SUBMIT.defaults.checkMs}ms, and the button settles with a ${SUBMIT.defaults.bounceMs}ms overshoot. Success holds for ${SUBMIT.defaults.successMs}ms before resetting; the failure branch shows a red cross and returns to idle after ${SUBMIT.timeline.errorMs}ms. The demo panel has a “simulate failure” switch to test the error state.`,
   },
   tags: ["button", "submit", "state-machine", "loading"],
@@ -91,16 +91,16 @@ export const submitButtonSpec: EffectSpec = {
           "文件顶部加 `\"use client\"`；用 `useState` 保存 `idle | shrinking | loading | success | error` 五个状态，四段时长与 `breathe` 全部来自 props（默认值取自 constants）。",
           "宽度锁死：按钮元素写死 `width: 236px`、`height: 54px`，标签、虚线环、对勾、叉号都是绝对定位居中的图层，任何文字或图标切换都不会改变布局。",
           "`shrinking` 阶段标签 `opacity → 0`、`scale → 0.82`（`shrinkMs`）；`loading` 阶段渲染 SVG 虚线圆环，`rotate: 360` 线性无限循环（`timeline.spinMs`），`breathe` 为 true 时整环再做 `scale`/`opacity` 的往复呼吸。",
-          "`success` 阶段背景与边框转绿，对勾用 `pathLength: 0 → 1` 在 `checkMs` 内描边（`strokeLinecap: round`），按钮 `scale` 走 `[1, 1.05, 1]` 在 `bounceMs` 内落定；成功后停留 `successMs` 复位。",
-          "每个状态只用 `useEffect` 挂一个 `setTimeout` 推进下一状态并在 cleanup 清除，禁止把 `setTimeout` 套进另一个回调；`simulateError` 时 loading 后进入红色 `error` 态 `timeline.errorMs` 再回 idle。",
+          "`success` 阶段背景与边框转绿，对勾用 `pathLength: 0 → 1` 在 `checkMs` 内描边（`strokeLinecap: round`），按钮 `scale` 走 `[1, 1.05, 1]` 落定；回弹实际按 `min(bounceMs, successMs)` 执行，成功后停留 `successMs` 复位。",
+          "每次点击先把当轮的四段时长和 `simulateError` 存进 ref。后续只读取这份快照，调节参数或切换失败开关不会重启、缩短或改写正在跑的这一轮。每个状态只用 `useEffect` 挂一个 `setTimeout` 推进下一状态并在 cleanup 清除，禁止把 `setTimeout` 套进另一个回调；`simulateError` 快照为真时 loading 后进入红色 `error` 态 `timeline.errorMs` 再回 idle，`onSettled` 每轮只调用一次。",
           "真实 `<button type=\"button\">`：Enter/Space 走原生 click；动画期间不要用 `disabled`（会丢失焦点），用 `phase !== \"idle\"` 守卫重复点击，并加 `aria-busy` 与 `aria-live=\"polite\"` 播报加载/成功/失败；`useReducedMotion()` 为 true 时点击直接进入成功终态（无收缩、无旋转、勾直接完整），`successMs` 后复位。",
         ],
         en: [
           'Add `"use client"`; hold the five phases `idle | shrinking | loading | success | error` in `useState`, with all four durations and `breathe` coming from props (defaults from constants).',
           "Lock the layout: the button is fixed at `width: 236px; height: 54px`, and the label, dashed ring, check and cross are all absolutely positioned, centered layers — swapping content can never reflow it.",
           "`shrinking`: label `opacity → 0`, `scale → 0.82` over `shrinkMs`. `loading`: render an SVG dashed circle and rotate it 360° linear, forever, one turn per `timeline.spinMs`; when `breathe` is true the whole ring also pulses `scale`/`opacity`.",
-          "`success`: background and border turn green; the check strokes in with `pathLength: 0 → 1` over `checkMs` (`strokeLinecap: round`); the button settles through `scale [1, 1.05, 1]` over `bounceMs`; hold `successMs`, then reset.",
-          "Advance each phase from a single `useEffect` timeout (one per phase, cleared in cleanup) — never nest `setTimeout` inside another callback. With `simulateError`, loading goes to a red `error` state for `timeline.errorMs`, then back to idle.",
+          "`success`: background and border turn green; the check strokes in with `pathLength: 0 → 1` over `checkMs` (`strokeLinecap: round`); the button settles through `scale [1, 1.05, 1]` over `min(bounceMs, successMs)`; hold `successMs`, then reset.",
+          "Snapshot the four durations and `simulateError` into a ref on each click. Every later phase reads that snapshot, so changing a slider or the failure switch cannot restart, shorten or rewrite the round in flight. Advance each phase from a single `useEffect` timeout (one per phase, cleared in cleanup) and never nest `setTimeout` inside another callback. When the snapshot asks for failure, loading goes to a red `error` state for `timeline.errorMs`, then back to idle; call `onSettled` once per round.",
           "Use a real `<button type=\"button\">`: Enter/Space hit the native click; never `disabled` mid-animation (that drops focus) — guard re-clicks with `phase !== \"idle\"`, expose `aria-busy` plus an `aria-live=\"polite\"` status, and with `useReducedMotion()` jump straight to the final success state on click (no shrink, no spin, check already drawn) before resetting after `successMs`.",
         ],
       },
@@ -203,7 +203,7 @@ export const submitButtonSpec: EffectSpec = {
   },
   checklist: {
     zh: [
-      "四段时长与 `breathe` 开关全部由 props 驱动，默认值严格等于 spec：300 / 280 / 460 / 900 ms，宽度 236px、高度 54px。",
+      "四段时长与 `breathe` 开关全部由 props 驱动，默认值严格等于 spec：300 / 280 / 460 / 900 ms，宽度 236px、高度 54px；每轮点击锁定当轮时长和结果，运行中调参不重启计时，回弹不超过成功停留。",
       "在 60–80ms 采样点都能看到严格处于起止之间的中间帧：收起阶段标签透明度介于 1 与 0，成功阶段对勾描边介于 0 与 1，没有瞬跳。",
       "回到 idle 的结束帧没有残留：标签恢复 opacity 1、scale 1，虚线环与对勾层已卸载，按钮上没有遗留的行内 transform。",
       "整个三段过程中按钮父容器的 boundingBox 完全不变（宽度锁在 236px），只有按钮内部的 transform 与颜色在动，页面不抖动。",
@@ -212,7 +212,7 @@ export const submitButtonSpec: EffectSpec = {
       "零 console 报错；卸载或复位后所有 timeout 与动画都被清理，没有遗留的定时器或动画帧。",
     ],
     en: [
-      "All four durations and the `breathe` flag are driven by props and default exactly to spec: 300 / 280 / 460 / 900 ms, width 236px, height 54px.",
+      "All four durations and the `breathe` flag are driven by props and default exactly to spec: 300 / 280 / 460 / 900 ms, width 236px, height 54px. Each click locks its own timings and result, mid-run slider changes do not restart the clock, and bounce never outlasts the success hold.",
       "At a 60–80ms sample every intermediate value sits strictly between its endpoints: the label's opacity between 1 and 0 while shrinking, the check's stroke between 0 and 1 while drawing — never a jump cut.",
       "The end frame back at idle has no leftovers: label opacity 1 and scale 1, the ring and check layers unmounted, and no inline transform left on the button.",
       "The button's parent container keeps the exact same bounding box through all three stages (236px locked width); only transforms and colors inside the button move, so the page never jitters.",

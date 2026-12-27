@@ -2,7 +2,7 @@
 
 import { TopBar } from "@/components/site/TopBar";
 import { HomeHero } from "@/components/site/HomeHero";
-import { EffectLibrary } from "@/components/site/EffectLibrary";
+import { FeaturedEffects } from "@/components/site/FeaturedEffects";
 import { TrustBand } from "@/components/site/TrustBand";
 import { HandoffSection } from "@/components/site/HandoffSection";
 import { FaqSection } from "@/components/site/FaqSection";
@@ -14,7 +14,7 @@ export function HomeView() {
       <TopBar />
       <main>
         <HomeHero />
-        <EffectLibrary />
+        <FeaturedEffects />
         <TrustBand />
         <HandoffSection />
         <FaqSection />

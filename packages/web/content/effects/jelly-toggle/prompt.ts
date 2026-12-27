@@ -44,9 +44,9 @@ function specLines(p: JellyValues, lang: Locale): string[] {
     return [
       `- Track ${B.track.width}px × ${B.track.height}px, border-radius ${B.track.radius}px, 1px border. Knob ${B.knob.size}px, inset ${B.knob.inset}px, so the travel is exactly ${B.track.travel}px (x = 0 ↔ ${B.track.travel}px).`,
       `- Press and drag the knob horizontally: x = clamp(startX + dx, 0, ${B.track.travel}); the knob follows the pointer in real time and never jumps.`,
-      `- Stretch while dragging: stretchPixels = min(${formatNumber(p.maxStretch, 0)}, |dx|), ratio = stretchPixels / ${B.knob.size}; scaleX = 1 + ratio (peak ${n(1 + peak)}) and scaleY = 1 − ${n(p.stretch)} × ratio (trough ${n(1 - p.stretch * peak)}). Anchor transform-origin on the trailing edge: left when dragging right, right when dragging left.`,
+      `- Stretch while dragging: stretchPixels = min(${formatNumber(p.maxStretch, 0)}, |dx| × (1 + 0.2 × min(1, |velocity| / ${formatNumber(B.drag.maxVelocity, 0)}))), so a fast drag stretches up to 20% more than its raw displacement; ratio = stretchPixels / ${B.knob.size}; scaleX = 1 + ratio (peak ${n(1 + peak)}) and scaleY = 1 − ${n(p.stretch)} × ratio (trough ${n(1 - p.stretch * peak)}). Anchor transform-origin on the trailing edge: left when dragging right, right when dragging left.`,
       `- Release: pick the side from the flick velocity when |velocity| > ${formatNumber(B.drag.flickThreshold, 0)}px/s, otherwise from whether x passed ${B.track.travel / 2}px. Then a spring returns x, scaleX and scaleY together within ${formatNumber(p.duration, 0)}ms: visualDuration ${n(p.duration / 1000)}s, bounce ${n(bounce)} (stretch × ${B.drag.releaseBounce}), velocity clamped to ±${formatNumber(B.drag.maxVelocity, 0)}px/s. The deformation is exactly 1 on the last frame.`,
-      `- Velocity tracking: keep the last two pointermove samples (Δx / Δt in px/s) for the release; do not accumulate pointer history and do not compute velocity from the whole gesture.`,
+      `- Velocity tracking: keep only samples from the last 90ms (\`now − time <= 90\`), then compute velocity as \`(last.x − first.x) × 1000 / (last.time − first.time)\`; missing, identical-timestamp or stale samples yield 0. Do not accumulate the whole gesture.`,
       `- Click vs drag: movements of at most ${formatNumber(p.dragSlop, 0)}px count as a click. A click toggles the state without any stretch, and only the spring carries x to the other side.`,
       `- Colors: off track background ${B.trackOff.background}, border ${B.trackOff.border}, knob ${B.knobOff.background}; on track background ${B.trackOn.background}, border ${B.trackOn.border}, knob ${B.knobOn.background}. Cross-fade over ${B.colorMs}ms. Knob shadow is static: \`${B.knob.shadow}\` off, \`${B.knob.onShadow}\` on.`,
       "- Only transform, opacity, background-color, border-color and box-shadow may animate. The track never changes size.",
@@ -56,9 +56,9 @@ function specLines(p: JellyValues, lang: Locale): string[] {
   return [
     `- 轨道 ${B.track.width}px × ${B.track.height}px，圆角 ${B.track.radius}px，1px 边框；滑块 ${B.knob.size}px、内边距 ${B.knob.inset}px，因此行程恰好 ${B.track.travel}px（x = 0 ↔ ${B.track.travel}px）。`,
     `- 按住滑块左右拖动：x = clamp(startX + dx, 0, ${B.track.travel})，滑块实时跟手，绝不跳位。`,
-    `- 拖动时拉伸：stretchPixels = min(${formatNumber(p.maxStretch, 0)}, |dx|)，ratio = stretchPixels / ${B.knob.size}；scaleX = 1 + ratio（峰值 ${n(1 + peak)}），scaleY = 1 − ${n(p.stretch)} × ratio（谷值 ${n(1 - p.stretch * peak)}）。transform-origin 设在拖尾边：向右拖用 left，向左拖用 right。`,
+    `- 拖动时拉伸：stretchPixels = min(${formatNumber(p.maxStretch, 0)}, |dx| × (1 + 0.2 × min(1, |velocity| / ${formatNumber(B.drag.maxVelocity, 0)})))，快速拖动可比原始位移多拉 20%；ratio = stretchPixels / ${B.knob.size}；scaleX = 1 + ratio（峰值 ${n(1 + peak)}），scaleY = 1 − ${n(p.stretch)} × ratio（谷值 ${n(1 - p.stretch * peak)}）。transform-origin 设在拖尾边：向右拖用 left，向左拖用 right。`,
     `- 松手：|velocity| > ${formatNumber(B.drag.flickThreshold, 0)}px/s 时按速度方向翻面，否则按 x 是否越过 ${B.track.travel / 2}px 判断；随后一条弹簧在 ${formatNumber(p.duration, 0)}ms 内把 x、scaleX、scaleY 一起弹回：visualDuration ${n(p.duration / 1000)}s、bounce ${n(bounce)}（stretch × ${B.drag.releaseBounce}）、velocity 截断到 ±${formatNumber(B.drag.maxVelocity, 0)}px/s，最后一帧形变精确为 1。`,
-    `- 速度采样：只保留最后两次 pointermove 的 Δx / Δt（px/s）用于松手结算；不要累积整段手势历史，也不要用平均速度。`,
+    `- 速度采样：只保留最近 90ms 内的采样（\`now − time <= 90\`），速度按 \`(last.x − first.x) × 1000 / (last.time − first.time)\` 计算；缺采样、时间戳相同或样本已过期都返回 0。不要累积整段手势历史。`,
     `- 点击与拖动的边界：位移 ≤ ${formatNumber(p.dragSlop, 0)}px 视为点击；点击切换状态时不产生任何拉伸，只用弹簧把 x 送到另一侧。`,
     `- 颜色：关闭态轨道背景 ${B.trackOff.background}、边框 ${B.trackOff.border}、滑块 ${B.knobOff.background}；开启态轨道背景 ${B.trackOn.background}、边框 ${B.trackOn.border}、滑块 ${B.knobOn.background}，在 ${B.colorMs}ms 内交叉渐变。滑块阴影固定：关闭 \`${B.knob.shadow}\`，开启 \`${B.knob.onShadow}\`。`,
     "- 只允许动画 transform、opacity、background-color、border-color、box-shadow；轨道尺寸绝不改变。",
@@ -76,8 +76,8 @@ function behaviorLines(stack: PromptStack, p: JellyValues, lang: Locale): string
   ];
   const zh: string[] = [
     `- 文字状态机：idle(关闭) --pointerdown--> pressed；pressed --pointermove |dx| > ${formatNumber(p.dragSlop, 0)}px--> dragging（拉伸随 |dx| 变化）；pressed --pointerup |dx| ≤ ${formatNumber(p.dragSlop, 0)}px--> 点击切换；dragging --pointerup--> settle（目标由速度 / 半程位置决定）；dragging --pointercancel 或丢失捕获--> settle（回到当前一侧）；任意状态 --reduced motion--> 立即终态。`,
-    `- 松手后整段回弹在 ${formatNumber(p.duration, 0)}ms（弹簧 visualDuration）内完成，最后一帧精确是 x = 0 或 ${B.track.travel}px，且 scaleX = scaleY = 1。`,
-    "- 回弹过程中再次按住拖动必须从滑块当前 x 与当前形变继续，不能从旧端点开始，也不要把动画排队。",
+    `- 松手后整段回弹在 ${formatNumber(p.duration, 0)}ms（弹簧 visualDuration）内完成，最后一帧精确是 x = 0 或 ${B.track.travel}px，且 scaleX = scaleY = 1。pointercancel 或丢失捕获时回弹到当前一侧，不算点击也不翻面；其他指针的 move/up 一律忽略。`,
+    "- 回弹过程中再次按住拖动必须从滑块当前 x 与当前形变继续，不能从旧端点开始，也不要把动画排队。按住期间忽略重复的 pointerdown 与 `.repeat` 键盘事件。",
     "- 受控与非受控都必须可用（`checked` + `onChange` 或 `defaultChecked`）；开关状态只允许一个真相来源。",
     "- 键盘与无障碍：根元素是真实 `<button type=\"button\" role=\"switch\">`；Space / Enter 切换（键盘 click 的 `detail === 0`）；`aria-checked` 同步状态；focus-visible 为 2px #C9F45A、外扩 3px；控件永远可聚焦，绝不 `disabled`。",
     "- `prefers-reduced-motion: reduce`：拖动只更新 x、不写 scaleX/scaleY；松手与键盘切换在 ≤1ms 内直接落终态、不跑弹簧，可访问状态仍然更新。",

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { useLocale } from "@/components/providers/Providers";
-import { liveModules } from "@/content/effects/registry";
+import { livePromptModules } from "@/content/effects/prompt-modules";
 import { effectGroups, getEffectGroup } from "@/lib/effect-catalog";
 import styles from "./CommandPalette.module.css";
 
@@ -32,7 +32,7 @@ export function CommandPalette() {
 
   const results = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    return liveModules.filter(({ spec }) => {
+    return livePromptModules.filter(({ spec }) => {
       if (!needle) return true;
       return [
         spec.name.zh,

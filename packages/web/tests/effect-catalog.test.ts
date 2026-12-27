@@ -1,10 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { featuredModules } from "../content/effects/featured";
+import { livePromptModules } from "../content/effects/prompt-modules";
 import { liveModules } from "../content/effects/registry";
 import {
   effectGroups,
   filterEffectModules,
+  getCatalogResults,
   getEffectGroup,
+  readCatalogParams,
   type EffectGroup,
 } from "../lib/effect-catalog";
 
@@ -26,12 +30,15 @@ test("the catalog groups every live effect once under a useful browsing category
       "spotlight-card", "nav-indicator", "modal-entrance", "theme-reveal",
       "tilt-card", "dock-magnification", "swipe-stack",
     ],
+    scroll: [
+      "scroll-text-reveal", "scroll-card-stack", "scroll-parallax", "scroll-image-zoom", "auto-hide-nav",
+    ],
   };
 
-  assert.equal(liveModules.length, 20);
+  assert.equal(liveModules.length, 25);
   assert.deepEqual(
     effectGroups.map(({ id }) => id),
-    ["all", "buttons", "text", "feedback", "layout"],
+    ["all", "buttons", "text", "feedback", "layout", "scroll"],
   );
   for (const { label } of effectGroups) {
     assert.ok(label.zh && label.en);
@@ -114,4 +121,35 @@ test("filtering preserves the source collection and effect objects", () => {
     result.map((module) => modules.indexOf(module)),
     result.map((module) => modules.indexOf(module)).sort((a, b) => a - b),
   );
+});
+
+test("featured demos and global search only reference published effects", () => {
+  assert.equal(featuredModules.length, 8);
+  assert.equal(new Set(slugs(featuredModules)).size, 8);
+  for (const module of featuredModules) assert.ok(liveModules.includes(module));
+  assert.deepEqual(livePromptModules.map(({ spec }) => spec.slug), slugs(liveModules));
+});
+
+function results(search: string) {
+  return getCatalogResults(liveModules, readCatalogParams(new URLSearchParams(search)), "en");
+}
+
+test("catalog links restore batches and search the whole collection before slicing", () => {
+  assert.deepEqual(results("").visible, liveModules.slice(0, 12));
+  assert.deepEqual(results("batches=2").visible, liveModules.slice(0, 24));
+  assert.deepEqual(results("batches=3").visible, liveModules);
+  assert.equal(results("").total, liveModules.length);
+  assert.deepEqual(slugs(results("category=scroll&q=parallax").visible), ["scroll-parallax"]);
+  assert.equal(results("category=text&q=parallax").total, 0);
+  for (const invalid of ["-1", "0", "1.5", "Infinity", "NaN"]) {
+    assert.deepEqual(results(`category=missing&sort=unknown&batches=${invalid}`), results(""));
+  }
+});
+
+test("sort applies to all matches without reordering the registry", () => {
+  const original = [...liveModules];
+  assert.deepEqual(results("sort=recent").visible, [...original].reverse().slice(0, 12));
+  const sorted = results("category=scroll&sort=name").visible.map(({ spec }) => spec.name.en);
+  assert.deepEqual(sorted, [...sorted].sort((a, b) => a.localeCompare(b, "en")));
+  assert.deepEqual(liveModules, original);
 });

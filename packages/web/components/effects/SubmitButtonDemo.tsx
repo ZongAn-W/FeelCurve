@@ -59,11 +59,20 @@ export function SubmitButtonDemo({
           onSettled={setLastResult}
         />
         {!compact && (
-          <p className="h-4 text-[11px] leading-4 tracking-[0.01em] text-faint">
-            {zh
-              ? "点击按钮，观察收起 → 加载环 → 对勾的三段变形"
-              : "Click to watch the label collapse, the ring spin, then the check draw"}
-          </p>
+          <div className="flex flex-col items-center gap-1.5">
+            <p className="h-4 text-[11px] leading-4 tracking-[0.01em] text-faint">
+              {zh
+                ? "点击按钮，观察收起 → 加载环 → 对勾的三段变形"
+                : "Click to watch the label collapse, the ring spin, then the check draw"}
+            </p>
+            {bounceMs > successMs && (
+              <p className="text-[11px] leading-4 text-amber-600 dark:text-amber-400">
+                {zh
+                  ? `回弹超过成功停留 ${successMs}ms 的部分会被截断，实际按 ${Math.min(bounceMs, successMs)}ms 执行`
+                  : `Bounce beyond the ${successMs}ms success hold is cut off at ${Math.min(bounceMs, successMs)}ms`}
+              </p>
+            )}
+          </div>
         )}
       </div>
 

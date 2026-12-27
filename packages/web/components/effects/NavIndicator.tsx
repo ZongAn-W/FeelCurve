@@ -13,6 +13,34 @@ import {
 import { NAV_INDICATOR } from "@/content/effects/nav-indicator/constants";
 
 const EASE = NAV_INDICATOR.easing.css;
+const [EASE_X1, EASE_Y1, EASE_X2, EASE_Y2] = NAV_INDICATOR.easing.points;
+
+function cubicBezier(x1: number, y1: number, x2: number, y2: number) {
+  const curveX = (t: number) =>
+    3 * (1 - t) * (1 - t) * t * x1 + 3 * (1 - t) * t * t * x2 + t * t * t;
+  const curveY = (t: number) =>
+    3 * (1 - t) * (1 - t) * t * y1 + 3 * (1 - t) * t * t * y2 + t * t * t;
+  return (x: number) => {
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    let low = 0;
+    let high = 1;
+    let t = x;
+    for (let index = 0; index < 12; index += 1) {
+      t = (low + high) / 2;
+      if (curveX(t) < x) low = t;
+      else high = t;
+    }
+    return curveY(t);
+  };
+}
+
+const EASE_PROGRESS = cubicBezier(EASE_X1, EASE_Y1, EASE_X2, EASE_Y2);
+const easeOutCubic = (value: number) => 1 - Math.pow(1 - value, 3);
+const easeInOutCubic = (value: number) =>
+  value < 0.5
+    ? 4 * value * value * value
+    : 1 - Math.pow(-2 * value + 2, 3) / 2;
 
 /**
  * Custom properties own the resting geometry, so the bar never keeps a stale
@@ -100,6 +128,8 @@ export type NavIndicatorProps = {
   duration?: number;
   thickness?: number;
   glow?: boolean;
+  /** Stretch the leading edge ahead of the trailing edge during a move. */
+  elastic?: boolean;
   ariaLabel?: string;
   panelId?: string;
   className?: string;
@@ -118,6 +148,7 @@ export function NavIndicator({
   duration = NAV_INDICATOR.defaults.duration,
   thickness = NAV_INDICATOR.defaults.thickness,
   glow = NAV_INDICATOR.defaults.glow,
+  elastic = NAV_INDICATOR.defaults.elastic,
   ariaLabel = "Sections",
   panelId,
   className,
@@ -138,6 +169,7 @@ export function NavIndicator({
   const activeRef = useRef(active);
   const lastActiveRef = useRef<string | null>(null);
   const animatingRef = useRef(false);
+  const elasticFrameRef = useRef<number | null>(null);
   const firstMeasureRef = useRef(true);
   const reduced = usePrefersReducedMotion();
 
@@ -164,8 +196,16 @@ export function NavIndicator({
     return wrapped;
   }, []);
 
+  const cancelElastic = useCallback(() => {
+    if (elasticFrameRef.current !== null) {
+      cancelAnimationFrame(elasticFrameRef.current);
+      elasticFrameRef.current = null;
+    }
+  }, []);
+
   /** park the bar on the measured geometry without animating and drop the inline values */
   const settle = useCallback((geometry: Geometry) => {
+    cancelElastic();
     const bar = barRef.current;
     if (!bar) return;
     bar.style.setProperty("--ni-left", `${geometry.left}px`);
@@ -173,46 +213,144 @@ export function NavIndicator({
     bar.style.setProperty("--ni-top", `${geometry.top}px`);
     bar.style.left = "";
     bar.style.width = "";
+    bar.style.top = "";
     bar.style.transition = "";
+    bar.style.transform = "";
+    bar.style.transformOrigin = "";
+    bar.style.willChange = "";
     geometryRef.current = geometry;
     animatingRef.current = false;
-  }, []);
+  }, [cancelElastic]);
+
+  /**
+   * Elastic move: both edges are interpolated from the current visual rect,
+   * converted to track-local coordinates. The bar stays a fixed-width box at
+   * left: 0 and is placed purely with translateX + scaleX each frame.
+   */
+  const startElastic = useCallback(
+    (
+      from: { left: number; width: number },
+      to: Geometry,
+      root: HTMLDivElement,
+      bar: HTMLSpanElement,
+      ms: number,
+    ) => {
+      const baseWidth = Math.max(1, to.width);
+      bar.style.transition = "none";
+      bar.style.setProperty("--ni-top", `${to.top}px`);
+      bar.style.left = "0px";
+      bar.style.width = `${baseWidth}px`;
+      bar.style.transformOrigin = "left center";
+      bar.style.willChange = "transform";
+
+      const fromCenter = from.left + from.width / 2;
+      const toCenter = to.left + to.width / 2;
+      const distance = Math.abs(toCenter - fromCenter);
+      const maxStretch = Math.min(NAV_INDICATOR.elasticMaxStretch, distance);
+      const trackWidth = Math.max(root.clientWidth, to.left + to.width);
+      const startedAt = performance.now();
+      animatingRef.current = true;
+
+      const paint = (left: number, width: number) => {
+        bar.style.transform = `translateX(${left}px) scaleX(${Math.max(
+          0.001,
+          width / baseWidth,
+        )})`;
+      };
+      paint(from.left, from.width);
+
+      const tick = (now: number) => {
+        const progress = Math.min(1, Math.max(0, (now - startedAt) / Math.max(1, ms)));
+        if (progress >= 1) {
+          elasticFrameRef.current = null;
+          settle(to);
+          return;
+        }
+        const eased = EASE_PROGRESS(progress);
+        const center = fromCenter + (toCenter - fromCenter) * eased;
+        const width = from.width + (to.width - from.width) * eased;
+        const stretchUntil = NAV_INDICATOR.elasticStretchUntil;
+        const envelope =
+          progress <= stretchUntil
+            ? easeOutCubic(progress / stretchUntil)
+            : 1 - easeInOutCubic((progress - stretchUntil) / (1 - stretchUntil));
+        const stretch = maxStretch * Math.max(0, envelope);
+        let left = center - (width + stretch) / 2;
+        let right = center + (width + stretch) / 2;
+        // Never let the stretched bar escape the nav container.
+        left = Math.max(0, left);
+        right = Math.min(trackWidth, right);
+        if (right - left < 0.5) {
+          left = to.left;
+          right = to.left + to.width;
+        }
+        paint(left, right - left);
+        elasticFrameRef.current = requestAnimationFrame(tick);
+      };
+      elasticFrameRef.current = requestAnimationFrame(tick);
+    },
+    [settle],
+  );
 
   const itemsSignature = items.map((item) => `${item.id}:${item.label}`).join("|");
 
   useIsomorphicLayoutEffect(() => {
     const bar = barRef.current;
+    const root = rootRef.current;
     const geometry = measure(active);
     activeRef.current = active;
-    if (!bar || !geometry) return;
+    if (!bar || !root || !geometry) return;
 
     const first = firstMeasureRef.current;
     const selectionChanged = lastActiveRef.current !== active;
     firstMeasureRef.current = false;
     lastActiveRef.current = active;
 
-    const from = geometryRef.current;
     const moved =
-      Math.abs(geometry.left - from.left) > 0.5 ||
-      Math.abs(geometry.width - from.width) > 0.5;
+      Math.abs(geometry.left - geometryRef.current.left) > 0.5 ||
+      Math.abs(geometry.width - geometryRef.current.width) > 0.5;
 
-    if (first || !selectionChanged || reduced || isWrapped() || !moved) {
+    if (first || reduced || isWrapped()) {
       settle(geometry);
       return;
     }
 
-    if (animatingRef.current) {
-      // a second selection landed mid-flight: retarget the running transition
-      bar.style.setProperty("--ni-top", `${geometry.top}px`);
-      bar.style.left = `${geometry.left}px`;
-      bar.style.width = `${geometry.width}px`;
+    if (!selectionChanged) {
+      // A duration / parameter change mid-flight must not restart or snap the
+      // running motion. The old transition finishes on its own.
+      if (animatingRef.current && !moved) return;
+      settle(geometry);
+      return;
+    }
+
+    if (!moved) {
+      settle(geometry);
+      return;
+    }
+
+    // Both modes continue from the bar's real on-screen edges, including an
+    // elastic transform or a half-finished CSS transition.
+    const rootRect = root.getBoundingClientRect();
+    const barRect = bar.getBoundingClientRect();
+    const visualFrom = {
+      left: barRect.left - rootRect.left - root.clientLeft,
+      width: barRect.width,
+    };
+
+    if (elastic) {
+      cancelElastic();
+      startElastic(visualFrom, geometry, root, bar, duration);
       geometryRef.current = geometry;
       return;
     }
 
+    cancelElastic();
+    bar.style.transform = "";
+    bar.style.transformOrigin = "";
+    bar.style.willChange = "";
     bar.style.transition = "none";
-    bar.style.left = `${from.left}px`;
-    bar.style.width = `${from.width}px`;
+    bar.style.left = `${visualFrom.left}px`;
+    bar.style.width = `${visualFrom.width}px`;
     bar.style.setProperty("--ni-top", `${geometry.top}px`);
     // flush the start position so the browser has a "from" value to animate from
     void bar.offsetWidth;
@@ -221,7 +359,18 @@ export function NavIndicator({
     bar.style.width = `${geometry.width}px`;
     geometryRef.current = geometry;
     animatingRef.current = true;
-  }, [active, duration, reduced, itemsSignature, measure, isWrapped, settle]);
+  }, [
+    active,
+    duration,
+    elastic,
+    reduced,
+    itemsSignature,
+    measure,
+    isWrapped,
+    settle,
+    cancelElastic,
+    startElastic,
+  ]);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -238,6 +387,22 @@ export function NavIndicator({
       window.removeEventListener("resize", remeasure);
     };
   }, [measure, settle]);
+
+  // Web fonts arrive after first paint and change every item's width.
+  useEffect(() => {
+    const fonts = document.fonts;
+    if (!fonts) return;
+    const remeasure = () => {
+      const geometry = measure(activeRef.current);
+      if (geometry) settle(geometry);
+    };
+    remeasure();
+    void fonts.ready.then(() => remeasure());
+    fonts.addEventListener("loadingdone", remeasure);
+    return () => fonts.removeEventListener("loadingdone", remeasure);
+  }, [measure, settle]);
+
+  useEffect(() => cancelElastic, [cancelElastic]);
 
   const handleTransitionEnd = (event: TransitionEvent<HTMLSpanElement>) => {
     if (!animatingRef.current) return;

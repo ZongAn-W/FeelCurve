@@ -52,6 +52,10 @@ export type StaggerListProps = {
   style?: CSSProperties;
   /** Accessible name of the list. */
   label?: string;
+  /** When false rows render in their final state (preview waiting / hidden). */
+  animate?: boolean;
+  /** Animate rows added after mount. Reordering or editing copy never replays existing rows. */
+  animateAdded?: boolean;
 };
 
 type CSSVarStyle = CSSProperties & Record<`--${string}`, string>;
@@ -73,6 +77,44 @@ export function staggerStyle(
   return { animationDelay: `${Math.min(safeIndex, safeMax) * safeStep}ms` };
 }
 
+export type StaggerEntranceState = {
+  knownIds: string[];
+  orders: Map<string, number>;
+};
+
+export function createStaggerEntrance(
+  ids: string[],
+  animate: boolean,
+): StaggerEntranceState {
+  return {
+    knownIds: ids,
+    orders: animate
+      ? new Map(ids.map((id, index) => [id, index] as const))
+      : new Map(),
+  };
+}
+
+export function updateStaggerEntrance(
+  previous: StaggerEntranceState,
+  ids: string[],
+  animate: boolean,
+  animateAdded: boolean,
+): StaggerEntranceState {
+  const known = new Set(previous.knownIds);
+  const present = new Set(ids);
+  const orders = new Map<string, number>();
+  for (const [id, order] of previous.orders) {
+    if (present.has(id)) orders.set(id, order);
+  }
+  if (animate && animateAdded) {
+    let addedOrder = 0;
+    for (const id of ids) {
+      if (!known.has(id)) orders.set(id, addedOrder++);
+    }
+  }
+  return { knownIds: ids, orders };
+}
+
 export function StaggerList({
   items,
   stagger = STAGGER_LIST.defaults.stagger,
@@ -82,26 +124,65 @@ export function StaggerList({
   className,
   style,
   label,
+  animate = true,
+  animateAdded = STAGGER_LIST.defaults.animateAdded,
 }: StaggerListProps) {
-  // The entrance owns no timer: rows animate declaratively and a ref records
-  // that the one-shot has already played, so later parent renders never replay it.
-  const [played, setPlayed] = useState(false);
-  const playedRef = useRef(false);
-  const lastIndex = items.length - 1;
+  const ids = items.map((item) => item.id);
+  const listRef = useRef<HTMLUListElement>(null);
+  const [entrance, setEntrance] = useState<StaggerEntranceState>(() =>
+    createStaggerEntrance(ids, animate),
+  );
 
-  const markPlayed = () => {
-    if (playedRef.current) return;
-    playedRef.current = true;
-    setPlayed(true);
-  };
+  const sameIds =
+    ids.length === entrance.knownIds.length &&
+    ids.every((id, index) => id === entrance.knownIds[index]);
 
-  // Reduced motion: drop the inline delay as well; the media query already
-  // removes the keyframes, so rows are visible on the very first paint.
+  if (!sameIds) {
+    setEntrance((previous) =>
+      updateStaggerEntrance(previous, ids, animate, animateAdded),
+    );
+  }
+
+  // Reduced motion: drop the animation classes and inline delays as well; the
+  // media query already removes the keyframes, so rows stay visible on paint.
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setPlayed(true);
-      playedRef.current = true;
+    if (
+      !animate ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      setEntrance((previous) =>
+        previous.orders.size === 0
+          ? previous
+          : { ...previous, orders: new Map() },
+      );
     }
+  }, [animate, entrance.knownIds]);
+
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const clearRow = (id: string) => {
+      setEntrance((previous) => {
+        if (!previous.orders.has(id)) return previous;
+        const orders = new Map(previous.orders);
+        orders.delete(id);
+        return { ...previous, orders };
+      });
+    };
+    const settle = (event: Event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement) || target.parentElement !== list) {
+        return;
+      }
+      const id = target.dataset.staggerId;
+      if (id) clearRow(id);
+    };
+    list.addEventListener("animationend", settle);
+    list.addEventListener("animationcancel", settle);
+    return () => {
+      list.removeEventListener("animationend", settle);
+      list.removeEventListener("animationcancel", settle);
+    };
   }, []);
 
   const vars: CSSVarStyle = {
@@ -111,29 +192,34 @@ export function StaggerList({
 
   return (
     <ul
+      ref={listRef}
       aria-label={label}
       className={`flex list-none flex-col ${className ?? ""}`}
       style={{ ...vars, gap: STAGGER_LIST.list.gap, ...style }}
     >
       <style>{STYLES}</style>
-      {items.map((item, index) => (
-        <li
-          key={item.id}
-          data-stagger-index={index}
-          data-stagger-played={played ? "true" : "false"}
-          className={`stagger-list-item flex items-center justify-between gap-3 border border-white/[0.08] bg-[#12151a] ${
-            played ? "" : "stagger-list-item--animate"
-          }`}
-          style={{
-            borderRadius: STAGGER_LIST.list.radius,
-            paddingInline: STAGGER_LIST.list.paddingX,
-            paddingBlock: STAGGER_LIST.list.paddingY,
-            ...(played ? {} : staggerStyle(index, stagger, cap)),
-          }}
-          onAnimationEnd={() => {
-            if (index === lastIndex) markPlayed();
-          }}
-        >
+      {items.map((item, index) => {
+        const entranceOrder = entrance.orders.get(item.id);
+        const entering = entranceOrder !== undefined;
+        return (
+          <li
+            key={item.id}
+            data-stagger-index={index}
+            data-stagger-id={item.id}
+            data-stagger-played={entering ? "false" : "true"}
+            data-stagger-order={entranceOrder}
+            className={`stagger-list-item flex items-center justify-between gap-3 border border-white/[0.08] bg-[#12151a] ${
+              entering ? "stagger-list-item--animate" : ""
+            }`}
+            style={{
+              borderRadius: STAGGER_LIST.list.radius,
+              paddingInline: STAGGER_LIST.list.paddingX,
+              paddingBlock: STAGGER_LIST.list.paddingY,
+              ...(entering
+                ? staggerStyle(entranceOrder, stagger, cap)
+                : {}),
+            }}
+          >
           <span className="flex min-w-0 items-center gap-2.5">
             <span
               aria-hidden
@@ -154,8 +240,9 @@ export function StaggerList({
               {item.meta}
             </span>
           ) : null}
-        </li>
-      ))}
+          </li>
+        );
+      })}
     </ul>
   );
 }

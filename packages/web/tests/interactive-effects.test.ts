@@ -87,9 +87,14 @@ const effects = [
   "text-scramble",
   "like-burst",
   "swipe-stack",
+  "scroll-text-reveal",
+  "scroll-card-stack",
+  "scroll-parallax",
+  "scroll-image-zoom",
+  "auto-hide-nav",
 ];
 
-test("new effects preserve every tuned value in links and all 150 prompt combinations", () => {
+test("interactive and scroll effects preserve tuned values in links and all 300 prompt combinations", () => {
   for (const slug of effects) {
     const module = promptModules.find(({ spec }) => spec.slug === slug);
     assert.ok(module, slug);

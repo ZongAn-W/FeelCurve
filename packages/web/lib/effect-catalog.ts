@@ -1,6 +1,6 @@
 import type { EffectModule, EffectSpec } from "@/content/effects/types";
 
-export type EffectGroup = "all" | "buttons" | "text" | "feedback" | "layout";
+export type EffectGroup = "all" | "buttons" | "text" | "feedback" | "layout" | "scroll";
 
 export const effectGroups: {
   id: EffectGroup;
@@ -11,15 +11,17 @@ export const effectGroups: {
   { id: "text", label: { zh: "文字与数字", en: "Text & numbers" } },
   { id: "feedback", label: { zh: "内容与反馈", en: "Content & feedback" } },
   { id: "layout", label: { zh: "卡片与布局", en: "Cards & layout" } },
+  { id: "scroll", label: { zh: "滚动动效", en: "Scrolling" } },
 ];
 
 export function getEffectGroup(spec: EffectSpec): Exclude<EffectGroup, "all"> {
+  if (spec.category === "scroll") return "scroll";
   const tags = new Set(spec.tags.map((tag) => tag.toLowerCase()));
 
   if (["button", "toggle", "hold"].some((tag) => tags.has(tag))) {
     return "buttons";
   }
-  if (spec.category === "text") return "text";
+  if (spec.category === "text" || tags.has("text")) return "text";
   if (["skeleton", "list", "toast", "reaction"].some((tag) => tags.has(tag))) {
     return "feedback";
   }
@@ -52,4 +54,33 @@ export function filterEffectModules(
 
     return terms.every((term) => text.includes(term));
   });
+}
+
+export const batchSize = 12;
+
+export function readCatalogParams(params: Pick<URLSearchParams, "get">) {
+  const category = params.get("category");
+  const sort = params.get("sort");
+  const batches = Number(params.get("batches"));
+  return {
+    query: params.get("q") ?? "",
+    group: effectGroups.find(({ id }) => id === category)?.id ?? "all",
+    sort: sort === "name" || sort === "recent" ? sort : "recommended",
+    batches: Number.isSafeInteger(batches) && batches > 0 ? batches : 1,
+  } as const;
+}
+
+export function getCatalogResults(
+  modules: readonly EffectModule[],
+  { query, group, sort, batches }: ReturnType<typeof readCatalogParams>,
+  locale: "zh" | "en",
+) {
+  const matches = filterEffectModules(modules, query, group);
+  // New effects are appended to the registry. Specs have no publication date.
+  if (sort === "recent") matches.reverse();
+  if (sort === "name") {
+    const collator = new Intl.Collator(locale, { numeric: true });
+    matches.sort((a, b) => collator.compare(a.spec.name[locale], b.spec.name[locale]));
+  }
+  return { visible: matches.slice(0, batches * batchSize), total: matches.length };
 }

@@ -139,6 +139,11 @@ export function NavIndicatorDemo({
     NAV_INDICATOR.defaults.thickness,
   );
   const glow = readBool(params, "glow", NAV_INDICATOR.defaults.glow);
+  const elastic = readBool(
+    params,
+    "elastic",
+    NAV_INDICATOR.defaults.elastic,
+  );
 
   const [active, setActive] = useState<ViewId>("overview");
   const [narrow, setNarrow] = useState(false);
@@ -176,6 +181,7 @@ export function NavIndicatorDemo({
               }}
             >
               {duration}ms · {thickness}px
+              {elastic ? (locale === "zh" ? " · 弹性拉伸" : " · elastic stretch") : ""}
             </span>
           </div>
         )}
@@ -190,6 +196,7 @@ export function NavIndicatorDemo({
             duration={duration}
             thickness={thickness}
             glow={glow}
+            elastic={elastic}
             ariaLabel={copy.label}
             panelId={panelId}
           />

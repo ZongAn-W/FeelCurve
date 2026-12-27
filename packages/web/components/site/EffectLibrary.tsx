@@ -1,17 +1,16 @@
 "use client";
 
-import Link from "next/link";
-import { useRef, useState, type CSSProperties } from "react";
-import { useLocale, useTheme } from "@/components/providers/Providers";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useRef } from "react";
+import { useLocale } from "@/components/providers/Providers";
 import { liveModules } from "@/content/effects/registry";
-import { defaultParams, type EffectModule } from "@/content/effects/types";
 import {
   effectGroups,
-  filterEffectModules,
+  getCatalogResults,
   getEffectGroup,
-  type EffectGroup,
+  readCatalogParams,
 } from "@/lib/effect-catalog";
-import type { Locale } from "@/lib/i18n";
+import { EffectGrid } from "./EffectGrid";
 import styles from "./EffectLibrary.module.css";
 
 const copy = {
@@ -22,22 +21,28 @@ const copy = {
     clearSearch: "清空",
     categories: "按类型筛选效果",
     clearFilters: "清除筛选",
-    open: "调参",
     emptyTitle: "没有找到匹配的效果",
     emptyDescription: "换个关键词，或清除筛选看看其他效果。",
-    upcoming: "更多动效陆续更新中 · 下一批：滚动视差、手势抽屉",
+    sort: "排序方式",
+    recommended: "推荐顺序",
+    recent: "最近添加",
+    name: "按名称",
+    more: "加载更多",
   },
   en: {
     description: "Try any component right in the card, or open Tune to adjust parameters.",
     search: "Search effects",
-    placeholder: "Search by name or keyword…",
+    placeholder: "Search",
     clearSearch: "Clear",
     categories: "Filter effects by type",
     clearFilters: "Clear filters",
-    open: "Tune",
     emptyTitle: "No matching effects",
     emptyDescription: "Try a different keyword, or clear your filters.",
-    upcoming: "More effects coming soon · Next: Scroll Parallax, Gesture Drawer",
+    sort: "Sort by",
+    recommended: "Recommended",
+    recent: "Recently added",
+    name: "Name",
+    more: "Load more",
   },
 } as const;
 
@@ -50,74 +55,49 @@ const groupCounts = Object.fromEntries(
   ]),
 );
 
-type CardProps = {
-  module: EffectModule;
-  locale: Locale;
-  content: (typeof copy)[Locale];
-};
-
-function EffectCard({ module, locale, content }: CardProps) {
-  const { spec, Demo } = module;
-  const { theme } = useTheme();
-  return (
-    <article
-      data-effect-card={spec.slug}
-      aria-labelledby={`effect-card-${spec.slug}`}
-      className={styles.card}
-    >
-      <div
-        className={`${styles.preview} demoStage swissCard`}
-        data-stage={spec.slug}
-        data-stage-theme={theme}
-      >
-        <div
-          className={styles.demo}
-          style={
-            {
-              "--preview-scale": spec.previewScale ?? 1,
-              width: spec.previewWidth ? `${spec.previewWidth}px` : undefined,
-            } as CSSProperties
-          }
-        >
-          <Demo
-            params={{ ...defaultParams(spec), ...(spec.previewParams ?? {}) }}
-            locale={locale}
-            compact
-          />
-        </div>
-      </div>
-
-      <div className={styles.cardBody}>
-        <h3 id={`effect-card-${spec.slug}`}>
-          <Link href={`/effects/${spec.slug}`} data-effect-link={spec.slug}>
-            {spec.name[locale]}
-          </Link>
-        </h3>
-        <Link href={`/effects/${spec.slug}`} className={styles.tuneLink}>
-          {content.open}
-        </Link>
-      </div>
-    </article>
-  );
-}
-
 export function EffectLibrary() {
   const { locale, t } = useLocale();
   const content = copy[locale];
-  const [query, setQuery] = useState("");
-  const [group, setGroup] = useState<EffectGroup>("all");
+  const filters = readCatalogParams(useSearchParams());
+  const { query, group, sort, batches } = filters;
+  const { visible, total } = getCatalogResults(liveModules, filters, locale);
   const searchRef = useRef<HTMLInputElement>(null);
-  const modules = filterEffectModules(liveModules, query, group);
-  const filtered = query.trim().length > 0 || group !== "all";
+  const listRef = useRef<HTMLDivElement>(null);
+  const categoriesRef = useRef<HTMLDivElement>(null);
 
-  function clearFilters() {
-    setQuery("");
-    setGroup("all");
-    searchRef.current?.focus();
+  // History updates may lag behind typing. Only sync a restored URL, never a stale keystroke.
+  useEffect(() => {
+    const input = searchRef.current;
+    const currentQuery = new URLSearchParams(window.location.search).get("q") ?? "";
+    if (input && query === currentQuery && input.value !== query) input.value = query;
+  }, [query]);
+
+  useEffect(() => {
+    const row = categoriesRef.current;
+    const active = row?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (row && active) {
+      row.scrollLeft = active.offsetLeft - (row.clientWidth - active.offsetWidth) / 2;
+    }
+  }, [group, locale]);
+
+  function update(changes: Partial<Record<"q" | "category" | "sort" | "batches", string>>) {
+    const url = new URL(window.location.href);
+    if (!changes.batches) {
+      url.searchParams.delete("batches");
+      const list = listRef.current;
+      if (list && list.getBoundingClientRect().top < 0) {
+        list.scrollIntoView({ block: "start", behavior: "instant" });
+      }
+    }
+    for (const [key, value] of Object.entries(changes)) {
+      if (value) url.searchParams.set(key, value);
+      else url.searchParams.delete(key);
+    }
+    window.history.replaceState(null, "", url);
   }
 
-  function clearSearch() {
-    setQuery("");
+  function clearFilters() {
+    update({ q: "", category: "" });
     searchRef.current?.focus();
   }
 
@@ -127,10 +107,10 @@ export function EffectLibrary() {
       className={styles.library}
       aria-labelledby="effects-title"
     >
-      <div className={`shell ${styles.inner}`}>
+      <div className="shell">
         <div className={styles.headingRow}>
           <div>
-            <h2 id="effects-title">{t.effects.label}</h2>
+            <h1 id="effects-title">{t.effects.label}</h1>
             <p className={styles.description}>{content.description}</p>
           </div>
           <p
@@ -140,133 +120,120 @@ export function EffectLibrary() {
             aria-atomic="true"
           >
             {locale === "zh"
-              ? `共 ${modules.length} / ${liveModules.length} 个效果`
-              : `${modules.length} of ${liveModules.length} effects`}
+              ? `已展示 ${visible.length} / ${total} 个效果`
+              : `Showing ${visible.length} of ${total} effects`}
           </p>
         </div>
 
-        <div
-          className={styles.libraryTypes}
-          role="list"
-          aria-label={locale === "zh" ? "效果库内容类型" : "Effect library types"}
-        >
-          <span className={`${styles.libraryType} ${styles.libraryTypeActive}`} role="listitem">
-            {locale === "zh" ? "微交互" : "Micro-interactions"} <b>{liveModules.length}</b>
-          </span>
-          <span className={styles.libraryType} role="listitem">
-            {locale === "zh" ? "可复制提示词" : "Prompt-ready"} <b>{liveModules.length}</b>
-          </span>
-          <span className={styles.libraryType} role="listitem">
-            {locale === "zh" ? "实时舞台" : "Live demos"} <b>{liveModules.length}</b>
-          </span>
-          <span className={styles.libraryType} role="listitem">
-            {locale === "zh" ? "源码可看" : "Source included"} <b>{liveModules.length}</b>
-          </span>
-        </div>
-
-        <div className={styles.controls}>
-          <div
-            className={styles.categories}
-            role="group"
-            aria-label={content.categories}
-          >
-            {effectGroups.map(({ id, label }) => (
-              <button
-                key={id}
-                type="button"
-                aria-pressed={group === id}
-                aria-controls="effect-results"
-                onClick={() => setGroup(id)}
-              >
-                <span>{label[locale]}</span>
-                <span className={styles.categoryCount}>{groupCounts[id]}</span>
-              </button>
-            ))}
-          </div>
-
-          <div className={styles.search} role="search">
-            <label htmlFor="effect-search" className="sr-only">
-              {content.search}
-            </label>
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 16 16"
-              fill="none"
-              aria-hidden
-              className={styles.searchIcon}
+        <div ref={listRef} className={styles.list}>
+          <div className={styles.controls}>
+            <div
+              ref={categoriesRef}
+              className={styles.categories}
+              role="group"
+              aria-label={content.categories}
             >
-              <circle
-                cx="7"
-                cy="7"
-                r="4.6"
-                stroke="currentColor"
-                strokeWidth="1.4"
-              />
-              <path
-                d="m10.6 10.6 3 3"
-                stroke="currentColor"
-                strokeWidth="1.4"
-                strokeLinecap="round"
-              />
-            </svg>
-            <input
-              id="effect-search"
-              ref={searchRef}
-              type="search"
-              name="effect-search"
-              autoComplete="off"
-              placeholder={content.placeholder}
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              aria-controls="effect-results"
-            />
-            {query && (
-              <button
-                type="button"
-                onClick={clearSearch}
-                className={styles.clearBtn}
-              >
-                {content.clearSearch}
-              </button>
-            )}
-          </div>
-        </div>
-
-        <div id="effect-results" className={styles.results}>
-          {modules.length > 0 ? (
-            <div className={styles.grid}>
-              {modules.map((module) => (
-                <EffectCard
-                  key={module.spec.slug}
-                  module={module}
-                  locale={locale}
-                  content={content}
-                />
+              {effectGroups.map(({ id, label }) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={group === id}
+                  aria-controls="effect-results"
+                  onClick={() => update({ category: id === "all" ? "" : id })}
+                >
+                  <span>{label[locale]}</span>
+                  <span className={styles.categoryCount}>{groupCounts[id]}</span>
+                </button>
               ))}
             </div>
-          ) : (
-            <div className={styles.empty}>
-              <h3>{content.emptyTitle}</h3>
-              <p>{content.emptyDescription}</p>
-              <button type="button" onClick={clearFilters}>
-                {content.clearFilters}
+            <div className={styles.tools}>
+              <div className={styles.search} role="search">
+                <label htmlFor="effect-search" className="sr-only">
+                  {content.search}
+                </label>
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  aria-hidden
+                  className={styles.searchIcon}
+                >
+                  <circle
+                    cx="7"
+                    cy="7"
+                    r="4.6"
+                    stroke="currentColor"
+                    strokeWidth="1.4"
+                  />
+                  <path
+                    d="m10.6 10.6 3 3"
+                    stroke="currentColor"
+                    strokeWidth="1.4"
+                    strokeLinecap="round"
+                  />
+                </svg>
+                <input
+                  id="effect-search"
+                  ref={searchRef}
+                  type="search"
+                  name="effect-search"
+                  autoComplete="off"
+                  placeholder={content.placeholder}
+                  defaultValue={query}
+                  onChange={(event) => update({ q: event.target.value })}
+                  aria-controls="effect-results"
+                />
+                {query && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      update({ q: "" });
+                      searchRef.current?.focus();
+                    }}
+                    className={styles.clearBtn}
+                  >
+                    {content.clearSearch}
+                  </button>
+                )}
+              </div>
+              <select
+                className={styles.sort}
+                aria-label={content.sort}
+                value={sort}
+                onChange={({ target }) => update({ sort: target.value === "recommended" ? "" : target.value })}
+              >
+                <option value="recommended">{content.recommended}</option>
+                <option value="recent">{content.recent}</option>
+                <option value="name">{content.name}</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="effect-results" className={styles.results}>
+            {total > 0 ? (
+              <EffectGrid modules={visible} />
+            ) : (
+              <div className={styles.empty}>
+                <h2>{content.emptyTitle}</h2>
+                <p>{content.emptyDescription}</p>
+                <button type="button" onClick={clearFilters}>
+                  {content.clearFilters}
+                </button>
+              </div>
+            )}
+          </div>
+          {visible.length < total && (
+            <div className={styles.endRow}>
+              <button
+                className={styles.action}
+                type="button"
+                aria-controls="effect-results"
+                onClick={() => update({ batches: String(batches + 1) })}
+              >
+                {content.more}
               </button>
             </div>
-          )}
-        </div>
-
-        <div className={styles.endRow}>
-          {filtered && modules.length > 0 ? (
-            <button
-              type="button"
-              onClick={clearFilters}
-              className={styles.clearAllBtn}
-            >
-              {content.clearFilters}
-            </button>
-          ) : (
-            <p className={styles.upcoming}>{content.upcoming}</p>
           )}
         </div>
       </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { HOLD } from "@/content/effects/hold-to-delete/constants";
 
 const FULL = 100;
@@ -32,6 +32,37 @@ const DEFAULT_MESSAGES: HoldToDeleteMessages = {
   deleted: "Deleted",
 };
 
+export type HoldPoint = { x: number; y: number };
+export type HoldRect = { left: number; top: number; right: number; bottom: number };
+
+/** True while the point is inside the live button box, inclusive of its edges. */
+export function isPointInHoldRect(point: HoldPoint, rect: HoldRect): boolean {
+  return (
+    point.x >= rect.left &&
+    point.x <= rect.right &&
+    point.y >= rect.top &&
+    point.y <= rect.bottom
+  );
+}
+
+/** Linear hold progress, clamped to 0..1, driven only by elapsed time. */
+export function holdProgress(elapsedMs: number, holdMs: number): number {
+  if (!Number.isFinite(holdMs) || holdMs <= 0) return 1;
+  if (!Number.isFinite(elapsedMs) || elapsedMs <= 0) return 0;
+  return Math.min(1, elapsedMs / holdMs);
+}
+
+function prefersReducedMotion(): boolean {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    return false;
+  }
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+type ActiveHold =
+  | { source: "pointer"; pointerId: number }
+  | { source: "keyboard"; key: string };
+
 export function HoldToDelete({
   holdMs = HOLD.defaults.holdMs,
   resetMs = HOLD.defaults.resetMs,
@@ -49,7 +80,8 @@ export function HoldToDelete({
   const rafRef = useRef(0);
   const startedAtRef = useRef(0);
   const progressRef = useRef(0);
-  const holdingRef = useRef(false);
+  const activeRef = useRef<ActiveHold | null>(null);
+  const completedRef = useRef(false);
   const retreatTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const confirmRef = useRef(onConfirm);
 
@@ -60,74 +92,93 @@ export function HoldToDelete({
     confirmRef.current = onConfirm;
   }, [onConfirm]);
 
-  function setRingOffset(offset: number, transitionMs: number | null) {
+  const setRingOffset = useCallback((offset: number, transitionMs: number | null) => {
     const el = ringRef.current;
     if (!el) return;
     el.style.transition =
       transitionMs === null ? "none" : `stroke-dashoffset ${transitionMs}ms linear`;
     el.style.strokeDashoffset = String(offset);
-  }
+    const shown = 1 - offset / FULL;
+    el.style.filter =
+      shown > 0.85
+        ? `brightness(${(1 + ((shown - 0.85) / 0.15) * 0.45).toFixed(3)})`
+        : "";
+  }, []);
 
-  function stopRaf() {
+  const stopRaf = useCallback(() => {
     if (rafRef.current) {
       cancelAnimationFrame(rafRef.current);
       rafRef.current = 0;
     }
-  }
+  }, []);
 
-  function clearRetreatTimer() {
+  const clearRetreatTimer = useCallback(() => {
     if (retreatTimerRef.current !== null) {
       clearTimeout(retreatTimerRef.current);
       retreatTimerRef.current = null;
     }
-  }
+  }, []);
 
-  function tick(now: number) {
-    if (!holdingRef.current) return;
-    const progress = Math.min(1, (now - startedAtRef.current) / holdMs);
-    progressRef.current = progress;
-    setRingOffset(FULL * (1 - progress), null);
-    if (progress >= 1) {
-      finish();
-      return;
-    }
-    rafRef.current = requestAnimationFrame(tick);
-  }
-
-  function start() {
-    if (deleted || holdingRef.current) return;
-    clearRetreatTimer();
+  const finish = useCallback(() => {
+    if (!activeRef.current || completedRef.current) return;
+    // Mark the round complete before notifying the parent so a synchronous
+    // re-render or a duplicate frame cannot fire onConfirm twice.
+    completedRef.current = true;
+    activeRef.current = null;
     stopRaf();
-    holdingRef.current = true;
-    progressRef.current = 0;
-    setHolding(true);
-    setStatus("holding");
-    setRingOffset(FULL, null);
-    startedAtRef.current = performance.now();
-    rafRef.current = requestAnimationFrame(tick);
-  }
-
-  function finish() {
-    stopRaf();
-    holdingRef.current = false;
     progressRef.current = 1;
     setHolding(false);
     setStatus("confirmed");
     setRingOffset(0, null);
     confirmRef.current?.();
-  }
+  }, [setRingOffset, stopRaf]);
 
-  function cancel() {
-    if (!holdingRef.current) return;
+  const tick = useCallback(
+    (now: number) => {
+      if (!activeRef.current) return;
+      const progress = holdProgress(now - startedAtRef.current, holdMs);
+      progressRef.current = progress;
+      setRingOffset(FULL * (1 - progress), null);
+      if (progress >= 1) {
+        finish();
+        return;
+      }
+      rafRef.current = requestAnimationFrame(tick);
+    },
+    [finish, holdMs, setRingOffset],
+  );
+
+  const start = useCallback(
+    (source: ActiveHold) => {
+      if (deleted || activeRef.current || completedRef.current) return;
+      clearRetreatTimer();
+      stopRaf();
+      activeRef.current = source;
+      progressRef.current = 0;
+      setHolding(true);
+      setStatus("holding");
+      setRingOffset(FULL, null);
+      startedAtRef.current = performance.now();
+      rafRef.current = requestAnimationFrame(tick);
+    },
+    [clearRetreatTimer, deleted, setRingOffset, stopRaf, tick],
+  );
+
+  const cancel = useCallback(() => {
+    if (!activeRef.current) return;
     stopRaf();
-    holdingRef.current = false;
+    activeRef.current = null;
     setHolding(false);
     setStatus("cancelled");
     const shown = progressRef.current;
     progressRef.current = 0;
+    clearRetreatTimer();
+    if (prefersReducedMotion()) {
+      setRingOffset(FULL, null);
+      return;
+    }
     const retreatMs = Math.round(shown * resetMs);
     setRingOffset(FULL, retreatMs);
-    clearRetreatTimer();
     retreatTimerRef.current = setTimeout(
       () => {
         setRingOffset(FULL, null);
@@ -135,38 +186,78 @@ export function HoldToDelete({
       },
       retreatMs + 40,
     );
-  }
+  }, [clearRetreatTimer, resetMs, setRingOffset, stopRaf]);
+
+  const cancelRef = useRef(cancel);
+  cancelRef.current = cancel;
 
   useEffect(() => {
     stopRaf();
     clearRetreatTimer();
-    holdingRef.current = false;
+    activeRef.current = null;
     setHolding(false);
     if (deleted) {
+      completedRef.current = true;
       progressRef.current = 1;
       setStatus("confirmed");
       setRingOffset(0, null);
     } else {
+      completedRef.current = false;
       progressRef.current = 0;
       setStatus("idle");
       setRingOffset(FULL, null);
     }
-  }, [deleted, resetMs]);
+  }, [deleted, resetMs, clearRetreatTimer, setRingOffset, stopRaf]);
+
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") cancelRef.current();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
 
   useEffect(
     () => () => {
       stopRaf();
       clearRetreatTimer();
+      activeRef.current = null;
     },
-    [],
+    [clearRetreatTimer, stopRaf],
   );
 
   function handlePointerDown(event: React.PointerEvent<HTMLButtonElement>) {
-    if (deleted) return;
+    if (deleted || completedRef.current) return;
     if (event.pointerType === "mouse" && event.button !== 0) return;
+    if (!event.isPrimary) return;
     event.preventDefault();
     buttonRef.current?.focus({ preventScroll: true });
-    start();
+    start({ source: "pointer", pointerId: event.pointerId });
+  }
+
+  function handlePointerMove(event: React.PointerEvent<HTMLButtonElement>) {
+    const active = activeRef.current;
+    if (!active || active.source !== "pointer" || active.pointerId !== event.pointerId) {
+      return;
+    }
+    const rect = buttonRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    if (
+      !isPointInHoldRect(
+        { x: event.clientX, y: event.clientY },
+        { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom },
+      )
+    ) {
+      cancelRef.current();
+    }
+  }
+
+  function handlePointerEnd(event: React.PointerEvent<HTMLButtonElement>) {
+    const active = activeRef.current;
+    if (!active || active.source !== "pointer" || active.pointerId !== event.pointerId) {
+      return;
+    }
+    cancelRef.current();
   }
 
   function handleKeyDown(event: React.KeyboardEvent<HTMLButtonElement>) {
@@ -174,20 +265,23 @@ export function HoldToDelete({
     if (event.key === " " || event.key === "Enter") {
       event.preventDefault();
       if (event.repeat) return;
-      start();
+      if (activeRef.current || completedRef.current) return;
+      start({ source: "keyboard", key: event.key });
       return;
     }
     if (event.key === "Escape") {
+      if (!activeRef.current) return;
       event.preventDefault();
-      cancel();
+      cancelRef.current();
     }
   }
 
   function handleKeyUp(event: React.KeyboardEvent<HTMLButtonElement>) {
-    if (event.key === " " || event.key === "Enter") {
-      event.preventDefault();
-      cancel();
-    }
+    if (event.key !== " " && event.key !== "Enter") return;
+    const active = activeRef.current;
+    if (!active || active.source !== "keyboard" || active.key !== event.key) return;
+    event.preventDefault();
+    cancelRef.current();
   }
 
   const seconds = (holdMs / 1000).toFixed(1);
@@ -220,6 +314,7 @@ export function HoldToDelete({
       ref={buttonRef}
       type="button"
       data-state={state}
+      data-demo="hold-to-delete"
       aria-label={accessibleName}
       className={`relative inline-flex select-none items-center justify-center gap-[10px] rounded-[14px] border bg-transparent px-4 text-[13px] font-medium outline-none transition-[background-color,border-color,color] duration-200 focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[#c9f45a] ${className}`}
       style={{
@@ -231,12 +326,14 @@ export function HoldToDelete({
         fontSize: HOLD.button.fontSize,
       }}
       onPointerDown={handlePointerDown}
-      onPointerUp={cancel}
-      onPointerLeave={cancel}
-      onPointerCancel={cancel}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerEnd}
+      onPointerLeave={handlePointerEnd}
+      onPointerCancel={handlePointerEnd}
+      onLostPointerCapture={handlePointerEnd}
       onKeyDown={handleKeyDown}
       onKeyUp={handleKeyUp}
-      onBlur={cancel}
+      onBlur={() => cancelRef.current()}
       onContextMenu={(event) => event.preventDefault()}
     >
       <svg

@@ -221,7 +221,7 @@ export const jellyToggleSpec: EffectSpec = {
     ],
   },
   previewParams: {
-    duration: 340,
+    duration: 350,
     stretch: 0.42,
     maxStretch: 14,
     dragSlop: 3,

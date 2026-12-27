@@ -183,8 +183,12 @@ export function ThemeRevealDemo({
           ? "支持"
           : "supported"
         : zh
-          ? "不支持 · 直接切换"
-          : "unsupported · instant";
+          ? fade
+            ? "不支持 · 120ms 淡入"
+            : "不支持 · 直接切换"
+          : fade
+            ? "unsupported · 120ms fade"
+            : "unsupported · instant";
 
   return (
     <div data-demo="theme-reveal" className="w-[360px] max-w-full">

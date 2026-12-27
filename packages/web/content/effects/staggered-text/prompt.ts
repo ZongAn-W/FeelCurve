@@ -9,6 +9,7 @@ import {
 } from "../shared/prompt";
 import {
   formatNumber,
+  readBool,
   readNumber,
   type Params,
   type PromptArgs,
@@ -24,6 +25,8 @@ type StaggeredValues = {
   duration: number;
   rise: number;
   blur: number;
+  wordMode: boolean;
+  maxDelayMs: number;
 };
 
 function readValues(params: Params): StaggeredValues {
@@ -32,15 +35,17 @@ function readValues(params: Params): StaggeredValues {
     duration: readNumber(params, "duration", C.defaults.duration),
     rise: readNumber(params, "rise", C.defaults.rise),
     blur: readNumber(params, "blur", C.defaults.blur),
+    wordMode: readBool(params, "wordMode", C.defaults.wordMode),
+    maxDelayMs: readNumber(params, "maxDelayMs", C.defaults.maxDelayMs),
   };
 }
 
 function specLines(p: StaggeredValues, lang: Locale): string[] {
   if (lang === "en") {
     return [
-      "- Split rules: split the text into units — every CJK character is its own unit, Latin runs stay whole words, spaces become `\\u00A0` (so they keep width inside inline-block units), each `\\n` becomes its own block line.",
-      `- Per unit: initial \`opacity 0\`, \`translateY(${n(p.rise)}px)\`, \`filter: blur(${n(p.blur)}px)\`; animate to \`opacity 1\`, \`translateY(0)\`, \`blur(0)\`.`,
-      `- Timing: per-unit duration ${n(p.duration)}ms, delay = unitIndex × ${n(p.stagger)}ms, easing \`${C.easing}\` (never linear).`,
+      `- Split rules: CJK per character and Latin per word by default; ${p.wordMode ? "wordMode is on, so split Chinese into words with Intl.Segmenter('zh', { granularity: 'word' }) while Latin still splits per word" : "wordMode is off"}. Segment graphemes to protect combining marks, variation selectors and joined emoji, and keep the complete fragment when Intl.Segmenter is unavailable. Preserve whitespace, line breaks and punctuation; render whitespace statically with \`white-space: pre\`, outside the animation index. Render a deterministic fallback first and upgrade to Intl segmentation after mount to avoid hydration warnings.`,
+      `- Per unit: initial \`opacity 0\`, \`translateY(${n(p.rise)}px)\`${p.blur > 0 ? ` and \`filter: blur(${n(p.blur)}px)\`` : ", with no filter property"}; animate to \`opacity 1\`, \`translateY(0)\`${p.blur > 0 ? " and `blur(0)`" : ""}.${p.blur > 0 ? " Blur clears within the first 70% of the unit duration while offset and opacity run the full duration." : ""}`,
+      `- Timing: per-unit duration ${n(p.duration)}ms, easing \`${C.easing}\` (never linear). ${p.maxDelayMs > 0 ? `With more than one visible unit, effective stagger = min(${n(p.stagger)}ms, ${n(p.maxDelayMs)}ms / (visible units - 1)); delay = visible unit index × effective stagger.` : `delay = visible unit index × ${n(p.stagger)}ms.`} Invisible characters do not animate or consume a delay.`,
       `- Type: font-size ${C.text.fontSize}px, line-height ${C.text.lineHeight}, font-weight ${C.text.fontWeight}, letter-spacing ${C.text.letterSpacing}, color ${C.text.color}, max-width ${C.text.maxWidth}px.`,
       "- Layout: units are `inline-block` with `white-space: pre`; the paragraph must be laid out once, so the final state has zero layout shift.",
       "- Accessibility: the container carries `aria-label` with the full text; every animated unit is `aria-hidden`.",
@@ -48,9 +53,9 @@ function specLines(p: StaggeredValues, lang: Locale): string[] {
     ];
   }
   return [
-    "- 拆分规则：每个中文字符是一个单元；连续拉丁文保持为单词；空格转成 `\\u00A0`（保证 inline-block 单元里保留宽度）；每个 `\\n` 渲染成一个 block 行。",
-    `- 每个单元：初始 \`opacity 0\`、\`translateY(${n(p.rise)}px)\`、\`filter: blur(${n(p.blur)}px)\`；动画到 \`opacity 1\`、\`translateY(0)\`、\`blur(0)\`。`,
-    `- 时间：单元时长 ${n(p.duration)}ms，延迟 = 单元序号 × ${n(p.stagger)}ms，缓动 \`${C.easing}\`（不要用 linear）。`,
+    `- 拆分规则：默认中文按字、拉丁文按词；${p.wordMode ? "已开启 wordMode，中文用 Intl.Segmenter('zh', { granularity: 'word' }) 按词切分，拉丁文仍按词" : "wordMode 关闭"}。用 grapheme 粒度保护组合字符、变体选择符和连写表情，缺少分词能力时保留完整文本片段。保留空白、换行和标点；空白用 \`white-space: pre\` 静态渲染，不进入动画序号。首屏使用确定的回退拆分，挂载后再升级到 Intl 分词，避免水合警告。`,
+    `- 每个单元：初始 \`opacity 0\`、\`translateY(${n(p.rise)}px)\`${p.blur > 0 ? `、\`filter: blur(${n(p.blur)}px)\`` : "，不写 filter"}；动画到 \`opacity 1\`、\`translateY(0)\`${p.blur > 0 ? "、`blur(0)`" : ""}。${p.blur > 0 ? "模糊在前 70% 单元时长内退完，位移与透明度走完整时长。" : ""}`,
+    `- 时间：单元时长 ${n(p.duration)}ms，缓动 \`${C.easing}\`（不要用 linear）。${p.maxDelayMs > 0 ? `可见单元多于一个时，有效间隔 = min(${n(p.stagger)}ms, ${n(p.maxDelayMs)}ms / (可见单元数 - 1))；延迟 = 可见单元序号 × 有效间隔。` : `延迟 = 可见单元序号 × ${n(p.stagger)}ms。`}不可见字符不播放也不占延迟。`,
     `- 字体：${C.text.fontSize}px、行高 ${C.text.lineHeight}、字重 ${C.text.fontWeight}、字距 ${C.text.letterSpacing}、颜色 ${C.text.color}、最大宽度 ${C.text.maxWidth}px。`,
     "- 布局：单元是 `inline-block` 且 `white-space: pre`；整段只布局一次，动画结束后不允许有任何位移。",
     "- 无障碍：容器带 `aria-label`（完整文本），每个动画单元 `aria-hidden`。",

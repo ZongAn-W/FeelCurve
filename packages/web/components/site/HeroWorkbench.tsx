@@ -167,7 +167,7 @@ export function HeroWorkbench() {
               </p>
               <p>
                 最大偏移：
-                <code>strength = (1 - min(d / {radiusVal}, 1))^1.6</code>
+                <code>weight = 2.117 * (1 - (d / {radiusVal})^3)</code>
                 ，上限 <span className="prompt-num">{pull}px</span>。
               </p>
               <p>
@@ -190,7 +190,8 @@ export function HeroWorkbench() {
                 <span className="prompt-num">{radiusVal}px</span>.
               </p>
               <p>
-                Max offset: <code>strength = (1 - min(d / {radiusVal}, 1))^1.6</code>
+                Max offset:{" "}
+                <code>weight = 2.117 * (1 - (d / {radiusVal})^3)</code>
                 , capped at <span className="prompt-num">{pull}px</span>.
               </p>
               <p>

@@ -24,6 +24,7 @@ type AnimatedNumberValues = {
   duration: number;
   precision: number;
   separators: boolean;
+  adaptiveDuration: boolean;
 };
 
 function readValues(params: Params): AnimatedNumberValues {
@@ -31,26 +32,33 @@ function readValues(params: Params): AnimatedNumberValues {
     duration: readNumber(params, "duration", C.defaults.duration),
     precision: readNumber(params, "precision", C.defaults.precision),
     separators: readBool(params, "separators", C.defaults.separators),
+    adaptiveDuration: readBool(
+      params,
+      "adaptiveDuration",
+      C.defaults.adaptiveDuration,
+    ),
   };
 }
 
 function specLines(p: AnimatedNumberValues, lang: Locale): string[] {
   if (lang === "en") {
     return [
-      `- Tween length: ${n(p.duration)}ms. The tween ends on the exact target value — never leave a rounded intermediate on screen.`,
+      `- Tween length: ${p.adaptiveDuration ? `adaptive, with ${n(p.duration)}ms as the maximum: d = |target - shown| / max(1, |shown|, |target|); actual duration = round(duration × (0.4 + 0.6 × min(1, sqrt(d))))` : `${n(p.duration)}ms`}. Equal values finish at once and non-finite targets render directly. The tween ends on the exact target value, never a rounded intermediate.`,
       `- Progress curve: hand-written \`${C.easing}\` — control points P1 (${C.curve.x1}, ${C.curve.y1}) and P2 (${C.curve.x2}, ${C.curve.y2}). Solve x(t) = progress with Newton-Raphson (max ${C.solver.maxIterations} iterations, ε=${C.solver.epsilon}) to get t, then read y(t); y is the eased progress.`,
       "- Value per frame: `value = from + (to − from) × y`. `from` is the value currently on screen when the tween starts; if that value is non-finite (the previous target was NaN / ±Infinity) use 0 as the origin.",
       `- Formatting: \`toFixed(${p.precision})\` (precision ${n(p.precision)}), then group the integer part in threes with \`${C.formatting.groupSeparator}\` when separators is ${p.separators ? "on" : "off"}; non-finite values print as \`String(value)\` ("NaN", "Infinity", "-Infinity") with no formatting.`,
-      `- Restart: a new target while tweening cancels the pending frame and starts again from the displayed value; the whole ${n(p.duration)}ms runs again (do not shorten it by the elapsed portion).`,
+      `- Restart: a new target while tweening cancels the pending frame and starts again from the displayed value; recompute the duration from the new distance${p.adaptiveDuration ? "" : ` (the full ${n(p.duration)}ms runs again, do not subtract elapsed time)`}. Changing precision or separators only reformats and never restarts the timer.`,
+      "- Frame pacing: derive progress from elapsed wall-clock time and the current frame timestamp, never from an assumed frame count; if `prefers-reduced-motion` turns on mid-tween, the next frame cancels the pending frame and writes the target exactly.",
       "- Display box: `font-variant-numeric: tabular-nums`, right-aligned, min-width 9ch. Only the text content changes — no layout animation, no transform.",
     ];
   }
   return [
-    `- 补间时长：${n(p.duration)}ms；最后一帧必须精确落在目标值上，不能停在四舍五入后的中间值。`,
+    `- 补间时长：${p.adaptiveDuration ? `开启自适应，${n(p.duration)}ms 为最长时长：d = |target - shown| / max(1, |shown|, |target|)，实际时长 = round(duration × (0.4 + 0.6 × min(1, sqrt(d))))` : `${n(p.duration)}ms`}。相等直接结束，非有限目标直接显示；最后一帧必须精确落在目标值上。`,
     `- 进度曲线：手写 \`${C.easing}\`——控制点 P1 (${C.curve.x1}, ${C.curve.y1})、P2 (${C.curve.x2}, ${C.curve.y2})。用 Newton-Raphson（最多 ${C.solver.maxIterations} 次迭代、ε=${C.solver.epsilon}）解 x(t) = progress 得到 t，再取 y(t)，y 就是缓动后的进度。`,
     "- 每帧数值：`value = from + (to − from) × y`。`from` 取补间开始时屏幕上显示的值；如果这个值是非有限值（上一目标刚透传过 NaN / ±Infinity），from 取 0。",
     `- 格式化：\`toFixed(${p.precision})\`（小数位 ${n(p.precision)}），千分位${p.separators ? "开启，整数部分每三位插一个" : "关闭，不要插"} \`${C.formatting.groupSeparator}\`；非有限值直接 \`String(value)\`（"NaN"、"Infinity"、"-Infinity"），不要格式化。`,
-    `- 中断重启：补间中新目标到来时先取消未执行的帧，再从当前显示值重新开始；完整跑满 ${n(p.duration)}ms，不要扣掉已经过去的时间。`,
+    `- 中断重启：补间中新目标到来时先取消未执行的帧，再从当前显示值重新开始，并按新距离计算时长${p.adaptiveDuration ? "" : `（完整跑满 ${n(p.duration)}ms，不扣已过去的时间）`}。修改小数位或千分位只改格式，不重启计时。`,
+    "- 帧节奏：进度只用真实经过的时间与当前帧时间戳计算，不假定帧数；补间中若系统切换到 reduced-motion，下一帧就取消待执行的帧并精确写入目标值。",
     "- 显示盒：`font-variant-numeric: tabular-nums`、右对齐、min-width 9ch；只改文字内容——不要动画布局，也不要加 transform。",
   ];
 }

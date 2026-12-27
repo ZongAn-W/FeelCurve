@@ -19,6 +19,9 @@ type ParamControlsProps = {
   spec: EffectSpec;
   params: Params;
   onChange: (patch: Params) => void;
+  onImmediateChange?: (patch: Params) => void;
+  onDragStart?: () => void;
+  onDragEnd?: () => void;
   onReset: () => void;
   onShare: () => void;
   shareStatus: ShareStatus;
@@ -28,6 +31,9 @@ export function ParamControls({
   spec,
   params,
   onChange,
+  onImmediateChange,
+  onDragStart,
+  onDragEnd,
   onReset,
   onShare,
   shareStatus,
@@ -82,6 +88,11 @@ export function ParamControls({
                 onChange={(event) =>
                   onChange({ [param.key]: Number(event.target.value) })
                 }
+                onPointerDown={onDragStart}
+                onPointerUp={onDragEnd}
+                onPointerCancel={onDragEnd}
+                onBlur={onDragEnd}
+                onLostPointerCapture={onDragEnd}
                 aria-label={param.label[locale]}
                 aria-valuetext={`${paramDisplay(param, params)}${param.unit ? ` ${param.unit}` : ""}`}
                 className={styles.slider}
@@ -100,7 +111,9 @@ export function ParamControls({
               <button
                 key={param.key}
                 type="button"
-                onClick={() => onChange({ [param.key]: !active })}
+                onClick={() =>
+                  (onImmediateChange ?? onChange)({ [param.key]: !active })
+                }
                 aria-pressed={active}
                 className={styles.toggle}
               >

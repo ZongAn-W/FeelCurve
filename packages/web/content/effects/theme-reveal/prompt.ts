@@ -50,9 +50,9 @@ function specLines(values: ThemeRevealValues, lang: Locale, universal = false): 
         ? "- Supported path: call `document.startViewTransition` with an update callback that applies the next theme and, when the detected host batches updates, returns a promise that resolves only after the themed DOM has committed. Use the actual host's supported commit mechanism; in a native DOM project write synchronously. After `transition.ready`, animate `::view-transition-new(root)` (or the named target snapshot) with the native Web Animations API and `pseudoElement`, from `clip-path: circle(0px at Xpx Ypx)` to `circle(Rpx at Xpx Ypx)`."
         : "- Supported path: call `document.startViewTransition(() => { flushSync(() => applyTheme(next)); })`, wait for `transition.ready`, then animate `::view-transition-new(root)` (or `::view-transition-new(<name>)` when a target is passed) with `document.documentElement.animate(..., { duration, easing, pseudoElement })`, from `clip-path: circle(0px at Xpx Ypx)` to `circle(Rpx at Xpx Ypx)`.",
       "- Old frame: add `::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }` (same pair for the named element). The old page must stay frozen outside the circle — no cross-fade, no scale, no blur.",
-      "- Rapid clicks: store the active `ViewTransition`; the next click calls `skipTransition()` before starting a new one. Never run two transitions at the same time.",
+      "- Rapid clicks: keep a monotonically increasing sequence guard and the active `ViewTransition`. Each click bumps the sequence, calls `skipTransition()` on the running transition and cancels any pending fallback fade before starting the new path. Any late `ready` handler or deferred update callback from an older sequence must return without committing the theme. Never run two transitions or two fades at the same time.",
       values.fade
-        ? `- Fallback: when \`document.startViewTransition\` is missing, switch the theme immediately and, only if \`fade\` is true, run a ${fadeDuration}ms opacity fade from ${fadeFrom} to 1. No fake diffusion and no overlay element.`
+        ? `- Fallback: when \`document.startViewTransition\` is missing, switch the theme immediately and, only if \`fade\` is true, run a ${fadeDuration}ms opacity fade from ${fadeFrom} to 1. Store the fade Animation and cancel it when the next click arrives or the component unmounts. No fake diffusion and no overlay element.`
         : "- Fallback: when `document.startViewTransition` is missing, switch the theme immediately with no fade (`fade` is off).",
       "- prefers-reduced-motion: reduce: skip the view transition and the fade entirely; commit the final theme in one frame (≤1ms).",
       "- The only animated property is `clip-path` (plus the fallback `opacity`). Never animate `width`, `height`, `top`, `left`, `transform` or `filter`, and never clone or copy the page DOM.",
@@ -68,9 +68,9 @@ function specLines(values: ThemeRevealValues, lang: Locale, universal = false): 
       ? "- 支持路径：调用 `document.startViewTransition`，在更新回调中应用下一个主题；若识别出的宿主会批量更新，则回调返回的 Promise 必须等主题 DOM 提交完成后再解决。使用该宿主实际支持的提交机制；原生 DOM 项目直接同步写入。等待 `transition.ready` 后，用原生 Web Animations API 的 `pseudoElement` 动画 `::view-transition-new(root)`（或命名目标的快照），`clip-path` 从 `circle(0px at Xpx Ypx)` 到 `circle(Rpx at Xpx Ypx)`。"
       : "- 支持路径：调用 `document.startViewTransition(() => { flushSync(() => applyTheme(next)); })`，等 `transition.ready` 之后用 `document.documentElement.animate(..., { duration, easing, pseudoElement })` 动画 `::view-transition-new(root)`（传入 target 时是 `::view-transition-new(<name>)`），`clip-path` 从 `circle(0px at Xpx Ypx)` 到 `circle(Rpx at Xpx Ypx)`。",
     "- 旧画面：加上 `::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }`（命名元素同理）。圆之外的旧页面必须完全静止——不许淡出、缩放或模糊。",
-    "- 快速连点：保存当前 `ViewTransition`，下一次点击先 `skipTransition()` 再启动新的。任何时刻只允许一个过渡。",
+    "- 快速连点：维护单调递增的 sequence 守卫与当前 `ViewTransition`。每次点击先递增 sequence，对正在运行的过渡调用 `skipTransition()`，并取消未完成的降级淡入，再启动新路径；旧 sequence 的 `ready` 处理或延迟更新回调必须直接返回、不再提交主题。任何时刻只允许一个过渡或一次淡入。",
     values.fade
-      ? `- 降级：浏览器没有 \`document.startViewTransition\` 时直接切换主题；只有 \`fade\` 为 true 时做 ${fadeDuration}ms 的透明度淡入（从 ${fadeFrom} 到 1）。不许伪造扩散，也不许盖一层遮罩。`
+      ? `- 降级：浏览器没有 \`document.startViewTransition\` 时直接切换主题；只有 \`fade\` 为 true 时做 ${fadeDuration}ms 的透明度淡入（从 ${fadeFrom} 到 1）。保存这个淡入 Animation，下次点击或组件卸载时取消它。不许伪造扩散，也不许盖一层遮罩。`
       : "- 降级：浏览器没有 `document.startViewTransition` 时直接切换主题，不做淡入（`fade` 已关闭）。",
     "- prefers-reduced-motion: reduce：完全跳过 View Transition 与淡入，主题在一帧内（≤1ms）到达最终状态。",
     "- 唯一被动画的属性是 `clip-path`（以及降级时的 `opacity`）。不要动画 `width`、`height`、`top`、`left`、`transform`、`filter`，也不要克隆或复制页面 DOM。",
@@ -80,24 +80,24 @@ function specLines(values: ThemeRevealValues, lang: Locale, universal = false): 
 function behaviorLines(stack: PromptStack, lang: Locale): string[] {
   const cleanup: Record<PromptStack, Record<Locale, string>> = {
     auto: {
-      en: "- Use the detected host lifecycle to bump the sequence guard, call `skipTransition()`, clear the temporary `view-transition-name`, remove listeners and stop every pending animation; nothing may survive teardown.",
-      zh: "- 按识别出的宿主生命周期递增 sequence 守卫、调用 `skipTransition()`、清掉临时 `view-transition-name`、移除监听并停止未完成的动画；销毁后不要留下任何运行中的工作。",
+      en: "- Use the detected host lifecycle to bump the sequence guard, call `skipTransition()`, cancel pending fallback fades, clear the temporary `view-transition-name`, remove listeners and stop every pending animation; nothing may survive teardown.",
+      zh: "- 按识别出的宿主生命周期递增 sequence 守卫、调用 `skipTransition()`、取消未完成的降级淡入、清掉临时 `view-transition-name`、移除监听并停止未完成的动画；销毁后不要留下任何运行中的工作。",
     },
     react: {
-      en: "- Cleanup in a `useEffect` unmount callback: bump the sequence guard, call `skipTransition()` and clear the temporary inline `view-transition-name`.",
-      zh: "- 在 `useEffect` 的卸载回调里清理：递增 sequence 守卫、调用 `skipTransition()`，并清掉临时的行内 `view-transition-name`。",
+      en: "- Cleanup in a `useEffect` unmount callback: bump the sequence guard, call `skipTransition()`, cancel fallback fades and clear the temporary inline `view-transition-name`.",
+      zh: "- 在 `useEffect` 的卸载回调里清理：递增 sequence 守卫、调用 `skipTransition()`、取消降级淡入，并清掉临时的行内 `view-transition-name`。",
     },
     vanilla: {
-      en: "- `destroy()` removes every listener, calls `skipTransition()` and drops the temporary `view-transition-name`; no global state is left behind.",
-      zh: "- `destroy()` 移除所有监听、调用 `skipTransition()`、清掉临时的 `view-transition-name`；不要留下全局状态。",
+      en: "- `destroy()` removes every listener, bumps the sequence guard, calls `skipTransition()`, cancels pending fades and drops the temporary `view-transition-name`; no global state is left behind.",
+      zh: "- `destroy()` 移除所有监听、递增 sequence 守卫、调用 `skipTransition()`、取消未完成的淡入并清掉临时的 `view-transition-name`；不要留下全局状态。",
     },
     gsap: {
-      en: "- Kill every GSAP tween and skip the transition in the `useEffect` cleanup; never leave a paused timeline attached to the button.",
-      zh: "- 在 `useEffect` 清理里杀掉所有 GSAP tween 并 skip 过渡；不要把暂停的 timeline 留在按钮上。",
+      en: "- Kill every GSAP tween, cancel pending fades and skip the transition in the `useEffect` cleanup; never leave a paused timeline attached to the button.",
+      zh: "- 在 `useEffect` 清理里杀掉所有 GSAP tween、取消未完成的淡入并 skip 过渡；不要把暂停的 timeline 留在按钮上。",
     },
     vue: {
-      en: "- `onUnmounted`: skip the transition, clear the temporary `view-transition-name` and stop any pending animation.",
-      zh: "- `onUnmounted`：skip 过渡、清掉临时的 `view-transition-name`，并停止任何未完成的动画。",
+      en: "- `onUnmounted`: bump the sequence guard, skip the transition, cancel pending fades, clear the temporary `view-transition-name` and stop any pending animation.",
+      zh: "- `onUnmounted`：递增 sequence 守卫、skip 过渡、取消未完成的淡入、清掉临时的 `view-transition-name`，并停止任何未完成的动画。",
     },
   };
 
@@ -106,8 +106,8 @@ function behaviorLines(stack: PromptStack, lang: Locale): string[] {
       "- Idle: one real `<button>` with a visible label; no timers and no transition running.",
       "- Click: read the current theme from the target, compute the next theme and the origin, then branch exactly once — reduced motion or no View Transitions goes to the instant path, everything else goes to the snapshot path.",
       "- Snapshot path: start the view transition, commit the theme inside its update callback so the new snapshot is already themed; the old frame stays frozen. After `ready` the circle expands with `clip-path` for the configured duration, then the transition finishes and every temporary style is removed.",
-      "- Rapid click: cancel the running transition with `skipTransition()`, then start exactly one new transition; the final state reflects the last click.",
-      "- Toggle failure (unmount, removed target, thrown callback): cancel the transition, remove the temporary `view-transition-name` and leave the last committed theme in place.",
+      "- Rapid click: bump the sequence, stop any running transition with `skipTransition()` and cancel pending fades, then start exactly one new path; handlers from an older sequence must not commit the theme. The final state reflects the last click.",
+      "- Toggle failure (unmount, removed target, thrown callback): increment the sequence, cancel the transition and any fade, remove the temporary `view-transition-name` and leave the last committed theme in place.",
       "- Keyboard: Tab reaches the button, Enter and Space activate it; the visible 2px focus ring stays above the snapshot layers.",
       cleanup[stack].en,
     ];
@@ -117,8 +117,8 @@ function behaviorLines(stack: PromptStack, lang: Locale): string[] {
     "- 静止：一个带可见文字的真正的 `<button>`；没有定时器，也没有正在运行的过渡。",
     "- 点击：从目标读出当前主题，算出下一个主题与起点，然后只分一次支——reduced motion 或没有 View Transitions 走直接切换，其余走快照路径。",
     "- 快照路径：启动 view transition，在它的更新回调里提交主题（这样新快照已经是新主题），旧画面保持静止。`ready` 之后圆按配置的时长用 `clip-path` 扩散，结束后过渡收尾并移除所有临时样式。",
-    "- 连点：先用 `skipTransition()` 取消正在跑的过渡，再启动且只启动一个新的；最终状态对应最后一次点击。",
-    "- 切换失败（卸载、目标被移除、回调抛错）：取消过渡、移除临时 `view-transition-name`，保留最后一次提交的主题。",
+    "- 连点：递增 sequence，用 `skipTransition()` 取消正在跑的过渡并取消未完成的淡入，再启动且只启动一条新路径；旧 sequence 的处理不得提交主题。最终状态对应最后一次点击。",
+    "- 切换失败（卸载、目标被移除、回调抛错）：递增 sequence、取消过渡与淡入、移除临时 `view-transition-name`，保留最后一次提交的主题。",
     "- 键盘：Tab 能聚焦按钮，Enter 与 Space 都能触发；可见的 2px 焦点环要盖在快照层之上。",
     cleanup[stack].zh,
   ];
@@ -219,7 +219,7 @@ function compactRules(
       `- One file only: \`${spec.stacks[stack].files[0]}\`; keep it self-contained with no imports from the project's content/ directory.`,
       "- Use the native View Transitions API and the Web Animations API; do not add animation libraries.",
       `- Keep the ${n(values.duration)}ms ease-out circle on \`::view-transition-new(root)\`; theme is written to \`${C.attribute}\` and localStorage in the same callback as the DOM update.`,
-      "- Rapid clicks use `skipTransition()`; reduced motion applies the final theme in one frame; keyboard activation works with a visible focus ring.",
+      "- Rapid clicks increment a sequence guard, cancel pending fades and use `skipTransition()`; stale handlers do not commit. Reduced motion applies the final theme in one frame; keyboard activation works with a visible focus ring.",
       "- Use the exact values from the spec; no placeholders, no TODOs.",
     ];
   }
@@ -227,7 +227,7 @@ function compactRules(
     `- 只写一个文件：\`${spec.stacks[stack].files[0]}\`；组件自包含，不要 import 项目 content/ 目录里的内容。`,
     "- 使用原生 View Transitions API 与 Web Animations API，不要新增动画库。",
     `- 保持 ${n(values.duration)}ms 的 ease-out 圆形扩散作用在 \`::view-transition-new(root)\` 上；主题在 DOM 更新的同一个回调里写入 \`${C.attribute}\` 与 localStorage。`,
-    "- 连点用 `skipTransition()`；reduced motion 在一帧内应用最终主题；键盘可操作并有可见焦点环。",
+    "- 连点递增 sequence 守卫、取消未完成的淡入并用 `skipTransition()`；旧处理不得提交主题。reduced motion 在一帧内应用最终主题；键盘可操作并有可见焦点环。",
     "- 数值必须与规格完全一致；不要占位符，不要 TODO。",
   ];
 }
@@ -235,9 +235,9 @@ function compactRules(
 function taskSentence(values: ThemeRevealValues, lang: Locale): string {
   const duration = n(values.duration);
   if (lang === "en") {
-    return `Implement a theme reveal: one click flips between light and dark, and the new theme is revealed by a circular clip-path expanding from the click point over ${duration}ms with ease-out. The animation runs on the \`::view-transition-new(root)\` snapshot while the old frame stays still. Without the View Transitions API the theme switches instantly, with an optional ${n(C.fade.duration)}ms fade. The component defaults to \`<html>\` but accepts a target element and an \`onThemeChange\` callback so a single stage can be toggled.`;
+    return `Implement a theme reveal: one click flips between light and dark, and the new theme is revealed by a circular clip-path expanding from the click point over ${duration}ms with ease-out. The animation runs on the \`::view-transition-new(root)\` snapshot while the old frame stays still. Rapid clicks cancel the running transition and any fallback fade, and a stale update callback never commits the theme. Without the View Transitions API the theme switches instantly, with an optional ${n(C.fade.duration)}ms fade. The component defaults to \`<html>\` but accepts a target element and an \`onThemeChange\` callback so a single stage can be toggled.`;
   }
-  return `实现圆形主题揭示：一次点击在明暗之间切换，新主题以圆形 clip-path 从点击位置扩散，${duration}ms、ease-out；动画作用在 \`::view-transition-new(root)\` 的快照上，旧画面保持静止。浏览器不支持 View Transitions 时直接切换，可选 ${n(C.fade.duration)}ms 淡入。组件默认作用于 \`<html>\`，也接受 target 元素与 \`onThemeChange\` 回调，因此可以只切换某个舞台。`;
+  return `实现圆形主题揭示：一次点击在明暗之间切换，新主题以圆形 clip-path 从点击位置扩散，${duration}ms、ease-out；动画作用在 \`::view-transition-new(root)\` 的快照上，旧画面保持静止。连点会取消正在运行的过渡与降级淡入，旧 sequence 的更新回调不得再提交主题。浏览器不支持 View Transitions 时直接切换，可选 ${n(C.fade.duration)}ms 淡入。组件默认作用于 \`<html>\`，也接受 target 元素与 \`onThemeChange\` 回调，因此可以只切换某个舞台。`;
 }
 
 export function buildThemeRevealPrompt({

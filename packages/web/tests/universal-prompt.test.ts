@@ -102,8 +102,8 @@ test("magnetic universal prompts keep the formula, tuned precision and disabled 
     for (const value of ["185", "23px", "330", "17", "1.075", "0.35", "370px", "0.98"]) {
       assert.ok(prompt.includes(value), `${lang}: missing magnetic detail ${value}`);
     }
-    assert.match(prompt, /strength = \(1 − min\(/);
-    assert.match(prompt, /\^ 1\.6/);
+    assert.match(prompt, /weight = 2\.117 × \(1 − t\^3\)/);
+    assert.match(prompt, /t = min\(/);
     assert.ok(prompt.includes(lang === "zh" ? "光晕：不要做" : "Glow: none"));
 
     const zeroPull = universal("magnetic-button", lang, "full", { pull: 0 });

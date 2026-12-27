@@ -12,6 +12,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${SITE_URL}/`,
       lastModified: BUILD_TIME,
     },
+    {
+      url: `${SITE_URL}/effects`,
+      lastModified: BUILD_TIME,
+    },
     ...liveModules.map((module) => ({
       url: `${SITE_URL}/effects/${module.spec.slug}`,
       lastModified: BUILD_TIME,

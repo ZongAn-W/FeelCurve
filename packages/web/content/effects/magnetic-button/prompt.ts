@@ -42,53 +42,54 @@ function readValues(params: Params): MagneticValues {
 }
 
 function specLines(p: MagneticValues, lang: Locale): string[] {
+  const peak = formatNumber(B.peakScale, 3);
   const glowEn = p.glow
-    ? `- Glow: a ${B.glow.diameter}px radial gradient \`${B.glow.color}\` centered on the pointer inside the button; opacity springs 0 → 1 on pointerenter and back to 0 on pointerleave.`
-    : "- Glow: none — do not add a glow layer.";
+    ? `- Glow: a fixed ${B.glow.diameter}px radial gradient \`${B.glow.color}\` moved inside the button via \`transform\` (never repainting \`background\` per frame); opacity springs to ${B.glow.fieldOpacity} × (1 − t) while approaching inside the field, 1 while hovering the button, and 0 on pointerleave.`
+    : "- Glow: none. Do not add a glow layer.";
   const glowZh = p.glow
-    ? `- 光晕：按钮内叠加 ${B.glow.diameter}px 的径向渐变 \`${B.glow.color}\`，圆心跟随指针；opacity 在指针进入时弹到 1，离开时弹回 0。`
+    ? `- 光晕：按钮内放一个固定 ${B.glow.diameter}px 径向渐变 \`${B.glow.color}\` 图层，仅用 \`transform\` 跟随指针移动（不逐帧改写 \`background\`）；指针在磁场靠近时 opacity 平滑升至 ${B.glow.fieldOpacity} × (1 − t)，悬停按钮本体时升至 1，离开磁场弹回 0。`
     : "- 光晕：不要做。";
 
   if (lang === "en") {
     return [
-      `- Field radius: ${n(p.radius)}px from the center of the button.`,
-      `- Pull strength: strength = (1 − min(distance / ${n(p.radius)}, 1)) ^ ${B.falloff}; offset = direction × strength × ${n(p.pull)}px.`,
-      `- Spring, used for both follow and release: stiffness ${n(p.stiffness)}, damping ${n(p.damping)}, mass ${B.mass}. The release travels back through the same spring — no CSS transition, no easing curve.`,
-      `- Hover scale: ${n(p.scale)} (spring: stiffness ${B.hoverSpring.stiffness}, damping ${B.hoverSpring.damping}, mass ${B.mass}).`,
+      `- Field radius: ${n(p.radius)}px from the rest center of the static field wrapper.`,
+      `- Pull curve (continuous through center and field edge): t = min(distance / ${n(p.radius)}, 1); weight = ${peak} × (1 − t^${B.falloff}); offset = (delta / ${n(p.radius)}) × weight × ${n(p.pull)}px. This yields 0 at the center with no singularity, peaks at exactly ${n(p.pull)}px near 0.63 × radius, and tapers smoothly to 0 at the rim.`,
+      `- Spring, used continuously for both follow and release: stiffness ${n(p.stiffness)}, damping ${n(p.damping)}, mass ${B.mass}. Steer the running spring in place rather than restarting it on every pointermove; no CSS transition and no easing curve.`,
+      `- Hover scale: ${n(p.scale)} while hovering the button itself (spring: stiffness ${B.hoverSpring.stiffness}, damping ${B.hoverSpring.damping}, mass ${B.mass}); return to 1 when leaving the button, even while still inside the outer field.`,
       `- Label parallax: the label offset is ${B.labelFollow} × the button offset, driven by the same spring.`,
       glowEn,
-      `- Button visuals: height ${B.button.height}px, padding 0 ${B.button.paddingX}px, border-radius ${B.button.radius}px, background ${B.button.bg}, color ${B.button.fg}, font-size ${B.button.fontSize}px, font-weight ${B.button.fontWeight}, letter-spacing ${B.button.letterSpacing}, cursor pointer.`,
-      `- Field wrapper: fixed ${n(p.radius * 2)}px × ${n(p.radius * 2)}px, centers the button, and never changes size while the button moves.`,
+      `- Button visuals: height ${B.button.height}px, padding 0 ${B.button.paddingX}px, border-radius ${B.button.radius}px, background ${B.button.bg}, color ${B.button.fg}, font-size ${B.button.fontSize}px, font-weight ${B.button.fontWeight}, letter-spacing ${B.button.letterSpacing}, whitespace nowrap, cursor pointer.`,
+      `- Field wrapper: fixed ${n(p.radius * 2)}px × ${n(p.radius * 2)}px circular hit area (\`border-radius: 9999px\`), centers the button, and never changes size while the button moves.`,
       "- Only `transform` and `opacity` may be animated.",
     ];
   }
 
   return [
-    `- 磁场半径：以按钮中心为圆心 ${n(p.radius)}px。`,
-    `- 吸附强度：strength = (1 − min(距离 / ${n(p.radius)}, 1)) ^ ${B.falloff}；偏移 = 方向 × strength × ${n(p.pull)}px。`,
-    `- 弹簧，跟随与回弹共用：刚度 ${n(p.stiffness)}、阻尼 ${n(p.damping)}、质量 ${B.mass}。回弹必须由同一个弹簧驱动，不允许用 CSS transition 或缓动曲线替代。`,
-    `- 悬停缩放：${n(p.scale)}（弹簧：刚度 ${B.hoverSpring.stiffness}、阻尼 ${B.hoverSpring.damping}、质量 ${B.mass}）。`,
-    `- 文字视差：内部文字的偏移 = 按钮偏移 × ${B.labelFollow}，由同一个弹簧驱动。`,
+    `- 磁场半径：以静态磁场容器中心为圆心 ${n(p.radius)}px。`,
+    `- 吸附曲线（中心与边界连续无跳变）：t = min(距离 / ${n(p.radius)}, 1)；weight = ${peak} × (1 − t^${B.falloff})；偏移 = (位移向量 / ${n(p.radius)}) × weight × ${n(p.pull)}px。中心处偏移为 0 且无奇点，在约 0.63 × 半径处精确达到 ${n(p.pull)}px，到外圈边界平滑归 0。`,
+    `- 弹簧，跟随与回弹共用：刚度 ${n(p.stiffness)}、阻尼 ${n(p.damping)}、质量 ${B.mass}。高频移动时原地更新运行中弹簧的目标以保留速度，禁止用 CSS transition 或缓动曲线替代。`,
+    `- 悬停缩放：指针停在按钮本体上时缩放到 ${n(p.scale)}（弹簧：刚度 ${B.hoverSpring.stiffness}、阻尼 ${B.hoverSpring.damping}、质量 ${B.mass}）；移出按钮本体即回 1，即使仍在外层磁场内。`,
+    `- 文字视差：内部文字偏移 = 按钮偏移 × ${B.labelFollow}，由同一个弹簧驱动。`,
     glowZh,
-    `- 按钮视觉：高 ${B.button.height}px，左右内边距 ${B.button.paddingX}px，圆角 ${B.button.radius}px，背景 ${B.button.bg}，文字颜色 ${B.button.fg}，字号 ${B.button.fontSize}px，字重 ${B.button.fontWeight}，字距 ${B.button.letterSpacing}，光标 pointer。`,
-    `- 磁场容器：固定 ${n(p.radius * 2)}px × ${n(p.radius * 2)}px，按钮在其中居中；按钮移动时容器尺寸不变。`,
+    `- 按钮视觉：高 ${B.button.height}px，左右内边距 ${B.button.paddingX}px，圆角 ${B.button.radius}px，背景 ${B.button.bg}，文字颜色 ${B.button.fg}，字号 ${B.button.fontSize}px，字重 ${B.button.fontWeight}，字距 ${B.button.letterSpacing}，禁止换行，光标 pointer。`,
+    `- 磁场容器：固定 ${n(p.radius * 2)}px × ${n(p.radius * 2)}px 圆形热区（\`border-radius: 9999px\`），按钮在其中居中；按钮移动时容器尺寸不变。`,
     "- 只允许动画 `transform` 与 `opacity`。",
   ];
 }
 
 function behaviorLines(stack: PromptStack, lang: Locale): string[] {
   const en: string[] = [
-    "- Bind Pointer Events on the field wrapper (not mouse events). Read the button's rect on pointerenter and when a pointermove interaction begins — parents can scroll.",
-    "- pointerleave: spring back to offset 0 immediately. The button must never stay offset.",
-    `- \`event.pointerType === "touch"\`: no magnetic pull; press feedback scale ${B.touchScale} on pointerdown, back to 1 on pointerup / pointercancel.`,
+    "- Bind Pointer Events on the circular field wrapper (not mouse events). Always measure the static field wrapper's rect (never the moving button) so the rest center never drifts during mid-spring re-entry or page scroll.",
+    "- pointerleave / pointercancel on the field: spring back to offset 0, scale 1, and glow opacity 0 immediately. The button must never stay offset.",
+    `- Press feedback: on primary mouse pointerdown, touch pointerdown, or keyboard Enter/Space, spring scale to ${B.touchScale}; on release, return to the hover scale if still hovered by a non-touch pointer, otherwise 1. \`event.pointerType === "touch"\` never applies magnetic pull.`,
     "- The wrapper must not swallow clicks: clicking the button still fires its onClick, and the button keeps `type=\"button\"`.",
     "- Keyboard: the button is focusable; focus-visible outline 2px #C9F45A with 3px offset; no movement on focus.",
     "- `prefers-reduced-motion: reduce`: no pull, no scale, no glow animation; keep hover and focus styling.",
   ];
   const zh: string[] = [
-    "- 用 Pointer Events 绑定在磁场容器上（不要用 mouse 事件）；在 pointerenter 和每次 pointermove 交互开始时读取按钮 rect——父容器可能滚动。",
-    "- pointerleave：立刻用弹簧回到偏移 0，按钮绝不允许停在偏移状态。",
-    `- \`event.pointerType === "touch"\` 时不吸附；按下缩放 ${B.touchScale}，抬起 / 取消时回 1。`,
+    "- 用 Pointer Events 绑定在圆形磁场容器上（不要用 mouse 事件）；始终读取静态磁场容器的 rect 计算中心，不要读正在运动中的按钮 rect，避免回弹中途再次进入或页面滚动导致中心漂移。",
+    "- 磁场容器触发 pointerleave / pointercancel 时，立刻用弹簧把偏移归 0、缩放归 1、光晕归 0，按钮绝不允许停在偏移状态。",
+    `- 按压反馈：鼠标主按键按下、触屏按下或键盘 Enter/Space 按下时，缩放弹至 ${B.touchScale}；松手时若非触屏指针仍在按钮上则回到悬停缩放，否则回 1。\`event.pointerType === "touch"\` 时不吸附。`,
     "- 容器不能吞掉点击：点击按钮仍然触发它的 onClick，按钮保留 `type=\"button\"`。",
     "- 键盘：按钮可聚焦；focus-visible 显示 2px #C9F45A、外扩 3px 的描边；聚焦时不产生位移。",
     "- `prefers-reduced-motion: reduce` 时禁用吸附、缩放与光晕动画，但保留 hover / focus 样式。",

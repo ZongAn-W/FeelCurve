@@ -95,6 +95,25 @@
   border-top: 1px solid var(--border);
 }
 
+.item {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  color: var(--ink-secondary);
+  font-size: 12.5px;
+  font-weight: 500;
+  text-align: left;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.item:hover {
+  background: var(--surface-subtle);
+  color: var(--ink);
+}
+
 .error {
   padding: 8px 14px;
   color: var(--danger);

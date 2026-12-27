@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/providers/AuthProvider";
@@ -93,6 +94,14 @@ export function AccountMenu({ user }: { user: AuthUser }) {
             <p className={styles.email}>{user.email}</p>
             {user.github ? <p className={styles.github}>GITHUB / VERIFIED</p> : null}
           </div>
+          <div className={styles.separator} />
+          <Link
+            href="/favorites"
+            onClick={() => setOpen(false)}
+            className={styles.item}
+          >
+            {t.auth.favorites}
+          </Link>
           <div className={styles.separator} />
           {error ? (
             <p className={styles.error} role="alert">

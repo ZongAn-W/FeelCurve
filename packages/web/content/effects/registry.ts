@@ -1,3 +1,8 @@
+import { scrollTextReveal } from "./scroll-text-reveal";
+import { scrollCardStack } from "./scroll-card-stack";
+import { scrollParallax } from "./scroll-parallax";
+import { scrollImageZoom } from "./scroll-image-zoom";
+import { autoHideNav } from "./auto-hide-nav";
 import { animatedNumber } from "./animated-number";
 import { digitRoller } from "./digit-roller";
 import { dockMagnification } from "./dock-magnification";
@@ -43,6 +48,11 @@ export const effectModules: EffectModule[] = [
   textScramble,
   likeBurst,
   swipeStack,
+  scrollTextReveal,
+  scrollCardStack,
+  scrollParallax,
+  scrollImageZoom,
+  autoHideNav,
 ];
 
 // Fail at import time (dev and production build) if the two lists drift.

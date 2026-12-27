@@ -1,4 +1,4 @@
-"""Build the small, self-hosted WOFF2 fonts used by the Swiss shell.
+"""Build the small, self-hosted WOFF2 fonts used by the site.
 
 The Fontsource packages ship every CJK glyph in each static weight. The site's
 copy and interaction demos only need the glyphs present in the web source.
@@ -20,7 +20,7 @@ from fontTools.ttLib import TTFont
 
 ROOT = Path(__file__).resolve().parents[3]
 WEB = ROOT / "packages" / "web"
-OUT = WEB / "app" / "(swiss)" / "fonts"
+OUT = WEB / "app" / "(site)" / "fonts"
 SOURCE = ROOT / "node_modules" / "@fontsource"
 
 FONTS = [

@@ -51,6 +51,12 @@ export const animatedNumberSpec: EffectSpec = {
       label: { zh: "千分位", en: "Thousands separators" },
       default: ANIMATED_NUMBER.defaults.separators,
     },
+    {
+      kind: "boolean",
+      key: "adaptiveDuration",
+      label: { zh: "自适应时长", en: "Adaptive duration" },
+      default: ANIMATED_NUMBER.defaults.adaptiveDuration,
+    },
   ],
   stacks: {
     react: {
@@ -71,6 +77,7 @@ export const animatedNumberSpec: EffectSpec = {
           "hook 用 ref 保存当前显示值、起始值、起始时间与 rAF id；target 变化时把「当前显示值」作为新起点（中途换目标从当前值改道），再开一轮 requestAnimationFrame。",
           `进度按自实现 ${ANIMATED_NUMBER.easing} 求值：先 Newton 迭代（最多 ${ANIMATED_NUMBER.solver.maxIterations} 次、ε=${ANIMATED_NUMBER.solver.epsilon}）解 x → t，再算 y；每帧 value = from + (to − from) × y，进度到 1 时直接写 to。`,
           "格式化：非有限值原样 `String(value)`；否则 `toFixed(precision)` 后按 separators 插千分位，并用 `tabular-nums` 固定数字宽度。",
+          "开启 `adaptiveDuration` 时，补间时长变为 `round(duration × (0.4 + 0.6 × min(1, sqrt(d))))`，其中 `d = |target − shown| / max(1, |shown|, |target|)`；`duration` 此时表示最长时长。相等直接结束，非有限目标直接显示；小数位与千分位只改变格式，不重启计时。",
           "卸载时 cancelAnimationFrame；`prefers-reduced-motion` 命中时一次写入终值、不启动 rAF；首帧不播动画，只响应之后的 value 变化。",
         ],
         en: [
@@ -78,6 +85,7 @@ export const animatedNumberSpec: EffectSpec = {
           "Keep the displayed value, tween origin, start timestamp and rAF id in refs. When `target` changes, take the value currently on screen as the new origin (retarget mid-flight) and start a fresh requestAnimationFrame loop.",
           `Evaluate the hand-written ${ANIMATED_NUMBER.easing} curve: Newton iteration (max ${ANIMATED_NUMBER.solver.maxIterations} steps, ε=${ANIMATED_NUMBER.solver.epsilon}) solves x → t, then y is read from the curve. Each frame renders from + (to − from) × y; at progress 1 write \`to\` exactly.`,
           "Formatting: pass non-finite values through as `String(value)`; otherwise `toFixed(precision)` then insert thousand separators when `separators` is on, and set `tabular-nums` so digit width stays constant.",
+          "With `adaptiveDuration`, use `round(duration × (0.4 + 0.6 × min(1, sqrt(d))))` where `d = |target − shown| / max(1, |shown|, |target|)`; here `duration` is the maximum. Equal values finish at once, non-finite targets render directly, and precision or separators change formatting without restarting the timer.",
           "Cancel the rAF on unmount; with `prefers-reduced-motion` write the final value once and never start rAF; do not animate the first render, only later `value` changes.",
         ],
       },
@@ -180,20 +188,20 @@ export const animatedNumberSpec: EffectSpec = {
   },
   checklist: {
     zh: [
-      "补间时长严格等于 duration（默认 420ms）：200ms / 1200ms 两端都能正常起止；小数位与千分位显示符合 precision / separators。",
-      "从旧值数到新值时，60–80ms 处的显示值严格大于起始值且严格小于结束值，不是瞬间跳变。",
+      "默认补间时长等于 duration（默认 420ms）；开启 adaptiveDuration 时按距离公式缩短且不超过 duration，相等直接结束，非有限值直接显示。",
+      "从旧值数到新值时，补间中途的显示值严格位于起点与终点之间，不会瞬间跳变；小数位、千分位和尺寸稳定。",
       "结束帧显示值精确等于目标值；没有残留的 rAF，也没有残留的内联 transform / 动画样式。",
       "数字使用 tabular-nums 且容器宽度固定：滚动全程 boundingBox 稳定，不抖动、不换行。",
-      "prefers-reduced-motion 时目标变化在 ≤1ms 内直接落到最终值，不启动 rAF。",
+      "prefers-reduced-motion 生效时（包括补间中途开启）在 ≤1ms 内直接落到最终值，不残留 rAF；格式化的 precision 夹在 0–2。",
       "键盘可完成 Demo 里的全部操作（Tab 聚焦、Enter / Space 触发），焦点环清晰可见。",
       "0 console 报错；中途切换目标不抛错；卸载后不再更新状态、没有残留的 rAF 回调。",
     ],
     en: [
-      "The tween lasts exactly `duration` (default 420ms) at both ends of its 200–1200ms range, and the display follows `precision` / `separators`.",
-      "While counting from the old value to the new one, the display 60–80ms in is strictly greater than the origin and strictly lower than the destination — never an instant jump.",
+      "By default the tween lasts exactly `duration` (default 420ms); with `adaptiveDuration`, it shortens by the distance formula and never exceeds `duration`, equal values finish at once, and non-finite targets render directly.",
+      "While counting from the old value to the new one, the display stays strictly between origin and destination mid-tween instead of jumping; precision, separators, and width stay stable.",
       "The final frame equals the target exactly, with no rAF still pending and no leftover inline transform / animation styles.",
       "Digits use tabular-nums inside a fixed-width box, so the demo's bounding box stays stable for the whole count and never wraps.",
-      "Under prefers-reduced-motion the change lands on the final value in ≤1ms without starting a rAF loop.",
+      "Under prefers-reduced-motion (including when it turns on mid-tween) the change lands on the final value in ≤1ms with no rAF left pending; formatted precision is clamped to 0–2.",
       "Every demo control is keyboard operable (Tab to focus, Enter / Space to activate) with a clearly visible focus ring.",
       "Zero console errors; retargeting mid-flight never throws; after unmount nothing updates state and no rAF callback is left behind.",
     ],

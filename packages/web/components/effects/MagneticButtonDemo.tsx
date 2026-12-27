@@ -24,7 +24,10 @@ export function MagneticButtonDemo({
       className="relative grid place-items-center"
       style={{ width: radius * 2, height: radius * 2 }}
     >
-      <div className="pointer-events-none absolute inset-0 rounded-full border border-dashed border-white/[0.08]" />
+      <div
+        className="pointer-events-none absolute inset-0 rounded-full border border-dashed"
+        style={{ borderColor: "var(--color-line, rgba(255, 255, 255, 0.1))" }}
+      />
       <MagneticButton
         radius={radius}
         pull={readNumber(params, "pull", MAGNETIC.defaults.pull)}
