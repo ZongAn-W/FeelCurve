@@ -8,7 +8,7 @@ let totals = empty;
 const listeners = new Set<() => void>();
 const pending = new Map<string, Promise<void>>();
 const loaded = new Map<string, number>();
-const recent = new Map<string, number>();
+const browserKey = "fc-copy-browser";
 
 function subscribe(listener: () => void) {
   listeners.add(listener);
@@ -39,7 +39,7 @@ function merge(key: string, values: Record<string, unknown>) {
 async function request(slug: string, body?: string) {
   const path = slug ? "/" + encodeURIComponent(slug) : "";
   const response = await fetch(base + path + "/copies", {
-    credentials: "omit",
+    credentials: body ? "include" : "omit",
     referrerPolicy: "no-referrer",
     cache: "no-store",
     signal: AbortSignal.timeout(5000),
@@ -87,21 +87,33 @@ export function useCopyCounts(slug = "") {
   return counts;
 }
 
-export function recordPromptCopy(meta: CopyAnalytics, revision: number) {
+export function recordPromptCopy(meta: CopyAnalytics) {
   const { slug, surface, stack, variant, lang } = meta;
-  const now = Date.now();
-  for (const [key, until] of recent) if (until <= now) recent.delete(key);
-  // All buttons share this guard. The local revision never leaves the page.
-  const key = [slug, stack, variant, lang, revision].join(":");
-  if (recent.has(key)) return;
-  recent.set(key, now + 2000);
   trackEvent("copy_prompt", { slug, surface, stack, variant, lang });
   void sendCopy(slug, stack, variant, lang).catch(() => {
     // Clipboard success is independent of telemetry. Never retry an ambiguous write.
   });
 }
 
+function browserIdForCopy() {
+  try {
+    const existing = localStorage.getItem(browserKey);
+    if (existing && /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(existing)) {
+      return existing;
+    }
+    const id = crypto.randomUUID();
+    localStorage.setItem(browserKey, id);
+    return id;
+  } catch {
+    // Without durable storage, guest copies contribute only to raw totals.
+    return undefined;
+  }
+}
+
 async function sendCopy(slug: string, stack: string, variant: string, lang: string) {
   const requestId = crypto.randomUUID();
-  await request(slug, JSON.stringify({ stack, variant, lang, requestId }));
+  const browserId = navigator.locks
+    ? await navigator.locks.request(browserKey, browserIdForCopy)
+    : browserIdForCopy();
+  await request(slug, JSON.stringify({ stack, variant, lang, requestId, browserId }));
 }

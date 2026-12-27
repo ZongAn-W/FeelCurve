@@ -49,14 +49,7 @@ export function CopyButton({
     const ok = await writeTextToClipboard(text);
     setStatus(ok ? "copied" : "failed");
 
-    if (ok && analytics) {
-      // Compare content across buttons without retaining the prompt or pasted code.
-      let revision = 0;
-      for (let i = 0; i < text.length; i++) {
-        revision = (Math.imul(31, revision) + text.charCodeAt(i)) | 0;
-      }
-      recordPromptCopy(analytics, revision);
-    }
+    if (ok && analytics) recordPromptCopy(analytics);
   }, [analytics, text]);
 
   return (

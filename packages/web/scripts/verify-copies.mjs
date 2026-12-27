@@ -33,7 +33,7 @@ page.on("request", async (req) => {
   if (url.startsWith("http") && !local(url)) return req.abort();
   if (!url.endsWith("/copies") || req.method() === "OPTIONS") return req.continue();
   const write = req.method() === "POST";
-  if (write) posts.push({ body: JSON.parse(req.postData()), headers: req.headers() });
+  if (write) posts.push({ body: JSON.parse(req.postData()), referrer: req.headers().referer });
   else reads.push(url);
   if (mode === "offline") return req.abort();
   if (mode === "live") return req.continue();
@@ -41,7 +41,7 @@ page.on("request", async (req) => {
   const value = mode === "zero" ? 0 : 12866;
   if (mode === "race" && !write) await delay(800);
   return req.respond({ status: 200, contentType: "application/json",
-    headers: { "access-control-allow-origin": base },
+    headers: { "access-control-allow-origin": base, "access-control-allow-credentials": "true" },
     body: JSON.stringify(batch ? { counts: { "magnetic-button": value } } :
       { slug: "magnetic-button", count: mode === "race" && !write ? 1 : value }),
   });
@@ -53,8 +53,12 @@ async function visit(path, selector) {
   await page.evaluate(() => document.fonts.ready);
 }
 async function copied(selector) {
+  const sent = posts.length;
   await page.click(selector);
   await page.waitForSelector(selector + '[data-copy-status="copied"]');
+  if (await page.$('[role=tab][id$="-tab-source"][aria-selected=true]')) return;
+  for (let i = 0; i < 100 && posts.length === sent; i++) await delay(20);
+  assert.equal(posts.length, sent + 1);
 }
 async function expectCount(n) {
   await page.waitForSelector('[data-copy-count="' + n + '"]');
@@ -101,30 +105,34 @@ try {
   assert.ok(await page.evaluate(async () => (await navigator.clipboard.readText()).length > 400));
   await copied(panel);
   await expectCount(initial + 1);
-  assert.equal(posts.length, 1);
+  assert.equal(posts.length, 2);
+  assert.equal(posts[0].body.browserId, posts[1].body.browserId);
+  assert.notEqual(posts[0].body.requestId, posts[1].body.requestId);
   await page.focus("input[type=range]");
   await page.keyboard.press("ArrowRight");
   await page.waitForSelector(panel + '[data-copy-status="idle"]');
   await copied(panel);
-  await expectCount(initial + 2);
-  assert.equal(posts.length, 2);
-  assert.deepEqual(await page.evaluate(() => window.events.map((e) => e.data.surface)), ["effect_desktop", "prompt_panel"]);
+  await expectCount(initial + 1);
+  assert.equal(posts.length, 3);
+  assert.deepEqual(await page.evaluate(() => window.events.map((e) => e.data.surface)), ["effect_desktop", "prompt_panel", "prompt_panel"]);
+  assert.ok(await page.evaluate(() => window.events.every((e) => !("browserId" in e.data))));
   await page.goBack();
-  await page.waitForSelector(card + ' [data-copy-count="' + (initial + 2) + '"]');
+  await page.waitForSelector(card + ' [data-copy-count="' + (initial + 1) + '"]');
   await page.reload({ waitUntil: "domcontentloaded" });
-  await expectCount(initial + 2);
+  await expectCount(initial + 1);
   assert.ok(page.url().includes("sort=copies"));
   console.log("PASS real clipboard, exclusions, duplicate, tuning, navigation, refresh and batch");
 
   await visit(detail + "?stack=vue&variant=retrofit&lang=en", "[data-retrofit-source]");
   await page.type("[data-retrofit-source]", "private-input-marker");
   await copied(panel);
-  await expectCount(initial + 3);
+  await expectCount(initial + 1);
   assert.equal(posts.at(-1).body.variant, "retrofit");
   assert.equal(posts.at(-1).body.stack, "vue");
-  for (const { body, headers } of posts) {
-    assert.deepEqual(Object.keys(body).sort(), ["lang", "requestId", "stack", "variant"]);
-    assert.ok(!headers.referer && !headers.cookie && !JSON.stringify(body).includes("private-input-marker"));
+  for (const { body, referrer } of posts) {
+    assert.deepEqual(Object.keys(body).sort(), ["browserId", "lang", "requestId", "stack", "variant"]);
+    assert.equal(body.browserId, posts[0].body.browserId);
+    assert.ok(!referrer && !JSON.stringify(body).includes("private-input-marker"));
   }
   await page.evaluate(() => {
     Object.defineProperty(navigator, "clipboard", { value: { writeText: async () => { throw Error(); } } });
@@ -132,7 +140,7 @@ try {
   });
   await page.click(copy);
   await page.waitForSelector("[data-copy-status=failed]");
-  assert.equal(posts.length, 3);
+  assert.equal(posts.length, 4);
 
   const api = new URL(reads[0]).origin;
   assert.ok(local(api));
@@ -152,12 +160,19 @@ try {
     await page.click(button);
     await page.waitForSelector(button + '[aria-pressed="true"]:enabled');
   }
-  await copied(copy);
-  await expectCount(initial + 4);
-  assert.ok(!posts.at(-1).headers.cookie);
+  // The first signed-in copy claims the guest credit. A new browser ID must
+  // still resolve to this account when the session is present.
+  for (const newBrowser of [false, true]) {
+    if (newBrowser) await page.evaluate(() => localStorage.removeItem("fc-copy-browser"));
+    const saved = page.waitForResponse((r) => r.url().endsWith("/copies") && r.request().method() === "POST");
+    await copied(copy);
+    assert.equal((await (await saved).json()).count, initial + 1);
+  }
+  assert.notEqual(posts.at(-1).body.browserId, posts[0].body.browserId);
   await page.reload({ waitUntil: "domcontentloaded" });
   await page.waitForSelector('[data-reaction=favorite][aria-pressed="true"]');
   await page.waitForSelector('[data-reaction=like][aria-pressed="true"]');
+  await expectCount(initial + 1);
   console.log("PASS local registration, login, authenticated copy, favorite and like");
   mode = "offline";
   await visit(detail, copy);

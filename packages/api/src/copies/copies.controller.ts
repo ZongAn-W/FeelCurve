@@ -1,6 +1,8 @@
 import { Body, Controller, Get, Header, HttpCode, Param, Post, Req } from "@nestjs/common";
 import type { Request } from "express";
 import { isIP } from "node:net";
+import { JwtService } from "@nestjs/jwt";
+import { readSessionUserId } from "../auth/session";
 import { CopiesService } from "./copies.service";
 
 function clientAddress(request: Request) {
@@ -15,7 +17,10 @@ function clientAddress(request: Request) {
 
 @Controller("effects")
 export class CopiesController {
-  constructor(private readonly copies: CopiesService) {}
+  constructor(
+    private readonly copies: CopiesService,
+    private readonly jwt: JwtService,
+  ) {}
 
   @Get("copies")
   @Header("Cache-Control", "no-store")
@@ -31,7 +36,8 @@ export class CopiesController {
 
   @Post(":slug/copies")
   @HttpCode(200)
-  record(@Param("slug") slug: string, @Body() body: unknown, @Req() request: Request) {
-    return this.copies.record(slug, body, clientAddress(request));
+  async record(@Param("slug") slug: string, @Body() body: unknown, @Req() request: Request) {
+    const userId = await readSessionUserId(request, this.jwt);
+    return this.copies.record(slug, body, clientAddress(request), userId);
   }
 }
