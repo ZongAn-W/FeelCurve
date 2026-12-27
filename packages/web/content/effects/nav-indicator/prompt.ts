@@ -1,3 +1,4 @@
+import { componentPrompt } from "../shared/component-prompt";
 import { assembleUniversal } from "../shared/universal-prompt";
 import type { Locale } from "@/lib/i18n";
 import {
@@ -261,6 +262,63 @@ function compactRules(
   return lang === "en" ? en : zh;
 }
 
+// Ink uses a clipped dot rather than a tab-width CSS transition.
+const inkPrompt = componentPrompt(
+  {
+    ...spec,
+    tagline: {
+      zh: "横划标签时墨滴拉长，松手后在选中项下方收圆",
+      en: "Swipe across tabs to stretch a drop and release to settle it under the selection",
+    },
+    stacks: {
+      react: {
+        ...spec.stacks.react,
+        notes: {
+          zh: ["在 useLayoutEffect 里测量标签，用 ref 保留当前动画帧。"],
+          en: ["Measure tabs in useLayoutEffect and keep the frame ID in a ref."],
+        },
+      },
+      vue: {
+        ...spec.stacks.vue,
+        notes: {
+          zh: ["用模板引用测量标签，在 nextTick 后重新定位。"],
+          en: ["Measure template refs and realign after nextTick."],
+        },
+      },
+      vanilla: {
+        ...spec.stacks.vanilla,
+        notes: {
+          zh: ["按实例保存指针和帧编号，提供 select 和 destroy。"],
+          en: ["Keep pointer and frame IDs per instance and expose select and destroy."],
+        },
+      },
+      gsap: {
+        ...spec.stacks.gsap,
+        notes: {
+          zh: ["用单个补间更新进度，改选时停止旧补间。"],
+          en: ["Tween a single progress value and kill the previous tween on retarget."],
+        },
+      },
+    },
+  },
+  {
+    geometry: {
+      zh: `只用一颗直径为 4 × thickness 的青柠色墨滴，中心对准标签底边中点。按 duration 毫秒移动，前 60% 拉长，随后收圆。用圆弧和二次曲线裁出细腰，拉伸量为距离的 ${B.ink.ratio * 100}%，上限为 ${B.ink.limit}px，elastic 开启时上限为 ${B.ink.elasticLimit}px。glow 控制微光。`,
+      en: `Center a single lime dot of diameter 4 × thickness on the bottom edge of the tab. Over duration milliseconds, stretch for 60% of the move and contract for the rest. Clip round ends and a narrow bridge with arcs and quadratic curves. Stretch by ${B.ink.ratio * 100}% of the distance up to ${B.ink.limit}px, or ${B.ink.elasticLimit}px with elastic on. Use glow to toggle the halo.`,
+    },
+    behavior: [
+      {
+        zh: `保留 tablist、tab 和焦点移动。横移至少 ${B.ink.swipeThreshold}px 后捕获指针，用 elementFromPoint 预览，松手确认一次。失焦或取消后复位。用当前矩形重定向，跟踪 ResizeObserver 与字体加载。`,
+        en: `Keep tablist, tab, and roving focus. Capture after ${B.ink.swipeThreshold}px of horizontal travel, preview via elementFromPoint, and commit once on release. Cancel on blur. Retarget from the current rectangle and track ResizeObserver and font changes.`,
+      },
+    ],
+    avoid: {
+      zh: "不要在预览时切换面板，也不要跨行播放动画。",
+      en: "Never switch panels while previewing or animate across rows.",
+    },
+  },
+);
+
 export function buildNavIndicatorPrompt({
   params,
   stack,
@@ -268,6 +326,9 @@ export function buildNavIndicatorPrompt({
   lang,
   existingSource = "",
 }: PromptArgs): string {
+  if (readBool(params, "ink", B.defaults.ink)) {
+    return inkPrompt({ params, stack, variant, lang, existingSource });
+  }
   const p = readValues(params);
   if (stack === "auto") {
     return assembleUniversal({

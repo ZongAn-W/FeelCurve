@@ -285,6 +285,11 @@ try {
     "scroll-parallax",
     "scroll-image-zoom",
     "auto-hide-nav",
+    "drag-stepper",
+    "elastic-slider",
+    "pull-to-refresh",
+    "magnetic-knob",
+    "range-slider",
   ];
 
   const cardTags = await page.$$eval("[data-effect-card]", (cards) =>

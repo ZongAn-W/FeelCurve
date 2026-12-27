@@ -18,7 +18,7 @@ export function getEffectGroup(spec: EffectSpec): Exclude<EffectGroup, "all"> {
   if (spec.category === "scroll") return "scroll";
   const tags = new Set(spec.tags.map((tag) => tag.toLowerCase()));
 
-  if (["button", "toggle", "hold"].some((tag) => tags.has(tag))) {
+  if (["button", "toggle", "hold", "slider", "knob"].some((tag) => tags.has(tag))) {
     return "buttons";
   }
   if (spec.category === "text" || tags.has("text")) return "text";
