@@ -148,11 +148,11 @@ export const effectCopy: Record<string, SearchCopy> = {
   "nav-indicator": {
     zh: {
       title: "导航滑动指示条 · 标签切换下划线动画 | FeelCurve",
-      description: "切换导航标签，观察下划线如何从当前项滑到下一项。调节滑动时长和指示条高度，试试弹性拉伸和边缘微光。",
+      description: "切换导航标签，观察下划线如何从当前项滑到下一项。调节滑动时长和指示条高度，试试弹性拉伸、微光和墨滴相连。",
     },
     en: {
       title: "Sliding Underline Animation for Navigation Tabs | FeelCurve",
-      description: "Switch tabs to slide the underline between labels. Adjust its height and speed, then try a stretch effect or a subtle glow.",
+      description: "Switch tabs to slide the underline between labels. Adjust its height and speed, then try elastic stretch, a subtle glow, or Ink Drops.",
     },
   },
   "modal-entrance": {
@@ -273,6 +273,56 @@ export const effectCopy: Record<string, SearchCopy> = {
     en: {
       title: "Auto-Hide Navigation Bar on Scroll | FeelCurve",
       description: "Scroll down to hide the header and up to bring it back. Set a threshold to ignore small movements and choose separate hide and reveal durations.",
+    },
+  },
+  "elastic-slider": {
+    zh: {
+      title: "弹性滑块 · 音量调节与边缘回弹 | FeelCurve",
+      description: "拖动音量滑块，试试拉过端点时的阻力。调整最大拉伸距离和回弹时长，查看实现源码并复制提示词。",
+    },
+    en: {
+      title: "Elastic Volume Slider with Edge Resistance | FeelCurve",
+      description: "Pull the volume slider past its limits. Tune the stretch and return duration, inspect the React source, and copy a prompt for your stack.",
+    },
+  },
+  "pull-to-refresh": {
+    zh: {
+      title: "下拉刷新 · 列表手势与刷新反馈 | FeelCurve",
+      description: "在列表顶部下拉并松手，试试不同的触发距离和复位时长。查看如何处理取消手势、重复刷新和键盘操作。",
+    },
+    en: {
+      title: "Pull to Refresh for Scrollable Lists | FeelCurve",
+      description: "Try a pull gesture at the top of a list. Tune the threshold and return duration and see how to handle cancellations and repeated requests.",
+    },
+  },
+  "magnetic-knob": {
+    zh: {
+      title: "磁吸旋钮 · 旋转选档与吸附动画 | FeelCurve",
+      description: "旋转增益旋钮，观察指针如何吸到最近一档。调整刻度跨度与吸附时长，复制支持键盘调节的旋钮提示词。",
+    },
+    en: {
+      title: "Magnetic Knob with Snap Points | FeelCurve",
+      description: "Turn the gain knob to preview a level and release to snap to a tick. Adjust the sweep and snap duration and copy a keyboard-accessible dial prompt.",
+    },
+  },
+  "range-slider": {
+    zh: {
+      title: "双环区间 · 双手柄价格滑块 | FeelCurve",
+      description: "分别拖动价格上下限，试试不同的最小间距和价格步长。查看两个手柄的键盘操作和边界处理源码。",
+    },
+    en: {
+      title: "Dual-Handle Price Range Slider | FeelCurve",
+      description: "Set a minimum gap and step size for a price range. Try both handles, test keyboard controls, and inspect how each limit constrains the other.",
+    },
+  },
+  "drag-stepper": {
+    zh: {
+      title: "拖动加减计数器 · 预览并调整数量 | FeelCurve",
+      description: "左右拖动数字预览新数量，松手确认，拖回中间撤销。试试不同的触发距离、回中时长和数值步长，复制适合购物车的交互提示词。",
+    },
+    en: {
+      title: "Drag Stepper for Quantity Controls | FeelCurve",
+      description: "Drag to preview a quantity, release to confirm, or pull back to cancel. Tune the threshold, return duration, and step size for a shopping cart.",
     },
   },
 };

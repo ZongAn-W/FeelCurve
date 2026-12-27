@@ -14,6 +14,16 @@ import { buildDigitRollerPrompt } from "./digit-roller/prompt";
 import { digitRollerSpec } from "./digit-roller/spec";
 import { buildDockMagnificationPrompt } from "./dock-magnification/prompt";
 import { dockMagnificationSpec } from "./dock-magnification/spec";
+import { buildElasticSliderPrompt } from "./elastic-slider/prompt";
+import { elasticSliderSpec } from "./elastic-slider/spec";
+import { buildPullToRefreshPrompt } from "./pull-to-refresh/prompt";
+import { pullToRefreshSpec } from "./pull-to-refresh/spec";
+import { buildMagneticKnobPrompt } from "./magnetic-knob/prompt";
+import { magneticKnobSpec } from "./magnetic-knob/spec";
+import { buildRangeSliderPrompt } from "./range-slider/prompt";
+import { rangeSliderSpec } from "./range-slider/spec";
+import { buildDragStepperPrompt } from "./drag-stepper/prompt";
+import { dragStepperSpec } from "./drag-stepper/spec";
 import { buildHoldToDeletePrompt } from "./hold-to-delete/prompt";
 import { holdToDeleteSpec } from "./hold-to-delete/spec";
 import { buildJellyTogglePrompt } from "./jelly-toggle/prompt";
@@ -86,6 +96,11 @@ export const promptModules: PromptModule[] = [
   { spec: scrollParallaxSpec, buildPrompt: buildScrollParallaxPrompt },
   { spec: scrollImageZoomSpec, buildPrompt: buildScrollImageZoomPrompt },
   { spec: autoHideNavSpec, buildPrompt: buildAutoHideNavPrompt },
+  { spec: dragStepperSpec, buildPrompt: buildDragStepperPrompt },
+  { spec: elasticSliderSpec, buildPrompt: buildElasticSliderPrompt },
+  { spec: pullToRefreshSpec, buildPrompt: buildPullToRefreshPrompt },
+  { spec: magneticKnobSpec, buildPrompt: buildMagneticKnobPrompt },
+  { spec: rangeSliderSpec, buildPrompt: buildRangeSliderPrompt },
 ];
 
 // Navigation and search do not need to import the interactive demos.

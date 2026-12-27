@@ -156,7 +156,7 @@ try {
     await test(`${locale}: 15 detail pages and prompts`, async () => {
       await setLocale(locale);
       await visit("/effects?batches=3", "[data-effect-card]", locale);
-      assert.equal(await page.$$eval("[data-effect-card]", (nodes) => nodes.length), 25);
+      assert.equal(await page.$$eval("[data-effect-card]", (nodes) => nodes.length), 30);
       for (const slug of slugs) {
         const path = `/effects/${slug}`;
         await visit(path, `[data-demo=${slug}]`, locale);

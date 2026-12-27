@@ -1,5 +1,7 @@
 # 新增动效指南
 
+引入外部作品时，先按[外部动效引入规范](importing-an-effect.md)查重并核对许可。确定新增组件后再按本页接入。
+
 本文档说明如何向 FeelCurve 添加一个新的可交互微交互动效，并确保它通过所有自动化校验。文案写法、术语统一与中英文风格约束见 [文案规范](copywriting.md)。
 
 ---
@@ -30,7 +32,7 @@
    - `stacks`（覆盖 `react`、`vanilla`、`gsap`、`vue` 四个栈的文件列表、依赖与实现要点）。
    - `checklist`（中英文各 **7 条** 验收自检项，单测会严格校验条数）。
 3. **`prompt.ts`**：导出 `buildMyEffectPrompt(request)`，基于 `packages/web/content/effects/shared/prompt.ts` 拼装完整版（`full`）、精简版（`compact`）、改造版（`retrofit`）以及通用栈（`auto`）的中英文提示词。
-4. **`index.ts`**：组合 `spec`、`Demo` 与 `buildPrompt`，导出 `EffectModule`（同时导出仅含 `spec + buildPrompt` 的纯数据模块供 `prompt-modules.ts` 使用）。
+4. **`index.ts`**：组合 `spec`、`Demo` 与 `buildPrompt`，导出 `EffectModule`。`prompt-modules.ts` 直接从 `spec.ts` 和 `prompt.ts` 导入纯数据，避免加载演示组件。
 
 ---
 
@@ -38,7 +40,8 @@
 
 1. **`packages/web/content/effects/registry.ts`**：将新模块加入 `effectModules`。
 2. **`packages/web/content/effects/prompt-modules.ts`**：在**相同位置**将对应的纯数据模块加入 `promptModules`（两份列表顺序不一致会在导入期直接抛错）。
-3. **`packages/web/lib/effect-catalog.ts`**：确认新动效的 `slug` 或 `category` 能正确归入首页的 4 个浏览分组之一（按钮与开关 / 文字与数字 / 内容与反馈 / 卡片与布局）。
+3. **`packages/web/lib/effect-catalog.ts`**：确认分类和标签能将动效归入按钮与开关、文字与数字、内容与反馈、卡片与布局或滚动动效。同步更新 `tests/effect-catalog.test.ts` 的分组和总数。
+4. **`packages/web/content/seo.ts`**：在 `effectCopy` 中按 slug 补齐中英文标题和描述。缺少这一项会导致详情页生成失败，`tests/seo.test.ts` 会检查所有已发布动效。
 
 ---
 

@@ -26,10 +26,7 @@ page.on("pageerror", (error) => errors.push(error.message));
 
 async function visit(path, selector) {
   const response = await page.goto(new URL(path, base).href, { waitUntil: "domcontentloaded" });
-  assert.ok(
-    response.ok() || response.status() === 304,
-    `${path} returned ${response.status()}`,
-  );
+  assert.ok(response.ok() || response.status() === 304, `${path} returned ${response.status()}`);
   await page.waitForSelector(selector, { visible: true });
   await page.waitForFunction(() => document.documentElement.lang.startsWith("en"));
   await page.evaluate(() => document.fonts.ready);
@@ -44,9 +41,7 @@ async function visit(path, selector) {
 
 async function center(selector) {
   const element = await page.waitForSelector(selector, { visible: true });
-  await element.evaluate((node) =>
-    node.scrollIntoView({ block: "center", behavior: "instant" }),
-  );
+  await element.evaluate((node) => node.scrollIntoView({ block: "center", behavior: "instant" }));
   const { x, y, width, height } = await element.boundingBox();
   assert.ok(width > 0 && height > 0, selector);
   return [Math.round(x + width / 2), Math.round(y + height / 2)];
@@ -61,6 +56,171 @@ async function setReducedMotion(reduce) {
   );
 }
 
+async function verifyControls() {
+  const batch = [
+    "elastic-slider",
+    "pull-to-refresh",
+    "nav-indicator",
+    "magnetic-knob",
+    "range-slider",
+  ];
+  const root = (slug) => "[data-demo=" + slug + "]";
+  const values = (slug) =>
+    page.$$eval(root(slug) + " input", (nodes) => nodes.map((n) => n.valueAsNumber));
+  const list = root("pull-to-refresh") + " [role=region]";
+  const status = () => page.$eval(root("pull-to-refresh"), (e) => e.dataset.status);
+  const tabs = root("nav-indicator") + " [role=tab]";
+  const selected = () =>
+    page.$$eval(tabs, (els) => els.findIndex((e) => e.ariaSelected === "true"));
+  const knob = root("magnetic-knob");
+  const gain = () => page.$eval(knob, (e) => Number(e.ariaValueNow));
+  async function swipe(x, y, dx, dy) {
+    await page.touchscreen.touchStart(x, y);
+    for (let n = 1; n <= 5; n++)
+      await page.touchscreen.touchMove(Math.round(x + (dx * n) / 5), Math.round(y + (dy * n) / 5));
+    await page.touchscreen.touchEnd();
+  }
+  for (const slug of batch) {
+    await visit("/effects?q=" + slug, root(slug));
+    const [x, y] = await center(root(slug));
+    if (slug === "elastic-slider") {
+      await swipe(x, y + 16, 65, 0);
+      assert.ok((await values(slug))[0] > 50);
+    } else if (slug === "range-slider") {
+      await swipe(x - 56, y + 40, 130, 0);
+      assert.deepEqual(await values(slug), [780, 900]);
+    } else if (slug === "pull-to-refresh") {
+      const [lx, ly] = await center(list);
+      await swipe(lx, ly, 0, 84);
+      assert.equal(await status(), "busy");
+      await page.waitForSelector(root(slug) + "[data-status=done]");
+      await swipe(lx, ly + 26, 0, -70);
+      await page.waitForFunction((sel) => document.querySelector(sel).scrollTop > 0, {}, list);
+    } else if (slug === "magnetic-knob") {
+      await swipe(x, y - 55, 55, 55);
+      assert.equal(await gain(), 10);
+    } else {
+      const [tx, ty] = await center(tabs);
+      const last = await page.$eval(tabs + ":last-child", (el) => {
+        const r = el.getBoundingClientRect();
+        return r.x + r.width / 2;
+      });
+      await swipe(tx, ty, last - tx, 0);
+      assert.equal(await selected(), 2);
+    }
+    assert.equal(new URL(page.url()).pathname, "/effects");
+    await page.click("[data-effect-link=" + slug + "]");
+    await page.waitForSelector("[data-effect-preview] " + root(slug), { visible: true });
+    assert.equal(new URL(page.url()).pathname, "/effects/" + slug);
+    if (slug === "nav-indicator") {
+      await page.waitForSelector("[data-ink]");
+      assert.equal(
+        await page.$$eval(tabs, (items) => new Set(items.map((el) => el.offsetTop)).size),
+        1,
+      );
+    }
+    console.log("PASS touch card and detail", slug);
+  }
+  await page.setViewport({ width: 1366, height: 840 });
+  async function drag(x, y, dx, dy, key) {
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + dx, y + dy, { steps: 4 });
+    if (key) await page.keyboard.press(key);
+    await page.mouse.up();
+  }
+  await visit("/effects/elastic-slider", root("elastic-slider"));
+  const [ex, ey] = await center("[data-elastic-track]");
+  await drag(ex, ey, 200, 0, "Escape");
+  assert.deepEqual(await values("elastic-slider"), [50]);
+  await page.mouse.move(ex, ey);
+  await page.mouse.down();
+  await page.mouse.move(ex + 200, ey);
+  assert.ok(await page.$eval("[data-elastic-track]", (el) => parseFloat(el.style.right) < 0));
+  await page.mouse.up();
+  assert.deepEqual(await values("elastic-slider"), [100]);
+  await page.keyboard.press("Home");
+  assert.deepEqual(await values("elastic-slider"), [0]);
+  await setReducedMotion(true);
+  assert.equal(
+    await page.$eval("[data-elastic-track]", (el) => getComputedStyle(el).transitionProperty),
+    "none",
+  );
+  await setReducedMotion(false);
+  await visit("/effects/pull-to-refresh", list);
+  const [px, py] = await center(list);
+  await drag(px, py, 0, 63);
+  assert.equal(await status(), "idle");
+  await drag(px, py, 0, 80, "Escape");
+  assert.equal(await status(), "idle");
+  await page.$eval(list, (el) => {
+    el.scrollTop = 50;
+  });
+  await drag(px, py, 0, 90);
+  assert.equal(await status(), "idle");
+  await page.$eval(list, (el) => {
+    el.scrollTop = 0;
+  });
+  await drag(px, py, 0, 64);
+  assert.equal(await status(), "busy");
+  await page.focus(root("pull-to-refresh") + " button");
+  await page.keyboard.press("Enter");
+  await page.waitForSelector("[data-status=done]");
+  assert.match(await page.$eval(list, (el) => el.innerText), /^Prototype/);
+  await page.keyboard.press("Space");
+  assert.equal(await status(), "busy");
+  await visit("/effects/magnetic-knob", knob);
+  const [kx, ky] = await center(knob);
+  await drag(kx, ky - 80, 60, 20, "Escape");
+  assert.equal(await gain(), 6);
+  await drag(kx, ky - 80, 60, 20);
+  assert.equal(await gain(), 8);
+  await drag(kx + 65, ky + 60, -80, 20);
+  assert.equal(await gain(), 12);
+  await page.keyboard.press("ArrowLeft");
+  assert.equal(await gain(), 11);
+  await visit("/effects/range-slider", root("range-slider"));
+  const [rx, ry] = await center(root("range-slider"));
+  await drag(rx - 75, ry + 44, 200, 0, "Escape");
+  assert.deepEqual(await values("range-slider"), [300, 900]);
+  await drag(rx - 75, ry + 44, 200, 0);
+  assert.deepEqual(await values("range-slider"), [780, 900]);
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("End");
+  assert.deepEqual(await values("range-slider"), [780, 1200]);
+  await page.keyboard.press("Home");
+  assert.deepEqual(await values("range-slider"), [780, 900]);
+  await visit("/effects/nav-indicator", tabs);
+  assert.equal(await page.$("[data-ink]"), null);
+  await visit("/effects/nav-indicator?ink=1&duration=500", "[data-ink]");
+  const [nx, ny] = await center(tabs);
+  await drag(nx, ny, 85, 0, "Escape");
+  assert.equal(await selected(), 0);
+  await page.focus(tabs);
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("End");
+  await page.waitForFunction(() =>
+    document.querySelector("[data-ink]").style.clipPath.startsWith("path"),
+  );
+  await page.waitForFunction(() => {
+    const dot = document.querySelector("[data-ink]").getBoundingClientRect();
+    const tab = document
+      .querySelector("[data-demo=nav-indicator] [aria-selected=true]")
+      .getBoundingClientRect();
+    return dot.width === 8 && Math.abs(dot.x + 4 - tab.x - tab.width / 2) < 1;
+  });
+  assert.equal(await selected(), 3);
+  await setReducedMotion(true);
+  await page.keyboard.press("Home");
+  assert.equal(await selected(), 0);
+  assert.equal(await page.$eval("[data-ink]", (el) => el.style.transform), "");
+  await setReducedMotion(false);
+  console.log(
+    "PASS slider limits, refresh lock, dial seam, ink retargeting, keyboard and cancellation",
+  );
+  await page.setViewport({ width: 390, height: 844, hasTouch: true, isMobile: true });
+}
+
 try {
   await page.evaluateOnNewDocument((origin) => {
     if (location.origin !== origin || window !== window.top) return;
@@ -69,6 +229,7 @@ try {
   }, new URL(base).origin);
   await setReducedMotion(false);
   await page.setViewport({ width: 390, height: 844, hasTouch: true, isMobile: true });
+  await verifyControls();
   await visit("/effects?batches=2", "[data-effect-card=swipe-stack]");
   for (const slug of slugs) {
     const card = `[data-effect-card=${slug}]`;
@@ -99,6 +260,18 @@ try {
   }
   console.log("PASS mobile library and five previews");
 
+  const stepper = '[data-demo="drag-stepper"]';
+  const spin = `${stepper} [role=spinbutton]`;
+  const quantity = () => page.$eval(spin, (el) => Number(el.getAttribute("aria-valuenow")));
+  await visit("/effects?category=text&q=drag-stepper", spin);
+  const [sx, sy] = await center(spin);
+  await page.touchscreen.touchStart(sx, sy);
+  await page.touchscreen.touchMove(sx + 50, sy);
+  await page.touchscreen.touchEnd();
+  assert.equal(await quantity(), 6);
+  assert.equal(new URL(page.url()).pathname, "/effects");
+  console.log("PASS drag stepper touch input on the library card");
+
   const stack = "[data-demo=swipe-stack]";
   await visit("/effects/swipe-stack", stack);
   const [x, y] = await center(`${stack} button`);
@@ -123,6 +296,58 @@ try {
   console.log("PASS touch return and single-card swipe");
 
   await page.setViewport({ width: 1366, height: 840 });
+  await visit("/effects/drag-stepper", spin);
+  const [cx, cy] = await center(spin);
+  async function dragCount(dx, cancelKey) {
+    await page.mouse.move(cx, cy);
+    await page.mouse.down();
+    await page.mouse.move(cx + dx, cy);
+    if (cancelKey) await page.keyboard.press(cancelKey);
+    await page.mouse.up();
+    return quantity();
+  }
+  assert.equal(await dragCount(31), 5);
+  assert.equal(await dragCount(32), 6);
+  assert.equal(await dragCount(-32), 5);
+  assert.equal(await dragCount(60, "Escape"), 5);
+  await page.mouse.move(cx, cy);
+  await page.mouse.down();
+  await page.mouse.move(cx - 50, cy);
+  await page.$eval(spin, (el) => el.blur());
+  await page.mouse.up();
+  assert.equal(await quantity(), 5);
+  await page.mouse.move(cx, cy);
+  await page.mouse.down();
+  await page.mouse.move(cx + 55, cy);
+  assert.equal(await quantity(), 5);
+  assert.equal(await page.$eval(spin, (el) => el.innerText.trim()), "6");
+  await page.mouse.move(cx + 10, cy);
+  await page.mouse.up();
+  assert.equal(await quantity(), 5);
+  await page.focus(spin);
+  await page.keyboard.press("End");
+  assert.equal(await quantity(), 99);
+  assert.ok(await page.$(`${stepper} button[aria-label="Increase quantity"]:disabled`));
+  await page.keyboard.press("Home");
+  assert.equal(await quantity(), 0);
+  assert.ok(await page.$(`${stepper} button[aria-label="Decrease quantity"]:disabled`));
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Space");
+  await page.keyboard.press("Enter");
+  assert.equal(await quantity(), 3);
+  await setReducedMotion(true);
+  assert.equal(await dragCount(35), 4);
+  assert.equal(
+    await page.$eval(
+      `${spin} [data-stepper-handle]`,
+      (el) => getComputedStyle(el).transitionProperty,
+    ),
+    "none",
+  );
+  await setReducedMotion(false);
+  console.log("PASS stepper threshold, reversal, Escape, keyboard, limits and reduced motion");
+
   const tilt = "[data-demo=tilt-card]";
   await visit("/effects/tilt-card", tilt);
   const [tx, ty] = await center(tilt);
@@ -175,9 +400,7 @@ try {
   await page.click(text);
   await page.waitForSelector(`${text} .invisible`);
   await page.keyboard.press("Space");
-  await page.waitForFunction(
-    () => !document.querySelector("[data-demo=text-scramble] .invisible"),
-  );
+  await page.waitForFunction(() => !document.querySelector("[data-demo=text-scramble] .invisible"));
   assert.equal(await plain(), original);
   console.log("PASS scramble replay and restoration");
 

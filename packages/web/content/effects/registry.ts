@@ -6,6 +6,11 @@ import { autoHideNav } from "./auto-hide-nav";
 import { animatedNumber } from "./animated-number";
 import { digitRoller } from "./digit-roller";
 import { dockMagnification } from "./dock-magnification";
+import { elasticSlider } from "./elastic-slider";
+import { pullToRefresh } from "./pull-to-refresh";
+import { magneticKnob } from "./magnetic-knob";
+import { rangeSlider } from "./range-slider";
+import { dragStepper } from "./drag-stepper";
 import { holdToDelete } from "./hold-to-delete";
 import { jellyToggle } from "./jelly-toggle";
 import { likeBurst } from "./like-burst";
@@ -53,6 +58,11 @@ export const effectModules: EffectModule[] = [
   scrollParallax,
   scrollImageZoom,
   autoHideNav,
+  dragStepper,
+  elasticSlider,
+  pullToRefresh,
+  magneticKnob,
+  rangeSlider,
 ];
 
 // Fail at import time (dev and production build) if the two lists drift.

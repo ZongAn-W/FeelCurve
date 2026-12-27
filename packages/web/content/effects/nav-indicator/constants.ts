@@ -8,9 +8,11 @@ export const NAV_INDICATOR = {
     thickness: 2,
     glow: true,
     elastic: false,
+    ink: false,
   },
   /** leading-edge overshoot is capped so long jumps never look rubbery */
   elasticMaxStretch: 12,
+  ink: { limit: 48, elasticLimit: 84, ratio: 0.65, swipeThreshold: 5 },
   /** fraction of the move spent stretching; the rest lands with the bar */
   elasticStretchUntil: 0.6,
   /** cubic-bezier(0.2, 0.8, 0.2, 1) — decisive start, soft landing */
