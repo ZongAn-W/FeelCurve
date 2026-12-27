@@ -2,6 +2,16 @@
 
 当前同时部署前端展示站与登录 API，访问地址为 https://feelcurve.com（HTTP 自动跳转到 HTTPS）。Web 运行在 127.0.0.1:3000，登录 API 运行在 127.0.0.1:3001；账号数据保存在独立目录 `/opt/feelcurve-data/feelcurve.db`。
 
+## 提示词复制统计
+
+原有 SQLite 库由 Prisma db push 管理。先用 SQLite 在线备份接口备份生产库，确认备份的 integrity_check 返回 ok。在独立的 API 发布目录运行 prisma generate 和 npm run build。没有 PromptCopy 表时先执行 prisma/changes/20261227_prompt_copy.sql。已有 PromptCopy 表但没有 effectiveCount 字段时，在同一事务内执行 prisma/changes/20261228_daily_copies.sql。已按新版 schema 建库的环境跳过这两步。不要重置数据库。
+
+先切换 API，确认 GET /api/effects/copies 返回全部在线动效，旧版登录、收藏、点赞仍可用，再运行 Web 发布脚本。Nginx 将 /api/effects/ 转发至 3001，并覆盖 X-Real-IP。回滚时先还原 Web，再还原 API 目录，保留新增表和其余数据。
+
+PromptCopy.count 保留历史数据，继续累计通过校验的实际复制次数。历史数据无法识别用户，公开的 effectiveCount 从新规则上线时起累计。同一动效按北京时间每天计一次，归入当天第一次复制的技术栈、版本和语言。登录后以服务端会话为准，游客以浏览器本地随机编号为准。缺少两种标识的旧客户端只记实际次数。
+
+PromptCopyDay 按日期、动效和身份生成临时标记，跨日后首次写入时清理。登录后首次复制会沿用这台浏览器当天未关联账号的游客记录。清除本地数据或换浏览器可能让游客重复计入。单进程内每个 IP 每分钟最多提交 30 次，窗口内按动效和请求编号去重。服务重启会重置限流窗口，数据库里的当日标记仍有效。新增动效时同步更新 packages/api/src/copies/catalog.ts 并先发布 API。
+
 ## 登录后端上线记录（2026-11-11 已执行）
 
 - API 独立目录 `/opt/feelcurve-api`，不随 Web 发布目录切换。PM2 进程 `feelcurve-api`：`cwd=/opt/feelcurve-api`、`node dist/main.js`、端口 3001、`--max-memory-restart 300M`；`pm2 save` 已包含该进程。

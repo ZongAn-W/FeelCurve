@@ -11,6 +11,7 @@ import {
   readCatalogParams,
 } from "@/lib/effect-catalog";
 import { EffectGrid } from "./EffectGrid";
+import { useCopyCounts } from "@/lib/prompt-copies";
 import styles from "./EffectLibrary.module.css";
 
 const copy = {
@@ -60,7 +61,8 @@ export function EffectLibrary() {
   const content = copy[locale];
   const filters = readCatalogParams(useSearchParams());
   const { query, group, sort, batches } = filters;
-  const { visible, total } = getCatalogResults(liveModules, filters, locale);
+  const counts = useCopyCounts();
+  const { visible, total } = getCatalogResults(liveModules, filters, locale, counts);
   const searchRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const categoriesRef = useRef<HTMLDivElement>(null);
@@ -93,7 +95,8 @@ export function EffectLibrary() {
       if (value) url.searchParams.set(key, value);
       else url.searchParams.delete(key);
     }
-    window.history.replaceState(null, "", url);
+    if (changes.sort !== undefined) window.history.pushState(null, "", url);
+    else window.history.replaceState(null, "", url);
   }
 
   function clearFilters() {
@@ -205,6 +208,7 @@ export function EffectLibrary() {
               >
                 <option value="recommended">{content.recommended}</option>
                 <option value="recent">{content.recent}</option>
+                <option value="copies">{t.effects.mostCopied}</option>
                 <option value="name">{content.name}</option>
               </select>
             </div>
@@ -212,7 +216,7 @@ export function EffectLibrary() {
 
           <div id="effect-results" className={styles.results}>
             {total > 0 ? (
-              <EffectGrid modules={visible} />
+              <EffectGrid modules={visible} counts={counts} />
             ) : (
               <div className={styles.empty}>
                 <h2>{content.emptyTitle}</h2>

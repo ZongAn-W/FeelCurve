@@ -1,0 +1,36 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { liveSlugs, stacks, variants } from "../../api/src/copies/catalog";
+import { livePromptModules } from "../content/effects/prompt-modules";
+import { liveModules } from "../content/effects/registry";
+import { PROMPT_STACKS, VARIANTS } from "../content/effects/types";
+import { getCatalogResults, readCatalogParams } from "../lib/effect-catalog";
+import { formatCopies } from "../lib/i18n";
+
+test("API accepts exactly the published effects and prompt types", () => {
+  assert.deepEqual(liveSlugs, new Set(livePromptModules.map(({ spec }) => spec.slug)));
+  assert.deepEqual(stacks, PROMPT_STACKS);
+  assert.deepEqual(variants, VARIANTS);
+});
+
+test("exact accessible labels accompany compact localized totals", () => {
+  assert.equal(formatCopies(1, "en").label, "1 copy");
+  assert.equal(formatCopies(1286, "en").label, "1,286 copies");
+  assert.equal(formatCopies(1286, "zh").label, "已复制 1,286 次");
+  assert.deepEqual(formatCopies(12000, "zh"), { number: "1.2万", label: "已复制 1.2万次", full: "已复制 12,000 次" });
+  assert.equal(formatCopies(12000, "en").label, "12K copies");
+});
+
+test("copy rank is stable across batches, filters, and unavailable totals", () => {
+  const counts = { "range-slider": 8, "elastic-slider": 8, "nav-indicator": 10, "drag-stepper": 20 };
+  function results(query: string) {
+    const filters = readCatalogParams(new URLSearchParams("sort=copies&" + query));
+    assert.equal(filters.sort, "copies");
+    return getCatalogResults(liveModules, filters, "en", counts).visible.map(({ spec }) => spec.slug);
+  }
+  assert.deepEqual(results("").slice(0, 5), ["drag-stepper", "nav-indicator", "elastic-slider", "range-slider", "magnetic-button"]);
+  assert.deepEqual(results("batches=2").slice(0, 12), results(""));
+  assert.deepEqual(results("q=slider&category=buttons"), ["elastic-slider", "range-slider"]);
+  const filters = readCatalogParams(new URLSearchParams("sort=copies"));
+  assert.deepEqual(getCatalogResults(liveModules, filters, "zh").visible, liveModules.slice(0, 12));
+});

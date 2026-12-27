@@ -1,0 +1,101 @@
+const assert = require('node:assert/strict');
+const { randomUUID } = require('node:crypto');
+const { readFileSync, mkdtempSync } = require('node:fs');
+const { tmpdir } = require('node:os');
+const { join } = require('node:path');
+const test = require('node:test');
+const { NestFactory } = require('@nestjs/core');
+const { ValidationPipe } = require('@nestjs/common');
+const { PrismaClient } = require('@prisma/client');
+
+test('public totals count one daily copy while raw counts keep all prompt types', async (t) => {
+  process.env.DATABASE_URL = 'file:' + join(mkdtempSync(join(tmpdir(), 'fc-copies-')), 'test.db');
+  const { AppModule } = require('../dist/app.module');
+  const db = new PrismaClient();
+  await db.$executeRawUnsafe(readFileSync(join(__dirname, '../prisma/changes/20261227_prompt_copy.sql'), 'utf8'));
+  await db.$executeRawUnsafe("INSERT INTO PromptCopy VALUES ('nav-indicator','react','full','zh',5,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)");
+  const migration = readFileSync(join(__dirname, '../prisma/changes/20261228_daily_copies.sql'), 'utf8');
+  for (const sql of migration.split(';').filter((s) => s.trim())) await db.$executeRawUnsafe(sql);
+  const legacy = await db.promptCopy.findFirstOrThrow();
+  assert.equal(legacy.count, 5);
+  assert.equal(legacy.effectiveCount, 0);
+  const app = await NestFactory.create(AppModule, { logger: false });
+  app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
+  await app.listen(0, '127.0.0.1');
+  t.after(async () => { await app.close(); await db.$disconnect(); });
+  const base = await app.getUrl() + '/effects/';
+  const get = async (path) => (await fetch(base + path)).json();
+  const browserId = randomUUID();
+  const post = (slug, fields = {}) => fetch(base + slug + '/copies', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ stack: 'react', variant: 'full', lang: 'zh', requestId: randomUUID(), browserId, ...fields }),
+  });
+  const slug = 'magnetic-button';
+  assert.deepEqual(await get(slug + '/copies'), { slug, count: 0 });
+  assert.equal((await post('unknown')).status, 400);
+  for (const fields of [{ stack: 'html' }, { lang: 'fr' }, { variant: [] }, { count: 42 }, { requestId: 'x' }, { source: 'private' }, { browserId: 'invalid' }, { userId: 'spoof' }, { day: 22 }]) {
+    assert.equal((await post(slug, fields)).status, 400);
+  }
+  const responses = await Promise.all(Array.from({ length: 12 }, () => post(slug)));
+  assert.ok(responses.every((r) => r.status === 200));
+  assert.equal((await get(slug + '/copies')).count, 1);
+  assert.equal((await db.promptCopy.aggregate({ where: { slug }, _sum: { count: true } }))._sum.count, 12);
+  const event = { requestId: randomUUID(), stack: 'auto', variant: 'retrofit', lang: 'en' };
+  const duplicates = await Promise.all([post(slug, event), post(slug, event)]);
+  for (const response of duplicates) assert.deepEqual(await response.json(), { slug, count: 1 });
+  assert.equal((await db.promptCopy.aggregate({ where: { slug }, _sum: { count: true } }))._sum.count, 13);
+  await post(slug, { browserId: randomUUID() });
+  await post(slug, { browserId: undefined });
+  await post('nav-indicator', { stack: 'vue', variant: 'compact' });
+  const { counts } = await get('copies');
+  assert.equal(counts[slug], 2);
+  assert.equal(counts['nav-indicator'], 1);
+  assert.equal(counts['elastic-slider'], 0);
+  assert.equal(await db.promptCopy.count(), 4);
+  assert.equal(await db.promptCopyDay.count(), 3);
+  assert.ok(!JSON.stringify(await db.promptCopyDay.findMany()).includes(browserId));
+  await db.$disconnect();
+  assert.equal((await db.promptCopy.aggregate({ where: { slug }, _sum: { count: true } }))._sum.count, 15);
+  for (let i = 27; i < 30; i++) assert.equal((await post(slug, event)).status, 200);
+  assert.equal((await post(slug)).status, 429);
+  assert.equal((await get(slug + '/copies')).count, 2);
+
+  const { CopiesService } = require('../dist/copies/copies.service');
+  const { ConfigService } = require('@nestjs/config');
+  const freshService = () => new CopiesService(db, app.get(ConfigService));
+  const service = freshService();
+  const other = 'elastic-slider';
+  const record = (account, id, instance = service) => instance.record(other, {
+    stack: 'react', variant: 'compact', lang: 'en', browserId: id, requestId: randomUUID(),
+  }, 'local', account).then((r) => r.count);
+  let now = Date.parse('2030-01-01T15:59:59.999Z');
+  t.mock.method(Date, 'now', () => now);
+  assert.equal(await record(null, browserId), 1);
+  assert.equal(await record('a', browserId), 1); // guest signs in
+  assert.equal(await record('a', randomUUID(), freshService()), 1); // different device and process
+  assert.equal(await record('b', browserId), 2); // shared browser, different account
+  assert.equal(await record(null, browserId), 2); // logout
+  now += 1; // midnight in Beijing
+  assert.equal(await record('a', browserId), 3);
+  assert.equal(await record('a', randomUUID()), 3);
+  assert.equal(await db.promptCopyDay.count(), 3); // only today's account and two browsers
+  assert.equal((await db.promptCopy.findFirstOrThrow({ where: { slug: other } })).count, 7);
+
+  const visitor = randomUUID();
+  let failOnce = true;
+  const recovering = new CopiesService({
+    promptCopy: db.promptCopy,
+    $transaction: (fn) => db.$transaction(async (tx) => {
+      await fn(tx);
+      if (failOnce) {
+        failOnce = false;
+        throw new Error('simulated rollback');
+      }
+    }),
+  }, app.get(ConfigService));
+  const first = record(null, visitor, recovering);
+  const next = record(null, visitor, recovering);
+  await assert.rejects(first, /simulated rollback/);
+  assert.equal(await next, 4);
+  assert.equal((await db.promptCopy.findFirstOrThrow({ where: { slug: other } })).count, 8);
+});

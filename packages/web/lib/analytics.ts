@@ -1,3 +1,5 @@
+import type { PromptLang, PromptStack, Variant } from "@/content/effects/types";
+
 export type AnalyticsProps = Record<string, string | number | boolean>;
 
 export type CopySurface =
@@ -11,9 +13,9 @@ export type CopySurface =
 export type CopyAnalytics = {
   slug: string;
   surface: CopySurface;
-  stack: string;
-  variant: string;
-  lang: string;
+  stack: PromptStack;
+  variant: Variant;
+  lang: PromptLang;
 };
 
 type UmamiTracker = {

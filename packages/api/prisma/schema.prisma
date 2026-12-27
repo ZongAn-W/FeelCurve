@@ -55,3 +55,26 @@ model EffectLike {
   @@index([slug])
   @@index([userId, createdAt])
 }
+
+// One counter per public prompt type. Parameters and account IDs are never stored.
+model PromptCopy {
+  slug           String
+  stack          String
+  variant        String
+  lang           String
+  count          Int      @default(0)
+  effectiveCount Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@id([slug, stack, variant, lang])
+}
+
+// Scoped to a Beijing calendar day and effect. No original identity is stored.
+model PromptCopyDay {
+  day       Int
+  marker    String
+  unclaimed Boolean @default(false)
+
+  @@id([day, marker])
+}

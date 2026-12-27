@@ -31,7 +31,7 @@ export function PrivacyView() {
             </h1>
             <p className={styles.updated}>
               {zh ? "最近更新：" : "Last updated: "}
-              <time dateTime="2026-11-11">2026-11-11</time>
+              <time dateTime="2026-12-27">2026-12-27</time>
             </p>
             <div className={styles.backlinks}>
               <Link href="/">{zh ? "回首页" : "Home"}</Link>
@@ -64,7 +64,7 @@ export function PrivacyView() {
                         登录会话 Cookie <code className={styles.code}>fc_session</code>
                         （httpOnly、SameSite=Lax，有效期 7 天），以及 GitHub 授权过程中的临时 Cookie{" "}
                         <code className={styles.code}>fc_github_state</code>
-                        （10 分钟）。它们只用于保持登录和防止授权请求被伪造，不用于广告跟踪。
+                        （10 分钟）。它们用于识别登录状态和防止授权请求被伪造，不用于广告跟踪。
                       </li>
                       <li>
                         账号数据用于识别账号和保持登录状态；除法律要求或保障服务安全外，不会出售或分享给第三方。
@@ -98,8 +98,14 @@ export function PrivacyView() {
               <section className={styles.section}>
                 <span className={styles.sectionNum}>03</span>
                 <div>
-                  <h2>匿名访问统计（当前启用）</h2>
+                  <h2>提示词复制与访问统计</h2>
                   <div className={styles.body}>
+                    <p>
+                      本站按动效、技术栈、版本和语言汇总成功复制提示词的次数。页面展示和排序时，同一动效每天只计你首次成功的复制，北京时间零点后可再次计入。修改参数、切换技术栈、版本或语言后再复制，也遵循这条规则。复制源码、复制参数链接和导出不计入。
+                    </p>
+                    <p>
+                      登录时按账号去重，未登录时按浏览器去重。首次复制时，浏览器会在本地保存一个随机编号，清除网站数据即可移除。服务器用当天日期、动效和账号或浏览器编号生成临时标记，在次日或之后的首次复制时清理过期标记。复制统计表不保存账号或浏览器编号原文。服务器会在内存中短暂使用 IP 地址和请求编号来限流和过滤重复请求。我们不收集提示词正文、你输入的代码或剪贴板内容。
+                    </p>
                     <p>
                       本站使用 Umami Cloud
                       统计页面访问，记录页面路径、来源、浏览器/操作系统、国家或地区，以及复制提示词时的
@@ -215,7 +221,7 @@ export function PrivacyView() {
                       </li>
                       <li>
                         Session cookie <code className={styles.code}>fc_session</code> (httpOnly, SameSite=Lax, 7 days) and a temporary GitHub OAuth cookie{" "}
-                        <code className={styles.code}>fc_github_state</code> (10 minutes). These are only used to keep you signed in and prevent CSRF, never for ad tracking.
+                        <code className={styles.code}>fc_github_state</code> (10 minutes). We use these to recognize signed-in users and prevent CSRF, never for ad tracking.
                       </li>
                       <li>
                         Account data is used only to identify your account and maintain sessions. It is never sold or shared with third parties except as required by law or to protect service security.
@@ -246,8 +252,14 @@ export function PrivacyView() {
               <section className={styles.section}>
                 <span className={styles.sectionNum}>03</span>
                 <div>
-                  <h2>Anonymous Analytics (active)</h2>
+                  <h2>Prompt Copies and Site Analytics</h2>
                   <div className={styles.body}>
+                    <p>
+                      We track successful prompt copies by effect, stack, variant, and language. Only your first successful copy of each effect per day counts toward public totals and rankings. Each day starts at midnight Beijing time. Changing parameters, stacks, variants, or languages doesn’t change this limit. Copying code or preset links and exporting prompts don’t count.
+                    </p>
+                    <p>
+                      We count once per account when you’re signed in and once per browser otherwise. On your first copy, your browser stores a random ID locally. You can remove it by clearing site data. The server combines the date, effect, and account or browser ID to create a temporary marker. We remove expired markers on the next copy after midnight. Copy statistics don’t store the original IDs. The server briefly uses IP addresses and request IDs in memory to limit traffic and filter out duplicates. We don’t collect prompt text, code you enter, or clipboard contents.
+                    </p>
                     <p>
                       We use Umami Cloud to count page views, recording paths, referrers, browser/OS, country or region, and{" "}
                       <code className={styles.code}>copy_prompt</code> events when you copy a prompt. That event only includes the effect slug, copy location, stack, prompt variant, and prompt language. It never contains prompt text, source code, email addresses, or account data.

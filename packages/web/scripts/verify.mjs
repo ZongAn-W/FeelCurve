@@ -34,6 +34,14 @@ if (!executablePath) {
 const results = [];
 const errors = [];
 
+function recordConsoleError(message) {
+  if (message.type() !== "error") return;
+  // The unauthenticated session check intentionally returns 401 for guests.
+  const url = message.location().url ?? "";
+  if (url.endsWith("/api/auth/me") && message.text().includes("401")) return;
+  errors.push(url + " " + message.text());
+}
+
 function check(name, ok, detail = "") {
   results.push({ name, ok: Boolean(ok), detail });
   console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? "  — " + detail : ""}`);
@@ -222,7 +230,7 @@ try {
 
   const page = await browser.newPage();
   page.on("console", (message) => {
-    if (message.type() === "error") errors.push(message.text());
+    recordConsoleError(message);
   });
   page.on("pageerror", (error) =>
     errors.push(`${page.url()} pageerror: ${error.message}`),
@@ -239,8 +247,8 @@ try {
     links.map((link) => link.textContent?.trim()),
   );
   check(
-    "top nav shows Method before Effects",
-    navOrder.join("|") === "Method|Effects",
+    "top nav includes the effect library",
+    navOrder.join("|") === "Home|Effects|Method|About",
     navOrder.join("|"),
   );
   const navType = await page.$eval("header nav a", (link) => {
@@ -253,9 +261,9 @@ try {
   });
   check(
     "top nav uses the refined medium sans type",
-    navType.size === "13.5px" &&
+    navType.size === "13px" &&
       navType.weight === "500" &&
-      navType.family.includes("SF Pro Text"),
+      navType.family.includes("IBM Plex Sans SC"),
     JSON.stringify(navType),
   );
 
@@ -408,7 +416,7 @@ try {
   );
   await sleep(500);
   const homeSpotlightTransform = await homeSpotlight.evaluate(
-    (node) => window.getComputedStyle(node).transform,
+    (node) => window.getComputedStyle(node.firstElementChild).transform,
   );
   check(
     "home spotlight demo tilts under the pointer",
@@ -570,7 +578,7 @@ try {
   });
   check(
     "invalid stack / variant fall back to defaults",
-    activeVariant.some((label) => label === "React + Tailwind + Motion") &&
+    (await page.$eval("main header select", (select) => select.value)) === "react" &&
       activeVariant.some((label) => label === "Full"),
     activeVariant.join(" | "),
   );
@@ -604,7 +612,7 @@ try {
     `${promptCodeBlocks.length} blocks`,
   );
 
-  await clickByText(page, "React + Tailwind + Motion");
+  await page.select("main header select", "react");
   await clickByText(page, "EN");
   await clickByText(page, "Full");
   await clickByText(page, "Retrofit");
@@ -643,7 +651,7 @@ try {
   );
 
   // Sharing while the source is in page memory must not leak it into the URL.
-  const sourceShareClicked = await clickByText(page, "Copy tuned link");
+  const sourceShareClicked = await clickByText(page, "Copy preset link");
   await sleep(300);
   const sourceShareText = sourceShareClicked
     ? await readClipboard(page)
@@ -696,8 +704,8 @@ try {
     downloadReady && !exported.includes("SOURCE_MARKER_123"),
   );
   check(
-    "batch export still contains 24 prompts",
-    (exported.match(/^# magnetic-button · /gm) ?? []).length === 24,
+    "batch export includes all 30 prompt types",
+    (exported.match(/^# magnetic-button · /gm) ?? []).length === 30,
   );
 
   // Copy success, then invalidate on a parameter change.
@@ -752,10 +760,10 @@ try {
   );
 
   // Share the current, complete selection (including stack / variant / lang).
-  await clickByText(page, "Vue 3 + Tailwind");
+  await page.select("main header select", "vue");
   await clickByText(page, "Retrofit");
   await sleep(250);
-  const sharedClicked = await clickByText(page, "Copy tuned link");
+  const sharedClicked = await clickByText(page, "Copy preset link");
   await sleep(300);
   const shareText = sharedClicked ? await readClipboard(page) : "";
   let shareUrl = null;
@@ -791,6 +799,7 @@ try {
   );
   const sharedPrompt = await promptText(sharedPage);
   const sharedState = await sharedPage.evaluate(() => ({
+    stack: document.querySelector("main header select").value,
     path: location.pathname,
     search: location.search,
     buttons: [...document.querySelectorAll("button[aria-pressed='true']")].map(
@@ -806,9 +815,9 @@ try {
   );
   check(
     "shared link reproduces the selected buttons",
-    sharedState.buttons.includes("Vue 3 + Tailwind") &&
+    sharedState.stack === "vue" &&
       sharedState.buttons.includes("Retrofit") &&
-      sharedState.buttons.includes("en"),
+      sharedState.buttons.includes("EN"),
     JSON.stringify(sharedState.buttons),
   );
   await sharedPage.close();
@@ -887,7 +896,7 @@ try {
   });
   check(
     "detail heading uses the display face",
-    detailHeadingType.family.includes("displayFont"),
+    detailHeadingType.family.includes("Smiley Sans"),
     JSON.stringify(detailHeadingType),
   );
 
@@ -1028,7 +1037,7 @@ try {
   // ---------- mobile: touch scroll, tap safety, layout ----------
   const mobile = await browser.newPage();
   mobile.on("console", (message) => {
-    if (message.type() === "error") errors.push(message.text());
+    recordConsoleError(message);
   });
   mobile.on("pageerror", (error) =>
     errors.push(`${mobile.url()} pageerror: ${error.message}`),
@@ -1211,8 +1220,11 @@ try {
     await page.goto(`${BASE}/effects/${slug}`, {
       waitUntil: "domcontentloaded",
     });
+    const demo = slug.startsWith("scroll-") || slug === "auto-hide-nav"
+      ? "[data-effect-preview] [data-scroll-scene]"
+      : '[data-demo="' + slug + '"]';
     const hasDemo = await page
-      .waitForSelector(`[data-demo="${slug}"]`, { timeout: 20000 })
+      .waitForSelector(demo, { timeout: 20000 })
       .then(() => true)
       .catch(() => false);
     const prompt = hasDemo ? await promptText(page).catch(() => "") : "";
