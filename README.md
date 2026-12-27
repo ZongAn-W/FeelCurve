@@ -215,5 +215,11 @@ node packages/web/scripts/verify.mjs
 
 ## 许可
 
-- 代码：MIT，见 [LICENSE](LICENSE)。
-- 提示词、文案与文档内容：CC BY 4.0，见 [LICENSE-CONTENT](LICENSE-CONTENT)。
+当前版本的代码、提示词、文案与文档以 [AGPL-3.0](LICENSE) 授权。你可以按许可自由使用、修改和分发，也可以用于商业项目；修改后的版本如果通过网络向公众提供服务，需要按 AGPL-3.0 公开对应的源代码。完整条款见 [LICENSE](LICENSE)。
+
+在切换到 AGPL-3.0 之前发布的 20 个动效版本（提交 `0ba3a05`）继续按原许可提供，已经授予的权利不因本次变更而收回：
+
+- 代码：[MIT](LICENSE-MIT)
+- 提示词、文案与文档内容：[CC BY 4.0](LICENSE-CONTENT-CC-BY-4.0)
+
+第三方依赖、字体与素材沿用各自的许可。

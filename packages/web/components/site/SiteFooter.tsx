@@ -23,8 +23,7 @@ const copy = {
       { label: "提示词导出说明", href: `${REPO_URL}#readme` },
       { label: "更新日志", href: `${REPO_URL}/commits/main` },
     ],
-    license: "代码许可 MIT",
-    contentLicense: "内容许可 CC BY 4.0",
+    license: "许可证 AGPL-3.0",
     privacy: "隐私说明",
     built: "Next.js · Motion · Tailwind CSS",
   },
@@ -41,8 +40,7 @@ const copy = {
       { label: "Prompt export guide", href: `${REPO_URL}#readme` },
       { label: "Changelog", href: `${REPO_URL}/commits/main` },
     ],
-    license: "Code: MIT",
-    contentLicense: "Content: CC BY 4.0",
+    license: "License: AGPL-3.0",
     privacy: "Privacy",
     built: "Next.js · Motion · Tailwind CSS",
   },
@@ -139,15 +137,6 @@ export function SiteFooter() {
                     rel="noreferrer noopener"
                   >
                     {content.license}
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href={`${REPO_URL}/blob/main/LICENSE-CONTENT`}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                  >
-                    {content.contentLicense}
                   </a>
                 </li>
                 <li>
