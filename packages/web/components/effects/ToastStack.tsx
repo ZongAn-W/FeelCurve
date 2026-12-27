@@ -394,7 +394,7 @@ export const ToastStack = forwardRef<ToastStackHandle, ToastStackProps>(
                   disabled={toast.exiting}
                   tabIndex={toast.exiting ? -1 : undefined}
                   onClick={() => beginExit(toast.id)}
-                  className="grid h-6 w-6 shrink-0 place-items-center rounded-full text-[#9a9ca1] transition-colors hover:bg-white/10 hover:text-[#edeef0] disabled:pointer-events-none"
+                  className="grid h-6 w-6 shrink-0 place-items-center rounded-full text-[#c5c8ce]! transition-colors hover:bg-white/10! hover:text-white! disabled:pointer-events-none"
                 >
                   <svg
                     viewBox="0 0 16 16"

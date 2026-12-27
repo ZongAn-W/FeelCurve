@@ -7,9 +7,7 @@ import { ModalEntrance } from "@/components/effects/ModalEntrance";
 import { MODAL_ENTRANCE } from "@/content/effects/modal-entrance/constants";
 
 type Copy = {
-  kicker: string;
   pageTitle: string;
-  pageBody: string;
   rows: string[];
   open: string;
   dialogTitle: string;
@@ -22,30 +20,26 @@ type Copy = {
 
 const COPY: Record<Locale, Copy> = {
   zh: {
-    kicker: "卡片内弹出",
     pageTitle: "Orbit 项目",
-    pageBody: "遮罩与面板只在卡片范围内过渡，不会覆盖整个页面。",
     rows: ["草稿已同步", "等待评审 · 2"],
     open: "打开弹窗",
     dialogTitle: "删除项目？",
-    dialogBody: "项目与 3 个草稿会被永久删除，此操作无法撤销。",
+    dialogBody: "项目和 3 份草稿将被永久删除。",
     cancel: "取消",
     confirm: "删除项目",
     close: "关闭弹窗",
-    hint: "Esc 关闭 · Tab 在弹窗内循环 · 关闭后焦点回到「打开弹窗」",
+    hint: "Tab 切换焦点，Esc 关闭弹窗",
   },
   en: {
-    kicker: "Opens inside the card",
     pageTitle: "Orbit project",
-    pageBody: "The scrim and panel transition inside the card, never over the whole page.",
     rows: ["Drafts synced", "Awaiting review · 2"],
     open: "Open dialog",
     dialogTitle: "Delete project?",
-    dialogBody: "The project and its 3 drafts will be removed permanently. This cannot be undone.",
+    dialogBody: "This permanently deletes the project and its 3 drafts.",
     cancel: "Cancel",
     confirm: "Delete project",
     close: "Close dialog",
-    hint: "Esc closes · Tab cycles inside the dialog · focus returns to “Open dialog”",
+    hint: "Tab moves focus. Esc closes the dialog.",
   },
 };
 
@@ -64,23 +58,6 @@ const CARD_STYLE: CSSProperties = {
   flexDirection: "column",
   justifyContent: "space-between",
   gap: 12,
-};
-
-const MONO_STYLE: CSSProperties = {
-  fontFamily:
-    'ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace',
-  fontSize: 10.5,
-  letterSpacing: "0.04em",
-  color: "#6a6d74",
-};
-
-const KICKER_STYLE: CSSProperties = {
-  fontFamily:
-    'ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace',
-  fontSize: 10,
-  letterSpacing: "0.14em",
-  textTransform: "uppercase",
-  color: "#6a6d74",
 };
 
 const OPEN_BUTTON_STYLE: CSSProperties = {
@@ -133,40 +110,18 @@ export default function ModalEntranceDemo({
         gap: 10,
       }}
     >
-      {!compact && (
-        <div
+      <div style={CARD_STYLE}>
+        <h3
           style={{
-            display: "flex",
-            alignItems: "baseline",
-            justifyContent: "space-between",
-            gap: 8,
+            margin: 0,
+            fontSize: 16,
+            fontWeight: 600,
+            color: "#edeef0",
+            letterSpacing: "-0.01em",
           }}
         >
-          <span style={KICKER_STYLE}>{copy.kicker}</span>
-          <span style={MONO_STYLE}>
-            {overlayMs} / {panelMs} / {closeMs} ms
-          </span>
-        </div>
-      )}
-
-      <div style={CARD_STYLE}>
-        <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-          <h3
-            style={{
-              margin: 0,
-              fontSize: 16,
-              fontWeight: 600,
-              color: "#edeef0",
-              letterSpacing: "-0.01em",
-            }}
-          >
-            {copy.pageTitle}
-          </h3>
-          <p style={{ margin: 0, fontSize: 12, lineHeight: 1.55, color: "#9a9ca1" }}>
-            {copy.pageBody}
-          </p>
-        </div>
-
+          {copy.pageTitle}
+        </h3>
         <div style={{ display: "grid", gap: 6 }}>
           {copy.rows.map((row) => (
             <div
@@ -251,7 +206,7 @@ export default function ModalEntranceDemo({
       </div>
 
       {!compact && (
-        <p style={{ margin: 0, fontSize: 11.5, lineHeight: 1.55, color: "#6a6d74" }}>
+        <p style={{ margin: 0, fontSize: 11.5, lineHeight: 1.55, color: "var(--color-muted)" }}>
           {copy.hint}
         </p>
       )}

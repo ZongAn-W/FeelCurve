@@ -343,6 +343,7 @@ export function HoldToDelete({
           left: -HOLD.ring.outset,
           top: -HOLD.ring.outset,
           width: ringBox.width,
+          maxWidth: "none",
           height: ringBox.height,
           opacity: deleted ? 0 : 1,
           transition: "opacity 160ms linear",
