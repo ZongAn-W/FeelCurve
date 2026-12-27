@@ -549,6 +549,46 @@ input[type="range"]:active::-webkit-slider-thumb {
   color: var(--color-faint);
 }
 
+/* Back translucent controls without overriding their animated state colors. */
+.demoStage .demoControl {
+  display: inline-flex;
+  background: #11141b;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 38%), 0 5px 14px rgb(0 0 0 / 18%);
+}
+
+.demoStage .demoAction {
+  padding: 6px 10px;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: var(--color-surface-2);
+  color: var(--color-ink);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.demoStage .demoAction:hover:not(:disabled) {
+  border-color: var(--color-muted);
+}
+
+.demoStage .demoAction[aria-pressed="true"] {
+  background: var(--color-ink);
+  color: var(--color-void);
+}
+
+.demoStage .demoAction[data-push="success"] {
+  background: var(--color-accent);
+  color: var(--color-void);
+}
+
+.demoStage .demoAction[data-push="error"] {
+  border-color: currentColor;
+  color: #ff988d;
+}
+
+.demoStage[data-stage-theme="light"] .demoAction[data-push="error"] {
+  color: #b42318;
+}
+
 .libraryCard [data-preview-hint] {
   display: none !important;
 }

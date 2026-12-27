@@ -12,8 +12,8 @@ import { SPOTLIGHT as CARD } from "@/content/effects/spotlight-card/constants";
 
 export type SpotlightCardProps = {
   eyebrow?: string;
-  title: string;
-  description: string;
+  title: ReactNode;
+  description?: string;
   footer?: ReactNode;
   /** diameter of the spotlight, in px */
   spotlightSize?: number;
@@ -209,52 +209,58 @@ export function SpotlightCard({
           className="relative z-10 flex h-full flex-col justify-between"
           style={{ transform: `translateZ(${contentDepth}px)` }}
         >
-        <div className="relative z-10 flex items-center justify-between">
-          <span
-            className="font-mono uppercase"
-            style={{
-              fontSize: CARD.content.eyebrowSize,
-              letterSpacing: CARD.content.eyebrowTracking,
-              color: CARD.content.eyebrowColor,
-            }}
-          >
-            {eyebrow}
-          </span>
-          <span className="flex gap-1.5" aria-hidden>
-            <span className="h-1 w-1 rounded-full bg-white/20" />
-            <span className="h-1 w-1 rounded-full bg-white/20" />
-            <span className="h-1 w-1 rounded-full bg-white/20" />
-          </span>
-        </div>
+          {eyebrow && (
+            <div className="relative z-10 flex items-center justify-between">
+              <span
+                className="font-mono uppercase"
+                style={{
+                  fontSize: CARD.content.eyebrowSize,
+                  letterSpacing: CARD.content.eyebrowTracking,
+                  color: CARD.content.eyebrowColor,
+                }}
+              >
+                {eyebrow}
+              </span>
+              <span className="flex gap-1.5" aria-hidden>
+                <span className="h-1 w-1 rounded-full bg-white/20" />
+                <span className="h-1 w-1 rounded-full bg-white/20" />
+                <span className="h-1 w-1 rounded-full bg-white/20" />
+              </span>
+            </div>
+          )}
 
-        <div className="relative z-10">
-          <h3
-            style={{
-              fontSize: CARD.content.titleSize,
-              fontWeight: CARD.content.titleWeight,
-              lineHeight: CARD.content.titleLineHeight,
-              letterSpacing: "-0.02em",
-              color: CARD.card.fg,
-            }}
-          >
-            {title}
-          </h3>
-          <p
-            className="mt-2.5"
-            style={{
-              fontSize: CARD.content.descriptionSize,
-              lineHeight: CARD.content.descriptionLineHeight,
-              maxWidth: `${CARD.content.descriptionMaxCh}ch`,
-              color: CARD.card.muted,
-            }}
-          >
-            {description}
-          </p>
-        </div>
+          <div className="relative z-10 my-auto">
+            <h3
+              style={{
+                fontSize: CARD.content.titleSize,
+                fontWeight: CARD.content.titleWeight,
+                lineHeight: CARD.content.titleLineHeight,
+                letterSpacing: "-0.02em",
+                color: CARD.card.fg,
+              }}
+            >
+              {title}
+            </h3>
+            {description && (
+              <p
+                className="mt-2.5"
+                style={{
+                  fontSize: CARD.content.descriptionSize,
+                  lineHeight: CARD.content.descriptionLineHeight,
+                  maxWidth: `${CARD.content.descriptionMaxCh}ch`,
+                  color: CARD.card.muted,
+                }}
+              >
+                {description}
+              </p>
+            )}
+          </div>
 
-        <div className="relative z-10 flex items-center justify-between">
-          {footer}
-        </div>
+          {footer && (
+            <div className="relative z-10 flex items-center justify-between">
+              {footer}
+            </div>
+          )}
         </div>
       </motion.div>
     </div>

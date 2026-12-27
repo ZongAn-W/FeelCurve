@@ -204,8 +204,11 @@ export function StaggeredText({
   const label = text.replace(/\n/g, " ");
 
   let cursor = 0;
+  // Restart the sequence if Intl segmentation changes the number of units.
+  // Otherwise Motion can reuse delays from the fallback text on replay.
   return (
     <p
+      key={visibleCount}
       data-demo="staggered-text"
       data-visible-units={visibleCount}
       data-effective-stagger={effectiveStagger}
@@ -215,8 +218,6 @@ export function StaggeredText({
     >
       <style>{REDUCED_MOTION_CSS}</style>
       {lines.map((line, lineIndex) => {
-        const start = cursor;
-        cursor += line.filter((unit) => unit.visible).length;
         return (
           <span key={lineIndex} className="block" aria-hidden>
             {line.length === 0 ? (
@@ -233,7 +234,8 @@ export function StaggeredText({
                     </span>
                   );
                 }
-                const delay = (start * effectiveStagger) / 1000;
+                const delay = (cursor * effectiveStagger) / 1000;
+                cursor += 1;
                 return (
                   <motion.span
                     key={unitIndex}

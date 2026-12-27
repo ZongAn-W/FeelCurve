@@ -255,12 +255,7 @@ function Chip({
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={[
-        "rounded-full border px-2 py-1 text-[11px] transition-colors",
-        active
-          ? "border-accent/50 bg-accent/10 text-ink"
-          : "border-white/10 bg-white/[0.03] text-muted hover:border-white/25 hover:text-ink",
-      ].join(" ")}
+      className="demoAction"
     >
       {children}
     </button>
@@ -323,48 +318,41 @@ export function SkeletonShimmerDemo({
 
       {!compact && (
         <>
-      <div className="flex w-full items-center justify-between gap-2">
-        <div
-          role="group"
-          aria-label={zh ? "加载状态" : "Loading state"}
-          className="flex items-center gap-1.5"
-        >
-          <Chip active={!loaded} onClick={() => setLoaded(false)}>
-            {zh ? "加载中" : "Loading"}
-          </Chip>
-          <Chip active={loaded} onClick={() => setLoaded(true)}>
-            {zh ? "已加载" : "Loaded"}
-          </Chip>
-        </div>
-        <div
-          role="group"
-          aria-label={zh ? "明暗主题" : "Surface tone"}
-          className="flex items-center gap-1.5"
-        >
-          <Chip active={tone === "dark"} onClick={() => setTone("dark")}>
-            {zh ? "深色" : "Dark"}
-          </Chip>
-          <Chip active={tone === "light"} onClick={() => setTone("light")}>
-            {zh ? "浅色" : "Light"}
-          </Chip>
-        </div>
-      </div>
+          <div className="flex w-full flex-wrap items-center justify-between gap-2">
+            <div
+              role="group"
+              aria-label={zh ? "加载状态" : "Loading state"}
+              className="flex items-center gap-1.5"
+            >
+              <Chip active={!loaded} onClick={() => setLoaded(false)}>
+                {zh ? "加载中" : "Loading"}
+              </Chip>
+              <Chip active={loaded} onClick={() => setLoaded(true)}>
+                {zh ? "已加载" : "Loaded"}
+              </Chip>
+            </div>
+            <div
+              role="group"
+              aria-label={zh ? "明暗主题" : "Surface tone"}
+              className="flex items-center gap-1.5"
+            >
+              <Chip active={tone === "dark"} onClick={() => setTone("dark")}>
+                {zh ? "深色" : "Dark"}
+              </Chip>
+              <Chip active={tone === "light"} onClick={() => setTone("light")}>
+                {zh ? "浅色" : "Light"}
+              </Chip>
+            </div>
+          </div>
 
-      <p className="text-center font-mono text-[9px] uppercase tracking-[0.1em] text-faint">
-        {zh
-          ? `切换状态：骨架整棵卸载，真实内容占同一个盒子 · ${duration}ms`
-          : `Toggle state: the skeleton unmounts and real content holds the same box · ${duration}ms`}
-      </p>
-      {unifiedSweep && (
-        <p
-          data-skeleton-note
-          className="text-center font-mono text-[9px] uppercase tracking-[0.1em] text-faint"
-        >
-          {zh
-            ? `整卡连续扫光 · 逐块间隔 ${stagger}ms 在此模式下不生效`
-            : `One continuous card sweep · the ${stagger}ms per-block stagger has no effect here`}
-        </p>
-      )}
+          {unifiedSweep && (
+            <p
+              data-skeleton-note
+              className="text-center text-xs text-muted"
+            >
+              {zh ? "整卡扫光时，逐块间隔不生效。" : "A single sweep ignores the gap between blocks."}
+            </p>
+          )}
         </>
       )}
     </div>
