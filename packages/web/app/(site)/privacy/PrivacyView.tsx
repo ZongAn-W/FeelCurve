@@ -31,7 +31,7 @@ export function PrivacyView() {
             </h1>
             <p className={styles.updated}>
               {zh ? "最近更新：" : "Last updated: "}
-              <time dateTime="2026-11-11">2026-11-11</time>
+              <time dateTime="2026-12-27">2026-12-27</time>
             </p>
             <div className={styles.backlinks}>
               <Link href="/">{zh ? "回首页" : "Home"}</Link>
@@ -100,6 +100,9 @@ export function PrivacyView() {
                 <div>
                   <h2>匿名访问统计（当前启用）</h2>
                   <div className={styles.body}>
+                    <p>
+                      无论是否登录，成功复制提示词后，本站会按动效、技术栈、版本和提示词语言累计次数。复制源码、复制参数链接和导出不计入。我们只保存汇总数据，不收集提示词正文、你输入的代码或剪贴板内容。服务器会在内存中短暂使用 IP 地址和随机请求编号，限制频繁请求并过滤重复提交。
+                    </p>
                     <p>
                       本站使用 Umami Cloud
                       统计页面访问，记录页面路径、来源、浏览器/操作系统、国家或地区，以及复制提示词时的
@@ -248,6 +251,9 @@ export function PrivacyView() {
                 <div>
                   <h2>Anonymous Analytics (active)</h2>
                   <div className={styles.body}>
+                    <p>
+                      We count successful prompt copies by effect, stack, variant, and prompt language, whether you’re signed in or not. Copying code or preset links and exporting prompts don’t count. We store only totals. We don’t collect prompt text, code you enter, or clipboard contents. The server briefly uses IP addresses and random request IDs in memory to limit traffic and filter out duplicates.
+                    </p>
                     <p>
                       We use Umami Cloud to count page views, recording paths, referrers, browser/OS, country or region, and{" "}
                       <code className={styles.code}>copy_prompt</code> events when you copy a prompt. That event only includes the effect slug, copy location, stack, prompt variant, and prompt language. It never contains prompt text, source code, email addresses, or account data.

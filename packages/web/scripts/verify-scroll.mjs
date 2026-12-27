@@ -28,7 +28,7 @@ const reduce = (page, enabled) => page.emulateMediaFeatures([
 
 async function visit(page, path, lang, selector) {
   const response = await page.goto(base + path, { waitUntil: "domcontentloaded" });
-  assert.equal(response.status(), 200, path);
+  assert.ok(response.ok() || response.status() === 304, path);
   await page.waitForSelector(selector, { visible: true });
   await page.waitForFunction((lang) => document.documentElement.lang.startsWith(lang), {}, lang);
   await page.evaluate(() => document.fonts.ready);

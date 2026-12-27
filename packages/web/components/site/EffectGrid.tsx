@@ -6,7 +6,10 @@ import type { EffectModule } from "@/content/effects/types";
 import { EffectCard } from "./EffectCard";
 import styles from "./EffectLibrary.module.css";
 
-export function EffectGrid({ modules }: { modules: readonly EffectModule[] }) {
+export function EffectGrid({ modules, counts }: {
+  modules: readonly EffectModule[];
+  counts?: Readonly<Record<string, number>>;
+}) {
   const { locale, t } = useLocale();
   const playedRef = useRef(new Set<string>());
   const content = { open: t.effects.tune, replay: t.effects.replay };
@@ -17,6 +20,7 @@ export function EffectGrid({ modules }: { modules: readonly EffectModule[] }) {
         <EffectCard
           key={module.spec.slug}
           module={module}
+          count={counts?.[module.spec.slug]}
           locale={locale}
           content={content}
           playedRef={playedRef}
