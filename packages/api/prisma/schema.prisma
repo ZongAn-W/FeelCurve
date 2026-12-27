@@ -9,14 +9,16 @@ datasource db {
 
 // 登录用户。邮箱 + 密码注册，或 GitHub OAuth 登录；两者可绑定到同一账号。
 model User {
-  id        String   @id @default(cuid())
-  email     String   @unique
-  password  String? // GitHub 注册的用户没有密码
-  name      String?
-  avatarUrl String?
-  githubId  String?  @unique
-  createdAt DateTime @default(now())
-  effects   Effect[]
+  id              String           @id @default(cuid())
+  email           String           @unique
+  password        String? // GitHub 注册的用户没有密码
+  name            String?
+  avatarUrl       String?
+  githubId        String?          @unique
+  createdAt       DateTime         @default(now())
+  effects         Effect[]
+  effectFavorites EffectFavorite[]
+  effectLikes     EffectLike[]
 }
 
 model Effect {
@@ -26,4 +28,30 @@ model Effect {
   authorId  String?
   author    User?    @relation(fields: [authorId], references: [id])
   createdAt DateTime @default(now())
+}
+
+// 动效收藏。动效由前端注册表定义，这里只记录 slug，不依赖上面的 Effect 表。
+model EffectFavorite {
+  id        String   @id @default(cuid())
+  userId    String
+  slug      String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, slug])
+  @@index([slug])
+  @@index([userId, createdAt])
+}
+
+// 动效点赞
+model EffectLike {
+  id        String   @id @default(cuid())
+  userId    String
+  slug      String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, slug])
+  @@index([slug])
+  @@index([userId, createdAt])
 }

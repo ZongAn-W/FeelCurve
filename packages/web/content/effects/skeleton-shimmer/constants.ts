@@ -9,6 +9,7 @@ export const SKELETON_SHIMMER = {
     stagger: 90,
     sheen: 0.08,
     radius: 6,
+    unifiedSweep: false,
   },
   /** the travelling highlight: a 200%-wide band swept right to left */
   sweep: {

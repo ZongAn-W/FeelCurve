@@ -8,13 +8,14 @@ import {
   useLocale,
   useTheme,
 } from "@/components/providers/Providers";
-import { liveModules } from "@/content/effects/registry";
+import { BrandMark } from "@/components/ui/BrandMark";
+import { livePromptModules } from "@/content/effects/prompt-modules";
 import { AccountMenu } from "./AccountMenu";
 import { CommandPalette } from "./CommandPalette";
 import styles from "./TopBar.module.css";
 
 const REPO_URL = "https://github.com/ZongAn-W/FeelCurve";
-const FIRST_EFFECT = liveModules[0]?.spec.slug ?? "magnetic-button";
+const FIRST_EFFECT = livePromptModules[0]?.spec.slug ?? "magnetic-button";
 
 function SunIcon() {
   return (
@@ -89,17 +90,7 @@ export function TopBar({
       <div className={`shell ${styles.bar}`}>
         <div className={styles.left}>
           <Link href="/" className={styles.brand} aria-label={t.brand}>
-            <span className={styles.mark} aria-hidden>
-              <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
-                <path
-                  d="M3 12.5C6.2 12.5 7 3.5 13 3.5"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                />
-                <circle cx="12.5" cy="3.5" r="1.6" fill="currentColor" />
-              </svg>
-            </span>
+            <BrandMark size={26} interactive />
             <span className={styles.wordmark}>{t.brand}</span>
             <span className={styles.latin}>{t.brandLatin}</span>
           </Link>
@@ -127,7 +118,7 @@ export function TopBar({
             >
               {t.nav.home}
             </Link>
-            <a href="/#effects">{t.nav.effects}</a>
+            <Link href="/effects">{t.nav.effects}</Link>
             <a href="/#method">{t.nav.method}</a>
             <a href="/#faq">{t.nav.about}</a>
           </nav>

@@ -50,8 +50,34 @@ function usePrefersReducedMotion(): boolean {
   return reduced;
 }
 
+function isVisibleInteractive(el: HTMLElement): boolean {
+  if (el.hasAttribute("disabled")) return false;
+  if (el.getAttribute("aria-hidden") === "true") return false;
+  if (el.closest("[hidden], [inert], [aria-hidden=\"true\"]")) return false;
+  if (el.getClientRects().length === 0) return false;
+  const style = window.getComputedStyle(el);
+  return style.visibility !== "hidden" && style.display !== "none";
+}
+
 function getFocusable(root: HTMLElement): HTMLElement[] {
-  return Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
+  return Array.from(
+    root.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
+  ).filter(isVisibleInteractive);
+}
+
+/**
+ * Next index in a cyclic focus order. `currentIndex === -1` means focus is on
+ * the dialog panel itself: Tab goes to the first control and Shift+Tab to the
+ * last. Returns null when there is nothing focusable.
+ */
+export function modalFocusIndex(
+  currentIndex: number,
+  count: number,
+  shiftKey: boolean,
+): number | null {
+  if (count <= 0) return null;
+  if (currentIndex < 0 || currentIndex >= count) return shiftKey ? count - 1 : 0;
+  return shiftKey ? (currentIndex - 1 + count) % count : (currentIndex + 1) % count;
 }
 
 export type ModalEntranceProps = {
@@ -101,6 +127,8 @@ export function ModalEntrance({
   const openerRef = useRef<HTMLElement | null>(null);
   const closingRef = useRef(false);
   const onCloseRef = useRef(onClose);
+  const openRef = useRef(open);
+  openRef.current = open;
 
   useEffect(() => {
     onCloseRef.current = onClose;
@@ -174,19 +202,21 @@ export function ModalEntrance({
         panel.focus();
         return;
       }
-      const first = focusables[0];
-      const last = focusables[focusables.length - 1];
       const current = document.activeElement;
-      if (!first || !last || !current) return;
-      if (event.shiftKey) {
-        if (current === first || !panel.contains(current)) {
-          event.preventDefault();
-          last.focus();
-        }
-      } else if (current === last || !panel.contains(current)) {
+      const currentIndex =
+        current instanceof HTMLElement ? focusables.indexOf(current) : -1;
+      const nextIndex = modalFocusIndex(
+        currentIndex,
+        focusables.length,
+        event.shiftKey,
+      );
+      if (nextIndex === null) {
         event.preventDefault();
-        first.focus();
+        panel.focus();
+        return;
       }
+      event.preventDefault();
+      focusables[nextIndex]?.focus();
     };
     document.addEventListener("keydown", handleKeyDown, true);
     return () => document.removeEventListener("keydown", handleKeyDown, true);
@@ -199,7 +229,7 @@ export function ModalEntrance({
 
   const handlePanelTransitionEnd = (event: TransitionEvent<HTMLDivElement>) => {
     if (event.target !== event.currentTarget) return;
-    if (!closingRef.current) return;
+    if (!closingRef.current || openRef.current) return;
     if (event.propertyName !== "opacity" && event.propertyName !== "transform") return;
     closingRef.current = false;
     setRendered(false);
@@ -239,6 +269,7 @@ export function ModalEntrance({
         aria-describedby={description ? descriptionId : undefined}
         aria-label={title ? undefined : dialogLabel}
         tabIndex={-1}
+        inert={!active}
         className="fc-modal-panel"
         onTransitionEnd={handlePanelTransitionEnd}
         style={{

@@ -11,6 +11,8 @@ export const DIGIT_ROLLER = {
     stagger: 45,
     /** minimum number of full 0–9 laps every digit travels */
     cycles: 1,
+    /** align integer digits by place value and carry from low to high */
+    carry: false,
   },
   /** CSS spelling of the curve, reused verbatim in the prompt */
   easing: "cubic-bezier(0.16, 1, 0.3, 1)",
@@ -56,5 +58,7 @@ export const DIGIT_ROLLER = {
     base: 284706,
     /** every value below differs from its predecessor in every digit */
     targets: [619052, 742168, 398247, 850371],
+    /** carry mode examples: decrease, increase with digit growth, shrink, grow */
+    carryTargets: [1299, 1300, 999, 1000],
   },
 } as const;

@@ -1,6 +1,7 @@
 import type { Locale } from "@/lib/i18n";
 import { STAGGERED } from "./constants";
 import {
+  readBool,
   readNumber,
   type EffectSpec,
   type Params,
@@ -64,6 +65,22 @@ export const staggeredTextSpec: EffectSpec = {
       step: 1,
       default: STAGGERED.defaults.blur,
     },
+    {
+      kind: "boolean",
+      key: "wordMode",
+      label: { zh: "按词分词", en: "Word mode" },
+      default: STAGGERED.defaults.wordMode,
+    },
+    {
+      kind: "number",
+      key: "maxDelayMs",
+      label: { zh: "总延迟上限", en: "Delay cap" },
+      unit: "ms",
+      min: 0,
+      max: 3000,
+      step: 100,
+      default: STAGGERED.defaults.maxDelayMs,
+    },
   ],
   stacks: {
     react: {
@@ -81,14 +98,16 @@ export const staggeredTextSpec: EffectSpec = {
       notes: {
         zh: [
           '文件顶部加 `"use client"`。',
-          "拆分规则：CJK 按单字、拉丁文按单词、空格转成 `\\u00A0`、换行渲染成 block 行；导出 `StaggeredText`，props 为 `text`、`stagger`、`duration`、`rise`、`blur`、`className`。",
-          "用 `motion.span` 的 `initial` / `animate` / `transition`，`ease` 用 `[0.22, 1, 0.36, 1]`，`delay = index * stagger / 1000`。",
+          "拆分规则：默认 CJK 按单字、拉丁文按单词；`wordMode` 开启时用 `Intl.Segmenter` 把中文切成词，拉丁文仍按词。用 grapheme 粒度保护组合字符、变体选择符和连写表情；缺少分词能力时保留完整文本片段。保留空白、换行与标点，空白字符静态渲染，不占动画序号。导出 `StaggeredText`，props 增加 `wordMode`、`maxDelayMs`。",
+          "服务端与浏览器可能加载不同的分词数据：首屏使用确定的回退拆分，挂载后再升级到 `Intl.Segmenter`，避免水合警告。",
+          "用 `motion.span` 的 `initial` / `animate` / `transition`，`ease` 用 `[0.22, 1, 0.36, 1]`。`delay = 可见单元序号 × 有效间隔 / 1000`；可见单元多于一个且 `maxDelayMs > 0` 时，有效间隔取 `min(stagger, maxDelayMs / (可见单元数 - 1))`。模糊在前 70% 单元时长内退完，位移与透明度走完整时长；`blur=0` 时不写 `filter`。",
           "reduced-motion 用 CSS 媒体查询把单元强制到最终状态（`.staggered-unit` + `!important`），不要用 JS 分支切换 DOM——否则 SSR 首帧会和客户端不一致；容器加 `aria-label`（完整文本），动画 span 加 `aria-hidden`。",
         ],
         en: [
           'Add `"use client"` at the top of the file.',
-          'Split rules: CJK per character, Latin as words, spaces as `\\u00A0`, newlines as block lines. Export `StaggeredText` with props `text`, `stagger`, `duration`, `rise`, `blur`, `className`.',
-          "Animate `motion.span` units with `initial` / `animate` / `transition`, `ease: [0.22, 1, 0.36, 1]`, `delay = index * stagger / 1000`.",
+          'Split rules: CJK per character, Latin per word by default. With `wordMode`, use `Intl.Segmenter` to split Chinese into words while Latin still splits per word. Segment graphemes to protect combining marks, variation selectors and joined emoji; without segmentation support keep the complete text fragment. Preserve whitespace, line breaks and punctuation; render whitespace statically and keep it out of the animation index. Export `StaggeredText` with `wordMode` and `maxDelayMs` props.',
+          "Server and browser segmentation data can differ: render a deterministic fallback first, then upgrade to `Intl.Segmenter` after mount to avoid hydration warnings.",
+          "Animate `motion.span` units with `initial` / `animate` / `transition`, `ease: [0.22, 1, 0.36, 1]`. `delay = visible unit index × effective stagger / 1000`; with more than one visible unit and `maxDelayMs > 0`, effective stagger is `min(stagger, maxDelayMs / (visible units - 1))`. Fade blur out within the first 70% of the unit duration while y and opacity run for the full duration; omit `filter` entirely when `blur=0`.",
           "Handle reduced motion with a CSS media query that forces the units to their final state (an `!important` override) instead of a JS branch — it keeps server and client markup identical. Put `aria-label` (full text) on the container and `aria-hidden` on the animated spans.",
         ],
       },
@@ -107,15 +126,15 @@ export const staggeredTextSpec: EffectSpec = {
       },
       notes: {
         zh: [
-          "`staggered-text.js` 导出 `staggeredText(element, options = {})`，返回 `{ destroy() }`；`staggered-text.css` 放 keyframes。",
+          "`staggered-text.js` 导出 `staggeredText(element, options = {})`，返回 `{ destroy() }`；`staggered-text.css` 放 keyframes。按同一规则支持 `wordMode` 与 `maxDelayMs`，保留空白和标点，不可见字符不分配延迟。",
           "每个单元 span 上写 `--delay`（毫秒）与 `--duration`，CSS 用 `animation: rise var(--duration) ease both; animation-delay: calc(var(--delay) * 1ms);`。",
-          "keyframes：从 opacity 0、translateY(var(--rise))、blur(var(--blur)) 到 opacity 1、translateY(0)、blur(0)。",
+          "keyframes：从 opacity 0、translateY(var(--rise))、blur(var(--blur)) 到 opacity 1、translateY(0)、blur(0)；模糊在 70% 处归零。`blur=0` 时不写 filter。",
           "`prefers-reduced-motion: reduce` 用媒体查询关闭 animation，文字直接可见；`destroy()` 还原原始内容。",
         ],
         en: [
-          "`staggered-text.js` exports `staggeredText(element, options = {})` returning `{ destroy() }`; keep the keyframes in `staggered-text.css`.",
+          "`staggered-text.js` exports `staggeredText(element, options = {})` returning `{ destroy() }`; keep the keyframes in `staggered-text.css`. Support `wordMode` and `maxDelayMs`, preserve whitespace and punctuation, and give invisible characters no delay.",
           "Write `--delay` (ms) and `--duration` on each unit span; CSS uses `animation: rise var(--duration) ease both; animation-delay: calc(var(--delay) * 1ms);`.",
-          "Keyframes go from opacity 0 / translateY(var(--rise)) / blur(var(--blur)) to opacity 1 / translateY(0) / blur(0).",
+          "Keyframes go from opacity 0 / translateY(var(--rise)) / blur(var(--blur)) to opacity 1 / translateY(0) / blur(0); blur reaches zero by 70%. Omit filter when `blur=0`.",
           "Disable the animation under `prefers-reduced-motion: reduce`; `destroy()` restores the original content.",
         ],
       },
@@ -136,7 +155,7 @@ export const staggeredTextSpec: EffectSpec = {
         zh: [
           '文件顶部加 `"use client"`；用 `gsap.context()` 在 `useEffect` 里创建、在 cleanup 里 `revert()`。',
           `先按拆分规则把文字渲染成 span，再用 \`gsap.fromTo(spans, { opacity: 0, y: rise, filter: \`blur(${STAGGERED.defaults.blur}px)\` }, { opacity: 1, y: 0, filter: "blur(0px)", duration: duration / 1000, stagger: stagger / 1000, ease: "power3.out" })\`。`,
-          "用 `gsap.matchMedia()` 判断 `prefers-reduced-motion`：不满足时直接 `gsap.set(spans, { opacity: 1, y: 0, filter: \"none\" })`，不要用 JS 分支改 DOM 结构（避免 SSR 水合不一致）。",
+          "用 `gsap.matchMedia()` 判断 `prefers-reduced-motion`：不满足时直接 `gsap.set(spans, { opacity: 1, y: 0, filter: \"none\" })`，不要用 JS 分支改 DOM 结构（避免 SSR 水合不一致）。支持 `wordMode` 与 `maxDelayMs`；模糊用独立 tween 在前 70% 归零，位移与透明度走完整时长；`blur=0` 不写 filter。",
           "容器加 `aria-label`，动画 span 加 `aria-hidden`。",
         ],
         en: [
@@ -162,13 +181,13 @@ export const staggeredTextSpec: EffectSpec = {
       notes: {
         zh: [
           "单文件组件，`<script setup lang=\"ts\">`，不要引入任何新依赖。",
-          "用 `computed` 生成行 / 单元，渲染 span 时写 `:style=\"{ '--delay': index * props.stagger + 'ms' }\"`。",
+          "用 `computed` 生成行 / 单元，支持 `wordMode` 与 `maxDelayMs`；保留空白和标点，不可见字符不占延迟序号。渲染 span 时写 `:style=\"{ '--delay': visibleIndex * effectiveStagger + 'ms' }\"`。",
           "动画写在 scoped CSS 的 `@keyframes` 里（opacity / translateY / blur），`animation-fill-mode: both`。",
           "`prefers-reduced-motion` 下关闭动画；容器加 `aria-label`，span 加 `aria-hidden`。",
         ],
         en: [
           'Single-file component with `<script setup lang="ts">`; do not add any dependency.',
-          "Build lines / units with `computed`; render spans with `:style=\"{ '--delay': index * props.stagger + 'ms' }\"`.",
+          "Build lines / units with `computed`, supporting `wordMode` and `maxDelayMs`; preserve whitespace and punctuation and keep invisible characters out of the delay index. Render spans with `:style=\"{ '--delay': visibleIndex * effectiveStagger + 'ms' }\"`.",
           "Put the animation in scoped `@keyframes` (opacity / translateY / blur) with `animation-fill-mode: both`.",
           "Disable the animation under `prefers-reduced-motion`; `aria-label` on the container, `aria-hidden` on the spans.",
         ],
@@ -185,22 +204,22 @@ export const staggeredTextSpec: EffectSpec = {
   },
   checklist: {
     zh: [
-      "中文按单字、英文按单词拆分；空格与换行都保留。",
-      "单元按顺序入场，相邻单元间隔正好是 stagger，单元时长符合配置。",
-      "第一帧就是初始状态（透明度 0、偏移、模糊），不会先闪出最终态。",
-      "零布局位移：动画前后行数与最终高度完全一致。",
-      "屏幕阅读器只读一次完整文本（aria-label），span 为 aria-hidden，文字可选中。",
-      "prefers-reduced-motion 下不播动画，直接显示最终文字。",
-      "换 key 重新挂载后能干净重播；没有定时器/监听泄漏；渲染数值与规格一致。",
+      "默认中文按字、英文按词；开启 `wordMode` 后中文按词。`Intl.Segmenter` 保护组合字符、变体选择符与连写表情，缺少分词能力时保留完整片段；空白、换行、标点都在。",
+      "动画按可见单元顺序启动，间隔使用有效间隔（上限会等比压缩），首末可见单元延迟不超过 `maxDelayMs`；不可见字符不单独播放也不占延迟。",
+      "模糊在前 70% 单元时长内退完，位移与透明度到终点；`blur=0` 时不创建模糊滤镜，`rise=0` 不位移。",
+      "第一帧符合初始状态，动画前后高度与行数一致，文字可选中，可复制原文。",
+      "屏幕阅读器只读一次完整原文（aria-label），动画 span 为 aria-hidden；服务端首帧与客户端水合一致，不出现警告。",
+      "prefers-reduced-motion 下直接显示最终文字。",
+      "连续重播不叠帧，换 key 重新挂载干净；没有定时器/监听泄漏；渲染数值与规格一致。",
     ],
     en: [
-      "CJK text splits per character, Latin text per word; spaces and line breaks survive.",
-      "Units animate in order, each starting exactly `stagger` ms after the previous one, over the configured duration.",
-      "First frame matches the initial state (opacity 0, offset, blur) — nothing flashes at the final state.",
-      "No layout shift: line breaks and final height are identical before and after the animation.",
-      "Screen readers read the full text once (aria-label), spans are aria-hidden, text is selectable.",
-      "prefers-reduced-motion renders the final text immediately without animation.",
-      "Remounting with a new key restarts cleanly; no timers/listeners leak; rendered numbers match the spec.",
+      "CJK splits per character and Latin per word by default; `wordMode` splits Chinese into words. `Intl.Segmenter` protects combining marks, variation selectors and joined emoji, and keeps the full fragment when segmentation is unavailable; whitespace, line breaks and punctuation survive.",
+      "Visible units start in order using the effective stagger (the cap compresses the gap proportionally); the first-to-last visible delay never exceeds `maxDelayMs`, and invisible characters neither animate nor consume a delay.",
+      "Blur clears within the first 70% of the unit duration while offset and opacity run to the end; `blur=0` creates no blur filter and `rise=0` does not move.",
+      "First frame matches the initial state, height and line count stay stable, and text can be selected and copied as written.",
+      "Screen readers read the full original once (aria-label), animated spans are aria-hidden, and server markup matches client hydration without warnings.",
+      "prefers-reduced-motion renders the final text immediately.",
+      "Repeated replays never overlap frames and a remount with a new key restarts cleanly; no timers or listeners leak; rendered numbers match the spec.",
     ],
   },
   previewParams: {
@@ -213,18 +232,27 @@ export const staggeredTextSpec: EffectSpec = {
   extraRows: (params: Params, locale: Locale): SpecRow[] => {
     const stagger = readNumber(params, "stagger", 45);
     const duration = readNumber(params, "duration", 520);
+    const wordMode = readBool(params, "wordMode", false);
+    const maxDelayMs = readNumber(params, "maxDelayMs", 0);
     return [
       {
         label: locale === "zh" ? "拆分规则" : "Split rule",
-        value: locale === "zh" ? "中文单字 / 英文单词" : "CJK chars / Latin words",
+        value:
+          locale === "zh"
+            ? wordMode
+              ? "中文按词 / 英文按词"
+              : "中文单字 / 英文单词"
+            : wordMode
+              ? "Chinese words / Latin words"
+              : "CJK chars / Latin words",
       },
       { label: locale === "zh" ? "缓动" : "Easing", value: STAGGERED.easing, mono: true },
       {
         label: locale === "zh" ? "节奏" : "Cadence",
         value:
           locale === "zh"
-            ? `${stagger}ms 间隔 · ${duration}ms 单元`
-            : `${stagger}ms gap · ${duration}ms per unit`,
+            ? `${stagger}ms 间隔${maxDelayMs > 0 ? `（上限 ${maxDelayMs}ms）` : ""} · ${duration}ms 单元`
+            : `${stagger}ms gap${maxDelayMs > 0 ? ` (cap ${maxDelayMs}ms)` : ""} · ${duration}ms per unit`,
       },
       {
         label: locale === "zh" ? "字号" : "Font size",

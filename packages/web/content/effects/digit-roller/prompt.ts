@@ -9,6 +9,7 @@ import {
 } from "../shared/prompt";
 import {
   formatNumber,
+  readBool,
   readNumber,
   type Params,
   type PromptArgs,
@@ -23,6 +24,7 @@ type DigitRollerValues = {
   duration: number;
   stagger: number;
   cycles: number;
+  carry: boolean;
 };
 
 function readValues(params: Params): DigitRollerValues {
@@ -30,6 +32,7 @@ function readValues(params: Params): DigitRollerValues {
     duration: readNumber(params, "duration", C.defaults.duration),
     stagger: readNumber(params, "stagger", C.defaults.stagger),
     cycles: readNumber(params, "cycles", C.defaults.cycles),
+    carry: readBool(params, "carry", C.defaults.carry),
   };
 }
 
@@ -37,9 +40,13 @@ function specLines(p: DigitRollerValues, lang: Locale): string[] {
   if (lang === "en") {
     return [
       `- Total roll time: ${n(p.duration)}ms from the first digit starting to the last digit settling. The final frame must show the exact target value — no reel may stop between two rows.`,
-      `- Stagger: ${n(p.stagger)}ms between neighboring digits (count digit characters only), capped so it never exceeds 45% of the total. \`maxDelay = min(stagger × (digitCount − 1), duration × 0.45)\`; digit i starts at \`maxDelay × i / (digitCount − 1)\` ms and each digit's own tween lasts \`duration − maxDelay\` ms, so the last digit settles at exactly \`duration\`. With one digit, \`maxDelay = 0\`.`,
+      p.carry
+        ? `- Carry timing: only changed places of a non-negative integer roll; order them from the units digit upward, with the stagger capped at 45% of ${n(p.duration)}ms. Unchanged places stay on their integer row. Negative numbers, fractions and preformatted strings keep the default all-digit mode.`
+        : `- Stagger: ${n(p.stagger)}ms between neighboring digits (count digit characters only), capped so it never exceeds 45% of the total. \`maxDelay = min(stagger × (digitCount − 1), duration × 0.45)\`; digit i starts at \`maxDelay × i / (digitCount − 1)\` ms and each digit's own tween lasts \`duration − maxDelay\` ms, so the last digit settles at exactly \`duration\`. With one digit, \`maxDelay = 0\`.`,
       `- Reel geometry: a window shows exactly one row. The track contains 0–9 repeated five times (${C.strip.rows} rows total), each row ${C.display.rowEm}em tall. The window is ${C.display.windowWidthCh}ch wide and ${C.display.rowEm}em tall with \`overflow: hidden\` and a vertical mask (\`transparent 0%\`, \`#000 ${C.display.maskTop}%\`, \`#000 ${C.display.maskBottom}%\`, \`transparent 100%\`). Digits use \`font-variant-numeric: tabular-nums\` and \`font-feature-settings: "tnum" 1, "lnum" 1\`.`,
-      `- Travel: on every value change each digit — including a digit whose target is unchanged — travels at least ${n(p.cycles)} full lap(s). \`from\` is the current fractional row; on a retarget first rebase \`from = from mod 10\`. The destination row is \`to = digit + 10 × ceil((from + 10 × cycles − digit) / 10)\`. Every frame writes \`translate3d(0, −(from + (to − from) × eased) × ${C.display.rowEm}em, 0)\`.`,
+      p.carry
+        ? `- Carry travel: align old and new digits by place value, roll only changed positions and start from units first. Increasing rolls upward; decreasing rolls downward with \`to = digit + 10 × floor((from − 10 × cycles − digit) / 10)\`, then lift both ends by 10 × ceil(−to / 10) into the ${C.strip.rows}-row strip. A new leading place fades in and removed places fade out; reserve the larger digit width. Every frame writes \`translate3d(0, −row × ${C.display.rowEm}em, 0)\`; a retarget continues from the fractional row and settles unchanged moving places too.`
+        : `- Travel: on every value change each digit — including a digit whose target is unchanged — travels at least ${n(p.cycles)} full lap(s). \`from\` is the current fractional row; on a retarget first rebase \`from = from mod 10\`. The destination row is \`to = digit + 10 × max(1, ceil((from + 10 × cycles − digit) / 10))\`. Every frame writes \`translate3d(0, −(from + (to − from) × eased) × ${C.display.rowEm}em, 0)\`. Progress comes from elapsed time and the frame timestamp; if \`prefers-reduced-motion\` turns on mid-roll, the next frame cancels the roll and writes every target row.`,
       `- Progress: hand-written \`${C.easing}\` — control points P1 (${C.curve.x1}, ${C.curve.y1}) and P2 (${C.curve.x2}, ${C.curve.y2}). Solve x(t) = progress with Newton-Raphson (max ${C.solver.maxIterations} iterations, ε=${C.solver.epsilon}) to get t, then read y(t); y is the eased progress.`,
       `- Settle: when progress reaches 1, write row \`to\`, then in the same frame set \`offset = digit\` and write \`translate3d(0, −digit × ${C.display.rowEm}em, 0)\`. Because the strip repeats every 10 rows this is visually identical and keeps the next roll in range.`,
       "- Formatting: a number is rounded with `Math.round`, the absolute value is grouped in threes with `,` and a negative sign is kept; a string renders verbatim; a non-finite number renders as static `String(value)` with no reels and no animation.",
@@ -49,9 +56,13 @@ function specLines(p: DigitRollerValues, lang: Locale): string[] {
   }
   return [
     `- 滚动总时长：${n(p.duration)}ms，从第一位启动到最后一位停稳；最后一帧必须精确显示目标值，任何一根滚轴都不能停在两行之间。`,
-    `- 错峰：相邻数字（只数数字字符）间隔 ${n(p.stagger)}ms，但受总时长 45% 的上限约束；\`maxDelay = min(stagger × (digitCount − 1), duration × 0.45)\`，第 i 位在 \`maxDelay × i / (digitCount − 1)\` ms 后启动，每位自己的补间时长是 \`duration − maxDelay\`，所以最后一位正好在 \`duration\` 时停稳。只有一位时 \`maxDelay = 0\`。`,
+    p.carry
+      ? `- 进位节奏：只对非负整数按个位对齐，仅变化位滚动，从个位向高位依次启动，错峰不超过 ${n(p.duration)}ms 的 45%；未变化位停在整数行。负数、非整数或预格式化字符串沿用默认全位模式。`
+      : `- 错峰：相邻数字（只数数字字符）间隔 ${n(p.stagger)}ms，但受总时长 45% 的上限约束；\`maxDelay = min(stagger × (digitCount − 1), duration × 0.45)\`，第 i 位在 \`maxDelay × i / (digitCount − 1)\` ms 后启动，每位自己的补间时长是 \`duration − maxDelay\`，所以最后一位正好在 \`duration\` 时停稳。只有一位时 \`maxDelay = 0\`。`,
     `- 滚轴几何：窗口一次只显示一行。轨道由 0–9 重复五遍组成（共 ${C.strip.rows} 行），每行高 ${C.display.rowEm}em；窗口宽 ${C.display.windowWidthCh}ch、高 ${C.display.rowEm}em，\`overflow: hidden\`，并叠加纵向 mask（\`transparent 0%\`、\`#000 ${C.display.maskTop}%\`、\`#000 ${C.display.maskBottom}%\`、\`transparent 100%\`）。数字使用 \`font-variant-numeric: tabular-nums\` 与 \`font-feature-settings: "tnum" 1, "lnum" 1\`。`,
-    `- 行程：每次换值，每一位数字（包括目标数字没变的那一位）都至少走 ${n(p.cycles)} 整圈。\`from\` 是当前的小数行号；重定向时先把 \`from = from mod 10\`。目标行 \`to = digit + 10 × ceil((from + 10 × cycles − digit) / 10)\`；每帧写 \`translate3d(0, −(from + (to − from) × eased) × ${C.display.rowEm}em, 0)\`。`,
+    p.carry
+      ? `- 进位行程：新旧数字按位权对齐，只滚变化位并从个位先启动。增加时向上滚；减少时向下滚，\`to = digit + 10 × floor((from − 10 × cycles − digit) / 10)\`，再把起点和终点同加 10 × ceil(−to / 10) 放入 ${C.strip.rows} 行轨道。新增最高位淡入、缺失高位淡出，容器按最大位数预留宽度。每帧写 \`translate3d(0, −row × ${C.display.rowEm}em, 0)\`；中途改值从当前小数行继续，正在运动但目标未变的位也要落到整数行。`
+      : `- 行程：每次换值，每一位数字（包括目标数字没变的那一位）都至少走 ${n(p.cycles)} 整圈。\`from\` 是当前的小数行号；重定向时先把 \`from = from mod 10\`。目标行 \`to = digit + 10 × max(1, ceil((from + 10 × cycles − digit) / 10))\`；每帧写 \`translate3d(0, −(from + (to − from) × eased) × ${C.display.rowEm}em, 0)\`。进度只按经过时间与帧时间戳计算；滚动中若系统切换到 reduced-motion，下一帧取消滚动并写入所有目标行。`,
     `- 进度曲线：手写 \`${C.easing}\`——控制点 P1 (${C.curve.x1}, ${C.curve.y1})、P2 (${C.curve.x2}, ${C.curve.y2})。用 Newton-Raphson（最多 ${C.solver.maxIterations} 次迭代、ε=${C.solver.epsilon}）解 x(t) = progress 得到 t，再取 y(t)，y 就是缓动后的进度。`,
     `- 归位：progress 到 1 时先写 row \`to\`，然后在同一帧把 \`offset = digit\` 并写 \`translate3d(0, −digit × ${C.display.rowEm}em, 0)\`。因为轨道每 10 行重复一次，这一步视觉上完全不变，同时让下一次滚动仍留在轨道范围内。`,
     "- 格式化：number 用 `Math.round` 取整，绝对值每三位插 `,`，负号保留；string 原样逐字渲染；非有限值显示为静态 `String(value)`，不建滚轴也不启动动画。",
@@ -60,18 +71,24 @@ function specLines(p: DigitRollerValues, lang: Locale): string[] {
   ];
 }
 
-function behaviorLines(stack: PromptStack, lang: Locale): string[] {
+function behaviorLines(
+  stack: PromptStack,
+  lang: Locale,
+  p: DigitRollerValues,
+): string[] {
   const en: string[] = [
     "- State machine (text diagram):",
     "  `idle` —(value changes)→ `rolling` (every digit starts its own tween from the current offset)",
     "  `rolling` —(value changes again)→ `rolling` (cancel pending frames, rebase the fractional row, start again from what is on screen)",
     "  `rolling` —(digit delay + span elapsed)→ `settled` (normalize the offset to the target digit)",
     "  first mount → `settled` (place every track on its digit, never animate)",
-    "  reduced motion → `settled` (write every target transform in ≤1ms, never create a rAF)",
+    "  reduced motion (live preference change) → `settled` (cancel the pending frame on the next frame and write every target transform at once)",
     stack === "auto"
       ? "  `rolling` —(unmount)→ `cancelled` (cancel every rAF; never update the host after teardown)"
       : "  `rolling` —(unmount)→ `cancelled` (cancel every rAF; never set state or write DOM afterwards)",
-    "- Every digit animates on every value change, even when its target digit is identical; that identical digit still makes at least one full lap.",
+    p.carry
+      ? "- Carry mode animates only changed places of non-negative integers, starting from the units digit; unchanged places stay still, the increasing direction rolls up and decreasing rolls down."
+      : "- Every digit animates on every value change, even when its target digit is identical; that identical digit still makes at least one full lap.",
     "- Only digit windows rotate; punctuation, signs and currency symbols are static flex items of the same height.",
     "- The resting reels must show exactly the formatted target: no neighboring row may peek through the window or the mask at rest.",
     "- Keep the host layout still: fixed window width in `ch`, fixed row height in `em`, tabular figures, `overflow: hidden`. No width / height / top / left animation and no text reflow while rolling.",
@@ -83,11 +100,13 @@ function behaviorLines(stack: PromptStack, lang: Locale): string[] {
     "  `rolling` —(value 再次变化)→ `rolling`（取消未执行的帧，把小数行号对 10 取模，从屏幕上正在显示的位置重新开始）",
     "  `rolling` —(每位 delay + span 走完)→ `settled`（把 offset 归一到目标数字）",
     "  首次挂载 → `settled`（只把轨道摆到目标数字，不播动画）",
-    "  reduced-motion → `settled`（≤1ms 内写完全部目标 transform，绝不创建 rAF）",
+    "  reduced-motion（偏好中途变化）→ `settled`（下一帧取消待执行帧，一次性写入全部目标 transform）",
     stack === "auto"
       ? "  `rolling` —(卸载)→ `cancelled`（取消全部 rAF；销毁后不再更新宿主）"
       : "  `rolling` —(卸载)→ `cancelled`（取消全部 rAF；之后不再 setState 或写 DOM）",
-    "- 每次换值每一位数字都动，即使目标数字没变；没变的那一位也至少完整滚一圈。",
+    p.carry
+      ? "- 进位模式只让非负整数的变化位滚动，从个位开始；未变化位保持静止，增加向上、减少向下。"
+      : "- 每次换值每一位数字都动，即使目标数字没变；没变的那一位也至少完整滚一圈。",
     "- 只有数字窗口旋转；逗号、负号、货币符号是与滚轴同高的静态 flex 项。",
     "- 静止时每一格必须精确显示格式化后的目标值：窗口和 mask 里都不能露出相邻行。",
     "- 宿主布局保持稳定：窗口宽度用 `ch` 锁定、行高用 `em` 锁定、等宽数字、`overflow: hidden`；滚动中不要动画 width / height / top / left，也不要让文字重排。",
@@ -172,8 +191,12 @@ function compactRules(
   p: DigitRollerValues,
 ): string[] {
   const en = [
-    `- Every digit owns a 0–9 reel; on every value change all digits roll at least ${n(p.cycles)} full lap(s) and land on their target within ${n(p.duration)}ms total.`,
-    "- `maxDelay = min(stagger × (digitCount − 1), duration × 0.45)`, each digit lasts `duration − maxDelay`; rebase `offset mod 10` on retarget and normalize invisibly at the end.",
+    p.carry
+      ? `- In carry mode only changed places of non-negative integers roll, aligned by place value and started from the units digit upward; each change settles within ${n(p.duration)}ms, increasing rolls up and decreasing rolls down.`
+      : `- Every digit owns a 0–9 reel; on every value change all digits roll at least ${n(p.cycles)} full lap(s) and land on their target within ${n(p.duration)}ms total.`,
+    p.carry
+      ? `- Apply carry only to non-negative integers; stagger changed places from right to left within the 45% cap, fade new or removed leading places, reserve the larger width, and normalize invisibly at the end.`
+      : "- `maxDelay = min(stagger × (digitCount − 1), duration × 0.45)`, each digit lasts `duration − maxDelay`; rebase `offset mod 10` on retarget and normalize invisibly at the end.",
     `- ${C.strip.rows}-row strip, ${C.display.rowEm}em rows, ${C.display.windowWidthCh}ch windows with a mask fade; only transforms change; tabular-nums keeps the layout fixed.`,
     "- reduced motion writes the target directly without rAF; cancel every frame on unmount; no timers.",
     stack === "vanilla"
@@ -186,8 +209,12 @@ function compactRules(
     "- Only digit windows may move; static punctuation stays put; no extra dependencies; no `any`, no TODOs; do not modify other files.",
   ];
   const zh = [
-    `- 每一位数字一条 0–9 滚轴；每次换值所有位都至少滚 ${n(p.cycles)} 整圈，并在 ${n(p.duration)}ms 总时长内落到目标。`,
-    "- `maxDelay = min(stagger × (digitCount − 1), duration × 0.45)`，每位时长 `duration − maxDelay`；重定向时 `offset mod 10`，结束时归位且视觉不跳。",
+    p.carry
+      ? `- 进位模式只让非负整数的变化位滚动，按位权对齐并从个位向高位启动；每次变化在 ${n(p.duration)}ms 内落定，增加向上、减少向下。`
+      : `- 每一位数字一条 0–9 滚轴；每次换值所有位都至少滚 ${n(p.cycles)} 整圈，并在 ${n(p.duration)}ms 总时长内落到目标。`,
+    p.carry
+      ? "- 仅对非负整数启用进位；变化位从右向左错峰，总错峰不超过时长 45%，新增与缺失高位淡入淡出，按最大位数预留宽度，结束时归位且视觉不跳。"
+      : "- `maxDelay = min(stagger × (digitCount − 1), duration × 0.45)`，每位时长 `duration − maxDelay`；重定向时 `offset mod 10`，结束时归位且视觉不跳。",
     `- ${C.strip.rows} 行轨道、${C.display.rowEm}em 行高、${C.display.windowWidthCh}ch 窗口并带 mask 渐隐；只改 transform；tabular-nums 保证布局不动。`,
     "- reduced-motion 直接写目标、不启动 rAF；卸载取消全部帧；不留计时器。",
     stack === "vanilla"
@@ -217,7 +244,7 @@ export function buildDigitRollerPrompt({
       lang,
       variant,
       spec: specLines(p, lang),
-      behavior: behaviorLines("auto", lang),
+      behavior: behaviorLines("auto", lang, p),
       forbidden: forbiddenLines("auto", lang),
       existingSource,
     });
@@ -231,8 +258,12 @@ export function buildDigitRollerPrompt({
 
   const task =
     lang === "en"
-      ? `Build a digit roller: split the number into one vertical 0–9 reel per digit. On every value change every reel rolls at least ${n(p.cycles)} full lap(s), staggered by the specified per-digit delay (stagger, capped at 45% of the total), and the whole string settles on the target exactly ${n(p.duration)}ms after the first digit starts. Interrupting with a new value must continue from the half-row on screen, only transforms may animate, and the final frame must show the target exactly.`
-      : `实现数字滚轴：把数字逐位拆成独立的纵向 0–9 滚轴。每次换值，每根滚轴都至少滚 ${n(p.cycles)} 整圈，按规格里的每位延迟错峰（stagger，上限为总时长的 45%），整串数字在第一位启动后的第 ${n(p.duration)}ms 精确停到目标值。中途换值必须从屏幕上正在显示的半格位置继续；只允许 transform 变化；最后一帧必须精确显示目标。`;
+      ? p.carry
+        ? `Build a digit roller with place-value carry: for non-negative integers, align old and new digits by place value, roll only changed places from the units digit upward, increasing upward and decreasing downward, with the stagger capped at 45% of ${n(p.duration)}ms. Unchanged places stay on their integer row, new leading places fade in and removed places fade out; negative numbers, fractions and preformatted strings keep the default all-digit mode. Interrupting with a new value must continue from the half-row on screen, only transforms may animate, and the final frame must show the target exactly.`
+        : `Build a digit roller: split the number into one vertical 0–9 reel per digit. On every value change every reel rolls at least ${n(p.cycles)} full lap(s), staggered by the specified per-digit delay (stagger, capped at 45% of the total), and the whole string settles on the target exactly ${n(p.duration)}ms after the first digit starts. Interrupting with a new value must continue from the half-row on screen, only transforms may animate, and the final frame must show the target exactly.`
+      : p.carry
+        ? `实现带按位进位的数字滚轴：对非负整数按位权对齐新旧数字，只让变化位从个位向高位依次滚动，增加向上、减少向下，错峰不超过 ${n(p.duration)}ms 的 45%。未变化位停在整数行，新增最高位淡入、缺失高位淡出；负数、非整数和预格式化字符串沿用默认全位模式。中途换值必须从屏幕上正在显示的半格位置继续；只允许 transform 变化；最后一帧必须精确显示目标。`
+        : `实现数字滚轴：把数字逐位拆成独立的纵向 0–9 滚轴。每次换值，每根滚轴都至少滚 ${n(p.cycles)} 整圈，按规格里的每位延迟错峰（stagger，上限为总时长的 45%），整串数字在第一位启动后的第 ${n(p.duration)}ms 精确停到目标值。中途换值必须从屏幕上正在显示的半格位置继续；只允许 transform 变化；最后一帧必须精确显示目标。`;
 
   if (variant === "compact") {
     return assembleCompact({
@@ -257,7 +288,7 @@ export function buildDigitRollerPrompt({
       task,
       depsLine,
       spec: specLines(p, lang),
-      behavior: behaviorLines(stack, lang),
+      behavior: behaviorLines(stack, lang, p),
       forbidden: forbiddenLines(stack, lang),
       acceptance: acceptanceLines(lang),
       output: outputLines(stackSpec.files, "retrofit", 7, lang),
@@ -279,7 +310,7 @@ export function buildDigitRollerPrompt({
     ],
     implementation: stackSpec.notes[lang].map((note) => `- ${note}`),
     spec: specLines(p, lang),
-    behavior: behaviorLines(stack, lang),
+    behavior: behaviorLines(stack, lang, p),
     forbidden: forbiddenLines(stack, lang),
     acceptance: acceptanceLines(lang),
     output: outputLines(stackSpec.files, "full", 7, lang),

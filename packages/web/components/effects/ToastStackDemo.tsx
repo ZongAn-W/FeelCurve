@@ -6,7 +6,12 @@ import {
   type ToastStackHandle,
 } from "@/components/effects/ToastStack";
 import { TOAST_EXIT } from "@/content/effects/toast-exit/constants";
-import { readNumber, type Params } from "@/content/effects/types";
+import {
+  readBool,
+  readNumber,
+  type DemoPreview,
+  type Params,
+} from "@/content/effects/types";
 import type { Locale } from "@/lib/i18n";
 
 type Copy = {
@@ -47,43 +52,79 @@ type ToastExitDemoProps = {
   params: Params;
   locale: Locale;
   compact?: boolean;
+  preview?: DemoPreview;
 };
 
 export function ToastExitDemo({
   params,
   locale,
   compact = false,
+  preview,
 }: ToastExitDemoProps) {
   const enterMs = readNumber(params, "enterMs", TOAST_EXIT.defaults.enterMs);
   const exitMs = readNumber(params, "exitMs", TOAST_EXIT.defaults.exitMs);
   const travel = readNumber(params, "travel", TOAST_EXIT.defaults.travel);
   const holdMs = readNumber(params, "holdMs", TOAST_EXIT.defaults.holdMs);
+  const closeGaps = readBool(
+    params,
+    "closeGaps",
+    TOAST_EXIT.defaults.closeGaps,
+  );
   const copy = COPY[locale];
 
   const stackRef = useRef<ToastStackHandle>(null);
   const successIndex = useRef(0);
   const errorIndex = useRef(0);
+  const autoTimersRef = useRef<number[]>([]);
+  const sentRef = useRef(0);
+  const lastPreviewRunRef = useRef<number | null>(null);
+  const hasPreview = Boolean(preview);
+  const previewRun = preview?.play ?? 0;
 
   // The stage never starts empty: one toast arrives shortly after mount so the
-  // entrance is visible without any interaction.
+  // entrance is visible without any interaction. On a home card the pushes
+  // wait for the first visible frame, pause when the card leaves, and never
+  // run while the page is hidden.
   useEffect(() => {
+    if (hasPreview) {
+      if (previewRun === 0 || !preview?.visible) return;
+      if (lastPreviewRunRef.current !== previewRun) {
+        lastPreviewRunRef.current = previewRun;
+        sentRef.current = 0;
+      }
+    } else {
+      sentRef.current = 0;
+    }
     const delay = compact ? 120 : TOAST_EXIT.demo.firstToastDelay;
-    const timers = [
-      window.setTimeout(() => {
-        stackRef.current?.push(copy.connected, "success");
-      }, delay),
-    ];
-    if (compact) {
+    const messages = compact
+      ? [copy.connected, copy.successMessages[0] ?? copy.connected]
+      : [copy.connected];
+    const timers: number[] = [];
+    for (let index = sentRef.current; index < messages.length; index += 1) {
       timers.push(
         window.setTimeout(() => {
-          stackRef.current?.push(copy.successMessages[0] ?? copy.connected, "success");
-        }, delay + 520),
+          if (document.visibilityState === "hidden") return;
+          sentRef.current = index + 1;
+          stackRef.current?.push(messages[index], "success");
+        }, delay + index * 520),
       );
     }
-    return () => timers.forEach((timer) => window.clearTimeout(timer));
-  }, [compact, copy.connected, copy.successMessages]);
+    autoTimersRef.current = timers;
+    return () => {
+      timers.forEach((timer) => window.clearTimeout(timer));
+      autoTimersRef.current = [];
+    };
+  }, [compact, copy.connected, copy.successMessages, hasPreview, previewRun, preview?.visible]);
+
+  const stopAutoPushes = () => {
+    autoTimersRef.current.forEach((timer) => window.clearTimeout(timer));
+    autoTimersRef.current = [];
+    const total = compact ? 2 : 1;
+    sentRef.current = total;
+  };
 
   const pushSuccess = () => {
+    stopAutoPushes();
     const messages = copy.successMessages;
     stackRef.current?.push(
       messages[successIndex.current % messages.length],
@@ -93,6 +134,7 @@ export function ToastExitDemo({
   };
 
   const pushError = () => {
+    stopAutoPushes();
     const messages = copy.errorMessages;
     stackRef.current?.push(
       messages[errorIndex.current % messages.length],
@@ -129,7 +171,9 @@ export function ToastExitDemo({
               {copy.title}
             </p>
             <p className="mt-1 font-mono text-[10px] text-[#6a6d74]">
-              {`${enterMs}ms in · ${exitMs}ms out · ${travel}px · ${holdMs}ms hold`}
+              {`${enterMs}ms in · ${exitMs}ms out · ${travel}px · ${holdMs}ms hold · ${
+                closeGaps ? (locale === "zh" ? "退场后补位" : "close gaps after exit") : locale === "zh" ? "槽位固定" : "fixed slots"
+              }`}
             </p>
 
             <div className="mt-3 flex flex-wrap gap-2">
@@ -158,7 +202,9 @@ export function ToastExitDemo({
           enterMs={enterMs}
           exitMs={exitMs}
           travel={travel}
-          holdMs={compact ? 86_400_000 : holdMs}
+          holdMs={holdMs}
+          closeGaps={closeGaps}
+          persistent={compact}
           closeLabel={copy.close}
         />
       </div>

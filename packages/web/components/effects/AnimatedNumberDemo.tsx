@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatedNumber } from "@/components/effects/AnimatedNumber";
 import { ANIMATED_NUMBER } from "@/content/effects/animated-number/constants";
 import {
   readBool,
   readNumber,
+  type DemoPreview,
   type Params,
 } from "@/content/effects/types";
 import type { Locale } from "@/lib/i18n";
@@ -21,23 +22,47 @@ export function AnimatedNumberDemo({
   params,
   locale,
   compact = false,
+  preview,
 }: {
   params: Params;
   locale: Locale;
   compact?: boolean;
+  preview?: DemoPreview;
 }) {
   const duration = readNumber(params, "duration", C.defaults.duration);
   const precision = readNumber(params, "precision", C.defaults.precision);
   const separators = readBool(params, "separators", C.defaults.separators);
+  const adaptiveDuration = readBool(
+    params,
+    "adaptiveDuration",
+    C.defaults.adaptiveDuration,
+  );
 
-  const [value, setValue] = useState(0);
+  const [value, setValue] = useState(preview ? C.demo.base : 0);
   const [deltaIndex, setDeltaIndex] = useState(0);
   const [nonFinite, setNonFinite] = useState(false);
 
-  // the first paint is static; once mounted the counter counts up from 0
+  const previewRun = preview ? preview.play + preview.replay : 0;
+  const lastPreviewRunRef = useRef(0);
+
+  // Without preview the first paint is static and the counter counts up on mount.
+  // With preview it keeps the readable final value until the first visible play.
   useEffect(() => {
-    setValue(C.demo.base);
-  }, []);
+    if (!preview) {
+      setValue(C.demo.base);
+      return;
+    }
+    if (previewRun === 0 || !preview.visible) {
+      setValue(C.demo.base);
+      return;
+    }
+    if (lastPreviewRunRef.current === previewRun) return;
+    lastPreviewRunRef.current = previewRun;
+    setValue(0);
+    const timer = window.setTimeout(() => setValue(C.demo.base), 40);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [previewRun, preview?.visible]);
 
   const zh = locale === "zh";
   const nextDelta = C.demo.deltas[deltaIndex];
@@ -126,6 +151,7 @@ export function AnimatedNumberDemo({
             duration={duration}
             precision={precision}
             separators={separators}
+            adaptiveDuration={adaptiveDuration}
             className="text-ink"
             style={{
               fontSize: C.display.fontSize,
@@ -139,7 +165,8 @@ export function AnimatedNumberDemo({
 
         <div className="mt-1.5 flex items-center justify-between gap-2 font-mono text-[9px] uppercase tracking-[0.1em] text-faint">
           <span>
-            {duration}ms · {precision}
+            {duration}ms
+            {adaptiveDuration ? (zh ? " 最长" : " max") : ""} · {precision}
             {zh ? " 位小数" : precision === 1 ? " decimal" : " decimals"}
           </span>
           <span>

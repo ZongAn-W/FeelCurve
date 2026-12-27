@@ -9,6 +9,7 @@ import {
 } from "../shared/prompt";
 import {
   formatNumber,
+  readBool,
   readNumber,
   type Params,
   type PromptArgs,
@@ -25,6 +26,7 @@ type StaggerValues = {
   duration: number;
   rise: number;
   cap: number;
+  animateAdded: boolean;
 };
 
 function readValues(params: Params): StaggerValues {
@@ -33,6 +35,11 @@ function readValues(params: Params): StaggerValues {
     duration: readNumber(params, "duration", S.defaults.duration),
     rise: readNumber(params, "rise", S.defaults.rise),
     cap: readNumber(params, "cap", S.defaults.cap),
+    animateAdded: readBool(
+      params,
+      "animateAdded",
+      S.defaults.animateAdded,
+    ),
   };
 }
 
@@ -44,6 +51,9 @@ function specLines(p: StaggerValues, lang: Locale): string[] {
       `- Row delay: ${n(p.stagger)}ms × min(index, ${n(p.cap)}). Index is 0-based, so the first row starts at 0ms and every row from index ${n(p.cap)} on waits the same ${capDelay}ms.`,
       "- Animate only `transform` and `opacity`; rows must not animate width, height, margin, top or left.",
       `- List geometry: vertical list with ${S.list.gap}px gap; each row is a bordered card with ${S.list.radius}px radius, ${S.list.paddingY}px / ${S.list.paddingX}px padding, a ${S.list.dot}px lime dot, a ${S.list.titleSize}px title and an optional ${S.list.metaSize}px monospace meta label on the right.`,
+      p.animateAdded
+        ? `- Added rows: compare stable \`item.id\` values across updates inside the component. On first mount delay every row by \`min(index, ${n(p.cap)}) × ${n(p.stagger)}ms\`; afterwards give only ids that were not present before an order from 0 in the order they appear in the new items array, and delay them by \`min(addedOrder, ${n(p.cap)}) × ${n(p.stagger)}ms\`. Existing rows get no animation class and no inline delay, so reordering, copy edits and parent re-renders never replay them. Clear each row on its own \`animationend\` or \`animationcancel\`, drop removed ids from tracking, and let \`animateAdded={false}\` render additions in their final state.`
+        : "- Added rows: leave `animateAdded` off, so only the initial mount animates; rows added later render in their final state with no animation class or inline delay.",
       "- Replay is a remount: the entrance plays once per mount, a parent re-render never restarts it, and only a new key / fresh DOM replays it.",
       "- The rows must be real `<li>` elements inside a `<ul>`; the list carries an accessible name.",
     ];
@@ -53,22 +63,31 @@ function specLines(p: StaggerValues, lang: Locale): string[] {
     `- 每行延迟：${n(p.stagger)}ms × min(index, ${n(p.cap)})。index 从 0 开始，所以第一行延迟 0ms，从第 ${n(p.cap)} 项起都以 ${capDelay}ms 封顶。`,
     "- 只允许动画 `transform` 与 `opacity`；行不允许动画 width、height、margin、top、left。",
     `- 列表几何：纵向列表，行间距 ${S.list.gap}px；每行是带边框的卡片，圆角 ${S.list.radius}px，上下内边距 ${S.list.paddingY}px、左右 ${S.list.paddingX}px，左侧 ${S.list.dot}px 的 lime 圆点，标题字号 ${S.list.titleSize}px，右侧可选 ${S.list.metaSize}px 等宽小标签。`,
+    p.animateAdded
+      ? `- 新增行：组件内用稳定 \`item.id\` 比对前后集合。初次挂载每行延迟为 \`min(index, ${n(p.cap)}) × ${n(p.stagger)}ms\`；之后只给此前不存在的 id 按它们在新 items 数组里的先后顺序从 0 编号，延迟为 \`min(addedOrder, ${n(p.cap)}) × ${n(p.stagger)}ms\`。旧行不加动画 class、不写内联延迟，重排、改文案与父组件重渲染都不会重播它们。每行在自己的 \`animationend\` 或 \`animationcancel\` 时清理自己，删除的 id 同步移出记录；\`animateAdded={false}\` 时新增行直接显示最终态。`
+      : "- 新增行：关闭 `animateAdded`，只有初次挂载会入场；之后加入的行直接显示最终态，不加动画 class 或内联延迟。",
     "- 重播等于重新挂载：一次挂载只播一次，父组件重渲染不重播，只有换 key / 重建 DOM 才重播。",
     "- 行必须是真实 `<li>`，外层是 `<ul>`，列表要有可访问名称。",
   ];
 }
 
-function behaviorLines(stack: PromptStack, lang: Locale): string[] {
+function behaviorLines(
+  stack: PromptStack,
+  lang: Locale,
+  p: StaggerValues,
+): string[] {
   const en: string[] = [
-    "- The entrance is a one-shot: rows carry the animation class while unplayed; when the last row's `animationend` fires, mark it played and remove the animation class. A parent re-render must not restart the entrance.",
-    "- Compute delay as `min(index, cap) × stagger` by hand and write it as the row's inline `animation-delay`; never chain `setTimeout` calls to launch rows.",
+    "- Track playback per row id. On first mount every row animates; when `animateAdded` is on, compare stable `item.id` values with the previous set and animate only ids that were not present before, numbering them from 0 in their new items order. Existing rows carry no animation class and no inline delay, so reordering, copy edits and parent re-renders never replay them.",
+    "- Clear a row's animation class and delay on its own `animationend` or `animationcancel`; when a row is removed, drop its tracked state as well. An empty list or removing the last row mid-flight must not leave a running entrance behind, and manual replay by remount restarts the whole group from the first row.",
+    "- Compute the initial delay as `min(index, cap) × stagger` and an added row's delay as `min(addedOrder, cap) × stagger` by hand, then write it as that row's inline `animation-delay`; never chain `setTimeout` calls to launch rows.",
     "- Replay is driven from outside the component (remount / new key). Do not build a replay method into the component itself.",
     "- `prefers-reduced-motion: reduce`: no keyframes and no offset — rows are `opacity: 1` / `translateY(0)` on the first paint and the inline animation-delay is dropped as well.",
     "- Rows are not interactive; keep them semantic and never make the whole row a button. If the demo adds a Replay button, it must be a real `<button type=\"button\">` reachable by Tab and fire on Enter / Space, with a 2px #C9F45A focus-visible ring at a 3px offset.",
   ];
   const zh: string[] = [
-    "- 入场是一次性的：未播放时行带动画 class；最后一行 `animationend` 触发后标记已播放并移除动画 class。父组件重渲染不允许重播入场。",
-    "- 延迟用 `min(index, cap) × stagger` 手算出来，写进行的行内 `animation-delay`；绝不能用链式 `setTimeout` 逐行启动。",
+    "- 按行 id 记录播放状态。初次挂载每一行都入场；开启 `animateAdded` 时用稳定的 `item.id` 与上次集合比较，只让此前不存在的 id 按它们在新 items 里的先后顺序从 0 编号并入场。旧行不加动画 class、不写内联延迟，重排、改文案和父组件重渲染都不重播它们。",
+    "- 每行在自己的 `animationend` 或 `animationcancel` 时移除动画 class 与延迟；行被删除时同步移出记录。空列表或末行中途删除不能留下还在运行的入场，手动重播重新挂载，整组从第一行重新开始。",
+    "- 初次延迟用 `min(index, cap) × stagger`、新增行延迟用 `min(addedOrder, cap) × stagger` 手算出来，写进该行的行内 `animation-delay`；绝不能用链式 `setTimeout` 逐行启动。",
     "- 重播由组件外部控制（重新挂载 / 新 key）；不要把重播方法做进组件本身。",
     "- `prefers-reduced-motion: reduce`：不播 keyframes、不位移——首帧就是 `opacity: 1` / `translateY(0)`，行内 animation-delay 也一并去掉。",
     "- 行本身不可交互，保持语义化，不要把整行做成按钮。如果演示需要「重播」按钮，必须是真实 `<button type=\"button\">`，可 Tab 聚焦，Enter / Space 可触发，focus-visible 显示 2px #C9F45A、外扩 3px 的描边。",
@@ -152,10 +171,10 @@ function forbiddenLines(
 
 const acceptanceLines = (lang: Locale): string[] => spec.checklist[lang];
 
-function compactRules(stack: Stack, lang: Locale): string[] {
+function compactRules(stack: Stack, lang: Locale, p: StaggerValues): string[] {
   const en = [
-    `- One-shot entrance per mount; delay = min(index, cap) × stagger; duration ${n(S.defaults.duration)}ms / rise ${S.defaults.rise}px / easing \`${S.easing}\` / fill-mode both.`,
-    "- Mark played on the last row's `animationend`; replay only by remount; reduced motion shows the final state immediately with no offset.",
+    `- Initial delay = min(index, cap) × stagger; with animateAdded ${p.animateAdded ? "on, only newly added ids animate, in added order from 0, using the same formula" : "off, added rows render in their final state"}; duration ${n(S.defaults.duration)}ms / rise ${S.defaults.rise}px / easing \`${S.easing}\` / fill-mode both.`,
+    "- Track playback per row id; clear a row on its own `animationend` / `animationcancel`, drop removed ids, and replay the whole group only by remount; reduced motion shows the final state immediately with no offset.",
     stack === "vanilla"
       ? "- Zero dependencies; CSS keyframes in a `.css` file + a `.js` initializer that returns `{ destroy() }` and `replay()`."
       : stack === "gsap"
@@ -166,8 +185,8 @@ function compactRules(stack: Stack, lang: Locale): string[] {
     "- Only transform/opacity; no extra dependencies; no `any`, no TODOs; do not modify other files.",
   ];
   const zh = [
-    `- 每次挂载只播一次；delay = min(index, cap) × stagger；时长 ${n(S.defaults.duration)}ms / 上浮 ${S.defaults.rise}px / 缓动 \`${S.easing}\` / fill-mode both。`,
-    "- 最后一行 `animationend` 时标记已播放；只有重新挂载能重播；reduced-motion 下直接最终态、无位移。",
+    `- 初次延迟 = min(index, cap) × stagger；${p.animateAdded ? "开启 animateAdded 时只让新增 id 按加入顺序从 0 编号并沿用同一公式" : "关闭 animateAdded 时新增行直接显示最终态"}；时长 ${n(S.defaults.duration)}ms / 上浮 ${S.defaults.rise}px / 缓动 \`${S.easing}\` / fill-mode both。`,
+    "- 按行 id 记录播放状态，每行在自己的 `animationend` / `animationcancel` 时清理，删除的 id 同步移出；只有重新挂载能重播整组；reduced-motion 下直接最终态、无位移。",
     stack === "vanilla"
       ? "- 零依赖；`.css` 里写 keyframes，`.js` 初始化函数返回 `{ destroy() }` 与 `replay()`。"
       : stack === "gsap"
@@ -195,7 +214,7 @@ export function buildStaggerPrompt({
       lang,
       variant,
       spec: specLines(p, lang),
-      behavior: behaviorLines("auto", lang),
+      behavior: behaviorLines("auto", lang, p),
       forbidden: forbiddenLines("auto", p, lang),
       existingSource,
     });
@@ -209,8 +228,8 @@ export function buildStaggerPrompt({
 
   const task =
     lang === "en"
-      ? `Build a staggered list entrance: on first mount every row fades up once from ${n(p.rise)}px below into place over ${n(p.duration)}ms with \`${S.easing}\`; adjacent rows are ${n(p.stagger)}ms apart and the delay caps after item ${n(p.cap)}. The entrance plays exactly once per mount — a parent re-render must not replay it, and replaying requires remounting the list.`
-      : `实现列表错落入场：列表首次挂载时，每一行从下方 ${n(p.rise)}px 处用 ${n(p.duration)}ms、\`${S.easing}\` 缓动做一次淡入上升；相邻行相差 ${n(p.stagger)}ms，延迟在第 ${n(p.cap)} 项之后封顶。每次挂载只播一次——父组件重渲染不能重播，重播必须重新挂载列表。`;
+      ? `Build a staggered list entrance: on first mount every row fades up once from ${n(p.rise)}px below into place over ${n(p.duration)}ms with \`${S.easing}\`; adjacent rows are ${n(p.stagger)}ms apart and the delay caps after item ${n(p.cap)}. ${p.animateAdded ? "After mount, compare stable row ids and animate only rows added by the latest update, in the order they were added, starting from delay 0; existing rows stay put through reordering, copy edits and parent re-renders." : "After mount, added rows render in their final state without an entrance."} Manual replay remounts the list and restarts the whole group.`
+      : `实现列表错落入场：列表首次挂载时，每一行从下方 ${n(p.rise)}px 处用 ${n(p.duration)}ms、\`${S.easing}\` 缓动做一次淡入上升；相邻行相差 ${n(p.stagger)}ms，延迟在第 ${n(p.cap)} 项之后封顶。${p.animateAdded ? "挂载后按稳定行 id 比较前后集合，只让本次新加入的行按加入顺序从延迟 0 起播；重排、改文案与父组件重渲染都不惊动旧行。" : "挂载后新增的行直接显示最终态，不播入场。"}手动重播重新挂载列表，整组从头开始。`;
 
   if (variant === "compact") {
     return assembleCompact({
@@ -221,7 +240,7 @@ export function buildStaggerPrompt({
           : `在现有项目里实现列表错落入场：${context}。`,
       contract: [filesLine(stackSpec.files, lang), depsLine],
       spec: specLines(p, lang),
-      rules: compactRules(stack, lang),
+      rules: compactRules(stack, lang, p),
       output: outputLines(stackSpec.files, "compact", 7, lang),
     });
   }
@@ -234,7 +253,7 @@ export function buildStaggerPrompt({
       task,
       depsLine,
       spec: specLines(p, lang),
-      behavior: behaviorLines(stack, lang),
+      behavior: behaviorLines(stack, lang, p),
       forbidden: forbiddenLines(stack, p, lang),
       acceptance: acceptanceLines(lang),
       output: outputLines(stackSpec.files, "retrofit", 7, lang),
@@ -256,7 +275,7 @@ export function buildStaggerPrompt({
     ],
     implementation: stackSpec.notes[lang].map((note) => `- ${note}`),
     spec: specLines(p, lang),
-    behavior: behaviorLines(stack, lang),
+    behavior: behaviorLines(stack, lang, p),
     forbidden: forbiddenLines(stack, p, lang),
     acceptance: acceptanceLines(lang),
     output: outputLines(stackSpec.files, "full", 7, lang),

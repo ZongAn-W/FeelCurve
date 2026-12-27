@@ -1,3 +1,13 @@
+import { buildScrollTextRevealPrompt } from "./scroll-text-reveal/prompt";
+import { scrollTextRevealSpec } from "./scroll-text-reveal/spec";
+import { buildScrollCardStackPrompt } from "./scroll-card-stack/prompt";
+import { scrollCardStackSpec } from "./scroll-card-stack/spec";
+import { buildScrollParallaxPrompt } from "./scroll-parallax/prompt";
+import { scrollParallaxSpec } from "./scroll-parallax/spec";
+import { buildScrollImageZoomPrompt } from "./scroll-image-zoom/prompt";
+import { scrollImageZoomSpec } from "./scroll-image-zoom/spec";
+import { buildAutoHideNavPrompt } from "./auto-hide-nav/prompt";
+import { autoHideNavSpec } from "./auto-hide-nav/spec";
 import { buildAnimatedNumberPrompt } from "./animated-number/prompt";
 import { animatedNumberSpec } from "./animated-number/spec";
 import { buildDigitRollerPrompt } from "./digit-roller/prompt";
@@ -71,4 +81,12 @@ export const promptModules: PromptModule[] = [
   { spec: textScrambleSpec, buildPrompt: buildTextScramblePrompt },
   { spec: likeBurstSpec, buildPrompt: buildLikeBurstPrompt },
   { spec: swipeStackSpec, buildPrompt: buildSwipeStackPrompt },
+  { spec: scrollTextRevealSpec, buildPrompt: buildScrollTextRevealPrompt },
+  { spec: scrollCardStackSpec, buildPrompt: buildScrollCardStackPrompt },
+  { spec: scrollParallaxSpec, buildPrompt: buildScrollParallaxPrompt },
+  { spec: scrollImageZoomSpec, buildPrompt: buildScrollImageZoomPrompt },
+  { spec: autoHideNavSpec, buildPrompt: buildAutoHideNavPrompt },
 ];
+
+// Navigation and search do not need to import the interactive demos.
+export const livePromptModules = promptModules.filter(({ spec }) => spec.status === "live");

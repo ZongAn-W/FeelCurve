@@ -11,6 +11,7 @@ export const STAGGER_LIST = {
     duration: 320,
     rise: 12,
     cap: 8,
+    animateAdded: true,
   },
   /** Default arguments of the exported `staggerStyle(index, step, max)` helper. */
   staggerStyle: {

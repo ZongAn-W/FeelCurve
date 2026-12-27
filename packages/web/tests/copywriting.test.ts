@@ -214,10 +214,8 @@ test("UI, route, and content source files avoid banned copy and UI long dashes",
 
 test("standalone privacy, 404, and error routes stay bilingual", async () => {
   const providerViews = [
-    "app/(swiss)/privacy/PrivacyView.tsx",
-    "app/(classic)/classic/privacy/PrivacyView.tsx",
-    "app/(swiss)/NotFoundView.tsx",
-    "app/(classic)/classic/NotFoundView.tsx",
+    "app/(site)/privacy/PrivacyView.tsx",
+    "app/(site)/NotFoundView.tsx",
   ];
   for (const rel of providerViews) {
     const content = await readFile(path.join(WEB_ROOT, rel), "utf8");

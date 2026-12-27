@@ -11,7 +11,7 @@ type AuthErrorBody = {
   message?: string | string[];
 };
 
-const API_ORIGIN = (
+export const API_ORIGIN = (
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001"
 ).replace(/\/+$/, "");
 
@@ -29,7 +29,7 @@ export class AuthApiError extends Error {
   }
 }
 
-async function readError(response: Response): Promise<AuthApiError> {
+export async function readError(response: Response): Promise<AuthApiError> {
   let code = "REQUEST_FAILED";
   try {
     const body = (await response.json()) as AuthErrorBody;

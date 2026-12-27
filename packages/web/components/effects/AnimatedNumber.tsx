@@ -8,6 +8,7 @@ import {
   type CSSProperties,
 } from "react";
 import { ANIMATED_NUMBER } from "@/content/effects/animated-number/constants";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 const C = ANIMATED_NUMBER;
 
@@ -99,6 +100,8 @@ export type AnimatedNumberOptions = {
   precision?: number;
   /** group thousands with "," */
   separators?: boolean;
+  /** shorten small changes while keeping duration as the upper bound */
+  adaptiveDuration?: boolean;
 };
 
 export type AnimatedNumberState = {
@@ -126,6 +129,9 @@ export function useAnimatedNumber(
       : C.defaults.duration;
   const precision = options.precision ?? C.defaults.precision;
   const separators = options.separators ?? C.defaults.separators;
+  const adaptiveDuration =
+    options.adaptiveDuration ?? C.defaults.adaptiveDuration;
+  const reduced = useReducedMotion();
 
   const [displayed, setDisplayed] = useState<number>(target);
   const displayedRef = useRef<number>(target);
@@ -158,7 +164,7 @@ export function useAnimatedNumber(
     }
 
     // no tween engine when the distance is zero or motion is reduced
-    if (duration <= 0 || prefersReducedMotion()) {
+    if (duration <= 0 || reduced) {
       cancelFrame();
       displayedRef.current = target;
       setDisplayed(target);
@@ -168,7 +174,15 @@ export function useAnimatedNumber(
     // retargeting reads the value on screen, so the count keeps its position
     cancelFrame();
     const from = Number.isFinite(shown) ? shown : 0;
-    const durationMs = duration;
+    let durationMs = duration;
+    if (adaptiveDuration) {
+      const distance =
+        Math.abs(target - from) /
+        Math.max(1, Math.abs(from), Math.abs(target));
+      const factor =
+        0.4 + 0.6 * Math.min(1, Math.sqrt(Math.max(0, distance)));
+      durationMs = Math.round(duration * factor);
+    }
     tweenRef.current = {
       from,
       to: target,
@@ -179,6 +193,15 @@ export function useAnimatedNumber(
     const tick = (now: number) => {
       const active = tweenRef.current;
       if (!active) return;
+
+      // A preference change mid-tween must settle on the next drawn frame.
+      if (prefersReducedMotion()) {
+        tweenRef.current = null;
+        frameRef.current = null;
+        displayedRef.current = active.to;
+        setDisplayed(active.to);
+        return;
+      }
 
       const elapsed = now - active.start;
       const progress =
@@ -205,7 +228,7 @@ export function useAnimatedNumber(
     frameRef.current = requestAnimationFrame(tick);
 
     return cancelFrame;
-  }, [target, duration, cancelFrame]);
+  }, [target, duration, adaptiveDuration, cancelFrame, reduced]);
 
   return {
     value: displayed,
@@ -228,6 +251,7 @@ export function AnimatedNumber({
   duration = C.defaults.duration,
   precision = C.defaults.precision,
   separators = C.defaults.separators,
+  adaptiveDuration = C.defaults.adaptiveDuration,
   className = "",
   style,
 }: AnimatedNumberProps) {
@@ -235,6 +259,7 @@ export function AnimatedNumber({
     duration,
     precision,
     separators,
+    adaptiveDuration,
   });
 
   return (

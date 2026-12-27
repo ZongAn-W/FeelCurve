@@ -69,37 +69,35 @@ try {
   }, new URL(base).origin);
   await setReducedMotion(false);
   await page.setViewport({ width: 390, height: 844, hasTouch: true, isMobile: true });
-  for (const prefix of ["", "/classic"]) {
-    await visit(`${prefix}/`, "[data-effect-card]");
-    for (const slug of slugs) {
-      const card = `[data-effect-card=${slug}]`;
-      const offset = await page.$eval(
-        card,
-        (node, slug) => {
-          const box = node.firstElementChild.getBoundingClientRect();
-          const demo = node.querySelector(`[data-demo=${slug}]`).getBoundingClientRect();
-          return Math.abs((demo.left + demo.right - box.left - box.right) / 2);
-        },
-        slug,
-      );
-      assert.ok(offset < 2, `${prefix}/${slug} off-center by ${offset}px`);
-    }
-    for (const slug of slugs) {
-      const selector = `[data-demo=${slug}]`;
-      await visit(`${prefix}/effects/${slug}`, selector);
-      const [x, y] = await center(selector);
-      assert.ok(
-        await page.evaluate(
-          (x, y, selector) => Boolean(document.elementFromPoint(x, y)?.closest(selector)),
-          x,
-          y,
-          selector,
-        ),
-        `${prefix}/${slug} preview obscured`,
-      );
-    }
-    console.log(`PASS ${prefix || "Swiss"} mobile library and five previews`);
+  await visit("/effects?batches=2", "[data-effect-card=swipe-stack]");
+  for (const slug of slugs) {
+    const card = `[data-effect-card=${slug}]`;
+    const offset = await page.$eval(
+      card,
+      (node, slug) => {
+        const box = node.firstElementChild.getBoundingClientRect();
+        const demo = node.querySelector(`[data-demo=${slug}]`).getBoundingClientRect();
+        return Math.abs((demo.left + demo.right - box.left - box.right) / 2);
+      },
+      slug,
+    );
+    assert.ok(offset < 2, `${slug} off-center by ${offset}px`);
   }
+  for (const slug of slugs) {
+    const selector = `[data-demo=${slug}]`;
+    await visit(`/effects/${slug}`, selector);
+    const [x, y] = await center(selector);
+    assert.ok(
+      await page.evaluate(
+        (x, y, selector) => Boolean(document.elementFromPoint(x, y)?.closest(selector)),
+        x,
+        y,
+        selector,
+      ),
+      `${slug} preview obscured`,
+    );
+  }
+  console.log("PASS mobile library and five previews");
 
   const stack = "[data-demo=swipe-stack]";
   await visit("/effects/swipe-stack", stack);

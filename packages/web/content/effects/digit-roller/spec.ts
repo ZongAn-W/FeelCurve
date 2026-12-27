@@ -54,6 +54,12 @@ export const digitRollerSpec: EffectSpec = {
       step: 1,
       default: DIGIT_ROLLER.defaults.cycles,
     },
+    {
+      kind: "boolean",
+      key: "carry",
+      label: { zh: "按位进位", en: "Place carry" },
+      default: DIGIT_ROLLER.defaults.carry,
+    },
   ],
   stacks: {
     react: {
@@ -70,18 +76,20 @@ export const digitRollerSpec: EffectSpec = {
       },
       notes: {
         zh: [
-          '文件顶部加 `"use client"`；导出 `DigitRoller`，props 为 `value`、`duration`、`stagger`、`cycles`、`className`、`style`，全部可选并带默认值。',
+          '文件顶部加 `"use client"`；导出 `DigitRoller`，props 为 `value`、`duration`、`stagger`、`cycles`、`carry`、`className`、`style`，全部可选并带默认值。',
           "格式化：number 先 `Math.round`，取绝对值后按三位插 `,`，负号保留；string 原样逐字渲染；NaN / Infinity 直接 `String(value)` 静态显示，不启动任何滚轴。",
           "把格式化文本按字符拆开：数字字符渲染成窗口 + 轨道，逗号、负号等静态字符渲染成同样高度的 flex 项；窗口 `width: 1.05ch`、`height: 1.16em`、`overflow: hidden`，上下用 `mask-image` 渐隐；轨道里放 0–9 重复 5 遍（共 50 行），每行高 `1.16em`。",
           "时长：`maxDelay = min(stagger × (digitCount − 1), duration × 0.45)`；第 i 位延迟为 `maxDelay × i / (digitCount − 1)`，每位自己的补间时长都是 `duration − maxDelay`，所以最后一位正好在 `duration` 时停稳；只有一位时 `maxDelay = 0`。",
           "每位一个 `useEffect` + requestAnimationFrame：换值时先把当前 `offset` 对 10 取模并写回 transform（视觉不变），目标行 `to = digit + 10 × ceil((from + 10 × cycles − digit) / 10)`；每帧写 `translate3d(0, −offset × 1.16em, 0)`；到 1 后把 offset 归一到 `digit` 并写 `−digit × 1.16em`；卸载时 cancelAnimationFrame，首帧不播，`prefers-reduced-motion` 直接落位。",
+          "carry 只用于非负整数，负号、非整数与预格式化字符串沿用默认模式。开启后按个位对齐新旧数字，仅变化位滚动，从个位向高位依次启动；增加向上滚，减少时按 `to = digit + 10 × floor((from − 10 × cycles − digit) / 10)` 反向滚并把起点与终点同加到非负区间。未变化位直接落到整数行，新增最高位淡入，整数位数变化时用容器 min-width 预留最大宽度。",
         ],
         en: [
-          'Add `"use client"` at the top; export `DigitRoller` with optional props `value`, `duration`, `stagger`, `cycles`, `className`, `style` and their defaults.',
+          'Add `"use client"` at the top; export `DigitRoller` with optional props `value`, `duration`, `stagger`, `cycles`, `carry`, `className`, `style` and their defaults.',
           "Formatting: `Math.round` a number, group the absolute value in threes with `,`, keep a negative sign; render a string verbatim; render NaN / Infinity as static `String(value)` text with no reels.",
           "Split the formatted text into characters: digit characters become a window plus a track, punctuation and the sign become flex items of the same height. The window is `width: 1.05ch`, `height: 1.16em`, `overflow: hidden`, with a top/bottom `mask-image` fade; the track holds 0–9 repeated five times (50 rows), each row `1.16em` tall.",
           "Timing: `maxDelay = min(stagger × (digitCount − 1), duration × 0.45)`; digit i is delayed by `maxDelay × i / (digitCount − 1)` and each digit's own tween lasts `duration − maxDelay`, so the last digit settles exactly at `duration`; with one digit `maxDelay = 0`.",
           "Give each digit a `useEffect` with requestAnimationFrame. On a value change, rebase the current `offset` modulo 10 and write the transform (visually identical), then set the destination row `to = digit + 10 × ceil((from + 10 × cycles − digit) / 10)`. Every frame writes `translate3d(0, −offset × 1.16em, 0)`; at 1, normalize the offset to `digit` and write `−digit × 1.16em`; cancel the frame on unmount, never animate the first paint, and write the final digit directly under `prefers-reduced-motion`.",
+          "Enable carry only for non-negative integers; negative numbers, fractions and preformatted strings keep the default mode. Align old and new digits by place value, roll only changed places from the units digit up to higher places, upward when increasing and downward when decreasing with `to = digit + 10 × floor((from − 10 × cycles − digit) / 10)` plus a 10-row lift into the non-negative range. Unchanged places settle directly, new leading places fade in, and the reels keep a min-width for the larger digit count.",
         ],
       },
     },
@@ -177,21 +185,21 @@ export const digitRollerSpec: EffectSpec = {
   },
   checklist: {
     zh: [
-      "换值时每一位数字都滚动（包括目标数字没有变化的位），只改轨道的 transform；窗口高度、数字宽度与整体布局全程不变。",
+      "默认模式换值时每一位数字都滚动（包括目标数字没有变化的位）；进位模式只滚变化的数位，从个位向高位启动，增加向上、减少向下，未变化位保持静止。两种模式都只改轨道的 transform，窗口高度与整体布局不变。",
       "总时长严格等于 duration：第一位立即启动，相邻位按规格错峰（stagger，受 45% 上限约束），最后一位正好在 duration 时停稳，结束时每一格都精确显示目标数字。",
-      "每根滚轴至少走 cycles 整圈；目标是同一位数字时也完整滚一圈，再用「行号对 10 取模」归位且视觉不跳。",
+      "默认模式每根滚轴至少走 cycles 整圈，目标是同一位数字时也完整滚一圈；进位模式 1,299 → 1,300 → 1,299 与 999 → 1,000 均按位对齐，新增位淡入、缺失位淡出，结束时用「行号对 10 取模」归位且视觉不跳。",
       "滚动中再次换值会从屏幕上的半格位置继续，不回到起点、不跳到新行；旧 rAF 被取消，没有两帧写同一根轨道。",
       "数字使用 tabular-nums 且窗口宽度锁定；逗号 / 负号 / 货币符号等静态字符不滚动；非有限值只显示静态文本，不启动滚轴。",
-      "prefers-reduced-motion 时换值在 ≤1ms 内直接落到目标，不创建 rAF；首帧不播动画；Next / Reset 按钮键盘可操作且焦点环清晰。",
+      "prefers-reduced-motion 生效时（包括滚动中途开启）下一帧直接落到目标，不残留 rAF；首帧不播动画；Next / Reset 按钮键盘可操作且焦点环清晰。",
       "屏幕阅读器只读一次完整数值，滚动轨道为 aria-hidden；0 console 报错；卸载后没有残留 rAF 或计时器。",
     ],
     en: [
-      "Every digit rolls on a value change (including digits whose target is unchanged), and only track transforms change; window height, digit width and the overall layout stay fixed.",
+      "In the default mode every digit rolls on a value change (including targets that stay unchanged); in carry mode only changed places roll, starting at the units digit and moving upward, upward when increasing and downward when decreasing, while unchanged places stay put. Both modes change only track transforms and keep window height and layout fixed.",
       "Total time equals duration exactly: the first digit starts immediately, neighbors follow the specified stagger (capped at 45% of the total), the last digit settles exactly at duration, and every window shows its target digit at the end.",
-      "Every reel travels at least cycles full laps; a digit whose target is unchanged still makes one full lap, then normalizes by taking the row modulo 10 without a visual jump.",
+      "In the default mode every reel travels at least cycles full laps, including unchanged targets; in carry mode 1,299 → 1,300 → 1,299 and 999 → 1,000 align by place value, new leading places fade in while removed places fade out, and normalization by row modulo 10 causes no visual jump.",
       "A second value change mid-flight continues from the half-row currently on screen — it never restarts from the top or jumps to the new row; the old rAF is canceled so two frames never write the same track.",
       "Digits use tabular-nums inside fixed-width windows; commas / minus signs / currency symbols stay static; non-finite values render as static text with no reels.",
-      "Under prefers-reduced-motion a change lands on the target in ≤1ms without creating a rAF; the first paint never animates; Next / Reset are keyboard operable with a visible focus ring.",
+      "Under prefers-reduced-motion (including when it turns on mid-roll) the next frame lands on the target with no rAF left pending; the first paint never animates; Next / Reset are keyboard operable with a visible focus ring.",
       "Screen readers read the complete value once while reel tracks are aria-hidden; zero console errors; no rAF or timer survives unmount.",
     ],
   },

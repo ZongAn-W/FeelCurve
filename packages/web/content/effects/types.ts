@@ -98,11 +98,82 @@ export type PromptArgs = {
   existingSource?: string;
 };
 
+/** Home-card playback state. Detail pages and recording pages pass nothing. */
+export type DemoPreview = {
+  visible: boolean;
+  /** Incremented once when the card first reaches the visible threshold. */
+  play: number;
+  /** Incremented by the replay button or a fine-pointer re-entry. */
+  replay: number;
+};
+
 export type EffectModule = {
   spec: EffectSpec;
   buildPrompt: (args: PromptArgs) => string;
-  Demo: ComponentType<{ params: Params; locale: Locale; compact?: boolean }>;
+  Demo: ComponentType<{
+    params: Params;
+    locale: Locale;
+    compact?: boolean;
+    preview?: DemoPreview;
+    /** Detail pages hold the readable end state while a replay slider drags. */
+    hold?: boolean;
+    /** Detail pages use this to preempt a pending merged replay. */
+    onReplayClick?: () => void;
+  }>;
 };
+
+/** The original 15 effects whose home cards pass their tuned preset into the detail page. */
+export const CARD_PRESET_SLUGS = new Set([
+  "magnetic-button",
+  "spotlight-card",
+  "staggered-text",
+  "liquid-glass-button",
+  "submit-button",
+  "jelly-toggle",
+  "hold-to-delete",
+  "animated-number",
+  "digit-roller",
+  "skeleton-shimmer",
+  "stagger-list",
+  "toast-exit",
+  "nav-indicator",
+  "modal-entrance",
+  "theme-reveal",
+]);
+
+export function hasCardPreset(spec: EffectSpec): boolean {
+  return CARD_PRESET_SLUGS.has(spec.slug);
+}
+
+/** The exact parameter set the home card hands to its demo. */
+export function cardPreviewParams(spec: EffectSpec): Params {
+  return normalizeParams(spec, {
+    ...defaultParams(spec),
+    ...(spec.previewParams ?? {}),
+  });
+}
+
+/** Only effect params that differ from defaults, booleans written as 1 / 0. */
+export function cardPresetQuery(spec: EffectSpec): string {
+  if (!hasCardPreset(spec)) return "";
+  const preset = cardPreviewParams(spec);
+  const defaults = defaultParams(spec);
+  const search = new URLSearchParams();
+  for (const param of spec.params) {
+    const value = preset[param.key];
+    if (value === defaults[param.key]) continue;
+    search.set(
+      param.key,
+      typeof value === "boolean" ? (value ? "1" : "0") : String(value),
+    );
+  }
+  return search.toString();
+}
+
+export function cardPresetHref(basePath: string, spec: EffectSpec): string {
+  const query = cardPresetQuery(spec);
+  return query ? `${basePath}?${query}` : basePath;
+}
 
 export function readNumber(
   params: Params,

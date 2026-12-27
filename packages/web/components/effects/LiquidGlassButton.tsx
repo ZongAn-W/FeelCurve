@@ -120,22 +120,36 @@ export function LiquidGlassButton({
 
   const handlePointerDown = (event: PointerEvent<HTMLButtonElement>) => {
     if (event.pointerType === "mouse" && event.button !== 0) return;
+    placeSheenAt(event.clientX, event.clientY);
     startPress();
   };
 
+  const placeSheenAt = (clientX: number, clientY: number) => {
+    if (reduced || !highlight) return;
+    const node = buttonRef.current;
+    const rect = node?.getBoundingClientRect();
+    if (!node || !rect) return;
+    const x = ((clientX - rect.left) / rect.width) * 100;
+    const y = ((clientY - rect.top) / rect.height) * 100;
+    node.style.setProperty("--mx", `${x}%`);
+    node.style.setProperty("--my", `${y}%`);
+  };
+
+  const centerSheen = () => {
+    if (reduced || !highlight) return;
+    const node = buttonRef.current;
+    if (!node) return;
+    node.style.setProperty("--mx", "50%");
+    node.style.setProperty("--my", "50%");
+  };
+
   const handlePointerMove = (event: PointerEvent<HTMLButtonElement>) => {
-    if (reduced) return;
-    const rect = buttonRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    const x = ((event.clientX - rect.left) / rect.width) * 100;
-    const y = ((event.clientY - rect.top) / rect.height) * 100;
-    buttonRef.current?.style.setProperty("--mx", `${x}%`);
-    buttonRef.current?.style.setProperty("--my", `${y}%`);
+    placeSheenAt(event.clientX, event.clientY);
   };
 
   const handlePointerEnter = (event: PointerEvent<HTMLButtonElement>) => {
     if (reduced) return;
-    handlePointerMove(event);
+    placeSheenAt(event.clientX, event.clientY);
     if (event.pointerType === "touch") return;
     hover.set(1);
   };
@@ -148,6 +162,7 @@ export function LiquidGlassButton({
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     if (event.key !== " " && event.key !== "Enter") return;
     if (event.repeat) return;
+    centerSheen();
     startPress();
   };
 
@@ -156,7 +171,7 @@ export function LiquidGlassButton({
     releasePress();
   };
 
-  const faceBackground = `linear-gradient(155deg, rgba(255,255,255,${tint}) 0%, rgba(255,255,255,${tint * 0.45}) 52%, rgba(255,255,255,${tint * 0.75}) 100%)`;
+  const faceBackground = `linear-gradient(155deg, rgba(255,255,255,${tint}) 0%, rgba(255,255,255,${tint * 0.45}) 52%, rgba(255,255,255,${tint * 0.75}) 100%), linear-gradient(180deg, rgba(12,18,38,0.22) 0%, rgba(12,18,38,0.34) 100%)`;
   const backdrop = `blur(${blur}px) saturate(${G.backdrop.saturate}) brightness(${G.backdrop.brightness})`;
 
   return (
@@ -168,7 +183,10 @@ export function LiquidGlassButton({
       onClick={onClick}
       onPointerDown={handlePointerDown}
       onPointerUp={releasePress}
-      onPointerCancel={releasePress}
+      onPointerCancel={() => {
+        releasePress();
+        hover.set(0);
+      }}
       onPointerEnter={handlePointerEnter}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
@@ -241,6 +259,42 @@ export function LiquidGlassButton({
             mixBlendMode: "screen",
             opacity: sheenOpacity,
             pointerEvents: "none",
+          }}
+        />
+
+        {/* Same pointer coordinate also raises the rim and keeps a dark
+            contrast well under the label so the glare never washes it out. */}
+        <motion.span
+          aria-hidden
+          style={{
+            position: "absolute",
+            inset: 0,
+            borderRadius: "inherit",
+            padding: 1,
+            background:
+              "radial-gradient(120px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.92), rgba(255,255,255,0) 68%)",
+            WebkitMask:
+              "linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)",
+            mask: "linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)",
+            WebkitMaskComposite: "xor",
+            maskComposite: "exclude",
+            opacity: sheenOpacity,
+            pointerEvents: "none",
+            zIndex: 3,
+          }}
+        />
+        <motion.span
+          aria-hidden
+          style={{
+            position: "absolute",
+            inset: 0,
+            borderRadius: "inherit",
+            background:
+              "radial-gradient(150px circle at var(--mx, 50%) var(--my, 50%), rgba(8,14,32,0.42), rgba(8,14,32,0) 72%)",
+            mixBlendMode: "multiply",
+            opacity: sheenOpacity,
+            pointerEvents: "none",
+            zIndex: 2,
           }}
         />
 

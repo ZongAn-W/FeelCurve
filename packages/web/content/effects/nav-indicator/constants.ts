@@ -7,7 +7,12 @@ export const NAV_INDICATOR = {
     duration: 260,
     thickness: 2,
     glow: true,
+    elastic: false,
   },
+  /** leading-edge overshoot is capped so long jumps never look rubbery */
+  elasticMaxStretch: 12,
+  /** fraction of the move spent stretching; the rest lands with the bar */
+  elasticStretchUntil: 0.6,
   /** cubic-bezier(0.2, 0.8, 0.2, 1) — decisive start, soft landing */
   easing: {
     css: "cubic-bezier(0.2, 0.8, 0.2, 1)",

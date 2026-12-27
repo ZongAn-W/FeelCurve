@@ -1,0 +1,405 @@
+import assert from "node:assert/strict";
+import { existsSync, mkdirSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
+import puppeteer from "puppeteer-core";
+
+const base = process.env.VERIFY_BASE ?? "http://127.0.0.1:3100";
+const out = process.env.VERIFY_OUT ?? join(tmpdir(), "feelcurve-verify-existing");
+mkdirSync(out, { recursive: true });
+
+const executablePath = [
+  process.env.CHROME_PATH,
+  "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+  "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "/usr/bin/google-chrome",
+  "/usr/bin/chromium",
+].find((candidate) => candidate && existsSync(candidate));
+assert.ok(executablePath, "Set CHROME_PATH to a Chromium browser");
+
+// The first 15 effects predate the five added by the upgrade plan.
+const slugs = [
+  "magnetic-button",
+  "spotlight-card",
+  "staggered-text",
+  "liquid-glass-button",
+  "submit-button",
+  "jelly-toggle",
+  "hold-to-delete",
+  "animated-number",
+  "digit-roller",
+  "skeleton-shimmer",
+  "stagger-list",
+  "toast-exit",
+  "nav-indicator",
+  "modal-entrance",
+  "theme-reveal",
+];
+
+const browser = await puppeteer.launch({
+  executablePath,
+  headless: true,
+  userDataDir: process.env.VERIFY_PROFILE,
+});
+const page = await browser.newPage();
+const pageErrors = [];
+page.on("pageerror", (error) => pageErrors.push(error.message));
+
+let currentPage = "/";
+const failures = [];
+
+async function setLocale(locale) {
+  await page.evaluate((value) => {
+    localStorage.setItem("fc-locale", value);
+    localStorage.setItem("fc-theme", "dark");
+  }, locale);
+}
+
+async function setReducedMotion(reduce) {
+  await page.emulateMediaFeatures([
+    { name: "prefers-reduced-motion", value: reduce ? "reduce" : "no-preference" },
+  ]);
+  await page.evaluate(
+    () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+  );
+}
+
+async function visit(path, selector, locale = "en") {
+  currentPage = path;
+  const response = await page.goto(new URL(path, base).href, { waitUntil: "domcontentloaded" });
+  assert.ok(response && (response.ok() || response.status() === 304), `${path} returned ${response?.status()}`);
+  await page.waitForSelector(selector, { visible: true, timeout: 20000 });
+  await page.waitForFunction(
+    (expected) => document.documentElement.lang.startsWith(expected),
+    { timeout: 5000 },
+    locale,
+  );
+  await page.evaluate(() => document.fonts.ready);
+  assert.equal(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    ),
+    0,
+    `${path} overflows horizontally`,
+  );
+}
+
+async function center(selector) {
+  const element = await page.waitForSelector(selector, { visible: true });
+  await element.evaluate((node) => node.scrollIntoView({ block: "center", behavior: "instant" }));
+  const { x, y, width, height } = await element.boundingBox();
+  assert.ok(width > 0 && height > 0, `${selector} has no visible box`);
+  return [Math.round(x + width / 2), Math.round(y + height / 2)];
+}
+
+async function clickText(scope, text) {
+  const clicked = await page.evaluate(
+    (rootSelector, label) => {
+      const root = document.querySelector(rootSelector);
+      const target = [...(root?.querySelectorAll("button") ?? [])].find(
+        (node) => node.textContent?.trim() === label,
+      );
+      if (!target) return false;
+      target.click();
+      return true;
+    },
+    scope,
+    text,
+  );
+  assert.ok(clicked, `button "${text}" not found in ${scope}`);
+}
+
+async function clickPrefix(scope, prefix) {
+  const clicked = await page.evaluate(
+    (rootSelector, label) => {
+      const root = document.querySelector(rootSelector);
+      const target = [...(root?.querySelectorAll("button") ?? [])].find((node) =>
+        node.textContent?.trim().startsWith(label),
+      );
+      if (!target) return false;
+      target.click();
+      return true;
+    },
+    scope,
+    prefix,
+  );
+  assert.ok(clicked, `button starting with "${prefix}" not found in ${scope}`);
+}
+
+async function test(name, fn) {
+  const startedAt = Date.now();
+  try {
+    await fn();
+    console.log(`PASS ${name} (${Date.now() - startedAt}ms)`);
+  } catch (error) {
+    failures.push(`${name} @ ${currentPage}`);
+    try {
+      await page.screenshot({
+        path: join(out, `fail-${failures.length}-${Date.now()}.png`),
+        fullPage: true,
+      });
+    } catch {}
+    console.log(`FAIL ${name} @ ${currentPage}\n     ${error.message}`);
+  }
+}
+
+try {
+  await page.setViewport({ width: 1440, height: 960 });
+  await page.goto(base, { waitUntil: "domcontentloaded" });
+  await setLocale("en");
+  await setReducedMotion(false);
+
+  // Both languages, every old detail page and its generated prompt.
+  for (const locale of ["en", "zh"]) {
+    await test(`${locale}: 15 detail pages and prompts`, async () => {
+      await setLocale(locale);
+      await visit("/effects?batches=3", "[data-effect-card]", locale);
+      assert.equal(await page.$$eval("[data-effect-card]", (nodes) => nodes.length), 25);
+      for (const slug of slugs) {
+        const path = `/effects/${slug}`;
+        await visit(path, `[data-demo=${slug}]`, locale);
+        await page.waitForSelector(".prompt-body", { timeout: 15000 });
+        const prompt = await page.$eval(".prompt-body", (node) => node.textContent?.trim() ?? "");
+        assert.ok(prompt.length > 120, `${path} prompt too short (${prompt.length})`);
+      }
+    });
+  }
+
+  await setLocale("en");
+  await setReducedMotion(false);
+
+  await test("magnetic button follows the pointer", async () => {
+    await visit("/effects/magnetic-button", "[data-demo=magnetic-button]");
+    const [x, y] = await center("[data-demo=magnetic-button] button");
+    await page.mouse.move(x + 26, y + 4);
+    await delay(180);
+    const transform = await page.$eval("[data-demo=magnetic-button] button", (node) => getComputedStyle(node).transform);
+    assert.notEqual(transform, "none", "button transform did not change");
+    await page.mouse.move(2, 2);
+  });
+
+  await test("spotlight lights while hovered and clears on leave", async () => {
+    await visit("/effects/spotlight-card", "[data-demo=spotlight-card]");
+    const [x, y] = await center("[data-demo=spotlight-card]");
+    await page.mouse.move(x - 24, y - 12);
+    await delay(180);
+    assert.ok(await page.$eval("[data-demo=spotlight-card] [data-spotlight-glow]", (node) => Number(getComputedStyle(node).opacity)) > 0.05);
+    await page.mouse.move(2, 2);
+    await delay(420);
+    assert.ok(await page.$eval("[data-demo=spotlight-card] [data-spotlight-glow]", (node) => Number(getComputedStyle(node).opacity)) < 0.03);
+  });
+
+  await test("staggered text splits into units and replays", async () => {
+    await visit("/effects/staggered-text", "[data-demo=staggered-text]");
+    const units = await page.$$eval("[data-demo=staggered-text] .staggered-unit", (nodes) => nodes.length);
+    assert.ok(units > 1, `expected multiple units, got ${units}`);
+    await clickText("[data-demo=staggered-text]", "Replay");
+    await delay(80);
+    const animations = await page.$$eval(
+      "[data-demo=staggered-text] .staggered-unit",
+      (nodes) => nodes.reduce((total, node) => total + node.getAnimations().length, 0),
+    );
+    assert.ok(animations > 0, "Replay did not start any unit animation");
+  });
+
+  await test("liquid glass button compresses while held", async () => {
+    await visit("/effects/liquid-glass-button", "[data-demo=liquid-glass-button-stage]");
+    const [x, y] = await center("[data-demo=liquid-glass-button]");
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await delay(120);
+    const transform = await page.$eval("[data-demo=liquid-glass-button]", (node) => getComputedStyle(node).transform);
+    await page.mouse.up();
+    assert.notEqual(transform, "none", "button did not compress on press");
+  });
+
+  await test("submit button settles success and failure", async () => {
+    await visit("/effects/submit-button", "[data-demo=submit-button]");
+    await page.click('button[aria-label="Submit form"]');
+    await page.waitForFunction(() => document.body.innerText.toLowerCase().includes("last result: success"), { timeout: 8000 });
+    await page.waitForFunction(() => document.querySelector('button[aria-label="Submit form"]')?.getAttribute("data-phase") === "idle", { timeout: 4000 });
+    await page.$eval("[data-demo=submit-button] input[role=switch]", (node) => node.click());
+    await page.click('button[aria-label="Submit form"]');
+    await page.waitForFunction(() => document.body.innerText.toLowerCase().includes("last result: failure"), { timeout: 8000 });
+  });
+
+  await test("jelly toggle switches and updates aria state", async () => {
+    await visit("/effects/jelly-toggle", "[data-demo=jelly-toggle]");
+    const toggle = await page.waitForSelector('[data-demo=jelly-toggle] [role=switch]');
+    assert.equal(await toggle.evaluate((node) => node.getAttribute("aria-checked")), "false");
+    await toggle.click();
+    await page.waitForFunction(() => document.querySelector("[data-demo=jelly-toggle] [role=switch]")?.getAttribute("aria-checked") === "true");
+  });
+
+  await test("hold to delete cancels at the edge and completes", async () => {
+    await visit("/effects/hold-to-delete", "button[data-demo=hold-to-delete]");
+    const button = "button[data-demo=hold-to-delete]";
+    const [x, y] = await center(button);
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await delay(180);
+    assert.equal(await page.$eval(button, (node) => node.dataset.state), "holding");
+    await page.mouse.move(5, 5);
+    await page.mouse.up();
+    await delay(120);
+    const afterCancel = await page.$eval(button, (node) => node.dataset.state);
+    assert.ok(["cancelled", "idle"].includes(afterCancel), `edge cancel left state ${afterCancel}`);
+    await delay(500);
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await delay(2400);
+    await page.mouse.up();
+    await page.waitForSelector('button[aria-label="Undo delete"]', { visible: true });
+    await page.click('button[aria-label="Undo delete"]');
+    await page.waitForSelector(button, { visible: true });
+  });
+
+  await test("animated number retargets, passes NaN, and restores", async () => {
+    await visit("/effects/animated-number", "[data-demo=animated-number]");
+    const number = "[data-demo=animated-number] [data-animated-number]";
+    const before = await page.$eval(number, (node) => node.textContent?.trim());
+    await clickPrefix("[data-demo=animated-number]", "Refresh ");
+    await page.waitForFunction(
+      (previous, selector) => document.querySelector(selector)?.textContent?.trim() !== previous,
+      { timeout: 3000 },
+      before,
+      number,
+    );
+    await clickText("[data-demo=animated-number]", "Pass NaN (non-finite values render as-is)");
+    await page.waitForFunction((selector) => document.querySelector(selector)?.textContent?.trim() === "NaN", {}, number);
+    await clickText("[data-demo=animated-number]", "Restore live value");
+    await page.waitForFunction((selector) => document.querySelector(selector)?.textContent?.trim() !== "NaN", {}, number);
+  });
+
+  await test("digit roller advances and reports settled", async () => {
+    await visit("/effects/digit-roller", "[data-demo=digit-roller]");
+    await delay(950);
+    const read = () => page.$eval(".fc-digit-roller-sr", (node) => node.textContent?.trim());
+    const before = await read();
+    await clickText("[data-demo=digit-roller]", "Next number");
+    await page.waitForFunction((previous) => document.querySelector(".fc-digit-roller-sr")?.textContent?.trim() !== previous, { timeout: 3000 }, before);
+    await page.waitForFunction(() => document.querySelector("[data-demo=digit-roller] [role=status]")?.textContent?.includes("settled"), { timeout: 5000 });
+  });
+
+  await test("skeleton swaps to loaded content with the same box", async () => {
+    await visit("/effects/skeleton-shimmer", "[data-demo=skeleton-shimmer]");
+    const outer = "[data-demo=skeleton-shimmer] > div";
+    const before = await page.$eval(outer, (node) => node.getBoundingClientRect().height);
+    await clickText("[data-demo=skeleton-shimmer]", "Loaded");
+    await page.waitForFunction(() => !document.querySelector("[data-skeleton-card]"));
+    const after = await page.$eval(outer, (node) => node.getBoundingClientRect().height);
+    assert.ok(Math.abs(before - after) <= 1, `height changed ${before} → ${after}`);
+    await clickText("[data-demo=skeleton-shimmer]", "Loading");
+    await page.waitForSelector("[data-skeleton-card]", { visible: true });
+  });
+
+  await test("stagger list appends two rows without remounting", async () => {
+    await visit("/effects/stagger-list", "[data-demo=stagger-list]");
+    const count = () => page.$$eval("[data-demo=stagger-list] li[data-stagger-id]", (nodes) => nodes.length);
+    const before = await count();
+    await page.click("[data-add-rows=stagger-list]");
+    await page.waitForFunction(
+      (expected) => document.querySelectorAll("[data-demo=stagger-list] li[data-stagger-id]").length === expected,
+      { timeout: 3000 },
+      before + 2,
+    );
+  });
+
+  await test("toast stack pushes and dismisses a toast", async () => {
+    await visit("/effects/toast-exit", "[data-demo=toast-exit]");
+    await page.waitForSelector("[data-demo=toast-exit] [data-toast]", { timeout: 5000 });
+    const before = await page.$$eval("[data-demo=toast-exit] [data-toast]", (nodes) => nodes.length);
+    await page.click("[data-demo=toast-exit] button[aria-label='Dismiss toast']");
+    await page.waitForFunction(
+      (expected) => document.querySelectorAll("[data-demo=toast-exit] [data-toast]").length < expected,
+      { timeout: 3000 },
+      before,
+    );
+  });
+
+  await test("navigation indicator follows the selected tab", async () => {
+    await visit("/effects/nav-indicator", "[data-demo=nav-indicator]");
+    const picked = await page.evaluate(() => {
+      const root = document.querySelector("[data-demo=nav-indicator]");
+      const tab = [...(root?.querySelectorAll("[role=tab]") ?? [])].find((node) => node.textContent?.trim() === "Activity");
+      tab?.click();
+      return Boolean(tab);
+    });
+    assert.ok(picked, "Activity tab not found");
+    await page.waitForFunction(() => {
+      const root = document.querySelector("[data-demo=nav-indicator]");
+      return [...(root?.querySelectorAll("[role=tab]") ?? [])].some((node) => node.getAttribute("aria-selected") === "true" && node.textContent?.trim() === "Activity");
+    });
+    await delay(600);
+    const offset = await page.evaluate(() => {
+      const root = document.querySelector("[data-demo=nav-indicator]");
+      const tab = [...(root?.querySelectorAll("[role=tab]") ?? [])].find((node) => node.getAttribute("aria-selected") === "true");
+      const bar = root?.querySelector("[data-nav-indicator]");
+      const a = tab?.getBoundingClientRect();
+      const b = bar?.getBoundingClientRect();
+      return a && b ? Math.abs((a.left + a.right) / 2 - (b.left + b.right) / 2) : Infinity;
+    });
+    assert.ok(offset < 2.5, `indicator center offset ${offset}px`);
+  });
+
+  await test("modal traps focus, closes on Escape, and restores focus", async () => {
+    await visit("/effects/modal-entrance", "[data-demo=modal-entrance]");
+    await page.click("[data-demo=modal-entrance] [data-demo-open]");
+    await page.waitForSelector("[role=dialog]", { visible: true });
+    for (let index = 0; index < 5; index += 1) {
+      await page.keyboard.press("Tab");
+      assert.ok(await page.evaluate(() => Boolean(document.activeElement?.closest("[role=dialog]"))), "focus escaped the dialog");
+    }
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => !document.querySelector("[role=dialog]"));
+    await page.waitForFunction(() => document.activeElement?.hasAttribute("data-demo-open"));
+  });
+
+  await test("theme reveal switches the stage theme", async () => {
+    await visit("/effects/theme-reveal", "[data-demo=theme-reveal]");
+    const stage = "[data-stage=theme-reveal]";
+    const before = await page.$eval(stage, (node) => node.dataset.theme);
+    await clickText("[data-demo=theme-reveal]", "Toggle theme");
+    await page.waitForFunction(
+      (selector, previous) => document.querySelector(selector)?.dataset.theme !== previous,
+      { timeout: 5000 },
+      stage,
+      before,
+    );
+  });
+
+  await test("reduced motion keeps all 15 old effects visible", async () => {
+    await setReducedMotion(true);
+    await setLocale("en");
+    for (const slug of slugs) {
+      await visit(`/effects/${slug}`, `[data-demo=${slug}]`);
+    }
+  });
+
+  await test("reduced motion: modal and navigation stay operable", async () => {
+    await setReducedMotion(true);
+    await visit("/effects/modal-entrance", "[data-demo=modal-entrance]");
+    await page.click("[data-demo=modal-entrance] [data-demo-open]");
+    await page.waitForSelector("[role=dialog]", { visible: true });
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => !document.querySelector("[role=dialog]"));
+    await visit("/effects/nav-indicator", "[data-demo=nav-indicator]");
+    await page.evaluate(() => document.querySelectorAll("[data-demo=nav-indicator] [role=tab]")[1]?.click());
+    await page.waitForFunction(() => document.querySelectorAll("[data-demo=nav-indicator] [role=tab]")[1]?.getAttribute("aria-selected") === "true");
+  });
+
+  assert.deepEqual(pageErrors, [], `page errors: ${pageErrors.join("; ")}`);
+} finally {
+  console.log(`\nScreenshots on failure: ${out}`);
+  if (failures.length) {
+    console.log(`\n${failures.length} failed:`);
+    for (const failure of failures) console.log(`- ${failure}`);
+  } else {
+    console.log("\nAll existing-effect checks passed.");
+  }
+  await browser.close();
+}
+
+if (failures.length) process.exitCode = 1;

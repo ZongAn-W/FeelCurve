@@ -21,17 +21,6 @@
   gap: 9px;
 }
 
-.markSquare {
-  display: grid;
-  width: 26px;
-  height: 26px;
-  flex: none;
-  place-items: center;
-  border-radius: 7px;
-  background: var(--primary);
-  color: var(--primary-fg);
-}
-
 .markName {
   font-size: 16px;
   font-weight: 600;
@@ -127,6 +116,5 @@
 
 .footer { background: var(--surface); border-top-color: var(--border); }
 .main { padding-top: clamp(46px, 6vw, 72px); }
-.markSquare { border-radius: 7px; background: var(--primary); }
 .columns h3 { color: var(--muted); font-size: 11px; font-weight: 500; }
 .bottom { border-top-color: var(--border); }

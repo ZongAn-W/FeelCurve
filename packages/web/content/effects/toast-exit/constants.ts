@@ -8,11 +8,15 @@ export const TOAST_EXIT = {
   enterEase: "cubic-bezier(0.16, 1, 0.3, 1)",
   /** Exit easing — accelerating away. */
   exitEase: "cubic-bezier(0.4, 0, 1, 1)",
+  /** Vertical compaction after an exit finishes (closeGaps only). */
+  gapShiftMs: 180,
+  gapEase: "cubic-bezier(0.2, 0.8, 0.2, 1)",
   defaults: {
     enterMs: 220,
     exitMs: 190,
     travel: 16,
     holdMs: 2600,
+    closeGaps: false,
   },
   /** How many toasts may be alive at once; extra pushes are ignored. */
   maxStack: 3,

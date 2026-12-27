@@ -99,15 +99,19 @@ export const magneticButtonSpec: EffectSpec = {
       notes: {
         zh: [
           "文件顶部加 `\"use client\"`。",
-          "用 `useMotionValue` + `animate()`（来自 `motion/react`）驱动 x / y 与 scale；用 `useReducedMotion()` 判断降级。",
+          "外层磁场容器固定为 `radius × 2` 的正方形且不参与位移；所有坐标都从这个静态矩形换算，按钮自身的位移不能改变中心。复用 `computeMagneticOffset`：中心与边界处偏移为 0，约 63% 半径处吸附最强。",
+          "用 `useMotionValue` 存目标值，再用 `useSpring`（来自 `motion/react`）连续驱动按钮 x / y 与光晕 x / y；文字跟随时长 `labelFollow`（0.35），按下缩放 `touchScale`（0.98），松开指针、按键抬起或失焦都恢复到悬停缩放。",
+          "`glow` 关闭或 `pull` 为 0 时移除光晕层并停止所有坐标写入；参数变化后用当前静态中心重新计算。触屏不做吸附与光晕，但保留可按压的缩放。",
           "导出 `MagneticButton`，props 为 `radius`、`pull`、`stiffness`、`damping`、`scale`、`glow`、`children`、`className`。",
-          "布局用 Tailwind；精确数值用任意值（如 `h-[56px] rounded-full`）；光晕层用 `useMotionTemplate` 生成 radial-gradient，CSS 变量 `--mx` / `--my` 跟随指针。",
+          "布局用 Tailwind；光晕层用固定 radial-gradient 搭配 `x` / `y` transform 与 `opacity` 跟随指针，避免每帧重绘背景。`useReducedMotion()` 为真时直接把所有弹簧数值跳到静止值并清空指针状态。",
         ],
         en: [
           'Add `"use client"` at the top of the file.',
-          "Drive x / y and scale with `useMotionValue` + `animate()` from `motion/react`; branch on `useReducedMotion()` for the reduced-motion fallback.",
+          "Keep the outer field wrapper at a fixed `radius × 2` square that never moves; derive every coordinate from that static rectangle so the button's own offset cannot shift the center. Reuse `computeMagneticOffset`: pull is 0 at the center and boundary, with the strongest pull near 63% of the radius.",
+          "Store target values in `useMotionValue` and steer the button's x / y and the glow's x / y continuously with `useSpring` from `motion/react` so rapid pointermove events preserve velocity. The label follows at `labelFollow` (0.35) and press scales to `touchScale` (0.98); pointer release, key release, and blur restore the hover scale.",
+          "When `glow` is off or `pull` is 0, remove the glow layer and skip all coordinate writes. Recompute from the current static center when params change. Touch skips pull and glow but keeps press feedback.",
           "Export `MagneticButton` with props `radius`, `pull`, `stiffness`, `damping`, `scale`, `glow`, `children`, `className`.",
-          "Use Tailwind for layout and arbitrary values for exact numbers (e.g. `h-[56px] rounded-full`); build the glow with `useMotionTemplate` and CSS vars `--mx` / `--my` that follow the pointer.",
+          "Use Tailwind for layout. Move a static radial-gradient glow layer with `x` / `y` transforms and `opacity` instead of repainting `background` every frame. When `useReducedMotion()` is true, jump every spring to its resting value and clear pointer state.",
         ],
       },
     },
@@ -203,32 +207,27 @@ export const magneticButtonSpec: EffectSpec = {
   },
   checklist: {
     zh: [
-      "指针靠近时按钮朝指针方向吸附，约 0.5s 内稳定，无抖动。",
+      "指针靠近时按钮朝指针方向吸附，约 0.5s 内稳定，无抖动；中心与边界处不偏移，宽度或缩放变化后重新从静态中心计算。",
       "离开磁场后偏移精确回到 0，缩放回到 1。",
-      "点击、键盘 Enter/Space、焦点环都仍然可用。",
+      "点击、键盘 Enter/Space、焦点环都仍然可用；按住缩放 0.98，松开、移出或失焦后恢复。",
       "DevTools 里只有 transform 与 opacity 变化，零布局位移。",
-      "prefers-reduced-motion 下不吸附、不缩放，但按钮仍可用。",
+      "关闭光晕或把吸附距离设为 0 后不写指针坐标；prefers-reduced-motion 下不吸附、不缩放，但按钮仍可用。",
       "没有 console 报错或警告；卸载后所有监听与动画都被清理。",
       "渲染出的数值与规格完全一致：磁场、吸附、刚度、阻尼、缩放。",
     ],
     en: [
-      "Moving the pointer near the button pulls it toward the pointer; it settles within ~0.5s with no jitter.",
+      "Moving the pointer near the button pulls it toward the pointer; it settles within ~0.5s with no jitter. The center and boundary produce zero offset, and a resized or scaled button still computes from the static center.",
       "Leaving the field returns the offset to exactly 0 and the scale to 1.",
-      "Click, keyboard Enter/Space and the focus ring all still work.",
+      "Click, keyboard Enter/Space and the focus ring all still work. Holding scales to 0.98, and release, leave, or blur restores the hover scale.",
       "DevTools: only transform and opacity change — zero layout shift.",
-      "prefers-reduced-motion: no pull or scale, the button is still usable.",
+      "Turning off the glow or setting pull to 0 stops pointer coordinate writes; prefers-reduced-motion removes pull and scale while the button stays usable.",
       "No console errors or warnings; unmounting removes every listener and animation.",
       "The rendered numbers match the spec exactly — field, pull, stiffness, damping, scale.",
     ],
   },
-  previewParams: {
-    radius: 100,
-    pull: 12,
-    stiffness: 260,
-    damping: 20,
-    scale: 1.04,
-    glow: true,
-  },
+  // Keep the home preview and the detail workbench on the same feel-setting
+  // parameters. Only the visual scale differs so the field fits its card.
+  previewScale: 0.9,
   extraRows: (params: Params, locale: Locale): SpecRow[] => {
     const radius = readNumber(params, "radius", 140);
     const glow = readBool(params, "glow", true);
@@ -246,8 +245,9 @@ export const magneticButtonSpec: EffectSpec = {
         value: `${MAGNETIC.labelFollow * 100}%`,
       },
       {
-        label: locale === "zh" ? "吸附衰减" : "Falloff",
-        value: `^${MAGNETIC.falloff}`,
+        label: locale === "zh" ? "吸附曲线" : "Pull curve",
+        value: `t·(1 − t^${MAGNETIC.falloff})`,
+        mono: true,
       },
       {
         label: locale === "zh" ? "光晕" : "Glow",

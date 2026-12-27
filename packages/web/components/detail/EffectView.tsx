@@ -6,6 +6,7 @@ import { useLocale } from "@/components/providers/Providers";
 import { ParamControls } from "@/components/detail/ParamControls";
 import { PromptPanel } from "@/components/detail/PromptPanel";
 import { CopyButton } from "@/components/ui/CopyButton";
+import { ReactionButtons } from "@/components/detail/ReactionButtons";
 import styles from "./EffectView.module.css";
 import { TopBar } from "@/components/site/TopBar";
 import { SiteFooter } from "@/components/site/SiteFooter";
@@ -24,6 +25,7 @@ import {
   type Variant,
 } from "@/content/effects/types";
 import { writeTextToClipboard } from "@/lib/clipboard";
+import { useMergedPreviewParams } from "@/lib/use-merged-preview-params";
 import {
   buildEffectPath,
   buildEffectUrl,
@@ -58,6 +60,13 @@ function EffectWorkbench({
   const { spec, Demo } = module;
   const { locale, t } = useLocale();
   const [params, setParams] = useState<Params>(() => defaultParams(spec));
+  const {
+    params: demoParams,
+    hold: holdDemo,
+    beginDrag,
+    endDrag,
+    commit: commitDemoParams,
+  } = useMergedPreviewParams(spec.slug, params);
   const [stack, setStack] = useState<PromptStack>("react");
   const [variant, setVariant] = useState<Variant>("full");
   const [promptLang, setPromptLang] = useState<PromptLang>(locale);
@@ -128,8 +137,24 @@ function EffectWorkbench({
 
   const handleReset = useCallback(() => {
     interactedRef.current = true;
-    setParams(defaultParams(spec));
-  }, [spec]);
+    const next = defaultParams(spec);
+    setParams(next);
+    commitDemoParams(next);
+  }, [spec, commitDemoParams]);
+
+  const updateImmediately = useCallback(
+    (patch: Params) => {
+      interactedRef.current = true;
+      const next = normalizeParams(spec, { ...params, ...patch });
+      setParams(next);
+      commitDemoParams(next);
+    },
+    [spec, params, commitDemoParams],
+  );
+
+  const handleDemoReplay = useCallback(() => {
+    commitDemoParams(params);
+  }, [params, commitDemoParams]);
 
   const handleStackChange = useCallback((next: PromptStack) => {
     interactedRef.current = true;
@@ -235,7 +260,7 @@ function EffectWorkbench({
           className={styles.crumbs}
           aria-label={locale === "zh" ? "面包屑" : "Breadcrumb"}
         >
-          <Link href="/#effects">{t.effects.label}</Link>
+          <Link href="/effects">{t.effects.label}</Link>
           <span aria-hidden>/</span>
           <span>{categoryLabel}</span>
           <span aria-hidden>/</span>
@@ -254,6 +279,7 @@ function EffectWorkbench({
               </span>
             </div>
             <p className={styles.tagline}>{spec.tagline[locale]}</p>
+            <ReactionButtons slug={spec.slug} />
           </div>
 
           <div
@@ -365,7 +391,12 @@ function EffectWorkbench({
                 className={`${styles.stage} demoStage`}
                 data-stage-theme={stageTheme}
               >
-                <Demo params={params} locale={locale} />
+                <Demo
+                  params={demoParams}
+                  locale={locale}
+                  hold={holdDemo || !ready}
+                  onReplayClick={handleDemoReplay}
+                />
               </div>
 
               <div className={styles.previewFooter}>
@@ -393,6 +424,9 @@ function EffectWorkbench({
               spec={spec}
               params={params}
               onChange={updateParams}
+              onImmediateChange={updateImmediately}
+              onDragStart={beginDrag}
+              onDragEnd={endDrag}
               onReset={handleReset}
               onShare={handleShare}
               shareStatus={shareStatus}

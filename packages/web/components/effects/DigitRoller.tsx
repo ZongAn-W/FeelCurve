@@ -1,7 +1,14 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { DIGIT_ROLLER } from "@/content/effects/digit-roller/constants";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 const C = DIGIT_ROLLER;
 const ROW_EM = C.display.rowEm;
@@ -149,6 +156,28 @@ const STYLES = `
   padding: 0 0.03em;
   line-height: 1;
 }
+.fc-digit-roller-digit--enter {
+  animation: fc-digit-roller-enter var(--fc-roll, 900ms) linear both;
+}
+.fc-digit-roller-digit--exit {
+  animation: fc-digit-roller-exit var(--fc-roll, 900ms) linear both;
+}
+@keyframes fc-digit-roller-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes fc-digit-roller-exit {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
 .fc-digit-roller-sr {
   position: absolute;
   width: 1px;
@@ -176,6 +205,14 @@ type RollingDigitProps = {
   delay: number;
   /** minimum full laps */
   cycles: number;
+  /** whether this digit changed in carry mode; ignored by the default mode */
+  active?: boolean;
+  /** 1 rolls upward, -1 rolls downward (carry mode only) */
+  direction?: 1 | -1;
+  /** newly added high-order slot fades in */
+  entering?: boolean;
+  /** system reduced-motion preference, updated live */
+  reduced: boolean;
 };
 
 function RollingDigit({
@@ -184,6 +221,10 @@ function RollingDigit({
   duration,
   delay,
   cycles,
+  active = true,
+  direction = 1,
+  entering = false,
+  reduced,
 }: RollingDigitProps) {
   const stripRef = useRef<HTMLSpanElement | null>(null);
   const offsetRef = useRef(digit);
@@ -210,6 +251,12 @@ function RollingDigit({
     }
     lastRollKeyRef.current = rollKey;
 
+    if (!active) {
+      offsetRef.current = digit;
+      setStripOffset(strip, digit);
+      return;
+    }
+
     const {
       duration: span,
       delay: digitDelay,
@@ -223,16 +270,39 @@ function RollingDigit({
     offsetRef.current = from;
     setStripOffset(strip, from);
 
-    if (span <= 0 || prefersReducedMotion()) {
+    if (span <= 0 || reduced || prefersReducedMotion()) {
       offsetRef.current = digit;
       setStripOffset(strip, digit);
       return;
     }
 
-    const to = targetRow(from, digit, laps);
+    let startRow = from;
+    let to: number;
+    if (direction < 0) {
+      let reverse = digit + C.strip.digitsPerLap * Math.floor(
+        (from - C.strip.digitsPerLap * laps - digit) /
+          C.strip.digitsPerLap,
+      );
+      const lift = C.strip.digitsPerLap * Math.ceil(-reverse / C.strip.digitsPerLap);
+      if (lift) {
+        reverse += lift;
+        startRow += lift;
+        offsetRef.current = startRow;
+        setStripOffset(strip, startRow);
+      }
+      to = Math.min(C.strip.rows - 1, reverse);
+    } else {
+      to = targetRow(from, digit, laps);
+    }
     const startAt = performance.now() + Math.max(0, digitDelay);
 
     const tick = (now: number) => {
+      if (prefersReducedMotion()) {
+        offsetRef.current = digit;
+        setStripOffset(strip, digit);
+        frameRef.current = null;
+        return;
+      }
       if (now < startAt) {
         frameRef.current = requestAnimationFrame(tick);
         return;
@@ -240,7 +310,8 @@ function RollingDigit({
 
       const progress = Math.min(1, Math.max(0, (now - startAt) / span));
       const eased = cubicBezierProgress(progress);
-      const offset = progress >= 1 ? to : from + (to - from) * eased;
+      const offset =
+        progress >= 1 ? to : startRow + (to - startRow) * eased;
 
       offsetRef.current = offset;
       setStripOffset(strip, offset);
@@ -264,10 +335,13 @@ function RollingDigit({
         frameRef.current = null;
       }
     };
-  }, [rollKey, digit]);
+  }, [rollKey, digit, reduced]);
 
   return (
-    <span className="fc-digit-roller-digit">
+    <span
+      className={`fc-digit-roller-digit${entering ? " fc-digit-roller-digit--enter" : ""}`}
+      style={entering ? ({ "--fc-roll": `${duration}ms` } as CSSProperties) : undefined}
+    >
       <span
         ref={stripRef}
         className="fc-digit-roller-strip"
@@ -280,6 +354,47 @@ function RollingDigit({
             {rowDigit}
           </span>
         ))}
+      </span>
+    </span>
+  );
+}
+
+/** a vanished high-order slot keeps its column while its old digit fades out */
+function ExitingDigit({
+  digit,
+  duration,
+  reduced,
+  onDone,
+}: {
+  digit: number;
+  duration: number;
+  reduced: boolean;
+  onDone: () => void;
+}) {
+  const doneRef = useRef(onDone);
+  doneRef.current = onDone;
+
+  useEffect(() => {
+    if (reduced || duration <= 0) {
+      doneRef.current();
+      return;
+    }
+    const timer = window.setTimeout(() => doneRef.current(), duration + 40);
+    return () => window.clearTimeout(timer);
+  }, [duration, reduced]);
+
+  if (reduced) return null;
+
+  return (
+    <span
+      className="fc-digit-roller-digit fc-digit-roller-digit--exit"
+      style={{ "--fc-roll": `${duration}ms` } as CSSProperties}
+    >
+      <span
+        className="fc-digit-roller-strip"
+        style={{ transform: `translate3d(0, ${-digit * ROW_EM}em, 0)` }}
+      >
+        <span className="fc-digit-roller-row">{digit}</span>
       </span>
     </span>
   );
@@ -298,6 +413,8 @@ export type DigitRollerProps = {
   stagger?: number;
   /** minimum number of full 0–9 laps each digit travels */
   cycles?: number;
+  /** non-negative integers roll changed places low-to-high; default keeps every digit */
+  carry?: boolean;
   className?: string;
   style?: CSSProperties;
 };
@@ -307,9 +424,12 @@ export function DigitRoller({
   duration = C.defaults.duration,
   stagger = C.defaults.stagger,
   cycles = C.defaults.cycles,
+  carry = C.defaults.carry,
   className = "",
   style,
 }: DigitRollerProps) {
+  const reduced = useReducedMotion();
+  const [, forceCarryRender] = useState(0);
   const text = formatDigitRollerValue(value);
   const chars = Array.from(text);
   const digitCount = chars.filter((char) => DIGIT.test(char)).length;
@@ -327,17 +447,149 @@ export function DigitRoller({
       )
     : C.defaults.cycles;
 
-  const maxDelay =
-    digitCount > 1
+  const carryEligible =
+    carry &&
+    typeof value === "number" &&
+    Number.isFinite(value) &&
+    Number.isInteger(value) &&
+    value >= 0;
+  const previousCarryTextRef = useRef<string | null>(null);
+  const previousCarryValueRef = useRef<number | null>(null);
+  const oldCarryText = carryEligible ? previousCarryTextRef.current : null;
+  const digitsOf = (source: string) =>
+    Array.from(source).filter((char) => DIGIT.test(char));
+  const carryDigits = carryEligible ? digitsOf(text) : [];
+  const oldDigits = oldCarryText ? digitsOf(oldCarryText) : null;
+  const carryDirection: 1 | -1 =
+    previousCarryValueRef.current !== null &&
+    typeof value === "number" &&
+    value < previousCarryValueRef.current
+      ? -1
+      : 1;
+  const carryActive: boolean[] = carryDigits.map((digit, index) => {
+    if (!oldDigits) return false;
+    const fromRight = carryDigits.length - 1 - index;
+    const oldDigit =
+      fromRight < oldDigits.length ? oldDigits[oldDigits.length - 1 - fromRight] : null;
+    return oldDigit === null || oldDigit !== digit;
+  });
+  const carryEntering: boolean[] = carryDigits.map((_, index) => {
+    if (!oldDigits) return false;
+    const fromRight = carryDigits.length - 1 - index;
+    return fromRight >= oldDigits.length;
+  });
+  const carryActiveIndexes = carryActive.flatMap((active, index) =>
+    active ? [index] : [],
+  );
+  const carryActiveCount = carryActiveIndexes.length;
+  const carryDelayByIndex = new Map<number, number>();
+  const carryPerDigitDelay =
+    carryActiveCount > 1
       ? Math.min(
-          safeStagger * (digitCount - 1),
+          safeStagger * (carryActiveCount - 1),
+          safeDuration * C.timing.maxDelayRatio,
+        ) /
+        (carryActiveCount - 1)
+      : 0;
+  for (const index of carryActiveIndexes) {
+    const toRight = carryActiveIndexes.filter((other) => other > index).length;
+    carryDelayByIndex.set(index, toRight * carryPerDigitDelay);
+  }
+
+  const maxDelay =
+    (carryEligible ? carryActiveCount : digitCount) > 1
+      ? Math.min(
+          safeStagger * ((carryEligible ? carryActiveCount : digitCount) - 1),
           safeDuration * C.timing.maxDelayRatio,
         )
       : 0;
-  const perDigitDelay = digitCount > 1 ? maxDelay / (digitCount - 1) : 0;
+  const perDigitDelay =
+    (carryEligible ? carryActiveCount : digitCount) > 1
+      ? maxDelay / ((carryEligible ? carryActiveCount : digitCount) - 1)
+      : 0;
   const span = Math.max(0, safeDuration - maxDelay);
 
+  useEffect(() => {
+    previousCarryTextRef.current = carryEligible ? text : null;
+    previousCarryValueRef.current =
+      carryEligible && typeof value === "number" ? value : null;
+  }, [carryEligible, text, value]);
+
   let digitOrdinal = 0;
+  const handleCarryExit = () => forceCarryRender((tick) => tick + 1);
+
+  let reels: ReactNode;
+  if (carryEligible) {
+    const oldLength = oldDigits?.length ?? 0;
+    const topPlace = Math.max(carryDigits.length, oldLength, 1) - 1;
+    const items: ReactNode[] = [];
+    for (let place = topPlace; place >= 0; place -= 1) {
+      if (place < topPlace && (place + 1) % 3 === 0) {
+        items.push(
+          <span key={`sep-${place}`} className="fc-digit-roller-static">
+            ,
+          </span>,
+        );
+      }
+      if (place >= carryDigits.length) {
+        const oldDigit = oldDigits?.[oldDigits.length - 1 - place];
+        if (oldDigit !== undefined) {
+          items.push(
+            <ExitingDigit
+              key={`place-${place}`}
+              digit={Number(oldDigit)}
+              duration={span}
+              reduced={reduced}
+              onDone={handleCarryExit}
+            />,
+          );
+        }
+        continue;
+      }
+      const ordinal = carryDigits.length - 1 - place;
+      const delay = carryDelayByIndex.get(ordinal) ?? 0;
+      items.push(
+        <RollingDigit
+          key={`place-${place}`}
+          digit={Number(carryDigits[ordinal])}
+          rollKey={text}
+          duration={span}
+          delay={delay}
+          cycles={safeCycles}
+          active={carryActive[ordinal]}
+          direction={carryDirection}
+          entering={carryEntering[ordinal]}
+          reduced={reduced}
+        />,
+      );
+    }
+    reels = items;
+  } else {
+    reels = chars.map((char, index) => {
+      if (!DIGIT.test(char)) {
+        return (
+          <span key={index} className="fc-digit-roller-static">
+            {char}
+          </span>
+        );
+      }
+
+      const ordinal = digitOrdinal;
+      digitOrdinal += 1;
+
+      return (
+        <RollingDigit
+          key={index}
+          digit={Number(char)}
+          rollKey={text}
+          duration={span}
+          delay={ordinal * perDigitDelay}
+          cycles={safeCycles}
+          reduced={reduced}
+        />
+      );
+    });
+  }
 
   return (
     <span
@@ -347,30 +599,18 @@ export function DigitRoller({
     >
       <style>{STYLES}</style>
       <span className="fc-digit-roller-sr">{text}</span>
-      <span className="fc-digit-roller-reels" aria-hidden="true">
-        {chars.map((char, index) => {
-          if (!DIGIT.test(char)) {
-            return (
-              <span key={index} className="fc-digit-roller-static">
-                {char}
-              </span>
-            );
-          }
-
-          const ordinal = digitOrdinal;
-          digitOrdinal += 1;
-
-          return (
-            <RollingDigit
-              key={index}
-              digit={Number(char)}
-              rollKey={text}
-              duration={span}
-              delay={ordinal * perDigitDelay}
-              cycles={safeCycles}
-            />
-          );
-        })}
+      <span
+        className="fc-digit-roller-reels"
+        aria-hidden="true"
+        style={
+          carryEligible && oldDigits
+            ? {
+                minWidth: `${Math.max(carryDigits.length, oldDigits.length) * C.display.windowWidthCh}ch`,
+              }
+            : undefined
+        }
+      >
+        {reels}
       </span>
     </span>
   );

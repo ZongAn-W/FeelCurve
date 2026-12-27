@@ -7,6 +7,14 @@ import { SUBMIT } from "@/content/effects/submit-button/constants";
 
 type Phase = "idle" | "shrinking" | "loading" | "success" | "error";
 
+type SubmitRound = {
+  shrinkMs: number;
+  checkMs: number;
+  bounceMs: number;
+  successMs: number;
+  simulateError: boolean;
+};
+
 export type SubmitButtonProps = {
   /** label-out duration, ms @default 300 */
   shrinkMs?: number;
@@ -43,24 +51,55 @@ export function SubmitButton({
   const reduced = useReducedMotion();
   const instant = reduced === true;
   const [phase, setPhase] = useState<Phase>("idle");
+  const phaseRef = useRef<Phase>("idle");
   const timer = useRef<number | null>(null);
   const settled = useRef(onSettled);
   settled.current = onSettled;
+  // A click captures its own result and timing window. Changing sliders or the
+  // failure switch during the run must not restart or rewrite this round.
+  const round = useRef<SubmitRound>({
+    shrinkMs,
+    checkMs,
+    bounceMs,
+    successMs,
+    simulateError,
+  });
+  const propsRef = useRef<SubmitRound>({
+    shrinkMs,
+    checkMs,
+    bounceMs,
+    successMs,
+    simulateError,
+  });
+  propsRef.current = { shrinkMs, checkMs, bounceMs, successMs, simulateError };
 
   useEffect(() => {
+    if (phase === "idle") return;
+    let delay = 0;
     if (phase === "shrinking") {
-      timer.current = window.setTimeout(() => setPhase("loading"), shrinkMs);
+      delay = round.current.shrinkMs;
     } else if (phase === "loading") {
-      timer.current = window.setTimeout(() => {
-        setPhase(simulateError ? "error" : "success");
-        settled.current?.(simulateError ? "error" : "success");
-      }, SUBMIT.timeline.loadingMs);
-    } else if (phase === "success" || phase === "error") {
-      timer.current = window.setTimeout(
-        () => setPhase("idle"),
-        phase === "success" ? successMs : SUBMIT.timeline.errorMs,
-      );
+      delay = SUBMIT.timeline.loadingMs;
+    } else if (phase === "success") {
+      delay = round.current.successMs;
+    } else {
+      delay = SUBMIT.timeline.errorMs;
     }
+    timer.current = window.setTimeout(() => {
+      timer.current = null;
+      if (phase === "shrinking") {
+        phaseRef.current = "loading";
+        setPhase("loading");
+      } else if (phase === "loading") {
+        const result = round.current.simulateError ? "error" : "success";
+        phaseRef.current = result;
+        setPhase(result);
+        settled.current?.(result);
+      } else {
+        phaseRef.current = "idle";
+        setPhase("idle");
+      }
+    }, delay);
 
     return () => {
       if (timer.current !== null) {
@@ -68,18 +107,24 @@ export function SubmitButton({
         timer.current = null;
       }
     };
-  }, [phase, shrinkMs, successMs, simulateError]);
+  }, [phase]);
 
   const run = useCallback(() => {
-    if (phase !== "idle") return;
+    if (phaseRef.current !== "idle") return;
+    round.current = { ...propsRef.current };
+    const next: SubmitRound = round.current;
     if (instant) {
-      const result = simulateError ? "error" : "success";
+      const result = next.simulateError ? "error" : "success";
+      phaseRef.current = result;
       setPhase(result);
       settled.current?.(result);
       return;
     }
+    phaseRef.current = "shrinking";
     setPhase("shrinking");
-  }, [phase, instant, simulateError]);
+  }, [instant]);
+
+  const frozen = round.current;
 
   const label = locale === "en" ? "Submit" : "提交";
   const statusText =
@@ -148,7 +193,12 @@ export function SubmitButton({
               color: { duration: 0.18 },
               scale:
                 phase === "success"
-                  ? { duration: bounceMs / 1000, times: [0, 0.5, 1], ease: "easeOut" }
+                  ? {
+                      duration:
+                        Math.min(frozen.bounceMs, frozen.successMs) / 1000,
+                      times: [0, 0.5, 1],
+                      ease: "easeOut",
+                    }
                   : { duration: 0.18 },
             }
       }
@@ -166,9 +216,7 @@ export function SubmitButton({
           scale: phase === "idle" || instant ? 1 : 0.82,
         }}
         transition={
-          instant
-            ? { duration: 0 }
-            : { duration: shrinkMs / 1000, ease: "easeOut" }
+          instant ? { duration: 0 } : { duration: frozen.shrinkMs / 1000, ease: "easeOut" }
         }
       >
         {label}
@@ -247,7 +295,10 @@ export function SubmitButton({
               strokeLinejoin="round"
               initial={{ pathLength: instant ? 1 : 0 }}
               animate={{ pathLength: 1 }}
-              transition={{ duration: instant ? 0 : checkMs / 1000, ease: "easeOut" }}
+              transition={{
+                duration: instant ? 0 : frozen.checkMs / 1000,
+                ease: "easeOut",
+              }}
             />
           </svg>
         </motion.span>

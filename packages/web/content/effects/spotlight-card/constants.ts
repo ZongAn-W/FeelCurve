@@ -36,6 +36,7 @@ export const SPOTLIGHT = {
     intensity: 0.22,
     tilt: 6,
     scale: 1.02,
+    contentDepth: 0,
     borderHighlight: true,
   },
 };

@@ -3,7 +3,7 @@ import { GlobalNotFoundView } from "./GlobalNotFoundView";
 
 export const metadata: Metadata = {
   title: "404 · 页面不存在 — FeelCurve",
-  description: "这个地址没有对应的页面。返回新版或经典版首页。",
+  description: "这个地址没有对应的页面。返回首页。",
   robots: { index: false, follow: false },
 };
 

@@ -3,7 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import { DigitRoller } from "@/components/effects/DigitRoller";
 import { DIGIT_ROLLER } from "@/content/effects/digit-roller/constants";
-import { readNumber, type Params } from "@/content/effects/types";
+import {
+  readBool,
+  readNumber,
+  type DemoPreview,
+  type Params,
+} from "@/content/effects/types";
 import type { Locale } from "@/lib/i18n";
 
 const C = DIGIT_ROLLER;
@@ -12,14 +17,17 @@ export function DigitRollerDemo({
   params,
   locale,
   compact = false,
+  preview,
 }: {
   params: Params;
   locale: Locale;
   compact?: boolean;
+  preview?: DemoPreview;
 }) {
   const duration = readNumber(params, "duration", C.defaults.duration);
   const stagger = readNumber(params, "stagger", C.defaults.stagger);
   const cycles = readNumber(params, "cycles", C.defaults.cycles);
+  const carry = readBool(params, "carry", C.defaults.carry);
 
   const [value, setValue] = useState<number>(C.demo.base);
   const [nextIndex, setNextIndex] = useState(0);
@@ -29,9 +37,13 @@ export function DigitRollerDemo({
   const durationRef = useRef(duration);
   durationRef.current = duration;
   const autoTimerRef = useRef<number | null>(null);
+  const hasPreview = Boolean(preview);
+  const previewRun = preview ? preview.play + preview.replay : 0;
+  const lastPreviewRunRef = useRef(0);
 
   // Show the roll once on arrival; any interaction cancels the auto demo.
   useEffect(() => {
+    if (hasPreview) return;
     autoTimerRef.current = window.setTimeout(() => {
       autoTimerRef.current = null;
       setValue(C.demo.targets[0]);
@@ -43,7 +55,33 @@ export function DigitRollerDemo({
         autoTimerRef.current = null;
       }
     };
-  }, []);
+  }, [hasPreview]);
+
+  // On the home card the first roll waits for the visible threshold; replay
+  // and a mid-flight hide both settle on the first target.
+  useEffect(() => {
+    if (!hasPreview) return;
+    if (previewRun === 0) {
+      setValue(C.demo.base);
+      setNextIndex(0);
+      return;
+    }
+    if (!preview?.visible) {
+      setValue(C.demo.targets[0]);
+      setNextIndex(1);
+      return;
+    }
+    if (lastPreviewRunRef.current === previewRun) return;
+    lastPreviewRunRef.current = previewRun;
+    setValue(C.demo.base);
+    setNextIndex(0);
+    const timer = window.setTimeout(() => {
+      setValue(C.demo.targets[0]);
+      setNextIndex(1);
+    }, 60);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hasPreview, previewRun, preview?.visible]);
 
   const cancelAuto = () => {
     if (autoTimerRef.current !== null) {
@@ -86,9 +124,10 @@ export function DigitRollerDemo({
 
   const next = () => {
     cancelAuto();
-    const target = C.demo.targets[nextIndex];
+    const targets = carry ? C.demo.carryTargets : C.demo.targets;
+    const target = targets[nextIndex % targets.length];
     setValue(target);
-    setNextIndex((index) => (index + 1) % C.demo.targets.length);
+    setNextIndex((index) => (index + 1) % targets.length);
   };
 
   const reset = () => {
@@ -148,13 +187,18 @@ export function DigitRollerDemo({
             duration={duration}
             stagger={stagger}
             cycles={cycles}
+            carry={carry}
           />
         </div>
 
         <div className="mt-3 flex items-center justify-between gap-2 border-t border-white/[0.06] pt-2.5 font-mono text-[9px] uppercase tracking-[0.1em] text-faint">
           <span>{duration}ms</span>
           <span>
-            {effectiveStagger}ms {zh ? "错峰" : "stagger"}
+            {carry
+              ? zh
+                ? "从低位进位"
+                : "carry from units"
+              : `${effectiveStagger}ms ${zh ? "错峰" : "stagger"}`}
           </span>
           <span>
             ≥{cycles}
@@ -185,8 +229,12 @@ export function DigitRollerDemo({
 
           <p className="text-center font-mono text-[9px] uppercase tracking-[0.1em] text-faint">
             {zh
-              ? "每一位数字都在自己的滚轴上滚到目标"
-              : "Every digit rolls on its own reel, then lands on target"}
+              ? carry
+                ? "只滚变化的数位，个位先动、高位依次跟上"
+                : "每一位数字都在自己的滚轴上滚到目标"
+              : carry
+                ? "Only changed places roll, from the units digit up to the highest"
+                : "Every digit rolls on its own reel, then lands on target"}
           </p>
         </>
       )}

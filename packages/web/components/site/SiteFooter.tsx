@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useLocale } from "@/components/providers/Providers";
-import { liveModules } from "@/content/effects/registry";
+import { BrandMark } from "@/components/ui/BrandMark";
+import { livePromptModules } from "@/content/effects/prompt-modules";
 import { effectGroups } from "@/lib/effect-catalog";
 import { ICP_LICENSE, ICP_LICENSE_URL, SITE_NAME } from "@/lib/site-info";
 import styles from "./SiteFooter.module.css";
@@ -11,9 +12,8 @@ const REPO_URL = "https://github.com/ZongAn-W/FeelCurve";
 
 const copy = {
   zh: {
-    tagline: `调好动效，复制给 AI。${liveModules.length} 个可在线调参的微交互组件与提示词。`,
+    tagline: `调好动效，复制给 AI。${livePromptModules.length} 个可在线调参的微交互组件与提示词。`,
     columns: {
-      effects: "全部效果",
       categories: "分类",
       resources: "资源",
       about: "关于",
@@ -28,9 +28,8 @@ const copy = {
     built: "Next.js · Motion · Tailwind CSS",
   },
   en: {
-    tagline: `Tune motion, paste to AI. Try ${liveModules.length} micro-interactions with prompts that update as you adjust the controls.`,
+    tagline: `Tune motion, paste to AI. Try ${livePromptModules.length} micro-interactions with prompts that update as you adjust the controls.`,
     columns: {
-      effects: "All effects",
       categories: "Categories",
       resources: "Resources",
       about: "About",
@@ -47,7 +46,7 @@ const copy = {
 } as const;
 
 export function SiteFooter() {
-  const { locale } = useLocale();
+  const { locale, t } = useLocale();
   const content = copy[locale];
 
   return (
@@ -56,17 +55,7 @@ export function SiteFooter() {
         <div className={styles.topGrid}>
           <div className={styles.brandCol}>
             <Link href="/" className={styles.mark} aria-label={SITE_NAME}>
-              <span className={styles.markSquare} aria-hidden>
-                <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
-                  <path
-                    d="M3 12.5C6.2 12.5 7 3.5 13 3.5"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                  />
-                  <circle cx="12.5" cy="3.5" r="1.6" fill="currentColor" />
-                </svg>
-              </span>
+              <BrandMark size={26} interactive />
               <span className={styles.markName}>
                 {locale === "zh" ? "手感" : "FeelCurve"}
               </span>
@@ -82,9 +71,9 @@ export function SiteFooter() {
             aria-label={locale === "zh" ? "页脚导航" : "Footer navigation"}
           >
             <div className={styles.effectColumn}>
-              <h3>{content.columns.effects}</h3>
+              <h3>{t.effects.featured}</h3>
               <ul className={styles.effectList}>
-                {liveModules.map(({ spec }) => (
+                {livePromptModules.slice(0, 4).map(({ spec }) => (
                   <li key={spec.slug}>
                     <Link href={`/effects/${spec.slug}`}>
                       {spec.name[locale]}
@@ -97,13 +86,13 @@ export function SiteFooter() {
             <div>
               <h3>{content.columns.categories}</h3>
               <ul>
-                {effectGroups
-                  .filter(({ id }) => id !== "all")
-                  .map(({ id, label }) => (
-                    <li key={id}>
-                      <a href="/#effects">{label[locale]}</a>
-                    </li>
-                  ))}
+                {effectGroups.map(({ id, label }) => (
+                  <li key={id}>
+                    <Link href={id === "all" ? "/effects" : `/effects?category=${id}`}>
+                      {label[locale]}
+                    </Link>
+                  </li>
+                ))}
               </ul>
             </div>
 

@@ -8,6 +8,8 @@ import {
 } from "@/content/effects/skeleton-shimmer/constants";
 import {
   readNumber,
+  readBool,
+  type DemoPreview,
   type Params,
 } from "@/content/effects/types";
 import type { Locale } from "@/lib/i18n";
@@ -269,15 +271,22 @@ export function SkeletonShimmerDemo({
   params,
   locale,
   compact = false,
+  preview,
 }: {
   params: Params;
   locale: Locale;
   compact?: boolean;
+  preview?: DemoPreview;
 }) {
   const duration = readNumber(params, "duration", C.defaults.duration);
   const stagger = readNumber(params, "stagger", C.defaults.stagger);
   const sheen = readNumber(params, "sheen", C.defaults.sheen);
   const radius = readNumber(params, "radius", C.defaults.radius);
+  const unifiedSweep = readBool(
+    params,
+    "unifiedSweep",
+    C.defaults.unifiedSweep,
+  );
 
   const [loaded, setLoaded] = useState(false);
   const [tone, setTone] = useState<SkeletonTone>("dark");
@@ -302,8 +311,12 @@ export function SkeletonShimmerDemo({
             stagger={stagger}
             sheen={sheen}
             radius={radius}
+            unifiedSweep={unifiedSweep}
             tone={tone}
             label={COPY[locale].loadingLabel}
+            paused={
+              preview ? !preview.visible || preview.play === 0 : false
+            }
           />
         )}
       </div>
@@ -342,6 +355,16 @@ export function SkeletonShimmerDemo({
           ? `切换状态：骨架整棵卸载，真实内容占同一个盒子 · ${duration}ms`
           : `Toggle state: the skeleton unmounts and real content holds the same box · ${duration}ms`}
       </p>
+      {unifiedSweep && (
+        <p
+          data-skeleton-note
+          className="text-center font-mono text-[9px] uppercase tracking-[0.1em] text-faint"
+        >
+          {zh
+            ? `整卡连续扫光 · 逐块间隔 ${stagger}ms 在此模式下不生效`
+            : `One continuous card sweep · the ${stagger}ms per-block stagger has no effect here`}
+        </p>
+      )}
         </>
       )}
     </div>

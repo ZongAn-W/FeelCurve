@@ -21,8 +21,8 @@ export const navIndicatorSpec: EffectSpec = {
     en: "A measured bar glides under the active tab, and snaps when the nav wraps",
   },
   description: {
-    zh: `导航里只有一条绝对定位的指示条，它不随每个标签各画一条，而是每次激活变化时读取激活标签的 \`offsetLeft\` / \`offsetWidth\`，用 ${NAV_INDICATOR.defaults.duration}ms cubic-bezier(0.2, 0.8, 0.2, 1) 滑过去。首次挂载不做动画；过渡结束后清空内联 \`left\` / \`width\`，位置交给 CSS 变量承接，窗口缩放时重新测量而不会被写死的像素拉偏。导航容器用 \`ResizeObserver\` 观察，窄屏换行时直接跳位，不横穿两行。`,
-    en: `One absolutely positioned bar serves the whole nav. Instead of drawing a bar per tab, it reads the active tab's \`offsetLeft\` / \`offsetWidth\` every time the selection changes and glides there with ${NAV_INDICATOR.defaults.duration}ms cubic-bezier(0.2, 0.8, 0.2, 1). The first mount never animates; on \`transitionend\` the inline \`left\` / \`width\` are cleared and the resting position moves to CSS variables, so a window resize re-measures instead of fighting a stale pixel value. The container is watched with \`ResizeObserver\`, and a wrapped (multi-row) nav jumps straight to the new row instead of sliding across both.`,
+    zh: `导航里只有一条绝对定位的指示条，每次激活变化时读取激活标签的 \`offsetLeft\` / \`offsetWidth\`，用 ${NAV_INDICATOR.defaults.duration}ms cubic-bezier(0.2, 0.8, 0.2, 1) 滑过去。默认让 \`left\` / \`width\` 走 CSS transition；开启 elastic 后改用 requestAnimationFrame，指示条在移动中最多向行进方向额外拉伸 ${NAV_INDICATOR.elasticMaxStretch}px，在前 ${Math.round(NAV_INDICATOR.elasticStretchUntil * 100)}% 行程铺开、剩余行程收回，并始终限制在导航容器内。两种模式都从指示条当前屏幕上的实际边缘继续，中途切换标签或参数不会从旧目标重新起跑；切回默认模式、完成行程或窗口缩放后都会清掉 transform 与内联尺寸。首次挂载不做动画，窄屏换行时直接跳位。窗口缩放、字体就绪或加载完成都会重新测量，位置交给 CSS 变量承接。`,
+    en: `One absolutely positioned bar serves the whole nav, reading the active tab's \`offsetLeft\` / \`offsetWidth\` on every selection change and moving with ${NAV_INDICATOR.defaults.duration}ms cubic-bezier(0.2, 0.8, 0.2, 1). By default \`left\` / \`width\` use a CSS transition; with elastic enabled it switches to requestAnimationFrame, stretching up to ${NAV_INDICATOR.elasticMaxStretch}px ahead in the travel direction during the first ${Math.round(NAV_INDICATOR.elasticStretchUntil * 100)}% and contracting again by the end, always clamped to the nav container. Both modes continue from the bar's current on-screen edges, so switching tabs or parameters mid-flight never restarts from an old target. Turning elastic off, finishing the move or resizing clears transform and inline sizes. The first mount never animates and a wrapped (multi-row) nav jumps straight to the new row. Resize, font readiness and loadingdone all re-measure, with the resting position held in CSS variables.`,
   },
   tags: ["nav", "indicator", "measure"],
   params: [
@@ -52,6 +52,12 @@ export const navIndicatorSpec: EffectSpec = {
       label: { zh: "青柠微光", en: "Lime glow" },
       default: NAV_INDICATOR.defaults.glow,
     },
+    {
+      kind: "boolean",
+      key: "elastic",
+      label: { zh: "弹性拉伸", en: "Elastic stretch" },
+      default: NAV_INDICATOR.defaults.elastic,
+    },
   ],
   stacks: {
     react: {
@@ -68,17 +74,17 @@ export const navIndicatorSpec: EffectSpec = {
       },
       notes: {
         zh: [
-          "文件顶部加 `\"use client\"`；导出 `NavIndicator`，props 为 `items`、`value`、`onChange`、`duration`、`thickness`、`glow`、`ariaLabel`、`panelId`、`className`，全部可选并带默认值。",
+          "文件顶部加 `\"use client\"`；导出 `NavIndicator`，props 为 `items`、`value`、`onChange`、`duration`、`thickness`、`glow`、`elastic`、`ariaLabel`、`panelId`、`className`，全部可选并带默认值。",
           "导航容器 `position: relative` 且 `padding: 0`，内层 `role=\"tablist\"` 负责换行与内边距；指示条是容器的绝对定位子元素，静息位置由 CSS 变量 `--ni-left` / `--ni-width` / `--ni-top` 提供，滑动时才用内联 `left` / `width` 覆盖。",
-          "首次 `useLayoutEffect` 测量激活标签的 `offsetLeft` / `offsetWidth`，直接把值写进 CSS 变量（不挂 transition，不闪到左边）；之后每次激活变化先强制 reflow 再设置 `transition: left {duration}ms cubic-bezier(0.2, 0.8, 0.2, 1), width …` 与目标值；`transitionend`（`propertyName === \"left\"`）时把最终值写回 CSS 变量并清空内联 `left` / `width` / `transition`。",
-          "`ResizeObserver` 观察导航容器，同时监听 `window` 的 `resize`：两种回调都只重测并写 CSS 变量，不播放动画；各标签 `offsetTop` 去重后大于 1 表示已换行，此时切换直接跳位。",
+          "首次 useLayoutEffect 测量激活标签并直接落位。默认滑动前先用 getBoundingClientRect 取得当前视觉 left / width，清空 transform 后从这两个值开始 CSS transition；中途再次切换也从当前视觉位置重定目标并重置时长。elastic 模式复用同一起点，在 rAF 里按 cubic-bezier 插值中心与宽度，再叠加不超过 elasticMaxStretch 的拉伸：前 60% 用 ease-out 张开，后 40% 收回；拉伸后的左右边缘夹在容器内，进度到 1 后 settle，清空 transform、内联尺寸与 transition，把终值写回 CSS 变量。",
+          "ResizeObserver 观察导航容器，同时监听 window resize：两者都取消 rAF 并直接落位，不播放动画；document.fonts.ready 与 loadingdone 后重新测量，避免字体到达后宽度失准；各标签 offsetTop 去重后大于 1 表示已换行，此时切换直接跳位。中途只改 duration 而目标未变时保留旧动画，不重启也不跳变。",
           "键盘：`role=\"tablist\"` + `role=\"tab\"`，roving tabIndex（激活项 0、其余 -1），方向键 / Home / End 切换并 `.focus()`，Enter/Space 走原生 click；`prefers-reduced-motion` 用 JS 的 matchMedia 降级为直接跳位，并在组件内 `<style>` 媒体查询里把过渡压到 0.001ms 兜底。",
         ],
         en: [
-          'Add `"use client"` at the top; export `NavIndicator` with optional props `items`, `value`, `onChange`, `duration`, `thickness`, `glow`, `ariaLabel`, `panelId`, `className`.',
+          'Add `"use client"` at the top; export `NavIndicator` with optional props `items`, `value`, `onChange`, `duration`, `thickness`, `glow`, `elastic`, `ariaLabel`, `panelId`, `className`.',
           'The nav container is `position: relative` with `padding: 0`; an inner `role="tablist"` handles wrapping and padding. The bar is an absolutely positioned child of the container: its resting position comes from the CSS variables `--ni-left` / `--ni-width` / `--ni-top`, and inline `left` / `width` only override it while sliding.',
-          'The first `useLayoutEffect` measures the active tab with `offsetLeft` / `offsetWidth` and writes the values straight into the CSS variables (no transition, no flash from the left edge). After that, each selection change forces a reflow, then sets `transition: left {duration}ms cubic-bezier(0.2, 0.8, 0.2, 1), width …` plus the target values. On `transitionend` (`propertyName === "left"`) write the final values back to the CSS variables and clear inline `left` / `width` / `transition`.',
-          'Watch the nav container with `ResizeObserver` and also listen to `window` `resize`: both callbacks only re-measure and update the CSS variables, never animate. If the tabs have more than one distinct `offsetTop` the nav is wrapped, so the next selection change snaps instead of sliding.',
+          'The first useLayoutEffect measures the active tab and places the bar without animating. For a default move, getBoundingClientRect captures the current visual left / width, transforms are cleared, and a CSS transition of left and width starts from those values. A second selection mid-flight retargets from the current visual rect and resets the duration. The elastic mode reuses that same starting rect in a rAF loop: interpolate the center and width with cubic-bezier, then add up to elasticMaxStretch of leading-edge stretch. It grows with ease-out over the first 60% and contracts over the last 40%; stretched edges stay inside the container. At progress 1, settle clears transform, inline sizes and transition and writes the final values to CSS variables.',
+          'Watch the nav container with ResizeObserver and also listen to window resize: both cancel any rAF and snap to measured values without animating. Re-measure on document.fonts.ready and loadingdone so late fonts cannot leave the bar misaligned. If the tabs have more than one distinct offsetTop the nav is wrapped, so the next selection change snaps instead of sliding. If only duration changes while the target and mode stay the same, leave the running animation alone instead of restarting or snapping.',
           'Keyboard: `role="tablist"` + `role="tab"` with a roving tabIndex (0 on the active tab, -1 on the rest). Arrow keys / Home / End move the selection and call `.focus()`; Enter/Space fire the native click. `prefers-reduced-motion` becomes an instant jump via `matchMedia`, with a `<style>` media query in the component forcing the transition to 0.001ms as a fallback.',
         ],
       },
@@ -176,7 +182,7 @@ export const navIndicatorSpec: EffectSpec = {
   checklist: {
     zh: [
       `切换标签时，指示条在 ${NAV_INDICATOR.defaults.duration}ms 内滑到新标签正下方，left 与 width 和激活标签精确对齐，缓动为 cubic-bezier(0.2, 0.8, 0.2, 1)。`,
-      "在滑动开始后 60–80ms 采样：指示条的 left 严格处于起点与终点的值之间，既没有停在旧位置，也没有提前到位。",
+          "默认模式下在滑动开始后 60–80ms 采样，指示条的 left 严格处于起点与终点的值之间；开启 elastic 后，中段指示条宽度大于两端标签宽度且最多多出 12px，末段收回并在总时长内精确对齐，拉伸边缘不超出导航容器。",
       "滑动结束后检查指示条元素：内联 `left` / `width` / `transition` 已全部清空，位置由 CSS 变量 `--ni-left` / `--ni-width` 承接，无残留内联样式。",
       "拖动窗口或切换窄屏宽度时，导航容器 boundingBox 稳定不抖动，指示条在同一帧重新对齐激活项（不播放滑动）；导航换行成多行时切换直接跳到目标行，不横向穿过两行。",
       "prefers-reduced-motion: reduce 时切换立即完成（≤1ms）并直接落在终态，不出现滑动动画。",
@@ -185,12 +191,12 @@ export const navIndicatorSpec: EffectSpec = {
     ],
     en: [
       `Switching tabs slides the bar under the new tab within ${NAV_INDICATOR.defaults.duration}ms, with left/width aligned exactly to the active tab, easing cubic-bezier(0.2, 0.8, 0.2, 1).`,
-      "Sampling 60–80ms after the slide starts shows the bar strictly between the old and new position — not stuck at the old tab, not already arrived.",
+      "With the default mode, sampling 60–80ms into the slide shows the bar strictly between the old and new position. With elastic on, the bar is wider than at either endpoint mid-flight by at most 12px, contracts again, aligns exactly within the total duration, and never lets its stretched edges leave the nav container.",
       "After the transition ends the bar has no inline `left` / `width` / `transition` left; the resting position comes from the CSS variables `--ni-left` / `--ni-width` and nothing is hard-coded inline.",
       "Resizing the window or switching to the narrow layout keeps the nav container's boundingBox stable and re-aligns the bar in the same frame without animating. A wrapped (multi-row) nav jumps straight to the target row instead of sliding across both.",
       "With prefers-reduced-motion: reduce the switch completes instantly (≤1ms) at the final position, with no slide.",
       "Keyboard completes every action: Tab into the nav, Arrow keys / Home / End to move, Enter/Space to confirm, with a visible 2px #C9F45A focus ring.",
-      "No console errors; the first mount never animates; unmounting cleans up the ResizeObserver, resize listener and keyboard handlers.",
+      "No console errors; re-selecting or changing parameters mid-flight continues from the current visual position without a snap or restart; the first mount never animates; unmounting cleans up the rAF, ResizeObserver, font listeners, resize listener and keyboard handlers.",
     ],
   },
   previewParams: {
@@ -210,6 +216,11 @@ export const navIndicatorSpec: EffectSpec = {
       NAV_INDICATOR.defaults.thickness,
     );
     const glow = readBool(params, "glow", NAV_INDICATOR.defaults.glow);
+    const elastic = readBool(
+      params,
+      "elastic",
+      NAV_INDICATOR.defaults.elastic,
+    );
     return [
       {
         label: locale === "zh" ? "滑动" : "Slide",
@@ -230,6 +241,15 @@ export const navIndicatorSpec: EffectSpec = {
           : locale === "zh"
             ? "关闭"
             : "off",
+        mono: true,
+      },
+      {
+        label: locale === "zh" ? "弹性拉伸" : "Elastic stretch",
+        value: elastic
+          ? `≤${NAV_INDICATOR.elasticMaxStretch}px · ${Math.round(NAV_INDICATOR.elasticStretchUntil * 100)}%`
+          : locale === "zh"
+            ? "关闭 · CSS transition"
+            : "off · CSS transition",
         mono: true,
       },
     ];

@@ -1,21 +1,40 @@
 "use client";
 
-import { useState } from "react";
-import { StaggeredText } from "@/components/effects/StaggeredText";
+import { useEffect, useState } from "react";
+import {
+  StaggeredText,
+  countVisibleUnits,
+  resolveStagger,
+  splitStaggeredText,
+} from "@/components/effects/StaggeredText";
 import { STAGGERED } from "@/content/effects/staggered-text/constants";
-import { readNumber, type Params } from "@/content/effects/types";
+import {
+  readBool,
+  readNumber,
+  type DemoPreview,
+  type Params,
+} from "@/content/effects/types";
 import type { Locale } from "@/lib/i18n";
 
 export function StaggeredTextDemo({
   params,
   locale,
   compact = false,
+  preview,
+  hold = false,
+  onReplayClick,
 }: {
   params: Params;
   locale: Locale;
   compact?: boolean;
+  preview?: DemoPreview;
+  hold?: boolean;
+  onReplayClick?: () => void;
 }) {
   const [replay, setReplay] = useState(0);
+  const [settled, setSettled] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
+  useEffect(() => setHydrated(true), []);
   const stagger = readNumber(params, "stagger", STAGGERED.defaults.stagger);
   const duration = readNumber(
     params,
@@ -24,10 +43,50 @@ export function StaggeredTextDemo({
   );
   const rise = readNumber(params, "rise", STAGGERED.defaults.rise);
   const blur = readNumber(params, "blur", STAGGERED.defaults.blur);
+  const wordMode = readBool(
+    params,
+    "wordMode",
+    STAGGERED.defaults.wordMode,
+  );
+  const maxDelayMs = readNumber(
+    params,
+    "maxDelayMs",
+    STAGGERED.defaults.maxDelayMs,
+  );
   const text =
     locale === "zh"
       ? "调好动效，\n复制给 AI。"
       : "Tune motion,\npaste to AI.";
+  const lines = splitStaggeredText(text, { wordMode, useIntl: hydrated });
+  const visibleCount = countVisibleUnits(lines);
+  const effectiveStagger = resolveStagger(visibleCount, stagger, maxDelayMs);
+  const previewRun = preview ? preview.play + preview.replay : 0;
+  const activeRun = preview ? previewRun : replay;
+  const shouldAnimate = hold
+    ? false
+    : preview
+      ? previewRun > 0 && preview.visible && !settled
+      : true;
+
+  useEffect(() => {
+    if (!preview) return;
+    if (previewRun === 0 || !preview.visible) {
+      setSettled(true);
+      return;
+    }
+    setSettled(false);
+    const total =
+      Math.max(0, visibleCount - 1) * effectiveStagger + duration + 40;
+    const timer = window.setTimeout(() => setSettled(true), total);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    previewRun,
+    preview?.visible,
+    effectiveStagger,
+    visibleCount,
+    duration,
+  ]);
 
   return (
     <div
@@ -40,12 +99,15 @@ export function StaggeredTextDemo({
       }
     >
       <StaggeredText
-        key={`${replay}-${stagger}-${duration}-${rise}-${blur}`}
+        key={`${activeRun}-${shouldAnimate ? "a" : "s"}-${stagger}-${duration}-${rise}-${blur}-${wordMode ? "w" : "c"}-${maxDelayMs}`}
         text={text}
         stagger={stagger}
         duration={duration}
         rise={rise}
         blur={blur}
+        wordMode={wordMode}
+        maxDelayMs={maxDelayMs}
+        animate={shouldAnimate}
         className={compact ? "w-full max-w-[340px] text-ink" : "max-w-[640px] text-ink"}
         style={{
           fontSize: compact
@@ -59,9 +121,23 @@ export function StaggeredTextDemo({
           color: "var(--color-ink)",
         }}
       />
+      {!compact && maxDelayMs > 0 && (
+        <p
+          data-stagger-effective
+          className="text-[11px] text-muted"
+        >
+          {locale === "zh"
+            ? `有效间隔 ${Number(effectiveStagger.toFixed(1))}ms（原间隔 ${stagger}ms，上限 ${maxDelayMs}ms）`
+            : `Effective gap ${Number(effectiveStagger.toFixed(1))}ms (base ${stagger}ms, cap ${maxDelayMs}ms)`}
+        </p>
+      )}
+      {!preview && (
       <button
         type="button"
-        onClick={() => setReplay((value) => value + 1)}
+        onClick={() => {
+          onReplayClick?.();
+          setReplay((value) => value + 1);
+        }}
         className="inline-flex items-center gap-2 rounded-full border border-line px-3 py-1.5 text-[11px] text-muted transition-colors hover:bg-white/[0.06] hover:text-ink"
       >
         <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden>
@@ -75,6 +151,7 @@ export function StaggeredTextDemo({
         </svg>
         {locale === "zh" ? "重播" : "Replay"}
       </button>
+      )}
     </div>
   );
 }

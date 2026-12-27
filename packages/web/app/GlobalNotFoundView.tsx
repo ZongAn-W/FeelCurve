@@ -42,12 +42,11 @@ export function GlobalNotFoundView() {
           </h1>
           <p>
             {zh
-              ? "地址可能写错了，或者页面已经移动。你可以回到新版界面，或者继续使用经典版界面。"
-              : "The link might be mistyped, or the page may have moved. Head back to the main site or open the classic edition."}
+              ? "地址可能写错了，或者页面已经移动。点击下方按钮返回首页。"
+              : "The link might be mistyped, or the page may have moved. Use the button below to head back home."}
           </p>
           <div className="actions">
-            <a href="/">{zh ? "新版首页" : "Back home"}</a>
-            <a href="/classic">{zh ? "经典版首页" : "Classic edition"}</a>
+            <a href="/">{zh ? "返回首页" : "Back home"}</a>
           </div>
         </div>
       </div>
