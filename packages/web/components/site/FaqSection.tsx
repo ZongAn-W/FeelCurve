@@ -1,9 +1,10 @@
 "use client";
 
 import { useLocale } from "@/components/providers/Providers";
+import { REPO_URL } from "@/lib/site-info";
 import styles from "./FaqSection.module.css";
 
-const REPO_ISSUES = "https://github.com/ZongAn-W/FeelCurve/issues";
+const REPO_ISSUES = REPO_URL + "/issues";
 
 const copy = {
   zh: {

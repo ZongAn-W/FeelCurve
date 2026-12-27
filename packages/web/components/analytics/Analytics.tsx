@@ -14,6 +14,7 @@ export function Analytics() {
       src={UMAMI_SCRIPT_URL}
       strategy="afterInteractive"
       async
+      data-exclude-search="true"
       data-website-id={UMAMI_WEBSITE_ID}
     />
   );

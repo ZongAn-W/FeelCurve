@@ -4,6 +4,7 @@
 export const SITE_URL = "https://feelcurve.com";
 
 export const SITE_NAME = "FeelCurve";
+export const REPO_URL = "https://github.com/ZongAn-W/FeelCurve";
 
 export const shareImage = {
   url: SITE_URL + "/opengraph-image",
