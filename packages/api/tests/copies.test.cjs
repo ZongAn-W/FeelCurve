@@ -39,6 +39,7 @@ test('public totals count one daily copy while raw counts keep all prompt types'
   const responses = await Promise.all(Array.from({ length: 12 }, () => post(slug)));
   assert.ok(responses.every((r) => r.status === 200));
   assert.equal((await get(slug + '/copies')).count, 1);
+  assert.equal((await db.promptCopy.aggregate({ where: { slug }, _sum: { count: true } }))._sum.count, 12);
   const event = { requestId: randomUUID(), stack: 'auto', variant: 'retrofit', lang: 'en' };
   const duplicates = await Promise.all([post(slug, event), post(slug, event)]);
   for (const response of duplicates) assert.deepEqual(await response.json(), { slug, count: 1 });
@@ -79,4 +80,22 @@ test('public totals count one daily copy while raw counts keep all prompt types'
   assert.equal(await record('a', randomUUID()), 3);
   assert.equal(await db.promptCopyDay.count(), 3); // only today's account and two browsers
   assert.equal((await db.promptCopy.findFirstOrThrow({ where: { slug: other } })).count, 7);
+
+  const visitor = randomUUID();
+  let failOnce = true;
+  const recovering = new CopiesService({
+    promptCopy: db.promptCopy,
+    $transaction: (fn) => db.$transaction(async (tx) => {
+      await fn(tx);
+      if (failOnce) {
+        failOnce = false;
+        throw new Error('simulated rollback');
+      }
+    }),
+  }, app.get(ConfigService));
+  const first = record(null, visitor, recovering);
+  const next = record(null, visitor, recovering);
+  await assert.rejects(first, /simulated rollback/);
+  assert.equal(await next, 4);
+  assert.equal((await db.promptCopy.findFirstOrThrow({ where: { slug: other } })).count, 8);
 });

@@ -30,6 +30,9 @@ type CopyWindow = { attempts: number; writes: Map<string, Promise<Total>> };
 export class CopiesService {
   // One PM2 process. Keep only a bounded, short-lived window, never an event log.
   private readonly windows = new Map<string, CopyWindow>();
+  // SQLite has a single writer. Queue before acquiring Prisma connections so
+  // concurrent requests cannot exhaust the pool waiting for the write lock.
+  private writeTail = Promise.resolve();
 
   constructor(
     private readonly prisma: PrismaService,
@@ -52,11 +55,8 @@ export class CopiesService {
   }
 
   private async claimDay(
-    tx: Prisma.TransactionClient, slug: string, userId: string | null, browserId?: string,
+    tx: Prisma.TransactionClient, day: number, slug: string, userId: string | null, browserId?: string,
   ): Promise<number> {
-    // UTC+8, independent of browser clock and server timezone. This first write
-    // serializes competing SQLite transactions before checking any markers.
-    const day = Math.floor((Date.now() + 8 * 3_600_000) / 86_400_000);
     await tx.promptCopyDay.deleteMany({ where: { day: { lt: day } } });
     const key = this.config.get<string>("JWT_SECRET") ?? "local-copy-markers";
     const marker = (kind: string, id: string) => createHmac("sha256", key)
@@ -102,16 +102,20 @@ export class CopiesService {
     const pending = entry.writes.get(key);
     if (pending) return pending.then(() => this.get(slug));
 
-    // A failed write must never consume the visitor's credit for the day.
+    // Use Beijing time at receipt, even when a write waits across midnight.
+    const day = Math.floor((Date.now() + 8 * 3_600_000) / 86_400_000);
     const where = { slug, ...dimensions };
-    const write = this.prisma.$transaction(async (tx) => {
-      const effectiveCount = await this.claimDay(tx, slug, userId, browserId);
+    const transaction = this.writeTail.then(() => this.prisma.$transaction(async (tx) => {
+      const effectiveCount = await this.claimDay(tx, day, slug, userId, browserId);
       await tx.promptCopy.upsert({
         where: { slug_stack_variant_lang: where },
         create: { ...where, count: 1, effectiveCount },
         update: { count: { increment: 1 }, effectiveCount: { increment: effectiveCount } },
       });
-    }).then(() => this.get(slug));
+    }));
+    // Report failures to the caller while allowing the next transaction to run.
+    this.writeTail = transaction.catch(() => {});
+    const write = transaction.then(() => this.get(slug));
     entry.writes.set(key, write);
     return write;
   }
