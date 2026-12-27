@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="248" viewBox="0 0 1280 248" role="img" aria-labelledby="title">
+  <title id="title">FeelCurve · 调好动效，复制给 AI。</title>
+  <defs>
+    <radialGradient id="field" cx="73%" cy="90%" r="64%">
+      <stop stop-color="#30327d"/>
+      <stop offset=".58" stop-color="#171937"/>
+      <stop offset="1" stop-color="#10111b"/>
+    </radialGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1.2" fill="#aaadff" opacity=".32"/>
+    </pattern>
+    <linearGradient id="trail">
+      <stop stop-color="#595fff" stop-opacity="0"/>
+      <stop offset=".35" stop-color="#7379ff"/>
+      <stop offset=".7" stop-color="#bcbfff"/>
+      <stop offset="1" stop-color="#d8ff5d"/>
+    </linearGradient>
+    <clipPath id="frame"><rect width="1280" height="248" rx="24"/></clipPath>
+    <path id="spring" d="M470 200 C650 200 641 35 765 35 S881 155 966 155 S1037 91 1092 91 S1156 123 1200 123"/>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1280" height="248" fill="url(#field)"/>
+    <rect x="504" width="776" height="248" fill="url(#grid)"/>
+    <g fill="none" stroke="url(#trail)" stroke-linecap="round">
+      <use href="#spring" transform="translate(0 95) scale(1 0.23)" opacity="0.12" stroke-width="5"/>
+      <use href="#spring" transform="translate(0 73) scale(1 0.41)" opacity="0.18" stroke-width="4"/>
+      <use href="#spring" transform="translate(0 48) scale(1 0.61)" opacity="0.28" stroke-width="3"/>
+      <use href="#spring" transform="translate(0 24) scale(1 0.805)" opacity="0.45" stroke-width="3"/>
+      <use href="#spring" transform="translate(0 0) scale(1 1)" opacity="1" stroke-width="5"/>
+    </g>
+    <g fill="#d8ff5d">
+      <circle cx="1200" cy="123" r="33" opacity=".08"/>
+      <circle cx="1200" cy="123" r="21" opacity=".18"/>
+      <circle cx="1200" cy="123" r="11"/>
+    </g>
+  </g>
+  <g transform="translate(66 59) scale(2.25)">
+    <defs>
+      <linearGradient id="bg" x1="2" y1="1.5" x2="30" y2="30.5" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#646AFF"/>
+        <stop offset="50%" stop-color="#4C52F4"/>
+        <stop offset="100%" stop-color="#2D30C4"/>
+      </linearGradient>
+      <radialGradient id="sheen" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(10 3) rotate(52) scale(23)">
+        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.3"/>
+        <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="wing" x1="14.5" y1="15" x2="23" y2="19.5" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.96"/>
+        <stop offset="100%" stop-color="#D7DDFF" stop-opacity="0.82"/>
+      </linearGradient>
+    </defs>
+    <rect width="32" height="32" rx="8.5" fill="url(#bg)"/>
+    <rect width="32" height="32" rx="8.5" fill="url(#sheen)"/>
+    <rect x="0.6" y="0.6" width="30.8" height="30.8" rx="7.9" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.2"/>
+    <path d="M8.2 23.6C8.2 14.1 12.4 8.2 21.5 8.2H24L22.2 12.1H20.3C15.3 12.1 12.9 15.1 12.4 21.8L12.2 23.6H8.2Z" fill="#FFFFFF"/>
+    <path d="M14.7 19.6C15.3 16.4 17.3 14.9 20.6 14.9H23L21.5 18.2H19.9C18.5 18.2 17.8 18.7 17.5 19.6H14.7Z" fill="url(#wing)"/>
+    <circle cx="22.8" cy="21.7" r="2.15" fill="#D8FF5D"/>
+  </g>
+  <text x="158" y="123" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="78" letter-spacing="-4" fill="#fafaff">FeelCurve</text>
+  <text x="66" y="187" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="32" letter-spacing="2" fill="#d9dcff">调好动效，复制给 AI。</text>
+</svg>
