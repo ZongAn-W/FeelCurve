@@ -5,10 +5,8 @@ import { useLocale } from "@/components/providers/Providers";
 import { BrandMark } from "@/components/ui/BrandMark";
 import { livePromptModules } from "@/content/effects/prompt-modules";
 import { effectGroups } from "@/lib/effect-catalog";
-import { ICP_LICENSE, ICP_LICENSE_URL, SITE_NAME } from "@/lib/site-info";
+import { ICP_LICENSE, ICP_LICENSE_URL, REPO_URL, SITE_NAME } from "@/lib/site-info";
 import styles from "./SiteFooter.module.css";
-
-const REPO_URL = "https://github.com/ZongAn-W/FeelCurve";
 
 const copy = {
   zh: {

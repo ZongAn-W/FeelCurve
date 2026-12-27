@@ -8,8 +8,10 @@ import {
   useTheme,
   type SiteTheme,
 } from "@/components/providers/Providers";
+import { GithubIcon } from "@/components/ui/GithubIcon";
 import { livePromptModules } from "@/content/effects/prompt-modules";
 import type { Locale } from "@/lib/i18n";
+import { REPO_URL } from "@/lib/site-info";
 import styles from "./HomeHero.module.css";
 
 const HeroWorkbench = dynamic(() => import("./HeroWorkbench").then((mod) => mod.HeroWorkbench));
@@ -36,11 +38,15 @@ const copy = {
   zh: {
     browse: "浏览效果库",
     try: "打开磁吸按钮",
+    issue: "提交 Issue",
+    star: "点个 Star",
     openWorkbench: "打开磁吸按钮完整工作台",
   },
   en: {
     browse: "Browse effects",
     try: "Open Magnetic Button",
+    issue: "Open an issue",
+    star: "Star on GitHub",
     openWorkbench: "Open the Magnetic Button workbench",
   },
 } as const;
@@ -82,6 +88,33 @@ export function HomeHero() {
               <Link href={`/effects/${FEATURED}`} className={styles.secondary}>
                 {content.try}
               </Link>
+              <div className={styles.githubActions}>
+                <a
+                  href={REPO_URL + "/issues/new"}
+                  className={styles.secondary}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <GithubIcon />
+                  {content.issue}
+                </a>
+                <a
+                  href={REPO_URL}
+                  className={styles.secondary}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden>
+                    <path
+                      d="M8 1.2 10.1 5.6 15 6.3 11.5 9.7 12.3 14.5 8 12.2 3.7 14.5 4.5 9.7 1 6.3 5.9 5.6Z"
+                      stroke="currentColor"
+                      strokeWidth="1.35"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                  {content.star}
+                </a>
+              </div>
             </div>
           </div>
 
