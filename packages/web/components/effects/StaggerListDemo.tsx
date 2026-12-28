@@ -15,11 +15,9 @@ import {
 import type { Locale } from "@/lib/i18n";
 
 type Copy = {
-  label: string;
   title: string;
   replay: string;
   add: string;
-  note: string;
   addedNote: string;
   items: StaggerListItem[];
   added: StaggerListItem[];
@@ -27,12 +25,10 @@ type Copy = {
 
 const COPY: Record<Locale, Copy> = {
   zh: {
-    label: "RECENT ACTIVITY",
     title: "最近活动",
     replay: "重播",
     add: "添加两行",
-    note: "重播 = 用新的 key 重新挂载列表",
-    addedNote: "新增行按加入顺序起步，原来的行保持不动",
+    addedNote: "只有新增行会依次入场。",
     items: [
       { id: "build", title: "构建通过", meta: "09:12" },
       { id: "export", title: "提示词已导出", meta: "09:08" },
@@ -59,12 +55,10 @@ const COPY: Record<Locale, Copy> = {
     ],
   },
   en: {
-    label: "RECENT ACTIVITY",
     title: "Recent activity",
     replay: "Replay",
     add: "Add two rows",
-    note: "Replay remounts the list with a new key",
-    addedNote: "New rows enter in the order they were added; existing rows stay put",
+    addedNote: "Only new rows animate.",
     items: [
       { id: "build", title: "Build passed", meta: "09:12" },
       { id: "export", title: "Prompt exported", meta: "09:08" },
@@ -159,20 +153,10 @@ export function StaggerListDemo({
     >
       <div className={compact ? "" : "panel p-4"}>
         {!compact && (
-          <div className="flex items-start justify-between gap-4">
-            <div className="min-w-0">
-              <p className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-[#6a6d74]">
-                {copy.label}
-              </p>
-              <p className="mt-1 text-[13px] font-medium text-[#edeef0]">
-                {copy.title}
-              </p>
-              <p className="mt-1 font-mono text-[10px] text-[#6a6d74]">
-                {`${stagger}ms · ${duration}ms · ${rise}px · cap ${cap}`}
-              </p>
-            </div>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm font-medium text-ink">{copy.title}</p>
             {!preview && (
-              <div className="flex shrink-0 flex-col items-stretch gap-1.5">
+              <div className="flex flex-wrap items-stretch gap-1.5">
                 <button
                   type="button"
                   data-replay="stagger-list"
@@ -181,7 +165,7 @@ export function StaggerListDemo({
                     setAddedCount(0);
                     setRun((value) => value + 1);
                   }}
-                  className="rounded-full border border-white/15 px-3 py-1.5 text-[11px] font-medium text-[#9a9ca1] transition-colors hover:border-[#c9f45a]/60 hover:text-[#c9f45a]"
+                  className="demoAction"
                 >
                   {copy.replay}
                 </button>
@@ -194,7 +178,7 @@ export function StaggerListDemo({
                       Math.min(copy.added.length, count + 2),
                     );
                   }}
-                  className="rounded-full border border-white/15 px-3 py-1.5 text-[11px] font-medium text-[#9a9ca1] transition-colors hover:border-[#c9f45a]/60 hover:text-[#c9f45a] disabled:cursor-not-allowed disabled:opacity-40"
+                  className="demoAction disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   {copy.add}
                 </button>
@@ -216,11 +200,8 @@ export function StaggerListDemo({
             animateAdded={animateAdded}
           />
         </div>
-        {!compact && (
-          <div className="mt-2.5 space-y-1 font-mono text-[10px] text-[#6a6d74]">
-            <p>{copy.note}</p>
-            {animateAdded && <p>{copy.addedNote}</p>}
-          </div>
+        {!compact && animateAdded && (
+          <p className="mt-2.5 text-xs text-muted">{copy.addedNote}</p>
         )}
       </div>
     </div>

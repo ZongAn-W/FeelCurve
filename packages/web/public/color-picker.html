@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang='zh-CN'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width,initial-scale=1'>
+<title>FeelCurve · 背景调色</title>
+<style>
+*{box-sizing:border-box}
+:root{--lime:#c9f45a;--page:#0a0b0e;--ink:#f4f4f6;--muted:#abadb5;--line:#ffffff30}
+body{margin:0;background:#fafafa;color:var(--ink);font:14px/1.5 'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif}
+button,input{color:inherit;font:inherit;border:0;background:none;padding:0;min-width:0}
+button,input[type=color],input[type=range]{cursor:pointer}
+button{font-weight:600}
+:focus-visible{outline:3px solid #6486ff;outline-offset:3px}
+.wrap{width:min(1340px,92%);margin:auto}
+header,section{background:var(--page);color:var(--ink);color-scheme:dark}
+header{border-bottom:1px solid var(--line)}
+header .wrap,.brand,nav,.title,.field,.tune,.presets{display:flex;align-items:center;gap:12px}
+header .wrap{min-height:80px;justify-content:space-between}
+.brand{font-size:21px;letter-spacing:-.8px;font-weight:700;gap:8px}
+h1{font-size:16px;letter-spacing:0;font-weight:500;border-left:1px solid #ffffff40;padding-left:16px;margin:0 0 0 8px}
+nav button{padding:9px 15px;border:1px solid var(--line);border-radius:10px;font-size:13px}
+nav button:hover,.tune button:hover{border-color:currentColor}
+#lang{border:none;padding-inline:6px;color:var(--muted)}
+#copy{background:var(--lime);color:#141608;display:flex;align-items:center;gap:8px}
+#compare[aria-pressed=true]{background:white;color:#16171a}
+.light{--page:#fafafa;--ink:#101115;--line:#17191d38;--muted:#565961;color-scheme:light}
+section .wrap{display:grid;grid-template-columns:clamp(235px,21vw,274px) minmax(0,1fr);align-items:center;gap:clamp(24px,4vw,64px);padding-block:clamp(30px,5vh,64px)}
+.title{justify-content:space-between;margin-bottom:18px}
+h2{font-size:21px;letter-spacing:-.5px;margin:0;font-weight:600}
+.reset{color:var(--muted);font-size:13px;font-weight:500}
+.reset:hover{color:var(--ink);text-decoration:underline}
+.field{border:1px solid var(--line);border-radius:12px;padding:6px;gap:14px}
+input[type=color]{width:46px;height:36px;flex:none;border-radius:7px;overflow:hidden;border:1px solid var(--line)}
+input::-webkit-color-swatch-wrapper{padding:0}
+input::-webkit-color-swatch{border:none}
+.hex{width:100%;font:600 18px/1.4 Consolas,monospace;letter-spacing:.6px;text-transform:uppercase}
+.hex[aria-invalid=true]{color:#ee6757}
+.tune{margin:14px 0}
+.tune button{border:1px solid var(--line);border-radius:50%;width:32px;height:32px;flex:none;font:19px/1 Arial}
+input[type=range]{appearance:none;width:100%;height:12px;border:1px solid var(--line);border-radius:8px}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:17px;height:17px;background:var(--bg);border-radius:50%;border:2px solid white;box-shadow:0 0 0 1px #0006,0 1px 4px #0004}
+.presets{gap:7px}
+.presets button{flex:1;height:30px;border:1px solid var(--line);border-radius:7px}
+.presets button:hover,.presets [aria-pressed=true]{outline:2px solid var(--ink);outline-offset:2px}
+.samples{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.tile{display:grid;place-items:center;aspect-ratio:4/3;border-radius:14px;background:var(--bg);overflow:hidden;container-type:inline-size}
+.original .tile{background-color:var(--original)}
+.spot{width:66%;height:min(80%,184px);display:grid;place-items:center;text-align:center;padding:10px;background:#0c0e11;border-radius:15px;color:#edeef0;border:1px solid #ffffff14;box-shadow:0 0 0 1px #ffffff24,0 6px 16px #0004;font-size:clamp(12px,5.3cqw,17px);font-weight:600;user-select:none}
+.light .spot{box-shadow:none}
+.spot.lit{background-image:radial-gradient(140px circle at var(--x) var(--y),#c9f45a45,transparent);border-color:#c9f45a66}
+.submit,.switch{background:#1a1d23;border:1px solid #edeef029;color:#edeef0;box-shadow:0 0 0 1px #ffffff61,0 5px 14px #0003}
+.submit{width:min(78%,236px);height:min(56px,20cqw);border-radius:16px;font-size:clamp(12px,4.5cqw,14px)}
+.submit:hover{border-color:var(--lime)}
+.submit:active{transform:scale(.97)}
+.submit:disabled{background:#1b352c;color:#86efac}
+.toggle{display:grid;justify-items:center;gap:15px;font-weight:600;font-size:12px}
+.switch{width:104px;height:48px;border-radius:30px;background:#1d2027;padding:5px}
+.switch::after{content:'';display:block;width:36px;height:36px;border-radius:50%;background:#d9dbdf;box-shadow:0 6px 16px #0005;transition:transform .32s cubic-bezier(.2,.85,.25,1.2)}
+.switch[aria-checked=true]{background:#303a26;border-color:#c9f45a80}
+.switch[aria-checked=true]::after{transform:translateX(56px);background:var(--lime);box-shadow:0 3px 14px #c9f45a40}
+footer{color:#60616a;padding:12px 4% 26px;font-size:13px;text-align:center}
+#notice{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#17181b;color:white;padding:10px 18px;border-radius:10px;box-shadow:0 4px 24px #0002;text-align:center}
+#notice:empty{display:none}
+@media(max-width:980px){
+  section .wrap{grid-template-columns:1fr;gap:20px;padding-block:28px}
+  .controls{display:grid;grid-template-columns:1fr 1fr;gap:12px 24px;align-items:center}
+  .title,.presets{grid-column:1/-1}.title,.tune{margin:0}.samples{gap:10px}
+}
+@media(max-width:680px){
+  header .wrap{flex-wrap:wrap;padding:16px 0;gap:14px}.brand{font-size:19px}
+  nav{width:100%;gap:8px}nav button{padding:8px 12px}#lang{margin-right:auto}
+  .controls{grid-template-columns:1fr 1.2fr;gap:12px}.hex{font-size:15px}.field,.tune{gap:6px}input[type=color]{width:32px;height:30px}
+  .samples{grid-template-columns:1fr 1fr;grid-template-rows:105px 105px}
+  .tile{aspect-ratio:auto}.tile:first-child{grid-row:1/3}.spot{width:86%;height:78%}
+  .submit{height:42px;width:84%;border-radius:12px}.toggle{gap:6px}
+  .presets button{height:32px}h2{font-size:18px}
+}
+@media(prefers-reduced-motion:reduce){.switch::after{transition:none}}
+</style>
+</head>
+<body>
+<header><div class='wrap'>
+  <div class='brand'><svg width='30' height='28' viewBox='0 0 30 28' fill='none' aria-hidden='true'><path d='M3 22C15 22 9 6 27 6M3 14C12 14 9 6 15 6' stroke='#c9f45a' stroke-width='3.5' stroke-linecap='round'/></svg>FeelCurve<h1 data-text='title'></h1></div>
+  <nav><button id='lang'></button><button id='compare' aria-pressed='false'></button>
+    <button id='copy'><svg width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='currentColor' stroke-width='1.4' aria-hidden='true'><rect x='5' y='5' width='9' height='9' rx='2'/><path d='M10 3V2H2v8h1'/></svg><span data-text='copy'></span></button>
+  </nav>
+</div></header>
+<main></main>
+<footer data-text='hint'></footer>
+<div role='status' id='notice'></div>
+<template id='editor'>
+  <section><div class='wrap'>
+    <div class='controls'>
+      <div class='title'><h2></h2><button class='reset' data-text='reset'></button></div>
+      <div class='field'><input type='color' data-label='pick'><input class='hex' maxlength='7' spellcheck='false' aria-label='HEX' autocomplete='off'></div>
+      <div class='tune'><button data-label='darker'>−</button><input type='range' data-label='brightness'><button data-label='lighter'>+</button></div>
+      <div class='presets'></div>
+    </div>
+    <div class='samples'>
+      <div class='tile'><div class='spot' data-text='spot'></div></div>
+      <div class='tile'><button class='submit' data-text='submit'></button></div>
+      <div class='tile'><div class='toggle'><button class='switch' role='switch' aria-checked='false' data-label='toggle'></button><span data-text='off'></span></div></div>
+    </div>
+  </div></section>
+</template>
+<script>
+const words = {
+  zh: {title:'效果库背景',dark:'深色模式',light:'浅色模式',pick:'选择颜色',reset:'恢复原色',darker:'调深一级',lighter:'调浅一级',brightness:'亮度',copy:'复制两组色值',copied:'已复制两组色值',original:'查看原色',back:'返回调色',spot:matchMedia('(hover:none)').matches?'在卡片上拖动':'移动指针试试',submit:'提交',done:'已提交',toggle:'通知提醒',on:'已开启',off:'已关闭',hint:'点击色块选色，拖动滑杆或用 − / + 微调。这里只预览，不会修改网站。',invalid:'请输入 3 位或 6 位十六进制色值'},
+  en: {title:'Gallery backgrounds',dark:'Dark mode',light:'Light mode',pick:'Pick a color',reset:'Reset',darker:'One step darker',lighter:'One step lighter',brightness:'Brightness',copy:'Copy both colors',copied:'Both colors copied',original:'View original',back:'Back to edits',spot:matchMedia('(hover:none)').matches?'Drag across the card':'Move your pointer',submit:'Submit',done:'Submitted',toggle:'Notifications',on:'On',off:'Off',hint:'Pick a color, drag the slider, or use − / + for fine adjustments. This preview leaves the site unchanged.',invalid:'Enter a 3- or 6-digit hex color.'}
+};
+const $ = s => document.querySelector(s);
+const key = 'feelcurve.backgrounds.v1';
+let lang = 'zh', saved = {}, timer;
+try {
+  lang = (localStorage.getItem(key+'.lang') || localStorage.getItem('fc-locale')) === 'en' ? 'en' : 'zh';
+  saved = JSON.parse(localStorage.getItem(key)) || {};
+} catch {}
+const colors = {};
+function save(){
+  try {
+    localStorage.setItem(key,JSON.stringify(colors));
+    localStorage.setItem(key+'.lang',lang);
+  } catch {}
+}
+function notice(message){
+  clearTimeout(timer);
+  $('#notice').textContent = message;
+  timer = setTimeout(()=>$('#notice').textContent='',2300);
+}
+function compare(active){
+  document.body.classList.toggle('original',active);
+  $('#compare').setAttribute('aria-pressed',String(active));
+  $('#compare').textContent = words[lang][active?'back':'original'];
+}
+function translate(){
+  const t = words[lang];
+  document.documentElement.lang = lang==='zh'?'zh-CN':'en';
+  document.title = 'FeelCurve · '+t.title;
+  $('#lang').textContent = lang==='zh'?'English':'中文';
+  document.querySelectorAll('[data-text]').forEach(el=>el.textContent=t[el.dataset.text]);
+  document.querySelectorAll('[data-label]').forEach(el=>{
+    el.title = t[el.dataset.label];
+    el.setAttribute('aria-label',el.title);
+  });
+  compare(document.body.classList.contains('original'));
+}
+const rgb = hex => hex.slice(1).match(/../g).map(v=>parseInt(v,16));
+const hex = channels => '#'+channels.map(n=>n.toString(16).padStart(2,'0')).join('').toUpperCase();
+function editor(mode,original,presets){
+  const section = $('#editor').content.firstElementChild.cloneNode(true);
+  section.className = mode;
+  section.style.setProperty('--original',original);
+  const find = s=>section.querySelector(s);
+  find('h2').dataset.text=mode;
+  find('h2').id=mode;
+  section.setAttribute('aria-labelledby',mode);
+  const field = find('.hex'), picker = find('[type=color]'), slider = find('[type=range]');
+  const buttons = presets.map(value=>{
+    const btn=document.createElement('button');
+    btn.style.backgroundColor=value;
+    btn.title=value;
+    btn.setAttribute('aria-label',value);
+    btn.onclick=()=>set(value);
+    find('.presets').append(btn);
+    return btn;
+  });
+  let base;
+  function set(value,source){
+    value=value.toUpperCase();
+    colors[mode]=value;
+    section.style.setProperty('--bg',value);
+    picker.value=value;
+    if(source!==field)field.value=value;
+    field.removeAttribute('aria-invalid');
+    if(source!==slider){
+      base=rgb(value);
+      slider.min=-Math.max(...base);
+      slider.max=255-Math.min(...base);
+      slider.value=0;
+      const stop=-slider.min*100/(slider.max-slider.min);
+      slider.style.background='linear-gradient(to right,#000,'+value+' '+stop+'%,#fff)';
+    }
+    slider.setAttribute('aria-valuetext',value);
+    buttons.forEach(btn=>btn.setAttribute('aria-pressed',String(btn.title===value)));
+    compare(false);
+    save();
+  }
+  function shift(delta){
+    slider.value=+slider.value+delta;
+    const channels=base.map(n=>Math.max(0,Math.min(255,n+Number(slider.value))));
+    set(hex(channels),slider);
+  }
+  slider.oninput=()=>shift(0);
+  find('.tune button:first-child').onclick=()=>shift(-1);
+  find('.tune button:last-child').onclick=()=>shift(1);
+  find('.reset').onclick=()=>set(original);
+  picker.oninput=()=>set(picker.value);
+  field.onfocus=()=>field.select();
+  const raw=()=>field.value.trim().replace(/^#/,'');
+  field.oninput=()=>{
+    if(/^[0-9a-f]{6}$/i.test(raw()))set('#'+raw(),field);
+    else field.setAttribute('aria-invalid',String(!/^[0-9a-f]{3}$/i.test(raw())));
+  };
+  field.onblur=()=>{
+    if(/^[0-9a-f]{3}$/i.test(raw()))set('#'+raw().split('').map(c=>c+c).join(''));
+    else if(field.getAttribute('aria-invalid')==='true')notice(words[lang].invalid);
+    field.value=colors[mode];
+    field.removeAttribute('aria-invalid');
+  };
+  field.onkeydown=e=>{
+    if(e.key==='Escape'){field.value=colors[mode];field.removeAttribute('aria-invalid')}
+    if(e.key==='Enter'||e.key==='Escape')field.blur();
+  };
+  const spot=find('.spot');
+  spot.onpointermove=e=>{
+    const box=spot.getBoundingClientRect();
+    spot.style.setProperty('--x',(e.clientX-box.left)+'px');
+    spot.style.setProperty('--y',(e.clientY-box.top)+'px');
+    spot.classList.add('lit');
+  };
+  spot.onpointerleave=spot.onpointercancel=()=>spot.classList.remove('lit');
+  const submit=find('.submit');
+  submit.onclick=()=>{
+    submit.disabled=true;
+    submit.dataset.text='done';
+    submit.textContent=words[lang].done;
+    setTimeout(()=>{submit.disabled=false;submit.dataset.text='submit';submit.textContent=words[lang].submit},1200);
+  };
+  const toggle=find('.switch');
+  toggle.onclick=()=>{
+    const on=toggle.getAttribute('aria-checked')!=='true';
+    toggle.setAttribute('aria-checked',String(on));
+    const state=toggle.nextElementSibling;
+    state.dataset.text=on?'on':'off';
+    state.textContent=words[lang][state.dataset.text];
+  };
+  $('main').append(section);
+  set(typeof saved[mode]==='string' && /^#[0-9a-f]{6}$/i.test(saved[mode]) ? saved[mode] : original);
+}
+editor('dark','#18191C',['#141518','#18191C','#1D1E21','#202124','#232427','#26272A','#323640']);
+editor('light','#E8E9EB',['#CFD0D2','#D8D9DB','#DEDFE1','#E4E5E7','#E8E9EB','#F1F2F4','#DFE5EF']);
+translate();
+$('#lang').onclick=()=>{lang=lang==='zh'?'en':'zh';translate();save()};
+$('#compare').onclick=()=>compare(!document.body.classList.contains('original'));
+$('#copy').onclick=async()=>{
+  const t=words[lang];
+  const text=[t.dark+' '+colors.dark,t.light+' '+colors.light].join(String.fromCharCode(10));
+  try {await navigator.clipboard.writeText(text);notice(t.copied)}
+  catch {window.prompt(t.copy,text)}
+};
+</script>
+</body>
+</html>

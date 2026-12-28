@@ -15,7 +15,6 @@ import {
 import type { Locale } from "@/lib/i18n";
 
 type Copy = {
-  label: string;
   title: string;
   success: string;
   error: string;
@@ -27,22 +26,20 @@ type Copy = {
 
 const COPY: Record<Locale, Copy> = {
   zh: {
-    label: "NOTIFICATION CENTER",
     title: "通知中心",
-    success: "成功 toast",
-    error: "错误 toast",
+    success: "成功通知",
+    error: "错误通知",
     close: "关闭通知",
-    connected: "已连接到通知服务",
+    connected: "连接成功",
     successMessages: ["文件已保存", "提示词已复制", "设置已更新"],
     errorMessages: ["网络连接超时", "保存失败，请重试", "没有操作权限"],
   },
   en: {
-    label: "NOTIFICATION CENTER",
     title: "Notification center",
     success: "Success toast",
     error: "Error toast",
     close: "Dismiss toast",
-    connected: "Connected to the notification service",
+    connected: "Connected",
     successMessages: ["File saved", "Prompt copied", "Settings updated"],
     errorMessages: ["Network timeout", "Save failed, try again", "Permission denied"],
   },
@@ -164,24 +161,13 @@ export function ToastExitDemo({
 
         {!compact && (
           <>
-            <p className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-[#6a6d74]">
-              {copy.label}
-            </p>
-            <p className="mt-1 text-[13px] font-medium text-[#edeef0]">
-              {copy.title}
-            </p>
-            <p className="mt-1 font-mono text-[10px] text-[#6a6d74]">
-              {`${enterMs}ms in · ${exitMs}ms out · ${travel}px · ${holdMs}ms hold · ${
-                closeGaps ? (locale === "zh" ? "退场后补位" : "close gaps after exit") : locale === "zh" ? "槽位固定" : "fixed slots"
-              }`}
-            </p>
-
+            <p className="text-sm font-medium text-ink">{copy.title}</p>
             <div className="mt-3 flex flex-wrap gap-2">
               <button
                 type="button"
                 data-push="success"
                 onClick={pushSuccess}
-                className="rounded-full bg-[#c9f45a] px-3.5 py-2 text-[11.5px] font-medium text-[#0b0c0e] transition-colors hover:bg-[#d8ff7d]"
+                className="demoAction"
               >
                 {copy.success}
               </button>
@@ -189,7 +175,7 @@ export function ToastExitDemo({
                 type="button"
                 data-push="error"
                 onClick={pushError}
-                className="rounded-full border border-[#ff8b7a]/40 px-3.5 py-2 text-[11.5px] font-medium text-[#ff8b7a] transition-colors hover:bg-[#ff8b7a]/10"
+                className="demoAction"
               >
                 {copy.error}
               </button>
