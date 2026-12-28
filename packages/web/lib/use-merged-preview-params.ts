@@ -31,14 +31,14 @@ export function useMergedPreviewParams(slug: string, params: Params) {
   useEffect(() => clearTimer, [clearTimer]);
 
   useEffect(() => {
-    if (!merging || holdingRef.current) return;
+    if (!merging || holdingRef.current || params === demoParams) return;
     clearTimer();
     timerRef.current = window.setTimeout(() => {
       timerRef.current = null;
       setDemoParams(paramsRef.current);
     }, KEYBOARD_SETTLE_MS);
     return clearTimer;
-  }, [params, merging, clearTimer]);
+  }, [params, demoParams, merging, clearTimer]);
 
   const beginDrag = useCallback(() => {
     if (!MERGED_PREVIEW_SLUGS.has(slug)) return;

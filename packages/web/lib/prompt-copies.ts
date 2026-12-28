@@ -3,11 +3,12 @@ import { trackEvent, type CopyAnalytics } from "./analytics";
 import { API_ORIGIN } from "./auth";
 
 const base = API_ORIGIN + "/api/effects";
-const empty: Readonly<Record<string, number>> = {};
+type Counts = Record<string, number>;
+const empty: { counts: Counts; mcp: Counts } = { counts: {}, mcp: {} };
 let totals = empty;
+let pending: Promise<void> | undefined;
+let loadedAt = 0;
 const listeners = new Set<() => void>();
-const pending = new Map<string, Promise<void>>();
-const loaded = new Map<string, number>();
 const browserKey = "fc-copy-browser";
 
 function subscribe(listener: () => void) {
@@ -19,26 +20,24 @@ function notify() {
   listeners.forEach((listener) => listener());
 }
 
-// Totals only grow. An earlier GET or POST may finish after a newer write.
-function merge(key: string, values: Record<string, unknown>) {
-  const next = { ...totals };
-  let changed = !loaded.has(key);
-  loaded.set(key, Date.now());
-  for (const [slug, value] of Object.entries(values)) {
-    if (typeof value === "number" && Number.isSafeInteger(value) && value > (next[slug] ?? 0)) {
-      next[slug] = value;
-      changed = true;
-    }
+// A stale batch may arrive after a successful copy. Merge each source independently.
+function merge(web: Counts, mcp: Counts = {}) {
+  const next = { counts: { ...totals.counts }, mcp: { ...totals.mcp } };
+  for (const [slug, value] of Object.entries(web)) {
+    const calls = mcp[slug] ?? 0;
+    if (!Number.isSafeInteger(value) || !Number.isSafeInteger(calls) || value < 0 || calls < 0) continue;
+    const prior = totals.mcp[slug] ?? 0;
+    const copies = (totals.counts[slug] ?? 0) - prior;
+    next.mcp[slug] = Math.max(calls, prior);
+    next.counts[slug] = Math.max(value, copies) + next.mcp[slug];
   }
-  if (changed) {
-    totals = next;
-    notify();
-  }
+  totals = next;
+  notify();
 }
 
 async function request(slug: string, body?: string) {
-  const path = slug ? "/" + encodeURIComponent(slug) : "";
-  const response = await fetch(base + path + "/copies", {
+  const path = slug ? "/" + encodeURIComponent(slug) + "/copies" : "/usage";
+  const response = await fetch(base + path, {
     credentials: body ? "include" : "omit",
     referrerPolicy: "no-referrer",
     cache: "no-store",
@@ -49,42 +48,35 @@ async function request(slug: string, body?: string) {
   const data = await response.json();
   if (slug) {
     if (data.slug !== slug || !Number.isSafeInteger(data.count)) throw new Error("INVALID_TOTAL");
-    merge(slug, { [slug]: data.count });
+    merge({ [slug]: data.count });
   } else {
-    if (!data.counts || typeof data.counts !== "object") throw new Error("INVALID_TOTALS");
-    merge(slug, data.counts);
+    if (!data.web || !data.mcp || typeof data.web !== "object" || typeof data.mcp !== "object") {
+      throw new Error("INVALID_USAGE_TOTALS");
+    }
+    loadedAt = Date.now();
+    merge(data.web, data.mcp);
   }
 }
 
-function refresh(slug: string) {
-  if (pending.has(slug) || pending.has("")) return;
-  if (Date.now() - Math.max(loaded.get(slug) ?? 0, loaded.get("") ?? 0) < 15_000) return;
-  const previous = loaded.get(slug);
-  const read = request(slug).catch(() => {
-    // Do not invalidate a newer successful write when an older read fails.
-    if (loaded.get(slug) === previous && loaded.delete(slug)) notify();
-  }).finally(() => pending.delete(slug));
-  pending.set(slug, read);
+function refresh() {
+  if (pending || Date.now() - loadedAt < 15_000) return;
+  pending = request("").catch(() => {
+    // Keep the last known totals if reporting is unavailable.
+  }).finally(() => { pending = undefined; });
 }
 
-export function useCopyCounts(slug = "") {
-  // A detail response alone must never rank a partially loaded catalog.
-  const counts = useSyncExternalStore(
-    subscribe,
-    () => loaded.has("") || loaded.has(slug) ? totals : empty,
-    () => empty,
-  );
+export function useUsageCounts() {
+  const usage = useSyncExternalStore(subscribe, () => totals, () => empty);
   useEffect(() => {
-    const reload = () => refresh(slug);
-    reload();
-    window.addEventListener("pageshow", reload);
-    window.addEventListener("focus", reload);
+    refresh();
+    window.addEventListener("pageshow", refresh);
+    window.addEventListener("focus", refresh);
     return () => {
-      window.removeEventListener("pageshow", reload);
-      window.removeEventListener("focus", reload);
+      window.removeEventListener("pageshow", refresh);
+      window.removeEventListener("focus", refresh);
     };
-  }, [slug]);
-  return counts;
+  }, []);
+  return usage;
 }
 
 export function recordPromptCopy(meta: CopyAnalytics) {

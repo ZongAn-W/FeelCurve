@@ -186,7 +186,7 @@ export const holdToDeleteSpec: EffectSpec = {
   },
   checklist: {
     zh: [
-      `尺寸、进度与三个参数严格一致：按钮 ${HOLD.button.width} × ${HOLD.button.height}px、圆角 ${HOLD.button.radius}px；进度环描边精确是 ${HOLD.defaults.ringWidth}px（可调参数时跟随 ringWidth），在 ${HOLD.defaults.holdMs}ms 内从空心线性填满，取消时在 ${HOLD.defaults.resetMs}ms 内退回；删除终帧文案与绿色状态精确切换。`,
+      `尺寸、进度与三个参数严格一致：按钮 ${HOLD.button.width} × ${HOLD.button.height}px、圆角 ${HOLD.button.radius}px；进度环描边宽度跟随 ringWidth，在 holdMs 内从空心线性填满，取消时在 resetMs 内退回；删除终帧文案与绿色状态精确切换。`,
       "按下后 60–80ms 采样：`stroke-dashoffset` 严格处于满值与该时刻应有值之间（既不是 0 也不是 100），按钮边框/背景处于过渡中的中间色，说明进度是连续推进而不是瞬跳。",
       "结束帧无残留：确认时 `stroke-dashoffset` 精确为 0；取消时精确回到满值，且回退过渡结束后内联 `transition` 已被移除，没有仍在运行的 rAF、timer 或过渡。",
       "整个按住、取消与删除过程中按钮父容器的 boundingBox 完全不变（216 × 52px），环只是绝对定位的覆盖层，不参与布局，页面不抖动、不出现滚动条跳动。",
@@ -195,7 +195,7 @@ export const holdToDeleteSpec: EffectSpec = {
       "零 console 报错；pointerup / pointerleave / pointercancel / 卸载后 rAF 与回退 timer 均已清理，没有残留的事件监听或指针捕获。",
     ],
     en: [
-      `Dimensions, progress and all three params are exact: button ${HOLD.button.width} × ${HOLD.button.height}px with radius ${HOLD.button.radius}px; the ring stroke is exactly ${HOLD.defaults.ringWidth}px (follows ringWidth when tuned), fills linearly from empty over ${HOLD.defaults.holdMs}ms and rewinds over ${HOLD.defaults.resetMs}ms on cancel; the deleted frame's copy and green state switch exactly.`,
+      `Dimensions, progress and all three params are exact: button ${HOLD.button.width} × ${HOLD.button.height}px with radius ${HOLD.button.radius}px; the ring stroke matches ringWidth, fills linearly from empty over holdMs and rewinds over resetMs on cancel; the deleted frame's copy and green state switch exactly.`,
       "Sample 60–80ms after pressing: `stroke-dashoffset` sits strictly between the full value and the value expected at that time (neither 0 nor 100), and the button border/background is mid-transition — proof the progress advances continuously instead of jumping.",
       "The end frame has no leftovers: on confirm `stroke-dashoffset` is exactly 0; on cancel it is exactly back to full, the inline `transition` is removed when the rewind ends, and no rAF, timer or transition is still running.",
       "The button's parent container keeps exactly the same bounding box (216 × 52px) through hold, cancel and delete; the ring is an absolutely positioned overlay with no layout impact, so the page never jitters or shifts its scroll position.",

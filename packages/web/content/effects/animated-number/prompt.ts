@@ -167,9 +167,9 @@ function forbiddenLines(stack: PromptStack, lang: Locale): string[] {
 
 const acceptanceLines = (lang: Locale): string[] => spec.checklist[lang];
 
-function compactRules(stack: Stack, lang: Locale): string[] {
+function compactRules(stack: Stack, lang: Locale, p: AnimatedNumberValues): string[] {
   const en = [
-    `- Hand-written requestAnimationFrame tween over ${n(C.defaults.duration)}ms by default; progress via Newton-Raphson on ${C.easing}.`,
+    `- Hand-written requestAnimationFrame tween over ${n(p.duration)}ms; progress via Newton-Raphson on ${C.easing}.`,
     "- Retarget mid-flight from the value on screen; non-finite targets pass through as `String(value)`; final frame equals the target.",
     "- tabular-nums + fixed width floor; only text changes; visible focus ring; reduced motion writes the final value without rAF.",
     stack === "vanilla"
@@ -182,7 +182,7 @@ function compactRules(stack: Stack, lang: Locale): string[] {
     "- Only the number text may change; no layout animation; no extra dependencies; no `any`, no TODOs; do not modify other files.",
   ];
   const zh = [
-    `- 手写 requestAnimationFrame 补间，默认 ${n(C.defaults.duration)}ms；进度用 Newton-Raphson 解 ${C.easing}。`,
+    `- 手写 requestAnimationFrame 补间，时长 ${n(p.duration)}ms；进度用 Newton-Raphson 解 ${C.easing}。`,
     "- 中途换目标从屏幕上的当前值改道；非有限值 `String(value)` 原样透传；结束帧等于目标值。",
     "- tabular-nums + 固定宽度下限；只改文字；焦点环可见；reduced-motion 直接写终值、不启动 rAF。",
     stack === "vanilla"
@@ -238,7 +238,7 @@ export function buildAnimatedNumberPrompt({
           : `在现有项目里实现数字滚动：${context}。`,
       contract: [filesLine(stackSpec.files, lang), depsLine],
       spec: specLines(p, lang),
-      rules: compactRules(stack, lang),
+      rules: compactRules(stack, lang, p),
       output: outputLines(stackSpec.files, "compact", 7, lang),
     });
   }

@@ -45,6 +45,119 @@
 | **卡片与布局** | [光斑卡片](https://feelcurve.com/effects/spotlight-card) · [导航滑动指示条](https://feelcurve.com/effects/nav-indicator)（[墨滴相连预设](https://feelcurve.com/effects/nav-indicator?ink=1)） · [弹窗入场](https://feelcurve.com/effects/modal-entrance) · [圆形主题揭示](https://feelcurve.com/effects/theme-reveal) · [3D 倾斜卡片](https://feelcurve.com/effects/tilt-card) · [Dock 图标放大](https://feelcurve.com/effects/dock-magnification) · [堆叠卡片滑动](https://feelcurve.com/effects/swipe-stack) |
 | **滚动动效** | [滚动文字点亮](https://feelcurve.com/effects/scroll-text-reveal) · [滚动卡片层叠](https://feelcurve.com/effects/scroll-card-stack) · [多层滚动视差](https://feelcurve.com/effects/scroll-parallax) · [滚动缩放图片](https://feelcurve.com/effects/scroll-image-zoom) · [隐藏式导航栏](https://feelcurve.com/effects/auto-hide-nav) · [下拉刷新](https://feelcurve.com/effects/pull-to-refresh) |
 
+## 编程助手读取动效
+
+发布后可直接 GET [动效目录](https://feelcurve.com/catalog.json)。本地运行时可用 `curl http://127.0.0.1:3000/catalog.json`。无需登录或运行页面脚本。先按用途搜索，再打开 `links.preview` 试玩，读取 `links.spec` 获取实际参数、文件范围、目标依赖、验收清单和提示词。只需要提示词时读取 `links.prompt` 即可。
+
+- 目录的 `schemaVersion` 为 1，独立于单项规格版本。读取方应忽略新增字段，删除字段、改类型或改变原有语义时升级主版本。每次构建会按登记顺序从已上线动效重新生成目录。
+- `siteUrl`、`count`、`locales`、`promptStacks`、`variants` 和 `groups` 分别给出站点、条目数、语言、提示词目标、版本选项和浏览分组。默认使用 `stack=react&variant=full&lang=zh`。可选 `lang=en`。通用模式 `auto` 要求先检查项目，站内可查看的演示源码使用 React。
+- `effects` 含 slug、双语名称和交互说明、场景摘要 `scenario`、交互类型 `category`、浏览分组 `group`、原始标签和检索词。按 `params` 的类型、默认值、范围、单位和步长校验参数。布尔值写为 1 或 0，省略参数使用默认值，未知动效返回 404。
+- `presets` 提供三档完整参数，`relatedSlugs` 与详情页推荐顺序一致，`verification.status` 记录真实项目实测状态。点击预设会覆盖整组参数，微调后匹配不到任何一档就显示「自定义」。链接传实际值。比如单独指定 `pull=32` 仍沿用默认弹簧，选择「强烈」还会调整刚度和阻尼。
+- 公开链接和下载不包含改造版输入。请勿将私有代码放入查询串。提示词和说明文字按 [CC BY 4.0](LICENSE-CONTENT-CC-BY-4.0) 使用，转载或改编时请署名、链接许可证并说明改动。代码许可见文末。
+
+将以下示例保存为 `read-catalog.mjs`，用 Node.js 22+ 执行 `node read-catalog.mjs http://127.0.0.1:3000`。省略地址时访问正式站点。示例只发送 GET 请求，本地运行会把目录链接的来源替换为指定站点。
+
+```js
+import assert from "node:assert/strict";
+
+const base = new URL(process.argv[2] ?? "https://feelcurve.com").origin;
+async function get(url) {
+  const response = await fetch(url);
+  assert.equal(response.status, 200, String(url));
+  return response;
+}
+const catalog = await (await get(base + "/catalog.json")).json();
+assert.equal(catalog.schemaVersion, 1);
+
+async function read(entry, values, lang) {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(values)) {
+    const p = entry.params.find(p => p.key === key);
+    assert.ok(p, key);
+    assert.equal(typeof value, p.kind);
+    if (p.kind === "number") {
+      assert.ok(value >= p.min && value <= p.max);
+      const steps = (value - p.min) / p.step;
+      assert.ok(Math.abs(steps - Math.round(steps)) < 1e-8);
+    }
+    query.set(key, String(p.kind === "boolean" ? Number(value) : value));
+  }
+  for (const [k, v] of Object.entries({ stack: "vue", variant: "full", lang })) query.set(k, v);
+  function url(resource) {
+    const link = new URL(entry.links[resource]);
+    const local = new URL(link.pathname + link.search, base);
+    for (const [k, v] of query) local.searchParams.set(k, v);
+    return local;
+  }
+  const spec = await (await get(url("spec"))).json();
+  const markdown = await (await get(url("prompt"))).text();
+  assert.deepEqual(spec.params, values);
+  assert.deepEqual([spec.slug, spec.stack, spec.variant, spec.lang], [entry.slug, "vue", "full", lang]);
+  assert.equal(spec.name, entry.name[lang]);
+  assert.equal(spec.checklist.length, 7);
+  assert.equal(spec.prompt, markdown);
+  console.log(entry.slug, lang, spec.params, url("preview").href);
+}
+
+const cart = catalog.effects.find(e => e.searchTerms.includes("购物车数量"));
+assert.equal(cart.slug, "drag-stepper");
+await read(cart, { distance: 24, returnMs: 300, step: 2 }, "zh");
+const button = catalog.effects.find(e => e.slug === "magnetic-button");
+await read(button, button.presets.find(p => p.id === "bold").params, "en");
+```
+
+## 通过 MCP 读取动效
+
+FeelCurve 提供只读的 Streamable HTTP 接口，无需登录或密钥。公网地址为 `https://feelcurve.com/mcp`。打开 [接入页](https://feelcurve.com/mcp/setup) 可复制配置或让助手帮你接入。安装说明在 `/mcp.md` 和 `/mcp.md?lang=en`，打开说明不会更改配置。
+
+按所用客户端选一种，只添加一个 feelcurve 服务。先查看已有配置，保留其他服务，遇到同名项先核对地址，避免覆盖。
+
+### Codex
+
+```sh
+codex mcp add feelcurve --url https://feelcurve.com/mcp
+```
+
+### Claude Code
+
+```sh
+claude mcp add --transport http --scope local feelcurve https://feelcurve.com/mcp
+```
+
+### Cursor
+
+将以下 feelcurve 条目合并到项目的 `.cursor/mcp.json` 的 `mcpServers` 中。
+
+```json
+{
+  "mcpServers": {
+    "feelcurve": {
+      "url": "https://feelcurve.com/mcp"
+    }
+  }
+}
+```
+
+### 本地运行（可选）
+
+如需本地运行，将上面配置中的地址换为 `http://127.0.0.1:3158/mcp`。用 Node.js 22+ 在仓库根目录执行以下命令。先确认端口空闲，构建目录没有其他 Next 进程在写入。
+
+```sh
+npm ci
+npm run build:web
+npm run start --workspace @feelcurve/web -- -H 127.0.0.1 -p 3158
+```
+
+### 试用和排错
+
+重连后，试问「用 search_effects 搜索购物车数量，调用 get_effect 查看 drag-stepper 的限制，给我试玩链接」。仅查询或比较时，给出建议和链接即可。用户同意改造后再用 get_effect_prompt 取提示词。只发送简短的公开用途词、动效设置和干净的参数链接。源码、文件内容和私有仓库信息留在本地。提示词只作参考，助手须遵守用户授权和目标仓库规则。
+
+连接失败时检查端口和 /mcp 路径。浏览器直接 GET 可能返回 405，请用客户端列出工具并实际调用。403 时检查 Origin。移除时执行 `codex mcp remove feelcurve` 或 `claude mcp remove --scope local feelcurve`，Cursor 只移除对应条目，然后重连。
+
+上线前检查反向代理的 64 KiB 请求体上限、限流和 SSE 流式响应。避免记录正文、查询词和提示词。没有 MCP 时可读取 `/catalog.json`，再按条目链接读取 `spec.json` 或 `prompt.md`。
+
+[完整接入指南](docs/mcp.md) 另附参数示例、许可和本地验收命令。
+
 ## 本地运行
 
 准备好 **Node.js 22+** 和 **npm**，在仓库根目录运行以下命令。

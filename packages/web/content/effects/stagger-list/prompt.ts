@@ -173,7 +173,7 @@ const acceptanceLines = (lang: Locale): string[] => spec.checklist[lang];
 
 function compactRules(stack: Stack, lang: Locale, p: StaggerValues): string[] {
   const en = [
-    `- Initial delay = min(index, cap) × stagger; with animateAdded ${p.animateAdded ? "on, only newly added ids animate, in added order from 0, using the same formula" : "off, added rows render in their final state"}; duration ${n(S.defaults.duration)}ms / rise ${S.defaults.rise}px / easing \`${S.easing}\` / fill-mode both.`,
+    `- Initial delay = min(index, cap) × stagger; with animateAdded ${p.animateAdded ? "on, only newly added ids animate, in added order from 0, using the same formula" : "off, added rows render in their final state"}; duration ${n(p.duration)}ms / rise ${p.rise}px / easing \`${S.easing}\` / fill-mode both.`,
     "- Track playback per row id; clear a row on its own `animationend` / `animationcancel`, drop removed ids, and replay the whole group only by remount; reduced motion shows the final state immediately with no offset.",
     stack === "vanilla"
       ? "- Zero dependencies; CSS keyframes in a `.css` file + a `.js` initializer that returns `{ destroy() }` and `replay()`."
@@ -185,7 +185,7 @@ function compactRules(stack: Stack, lang: Locale, p: StaggerValues): string[] {
     "- Only transform/opacity; no extra dependencies; no `any`, no TODOs; do not modify other files.",
   ];
   const zh = [
-    `- 初次延迟 = min(index, cap) × stagger；${p.animateAdded ? "开启 animateAdded 时只让新增 id 按加入顺序从 0 编号并沿用同一公式" : "关闭 animateAdded 时新增行直接显示最终态"}；时长 ${n(S.defaults.duration)}ms / 上浮 ${S.defaults.rise}px / 缓动 \`${S.easing}\` / fill-mode both。`,
+    `- 初次延迟 = min(index, cap) × stagger；${p.animateAdded ? "开启 animateAdded 时只让新增 id 按加入顺序从 0 编号并沿用同一公式" : "关闭 animateAdded 时新增行直接显示最终态"}；时长 ${n(p.duration)}ms / 上浮 ${p.rise}px / 缓动 \`${S.easing}\` / fill-mode both。`,
     "- 按行 id 记录播放状态，每行在自己的 `animationend` / `animationcancel` 时清理，删除的 id 同步移出；只有重新挂载能重播整组；reduced-motion 下直接最终态、无位移。",
     stack === "vanilla"
       ? "- 零依赖；`.css` 里写 keyframes，`.js` 初始化函数返回 `{ destroy() }` 与 `replay()`。"

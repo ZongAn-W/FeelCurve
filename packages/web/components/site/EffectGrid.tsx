@@ -6,8 +6,9 @@ import type { EffectModule } from "@/content/effects/types";
 import { EffectCard } from "./EffectCard";
 import styles from "./EffectLibrary.module.css";
 
-export function EffectGrid({ modules, counts }: {
+export function EffectGrid({ modules, counts, mcp }: {
   modules: readonly EffectModule[];
+  mcp?: Readonly<Record<string, number>>;
   counts?: Readonly<Record<string, number>>;
 }) {
   const { locale, t } = useLocale();
@@ -21,6 +22,7 @@ export function EffectGrid({ modules, counts }: {
           key={module.spec.slug}
           module={module}
           count={counts?.[module.spec.slug]}
+          mcp={mcp?.[module.spec.slug]}
           locale={locale}
           content={content}
           playedRef={playedRef}

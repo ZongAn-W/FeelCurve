@@ -27,8 +27,10 @@ export function EffectCard({
   content,
   playedRef,
   count,
+  mcp,
 }: {
   count?: number;
+  mcp?: number;
   module: EffectModule;
   locale: Locale;
   content: EffectCardCopy;
@@ -45,6 +47,7 @@ export function EffectCard({
   return (
     <article
       ref={ref}
+      tabIndex={-1}
       data-effect-card={spec.slug}
       aria-labelledby={`effect-card-${spec.slug}`}
       className={styles.card}
@@ -67,6 +70,7 @@ export function EffectCard({
             params={cardPreviewParams(spec)}
             locale={locale}
             compact
+            stageTheme={theme}
             preview={preview}
           />
         </div>
@@ -97,7 +101,7 @@ export function EffectCard({
             {spec.name[locale]}
           </Link>
         </h3>
-        <CopyCount count={count} locale={locale} compact />
+        <CopyCount count={count} mcp={mcp} locale={locale} compact />
         <Link href={href} className={styles.tuneLink}>
           {content.open}
         </Link>

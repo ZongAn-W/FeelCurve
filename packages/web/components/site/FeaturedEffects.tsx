@@ -6,7 +6,7 @@ import { useLocale } from "@/components/providers/Providers";
 import { featuredModules } from "@/content/effects/featured";
 import { livePromptModules } from "@/content/effects/prompt-modules";
 import { EffectGrid } from "./EffectGrid";
-import { useCopyCounts } from "@/lib/prompt-copies";
+import { useUsageCounts } from "@/lib/prompt-copies";
 import styles from "./EffectLibrary.module.css";
 
 const phone = "(max-width: 560px)";
@@ -21,7 +21,7 @@ export function FeaturedEffects() {
   const { t, locale } = useLocale();
   const compact = useSyncExternalStore(subscribe, () => window.matchMedia(phone).matches, () => true);
   const count = livePromptModules.length;
-  const counts = useCopyCounts();
+  const { counts, mcp } = useUsageCounts();
 
   return (
     <section id="effects" className={styles.library} aria-labelledby="featured-title">
@@ -34,7 +34,7 @@ export function FeaturedEffects() {
           </Link>
         </div>
         <div className={styles.featured}>
-          <EffectGrid modules={compact ? featuredModules.slice(0, 4) : featuredModules} counts={counts} />
+          <EffectGrid modules={compact ? featuredModules.slice(0, 4) : featuredModules} counts={counts} mcp={mcp} />
         </div>
         <div className={styles.endRow}>
           <Link href="/effects" className={styles.action}>{t.effects.browseAll}</Link>

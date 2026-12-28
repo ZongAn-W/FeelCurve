@@ -116,20 +116,20 @@ export function AnimatedNumberDemo({
       data-compact={compact || undefined}
       className="flex w-full max-w-[340px] flex-col gap-3"
     >
-      <div className="overflow-hidden rounded-[18px] border border-white/10 bg-[#12151a] px-4 pb-3.5 pt-3">
+      <div className="demoSurface overflow-hidden rounded-[18px] border border-white/10 bg-[#12151a] stage-light:border-line stage-light:bg-surface px-4 pb-3.5 pt-3">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs text-[#bec4ce]">
+          <span className="text-xs text-[#bec4ce] stage-light:text-muted">
             {zh ? "本月营收" : "Monthly revenue"}
           </span>
-          <span className="flex items-center gap-1.5 text-xs text-[#bec4ce]">
+          <span className="flex items-center gap-1.5 text-xs text-[#bec4ce] stage-light:text-muted">
             <span
               aria-hidden
               className="h-1.5 w-1.5 rounded-full"
               style={{
-                background: nonFinite ? "rgba(244,201,90,0.9)" : "#c9f45a",
+                background: nonFinite ? "var(--demo-warning, rgba(244,201,90,0.9))" : "var(--demo-green, #c9f45a)",
                 boxShadow: nonFinite
                   ? "none"
-                  : "0 0 8px rgba(201,244,90,0.45)",
+                  : "0 0 8px var(--demo-glow, rgba(201,244,90,0.45))",
               }}
             />
             {nonFinite
@@ -143,7 +143,7 @@ export function AnimatedNumberDemo({
         </div>
 
         <div className="mt-2.5 flex h-[50px] items-end gap-1">
-          <span className="pb-[3px] text-[13px] font-medium text-[#bec4ce]">
+          <span className="pb-[3px] text-[13px] font-medium text-[#bec4ce] stage-light:text-muted">
             {zh ? "¥" : "$"}
           </span>
           <AnimatedNumber
@@ -158,7 +158,7 @@ export function AnimatedNumberDemo({
               fontWeight: C.display.fontWeight,
               letterSpacing: C.display.letterSpacing,
               lineHeight: C.display.lineHeight,
-              color: C.display.color,
+              color: `var(--demo-text, ${C.display.color})`,
             }}
           />
         </div>

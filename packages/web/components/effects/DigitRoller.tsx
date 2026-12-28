@@ -111,7 +111,7 @@ const STYLES = `
   position: relative;
   display: inline-flex;
   align-items: stretch;
-  color: ${C.display.color};
+  color: var(--demo-text, ${C.display.color});
   font-size: ${C.display.fontSize}px;
   font-weight: ${C.display.fontWeight};
   letter-spacing: ${C.display.letterSpacing};

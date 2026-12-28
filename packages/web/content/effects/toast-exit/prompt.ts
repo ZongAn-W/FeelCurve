@@ -165,9 +165,9 @@ function forbiddenLines(
 
 const acceptanceLines = (lang: Locale): string[] => spec.checklist[lang];
 
-function compactRules(stack: Stack, lang: Locale): string[] {
+function compactRules(stack: Stack, lang: Locale, p: ToastValues): string[] {
   const en = [
-    `- Enter from \`translateX(-${n(T.defaults.travel)}px)\` + fade; hold ${n(T.defaults.holdMs)}ms; exit to \`translateX(+${n(T.defaults.travel)}px)\` + fade; enter ${n(T.defaults.enterMs)}ms / exit ${n(T.defaults.exitMs)}ms.`,
+    `- Enter from \`translateX(-${n(p.travel)}px)\` + fade; hold ${n(p.holdMs)}ms; exit to \`translateX(+${n(p.travel)}px)\` + fade; enter ${n(p.enterMs)}ms / exit ${n(p.exitMs)}ms.`,
     `- Unmount on \`animationend\`; \`data-exiting\` + \`pointer-events: none\` during the exit. Slots stay fixed by default; with closeGaps, compact only after the exit completes, using a ${T.gapShiftMs}ms transform, and never move the exiting toast. Pause the hold on hover or focus and resume from the remaining time; ignore duplicate text.`,
     stack === "vanilla"
       ? "- Zero dependencies; CSS keyframes in a `.css` file + a `.js` factory returning `{ push, dismiss, destroy }`."
@@ -179,7 +179,7 @@ function compactRules(stack: Stack, lang: Locale): string[] {
     "- Only transform/opacity; no extra dependencies; no `any`, no TODOs; do not modify other files.",
   ];
   const zh = [
-    `- 入场从 \`translateX(-${n(T.defaults.travel)}px)\` + 淡入；停留 ${n(T.defaults.holdMs)}ms；退场到 \`translateX(+${n(T.defaults.travel)}px)\` + 淡出；入场 ${n(T.defaults.enterMs)}ms / 退场 ${n(T.defaults.exitMs)}ms。`,
+    `- 入场从 \`translateX(-${n(p.travel)}px)\` + 淡入；停留 ${n(p.holdMs)}ms；退场到 \`translateX(+${n(p.travel)}px)\` + 淡出；入场 ${n(p.enterMs)}ms / 退场 ${n(p.exitMs)}ms。`,
     `- \`animationend\` 才卸载；退场期 \`data-exiting\` + \`pointer-events: none\`。默认槽位固定；开启 closeGaps 时只在退场完成后用 ${T.gapShiftMs}ms transform 补位，退场中的 toast 保持原位。悬停或焦点暂停停留并从剩余时间继续；同文案不重复入栈。`,
     stack === "vanilla"
       ? "- 零依赖；`.css` 里写 keyframes，`.js` 工厂函数返回 `{ push, dismiss, destroy }`。"
@@ -234,7 +234,7 @@ export function buildToastPrompt({
           : `在现有项目里实现带退场动画的浮层堆栈：${context}。`,
       contract: [filesLine(stackSpec.files, lang), depsLine],
       spec: specLines(p, lang),
-      rules: compactRules(stack, lang),
+      rules: compactRules(stack, lang, p),
       output: outputLines(stackSpec.files, "compact", 7, lang),
     });
   }

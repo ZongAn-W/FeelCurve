@@ -26,7 +26,7 @@ export const MAGNETIC = {
     height: 56,
     paddingX: 32,
     radius: 999,
-    bg: "#F2F0E9",
+    bg: "light-dark(#FFFFFF, #F2F0E9)",
     fg: "#0B0C0E",
     fontSize: 16,
     fontWeight: 500,

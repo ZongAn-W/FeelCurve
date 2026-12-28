@@ -136,23 +136,23 @@ export function DigitRollerDemo({
       data-compact={compact || undefined}
       className="flex w-full max-w-[360px] flex-col gap-3"
     >
-      <div className="overflow-hidden rounded-[18px] border border-white/10 bg-[#12151a] px-5 pb-4 pt-4">
+      <div className="demoSurface overflow-hidden rounded-[18px] border border-white/10 bg-[#12151a] stage-light:border-line stage-light:bg-surface px-5 pb-4 pt-4">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs text-[#bec4ce]">
+          <span className="text-xs text-[#bec4ce] stage-light:text-muted">
             {zh ? "本月营收" : "Monthly revenue"}
           </span>
           <span
             role="status"
             aria-live="polite"
-            className="flex items-center gap-1.5 text-xs text-[#bec4ce]"
+            className="flex items-center gap-1.5 text-xs text-[#bec4ce] stage-light:text-muted"
           >
             <span
               aria-hidden
               className="h-1.5 w-1.5 rounded-full"
               style={{
-                background: settled ? "#c9f45a" : "#f4c95a",
+                background: settled ? "var(--demo-green, #c9f45a)" : "var(--demo-warning, #f4c95a)",
                 boxShadow: settled
-                  ? "0 0 8px rgba(201,244,90,0.45)"
+                  ? "0 0 8px var(--demo-glow, rgba(201,244,90,0.45))"
                   : "0 0 8px rgba(244,201,90,0.35)",
               }}
             />
@@ -171,7 +171,7 @@ export function DigitRollerDemo({
           aria-live="polite"
           aria-atomic="true"
         >
-          <span className="pb-[9px] text-[13px] font-medium text-[#bec4ce]">
+          <span className="pb-[9px] text-[13px] font-medium text-[#bec4ce] stage-light:text-muted">
             {zh ? "¥" : "$"}
           </span>
           <DigitRoller

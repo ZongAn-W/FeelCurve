@@ -53,23 +53,23 @@ const COPY: Record<Locale, Copy> = {
 };
 
 const CARD_STYLE = {
-  background: "#07080a",
-  border: "1px solid rgba(237, 238, 240, 0.08)",
+  background: "var(--demo-panel, #07080a)",
+  border: "1px solid var(--demo-border, rgba(237, 238, 240, 0.08))",
   borderRadius: 16,
 } as const;
 
 const PANEL_STYLE = {
-  background: "#12151a",
-  border: "1px solid rgba(237, 238, 240, 0.08)",
+  background: "var(--demo-inset, #12151a)",
+  border: "1px solid var(--demo-border, rgba(237, 238, 240, 0.08))",
   borderRadius: 14,
   padding: 14,
 } as const;
 
 const BUTTON_STYLE = {
-  border: "1px solid rgba(237, 238, 240, 0.12)",
+  border: "1px solid var(--demo-border, rgba(237, 238, 240, 0.12))",
   borderRadius: 999,
   background: "transparent",
-  color: "#9a9ca1",
+  color: "var(--demo-muted, #9a9ca1)",
   fontSize: 12,
   fontFamily: "inherit",
   padding: "6px 12px",
@@ -78,9 +78,9 @@ const BUTTON_STYLE = {
 
 const ACTIVE_BUTTON_STYLE = {
   ...BUTTON_STYLE,
-  background: "rgba(201, 244, 90, 0.1)",
-  borderColor: "rgba(201, 244, 90, 0.35)",
-  color: "#c9f45a",
+  background: "var(--demo-green-soft, rgba(201, 244, 90, 0.1))",
+  borderColor: "var(--demo-green-line, rgba(201, 244, 90, 0.35))",
+  color: "var(--demo-green, #c9f45a)",
 } as const;
 
 export function NavIndicatorDemo({
@@ -132,7 +132,7 @@ export function NavIndicatorDemo({
       data-compact={compact || undefined}
       className="flex w-full flex-col items-center gap-3"
     >
-      <div className="w-full" style={{ ...CARD_STYLE, maxWidth: 360, padding: compact ? 8 : 16 }}>
+      <div className="demoSurface w-full" style={{ ...CARD_STYLE, maxWidth: 360, padding: compact ? 8 : 16 }}>
         <div style={{ width, maxWidth: "100%" }}>
           <NavIndicator
             items={items}
@@ -159,7 +159,7 @@ export function NavIndicatorDemo({
             width,
             maxWidth: "100%",
             marginTop: 8,
-            color: "#c7cbd3",
+            color: "var(--demo-text, #c7cbd3)",
             fontSize: 13,
           }}
         >
@@ -177,7 +177,7 @@ export function NavIndicatorDemo({
             >
               {copy.narrow}
             </button>
-            <span style={{ fontSize: 11, lineHeight: 1.5, color: "#a5a9b1" }}>
+            <span style={{ fontSize: 11, lineHeight: 1.5, color: "var(--demo-muted, #a5a9b1)" }}>
               {ink ? (locale === "zh" ? "横划或用方向键切换" : "Swipe or use arrow keys.") : copy.hint}
             </span>
           </div>
@@ -189,7 +189,7 @@ export function NavIndicatorDemo({
               margin: "8px 0 0",
               fontSize: 11,
               lineHeight: 1.5,
-              color: "#a5a9b1",
+              color: "var(--demo-muted, #a5a9b1)",
             }}
           >
             {copy.narrowHint}

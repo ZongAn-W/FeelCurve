@@ -96,14 +96,14 @@ export const modalEntranceSpec: EffectSpec = {
         zh: [
           "文件顶部加 `\"use client\"`。导出 `ModalEntrance`，props 为 `open`、`onClose`、`title`、`description`、`children`、`overlayMs`、`panelMs`、`closeMs`、`offset`、`scale`、`closeLabel`、`className`。",
           "状态机 `rendered → active`：`open` 变 true 时先以关闭态挂载，读一次 `offsetWidth` 强制 reflow，再切到开启态，过渡才会真正发生。",
-          `遮罩内联 transition 为 \`opacity ${D.overlayMs}ms linear\`，面板为 \`opacity/transform ${D.panelMs}ms cubic-bezier(0.2, 0.8, 0.2, 1)\`；关闭时两者都换成 closeMs。`,
+          `遮罩内联 transition 为 \`opacity overlayMs linear\`，面板为 \`opacity/transform panelMs cubic-bezier(0.2, 0.8, 0.2, 1)\`；关闭时两者都换成 closeMs。`,
           "关闭在面板的 `transitionend` 里卸载节点；打开后的第一帧用 `panel.focus()` 把焦点移进面板，并把 Esc / Tab 的 document 监听立即挂上。",
           "遮罩点击只在 `event.target === event.currentTarget` 时关闭；关闭或卸载前把焦点还给打开前的 `document.activeElement`。",
         ],
         en: [
           'Add `"use client"` at the top of the file. Export `ModalEntrance` with props `open`, `onClose`, `title`, `description`, `children`, `overlayMs`, `panelMs`, `closeMs`, `offset`, `scale`, `closeLabel`, `className`.',
           "State machine `rendered → active`: when `open` turns true, mount in the closed state, read `offsetWidth` once to force a reflow, then switch to the open state so the transition actually runs.",
-          `Use \`opacity ${D.overlayMs}ms linear\` on the scrim and \`opacity/transform ${D.panelMs}ms cubic-bezier(0.2, 0.8, 0.2, 1)\` on the panel; swap both to \`closeMs\` while closing.`,
+          `Use \`opacity overlayMs linear\` on the scrim and \`opacity/transform panelMs cubic-bezier(0.2, 0.8, 0.2, 1)\` on the panel; swap both to \`closeMs\` while closing.`,
           "Unmount on the panel's `transitionend`; on the first open frame focus the panel with `panel.focus()` and attach the document-level Escape / Tab listeners immediately.",
           "Close from the scrim only when `event.target === event.currentTarget`; restore `document.activeElement` (captured before opening) when closing or unmounting.",
         ],
@@ -153,14 +153,14 @@ export const modalEntranceSpec: EffectSpec = {
       notes: {
         zh: [
           "文件顶部加 `\"use client\"`；用 `gsap.context()` 收集 tween，并在 `useEffect` cleanup 里 `ctx.revert()`。",
-          `遮罩用 \`gsap.fromTo(overlay, { opacity: 0 }, { opacity: 1, duration: ${formatNumber(D.overlayMs / 1000, 2)}, ease: "none" })\`；面板用 \`CustomEase.create("panel", "0.2,0.8,0.2,1")\` 复刻曲线，\`duration: ${formatNumber(D.panelMs / 1000, 2)}\`。`,
+          `遮罩用 \`gsap.fromTo(overlay, { opacity: 0 }, { opacity: 1, duration: overlayMs / 1000, ease: "none" })\`；面板用 \`CustomEase.create("panel", "0.2,0.8,0.2,1")\` 复刻曲线，\`duration: panelMs / 1000\`。`,
           "从 `translateY(offset) scale(scale)` 与 opacity 0 起播，终态 `y: 0, scale: 1, opacity: 1`；关闭用同一组属性的反向 tween，时长换成 `closeMs / 1000`。",
           "关闭动画的 `onComplete` 才卸载节点；焦点进场、Esc / Tab 监听与规格一致，不等待 tween 结束。",
           "`prefers-reduced-motion` 下把时长设为 0，直接 `gsap.set` 到终态。",
         ],
         en: [
           'Add `"use client"`; collect tweens with `gsap.context()` and call `ctx.revert()` in the `useEffect` cleanup.',
-          `Scrim: \`gsap.fromTo(overlay, { opacity: 0 }, { opacity: 1, duration: ${formatNumber(D.overlayMs / 1000, 2)}, ease: "none" })\`; panel: \`CustomEase.create("panel", "0.2,0.8,0.2,1")\` with \`duration: ${formatNumber(D.panelMs / 1000, 2)}\`.`,
+          `Scrim: \`gsap.fromTo(overlay, { opacity: 0 }, { opacity: 1, duration: overlayMs / 1000, ease: "none" })\`; panel: \`CustomEase.create("panel", "0.2,0.8,0.2,1")\` with \`duration: panelMs / 1000\`.`,
           "Start from `translateY(offset) scale(scale)` and opacity 0, land on `y: 0, scale: 1, opacity: 1`; close with the reverse tween using `closeMs / 1000`.",
           "Unmount only in the close tween's `onComplete`; focus entry, Escape and the Tab trap behave exactly as specified and never wait for the tween.",
           "Under `prefers-reduced-motion` set the duration to 0 and `gsap.set` the final state directly.",
@@ -207,8 +207,8 @@ export const modalEntranceSpec: EffectSpec = {
   },
   checklist: {
     zh: [
-      `遮罩 opacity 过渡 ${D.overlayMs}ms linear，面板 opacity / transform 过渡 ${D.panelMs}ms cubic-bezier(0.2, 0.8, 0.2, 1)；关闭两者都压缩到 ${D.closeMs}ms 并更快结束。`,
-      `打开后 60–80ms 采样：遮罩 opacity 严格介于 0 与 1 之间，面板 transform 处于 translateY(${D.offset}px)/scale(${D.scale}) 与归零态之间。`,
+      `遮罩 opacity 过渡 overlayMs linear，面板 opacity / transform 过渡 panelMs cubic-bezier(0.2, 0.8, 0.2, 1)；关闭两者都使用 closeMs。`,
+      `打开后 60–80ms 采样：遮罩 opacity 严格介于 0 与 1 之间，面板从设定的偏移和缩放过渡到原位，缩放为 1 时尺寸保持不变。`,
       "过渡结束后面板 opacity 为 1、transform 归零，节点上没有残留的内联 left/top/height 或未清理的监听。",
       "打开、关闭、中途反向再打开时，页面容器 boundingBox 不抖动，卡片外内容不位移。",
       "prefers-reduced-motion: reduce 时打开与关闭都 ≤1ms 且直接到最终态，不出现中间帧。",
@@ -216,8 +216,8 @@ export const modalEntranceSpec: EffectSpec = {
       "控制台 0 报错或警告：无 React key/hydration 警告，无缺失 transition 目标，无未处理的 DOM 异常。",
     ],
     en: [
-      `The scrim transitions opacity over ${D.overlayMs}ms linear; the panel transitions opacity / transform over ${D.panelMs}ms cubic-bezier(0.2, 0.8, 0.2, 1); closing compresses both to ${D.closeMs}ms and finishes sooner.`,
-      `Sampled 60–80ms after open: scrim opacity is strictly between 0 and 1 and the panel transform sits between translateY(${D.offset}px)/scale(${D.scale}) and the resting state.`,
+      `The scrim transitions opacity over overlayMs linear; the panel transitions opacity / transform over panelMs cubic-bezier(0.2, 0.8, 0.2, 1); closing uses closeMs for both.`,
+      `Sampled 60–80ms after open: scrim opacity is strictly between 0 and 1 and the panel moves from its configured offset and scale to rest, keeping its size when scale is 1.`,
       "After the transition the panel is at opacity 1 with a zeroed transform, no leftover inline left/top/height and no dangling listeners.",
       "Opening, closing and reversing mid-flight never jitters the page bounding box, and content outside the card never shifts.",
       "prefers-reduced-motion: reduce makes both open and close ≤1ms straight to the final state, with no intermediate frame.",

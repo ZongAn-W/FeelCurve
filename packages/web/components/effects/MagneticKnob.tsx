@@ -125,9 +125,9 @@ export function MagneticKnob({
       </svg>
       <div
         aria-hidden
-        className="absolute inset-[14%] rounded-full bg-[conic-gradient(from_45deg,#66707a,#252932,#515866,#171a20,#66707a)] p-1 shadow-lg"
+        className="absolute inset-[14%] rounded-full bg-[conic-gradient(from_45deg,#66707a,#252932,#515866,#171a20,#66707a)] p-1 shadow-lg stage-light:bg-[conic-gradient(from_45deg,#fff,#c3cbd6,#f8fafc,#a6afbc,#fff)] stage-light:shadow-md"
       >
-        <div className="grid size-full place-content-center rounded-full bg-linear-to-b from-zinc-700 to-zinc-950 text-center text-2xl font-medium text-white tabular-nums">
+        <div className="grid size-full place-content-center rounded-full bg-linear-to-b from-zinc-700 to-zinc-950 stage-light:from-white stage-light:to-slate-200 stage-light:text-ink text-center text-2xl font-medium text-white tabular-nums">
           {level(angle)}
         </div>
         <div
@@ -138,7 +138,7 @@ export function MagneticKnob({
             transitionDuration: (preview === null ? snapMs : 0) + "ms",
           }}
         >
-          <span className="mt-1 h-[18%] w-1 rounded-full bg-amber-400" />
+          <span className="mt-1 h-[18%] w-1 rounded-full bg-amber-400 stage-light:bg-amber-600" />
         </div>
       </div>
       <span aria-hidden className="absolute inset-x-0 bottom-2 text-center text-xs font-medium">

@@ -247,8 +247,8 @@ try {
     links.map((link) => link.textContent?.trim()),
   );
   check(
-    "top nav includes the effect library",
-    navOrder.join("|") === "Home|Effects|Method|About",
+    "top nav includes the effect library and MCP",
+    navOrder.join("|") === "Home|Effects|MCP|Method|About",
     navOrder.join("|"),
   );
   const navType = await page.$eval("header nav a", (link) => {
@@ -683,6 +683,7 @@ try {
     downloadPath: DOWNLOADS,
   });
   const downloadsBefore = fs.readdirSync(DOWNLOADS);
+  await clickByText(page, "Export");
   const exportClicked = await clickByText(page, "Export all");
   const downloadReady = exportClicked
     ? await waitForDownload(DOWNLOADS, downloadsBefore)
@@ -704,7 +705,7 @@ try {
     downloadReady && !exported.includes("SOURCE_MARKER_123"),
   );
   check(
-    "batch export includes all 30 prompt types",
+    "batch export includes all 30 prompts",
     (exported.match(/^# magnetic-button · /gm) ?? []).length === 30,
   );
 

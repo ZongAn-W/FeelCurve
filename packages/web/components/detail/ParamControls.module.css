@@ -1,4 +1,5 @@
 .panel {
+  --accent: #606880;
   min-width: 0;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
@@ -125,12 +126,6 @@
   color: var(--ink);
 }
 
-.toggle[aria-pressed="true"] {
-  border-color: var(--accent-border);
-  background: var(--accent-soft);
-  color: var(--ink);
-}
-
 .toggleDot {
   width: 7px;
   height: 7px;
@@ -140,7 +135,7 @@
 }
 
 [aria-pressed="true"] > .toggleDot {
-  background: var(--accent);
+  background: var(--ink);
 }
 
 .curve {
@@ -203,8 +198,8 @@
   align-items: center;
   justify-content: center;
   border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
+  border-radius: 999px;
+  background: var(--workbench-chip);
   padding: 0 12px;
   color: var(--ink);
   font-size: 12px;
@@ -215,7 +210,7 @@
 }
 
 .share:hover {
-  background: var(--surface-subtle);
+  background: var(--workbench-selected);
 }
 
 .share[data-share-status="shared"] {
@@ -239,18 +234,14 @@
 /* Studio controls refresh */
 .panel { border-color: var(--accent-border); border-radius: 20px; background: var(--surface); padding: 20px; }
 .header h2 { font-size: 15px; }
-.reset, .share { border-color: var(--accent-border); border-radius: 999px; background: var(--accent-soft); }
+.reset { border-color: var(--accent-border); border-radius: 999px; background: var(--accent-soft); }
 .description { color: var(--ink-secondary); }
 .numbers { gap: 18px 24px; margin-top: 22px; }
 .controlLabel { color: var(--ink-secondary); }
-.value { color: var(--primary); }
 .booleans { margin-top: 20px; padding-top: 18px; border-top-color: var(--border-strong); }
 .toggle { border-color: var(--accent-border); background: rgba(125, 217, 255, 0.07); }
-.toggle[aria-pressed="true"] { border-color: rgba(216, 255, 93, 0.38); background: rgba(216, 255, 93, 0.1); color: var(--primary); }
-.toggle[aria-pressed="true"] > .toggleDot { background: var(--primary); box-shadow: 0 0 10px rgba(216, 255, 93, 0.7); }
 .curve { border-top-color: var(--border-strong); }
 .footer { border-top-color: var(--border-strong); }
-.share { color: var(--accent); }
 
 /* Tonal controls — depth comes from filled bands, never visible borders */
 .panel,
@@ -331,6 +322,7 @@
 
 /* Dark theme: #131316 panel → #1b1b20 control bands → #24242a raised readouts. */
 :global([data-theme="dark"]) .panel {
+  --accent: #bfbeda;
   background: #131316;
   box-shadow: 0 26px 60px -34px rgba(0, 0, 0, 0.9);
 }
@@ -359,14 +351,53 @@
   background: #24242a;
 }
 
-/* Boolean toggles reuse the primary-filled active language of tabs/segments. */
 .toggle[aria-pressed="true"],
 .toggle[aria-pressed="true"]:hover {
-  border-color: transparent;
-  background: var(--primary);
-  color: var(--primary-fg);
+  background: var(--workbench-selected);
+  color: var(--ink);
+  box-shadow: var(--workbench-selection-shadow);
 }
-.toggle[aria-pressed="true"] > .toggleDot {
-  background: var(--primary-fg);
-  box-shadow: none;
+
+.presetHeader {
+  display: flex;
+  justify-content: space-between;
+  margin: 16px 2px 6px;
+  color: var(--ink-secondary);
+  font-size: 12.5px;
+}
+
+.presets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  background: var(--surface-subtle);
+  padding: 4px;
+  border-radius: 14px;
+}
+
+.presets button {
+  min-height: 40px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  cursor: pointer;
+}
+
+.presets button:hover {
+  background: var(--surface);
+}
+
+.presets button[aria-pressed="true"] {
+  background: var(--workbench-selected);
+  color: var(--ink);
+  box-shadow: var(--workbench-selection-shadow);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-weight: 600;
+}
+
+.presets button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
 }

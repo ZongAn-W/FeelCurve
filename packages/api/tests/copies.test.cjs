@@ -16,6 +16,8 @@ test('public totals count one daily copy while raw counts keep all prompt types'
   await db.$executeRawUnsafe("INSERT INTO PromptCopy VALUES ('nav-indicator','react','full','zh',5,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)");
   const migration = readFileSync(join(__dirname, '../prisma/changes/20261228_daily_copies.sql'), 'utf8');
   for (const sql of migration.split(';').filter((s) => s.trim())) await db.$executeRawUnsafe(sql);
+  const usageMigration = readFileSync(join(__dirname, '../prisma/changes/20261228_mcp_usage.sql'), 'utf8');
+  await db.$executeRawUnsafe(usageMigration);
   const legacy = await db.promptCopy.findFirstOrThrow();
   assert.equal(legacy.count, 5);
   assert.equal(legacy.effectiveCount, 0);
@@ -98,4 +100,37 @@ test('public totals count one daily copy while raw counts keep all prompt types'
   await assert.rejects(first, /simulated rollback/);
   assert.equal(await next, 4);
   assert.equal((await db.promptCopy.findFirstOrThrow({ where: { slug: other } })).count, 8);
+
+  const before = await get('usage');
+  assert.equal(before.counts[slug], 2);
+  assert.equal(before.counts[other], 4);
+  const eventMcp = { slug, stack: 'vue', lang: 'zh', variant: 'retrofit', client: 'cursor', address: '192.0.2.5' };
+  const report = (fields = {}, headers = {}) => fetch(new URL('/internal/mcp-usage', base), {
+    method: 'POST', headers: { 'content-type': 'application/json', 'x-feelcurve-source': 'mcp', ...headers },
+    body: JSON.stringify({ ...eventMcp, ...fields }),
+  });
+  for (const headers of [{origin:'https://example.org'}, {'x-real-ip':'192.0.2.11'}, {'x-feelcurve-source':''}]) {
+    assert.equal((await report({}, headers)).status, 403);
+  }
+  for (const fields of [{client:'private-ua'}, {slug:'unknown'}, {address:'bad'}, {prompt:'private'}, {stack:'bad'}]) {
+    assert.equal((await report(fields)).status, 400);
+  }
+  const batch = await Promise.all(Array.from({ length: 5 }, () => report()));
+  assert.ok(batch.every(response => response.status === 204));
+  await freshService().recordMcp({ ...eventMcp, stack: 'react', lang: 'en' });
+  const after = await get('usage');
+  assert.deepEqual([after.counts[slug], after.web[slug], after.mcp[slug]], [3, 2, 1]);
+  assert.equal((await get('copies')).counts[slug], 2);
+  await report({ client: 'codex' });
+  await report({ address: '2001:db8::1' });
+  await report({ slug: other });
+  now += 86400000;
+  await report();
+  const last = await get('usage');
+  assert.equal(last.counts[slug], 6);
+  assert.equal(last.counts[other], 5);
+  assert.equal((await db.mcpPromptUse.aggregate({ where: { slug }, _sum: { count: true } }))._sum.count, 9);
+  for (const rows of [await db.mcpPromptUse.findMany(), await db.promptCopyDay.findMany(), last]) {
+    assert.ok(!JSON.stringify(rows).includes(eventMcp.address));
+  }
 });

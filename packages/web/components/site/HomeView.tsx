@@ -1,7 +1,7 @@
 "use client";
 
 import { TopBar } from "@/components/site/TopBar";
-import { HomeHero } from "@/components/site/HomeHero";
+import { HomeHero, WorkbenchDemo } from "@/components/site/HomeHero";
 import { FeaturedEffects } from "@/components/site/FeaturedEffects";
 import { TrustBand } from "@/components/site/TrustBand";
 import { HandoffSection } from "@/components/site/HandoffSection";
@@ -15,6 +15,7 @@ export function HomeView() {
       <main>
         <HomeHero />
         <FeaturedEffects />
+        <WorkbenchDemo />
         <TrustBand />
         <HandoffSection />
         <FaqSection />

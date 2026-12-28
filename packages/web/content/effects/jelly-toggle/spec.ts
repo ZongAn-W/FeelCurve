@@ -202,7 +202,7 @@ export const jellyToggleSpec: EffectSpec = {
   },
   checklist: {
     zh: [
-      `尺寸、行程与四个参数严格一致：轨道 ${JELLY.track.width} × ${JELLY.track.height}px、滑块 ${JELLY.knob.size}px、行程 ${JELLY.track.travel}px；切换结束后滑块精确停在 x = 0 或 ${JELLY.track.travel}px；松手弹簧用 ${JELLY.defaults.duration}ms，拖动拉伸的 \`scaleX\` 最大值与 \`${JELLY.defaults.maxStretch}px / ${JELLY.knob.size}px\` 算出的结果一致，\`scaleY\` 压缩量与 stretch 成比例。`,
+      `尺寸、行程与四个参数严格一致：轨道 ${JELLY.track.width} × ${JELLY.track.height}px、滑块 ${JELLY.knob.size}px、行程 ${JELLY.track.travel}px；切换结束后滑块精确停在 x = 0 或 ${JELLY.track.travel}px；松手弹簧用 duration，拖动拉伸的 \`scaleX\` 最大值与 \`1 + maxStretch / ${JELLY.knob.size}\` 算出的结果一致，\`scaleY\` 压缩量与 stretch 成比例。`,
       "在松手后的 60–80ms 采样点，滑块 x 严格处于起点与终点之间、`scaleX` 介于 1 与峰值之间、`scaleY` 介于 1 与谷值之间，能看到连续弹簧帧而不是瞬跳。",
       "结束帧无残留：`scaleX` / `scaleY` 精确回到 1，`x` 精确是 0 或 56，滑块没有遗留 `transform-origin` 偏移或内联 transform；不再有运行中的动画。",
       `整个拖动、拉伸与回弹过程中按钮父容器的 boundingBox 完全不变（轨道宽 104px），只有滑块 transform 在动，页面不抖动、不出现滚动条跳动。`,
@@ -211,7 +211,7 @@ export const jellyToggleSpec: EffectSpec = {
       "零 console 报错；pointerup / pointercancel / 卸载后 pointer capture 已释放，没有残留的监听、rAF 或动画。",
     ],
     en: [
-      `Dimensions, travel and all four params are exact: track ${JELLY.track.width} × ${JELLY.track.height}px, knob ${JELLY.knob.size}px, travel ${JELLY.track.travel}px; after settling the knob rests precisely at x = 0 or ${JELLY.track.travel}px, the release spring uses ${JELLY.defaults.duration}ms, the dragged \`scaleX\` peak matches \`${JELLY.defaults.maxStretch}px / ${JELLY.knob.size}px\`, and the \`scaleY\` squash is proportional to stretch.`,
+      `Dimensions, travel and all four params are exact: track ${JELLY.track.width} × ${JELLY.track.height}px, knob ${JELLY.knob.size}px, travel ${JELLY.track.travel}px; after settling the knob rests precisely at x = 0 or ${JELLY.track.travel}px, the release spring uses duration, the dragged \`scaleX\` peak matches \`1 + maxStretch / ${JELLY.knob.size}\`, and the \`scaleY\` squash is proportional to stretch.`,
       "At a 60–80ms sample after release, the knob's x sits strictly between start and target, `scaleX` between 1 and its peak, and `scaleY` between 1 and its trough — continuous spring frames, never a jump cut.",
       "The end frame has no leftovers: `scaleX` / `scaleY` are exactly 1, `x` is exactly 0 or 56, no stray `transform-origin` or inline transform remains on the knob, and no animation is still running.",
       "The button's parent container keeps exactly the same bounding box through the drag, stretch and rebound (104px track); only the knob's transform moves, so the page never jitters or shifts its scroll position.",

@@ -113,7 +113,7 @@ type ToastEntry = {
 
 function ToastIcon({ kind }: { kind: ToastKind }) {
   const color =
-    kind === "error" ? "border-[#ff8b7a]/40 text-[#ff8b7a]" : "border-[#c9f45a]/40 text-[#c9f45a]";
+    kind === "error" ? "border-[#ff8b7a]/40 text-[#ff8b7a] stage-light:border-red-200 stage-light:text-red-700" : "border-[#c9f45a]/40 text-[#c9f45a] stage-light:border-lime-300 stage-light:text-lime-700";
   return (
     <span
       aria-hidden
@@ -357,10 +357,10 @@ export const ToastStack = forwardRef<ToastStackHandle, ToastStackProps>(
                 role={error ? "alert" : "status"}
                 data-toast={toast.kind}
                 data-exiting={toast.exiting ? "true" : "false"}
-                className={`toast-exit-item pointer-events-auto flex w-full items-center gap-2.5 border shadow-[0_12px_28px_rgba(0,0,0,0.35)] ${
+                className={`toast-exit-item pointer-events-auto flex w-full items-center gap-2.5 border shadow-[0_12px_28px_rgba(0,0,0,0.35)] stage-light:shadow-sm ${
                   error
-                    ? "border-[#ff8b7a]/25 bg-[#1a1213]/95"
-                    : "border-[#c9f45a]/25 bg-[#12151a]/95"
+                    ? "border-[#ff8b7a]/25 bg-[#1a1213]/95 stage-light:border-red-200 stage-light:bg-red-50"
+                    : "border-[#c9f45a]/25 bg-[#12151a]/95 stage-light:border-line stage-light:bg-surface"
                 }`}
                 style={{
                   height: T.height,
@@ -383,7 +383,7 @@ export const ToastStack = forwardRef<ToastStackHandle, ToastStackProps>(
               >
                 <ToastIcon kind={toast.kind} />
                 <p
-                  className="min-w-0 flex-1 truncate text-[#edeef0]"
+                  className="min-w-0 flex-1 truncate text-[#edeef0] stage-light:text-ink"
                   style={{ fontSize: T.titleSize }}
                 >
                   {toast.snapshot ?? toast.message}
@@ -394,7 +394,7 @@ export const ToastStack = forwardRef<ToastStackHandle, ToastStackProps>(
                   disabled={toast.exiting}
                   tabIndex={toast.exiting ? -1 : undefined}
                   onClick={() => beginExit(toast.id)}
-                  className="grid h-6 w-6 shrink-0 place-items-center rounded-full text-[#c5c8ce]! transition-colors hover:bg-white/10! hover:text-white! disabled:pointer-events-none"
+                  className="grid h-6 w-6 shrink-0 place-items-center rounded-full text-[#c5c8ce]! transition-colors hover:bg-white/10! hover:text-white! stage-light:text-muted! stage-light:hover:bg-surface-3! stage-light:hover:text-ink! disabled:pointer-events-none"
                 >
                   <svg
                     viewBox="0 0 16 16"

@@ -72,7 +72,7 @@ const STYLES = `
   border: 0;
   border-radius: ${NAV_INDICATOR.nav.itemRadius}px;
   background: transparent;
-  color: ${NAV_INDICATOR.nav.idleColor};
+  color: var(--demo-muted, ${NAV_INDICATOR.nav.idleColor});
   font-family: ${NAV_INDICATOR.nav.fontFamily};
   font-size: ${NAV_INDICATOR.nav.fontSize}px;
   font-weight: ${NAV_INDICATOR.nav.fontWeight};
@@ -84,15 +84,15 @@ const STYLES = `
   transition: background-color 140ms ease, color 140ms ease;
 }
 .fc-nav-indicator-tab:hover {
-  color: ${NAV_INDICATOR.nav.activeColor};
-  background: ${NAV_INDICATOR.nav.hoverBackground};
+  color: var(--demo-text, ${NAV_INDICATOR.nav.activeColor});
+  background: var(--demo-panel, ${NAV_INDICATOR.nav.hoverBackground});
 }
 .fc-nav-indicator-tab[aria-selected="true"] {
-  color: ${NAV_INDICATOR.nav.activeColor};
-  background: ${NAV_INDICATOR.nav.activeBackground};
+  color: var(--demo-text, ${NAV_INDICATOR.nav.activeColor});
+  background: var(--demo-green-soft, ${NAV_INDICATOR.nav.activeBackground});
 }
 .fc-nav-indicator-tab:focus-visible {
-  outline: 2px solid ${NAV_INDICATOR.nav.focusColor};
+  outline: 2px solid var(--demo-green, ${NAV_INDICATOR.nav.focusColor});
   outline-offset: ${NAV_INDICATOR.nav.focusOffset}px;
 }
 .fc-nav-indicator-bar {
@@ -503,8 +503,8 @@ export function NavIndicator({
         .join(" ")}
       style={{
         position: "relative",
-        background: NAV_INDICATOR.nav.background,
-        border: `1px solid ${NAV_INDICATOR.nav.borderColor}`,
+        background: `var(--demo-inset, ${NAV_INDICATOR.nav.background})`,
+        border: `1px solid var(--demo-border, ${NAV_INDICATOR.nav.borderColor})`,
         borderRadius: NAV_INDICATOR.nav.radius,
       }}
     >
@@ -576,9 +576,9 @@ export function NavIndicator({
           position: "absolute",
           height: ink ? thickness * 4 : thickness,
           borderRadius: ink ? thickness * 2 : thickness,
-          background: NAV_INDICATOR.indicator.color,
+          background: `var(--demo-green, ${NAV_INDICATOR.indicator.color})`,
           boxShadow: glow
-            ? `0 0 ${NAV_INDICATOR.indicator.glowBlurNear}px ${NAV_INDICATOR.indicator.glowNear}, 0 0 ${NAV_INDICATOR.indicator.glowBlurFar}px ${NAV_INDICATOR.indicator.glowFar}`
+            ? `0 0 ${NAV_INDICATOR.indicator.glowBlurNear}px var(--demo-glow, ${NAV_INDICATOR.indicator.glowNear}), 0 0 ${NAV_INDICATOR.indicator.glowBlurFar}px var(--demo-glow, ${NAV_INDICATOR.indicator.glowFar})`
             : "none",
           pointerEvents: "none",
           zIndex: 2,

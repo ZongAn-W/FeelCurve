@@ -8,7 +8,6 @@ const REPO_ISSUES = REPO_URL + "/issues";
 
 const copy = {
   zh: {
-    kicker: "FAQ",
     title: "常见问题",
     note: "有其他问题或建议？",
     link: "去 GitHub 提 Issue →",
@@ -36,7 +35,6 @@ const copy = {
     ],
   },
   en: {
-    kicker: "FAQ",
     title: "Common questions",
     note: "Something else?",
     link: "Open an issue on GitHub →",
@@ -74,7 +72,6 @@ export function FaqSection() {
       <div className={`shell ${styles.inner}`}>
         <div className={styles.layout}>
           <header className={styles.head}>
-            <p className={styles.kicker}>{content.kicker}</p>
             <h2 id="faq-title">{content.title}</h2>
             <p className={styles.note}>
               {content.note}{" "}

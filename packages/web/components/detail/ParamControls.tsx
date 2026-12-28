@@ -1,6 +1,7 @@
 "use client";
 
-import { useId, type CSSProperties } from "react";
+import { effectPresets, matchPreset } from "@/content/effects/presets";
+import { useMemo, useId, type CSSProperties } from "react";
 import { useLocale } from "@/components/providers/Providers";
 import {
   paramDisplay,
@@ -22,7 +23,7 @@ type ParamControlsProps = {
   onImmediateChange?: (patch: Params) => void;
   onDragStart?: () => void;
   onDragEnd?: () => void;
-  onReset: () => void;
+  onPreset: (values: Params) => void;
   onShare: () => void;
   shareStatus: ShareStatus;
 };
@@ -34,12 +35,14 @@ export function ParamControls({
   onImmediateChange,
   onDragStart,
   onDragEnd,
-  onReset,
+  onPreset,
   onShare,
   shareStatus,
 }: ParamControlsProps) {
   const { locale, t } = useLocale();
   const panelId = useId();
+  const presets = useMemo(() => effectPresets(spec), [spec]);
+  const selected = matchPreset(spec, params, presets);
 
   const numbers = spec.params.filter(
     (param): param is NumberParam => param.kind === "number",
@@ -55,7 +58,7 @@ export function ParamControls({
     <section className={styles.panel} aria-labelledby={`${panelId}-title`}>
       <div className={styles.header}>
         <h2 id={`${panelId}-title`}>{t.detail.params}</h2>
-        <button type="button" onClick={onReset} className={styles.reset}>
+        <button type="button" onClick={() => onPreset(presets[1].params)} className={styles.reset}>
           {t.detail.reset}
         </button>
       </div>
@@ -64,6 +67,24 @@ export function ParamControls({
           ? "边调边看，提示词同步更新。"
           : "Adjust the sliders; the prompt updates live."}
       </p>
+
+      <div className={styles.presetHeader}>
+        <span>{t.detail.presets}</span>
+        <span role="status">{selected ? selected.label[locale] : t.detail.custom}</span>
+      </div>
+      <div className={styles.presets} role="group" aria-label={t.detail.presets}>
+        {presets.map(({ id, label, params: values }) => (
+          <button
+            type="button"
+            key={id}
+            data-preset={id}
+            aria-pressed={selected?.id === id}
+            onClick={() => onPreset(values)}
+          >
+            {label[locale]}
+          </button>
+        ))}
+      </div>
 
       <div className={styles.numbers}>
         {numbers.map((param) => {
