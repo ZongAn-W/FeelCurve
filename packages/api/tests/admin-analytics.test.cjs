@@ -57,12 +57,16 @@ test('admin analytics: permissions, events, totals, history, exports', async (t)
   const login = async (email, password) => fetch(base + '/auth/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, password }) });
 
   // 1. Unauthenticated, normal user, admin.
-  assert.equal((await fetch(base + '/admin/overview')).status, 401);
+  const unauthAdmin = await fetch(base + '/admin/overview');
+  assert.equal(unauthAdmin.status, 401);
+  assert.equal(unauthAdmin.headers.get('cache-control'), 'private, no-store');
   const userLogin = await login('user@example.com', 'UserPass-For-Test-Only');
   assert.equal(userLogin.status, 200);
   const userCookie = cookieFrom(userLogin);
   assert.ok(userCookie);
-  assert.equal((await fetch(base + '/admin/overview', { headers: { cookie: userCookie } })).status, 403);
+  const forbiddenAdmin = await fetch(base + '/admin/overview', { headers: { cookie: userCookie } });
+  assert.equal(forbiddenAdmin.status, 403);
+  assert.equal(forbiddenAdmin.headers.get('cache-control'), 'private, no-store');
   const adminLogin = await login('admin@example.com', 'AdminPass-For-Test-Only');
   assert.equal(adminLogin.status, 200);
   const adminBody = await adminLogin.json();

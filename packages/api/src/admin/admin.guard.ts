@@ -2,7 +2,7 @@ import { CanActivate, ExecutionContext, ForbiddenException, Injectable, Unauthor
 import { JwtService } from "@nestjs/jwt";
 import { PrismaService } from "../prisma/prisma.service";
 import { readVerifiedSession } from "../auth/session";
-import type { Request } from "express";
+import type { Request, Response } from "express";
 
 /** Admin authorization is re-checked against the database on every request. */
 @Injectable()
@@ -10,7 +10,10 @@ export class AdminGuard implements CanActivate {
   constructor(private readonly jwt: JwtService, private readonly prisma: PrismaService) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    const request = context.switchToHttp().getRequest<Request & { userId?: string }>();
+    const http = context.switchToHttp();
+    const request = http.getRequest<Request & { userId?: string }>();
+    // Also covers 401/403 responses thrown before a controller handler runs.
+    http.getResponse<Response>().setHeader("Cache-Control", "private, no-store");
     const session = await readVerifiedSession(request, this.jwt, this.prisma);
     if (!session) {
       // A stale or revoked session is treated as unauthenticated rather than as a valid login.
