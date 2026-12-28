@@ -11,7 +11,7 @@ import {
   readCatalogParams,
 } from "@/lib/effect-catalog";
 import { EffectGrid } from "./EffectGrid";
-import { useCopyCounts } from "@/lib/prompt-copies";
+import { useUsageCounts } from "@/lib/prompt-copies";
 import styles from "./EffectLibrary.module.css";
 
 const copy = {
@@ -56,7 +56,7 @@ const groupCounts = Object.fromEntries(
   ]),
 );
 
-const sortOptions = ["recommended", "recent", "copies", "name"] as const;
+const sortOptions = ["recommended", "recent", "uses", "name"] as const;
 type Sort = (typeof sortOptions)[number];
 
 function SortPicker({ value, labels, onChange }: {
@@ -172,7 +172,7 @@ export function EffectLibrary() {
   const content = copy[locale];
   const filters = readCatalogParams(useSearchParams());
   const { query, group, sort, batches } = filters;
-  const counts = useCopyCounts();
+  const { counts, mcp } = useUsageCounts();
   const { visible, total } = getCatalogResults(liveModules, filters, locale, counts);
   const searchRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -312,7 +312,7 @@ export function EffectLibrary() {
                 )}
               </div>
               <SortPicker
-                labels={{ ...content, copies: t.effects.mostCopied }}
+                labels={{ ...content, uses: t.effects.mostUsed }}
                 value={sort}
                 onChange={(next) => update({ sort: next === "recommended" ? "" : next })}
               />
@@ -321,7 +321,7 @@ export function EffectLibrary() {
 
           <div id="effect-results" className={styles.results}>
             {total > 0 ? (
-              <EffectGrid modules={visible} counts={counts} />
+              <EffectGrid modules={visible} counts={counts} mcp={mcp} />
             ) : (
               <div className={styles.empty}>
                 <h2>{content.emptyTitle}</h2>

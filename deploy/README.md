@@ -2,6 +2,14 @@
 
 当前同时部署前端展示站与登录 API，访问地址为 https://feelcurve.com（HTTP 自动跳转到 HTTPS）。Web 运行在 127.0.0.1:3000，登录 API 运行在 127.0.0.1:3001；账号数据保存在独立目录 `/opt/feelcurve-data/feelcurve.db`。
 
+## 提示词使用统计
+
+公开的 `GET /api/effects/usage` 按动效返回网页复制 `web`、MCP 获取 `mcp` 和两者之和 `counts`。MCP 没有记录的动效按零次计算。原 `/copies` 接口只统计网页复制，旧的 `sort=copies` 链接仍有效，新的排序使用 `sort=uses`。
+
+在已部署网页复制统计的数据库上，先通过 SQLite 在线备份并检查备份完整性，再执行 `packages/api/prisma/changes/20261228_mcp_usage.sql`。只添加 McpPromptUse 表，保留原始和有效复制数。先更新 API 并检查 usage，再更新 Web。回退时先切回 Web 再切回 API，保留新表。
+
+Web 仅在设置 `FEELCURVE_USAGE_PORT` 时，才会在成功返回提示词后向本机 API 上报一次。PM2 设置为 3001。Next 必须仅监听回环地址，前置代理必须覆盖 X-Real-IP，禁止向公网转发 `/api/internal/`。服务仅接受本机直连的内部请求。按北京时间、动效、出口 IP 和客户端类别生成当日标记，和网页分开去重。类别取自客户端声明或 User-Agent，无法识别时归入 other。来源不代表已验证的客户端身份。统计表不保存原始 IP、完整客户端标识、查询或提示词。McpPromptUse.count 为实际收到的次数，effectiveCount 为去重后的次数。上报失败不重试。
+
 ## 提示词复制统计
 
 原有 SQLite 库由 Prisma db push 管理。先用 SQLite 在线备份接口备份生产库，确认备份的 integrity_check 返回 ok。在独立的 API 发布目录运行 prisma generate 和 npm run build。没有 PromptCopy 表时先执行 prisma/changes/20261227_prompt_copy.sql。已有 PromptCopy 表但没有 effectiveCount 字段时，在同一事务内执行 prisma/changes/20261228_daily_copies.sql。已按新版 schema 建库的环境跳过这两步。不要重置数据库。

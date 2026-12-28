@@ -138,9 +138,10 @@ export const dict = {
       building: "开发中",
       open: "打开效果",
       tune: "调参",
-      mostCopied: "最多复制",
-      copyRule: "同一动效每人每天计一次，按北京时间计算",
-      copies: (value: string) => "已复制 " + value + (value.endsWith("万") || value.endsWith("亿") ? "次" : " 次"),
+      mostUsed: "使用最多",
+      usageRule: "按北京时间每天分别去重。网页按账号或浏览器，MCP 按出口 IP 和客户端类别。",
+      sources: (web: string, mcp: string) => "网页复制 " + web + " 次 · MCP 获取 " + mcp + " 次",
+      uses: (value: string) => "已使用 " + value + (value.endsWith("万") || value.endsWith("亿") ? "次" : " 次"),
       replay: "重播预览",
       empty: "更多效果正在制作中",
     },
@@ -412,9 +413,10 @@ export const dict = {
       building: "BUILDING",
       open: "Open effect",
       tune: "Tune",
-      mostCopied: "Most copied",
-      copyRule: "One copy per person per effect each day, Beijing time",
-      copies: (value: string) => value + (value === "1" ? " copy" : " copies"),
+      mostUsed: "Most used",
+      usageRule: "Counted daily by account or browser on the web and by IP and client type for MCP, using Beijing time.",
+      sources: (web: string, mcp: string) => "Web copies " + web + " · MCP requests " + mcp,
+      uses: (value: string) => value + (value === "1" ? " use" : " uses"),
       replay: "Replay preview",
       empty: "More effects in the works",
     },
@@ -556,14 +558,14 @@ export const dict = {
 
 export type Dictionary = (typeof dict)["zh"];
 
-export function formatCopies(count: number, locale: Locale) {
+export function formatUses(count: number, locale: Locale) {
   const language = locale === "zh" ? "zh-CN" : "en-US";
   const exact = count.toLocaleString(language);
   const number = count < 10_000 ? exact : count.toLocaleString(language, {
     notation: "compact", maximumFractionDigits: 1,
   });
-  const copies = dict[locale].effects.copies;
-  return { number, label: copies(number), full: copies(exact) };
+  const uses = dict[locale].effects.uses;
+  return { number, label: uses(number), full: uses(exact) };
 }
 
 export function getDict(locale: Locale): Dictionary {

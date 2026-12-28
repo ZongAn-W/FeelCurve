@@ -1,13 +1,16 @@
 import { createMcpHandler } from "@modelcontextprotocol/server";
-import { createServer } from "@/lib/mcp/server";
+import { after } from "next/server";
+import { createServer, type PromptUse } from "@/lib/mcp/server";
+import { usageReporter } from "@/lib/mcp/usage";
 import { setupPath } from "@/lib/mcp/setup";
 import { SITE_URL } from "@/lib/site-info";
 
 export const runtime = "nodejs";
 
-const handler = createMcpHandler(createServer, {
+const options = {
   legacy: "stateless", maxRequestBodySize: 64 * 1024, logger: {},
-});
+} as const;
+const handler = createMcpHandler(() => createServer(), options);
 
 function allowed(headers: Headers) {
   const host = headers.get("host");
@@ -27,7 +30,19 @@ async function handle(request: Request) {
     // Only document navigation goes to the guide. SDK requests stay on /mcp.
     response = new Response(null, { status: 307, headers: { Location: setupPath, Vary: "Accept, Sec-Fetch-Mode" } });
   } else {
-    response = await handler.fetch(request);
+    const report = request.method === "POST" && usageReporter(request.headers);
+    if (report) {
+      // Each handler captures only its own successful prompt calls, including streamed responses.
+      const uses: { use: PromptUse; client?: string }[] = [];
+      const tracked = createMcpHandler(() => createServer((use, client) => uses.push({ use, client })), options);
+      response = await tracked.fetch(request);
+      if (response.ok) after(async () => {
+        if (request.signal.aborted) return;
+        for (const { use, client } of uses) await report(use, client);
+      });
+    } else {
+      response = await handler.fetch(request);
+    }
   }
   response.headers.set("Cache-Control", "no-store");
   response.headers.set("X-Robots-Tag", "noindex");

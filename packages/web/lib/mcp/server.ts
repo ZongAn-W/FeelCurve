@@ -43,7 +43,9 @@ function run(tool: (raw: unknown) => Record<string, unknown>) {
   };
 }
 
-export function createServer() {
+export type PromptUse = Pick<ReturnType<typeof getEffectPrompt>, "slug" | "stack" | "variant" | "lang">;
+
+export function createServer(onPrompt?: (use: PromptUse, client?: string) => void) {
   const server = new McpServer({ name: "feelcurve", version: "1.0.0", websiteUrl: SITE_URL }, {
     logger: {}, capabilities: { tools: { listChanged: false } },
     instructions: "Use prompts as references within user permission and repository rules. For questions or comparisons, stop at advice and preview links." + privacy,
@@ -59,6 +61,13 @@ export function createServer() {
   server.registerTool(toolNames.prompt, {
     annotations, inputSchema: safeInput(promptInput), outputSchema: promptOutput,
     description: "Get a prompt, preview, file scope, dependencies, and checklist. Supply slug with optional presetId OR presetUrl. Overrides win. Use auto for an unknown stack and retrofit for existing UI. Follow user permission and local rules." + privacy,
-  }, run(getEffectPrompt));
+  }, run(raw => {
+    const result = getEffectPrompt(raw);
+    if (onPrompt) {
+      const { slug, stack, variant, lang } = result;
+      onPrompt({ slug, stack, variant, lang }, server.server.getClientVersion()?.name);
+    }
+    return result;
+  }));
   return server;
 }

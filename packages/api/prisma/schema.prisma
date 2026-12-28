@@ -78,3 +78,18 @@ model PromptCopyDay {
 
   @@id([day, marker])
 }
+
+// Successful MCP prompt retrievals. Client is a fixed category, never a user agent.
+model McpPromptUse {
+  slug           String
+  stack          String
+  variant        String
+  lang           String
+  client         String
+  count          Int      @default(0)
+  effectiveCount Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@id([slug, stack, variant, lang, client])
+}

@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useLocale } from "@/components/providers/Providers";
 import { AuthApiError } from "@/lib/auth";
-import { useCopyCounts } from "@/lib/prompt-copies";
+import { useUsageCounts } from "@/lib/prompt-copies";
 import { CopyCount } from "@/components/ui/CopyCount";
 import {
   fetchEffectReactions,
@@ -63,7 +63,7 @@ function HeartIcon({ filled }: { filled: boolean }) {
 
 export function ReactionButtons({ slug }: { slug: string }) {
   const { t, locale } = useLocale();
-  const counts = useCopyCounts(slug);
+  const { counts, mcp } = useUsageCounts();
   const { user, loading: authLoading, refresh } = useAuth();
   const router = useRouter();
   const [state, setState] = useState<EffectReactions | null>(null);
@@ -175,7 +175,7 @@ export function ReactionButtons({ slug }: { slug: string }) {
         {state ? <span className={styles.count}>{state.likeCount}</span> : null}
       </button>
 
-      <CopyCount count={counts[slug]} locale={locale} />
+      <CopyCount count={counts[slug]} mcp={mcp[slug]} locale={locale} />
 
       {error ? (
         <p className={styles.error} role="alert">

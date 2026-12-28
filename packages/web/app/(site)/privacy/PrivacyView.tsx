@@ -31,7 +31,7 @@ export function PrivacyView() {
             </h1>
             <p className={styles.updated}>
               {zh ? "最近更新：" : "Last updated: "}
-              <time dateTime="2026-12-27">2026-12-27</time>
+              <time dateTime="2026-12-28">2026-12-28</time>
             </p>
             <div className={styles.backlinks}>
               <Link href="/">{zh ? "回首页" : "Home"}</Link>
@@ -98,13 +98,16 @@ export function PrivacyView() {
               <section className={styles.section}>
                 <span className={styles.sectionNum}>03</span>
                 <div>
-                  <h2>提示词复制与访问统计</h2>
+                  <h2>提示词使用与访问统计</h2>
                   <div className={styles.body}>
                     <p>
-                      本站按动效、技术栈、版本和语言汇总成功复制提示词的次数。页面展示和排序时，同一动效每天只计你首次成功的复制，北京时间零点后可再次计入。修改参数、切换技术栈、版本或语言后再复制，也遵循这条规则。复制源码、复制参数链接和导出不计入。
+                      公开的使用次数和排序包含两项，分别是网页复制提示词和通过 MCP 成功获取提示词。两项按动效分别去重，每天从北京时间零点开始计算。切换参数、技术栈、版本或语言不会重复计入。搜索、查看详情、复制源码或参数链接、导出和失败的请求都不计入。
                     </p>
                     <p>
-                      登录时按账号去重，未登录时按浏览器去重。首次复制时，浏览器会在本地保存一个随机编号，清除网站数据即可移除。服务器用当天日期、动效和账号或浏览器编号生成临时标记，在次日或之后的首次复制时清理过期标记。复制统计表不保存账号或浏览器编号原文。服务器会在内存中短暂使用 IP 地址和请求编号来限流和过滤重复请求。我们不收集提示词正文、你输入的代码或剪贴板内容。
+                      MCP 无需登录。我们按出口 IP 和客户端类别估算每天的使用次数。共用网络和同类客户端的用户可能只计一次。统计表只保存按动效、技术栈、版本、语言和客户端类别汇总的次数及当日去重标记，不保存原始 IP、完整客户端标识、搜索词或提示词正文。使用次数表示已获取提示词，无法确认是否在项目中采用。
+                    </p>
+                    <p>
+                      网页复制在登录时按账号去重，未登录时按浏览器去重。首次复制时，浏览器会在本地保存一个随机编号，清除网站数据即可移除。服务器用当天日期、动效和账号或浏览器编号生成临时标记，在次日或之后的首次复制时清理过期标记。复制统计表不保存账号或浏览器编号原文。服务器会在内存中短暂使用 IP 地址和请求编号来限流和过滤重复请求。我们不收集提示词正文、你输入的代码或剪贴板内容。
                     </p>
                     <p>
                       本站使用 Umami Cloud
@@ -252,13 +255,16 @@ export function PrivacyView() {
               <section className={styles.section}>
                 <span className={styles.sectionNum}>03</span>
                 <div>
-                  <h2>Prompt Copies and Site Analytics</h2>
+                  <h2>Prompt Usage and Site Analytics</h2>
                   <div className={styles.body}>
                     <p>
-                      We track successful prompt copies by effect, stack, variant, and language. Only your first successful copy of each effect per day counts toward public totals and rankings. Each day starts at midnight Beijing time. Changing parameters, stacks, variants, or languages doesn’t change this limit. Copying code or preset links and exporting prompts don’t count.
+                      Public totals and rankings include successful prompt copies on the web and successful prompt retrievals through MCP. Each source counts separately for each effect, with a new day starting at midnight Beijing time. Changing settings, stacks, variants, or languages does not add another use. Searches, detail views, code or link copies, exports, and failed requests do not count.
                     </p>
                     <p>
-                      We count once per account when you’re signed in and once per browser otherwise. On your first copy, your browser stores a random ID locally. You can remove it by clearing site data. The server combines the date, effect, and account or browser ID to create a temporary marker. We remove expired markers on the next copy after midnight. Copy statistics don’t store the original IDs. The server briefly uses IP addresses and request IDs in memory to limit traffic and filter out duplicates. We don’t collect prompt text, code you enter, or clipboard contents.
+                      MCP requires no sign-in. We estimate daily uses by public IP address and client type. People sharing both may count as one. Usage tables store totals by effect, stack, variant, language, and client type, along with temporary daily markers. They exclude raw IP addresses, full client identifiers, search terms, and prompt text. A use means someone retrieved a prompt. We cannot tell whether they implemented it.
+                    </p>
+                    <p>
+                      On the web, we count once per account when you’re signed in and once per browser otherwise. On your first copy, your browser stores a random ID locally. You can remove it by clearing site data. The server combines the date, effect, and account or browser ID to create a temporary marker. We remove expired markers on the next copy after midnight. Copy statistics don’t store the original IDs. The server briefly uses IP addresses and request IDs in memory to limit traffic and filter out duplicates. We don’t collect prompt text, code you enter, or clipboard contents.
                     </p>
                     <p>
                       We use Umami Cloud to count page views, recording paths, referrers, browser/OS, country or region, and{" "}
