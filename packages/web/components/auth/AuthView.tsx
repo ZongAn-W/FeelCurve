@@ -14,6 +14,7 @@ type AuthMode = "login" | "register";
 
 const ERROR_KEY_BY_CODE: Record<string, keyof Dictionary["auth"]> = {
   INVALID_CREDENTIALS: "errorInvalidCredentials",
+  TOO_MANY_ATTEMPTS: "errorTooManyAttempts",
   EMAIL_TAKEN: "errorEmailTaken",
   WEAK_PASSWORD: "errorWeakPassword",
   INVALID_EMAIL: "errorInvalidEmail",

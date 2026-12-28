@@ -20,6 +20,27 @@ PromptCopy.count 保留历史数据，继续累计通过校验的实际复制次
 
 PromptCopyDay 按日期、动效和身份生成临时标记，跨日后首次写入时清理。登录后首次复制会沿用这台浏览器当天未关联账号的游客记录。清除本地数据或换浏览器可能让游客重复计入。单进程内每个 IP 每分钟最多提交 30 次，窗口内按动效和请求编号去重。服务重启会重置限流窗口，数据库里的当日标记仍有效。新增动效时同步更新 packages/api/src/copies/catalog.ts 并先发布 API。
 
+## 管理员后台与第一方统计
+
+后台地址为 `/admin`，复用现有邮箱登录；未登录跳转到 `/login?next=/admin`，普通账号访问时显示无访问权限。权限来自 `User.isAdmin`，每个 `/api/admin/*` 请求都由 API 校验会话版本和数据库中的管理员标记。管理员账号只能用服务器上的脚本创建，仓库没有公开的管理员注册接口。
+
+1. 先在线备份 SQLite 并执行 `PRAGMA integrity_check`，保存到 `/opt/feelcurve-data/` 下独立的备份文件。
+2. 在独立的 API 发布目录安装依赖、执行 `npx prisma generate` 与 `npm run build`。对生产库在事务中执行 `packages/api/prisma/changes/20261228_admin_analytics.sql`；该迁移只新增列、表和索引，不修改 `PromptCopy`、`PromptCopyDay`、`McpPromptUse` 的已有行。回退 API 目录时保留新表和新列。
+3. 重启 `feelcurve-api`。在 Nginx 的 HTTPS server 中为 `/api/admin/` 与 `/api/analytics/` 增加转发到 `127.0.0.1:3001` 的 location，保留 `X-Real-IP $remote_addr`；`/api/internal/` 不对外转发。修改后执行 `nginx -t` 再 reload，并保留配置备份。
+4. 更新 Web 并确认 `feelcurve-web` 的环境变量 `FEELCURVE_USAGE_PORT=3001`。MCP 协议调用、工具调用和页面访问分别上报到本机 API；上报失败不会影响页面、复制和 MCP 响应。
+5. 在 API 目录运行 `node scripts/admin-account.cjs create --email <独立登录邮箱> --out <仅当前用户可读的凭据文件>` 创建独立管理员。脚本生成 32 位随机密码，用 bcrypt 12 轮保存；凭据文件权限为 0600，目录为 0700。`reset-password --email <邮箱> --out <文件>` 重置密码并撤销旧会话，`disable`/`enable` 撤销或恢复管理员权限，`list` 只列出管理员账号。不要把凭据文件放进 Web 目录、发布包或 Git。
+6. 管理员可在后台“系统设置”修改密码；修改后会话版本加一，其他浏览器里的旧会话立即失效。
+
+明细统计从迁移执行后收到的第一条事件开始，开始时间显示在后台概览与系统设置。更早的总量仍从 `PromptCopy` 与 `McpPromptUse` 读取，按总量减明细得到历史汇总；后台不会为历史总量生成事件，也不会把它们平摊到日期或地区。
+
+页面访问由第一方脚本记录，排除 `/admin`、API、静态资源、健康检查、自动测试和自动化客户端；MCP 协议请求只进入 MCP 调用统计。PV 按页面首次加载、刷新、客户端路由切换与前进后退计数，查询参数变化不计为新访问。UV 使用浏览器本地随机编号经服务端 HMAC 生成的匿名标记，按日期范围去重，不能把每日 UV 相加。会话按 30 分钟无活动切分，有效停留时长按前台可见时间的心跳累加，单次心跳最多计入 30 秒。
+
+地区由 `ip2region` 离线库在 API 进程内换算，只使用 Nginx 传入的可信 `X-Real-IP`；私网、回环、保留地址和无法识别的前缀记为未知。统计表不保存原始 IP、完整 User-Agent 或带查询参数的来源地址。ip2region 数据随 npm 包发布，商用前需按项目方当前许可条款确认授权范围；离线库只适合近似省级和主要城市判断。
+
+明细保留策略为 90 天。`node scripts/analytics-maintenance.cjs` 只做只读统计；加 `--prune --yes` 才分批清理超过 90 天的 `UsageEvent`、`PageViewEvent`、`McpCallEvent` 与旧 `VisitSession`，不会删除 `PromptCopy`、`PromptCopyDay`、`McpPromptUse` 和每日汇总。后台不会自动清理，执行前先做 SQLite 在线备份。
+
+可选环境变量 `ANALYTICS_SALT` 用于匿名访客标记的 HMAC，未设置时回退到 `JWT_SECRET`。更换后旧的匿名标记不再匹配。
+
 ## 登录后端上线记录（2026-11-11 已执行）
 
 - API 独立目录 `/opt/feelcurve-api`，不随 Web 发布目录切换。PM2 进程 `feelcurve-api`：`cwd=/opt/feelcurve-api`、`node dist/main.js`、端口 3001、`--max-memory-restart 300M`；`pm2 save` 已包含该进程。

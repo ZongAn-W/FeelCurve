@@ -1,13 +1,20 @@
 "use client";
 
 import Link from "next/link";
+import { useLayoutEffect } from "react";
 import { useLocale } from "@/components/providers/Providers";
 import { TopBar } from "@/components/site/TopBar";
+import { markNotFound } from "@/lib/page-analytics";
 import styles from "./not-found.module.css";
 
 export function NotFoundView() {
   const { locale } = useLocale();
   const zh = locale === "zh";
+
+  // Runs before the parent layout tracker so a missing effect is recorded as a 404, not a normal view.
+  useLayoutEffect(() => {
+    markNotFound(window.location.pathname);
+  }, []);
 
   return (
     <div className={styles.page}>

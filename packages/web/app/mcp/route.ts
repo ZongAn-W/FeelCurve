@@ -1,7 +1,7 @@
 import { createMcpHandler } from "@modelcontextprotocol/server";
 import { after } from "next/server";
-import { createServer, type PromptUse } from "@/lib/mcp/server";
-import { usageReporter } from "@/lib/mcp/usage";
+import { createServer, type McpTelemetryEvent, type PromptUse } from "@/lib/mcp/server";
+import { clientFallback, clientType, telemetryReporter, usageReporter, type McpTelemetryBatch } from "@/lib/mcp/usage";
 import { setupPath } from "@/lib/mcp/setup";
 import { SITE_URL } from "@/lib/site-info";
 
@@ -21,6 +21,14 @@ function allowed(headers: Headers) {
     (local && origin === "http://" + host && origin === process.env.FEELCURVE_MCP_LOCAL_ORIGIN);
 }
 
+async function readBody(request: Request): Promise<unknown> {
+  try {
+    return JSON.parse(await request.clone().text());
+  } catch {
+    return null;
+  }
+}
+
 async function handle(request: Request) {
   let response: Response;
   if (!allowed(request.headers)) {
@@ -32,13 +40,46 @@ async function handle(request: Request) {
   } else {
     const report = request.method === "POST" && usageReporter(request.headers);
     if (report) {
-      // Each handler captures only its own successful prompt calls, including streamed responses.
+      const telemetry = telemetryReporter(request.headers);
+      const fallback = clientFallback(request.headers);
+      const started = Date.now();
+      const bodyPromise = readBody(request);
+      // Each handler captures only its own successful prompt calls and tool metadata.
       const uses: { use: PromptUse; client?: string }[] = [];
-      const tracked = createMcpHandler(() => createServer((use, client) => uses.push({ use, client })), options);
+      const calls: { event: McpTelemetryEvent; client?: string }[] = [];
+      const tracked = createMcpHandler(() => createServer(
+        (use, client) => uses.push({ use, client }),
+        (event, client) => calls.push({ event, client }),
+      ), options);
       response = await tracked.fetch(request);
-      if (response.ok) after(async () => {
+      const ok = response.ok;
+      if (ok) after(async () => {
         if (request.signal.aborted) return;
-        for (const { use, client } of uses) await report(use, client);
+        try {
+          for (const { use, client } of uses) await report(use, client);
+        } catch {
+          // Usage reporting never affects the MCP response.
+        }
+        try {
+          const events: McpTelemetryBatch[] = calls.map(({ event, client }) => ({
+            kind: "tool", ...event, client: client ? clientType(client) : fallback,
+          }));
+          const body = await bodyPromise;
+          const messages: unknown[] = Array.isArray(body) ? body : [body];
+          for (const item of messages) {
+            if (!item || typeof item !== "object") continue;
+            const message = item as { method?: unknown; error?: unknown };
+            const method = typeof message.method === "string" ? message.method : "";
+            let mapped: "initialize" | "tools_list" | "other" | null = null;
+            if (method === "initialize") mapped = "initialize";
+            else if (method === "tools/list") mapped = "tools_list";
+            else if (method && method !== "tools/call" && method !== "ping" && !method.startsWith("notifications/")) mapped = "other";
+            if (mapped) events.push({ kind: "protocol", method: mapped, client: fallback, success: ok && !message.error, durationMs: Date.now() - started });
+          }
+          if (telemetry && events.length > 0) await telemetry(events);
+        } catch {
+          // Telemetry is optional and never retried.
+        }
       });
     } else {
       response = await handler.fetch(request);

@@ -7,7 +7,8 @@ export type CopySurface =
   | "library_card"
   | "effect_desktop"
   | "effect_mobile"
-  | "prompt_panel";
+  | "prompt_panel"
+  | "other";
 
 /** Only the public prompt metadata is sent; never the prompt text itself. */
 export type CopyAnalytics = {

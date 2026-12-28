@@ -44,7 +44,7 @@ export class CopiesController {
   @HttpCode(200)
   async record(@Param("slug") slug: string, @Body() body: unknown, @Req() request: Request) {
     const userId = await readSessionUserId(request, this.jwt);
-    return this.copies.record(slug, body, clientAddress(request), userId);
+    return this.copies.record(slug, body, clientAddress(request), userId, { userAgent: request.get("user-agent") ?? undefined });
   }
 }
 
