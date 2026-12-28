@@ -8,6 +8,10 @@ export const exportTypes = {
 };
 export type ExportFormat = keyof typeof exportTypes;
 
+export function effectResourcePath(slug: string, resource: "prompt.md" | "spec.json" | "" = "") {
+  return `/effects/${slug}${resource && `/${resource}`}`;
+}
+
 // Always start with a clean path. Only known parameters and public choices travel.
 export function publicEffectUrl(
   origin: string,
@@ -15,8 +19,17 @@ export function publicEffectUrl(
   state: EffectPageState,
   resource: "prompt.md" | "spec.json" | "" = "",
 ) {
-  const path = `/effects/${spec.slug}${resource && `/${resource}`}`;
+  const path = effectResourcePath(spec.slug, resource);
   return buildEffectUrl(path, spec, state, origin);
+}
+
+export function promptTarget(spec: PromptModule["spec"], stack: EffectPageState["stack"], variant: EffectPageState["variant"]) {
+  const target = stack === "auto" ? null : spec.stacks[stack];
+  const mode = variant === "retrofit" ? "existing" : target ? "create" : "auto";
+  return {
+    fileScope: { mode, files: mode === "create" && target ? target.files : [] },
+    dependencies: target?.deps ?? [],
+  };
 }
 
 export function publicEffectSpec(
@@ -27,8 +40,6 @@ export function publicEffectSpec(
   const { spec, buildPrompt } = module;
   const { stack, variant, promptLang: lang } = state;
   const params = normalizeParams(spec, state.params);
-  const target = stack === "auto" ? null : spec.stacks[stack];
-  const mode = variant === "retrofit" ? "existing" : target ? "create" : "auto";
   return {
     schemaVersion: 1,
     slug: spec.slug,
@@ -38,8 +49,7 @@ export function publicEffectSpec(
     variant,
     lang,
     presetUrl: publicEffectUrl(origin, module, state),
-    fileScope: { mode, files: mode === "create" && target ? target.files : [] },
-    dependencies: target?.deps ?? [],
+    ...promptTarget(spec, stack, variant),
     checklist: spec.checklist[lang],
     verification: { ...spec.verified, note: spec.verified.note?.[lang] },
     // Never forward the original state or reuse the on-screen retrofit prompt.

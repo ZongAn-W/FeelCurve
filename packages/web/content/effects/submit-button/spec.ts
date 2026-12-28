@@ -203,7 +203,7 @@ export const submitButtonSpec: EffectSpec = {
   },
   checklist: {
     zh: [
-      "四段时长与 `breathe` 开关全部由 props 驱动，默认值严格等于 spec：300 / 280 / 460 / 900 ms，宽度 236px、高度 54px；每轮点击锁定当轮时长和结果，运行中调参不重启计时，回弹不超过成功停留。",
+      "四段时长与 `breathe` 开关全部由 props 驱动，取值与当前设置一致，宽度 236px、高度 54px；每轮点击锁定当轮时长和结果，运行中调参不重启计时，回弹不超过成功停留。",
       "在 60–80ms 采样点都能看到严格处于起止之间的中间帧：收起阶段标签透明度介于 1 与 0，成功阶段对勾描边介于 0 与 1，没有瞬跳。",
       "回到 idle 的结束帧没有残留：标签恢复 opacity 1、scale 1，虚线环与对勾层已卸载，按钮上没有遗留的行内 transform。",
       "整个三段过程中按钮父容器的 boundingBox 完全不变（宽度锁在 236px），只有按钮内部的 transform 与颜色在动，页面不抖动。",
@@ -212,7 +212,7 @@ export const submitButtonSpec: EffectSpec = {
       "零 console 报错；卸载或复位后所有 timeout 与动画都被清理，没有遗留的定时器或动画帧。",
     ],
     en: [
-      "All four durations and the `breathe` flag are driven by props and default exactly to spec: 300 / 280 / 460 / 900 ms, width 236px, height 54px. Each click locks its own timings and result, mid-run slider changes do not restart the clock, and bounce never outlasts the success hold.",
+      "All four durations and the `breathe` flag are driven by props and match the selected settings, width 236px, height 54px. Each click locks its own timings and result, mid-run slider changes do not restart the clock, and bounce never outlasts the success hold.",
       "At a 60–80ms sample every intermediate value sits strictly between its endpoints: the label's opacity between 1 and 0 while shrinking, the check's stroke between 0 and 1 while drawing — never a jump cut.",
       "The end frame back at idle has no leftovers: label opacity 1 and scale 1, the ring and check layers unmounted, and no inline transform left on the button.",
       "The button's parent container keeps the exact same bounding box through all three stages (236px locked width); only transforms and colors inside the button move, so the page never jitters.",

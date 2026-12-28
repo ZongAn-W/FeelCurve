@@ -112,3 +112,24 @@ JSON 的 `schemaVersion` 为 1。`fileScope.mode` 为 `create` 时，`files` 列
 - **健康检查**：`GET /api/health` 返回 `200` 及 `{ status: "ok", timestamp, uptime }`，响应头为 `Cache-Control: no-store`。
 - **访问统计（Umami）**：配置在 `packages/web/lib/analytics-config.ts`，默认关闭；仅记录页面访问和 `copy_prompt` 公开元数据（`slug`、`surface`、`stack`、`variant`、`lang`），不采集提示词正文或用户粘贴的源码。
 - **错误上报（Sentry）**：配置在 `packages/web/lib/telemetry.ts`，默认关闭；构建期关闭 source map 上传，无 token 时构建不报错。
+
+## 6. 详情页预设、使用指南与公开目录
+
+详情页通过 `content/effects/presets.ts` 把两组覆盖值分别应用到规格默认值。先校验键名、类型、范围和步进，再规范化并检查三档是否重复。选中状态由所有参数推导，URL 继续使用实际值。首页卡片仍由 `cardPresetQuery` 处理。文字和列表演示在切换档位时取消尚未执行的滑块更新，一次提交完整配置。
+
+`content/effects/guides.ts` 保存双语场景、限制、调参建议、接入说明和人工推荐。`lib/effect-guide.ts` 在服务端检查参数与目标，从已发布规格取名称。静态页面仅传当前页数据，相关链接不预取其他工作台。切换界面语言时重新选择文案，技术栈和提示词版本通过 `promptTarget` 与导出的文件范围、依赖同步。源码页签的 React 依赖仍来自构建时的清单。
+
+`GET /catalog.json` 由 `app/catalog.json/route.ts` 静态生成。可在本地运行 `curl http://127.0.0.1:3000/catalog.json`，发布地址为 [公开目录](https://feelcurve.com/catalog.json)。每次构建更新，客户端复用前需重新验证。目录版本 1 允许新增字段，破坏兼容性的变更需升级版本。内容按 livePromptModules 顺序组装，不读取请求信息。浏览分组排除 all，原始交互类型和中英文检索词保持不变。每项附一条场景摘要、完整预设、相关 slug 和实际实测状态。参数、提示词目标和链接用法见 [README](../README.md#编程助手读取动效)。
+
+生产构建后在另一终端启动本地站点，再从仓库根目录执行以下验收。脚本读取真实目录并在本地访问链接，浏览器截图和下载保存在 output 目录。
+
+```powershell
+npm run start --workspace @feelcurve/web -- -H 127.0.0.1 -p 3158
+```
+
+```powershell
+$env:VERIFY_BASE="http://127.0.0.1:3158"
+node packages/web/scripts/verify-p1-http.mjs
+node packages/web/scripts/verify-p1.mjs
+node packages/web/scripts/verify-p0.mjs
+```

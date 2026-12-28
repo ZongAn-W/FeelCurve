@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import type { EffectSpec } from "@/content/effects/types";
 import { effectCopy, homeCopy, libraryCopy, type SearchCopy } from "@/content/seo";
 import { shareImage, SITE_NAME, SITE_URL } from "./site-info";
+import { dict } from "./i18n";
+import { setupPath } from "./mcp/setup";
 
 export type SearchPage = {
   url: string;
@@ -11,6 +13,13 @@ export type SearchPage = {
 
 export const homePage: SearchPage = { url: SITE_URL + "/", name: SITE_NAME, copy: homeCopy };
 export const libraryPage: SearchPage = { url: SITE_URL + "/effects", name: "效果库", copy: libraryCopy };
+export const mcpPage: SearchPage = {
+  url: SITE_URL + setupPath, name: "FeelCurve MCP",
+  copy: {
+    zh: { title: `FeelCurve MCP · ${dict.zh.mcp.title}`, description: dict.zh.mcp.intro },
+    en: { title: `FeelCurve MCP · ${dict.en.mcp.title}`, description: dict.en.mcp.intro },
+  },
+};
 
 export function effectPage(spec: EffectSpec): SearchPage {
   const copy = effectCopy[spec.slug];

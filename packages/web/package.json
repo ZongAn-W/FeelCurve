@@ -13,13 +13,16 @@
     "record:hero-demo": "node scripts/record-hero-demo.mjs"
   },
   "dependencies": {
+    "@modelcontextprotocol/server": "^2.6.0",
     "@sentry/nextjs": "^11.11.0",
     "motion": "^14.6.0",
     "next": "^16.4.6",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@modelcontextprotocol/client": "^2.6.0",
     "@tailwindcss/postcss": "^4.3.3",
     "@types/node": "^22.10.0",
     "@types/react": "^19.2.0",

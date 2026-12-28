@@ -357,3 +357,47 @@
   color: var(--ink);
   box-shadow: var(--workbench-selection-shadow);
 }
+
+.presetHeader {
+  display: flex;
+  justify-content: space-between;
+  margin: 16px 2px 6px;
+  color: var(--ink-secondary);
+  font-size: 12.5px;
+}
+
+.presets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  background: var(--surface-subtle);
+  padding: 4px;
+  border-radius: 14px;
+}
+
+.presets button {
+  min-height: 40px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  cursor: pointer;
+}
+
+.presets button:hover {
+  background: var(--surface);
+}
+
+.presets button[aria-pressed="true"] {
+  background: var(--workbench-selected);
+  color: var(--ink);
+  box-shadow: var(--workbench-selection-shadow);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-weight: 600;
+}
+
+.presets button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}

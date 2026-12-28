@@ -5,6 +5,7 @@ import { useLocale } from "@/components/providers/Providers";
 import { BrandMark } from "@/components/ui/BrandMark";
 import { livePromptModules } from "@/content/effects/prompt-modules";
 import { effectGroups } from "@/lib/effect-catalog";
+import { setupPath } from "@/lib/mcp/setup";
 import { ICP_LICENSE, ICP_LICENSE_URL, REPO_URL, SITE_NAME } from "@/lib/site-info";
 import styles from "./SiteFooter.module.css";
 
@@ -17,6 +18,7 @@ const copy = {
       about: "关于",
     },
     resources: [
+      { label: "动效目录 (JSON)", href: "/catalog.json" },
       { label: "GitHub 仓库", href: REPO_URL },
       { label: "提示词导出说明", href: `${REPO_URL}#readme` },
       { label: "更新日志", href: `${REPO_URL}/commits/main` },
@@ -33,6 +35,7 @@ const copy = {
       about: "About",
     },
     resources: [
+      { label: "Effect catalog (JSON)", href: "/catalog.json" },
       { label: "GitHub repository", href: REPO_URL },
       { label: "Prompt export guide", href: `${REPO_URL}#readme` },
       { label: "Changelog", href: `${REPO_URL}/commits/main` },
@@ -97,6 +100,7 @@ export function SiteFooter() {
             <div>
               <h3>{content.columns.resources}</h3>
               <ul>
+                <li><Link href={setupPath}>{t.nav.mcp}</Link></li>
                 {content.resources.map((item) => (
                   <li key={item.label}>
                     <a

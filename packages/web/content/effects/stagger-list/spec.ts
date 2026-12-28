@@ -206,8 +206,8 @@ export const staggerListSpec: EffectSpec = {
   checklist: {
     zh: [
       "每行的时长、上浮距离、行间隔与延迟封顶值都和当前参数完全一致（默认 320ms / 12px / 30ms / 8），延迟严格等于 min(index, cap) × stagger。",
-      "开启新增行入场后，在 6 行后追加两行（默认间隔 30ms），新行的延迟分别为 0 与 30ms，原 6 行立即保持可见且没有动画 class 或内联延迟。",
-      "重排、修改标题或说明、父组件重渲染都不重播旧行；20 行列表的延迟仍按 min(顺序, 8) × stagger 封顶。每行在 animationend 或 animationcancel 时只清理自己，移除动画 class 与内联延迟；末行中途删除和空列表都安全结束，新增内容自然增高时不产生其他位移。",
+      "开启新增行入场后，在 6 行后追加两行，新行的延迟分别为 0 与 min(1, cap) × stagger，原 6 行立即保持可见且没有动画 class 或内联延迟。",
+      "重排、修改标题或说明、父组件重渲染都不重播旧行；20 行列表的延迟仍按 min(顺序, cap) × stagger 封顶。每行在 animationend 或 animationcancel 时只清理自己，移除动画 class 与内联延迟；末行中途删除和空列表都安全结束，新增内容自然增高时不产生其他位移。",
       "在入场后 60–80ms 采样，已经开始的行都严格处于起点与终点之间（opacity 0–1、translateY 0–rise），没有跳帧或先闪出最终态。",
       "「重播」按钮用新 key 重新挂载，整组（包括已添加的行）从头再来，按钮可聚焦，Enter / Space 能触发，焦点环可见（2px lime，外扩 3px）。",
       "prefers-reduced-motion 下不播动画、没有位移、不保留内联延迟，初次显示与后来新增的行在首帧都是最终态。",
@@ -215,8 +215,8 @@ export const staggerListSpec: EffectSpec = {
     ],
     en: [
       "Every row uses exactly the configured duration, rise and stagger (defaults 320ms / 12px / 30ms / 8), with delay strictly `min(index, cap) × stagger`.",
-      "With added-row entrances on, adding two rows after six (30ms stagger) gives the new rows delays of 0 and 30ms; the original six stay visible at once with no animation class or inline delay.",
-      "Reordering, editing titles or metadata and parent re-renders never replay existing rows; a 20-row list still caps delay at `min(order, 8) × stagger`. Each row cleans only itself on `animationend` or `animationcancel`, removing its animation class and inline `animation-delay`; a last-row removal mid-flight and an empty list settle safely, and added rows grow the list naturally without shifting other geometry during one entrance.",
+      "With added-row entrances on, adding two rows after six gives the new rows delays of 0 and min(1, cap) × stagger; the original six stay visible at once with no animation class or inline delay.",
+      "Reordering, editing titles or metadata and parent re-renders never replay existing rows; a 20-row list still caps delay at `min(order, cap) × stagger`. Each row cleans only itself on `animationend` or `animationcancel`, removing its animation class and inline `animation-delay`; a last-row removal mid-flight and an empty list settle safely, and added rows grow the list naturally without shifting other geometry during one entrance.",
       "Sampling 60–80ms after the entrance starts, every row that has started is strictly between its start and end state (opacity 0–1, translateY 0–rise) — nothing pops or flashes the end state.",
       "The Replay button remounts with a new key and restarts the whole group, including rows added through the demo; it is focusable, fires on Enter / Space and keeps a visible 2px lime focus ring at a 3px offset.",
       "prefers-reduced-motion: no animation, no offset and no inline delay; the first paint and newly added rows are all at their final state.",

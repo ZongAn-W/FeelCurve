@@ -28,7 +28,7 @@ const reduce = (page, enabled) => page.emulateMediaFeatures([
 
 async function visit(page, path, lang, selector) {
   const response = await page.goto(base + path, { waitUntil: "domcontentloaded" });
-  assert.ok(response.ok() || response.status() === 304, path);
+  assert.equal(response.status(), 200, path);
   await page.waitForSelector(selector, { visible: true });
   await page.waitForFunction((lang) => document.documentElement.lang.startsWith(lang), {}, lang);
   await page.evaluate(() => document.fonts.ready);
@@ -49,6 +49,8 @@ async function swipe(page, element) {
 
 async function verify(lang, mobile) {
   const page = await browser.newPage();
+  // Each locale must fetch the production HTML, even after a previous visit.
+  await page.setCacheEnabled(false);
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (message) => {
     if (/hydrat/i.test(message.text()) && message.type() === "error") errors.push(message.text());

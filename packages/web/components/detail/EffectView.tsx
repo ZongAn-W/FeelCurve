@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTheme } from "@/components/providers/Providers";
+import { GuideNotes, RelatedEffects } from "./EffectGuide";
+import type { PageGuide } from "@/lib/effect-guide";
 import { ParamControls } from "@/components/detail/ParamControls";
 import { PromptPanel } from "@/components/detail/PromptPanel";
 import { CopyButton } from "@/components/ui/CopyButton";
@@ -44,6 +46,7 @@ type EffectViewProps = {
   slug: string;
   sourceCode: string;
   dependencies: SourceDependencies;
+  guide: PageGuide | null;
 };
 
 export function EffectView({ slug, ...source }: EffectViewProps) {
@@ -55,6 +58,7 @@ export function EffectView({ slug, ...source }: EffectViewProps) {
 function EffectWorkbench({
   module,
   sourceCode,
+  guide,
   dependencies,
 }: Omit<EffectViewProps, "slug"> & { module: EffectModule }) {
   const { spec, Demo } = module;
@@ -92,12 +96,13 @@ function EffectWorkbench({
       locale,
     );
     setParams(state.params);
+    commitDemoParams(state.params);
     setStack(state.stack);
     setVariant(state.variant);
     setPromptLang(state.promptLang);
     explicitPromptLangRef.current = explicitPromptLang;
     setReady(true);
-  }, [spec, locale]);
+  }, [spec, locale, commitDemoParams]);
 
   useEffect(() => {
     if (!ready || explicitPromptLangRef.current) return;
@@ -137,12 +142,13 @@ function EffectWorkbench({
     [spec],
   );
 
-  const handleReset = useCallback(() => {
+  const applyPreset = useCallback((values: Params) => {
     interactedRef.current = true;
-    const next = defaultParams(spec);
+    const same = spec.params.every(({ key }) => params[key] === values[key]);
+    const next = same ? params : values;
     setParams(next);
     commitDemoParams(next);
-  }, [spec, commitDemoParams]);
+  }, [spec, params, commitDemoParams]);
 
   const updateImmediately = useCallback(
     (patch: Params) => {
@@ -430,7 +436,7 @@ function EffectWorkbench({
               onImmediateChange={updateImmediately}
               onDragStart={beginDrag}
               onDragEnd={endDrag}
-              onReset={handleReset}
+              onPreset={applyPreset}
               onShare={handleShare}
               shareStatus={shareStatus}
             />
@@ -458,6 +464,8 @@ function EffectWorkbench({
           </div>
         </div>
 
+        {guide && <GuideNotes guide={guide} spec={spec} stack={stack} variant={variant} />}
+
         <section
           className={styles.documentation}
           aria-label={locale === "zh" ? "规格与使用说明" : "Specs and guidance"}
@@ -465,7 +473,7 @@ function EffectWorkbench({
           <details className={styles.disclosure}>
             <summary>{t.detail.specTitle}</summary>
             <div className={styles.disclosureBody}>
-              <p>{spec.description[locale]}</p>
+              <p><strong>{t.detail.example}</strong> · {spec.description[locale]}</p>
               <dl className={styles.specGrid}>
                 {specRows.map((row) => (
                   <div key={row.label}>
@@ -494,26 +502,9 @@ function EffectWorkbench({
               </p>
             </div>
           </details>
-
-          <details className={styles.disclosure}>
-            <summary>
-              {locale === "zh"
-                ? "提示词如何还原这个效果"
-                : "How the prompt recreates this effect"}
-            </summary>
-            <div className={styles.disclosureBody}>
-              <p>{t.detail.fidelity.subtitle}</p>
-              <dl className={styles.guidance}>
-                {t.detail.fidelity.items.map((item) => (
-                  <div key={item.title}>
-                    <dt>{item.title}</dt>
-                    <dd>{item.desc}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-          </details>
         </section>
+
+        {guide && <RelatedEffects guide={guide} />}
       </main>
 
       <SiteFooter />

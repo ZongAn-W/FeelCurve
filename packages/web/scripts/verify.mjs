@@ -247,8 +247,8 @@ try {
     links.map((link) => link.textContent?.trim()),
   );
   check(
-    "top nav includes the effect library",
-    navOrder.join("|") === "Home|Effects|Method|About",
+    "top nav includes the effect library and MCP",
+    navOrder.join("|") === "Home|Effects|MCP|Method|About",
     navOrder.join("|"),
   );
   const navType = await page.$eval("header nav a", (link) => {

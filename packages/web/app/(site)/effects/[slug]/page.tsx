@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { effectGuide } from "@/lib/effect-guide";
 import { EffectView } from "@/components/detail/EffectView";
 import { effectModules, getEffectModule } from "@/content/effects/registry";
 import { sourceDependencies } from "@/lib/source-dependencies";
@@ -42,7 +43,12 @@ export default async function EffectPage({
   return (
     <>
       {module.spec.status === "live" && <PageSeo page={effectPage(module.spec)} />}
-      <EffectView slug={slug} sourceCode={sourceCode} dependencies={sourceDependencies(module.spec)} />
+      <EffectView
+        slug={slug}
+        sourceCode={sourceCode}
+        dependencies={sourceDependencies(module.spec)}
+        guide={module.spec.status === "live" ? effectGuide(slug) : null}
+      />
     </>
   );
 }

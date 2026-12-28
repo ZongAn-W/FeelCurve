@@ -6,12 +6,12 @@ import { liveModules } from "../content/effects/registry";
 import { effectCopy } from "../content/seo";
 import { shareImage, SITE_URL } from "../lib/site-info";
 import {
-  effectPage, homePage, libraryPage, pageMetadata,
+  effectPage, homePage, libraryPage, mcpPage, pageMetadata,
   serializeStructuredData, siteVerification,
 } from "../lib/seo";
 
 const effects = liveModules.map(({ spec }) => effectPage(spec));
-const pages = [homePage, libraryPage, ...effects];
+const pages = [homePage, libraryPage, mcpPage, ...effects];
 
 test("each live effect has its own search copy in both languages", () => {
   assert.deepEqual(Object.keys(effectCopy).sort(), liveModules.map(({ spec }) => spec.slug).sort());
@@ -36,6 +36,7 @@ test("robots and sitemap lead to the same clean URLs as search and social metada
   const expected = [
     SITE_URL + "/",
     SITE_URL + "/effects",
+    SITE_URL + "/mcp/setup",
     ...liveModules.map(({ spec }) => SITE_URL + "/effects/" + spec.slug),
   ];
   assert.deepEqual(sitemap().map(({ url }) => url), expected);
