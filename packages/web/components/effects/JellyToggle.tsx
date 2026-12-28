@@ -412,9 +412,9 @@ export function JellyToggle({
           borderStyle: "solid",
           borderWidth: JELLY.track.border,
           backgroundColor: on
-            ? JELLY.trackOn.background
-            : JELLY.trackOff.background,
-          borderColor: on ? JELLY.trackOn.border : JELLY.trackOff.border,
+            ? `var(--demo-green-soft, ${JELLY.trackOn.background})`
+            : `var(--demo-switch-track, ${JELLY.trackOff.background})`,
+          borderColor: on ? `var(--demo-green-line, ${JELLY.trackOn.border})` : `var(--demo-border, ${JELLY.trackOff.border})`,
           transition: instantColors
             ? "none"
             : `background-color ${JELLY.colorMs}ms ease, border-color ${JELLY.colorMs}ms ease`,
@@ -431,8 +431,8 @@ export function JellyToggle({
           top: JELLY.knob.inset,
           borderRadius: JELLY.knob.radius,
           transformOrigin: origin,
-          backgroundColor: on ? JELLY.knobOn.background : JELLY.knobOff.background,
-          boxShadow: on ? JELLY.knob.onShadow : JELLY.knob.shadow,
+          backgroundColor: on ? `var(--demo-green, ${JELLY.knobOn.background})` : `var(--demo-panel, ${JELLY.knobOff.background})`,
+          boxShadow: `var(--demo-switch-shadow, ${on ? JELLY.knob.onShadow : JELLY.knob.shadow})`,
           transition: instantColors
             ? "none"
             : `background-color ${JELLY.colorMs}ms ease, box-shadow ${JELLY.colorMs}ms ease`,

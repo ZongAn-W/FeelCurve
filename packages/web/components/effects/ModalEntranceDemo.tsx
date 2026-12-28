@@ -50,8 +50,8 @@ const CARD_STYLE: CSSProperties = {
   height: MODAL_ENTRANCE.demo.stageHeight,
   padding: 16,
   borderRadius: 16,
-  border: "1px solid rgba(237, 238, 240, 0.08)",
-  background: "#0c0e11",
+  border: "1px solid var(--demo-border, rgba(237, 238, 240, 0.08))",
+  background: "var(--demo-panel, #0c0e11)",
   overflow: "hidden",
   boxSizing: "border-box",
   display: "flex",
@@ -64,7 +64,7 @@ const OPEN_BUTTON_STYLE: CSSProperties = {
   alignSelf: "flex-start",
   padding: "8px 14px",
   borderRadius: 9,
-  border: "1px solid rgba(201, 244, 90, 0.4)",
+  border: "1px solid var(--demo-green-line, rgba(201, 244, 90, 0.4))",
   background: "#c9f45a",
   color: "#07080a",
   fontSize: 12.5,
@@ -110,13 +110,13 @@ export default function ModalEntranceDemo({
         gap: 10,
       }}
     >
-      <div style={CARD_STYLE}>
+      <div className="demoSurface" style={CARD_STYLE}>
         <h3
           style={{
             margin: 0,
             fontSize: 16,
             fontWeight: 600,
-            color: "#edeef0",
+            color: "var(--demo-text, #edeef0)",
             letterSpacing: "-0.01em",
           }}
         >
@@ -132,10 +132,10 @@ export default function ModalEntranceDemo({
                 gap: 8,
                 padding: "7px 10px",
                 borderRadius: 9,
-                border: "1px solid rgba(237, 238, 240, 0.06)",
-                background: "rgba(237, 238, 240, 0.03)",
+                border: "1px solid var(--demo-border, rgba(237, 238, 240, 0.06))",
+                background: "var(--demo-inset, rgba(237, 238, 240, 0.03))",
                 fontSize: 11.5,
-                color: "#9a9ca1",
+                color: "var(--demo-muted, #9a9ca1)",
               }}
             >
               <span
@@ -144,7 +144,7 @@ export default function ModalEntranceDemo({
                   width: 6,
                   height: 6,
                   borderRadius: 999,
-                  background: "rgba(201, 244, 90, 0.65)",
+                  background: "var(--demo-green, rgba(201, 244, 90, 0.65))",
                   flexShrink: 0,
                 }}
               />
@@ -182,9 +182,9 @@ export default function ModalEntranceDemo({
               onClick={() => setOpen(false)}
               style={{
                 ...DIALOG_BUTTON_BASE,
-                background: "rgba(237, 238, 240, 0.06)",
-                border: "1px solid rgba(237, 238, 240, 0.14)",
-                color: "#edeef0",
+                background: "var(--demo-inset, rgba(237, 238, 240, 0.06))",
+                border: "1px solid var(--demo-border, rgba(237, 238, 240, 0.14))",
+                color: "var(--demo-text, #edeef0)",
               }}
             >
               {copy.cancel}
@@ -195,7 +195,7 @@ export default function ModalEntranceDemo({
               style={{
                 ...DIALOG_BUTTON_BASE,
                 background: "#c9f45a",
-                border: "1px solid rgba(201, 244, 90, 0.4)",
+                border: "1px solid var(--demo-green-line, rgba(201, 244, 90, 0.4))",
                 color: "#07080a",
               }}
             >

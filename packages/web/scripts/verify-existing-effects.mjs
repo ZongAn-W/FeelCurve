@@ -50,11 +50,11 @@ page.on("pageerror", (error) => pageErrors.push(error.message));
 let currentPage = "/";
 const failures = [];
 
-async function setLocale(locale) {
-  await page.evaluate((value) => {
+async function setLocale(locale, theme = "dark") {
+  await page.evaluate((value, mode) => {
     localStorage.setItem("fc-locale", value);
-    localStorage.setItem("fc-theme", "dark");
-  }, locale);
+    localStorage.setItem("fc-theme", mode);
+  }, locale, theme);
 }
 
 async function setReducedMotion(reduce) {
@@ -150,6 +150,42 @@ try {
   await page.goto(base, { waitUntil: "domcontentloaded" });
   await setLocale("en");
   await setReducedMotion(false);
+
+  await test("demo surfaces follow the site theme and the local preview switch", async () => {
+    const panels = [
+      "[data-demo=digit-roller] > div",
+      "[data-stagger-index]",
+      "[data-demo=nav-indicator] [role=tabpanel]",
+      "[data-demo=modal-entrance] > div",
+      "[data-demo=theme-reveal] [data-theme]",
+    ];
+    const isLight = (selector) => page.$eval(selector, (node) => {
+      const rgb = getComputedStyle(node).backgroundColor.match(/[0-9]+/g);
+      return rgb.slice(0, 3).every((channel) => Number(channel) > 200);
+    });
+    for (const mode of ["dark", "light"]) {
+      await setLocale("en", mode);
+      await visit("/effects?batches=3", "[data-effect-card] [data-stage-theme=" + mode + "]");
+      await page.waitForSelector("[data-demo=theme-reveal] [data-theme=" + mode + "]");
+      for (const selector of panels) {
+        assert.equal(await isLight(selector), mode === "light", mode + " " + selector);
+      }
+      const backgrounds = await page.evaluate(() =>
+        ["[data-demo=magnetic-button] button", "[data-skeleton-card]"].map(
+          (selector) => getComputedStyle(document.querySelector(selector)).backgroundColor,
+        ),
+      );
+      assert.deepEqual(backgrounds, mode === "light"
+        ? ["rgb(255, 255, 255)", "rgb(255, 255, 255)"]
+        : ["rgb(242, 240, 233)", "rgb(18, 21, 26)"]);
+    }
+    await visit("/effects/digit-roller", "[data-stage-theme=light]");
+    assert.ok(await isLight(panels[0]));
+    await clickText("main", "Dark");
+    await page.waitForSelector("[data-stage-theme=dark]");
+    assert.equal(await isLight(panels[0]), false);
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), "light");
+  });
 
   // Both languages, every old detail page and its generated prompt.
   for (const locale of ["en", "zh"]) {

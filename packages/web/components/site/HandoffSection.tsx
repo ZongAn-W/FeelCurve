@@ -8,7 +8,6 @@ const FEATURED = "magnetic-button";
 
 const copy = {
   zh: {
-    kicker: "怎么用",
     title: "贴进你常用的 AI 工具",
     subtitle: "支持新建组件、精简内联、改造现有组件三种模式，按场景选就行。",
     cards: [
@@ -45,7 +44,6 @@ const copy = {
     ctaHint: "点进详情页调两组参数，复制粘贴试一下效果。",
   },
   en: {
-    kicker: "Usage",
     title: "Paste into your AI coding tool",
     subtitle: "Pick Full for a new component, Compact for inline edits, or Retrofit to add motion to existing code.",
     cards: [
@@ -91,7 +89,6 @@ export function HandoffSection() {
     <section className={styles.section} aria-labelledby="handoff-title">
       <div className={`shell ${styles.inner}`}>
         <header className={styles.head}>
-          <p className={styles.kicker}>{content.kicker}</p>
           <h2 id="handoff-title">{content.title}</h2>
           <p className={styles.subtitle}>{content.subtitle}</p>
         </header>

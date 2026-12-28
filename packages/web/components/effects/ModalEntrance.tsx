@@ -24,11 +24,11 @@ const STYLES = `
   transition: background-color 120ms ease, color 120ms ease;
 }
 .fc-modal-close:hover {
-  background: ${MODAL_ENTRANCE.closeButton.hoverBackground};
-  color: ${MODAL_ENTRANCE.panel.titleColor};
+  background: var(--demo-inset, ${MODAL_ENTRANCE.closeButton.hoverBackground});
+  color: var(--demo-text, ${MODAL_ENTRANCE.panel.titleColor});
 }
 .fc-modal-close:focus-visible {
-  outline: 2px solid ${MODAL_ENTRANCE.closeButton.focusColor};
+  outline: 2px solid var(--demo-green, ${MODAL_ENTRANCE.closeButton.focusColor});
   outline-offset: 2px;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -254,7 +254,7 @@ export function ModalEntrance({
         alignItems: "center",
         justifyContent: "center",
         padding: 16,
-        background: MODAL_ENTRANCE.overlay.background,
+        background: `var(--demo-overlay, ${MODAL_ENTRANCE.overlay.background})`,
         opacity: active ? 1 : 0,
         transition: `opacity ${scrimMs}ms ${MODAL_ENTRANCE.easing.overlay}`,
         pointerEvents: active ? "auto" : "none",
@@ -277,12 +277,12 @@ export function ModalEntrance({
           width: "100%",
           maxWidth: MODAL_ENTRANCE.panel.width,
           boxSizing: "border-box",
-          background: MODAL_ENTRANCE.panel.background,
-          border: `1px solid ${MODAL_ENTRANCE.panel.borderColor}`,
+          background: `var(--demo-panel, ${MODAL_ENTRANCE.panel.background})`,
+          border: `1px solid var(--demo-border, ${MODAL_ENTRANCE.panel.borderColor})`,
           borderRadius: MODAL_ENTRANCE.panel.radius,
           padding: MODAL_ENTRANCE.panel.padding,
-          boxShadow: MODAL_ENTRANCE.panel.shadow,
-          color: MODAL_ENTRANCE.panel.titleColor,
+          boxShadow: `var(--demo-shadow, ${MODAL_ENTRANCE.panel.shadow})`,
+          color: `var(--demo-text, ${MODAL_ENTRANCE.panel.titleColor})`,
           opacity: active ? 1 : 0,
           transform: active
             ? "translateY(0px) scale(1)"
@@ -307,7 +307,7 @@ export function ModalEntrance({
             border: 0,
             borderRadius: 8,
             background: "transparent",
-            color: MODAL_ENTRANCE.closeButton.color,
+            color: `var(--demo-muted, ${MODAL_ENTRANCE.closeButton.color})`,
             cursor: "pointer",
           }}
         >
@@ -329,7 +329,7 @@ export function ModalEntrance({
               fontSize: 15,
               fontWeight: 600,
               lineHeight: 1.4,
-              color: MODAL_ENTRANCE.panel.titleColor,
+              color: `var(--demo-text, ${MODAL_ENTRANCE.panel.titleColor})`,
             }}
           >
             {title}
@@ -342,7 +342,7 @@ export function ModalEntrance({
               margin: "6px 0 0",
               fontSize: 12.5,
               lineHeight: 1.6,
-              color: MODAL_ENTRANCE.panel.bodyColor,
+              color: `var(--demo-muted, ${MODAL_ENTRANCE.panel.bodyColor})`,
             }}
           >
             {description}

@@ -1,3 +1,18 @@
+.page {
+  --workbench-selected: #fff;
+  --workbench-rim: #18191e25;
+  --workbench-secondary: #565b66;
+  --workbench-chip: #e7e9ed;
+  --workbench-selection-shadow: inset 0 0 0 1px var(--workbench-rim), 0 1px 3px #0002;
+}
+
+:global([data-theme="dark"]) .page {
+  --workbench-selected: #39393f;
+  --workbench-rim: #ffffff20;
+  --workbench-secondary: #b9b9c1;
+  --workbench-chip: #25252b;
+}
+
 .main {
   width: 100%;
   max-width: calc(var(--shell-max) + (var(--page-pad) * 2));
@@ -63,7 +78,7 @@
 }
 
 .altName {
-  color: var(--faint);
+  color: var(--workbench-secondary);
   font-family: var(--font-mono);
   font-size: 12px;
   font-weight: 500;
@@ -74,9 +89,9 @@
   align-items: center;
   border: 1px solid var(--border);
   border-radius: 999px;
-  background: var(--surface-subtle);
+  background: var(--workbench-chip);
   padding: 2px 9px;
-  color: var(--muted);
+  color: var(--workbench-secondary);
   font-size: 11px;
   font-weight: 500;
 }
@@ -151,7 +166,7 @@
   height: 28px;
   border-radius: 6px;
   padding: 0 10px;
-  color: var(--muted);
+  color: var(--workbench-secondary);
   font-size: 12px;
   font-weight: 500;
   line-height: 1;
@@ -160,14 +175,16 @@
     box-shadow 130ms ease;
 }
 
-.segmented button:hover {
+.segmented button:hover,
+.stageToggle button:hover {
   color: var(--ink);
 }
 
-.segmented button[aria-pressed="true"] {
-  background: var(--surface);
+.segmented button[aria-pressed="true"],
+.stageToggle button[aria-pressed="true"] {
+  background: var(--workbench-selected);
   color: var(--ink);
-  box-shadow: var(--shadow-xs);
+  box-shadow: var(--workbench-selection-shadow);
 }
 
 /* --- Two-column Workbench ------------------------------------------- */
@@ -250,16 +267,10 @@
   height: 24px;
   border-radius: 5px;
   padding: 0 9px;
-  color: var(--muted);
+  color: var(--workbench-secondary);
   font-size: 11.5px;
   font-weight: 500;
   transition: background-color 120ms ease, color 120ms ease;
-}
-
-.stageToggle button[aria-pressed="true"] {
-  background: var(--surface);
-  color: var(--ink);
-  box-shadow: var(--shadow-xs);
 }
 
 .stage {
@@ -529,14 +540,10 @@
 .crumbs { color: var(--faint); font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.02em; }
 .topHeader { margin-top: 22px; padding-bottom: 26px; border-bottom-color: rgba(125, 217, 255, 0.14); }
 .titleLine h1 { font-size: clamp(34px, 4.4vw, 62px); letter-spacing: -0.055em; }
-.altName { color: var(--accent); }
-.statusBadge { border-color: var(--accent-border); background: var(--accent-soft); color: var(--accent); }
-.statusVerified { border-color: rgba(216, 255, 93, 0.3); background: rgba(216, 255, 93, 0.1); color: var(--primary); }
 .tagline { margin-top: 10px; font-size: 15px; }
 .selectWrap select { border-color: var(--accent-border); border-radius: 999px; background: var(--surface); }
 .segmented { border-color: var(--accent-border); border-radius: 999px; background: var(--surface-subtle); }
 .segmented button { border-radius: 999px; }
-.segmented button[aria-pressed="true"] { background: var(--primary); color: var(--primary-fg); box-shadow: 0 8px 18px -12px rgba(216, 255, 93, 0.9); }
 .previewCard, .documentation, .panel { border-color: var(--accent-border); box-shadow: var(--shadow-card); }
 .previewCard { border-radius: 24px; background: var(--surface); padding: 10px; }
 .previewHeader { padding: 8px 10px 12px; }
@@ -604,7 +611,8 @@
   border-left: 0;
   border-radius: 10px;
   padding: 12px 14px;
-  background: var(--accent-soft);
+  background: var(--workbench-chip);
+  color: var(--ink-secondary);
 }
 
 .guidance > div {
@@ -651,11 +659,6 @@
 }
 :global([data-theme="dark"]) .stageToggle {
   background: #131316;
-}
-:global([data-theme="dark"]) .stageToggle button[aria-pressed="true"] {
-  background: #2c2c34;
-  color: var(--ink);
-  box-shadow: none;
 }
 :global([data-theme="dark"]) .disclosure {
   background: #131316;

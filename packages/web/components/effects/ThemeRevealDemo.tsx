@@ -111,19 +111,23 @@ const STAGE_CSS = `
 .tr-chip[data-view-transitions="no"] { color: var(--color-ink); }
 `;
 
-export function ThemeRevealDemo({
-  params,
-  locale,
-}: {
+type ThemeRevealDemoProps = {
   params: Params;
   locale: Locale;
-}) {
+  stageTheme?: ThemeRevealTheme;
+};
+
+export function ThemeRevealDemo(props: ThemeRevealDemoProps) {
+  return <ThemePreview key={props.stageTheme} {...props} />;
+}
+
+function ThemePreview({ params, locale, stageTheme = C.themes.dark }: ThemeRevealDemoProps) {
   const zh = locale === "zh";
   const duration = readNumber(params, "duration", C.defaults.duration);
   const fromClick = readBool(params, "fromClick", C.defaults.fromClick);
   const fade = readBool(params, "fade", C.defaults.fade);
   const [stage, setStage] = useState<HTMLDivElement | null>(null);
-  const [theme, setTheme] = useState<ThemeRevealTheme>(C.themes.dark);
+  const [theme, setTheme] = useState<ThemeRevealTheme>(stageTheme);
   const [supported, setSupported] = useState<boolean | null>(null);
 
   useEffect(() => {

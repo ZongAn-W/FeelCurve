@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { SkeletonShimmer } from "@/components/effects/SkeletonShimmer";
 import {
   SKELETON_SHIMMER,
@@ -266,11 +266,13 @@ export function SkeletonShimmerDemo({
   params,
   locale,
   compact = false,
+  stageTheme = "dark",
   preview,
 }: {
   params: Params;
   locale: Locale;
   compact?: boolean;
+  stageTheme?: SkeletonTone;
   preview?: DemoPreview;
 }) {
   const duration = readNumber(params, "duration", C.defaults.duration);
@@ -284,12 +286,14 @@ export function SkeletonShimmerDemo({
   );
 
   const [loaded, setLoaded] = useState(false);
-  const [tone, setTone] = useState<SkeletonTone>("dark");
+  const [tone, setTone] = useState<SkeletonTone>(stageTheme);
+  useEffect(() => setTone(stageTheme), [stageTheme]);
   const zh = locale === "zh";
 
   return (
     <div
       data-demo="skeleton-shimmer"
+      data-tone={tone}
       data-compact={compact || undefined}
       className={
         compact

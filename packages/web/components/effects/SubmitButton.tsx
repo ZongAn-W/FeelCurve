@@ -29,6 +29,7 @@ export type SubmitButtonProps = {
   /** resolve the submit as a failure instead of a success */
   simulateError?: boolean;
   locale?: Locale;
+  light?: boolean;
   className?: string;
   /** fired once the success / error frame is reached */
   onSettled?: (result: "success" | "error") => void;
@@ -44,6 +45,7 @@ export function SubmitButton({
   successMs = SUBMIT.defaults.successMs,
   breathe = SUBMIT.defaults.breathe,
   simulateError = false,
+  light = false,
   locale = "zh",
   className = "",
   onSettled,
@@ -147,18 +149,18 @@ export function SubmitButton({
       ? {
           backgroundColor: SUBMIT.success.background,
           borderColor: SUBMIT.success.border,
-          color: SUBMIT.success.color,
+          color: light ? "#126738" : SUBMIT.success.color,
         }
       : phase === "error"
         ? {
             backgroundColor: SUBMIT.failure.background,
             borderColor: SUBMIT.failure.border,
-            color: SUBMIT.failure.color,
+            color: light ? "#b42318" : SUBMIT.failure.color,
           }
         : {
             backgroundColor: SUBMIT.idle.background,
             borderColor: SUBMIT.idle.border,
-            color: SUBMIT.idle.color,
+            color: light ? "#192232" : SUBMIT.idle.color,
           };
 
   return (
@@ -257,14 +259,14 @@ export function SubmitButton({
               cx={RING_CENTER}
               cy={RING_CENTER}
               r={RING_RADIUS}
-              stroke={SUBMIT.ring.track}
+              stroke={light ? "#dbe5d2" : SUBMIT.ring.track}
               strokeWidth={SUBMIT.ring.stroke}
             />
             <circle
               cx={RING_CENTER}
               cy={RING_CENTER}
               r={RING_RADIUS}
-              stroke="#c9f45a"
+              stroke={light ? "#407317" : "#c9f45a"}
               strokeWidth={SUBMIT.ring.stroke}
               strokeLinecap="round"
               strokeDasharray={`${SUBMIT.ring.dash} ${SUBMIT.ring.gap}`}

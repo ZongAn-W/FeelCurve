@@ -8,7 +8,7 @@
 
 项目拆分为两个独立 workspace：
 
-- **`@feelcurve/web`（Next.js 16 App Router）**：纯静态/SSG 为主的动效展示与提示词工作台。所有动效渲染、参数调节、弹簧物理曲线计算和提示词拼装都在浏览器本地完成，不依赖后端即可完整运行。
+- **`@feelcurve/web`（Next.js 16 App Router）**：以静态生成为主的动效展示与提示词工作台。预览、调参、复制和下载都在浏览器本地完成。Next.js 也提供按参数读取 Markdown 和 JSON 的只读接口，无需调用账号服务。
 - **`@feelcurve/api`（NestJS 11 + Prisma 6 + SQLite）**：轻量账号与认证服务，负责邮箱注册/登录、GitHub OAuth 和 `fc_session` 会话签发。
 
 ### 生产环境路由分流
@@ -42,6 +42,23 @@ EffectSpec + 当前 Params
 
 ---
 
+### 当前配置导出和 AI 读取
+
+详情页继续静态生成。浏览器下载和只读 GET 接口共用 `lib/effect-export.ts`。读取链接指向 Markdown，同一查询也可以读取 JSON。两个接口只提供已发布的动效，按 `lib/effect-url.ts` 还原参数，返回 UTF-8 正文，并设置 `no-store` 和 `noindex`。
+
+- `/effects/magnetic-button/prompt.md?pull=32&stack=vue&variant=full&lang=en`
+- `/effects/magnetic-button/spec.json?pull=32&stack=vue&variant=full&lang=en`
+
+JSON 的 `schemaVersion` 为 1。`fileScope.mode` 为 `create` 时，`files` 列出目标技术栈允许创建的文件。通用模式用 `auto` 表示需要先查看项目。改造版优先使用 `existing`，只允许修改用户提供的组件。后两种情况的文件列表为空。通用技术栈不预设依赖。公开提示词只使用规格参数、技术栈、版本和语言，改造版会先向用户索取组件。只有页面内主动复制的改造版提示词会附带粘贴的源码。
+
+### 演示源码和搜索
+
+前端构建前，`scripts/generate-source-manifest.ts` 用 TypeScript 分析演示组件编译后的导入，并把直接引用、间接引用、npm 包和样式配置写入 `content/effects/source-dependencies.json`。开发时调整组件导入后可运行 `npm run prebuild --workspace @feelcurve/web` 更新清单。单测会重新分析并检查清单。浏览器只收到当前动效的依赖说明。演示文件始终使用 React，JSON 的 `dependencies` 则描述提示词目标技术栈。
+
+`content/effects/search-terms.ts` 按 slug 收录中英文别名和使用场景。两个搜索入口都通过 `lib/effect-catalog.ts` 匹配所有关键词。分类仍然只使用规格中的 category 和 tags。
+
+---
+
 ## 3. 双注册表与导入期一致性校验
 
 提示词导出脚本（`scripts/export-prompts.ts`）和单测在纯 Node 环境下运行，不能直接导入包含客户端 React/Motion 依赖的 Demo 组件，因此动效注册表拆为两份：
@@ -58,7 +75,7 @@ EffectSpec + 当前 Params
 站点全局样式位于 `packages/web/app/(site)/globals.css`：
 
 - **站点双主题**：通过 `<html data-theme="light | dark">` 切换全站语义 CSS 变量（`--bg`、`--surface`、`--ink`、`--border`、`--primary`、`--accent` 等）。`layout.tsx` 注入了一段极简同步初始化脚本读取 `localStorage["fc-theme"]`（缺省或无效时回退 `dark`），在首帧绘制前设置 `data-theme`，避免的是 CSS 主题配色的首屏闪烁。它不会初始化 React 状态：`Providers` 首次客户端渲染固定以 `theme="light"`、`locale="zh"` 启动，挂载后才从存储同步，因此依赖主题/语言的 DOM（如首页视频素材）在水合前仍按 `light + zh` 输出，详见下文「首页演示视频」。
-- **动效舞台独立作用域（`.demoStage`）**：25 个动效组件自身使用了基于 Tailwind `@theme` 的语义色（`--color-surface`、`--color-line`、`--color-ink` 等）以及各自的圆角和光影。`.demoStage` 仅向内部注入干净的深色或浅色舞台环境变量（`data-stage-theme="dark | light"`），**绝不覆盖组件的 `border-radius`、阴影或内部色彩**，确保每个组件呈现原本的设计质感。
+- **动效舞台（`.demoStage`）** 用 `data-stage-theme` 指定当前预览主题。`EffectCard` 跟随站点主题，`EffectView` 默认跟随站点，也允许单独切换预览。组件通过舞台语义色、`stage-light:` 或 Demo 的 `stageTheme` 适配内部面板、文字、边框和阴影。具体做法见[组件配色与演示文字](adding-an-effect.md#组件配色与演示文字)。
 - **自托管品牌字体**：站点使用的 `IBM Plex Sans SC`（400 / 500 / 600）与 `Smiley Sans`（400 italic，得意黑）只打包实际用到的字形，WOFF2 子集与 OFL 许可位于 `packages/web/app/(site)/fonts/`，由同目录的 `fonts.css` 引入。`packages/web/scripts/subset-fonts.py` 扫描 `packages/web` 源码（跳过 `node_modules`、`.next`、`scripts`、`tests`）收集字符，再从 `node_modules/@fontsource` 源字体生成子集。新增中文文案或动效文字引入新字符后需要重新运行脚本，否则缺失字形会回退到系统 CJK 字体；完整命令见 README「字体子集重建」。
 
 ### 首页演示视频

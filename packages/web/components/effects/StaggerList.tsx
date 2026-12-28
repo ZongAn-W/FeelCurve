@@ -208,7 +208,7 @@ export function StaggerList({
             data-stagger-id={item.id}
             data-stagger-played={entering ? "false" : "true"}
             data-stagger-order={entranceOrder}
-            className={`stagger-list-item flex items-center justify-between gap-3 border border-white/[0.08] bg-[#12151a] ${
+            className={`stagger-list-item demoSurface flex items-center justify-between gap-3 border border-white/[0.08] bg-[#12151a] stage-light:border-line stage-light:bg-surface ${
               entering ? "stagger-list-item--animate" : ""
             }`}
             style={{
@@ -223,10 +223,10 @@ export function StaggerList({
           <span className="flex min-w-0 items-center gap-2.5">
             <span
               aria-hidden
-              className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#c9f45a]"
+              className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#c9f45a] stage-light:bg-lime-700"
             />
             <span
-              className="truncate text-[#edeef0]"
+              className="truncate text-[#edeef0] stage-light:text-ink"
               style={{ fontSize: STAGGER_LIST.list.titleSize }}
             >
               {item.title}
@@ -234,7 +234,7 @@ export function StaggerList({
           </span>
           {item.meta ? (
             <span
-              className="shrink-0 font-mono text-[#6a6d74]"
+              className="shrink-0 font-mono text-[#6a6d74] stage-light:text-muted"
               style={{ fontSize: STAGGER_LIST.list.metaSize }}
             >
               {item.meta}

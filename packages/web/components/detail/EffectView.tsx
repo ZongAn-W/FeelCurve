@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useLocale } from "@/components/providers/Providers";
+import { useLocale, useTheme } from "@/components/providers/Providers";
 import { ParamControls } from "@/components/detail/ParamControls";
 import { PromptPanel } from "@/components/detail/PromptPanel";
 import { CopyButton } from "@/components/ui/CopyButton";
@@ -24,6 +24,7 @@ import {
   type PromptStack,
   type Variant,
 } from "@/content/effects/types";
+import type { SourceDependencies } from "@/lib/source-dependencies";
 import { writeTextToClipboard } from "@/lib/clipboard";
 import { useMergedPreviewParams } from "@/lib/use-merged-preview-params";
 import {
@@ -42,21 +43,20 @@ const CATEGORY_LABELS: Record<string, { zh: string; en: string }> = {
 type EffectViewProps = {
   slug: string;
   sourceCode: string;
+  dependencies: SourceDependencies;
 };
 
-export function EffectView({ slug, sourceCode }: EffectViewProps) {
+export function EffectView({ slug, ...source }: EffectViewProps) {
   const module = getEffectModule(slug);
   if (!module) return null;
-  return <EffectWorkbench key={slug} module={module} sourceCode={sourceCode} />;
+  return <EffectWorkbench key={slug} module={module} {...source} />;
 }
 
 function EffectWorkbench({
   module,
   sourceCode,
-}: {
-  module: EffectModule;
-  sourceCode: string;
-}) {
+  dependencies,
+}: Omit<EffectViewProps, "slug"> & { module: EffectModule }) {
   const { spec, Demo } = module;
   const { locale, t } = useLocale();
   const [params, setParams] = useState<Params>(() => defaultParams(spec));
@@ -72,7 +72,9 @@ function EffectWorkbench({
   const [promptLang, setPromptLang] = useState<PromptLang>(locale);
   const [existingSource, setExistingSource] = useState("");
   const [outputTab, setOutputTab] = useState<"prompt" | "source">("prompt");
-  const [stageTheme, setStageTheme] = useState<"dark" | "light">("dark");
+  const { theme } = useTheme();
+  const [stageTheme, setStageTheme] = useState(theme);
+  useEffect(() => setStageTheme(theme), [theme]);
   const [ready, setReady] = useState(false);
   const [shareStatus, setShareStatus] = useState<"idle" | "shared" | "failed">(
     "idle",
@@ -253,7 +255,7 @@ function EffectWorkbench({
   );
 
   return (
-    <div className="min-h-screen">
+    <div className={`min-h-screen ${styles.page}`}>
       <TopBar compact homeAction />
       <main className={styles.main}>
         <nav
@@ -393,6 +395,7 @@ function EffectWorkbench({
               >
                 <Demo
                   params={demoParams}
+                  stageTheme={stageTheme}
                   locale={locale}
                   hold={holdDemo || !ready}
                   onReplayClick={handleDemoReplay}
@@ -436,10 +439,10 @@ function EffectWorkbench({
           <div id="prompt-output" className={styles.rightCol} tabIndex={-1}>
             <PromptPanel
               module={module}
-              params={params}
+              state={{ params, stack, variant, promptLang }}
+              dependencies={dependencies}
               demoSourceCode={sourceCode}
               prompt={prompt}
-              variant={variant}
               existingSource={existingSource}
               onExistingSourceChange={setExistingSource}
               tab={outputTab}

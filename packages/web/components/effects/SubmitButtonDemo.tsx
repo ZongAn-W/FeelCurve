@@ -14,12 +14,14 @@ export type SubmitButtonDemoProps = {
   params: Params;
   locale: Locale;
   compact?: boolean;
+  stageTheme?: "light" | "dark";
 };
 
 export function SubmitButtonDemo({
   params,
   locale,
   compact = false,
+  stageTheme,
 }: SubmitButtonDemoProps) {
   const zh = locale === "zh";
   const [simulateError, setSimulateError] = useState(false);
@@ -51,6 +53,7 @@ export function SubmitButtonDemo({
         <span className="demoControl rounded-[16px]">
           <SubmitButton
             locale={locale}
+            light={stageTheme === "light"}
             shrinkMs={shrinkMs}
             checkMs={checkMs}
             bounceMs={bounceMs}

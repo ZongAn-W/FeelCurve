@@ -71,9 +71,9 @@ export function SpotlightCard({
   const rotateY = useSpring(0, CARD.spring);
   const cardScale = useSpring(1, CARD.spring);
 
-  const glowColor = `rgba(${CARD.spotlight.r}, ${CARD.spotlight.g}, ${CARD.spotlight.b}, ${intensity})`;
+  const glowColor = `rgba(var(--demo-spot-rgb, ${CARD.spotlightRgb}), ${intensity})`;
   const glowBackground = useMotionTemplate`radial-gradient(${spotlightSize}px circle at ${mx} ${my}, ${glowColor}, transparent 65%)`;
-  const borderBackground = useMotionTemplate`radial-gradient(${spotlightSize}px circle at ${mx} ${my}, ${CARD.borderGlow}, transparent 70%)`;
+  const borderBackground = useMotionTemplate`radial-gradient(${spotlightSize}px circle at ${mx} ${my}, var(--demo-green-line, ${CARD.borderGlow}), transparent 70%)`;
 
   useEffect(() => {
     if (reduced) {
@@ -171,8 +171,8 @@ export function SpotlightCard({
           scale: cardScale,
           transformPerspective: CARD.card.perspective,
           transformStyle: "preserve-3d",
-          background: CARD.card.bg,
-          borderColor: CARD.card.border,
+          background: `var(--demo-panel, ${CARD.card.bg})`,
+          borderColor: `var(--demo-border, ${CARD.card.border})`,
           borderRadius: CARD.card.radius,
           padding: CARD.card.padding,
         }}
@@ -216,7 +216,7 @@ export function SpotlightCard({
                 style={{
                   fontSize: CARD.content.eyebrowSize,
                   letterSpacing: CARD.content.eyebrowTracking,
-                  color: CARD.content.eyebrowColor,
+                  color: `var(--demo-green, ${CARD.content.eyebrowColor})`,
                 }}
               >
                 {eyebrow}
@@ -236,7 +236,7 @@ export function SpotlightCard({
                 fontWeight: CARD.content.titleWeight,
                 lineHeight: CARD.content.titleLineHeight,
                 letterSpacing: "-0.02em",
-                color: CARD.card.fg,
+                color: `var(--demo-text, ${CARD.card.fg})`,
               }}
             >
               {title}
@@ -248,7 +248,7 @@ export function SpotlightCard({
                   fontSize: CARD.content.descriptionSize,
                   lineHeight: CARD.content.descriptionLineHeight,
                   maxWidth: `${CARD.content.descriptionMaxCh}ch`,
-                  color: CARD.card.muted,
+                  color: `var(--demo-muted, ${CARD.card.muted})`,
                 }}
               >
                 {description}

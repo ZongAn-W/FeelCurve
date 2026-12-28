@@ -154,6 +154,15 @@
   background: var(--primary-hover);
 }
 
+.compact .cta {
+  background: var(--workbench-chip);
+  color: var(--ink);
+}
+
+.compact .cta:hover {
+  background: var(--workbench-selected);
+}
+
 .ctaShort {
   display: none;
 }

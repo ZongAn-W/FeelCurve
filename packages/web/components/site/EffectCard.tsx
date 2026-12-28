@@ -45,6 +45,7 @@ export function EffectCard({
   return (
     <article
       ref={ref}
+      tabIndex={-1}
       data-effect-card={spec.slug}
       aria-labelledby={`effect-card-${spec.slug}`}
       className={styles.card}
@@ -67,6 +68,7 @@ export function EffectCard({
             params={cardPreviewParams(spec)}
             locale={locale}
             compact
+            stageTheme={theme}
             preview={preview}
           />
         </div>

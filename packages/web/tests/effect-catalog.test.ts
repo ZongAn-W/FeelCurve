@@ -3,6 +3,7 @@ import test from "node:test";
 import { featuredModules } from "../content/effects/featured";
 import { livePromptModules } from "../content/effects/prompt-modules";
 import { liveModules } from "../content/effects/registry";
+import { searchTerms } from "../content/effects/search-terms";
 import {
   effectGroups,
   filterEffectModules,
@@ -186,4 +187,38 @@ test("sort applies to all matches without reordering the registry", () => {
     [...sorted].sort((a, b) => a.localeCompare(b, "en")),
   );
   assert.deepEqual(liveModules, original);
+});
+
+test("scenario aliases give the same full recommended results in both search surfaces", () => {
+  const cases = {
+    "drag-stepper": ["购物车", "购物车数量", "cart quantity", "  CART   数量  ", "购物车quantity"],
+    "hold-to-delete": ["长按删除", "长按 删除", "防误删", "delete confirmation"],
+    "submit-button": ["表单提交", "submit form", "save button"],
+    "scroll-card-stack": ["滚动 卡片", "卡片叠加", "stacking cards"],
+    "skeleton-shimmer": ["加载中", "skeleton loading"],
+    "nav-indicator": ["墨滴相连", "Ink Drops"],
+    "magnetic-button": ["磁力按钮", "鼠标跟随", "CTA", "cursor attraction"],
+  };
+  for (const [slug, queries] of Object.entries(cases)) {
+    for (const query of queries) {
+      const library = getCatalogResults(liveModules, {
+        query, sort: "recommended", group: "all", batches: liveModules.length,
+      }, "zh");
+      const palette = filterEffectModules(livePromptModules, query, "all");
+      assert.ok(slugs(library.visible).includes(slug), query);
+      assert.deepEqual(palette.map(m => m.spec.slug), slugs(library.visible), query);
+      assert.equal(palette.length, library.total);
+    }
+  }
+});
+
+test("every published effect has searchable Chinese and English scenarios", () => {
+  for (const { spec } of livePromptModules) {
+    const terms = searchTerms[spec.slug];
+    assert.ok(terms.some(term => /\p{Script=Han}/u.test(term)), spec.slug);
+    assert.ok(terms.some(term => /[a-z]/i.test(term)), spec.slug);
+    for (const term of terms) {
+      assert.ok(filterEffectModules([{ spec }], term, "all").length, term);
+    }
+  }
 });

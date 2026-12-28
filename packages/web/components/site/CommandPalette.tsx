@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { useLocale } from "@/components/providers/Providers";
 import { livePromptModules } from "@/content/effects/prompt-modules";
-import { effectGroups, getEffectGroup } from "@/lib/effect-catalog";
+import { effectGroups, filterEffectModules, getEffectGroup } from "@/lib/effect-catalog";
 import styles from "./CommandPalette.module.css";
 
 function SearchIcon({ size = 14 }: { size?: number }) {
@@ -30,22 +30,10 @@ export function CommandPalette() {
       ? "方向键选择 · Enter 打开 · Esc 关闭"
       : "Arrow keys to move · Enter to open · Esc to close";
 
-  const results = useMemo(() => {
-    const needle = query.trim().toLowerCase();
-    return livePromptModules.filter(({ spec }) => {
-      if (!needle) return true;
-      return [
-        spec.name.zh,
-        spec.name.en,
-        spec.tagline.zh,
-        spec.tagline.en,
-        ...spec.tags,
-      ]
-        .join(" ")
-        .toLowerCase()
-        .includes(needle);
-    });
-  }, [query]);
+  const results = useMemo(
+    () => filterEffectModules(livePromptModules, query, "all"),
+    [query],
+  );
 
   useEffect(() => setMounted(true), []);
 

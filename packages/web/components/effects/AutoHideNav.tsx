@@ -32,7 +32,7 @@ export function AutoHideNav({
       tabIndex={0}
       aria-label={label}
       data-scroll-scene=""
-      className="w-[min(100%,390px)] overflow-y-auto rounded-xl border border-line bg-surface text-ink outline-offset-4 focus-visible:outline-2 [scrollbar-width:thin]"
+      className="demoSurface w-[min(100%,390px)] overflow-y-auto rounded-xl border border-line bg-surface text-ink outline-offset-4 focus-visible:outline-2 [scrollbar-width:thin]"
       style={{ height: compact ? 200 : 290 }}
       onScroll={({ currentTarget: el }) => {
         const top = Math.min(el.scrollTop, el.scrollHeight - el.clientHeight);

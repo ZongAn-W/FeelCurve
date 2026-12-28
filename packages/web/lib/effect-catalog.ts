@@ -1,3 +1,4 @@
+import { searchTerms } from "@/content/effects/search-terms";
 import type { EffectModule, EffectSpec } from "@/content/effects/types";
 
 export type EffectGroup = "all" | "buttons" | "text" | "feedback" | "layout" | "scroll";
@@ -28,12 +29,14 @@ export function getEffectGroup(spec: EffectSpec): Exclude<EffectGroup, "all"> {
   return "layout";
 }
 
-export function filterEffectModules(
-  modules: readonly EffectModule[],
+export function filterEffectModules<T extends { spec: EffectSpec }>(
+  modules: readonly T[],
   query: string,
   group: EffectGroup,
-): EffectModule[] {
-  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+): T[] {
+  const terms = query.toLowerCase()
+    .split(/\s+|(?<=\p{Script=Han})(?=[a-z])|(?<=[a-z])(?=\p{Script=Han})/u)
+    .filter(Boolean);
 
   return modules.filter(({ spec }) => {
     if (group !== "all" && getEffectGroup(spec) !== group) return false;
@@ -48,6 +51,7 @@ export function filterEffectModules(
       spec.description.zh,
       spec.description.en,
       ...spec.tags,
+      ...(searchTerms[spec.slug] ?? []),
     ]
       .join(" ")
       .toLowerCase();
