@@ -150,6 +150,206 @@ export const presetOverrides: Record<string, Pair> = {
   "expandable-card": transitionPresets,
   "directional-reveal": transitionPresets,
   "expanding-search": transitionPresets,
+  "spring-bottom-sheet": [
+    { id: "tight", label: { zh: "紧凑", en: "Tight" }, params: { snapCount: 2 } },
+    { id: "loose", label: { zh: "舒展", en: "Loose" }, params: { snapCount: 4 } },
+  ],
+  "reorder-list": [
+    { id: "tight", label: { zh: "紧凑", en: "Tight" }, params: { itemCount: 3 } },
+    { id: "loose", label: { zh: "舒展", en: "Loose" }, params: { itemCount: 6 } },
+  ],
+  "accordion": [
+    { id: "tight", label: { zh: "紧凑", en: "Tight" }, params: { itemCount: 2 } },
+    { id: "loose", label: { zh: "舒展", en: "Loose" }, params: { itemCount: 5 } },
+  ],
+  "spring-carousel": [
+    { id: "tight", label: { zh: "紧凑", en: "Tight" }, params: { cardCount: 3 } },
+    { id: "loose", label: { zh: "舒展", en: "Loose" }, params: { cardCount: 6 } },
+  ],
+  "copy-confirmation": [
+    { id: "tight", label: { zh: "紧凑", en: "Tight" }, params: { holdMs: 600 } },
+    { id: "loose", label: { zh: "舒展", en: "Loose" }, params: { holdMs: 2400 } },
+  ],
+  "upload-progress": [
+    { id: "tight", label: { zh: "紧凑", en: "Tight" }, params: { size: 56 } },
+    { id: "loose", label: { zh: "舒展", en: "Loose" }, params: { size: 96 } },
+  ],
+  "input-error-shake": [
+    { id: "tight", label: { zh: "紧凑", en: "Tight" }, params: { shakes: 2 } },
+    { id: "loose", label: { zh: "舒展", en: "Loose" }, params: { shakes: 6 } },
+  ],
+  "fly-to-cart": [
+    { id: "tight", label: { zh: "紧凑", en: "Tight" }, params: { flyMs: 400 } },
+    { id: "loose", label: { zh: "舒展", en: "Loose" }, params: { flyMs: 1200 } },
+  ],
+  "gooey-menu": [
+    { id: "tight", label: { zh: "紧凑", en: "Tight" }, params: { openMs: 200 } },
+    { id: "loose", label: { zh: "舒展", en: "Loose" }, params: { openMs: 600 } },
+  ],
+  "moving-border-button": [
+    { id: "tight", label: { zh: "紧凑", en: "Tight" }, params: { speed: 1 } },
+    { id: "loose", label: { zh: "舒展", en: "Loose" }, params: { speed: 8 } },
+  ],
+  "mesh-gradient": [
+    { id: "tight", label: { zh: "紧凑", en: "Tight" }, params: { speed: 4 } },
+    { id: "loose", label: { zh: "舒展", en: "Loose" }, params: { speed: 24 } },
+  ],
+  "aurora-background": [
+    { id: "tight", label: { zh: "紧凑", en: "Tight" }, params: { speed: 6 } },
+    { id: "loose", label: { zh: "舒展", en: "Loose" }, params: { speed: 30 } },
+  ],
+  "particle-network": [
+    { id: "tight", label: { zh: "紧凑", en: "Tight" }, params: { count: 14 } },
+    { id: "loose", label: { zh: "舒展", en: "Loose" }, params: { count: 40 } },
+  ],
+  "spotlight-grid": [
+    { id: "tight", label: { zh: "紧凑", en: "Tight" }, params: { cell: 14 } },
+    { id: "loose", label: { zh: "舒展", en: "Loose" }, params: { cell: 28 } },
+  ],
+  "ripple-distortion": [
+    { id: "tight", label: { zh: "紧凑", en: "Tight" }, params: { ripples: 2 } },
+    { id: "loose", label: { zh: "舒展", en: "Loose" }, params: { ripples: 6 } },
+  ],
+  "slide-to-confirm": [
+    { id: "tight", label: { zh: "紧凑", en: "Tight" }, params: { distance: 60 } },
+    { id: "loose", label: { zh: "舒展", en: "Loose" }, params: { distance: 100 } },
+  ],
+  "adaptive-dropdown": [
+    { id: "tight", label: { zh: "紧凑", en: "Tight" }, params: { width: 180 } },
+    { id: "loose", label: { zh: "舒展", en: "Loose" }, params: { width: 300 } },
+  ],
+  "animated-tag-input": [
+    { id: "tight", label: { zh: "紧凑", en: "Tight" }, params: { maxTags: 3 } },
+    { id: "loose", label: { zh: "舒展", en: "Loose" }, params: { maxTags: 6 } },
+  ],
+  "particle-text": [
+    { id: "tight", label: { zh: "紧凑", en: "Tight" }, params: { count: 60 } },
+    { id: "loose", label: { zh: "舒展", en: "Loose" }, params: { count: 160 } },
+  ],
+  "variable-font-hover": [
+    { id: "tight", label: { zh: "紧凑", en: "Tight" }, params: { weight: 300 } },
+    { id: "loose", label: { zh: "舒展", en: "Loose" }, params: { weight: 800 } },
+  ],
+  "elastic-tabs": [
+    { id: "tight", label: { zh: "紧凑", en: "Tight" }, params: { duration: 220 } },
+    { id: "loose", label: { zh: "舒展", en: "Loose" }, params: { duration: 600 } },
+  ],
+  "segmented-slider": [
+    { id: "tight", label: { zh: "紧凑", en: "Tight" }, params: { duration: 160 } },
+    { id: "loose", label: { zh: "舒展", en: "Loose" }, params: { duration: 480 } },
+  ],
+  "draw-checkbox": [
+    { id: "tight", label: { zh: "紧凑", en: "Tight" }, params: { size: 28 } },
+    { id: "loose", label: { zh: "舒展", en: "Loose" }, params: { size: 44 } },
+  ],
+  "radial-progress": [
+    { id: "tight", label: { zh: "紧凑", en: "Tight" }, params: { size: 72 } },
+    { id: "loose", label: { zh: "舒展", en: "Loose" }, params: { size: 112 } },
+  ],
+  "corner-peel": [
+    { id: "tight", label: { zh: "紧凑", en: "Tight" }, params: { corner: 36 } },
+    { id: "loose", label: { zh: "舒展", en: "Loose" }, params: { corner: 72 } },
+  ],
+  "swipe-to-delete": [
+    { id: "tight", label: { zh: "紧凑", en: "Tight" }, params: { threshold: 40 } },
+    { id: "loose", label: { zh: "舒展", en: "Loose" }, params: { threshold: 80 } },
+  ],
+  "cursor-trail": [
+    { id: "tight", label: { zh: "紧凑", en: "Tight" }, params: { count: 8 } },
+    { id: "loose", label: { zh: "舒展", en: "Loose" }, params: { count: 24 } },
+  ],
+  "flip-card-reveal": [
+    { id: "tight", label: { zh: "紧凑", en: "Tight" }, params: { flipMs: 300 } },
+    { id: "loose", label: { zh: "舒展", en: "Loose" }, params: { flipMs: 800 } },
+  ],
+  "confetti-burst": [
+    { id: "tight", label: { zh: "紧凑", en: "Tight" }, params: { count: 20 } },
+    { id: "loose", label: { zh: "舒展", en: "Loose" }, params: { count: 60 } },
+  ],
+  "progress-steps": [
+    { id: "tight", label: { zh: "紧凑", en: "Tight" }, params: { steps: 3 } },
+    { id: "loose", label: { zh: "舒展", en: "Loose" }, params: { steps: 5 } },
+  ],
+  "gradient-text-sweep": [
+    { id: "tight", label: { zh: "紧凑", en: "Tight" }, params: { sweepMs: 500 } },
+    { id: "loose", label: { zh: "舒展", en: "Loose" }, params: { sweepMs: 1800 } },
+  ],
+  "typewriter-dialog": [
+    { id: "tight", label: { zh: "紧凑", en: "Tight" }, params: { typeMs: 40 } },
+    { id: "loose", label: { zh: "舒展", en: "Loose" }, params: { typeMs: 120 } },
+  ],
+  "split-flap-board": [
+    { id: "tight", label: { zh: "紧凑", en: "Tight" }, params: { flipMs: 160 } },
+    { id: "loose", label: { zh: "舒展", en: "Loose" }, params: { flipMs: 480 } },
+  ],
+  "clip-reveal-headline": [
+    { id: "tight", label: { zh: "紧凑", en: "Tight" }, params: { split: 30 } },
+    { id: "loose", label: { zh: "舒展", en: "Loose" }, params: { split: 70 } },
+  ],
+  "cursor-invert-text": [
+    { id: "tight", label: { zh: "紧凑", en: "Tight" }, params: { radius: 40 } },
+    { id: "loose", label: { zh: "舒展", en: "Loose" }, params: { radius: 100 } },
+  ],
+  "moving-underline-links": [
+    { id: "tight", label: { zh: "紧凑", en: "Tight" }, params: { thickness: 1 } },
+    { id: "loose", label: { zh: "舒展", en: "Loose" }, params: { thickness: 4 } },
+  ],
+  "rotating-word-slot": [
+    { id: "tight", label: { zh: "紧凑", en: "Tight" }, params: { holdMs: 1200 } },
+    { id: "loose", label: { zh: "舒展", en: "Loose" }, params: { holdMs: 3000 } },
+  ],
+  "text-sticker-highlight": [
+    { id: "tight", label: { zh: "紧凑", en: "Tight" }, params: { duration: 200 } },
+    { id: "loose", label: { zh: "舒展", en: "Loose" }, params: { duration: 600 } },
+  ],
+  "spring-tooltip": [
+    { id: "tight", label: { zh: "紧凑", en: "Tight" }, params: { offset: 6 } },
+    { id: "loose", label: { zh: "舒展", en: "Loose" }, params: { offset: 16 } },
+  ],
+  "masonry-filter": [
+    { id: "tight", label: { zh: "紧凑", en: "Tight" }, params: { items: 6 } },
+    { id: "loose", label: { zh: "舒展", en: "Loose" }, params: { items: 12 } },
+  ],
+  "scroll-progress-line": [
+    { id: "tight", label: { zh: "紧凑", en: "Tight" }, params: { height: 2 } },
+    { id: "loose", label: { zh: "舒展", en: "Loose" }, params: { height: 6 } },
+  ],
+  "scroll-velocity-skew": [
+    { id: "tight", label: { zh: "紧凑", en: "Tight" }, params: { maxSkew: 1 } },
+    { id: "loose", label: { zh: "舒展", en: "Loose" }, params: { maxSkew: 8 } },
+  ],
+  "scroll-gallery-drift": [
+    { id: "tight", label: { zh: "紧凑", en: "Tight" }, params: { drift: 20 } },
+    { id: "loose", label: { zh: "舒展", en: "Loose" }, params: { drift: 70 } },
+  ],
+  "scroll-curtain-reveal": [
+    { id: "tight", label: { zh: "紧凑", en: "Tight" }, params: { maxGap: 40 } },
+    { id: "loose", label: { zh: "舒展", en: "Loose" }, params: { maxGap: 90 } },
+  ],
+  "scroll-number-steps": [
+    { id: "tight", label: { zh: "紧凑", en: "Tight" }, params: { threshold: 30 } },
+    { id: "loose", label: { zh: "舒展", en: "Loose" }, params: { threshold: 70 } },
+  ],
+  "scroll-squiggle-progress": [
+    { id: "tight", label: { zh: "紧凑", en: "Tight" }, params: { amplitude: 6 } },
+    { id: "loose", label: { zh: "舒展", en: "Loose" }, params: { amplitude: 18 } },
+  ],
+  "animated-plan-cards": [
+    { id: "tight", label: { zh: "紧凑", en: "Tight" }, params: { cards: 2 } },
+    { id: "loose", label: { zh: "舒展", en: "Loose" }, params: { cards: 4 } },
+  ],
+  "progressive-image-blur": [
+    { id: "tight", label: { zh: "紧凑", en: "Tight" }, params: { blur: 8 } },
+    { id: "loose", label: { zh: "舒展", en: "Loose" }, params: { blur: 24 } },
+  ],
+  "expanding-panels": [
+    { id: "tight", label: { zh: "紧凑", en: "Tight" }, params: { panels: 3 } },
+    { id: "loose", label: { zh: "舒展", en: "Loose" }, params: { panels: 5 } },
+  ],
+  "floating-label-input": [
+    { id: "tight", label: { zh: "紧凑", en: "Tight" }, params: { offset: 10 } },
+    { id: "loose", label: { zh: "舒展", en: "Loose" }, params: { offset: 20 } },
+  ],
 };
 
 export function effectPresets(spec: EffectSpec, pair = presetOverrides[spec.slug]): EffectPreset[] {

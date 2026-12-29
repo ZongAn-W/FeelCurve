@@ -24,6 +24,7 @@ type AuthContextValue = {
     email: string;
     password: string;
     name?: string;
+    code: string;
   }) => Promise<AuthUser>;
   logout: () => Promise<void>;
   refresh: () => Promise<void>;
@@ -71,7 +72,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const register = useCallback(
-    async (input: { email: string; password: string; name?: string }) => {
+    async (input: {
+      email: string;
+      password: string;
+      name?: string;
+      code: string;
+    }) => {
       const nextUser = await registerUser(input);
       setUser(nextUser);
       return nextUser;

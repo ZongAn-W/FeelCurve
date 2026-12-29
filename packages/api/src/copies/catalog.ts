@@ -13,6 +13,19 @@ export const liveSlugs = new Set([
   "verification-code-input", "holographic-card", "trend-inspector", "character-counter",
   "expandable-status-pill", "image-comparison", "radial-menu", "expandable-card",
   "directional-reveal", "expanding-search",
+  "spring-bottom-sheet", "reorder-list", "accordion", "spring-carousel",
+  "copy-confirmation", "upload-progress", "input-error-shake", "fly-to-cart",
+  "gooey-menu", "moving-border-button", "mesh-gradient", "aurora-background",
+  "particle-network", "spotlight-grid", "ripple-distortion", "slide-to-confirm",
+  "adaptive-dropdown", "animated-tag-input", "particle-text", "variable-font-hover",
+  "elastic-tabs", "segmented-slider", "draw-checkbox", "radial-progress",
+  "corner-peel", "swipe-to-delete", "cursor-trail", "flip-card-reveal",
+  "confetti-burst", "progress-steps", "gradient-text-sweep", "typewriter-dialog",
+  "split-flap-board", "clip-reveal-headline", "cursor-invert-text", "moving-underline-links",
+  "rotating-word-slot", "text-sticker-highlight", "spring-tooltip", "masonry-filter",
+  "scroll-progress-line", "scroll-velocity-skew", "scroll-gallery-drift", "scroll-curtain-reveal",
+  "scroll-number-steps", "scroll-squiggle-progress", "animated-plan-cards", "progressive-image-blur",
+  "expanding-panels", "floating-label-input",
 ]);
 
 export const stacks = ["auto", "react", "vanilla", "gsap", "vue"];

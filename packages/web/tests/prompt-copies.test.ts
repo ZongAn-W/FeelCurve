@@ -36,6 +36,8 @@ test("usage rank is stable across batches, filters, and unavailable totals", () 
     "hue-wheel",
     "rgb-mixer",
     "mood-slider",
+    "slide-to-confirm",
+    "segmented-slider",
   ]);
   const filters = readCatalogParams(new URLSearchParams("sort=uses"));
   assert.deepEqual(getCatalogResults(liveModules, filters, "zh").visible, liveModules.slice(0, 12));

@@ -29,7 +29,7 @@ test('admin analytics: permissions, events, totals, history, exports', async (t)
   await db.$executeRawUnsafe('CREATE UNIQUE INDEX "EffectFavorite_userId_slug_key" ON "EffectFavorite"("userId", "slug");');
   await db.$executeRawUnsafe('CREATE TABLE "EffectLike" ("id" TEXT NOT NULL PRIMARY KEY, "userId" TEXT NOT NULL, "slug" TEXT NOT NULL, "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, CONSTRAINT "EffectLike_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE);');
   await db.$executeRawUnsafe('CREATE UNIQUE INDEX "EffectLike_userId_slug_key" ON "EffectLike"("userId", "slug");');
-  for (const file of ['20261227_prompt_copy.sql', '20261228_daily_copies.sql', '20261229_copy_window.sql', '20261228_mcp_usage.sql']) {
+  for (const file of ['20261227_prompt_copy.sql', '20261228_daily_copies.sql', '20261229_copy_window.sql', '20261228_mcp_usage.sql', '20261229_email_codes.sql']) {
     const sql = readFileSync(join(__dirname, '../prisma/changes', file), 'utf8');
     for (const statement of statements(sql)) await db.$executeRawUnsafe(statement);
   }
@@ -51,6 +51,11 @@ test('admin analytics: permissions, events, totals, history, exports', async (t)
   app.use(cookieParser());
   app.setGlobalPrefix('api');
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
+  const { MailService } = require('../dist/auth/mail.service');
+  let lastRegisterCode = null;
+  app.get(MailService).sendVerificationCode = async (email, code, purpose) => {
+    lastRegisterCode = { email, code, purpose };
+  };
   await app.listen(0, '127.0.0.1');
   t.after(async () => { await app.close(); await db.$disconnect(); });
   const base = (await app.getUrl()) + '/api';
@@ -82,10 +87,13 @@ test('admin analytics: permissions, events, totals, history, exports', async (t)
   assert.equal(overview.cumulative.mcpRaw, 4);
   assert.equal(overview.cumulative.favorites, 1);
   assert.equal(overview.cumulative.likes, 1);
-  assert.equal(overview.cumulative.effects, 50);
+  assert.equal(overview.cumulative.effects, require('../dist/copies/catalog').liveSlugs.size);
 
   // 2. Register cannot become admin through extra fields; OAuth payloads never set isAdmin.
-  const reg = await fetch(base + '/auth/register', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'newbie@example.com', password: 'NewbiePass-123', name: 'New', isAdmin: true }) });
+  const codeRes = await fetch(base + '/auth/register/code', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'newbie@example.com' }) });
+  assert.equal(codeRes.status, 200);
+  assert.equal(lastRegisterCode?.purpose, 'register');
+  const reg = await fetch(base + '/auth/register', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'newbie@example.com', password: 'NewbiePass-123', name: 'New', isAdmin: true, code: lastRegisterCode.code }) });
   assert.equal(reg.status, 201);
   const regBody = await reg.json();
   assert.equal(regBody.user.isAdmin, false);

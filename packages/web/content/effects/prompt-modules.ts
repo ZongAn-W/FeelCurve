@@ -98,6 +98,106 @@ import { buildTiltCardPrompt } from "./tilt-card/prompt";
 import { tiltCardSpec } from "./tilt-card/spec";
 import { buildToastPrompt } from "./toast-exit/prompt";
 import { toastExitSpec } from "./toast-exit/spec";
+import { buildSpringBottomSheetPrompt } from "./spring-bottom-sheet/prompt";
+import { springBottomSheetSpec } from "./spring-bottom-sheet/spec";
+import { buildReorderListPrompt } from "./reorder-list/prompt";
+import { reorderListSpec } from "./reorder-list/spec";
+import { buildAccordionPrompt } from "./accordion/prompt";
+import { accordionSpec } from "./accordion/spec";
+import { buildSpringCarouselPrompt } from "./spring-carousel/prompt";
+import { springCarouselSpec } from "./spring-carousel/spec";
+import { buildCopyConfirmationPrompt } from "./copy-confirmation/prompt";
+import { copyConfirmationSpec } from "./copy-confirmation/spec";
+import { buildUploadProgressPrompt } from "./upload-progress/prompt";
+import { uploadProgressSpec } from "./upload-progress/spec";
+import { buildInputErrorShakePrompt } from "./input-error-shake/prompt";
+import { inputErrorShakeSpec } from "./input-error-shake/spec";
+import { buildFlyToCartPrompt } from "./fly-to-cart/prompt";
+import { flyToCartSpec } from "./fly-to-cart/spec";
+import { buildGooeyMenuPrompt } from "./gooey-menu/prompt";
+import { gooeyMenuSpec } from "./gooey-menu/spec";
+import { buildMovingBorderButtonPrompt } from "./moving-border-button/prompt";
+import { movingBorderButtonSpec } from "./moving-border-button/spec";
+import { buildMeshGradientPrompt } from "./mesh-gradient/prompt";
+import { meshGradientSpec } from "./mesh-gradient/spec";
+import { buildAuroraBackgroundPrompt } from "./aurora-background/prompt";
+import { auroraBackgroundSpec } from "./aurora-background/spec";
+import { buildParticleNetworkPrompt } from "./particle-network/prompt";
+import { particleNetworkSpec } from "./particle-network/spec";
+import { buildSpotlightGridPrompt } from "./spotlight-grid/prompt";
+import { spotlightGridSpec } from "./spotlight-grid/spec";
+import { buildRippleDistortionPrompt } from "./ripple-distortion/prompt";
+import { rippleDistortionSpec } from "./ripple-distortion/spec";
+import { buildSlideToConfirmPrompt } from "./slide-to-confirm/prompt";
+import { slideToConfirmSpec } from "./slide-to-confirm/spec";
+import { buildAdaptiveDropdownPrompt } from "./adaptive-dropdown/prompt";
+import { adaptiveDropdownSpec } from "./adaptive-dropdown/spec";
+import { buildAnimatedTagInputPrompt } from "./animated-tag-input/prompt";
+import { animatedTagInputSpec } from "./animated-tag-input/spec";
+import { buildParticleTextPrompt } from "./particle-text/prompt";
+import { particleTextSpec } from "./particle-text/spec";
+import { buildVariableFontHoverPrompt } from "./variable-font-hover/prompt";
+import { variableFontHoverSpec } from "./variable-font-hover/spec";
+import { buildElasticTabsPrompt } from "./elastic-tabs/prompt";
+import { elasticTabsSpec } from "./elastic-tabs/spec";
+import { buildSegmentedSliderPrompt } from "./segmented-slider/prompt";
+import { segmentedSliderSpec } from "./segmented-slider/spec";
+import { buildDrawCheckboxPrompt } from "./draw-checkbox/prompt";
+import { drawCheckboxSpec } from "./draw-checkbox/spec";
+import { buildRadialProgressPrompt } from "./radial-progress/prompt";
+import { radialProgressSpec } from "./radial-progress/spec";
+import { buildCornerPeelPrompt } from "./corner-peel/prompt";
+import { cornerPeelSpec } from "./corner-peel/spec";
+import { buildSwipeToDeletePrompt } from "./swipe-to-delete/prompt";
+import { swipeToDeleteSpec } from "./swipe-to-delete/spec";
+import { buildCursorTrailPrompt } from "./cursor-trail/prompt";
+import { cursorTrailSpec } from "./cursor-trail/spec";
+import { buildFlipCardRevealPrompt } from "./flip-card-reveal/prompt";
+import { flipCardRevealSpec } from "./flip-card-reveal/spec";
+import { buildConfettiBurstPrompt } from "./confetti-burst/prompt";
+import { confettiBurstSpec } from "./confetti-burst/spec";
+import { buildProgressStepsPrompt } from "./progress-steps/prompt";
+import { progressStepsSpec } from "./progress-steps/spec";
+import { buildGradientTextSweepPrompt } from "./gradient-text-sweep/prompt";
+import { gradientTextSweepSpec } from "./gradient-text-sweep/spec";
+import { buildTypewriterDialogPrompt } from "./typewriter-dialog/prompt";
+import { typewriterDialogSpec } from "./typewriter-dialog/spec";
+import { buildSplitFlapBoardPrompt } from "./split-flap-board/prompt";
+import { splitFlapBoardSpec } from "./split-flap-board/spec";
+import { buildClipRevealHeadlinePrompt } from "./clip-reveal-headline/prompt";
+import { clipRevealHeadlineSpec } from "./clip-reveal-headline/spec";
+import { buildCursorInvertTextPrompt } from "./cursor-invert-text/prompt";
+import { cursorInvertTextSpec } from "./cursor-invert-text/spec";
+import { buildMovingUnderlineLinksPrompt } from "./moving-underline-links/prompt";
+import { movingUnderlineLinksSpec } from "./moving-underline-links/spec";
+import { buildRotatingWordSlotPrompt } from "./rotating-word-slot/prompt";
+import { rotatingWordSlotSpec } from "./rotating-word-slot/spec";
+import { buildTextStickerHighlightPrompt } from "./text-sticker-highlight/prompt";
+import { textStickerHighlightSpec } from "./text-sticker-highlight/spec";
+import { buildSpringTooltipPrompt } from "./spring-tooltip/prompt";
+import { springTooltipSpec } from "./spring-tooltip/spec";
+import { buildMasonryFilterPrompt } from "./masonry-filter/prompt";
+import { masonryFilterSpec } from "./masonry-filter/spec";
+import { buildScrollProgressLinePrompt } from "./scroll-progress-line/prompt";
+import { scrollProgressLineSpec } from "./scroll-progress-line/spec";
+import { buildScrollVelocitySkewPrompt } from "./scroll-velocity-skew/prompt";
+import { scrollVelocitySkewSpec } from "./scroll-velocity-skew/spec";
+import { buildScrollGalleryDriftPrompt } from "./scroll-gallery-drift/prompt";
+import { scrollGalleryDriftSpec } from "./scroll-gallery-drift/spec";
+import { buildScrollCurtainRevealPrompt } from "./scroll-curtain-reveal/prompt";
+import { scrollCurtainRevealSpec } from "./scroll-curtain-reveal/spec";
+import { buildScrollNumberStepsPrompt } from "./scroll-number-steps/prompt";
+import { scrollNumberStepsSpec } from "./scroll-number-steps/spec";
+import { buildScrollSquiggleProgressPrompt } from "./scroll-squiggle-progress/prompt";
+import { scrollSquiggleProgressSpec } from "./scroll-squiggle-progress/spec";
+import { buildAnimatedPlanCardsPrompt } from "./animated-plan-cards/prompt";
+import { animatedPlanCardsSpec } from "./animated-plan-cards/spec";
+import { buildProgressiveImageBlurPrompt } from "./progressive-image-blur/prompt";
+import { progressiveImageBlurSpec } from "./progressive-image-blur/spec";
+import { buildExpandingPanelsPrompt } from "./expanding-panels/prompt";
+import { expandingPanelsSpec } from "./expanding-panels/spec";
+import { buildFloatingLabelInputPrompt } from "./floating-label-input/prompt";
+import { floatingLabelInputSpec } from "./floating-label-input/spec";
 import type { EffectSpec, PromptArgs } from "./types";
 
 export type PromptModule = {
@@ -161,6 +261,56 @@ export const promptModules: PromptModule[] = [
   { spec: expandableCardSpec, buildPrompt: buildExpandableCardPrompt },
   { spec: directionalRevealSpec, buildPrompt: buildDirectionalRevealPrompt },
   { spec: expandingSearchSpec, buildPrompt: buildExpandingSearchPrompt },
+  { spec: springBottomSheetSpec, buildPrompt: buildSpringBottomSheetPrompt },
+  { spec: reorderListSpec, buildPrompt: buildReorderListPrompt },
+  { spec: accordionSpec, buildPrompt: buildAccordionPrompt },
+  { spec: springCarouselSpec, buildPrompt: buildSpringCarouselPrompt },
+  { spec: copyConfirmationSpec, buildPrompt: buildCopyConfirmationPrompt },
+  { spec: uploadProgressSpec, buildPrompt: buildUploadProgressPrompt },
+  { spec: inputErrorShakeSpec, buildPrompt: buildInputErrorShakePrompt },
+  { spec: flyToCartSpec, buildPrompt: buildFlyToCartPrompt },
+  { spec: gooeyMenuSpec, buildPrompt: buildGooeyMenuPrompt },
+  { spec: movingBorderButtonSpec, buildPrompt: buildMovingBorderButtonPrompt },
+  { spec: meshGradientSpec, buildPrompt: buildMeshGradientPrompt },
+  { spec: auroraBackgroundSpec, buildPrompt: buildAuroraBackgroundPrompt },
+  { spec: particleNetworkSpec, buildPrompt: buildParticleNetworkPrompt },
+  { spec: spotlightGridSpec, buildPrompt: buildSpotlightGridPrompt },
+  { spec: rippleDistortionSpec, buildPrompt: buildRippleDistortionPrompt },
+  { spec: slideToConfirmSpec, buildPrompt: buildSlideToConfirmPrompt },
+  { spec: adaptiveDropdownSpec, buildPrompt: buildAdaptiveDropdownPrompt },
+  { spec: animatedTagInputSpec, buildPrompt: buildAnimatedTagInputPrompt },
+  { spec: particleTextSpec, buildPrompt: buildParticleTextPrompt },
+  { spec: variableFontHoverSpec, buildPrompt: buildVariableFontHoverPrompt },
+  { spec: elasticTabsSpec, buildPrompt: buildElasticTabsPrompt },
+  { spec: segmentedSliderSpec, buildPrompt: buildSegmentedSliderPrompt },
+  { spec: drawCheckboxSpec, buildPrompt: buildDrawCheckboxPrompt },
+  { spec: radialProgressSpec, buildPrompt: buildRadialProgressPrompt },
+  { spec: cornerPeelSpec, buildPrompt: buildCornerPeelPrompt },
+  { spec: swipeToDeleteSpec, buildPrompt: buildSwipeToDeletePrompt },
+  { spec: cursorTrailSpec, buildPrompt: buildCursorTrailPrompt },
+  { spec: flipCardRevealSpec, buildPrompt: buildFlipCardRevealPrompt },
+  { spec: confettiBurstSpec, buildPrompt: buildConfettiBurstPrompt },
+  { spec: progressStepsSpec, buildPrompt: buildProgressStepsPrompt },
+  { spec: gradientTextSweepSpec, buildPrompt: buildGradientTextSweepPrompt },
+  { spec: typewriterDialogSpec, buildPrompt: buildTypewriterDialogPrompt },
+  { spec: splitFlapBoardSpec, buildPrompt: buildSplitFlapBoardPrompt },
+  { spec: clipRevealHeadlineSpec, buildPrompt: buildClipRevealHeadlinePrompt },
+  { spec: cursorInvertTextSpec, buildPrompt: buildCursorInvertTextPrompt },
+  { spec: movingUnderlineLinksSpec, buildPrompt: buildMovingUnderlineLinksPrompt },
+  { spec: rotatingWordSlotSpec, buildPrompt: buildRotatingWordSlotPrompt },
+  { spec: textStickerHighlightSpec, buildPrompt: buildTextStickerHighlightPrompt },
+  { spec: springTooltipSpec, buildPrompt: buildSpringTooltipPrompt },
+  { spec: masonryFilterSpec, buildPrompt: buildMasonryFilterPrompt },
+  { spec: scrollProgressLineSpec, buildPrompt: buildScrollProgressLinePrompt },
+  { spec: scrollVelocitySkewSpec, buildPrompt: buildScrollVelocitySkewPrompt },
+  { spec: scrollGalleryDriftSpec, buildPrompt: buildScrollGalleryDriftPrompt },
+  { spec: scrollCurtainRevealSpec, buildPrompt: buildScrollCurtainRevealPrompt },
+  { spec: scrollNumberStepsSpec, buildPrompt: buildScrollNumberStepsPrompt },
+  { spec: scrollSquiggleProgressSpec, buildPrompt: buildScrollSquiggleProgressPrompt },
+  { spec: animatedPlanCardsSpec, buildPrompt: buildAnimatedPlanCardsPrompt },
+  { spec: progressiveImageBlurSpec, buildPrompt: buildProgressiveImageBlurPrompt },
+  { spec: expandingPanelsSpec, buildPrompt: buildExpandingPanelsPrompt },
+  { spec: floatingLabelInputSpec, buildPrompt: buildFloatingLabelInputPrompt },
 ];
 
 // Navigation and search do not need to import the interactive demos.

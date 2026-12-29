@@ -29,9 +29,11 @@ import {
 import { AuthGuard } from "./auth.guard";
 import { AuthService } from "./auth.service";
 import { CurrentUserId } from "./current-user.decorator";
+import { EmailOnlyDto } from "./dto/email-only.dto";
 import { LoginDto } from "./dto/login.dto";
 import { PasswordDto } from "./dto/password.dto";
 import { RegisterDto } from "./dto/register.dto";
+import { ResetPasswordDto } from "./dto/reset-password.dto";
 import { LoginThrottleService } from "./login-throttle";
 
 function safeEqual(left: string, right: string): boolean {
@@ -50,22 +52,32 @@ function addressOf(request: Request): string {
   return peer;
 }
 
-function sanitizeNext(next: unknown): string {
-  if (typeof next !== "string") return "/";
+type OAuthMode = "login" | "link";
+
+function sanitizeNext(next: unknown, fallback = "/"): string {
+  if (typeof next !== "string") return fallback;
   if (!next.startsWith("/") || next.startsWith("//") || next.includes("\\")) {
-    return "/";
+    return fallback;
   }
   return next;
 }
 
-function readNextFromState(state: string): string {
+function readOAuthState(state: string | undefined): {
+  mode: OAuthMode;
+  next: string;
+} {
+  if (!state) return { mode: "login", next: "/" };
   try {
     const parsed = JSON.parse(
       Buffer.from(state, "base64url").toString("utf8"),
-    ) as { next?: unknown };
-    return sanitizeNext(parsed.next);
+    ) as { next?: unknown; mode?: unknown };
+    const mode: OAuthMode = parsed.mode === "link" ? "link" : "login";
+    return {
+      mode,
+      next: sanitizeNext(parsed.next, mode === "link" ? "/account" : "/"),
+    };
   } catch {
-    return "/";
+    return { mode: "login", next: "/" };
   }
 }
 
@@ -87,6 +99,27 @@ export class AuthController {
     const session = await this.auth.register(dto);
     this.setSessionCookie(response, session.token);
     return { user: session.user };
+  }
+
+  @Post("register/code")
+  @HttpCode(HttpStatus.OK)
+  async registerCode(@Body() dto: EmailOnlyDto) {
+    await this.auth.sendRegisterCode(dto.email);
+    return { ok: true };
+  }
+
+  @Post("password/forgot")
+  @HttpCode(HttpStatus.OK)
+  async forgotPassword(@Body() dto: EmailOnlyDto) {
+    await this.auth.sendPasswordResetCode(dto.email);
+    return { ok: true };
+  }
+
+  @Post("password/reset")
+  @HttpCode(HttpStatus.OK)
+  async resetPassword(@Body() dto: ResetPasswordDto) {
+    await this.auth.resetPassword(dto.email, dto.code, dto.newPassword);
+    return { ok: true };
   }
 
   @Post("login")
@@ -144,18 +177,48 @@ export class AuthController {
 
   @Get("github")
   github(@Query("next") next: string | undefined, @Res() response: Response) {
+    this.startGithubFlow(response, "login", next);
+  }
+
+  @Get("github/link")
+  @UseGuards(AuthGuard)
+  async githubLink(
+    @CurrentUserId() userId: string,
+    @Query("next") next: string | undefined,
+    @Res() response: Response,
+  ) {
+    const user = await this.auth.me(userId);
+    if (user.github) {
+      response.redirect(this.webUrl("/account?error=github_already_linked"));
+      return;
+    }
+    this.startGithubFlow(response, "link", next);
+  }
+
+  private startGithubFlow(
+    response: Response,
+    mode: OAuthMode,
+    next: string | undefined,
+  ): void {
     const clientId = this.config.get<string>("GITHUB_CLIENT_ID");
     const clientSecret = this.config.get<string>("GITHUB_CLIENT_SECRET");
 
     if (!clientId || !clientSecret) {
-      response.redirect(this.webUrl("/login?error=github_config"));
+      response.redirect(
+        this.webUrl(
+          mode === "link"
+            ? "/account?error=github_config"
+            : "/login?error=github_config",
+        ),
+      );
       return;
     }
 
     const state = Buffer.from(
       JSON.stringify({
         nonce: randomBytes(16).toString("hex"),
-        next: sanitizeNext(next),
+        next: sanitizeNext(next, mode === "link" ? "/account" : "/"),
+        mode,
       }),
     ).toString("base64url");
 
@@ -168,7 +231,7 @@ export class AuthController {
     const params = new URLSearchParams({
       client_id: clientId,
       redirect_uri: this.callbackUrl(),
-      scope: "read:user user:email",
+      scope: mode === "link" ? "read:user" : "read:user user:email",
       state,
       allow_signup: "true",
     });
@@ -192,9 +255,20 @@ export class AuthController {
     response.clearCookie(OAUTH_STATE_COOKIE, {
       path: OAUTH_STATE_COOKIE_PATH,
     });
+    const stateInfo = readOAuthState(storedState ?? state);
+    const mode = stateInfo.mode;
+    const errorRedirect = (code: string): void => {
+      response.redirect(
+        this.webUrl(
+          mode === "link"
+            ? `/account?error=${code}`
+            : `/login?error=${code}`,
+        ),
+      );
+    };
 
     if (error) {
-      response.redirect(this.webUrl("/login?error=github_denied"));
+      errorRedirect("github_denied");
       return;
     }
 
@@ -204,11 +278,45 @@ export class AuthController {
       !storedState ||
       !safeEqual(state, storedState)
     ) {
-      response.redirect(this.webUrl("/login?error=github_state"));
+      errorRedirect("github_state");
       return;
     }
 
-    const next = readNextFromState(state);
+    const { mode: verifiedMode, next } = readOAuthState(state);
+
+    if (verifiedMode === "link") {
+      const userId = await this.auth.sessionUserId(request);
+      if (!userId) {
+        response.redirect(
+          this.webUrl("/login?error=github_state&next=%2Faccount"),
+        );
+        return;
+      }
+
+      try {
+        await this.auth.linkGithub(userId, code);
+        response.redirect(
+          this.webUrlWithQuery(next, "status", "github_linked"),
+        );
+      } catch (caught) {
+        this.logger.warn(
+          `GitHub link failed: ${
+            caught instanceof Error ? caught.message : String(caught)
+          }`,
+        );
+        let errorCode = "github_failed";
+        if (caught instanceof ConflictException) {
+          errorCode =
+            caught.message === "GITHUB_ALREADY_LINKED"
+              ? "github_linked"
+              : "github_failed";
+        } else if (caught instanceof UnauthorizedException) {
+          errorCode = "github_state";
+        }
+        response.redirect(this.webUrl(`/account?error=${errorCode}`));
+      }
+      return;
+    }
 
     try {
       const session = await this.auth.loginWithGithub(code);
@@ -228,7 +336,10 @@ export class AuthController {
       ) {
         errorCode = "github_email";
       } else if (caught instanceof ConflictException) {
-        errorCode = "github_linked";
+        errorCode =
+          caught.message === "GITHUB_LINK_REQUIRED"
+            ? "github_link_required"
+            : "github_linked";
       }
 
       response.redirect(this.webUrl(`/login?error=${errorCode}`));
@@ -266,5 +377,11 @@ export class AuthController {
       this.config.get<string>("WEB_APP_URL") ?? "http://localhost:3000"
     ).replace(/\/+$/, "");
     return `${base}${path.startsWith("/") ? path : `/${path}`}`;
+  }
+
+  private webUrlWithQuery(path: string, key: string, value: string): string {
+    const url = new URL(this.webUrl(path));
+    url.searchParams.set(key, value);
+    return url.toString();
   }
 }

@@ -101,7 +101,7 @@
 .actions {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
 }
 
 .iconBtn,
@@ -148,8 +148,8 @@
 }
 
 .accountPending {
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   border-radius: 999px;
   background: var(--surface-subtle);
 }
@@ -224,7 +224,11 @@
 .nav { gap: 2px; }
 .nav a { height: 30px; border-radius: 6px; padding-inline: 9px; }
 .nav a:hover, .iconBtn:hover, .locale:hover, .login:hover { background: var(--surface-hover); }
-.iconBtn, .locale, .login { height: 30px; }
+.iconBtn, .locale, .login {
+  height: 30px;
+  border-radius: 6px;
+}
+.iconBtn { width: 30px; }
 .cta {
   height: 30px;
   border-radius: 6px;
@@ -232,24 +236,22 @@
   box-shadow: none;
 }
 
-/* GitHub link: a labelled tonal pill so it is easy to spot next to the
-   icon-only utilities (search / theme / language). */
+/* GitHub keeps its label but shares the quiet utility-button treatment. */
 .github {
   display: inline-flex;
   height: 30px;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 0 10px 0 9px;
+  padding: 0 8px;
   border-radius: 6px;
-  background: var(--surface-hover);
-  color: var(--ink);
+  background: transparent;
+  color: var(--muted);
   font-size: 12.5px;
-  font-weight: 550;
+  font-weight: 500;
   line-height: 1;
   white-space: nowrap;
-  transition: color 140ms ease, background-color 140ms ease,
-    transform 140ms ease;
+  transition: color 140ms ease, background-color 140ms ease;
 }
 
 .github svg {
@@ -257,13 +259,8 @@
 }
 
 .github:hover {
-  background: #d7dfeb;
+  background: var(--surface-hover);
   color: var(--ink);
-  transform: translateY(-1px);
-}
-
-.github:active {
-  transform: translateY(0);
 }
 
 .github:focus-visible {
@@ -271,46 +268,15 @@
   outline-offset: 2px;
 }
 
-.githubArrow {
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  line-height: 1;
-  transition: color 140ms ease, transform 140ms ease;
-}
-
-.github:hover .githubArrow {
-  color: var(--ink);
-  transform: translate(1px, -1px);
-}
-
-:global([data-theme="dark"]) .github {
-  background: #202025;
-  color: #f7f7f8;
-}
-
-:global([data-theme="dark"]) .github:hover {
-  background: #2c2c34;
-}
-
-:global([data-theme="dark"]) .githubArrow {
-  color: #a7a7b2;
-}
-
-:global([data-theme="dark"]) .github:hover .githubArrow {
-  color: #ffffff;
-}
-
 @media (max-width: 640px) { .bar { height: 54px; } }
 
 @media (max-width: 640px) {
   .github {
-    width: 32px;
+    width: 30px;
     padding: 0;
   }
 
-  .githubLabel,
-  .githubArrow {
+  .githubLabel {
     display: none;
   }
 }

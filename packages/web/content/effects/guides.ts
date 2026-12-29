@@ -874,4 +874,904 @@ export const guides: Record<string, EffectGuide> = {
       link("radial-menu", "点开加号，四个素材入口沿圆周向外展开。", "Press plus to spread four media choices around a circle."),
     ],
   },
+  "spring-bottom-sheet": {
+    scenarios: [
+      copy("移动端筛选面板需要多档吸附", "a mobile filter panel needs several snap stops"),
+      copy("商品详情要从底部露出更多内容", "a product detail panel should reveal more content from the bottom"),
+    ],
+    limit: copy("示例只演示三档以内的面板移动，内部列表由调用方提供。", "The demo covers panel movement with up to three stops. The host app supplies any inner list."),
+    param: "snapCount",
+    tip: copy("拖动吸附档数滑块，从最小值调到最大值，检查抽屉随指针移动并吸附到最近档位。", "Move the Snap stops slider from minimum to maximum and check that the sheet follows the pointer and settles on the nearest stop."),
+    notes: [
+      copy("抽屉高度占舞台的 78%，顶部圆角 20px，把手位于顶部正中。三档高度按 snapCount 均分，抽屉不能高于舞台。", "The sheet takes 78% of the stage height with 20px top corners and a centered handle. Divide the track into snapCount stops and never let the sheet exceed the stage."),
+      copy("移动端筛选面板需要多档吸附", "a mobile filter panel needs several snap stops"),
+      copy("示例只演示三档以内的面板移动，内部列表由调用方提供。", "The demo covers panel movement with up to three stops. The host app supplies any inner list."),
+    ],
+    related: [
+      link("reorder-list", "列表拖拽排序提供另一种节奏和动手反馈，可以接着比较。", "Drag to Reorder List offers another pacing and hands-on feedback pattern to compare next."),
+      link("accordion", "手风琴展开提供另一种节奏和动手反馈，可以接着比较。", "Accordion Disclosure offers another pacing and hands-on feedback pattern to compare next."),
+    ],
+  },
+  "reorder-list": {
+    scenarios: [
+      copy("播放队列需要让用户调整曲目顺序", "a play queue lets listeners change track order"),
+      copy("待办清单要按优先级重新排列", "a task list should be sorted by priority"),
+    ],
+    limit: copy("示例只维护本地顺序，不负责保存到服务器。", "The demo keeps order locally and leaves persistence to the host app."),
+    param: "itemCount",
+    tip: copy("拖动条目数量滑块，从最小值调到最大值，检查被拖行抬起，其余行让位并在松手后保持新顺序。", "Move the Item count slider from minimum to maximum and check that the dragged row lifts, other rows make room, and the new order remains after release."),
+    notes: [
+      copy("列表宽度占满舞台，每行高约 40px，间距为 gap，拖拽把手固定宽 28px。", "Fill the stage width with rows about 40px tall, separated by gap, and reserve 28px for the drag handle."),
+      copy("播放队列需要让用户调整曲目顺序", "a play queue lets listeners change track order"),
+      copy("示例只维护本地顺序，不负责保存到服务器。", "The demo keeps order locally and leaves persistence to the host app."),
+    ],
+    related: [
+      link("accordion", "手风琴展开提供另一种节奏和动手反馈，可以接着比较。", "Accordion Disclosure offers another pacing and hands-on feedback pattern to compare next."),
+      link("spring-carousel", "弹性轮播提供另一种节奏和动手反馈，可以接着比较。", "Spring Carousel offers another pacing and hands-on feedback pattern to compare next."),
+    ],
+  },
+  "accordion": {
+    scenarios: [
+      copy("常见问题列表需要逐条展开回答", "an FAQ list reveals one answer at a time"),
+      copy("设置页要把高级选项收在标题下面", "a settings page tucks advanced options under headers"),
+    ],
+    limit: copy("示例正文为固定文案，真实项目可替换成任意内容。", "The demo uses fixed answer text. Replace it with arbitrary content in production."),
+    param: "itemCount",
+    tip: copy("拖动条目数量滑块，从最小值调到最大值，检查该项正文展开，之前打开的项目收起且下方条目平滑移动。", "Move the Item count slider from minimum to maximum and check that that answer opens while the previous one closes and later rows shift smoothly."),
+    notes: [
+      copy("每个标题高 38px，正文区域用可测高度的内层容器包住，外层从 0 过渡到内容高度，间距为 gap。", "Each header is 38px tall. Wrap the answer in a measurable inner element and transition the outer height from 0 to its content height, separated by gap."),
+      copy("常见问题列表需要逐条展开回答", "an FAQ list reveals one answer at a time"),
+      copy("示例正文为固定文案，真实项目可替换成任意内容。", "The demo uses fixed answer text. Replace it with arbitrary content in production."),
+    ],
+    related: [
+      link("spring-carousel", "弹性轮播提供另一种节奏和动手反馈，可以接着比较。", "Spring Carousel offers another pacing and hands-on feedback pattern to compare next."),
+      link("copy-confirmation", "复制成功变形提供另一种节奏和动手反馈，可以接着比较。", "Copy Confirmation Button offers another pacing and hands-on feedback pattern to compare next."),
+    ],
+  },
+  "spring-carousel": {
+    scenarios: [
+      copy("图片故事需要横向浏览并自动对齐", "an image story should browse sideways and align automatically"),
+      copy("推荐卡片要在窄屏里逐张查看", "recommendation cards need one-at-a-time viewing on narrow screens"),
+    ],
+    limit: copy("示例只演示单排卡片，不处理无限数据加载。", "The demo covers one row of cards and no infinite loading."),
+    param: "cardCount",
+    tip: copy("拖动卡片数量滑块，从最小值调到最大值，检查卡片带着速度继续移动并吸附到最近锚点。", "Move the Card count slider from minimum to maximum and check that the row glides with its release velocity and snaps to the nearest anchor."),
+    notes: [
+      copy("舞台宽度内每次露出约 82% 的当前卡片，卡片宽 220px，间距为 gap，超出容器部分裁切。", "Show about 82% of one card at a time inside the stage. Cards are 220px wide, separated by gap, and clipped by the container."),
+      copy("图片故事需要横向浏览并自动对齐", "an image story should browse sideways and align automatically"),
+      copy("示例只演示单排卡片，不处理无限数据加载。", "The demo covers one row of cards and no infinite loading."),
+    ],
+    related: [
+      link("copy-confirmation", "复制成功变形提供另一种节奏和动手反馈，可以接着比较。", "Copy Confirmation Button offers another pacing and hands-on feedback pattern to compare next."),
+      link("upload-progress", "文件上传进度提供另一种节奏和动手反馈，可以接着比较。", "Upload Progress Ring offers another pacing and hands-on feedback pattern to compare next."),
+    ],
+  },
+  "copy-confirmation": {
+    scenarios: [
+      copy("代码片段按钮要给一次明确的复制反馈", "a snippet button needs clear feedback after a copy"),
+      copy("邀请码旁边需要短时的成功提示", "an invite code needs a brief success cue"),
+    ],
+    limit: copy("示例演示剪贴板成功路径，权限失败时不会显示对勾。", "The demo shows the clipboard success path and never shows a check when permission fails."),
+    param: "holdMs",
+    tip: copy("拖动对勾停留滑块，从最小值调到最大值，检查图标描边变成对勾，停留 holdMs 后恢复文字和复制图标。", "Move the Check hold slider from minimum to maximum and check that the icon morphs into a check, stays for holdMs, then returns to the label and copy icon."),
+    notes: [
+      copy("按钮为圆角胶囊，图标尺寸为 iconSize，文字与图标间距 8px，按钮高度固定不跳动。", "Use a rounded pill button with an iconSize icon, 8px between icon and label, and a fixed height."),
+      copy("代码片段按钮要给一次明确的复制反馈", "a snippet button needs clear feedback after a copy"),
+      copy("示例演示剪贴板成功路径，权限失败时不会显示对勾。", "The demo shows the clipboard success path and never shows a check when permission fails."),
+    ],
+    related: [
+      link("upload-progress", "文件上传进度提供另一种节奏和动手反馈，可以接着比较。", "Upload Progress Ring offers another pacing and hands-on feedback pattern to compare next."),
+      link("input-error-shake", "输入错误抖动提供另一种节奏和动手反馈，可以接着比较。", "Input Error Shake offers another pacing and hands-on feedback pattern to compare next."),
+    ],
+  },
+  "upload-progress": {
+    scenarios: [
+      copy("附件按钮需要展示上传中的进度", "an attachment button needs to show upload progress"),
+      copy("表单提交图标要区分进行中和已完成", "a form action icon should distinguish progress from completion"),
+    ],
+    limit: copy("示例用定时器模拟进度，不发出真实上传请求。", "The demo uses a timer to simulate progress and sends no real upload request."),
+    param: "size",
+    tip: copy("拖动圆环尺寸滑块，从最小值调到最大值，检查圆环在 progressMs 内从 0 填到 100%，随后显示对勾并在 successMs 后复原。", "Move the Ring size slider from minimum to maximum and check that the ring fills from 0 to 100% over progressMs, then shows a check and resets after successMs."),
+    notes: [
+      copy("圆环边长是 size，描边宽 5px，内部图标随状态变化，完成后对勾在圆环中心缩放出现。", "The ring is size pixels square with a 5px stroke. The inner icon changes by state, and the completion check scales in at its center."),
+      copy("附件按钮需要展示上传中的进度", "an attachment button needs to show upload progress"),
+      copy("示例用定时器模拟进度，不发出真实上传请求。", "The demo uses a timer to simulate progress and sends no real upload request."),
+    ],
+    related: [
+      link("input-error-shake", "输入错误抖动提供另一种节奏和动手反馈，可以接着比较。", "Input Error Shake offers another pacing and hands-on feedback pattern to compare next."),
+      link("fly-to-cart", "购物车飞入提供另一种节奏和动手反馈，可以接着比较。", "Fly to Cart offers another pacing and hands-on feedback pattern to compare next."),
+    ],
+  },
+  "input-error-shake": {
+    scenarios: [
+      copy("邮箱输入框需要短促的错误反馈", "an email field needs brief feedback on invalid submit"),
+      copy("表单校验要用动作补充文字提示", "form validation benefits from motion alongside a text error"),
+    ],
+    limit: copy("示例只校验非空和包含 @，真实规则由调用方提供。", "The demo checks only for content with an @ sign. The host app supplies production rules."),
+    param: "shakes",
+    tip: copy("拖动抖动次数滑块，从最小值调到最大值，检查输入框横向摆动 shakes 次并逐渐收窄，错误文字同时出现。", "Move the Shake swings slider from minimum to maximum and check that the field swings sideways shakes times with fading amplitude while the error text appears."),
+    notes: [
+      copy("输入框高 44px，占据舞台宽度，错误文字放在输入框下方 8px 处，抖动只应用在输入框外壳上。", "The field is 44px tall across the stage. Place the error text 8px below it and apply the shake only to the field shell."),
+      copy("邮箱输入框需要短促的错误反馈", "an email field needs brief feedback on invalid submit"),
+      copy("示例只校验非空和包含 @，真实规则由调用方提供。", "The demo checks only for content with an @ sign. The host app supplies production rules."),
+    ],
+    related: [
+      link("fly-to-cart", "购物车飞入提供另一种节奏和动手反馈，可以接着比较。", "Fly to Cart offers another pacing and hands-on feedback pattern to compare next."),
+      link("gooey-menu", "液态融合菜单提供另一种节奏和动手反馈，可以接着比较。", "Gooey Menu offers another pacing and hands-on feedback pattern to compare next."),
+    ],
+  },
+  "fly-to-cart": {
+    scenarios: [
+      copy("商品列表要把加购结果指向购物车", "a product list should point add-to-cart feedback at the cart"),
+      copy("商城卡片需要让用户看清商品去了哪里", "a store card should show where the item went"),
+    ],
+    limit: copy("示例只演示单个商品和本地计数，不实现结算。", "The demo covers one product and a local count without checkout."),
+    param: "flyMs",
+    tip: copy("拖动飞行时长滑块，从最小值调到最大值，检查缩略图沿向上弧线飞入购物车，到达后计数加一并移除临时节点。", "Move the Flight duration slider from minimum to maximum and check that a thumbnail arcs upward into the cart, increments the count on arrival, and removes its temporary node."),
+    notes: [
+      copy("商品卡位于舞台左侧，购物车位于右下角，飞行起点取卡片中心，终点取购物车图标中心，缩略图从 itemSize 缩到 40%。", "Place the product card on the left and the cart at lower right. Fly from the card center to the cart icon center, scaling the thumbnail from itemSize to 40%."),
+      copy("商品列表要把加购结果指向购物车", "a product list should point add-to-cart feedback at the cart"),
+      copy("示例只演示单个商品和本地计数，不实现结算。", "The demo covers one product and a local count without checkout."),
+    ],
+    related: [
+      link("gooey-menu", "液态融合菜单提供另一种节奏和动手反馈，可以接着比较。", "Gooey Menu offers another pacing and hands-on feedback pattern to compare next."),
+      link("moving-border-button", "流光边框按钮提供另一种节奏和动手反馈，可以接着比较。", "Moving Border Button offers another pacing and hands-on feedback pattern to compare next."),
+    ],
+  },
+  "gooey-menu": {
+    scenarios: [
+      copy("移动端工具条需要有趣的更多入口", "a mobile toolbar wants a playful more-actions entry"),
+      copy("创作工具要把发布类操作收在一个圆按钮里", "a creator tool should group publishing actions behind one round button"),
+    ],
+    limit: copy("示例提供三个子项，不承担路由跳转。", "The demo offers three sub-actions and performs no navigation."),
+    param: "openMs",
+    tip: copy("拖动展开时长滑块，从最小值调到最大值，检查三个子按钮从底形中拉出并排到各自位置，图标始终清晰。", "Move the Open duration slider from minimum to maximum and check that three sub-buttons stretch out of the base into place while their icons stay sharp."),
+    notes: [
+      copy("主按钮直径 52px，固定在舞台下部居中，三个子按钮从主按钮向上呈扇形展开，最大位移 spread，彼此间距至少 8px。", "The main button is 52px wide at bottom center. Three sub-buttons fan upward to spread, with at least 8px between centers while overlapping the base during the transition."),
+      copy("移动端工具条需要有趣的更多入口", "a mobile toolbar wants a playful more-actions entry"),
+      copy("示例提供三个子项，不承担路由跳转。", "The demo offers three sub-actions and performs no navigation."),
+    ],
+    related: [
+      link("moving-border-button", "流光边框按钮提供另一种节奏和动手反馈，可以接着比较。", "Moving Border Button offers another pacing and hands-on feedback pattern to compare next."),
+      link("mesh-gradient", "流体渐变背景提供另一种节奏和动手反馈，可以接着比较。", "Mesh Gradient Backdrop offers another pacing and hands-on feedback pattern to compare next."),
+    ],
+  },
+  "moving-border-button": {
+    scenarios: [
+      copy("定价页的主按钮需要持续的边框高光", "a pricing page primary action needs a moving rim highlight"),
+      copy("深色界面的订阅按钮要吸引悬停注意", "a subscription button on a dark interface should reward hover"),
+    ],
+    limit: copy("示例只演示视觉状态，不提交表单。", "The demo shows the visual state and submits no form."),
+    param: "speed",
+    tip: copy("拖动绕行周期滑块，从最小值调到最大值，检查一束亮光沿边框绕行，移开指针并失去焦点后平滑停下。", "Move the Orbit period slider from minimum to maximum and check that a bright beam travels around the border and stops smoothly when hover and focus end."),
+    notes: [
+      copy("按钮占舞台宽度，圆角为 corner，边框厚度为 thickness，内层比外层小两个 thickness 并遮住中心。", "The button spans the stage with corner radius and a thickness border. Inset the inner panel by thickness on every side so it covers the center."),
+      copy("定价页的主按钮需要持续的边框高光", "a pricing page primary action needs a moving rim highlight"),
+      copy("示例只演示视觉状态，不提交表单。", "The demo shows the visual state and submits no form."),
+    ],
+    related: [
+      link("mesh-gradient", "流体渐变背景提供另一种节奏和动手反馈，可以接着比较。", "Mesh Gradient Backdrop offers another pacing and hands-on feedback pattern to compare next."),
+      link("aurora-background", "极光背景提供另一种节奏和动手反馈，可以接着比较。", "Aurora Background offers another pacing and hands-on feedback pattern to compare next."),
+    ],
+  },
+  "mesh-gradient": {
+    scenarios: [
+      copy("产品引导页需要低干扰的渐变背景", "an onboarding page needs a calm gradient backdrop"),
+      copy("卡片封面要用色块运动营造空间感", "a cover card should use moving color fields for depth"),
+    ],
+    limit: copy("示例只提供背景，正文和对比度由宿主容器决定。", "The demo supplies only the backdrop. The host container owns foreground contrast."),
+    param: "speed",
+    tip: copy("拖动漂移周期滑块，从最小值调到最大值，检查色团停在当前坐标，恢复时从同一位置继续漂移。", "Move the Drift period slider from minimum to maximum and check that the color clouds freeze in place and continue from the same positions on resume."),
+    notes: [
+      copy("画布占满约 320×200px 的圆角舞台，色团中心彼此错开并始终留在画布内缩 15% 的范围内，整体应用 blur 像素的模糊。", "Fill a rounded stage of about 320×200px. Keep color centers staggered and inside a 15% inset, then blur the layer by blur pixels."),
+      copy("产品引导页需要低干扰的渐变背景", "an onboarding page needs a calm gradient backdrop"),
+      copy("示例只提供背景，正文和对比度由宿主容器决定。", "The demo supplies only the backdrop. The host container owns foreground contrast."),
+    ],
+    related: [
+      link("aurora-background", "极光背景提供另一种节奏和动手反馈，可以接着比较。", "Aurora Background offers another pacing and hands-on feedback pattern to compare next."),
+      link("particle-network", "粒子连线背景提供另一种节奏和动手反馈，可以接着比较。", "Particle Network offers another pacing and hands-on feedback pattern to compare next."),
+    ],
+  },
+  "aurora-background": {
+    scenarios: [
+      copy("深色头图需要柔和的光带运动", "a dark hero needs soft moving bands of light"),
+      copy("产品发布页要在标题后面加入极光层次", "a launch page wants layered aurora light behind its headline"),
+    ],
+    limit: copy("示例不含前景标题，仅演示光带层。", "The demo shows the light layer only and includes no headline."),
+    param: "speed",
+    tip: copy("拖动流动周期滑块，从最小值调到最大值，检查所有光带一起倾斜，松手后保持新角度继续起伏。", "Move the Flow period slider from minimum to maximum and check that every band tilts together and keeps flowing at the new angle after release."),
+    notes: [
+      copy("画布宽 100%、高约 200px，bands 条光带按高度百分比交错排布，每条使用不同相位，拖动角度限制在上下各 18°。", "The canvas spans the stage at about 200px tall. Stack bands using the height percentage with staggered phases, and clamp drag tilt to plus or minus 18 degrees."),
+      copy("深色头图需要柔和的光带运动", "a dark hero needs soft moving bands of light"),
+      copy("示例不含前景标题，仅演示光带层。", "The demo shows the light layer only and includes no headline."),
+    ],
+    related: [
+      link("particle-network", "粒子连线背景提供另一种节奏和动手反馈，可以接着比较。", "Particle Network offers another pacing and hands-on feedback pattern to compare next."),
+      link("spotlight-grid", "鼠标聚光网格提供另一种节奏和动手反馈，可以接着比较。", "Spotlight Grid offers another pacing and hands-on feedback pattern to compare next."),
+    ],
+  },
+  "particle-network": {
+    scenarios: [
+      copy("技术产品页需要低对比度的粒子网络", "a technical product page needs a low-contrast network of points"),
+      copy("数据平台封面要用节点连线表达连接", "a data platform cover should express connection through linked nodes"),
+    ],
+    limit: copy("示例只演示运动与连线，不表示真实网络状态。", "The demo visualizes motion and connections only, not real network state."),
+    param: "count",
+    tip: copy("拖动粒子数量滑块，从最小值调到最大值，检查靠近的粒子缓慢避开指针，超出连线距离的线立即消失。", "Move the Particle count slider from minimum to maximum and check that nearby particles ease away from the pointer and links disappear as soon as a pair exceeds the link distance."),
+    notes: [
+      copy("画布占舞台宽度，高 200px，粒子半径 1.6px，速度按 speed 缩放，超出边界时从对侧进入。", "Fill the stage width at 200px tall with 1.6px particle radii. Scale velocity by speed and wrap particles at the edges."),
+      copy("技术产品页需要低对比度的粒子网络", "a technical product page needs a low-contrast network of points"),
+      copy("示例只演示运动与连线，不表示真实网络状态。", "The demo visualizes motion and connections only, not real network state."),
+    ],
+    related: [
+      link("spotlight-grid", "鼠标聚光网格提供另一种节奏和动手反馈，可以接着比较。", "Spotlight Grid offers another pacing and hands-on feedback pattern to compare next."),
+      link("ripple-distortion", "水波扰动背景提供另一种节奏和动手反馈，可以接着比较。", "Ripple Distortion Backdrop offers another pacing and hands-on feedback pattern to compare next."),
+    ],
+  },
+  "spotlight-grid": {
+    scenarios: [
+      copy("仪表盘背景需要跟随指针的聚光效果", "a dashboard backdrop should track the pointer with a spotlight"),
+      copy("功能展示区要用网格高光强调当前区域", "a feature section should highlight the active area through a dot grid"),
+    ],
+    limit: copy("示例只演示装饰网格，不承载可点击的数据点。", "The demo is a decorative grid and carries no clickable data points."),
+    param: "cell",
+    tip: copy("拖动网格间距滑块，从最小值调到最大值，检查距指针 radius 内的点变亮变大，越靠外越弱。", "Move the Grid cell slider from minimum to maximum and check that dots within radius grow brighter and larger, fading toward the edge."),
+    notes: [
+      copy("点阵覆盖整个舞台，点间距为 cell，点半径 2px，聚光半径 radius 内的点按距离线性映射到 intensity。", "Cover the stage with dots spaced by cell at a 2px radius. Within radius, map distance linearly into intensity."),
+      copy("仪表盘背景需要跟随指针的聚光效果", "a dashboard backdrop should track the pointer with a spotlight"),
+      copy("示例只演示装饰网格，不承载可点击的数据点。", "The demo is a decorative grid and carries no clickable data points."),
+    ],
+    related: [
+      link("ripple-distortion", "水波扰动背景提供另一种节奏和动手反馈，可以接着比较。", "Ripple Distortion Backdrop offers another pacing and hands-on feedback pattern to compare next."),
+      link("slide-to-confirm", "滑动确认按钮提供另一种节奏和动手反馈，可以接着比较。", "Slide to Confirm offers another pacing and hands-on feedback pattern to compare next."),
+    ],
+  },
+  "ripple-distortion": {
+    scenarios: [
+      copy("音乐封面需要可点按的水波反馈", "album artwork needs a tap response like rippling water"),
+      copy("产品主视觉要让用户与图片发生互动", "a hero illustration should respond when touched"),
+    ],
+    limit: copy("示例只用二维切片模拟折射，不读取真实高度或流体数据。", "The demo simulates refraction with 2D slices and uses no real height or fluid data."),
+    param: "ripples",
+    tip: copy("拖动同时波纹滑块，从最小值调到最大值，检查点击处出现一圈波纹并向外扩散，画面切片随波形左右偏移后复原。", "Move the Active ripples slider from minimum to maximum and check that a ring expands from the tap while picture slices shift sideways with the wave and return to rest."),
+    notes: [
+      copy("舞台尺寸约 320×200px，使用圆角裁切。波纹以点击坐标为圆心扩散，最多同时存在 ripples 圈，每圈在约 1 秒内衰减到零。", "Use a roughly 320×200px rounded stage. Ripples expand from the tap point, keep at most ripples active, and each fades to zero in about one second."),
+      copy("音乐封面需要可点按的水波反馈", "album artwork needs a tap response like rippling water"),
+      copy("示例只用二维切片模拟折射，不读取真实高度或流体数据。", "The demo simulates refraction with 2D slices and uses no real height or fluid data."),
+    ],
+    related: [
+      link("slide-to-confirm", "滑动确认按钮提供另一种节奏和动手反馈，可以接着比较。", "Slide to Confirm offers another pacing and hands-on feedback pattern to compare next."),
+      link("adaptive-dropdown", "自适应导航下拉菜单提供另一种节奏和动手反馈，可以接着比较。", "Adaptive Dropdown Menu offers another pacing and hands-on feedback pattern to compare next."),
+    ],
+  },
+  "slide-to-confirm": {
+    scenarios: [
+      copy("删除项目前需要一次防误触确认", "deleting an item needs a deliberate confirmation"),
+      copy("结账页要用滑动动作确认付款", "a checkout page should confirm payment with a slide"),
+    ],
+    limit: copy("示例确认后只切换本地状态，不执行真实付款或删除。", "The demo switches local state only and performs no real payment or deletion."),
+    param: "distance",
+    tip: copy("拖动确认阈值滑块，从最小值调到最大值，检查手柄停到右端并显示已确认，一次手势只计数一次。", "Move the Confirm threshold slider from minimum to maximum and check that the knob rests at the right end with a confirmed label, counting one submission per gesture."),
+    notes: [
+      copy("轨道宽度占舞台，高为 height，手柄直径等于轨道高度减 8px，可移动行程为轨道宽度减手柄直径，阈值按行程百分比计算。", "Fill the stage width with a track height high. The knob is height minus 8px wide, and its travel is track width minus knob width. Apply distance to that travel."),
+      copy("删除项目前需要一次防误触确认", "deleting an item needs a deliberate confirmation"),
+      copy("示例确认后只切换本地状态，不执行真实付款或删除。", "The demo switches local state only and performs no real payment or deletion."),
+    ],
+    related: [
+      link("adaptive-dropdown", "自适应导航下拉菜单提供另一种节奏和动手反馈，可以接着比较。", "Adaptive Dropdown Menu offers another pacing and hands-on feedback pattern to compare next."),
+      link("animated-tag-input", "标签输入与删除提供另一种节奏和动手反馈，可以接着比较。", "Animated Tag Input offers another pacing and hands-on feedback pattern to compare next."),
+    ],
+  },
+  "adaptive-dropdown": {
+    scenarios: [
+      copy("作品集导航要在多类项目间切换下拉内容", "a portfolio navigation needs a dropdown that changes content between categories"),
+      copy("工具站要在一行导航里放下分组菜单", "a tool site should fit grouped menus under one nav row"),
+    ],
+    limit: copy("示例只演示三项导航与各自菜单，不负责路由跳转。", "The demo covers three nav items and their menus without routing."),
+    param: "itemCount",
+    tip: copy("拖动导航项数量滑块，从最小值调到最大值，检查下拉面板移动到新项下方，宽度适配菜单且边缘仍在舞台内。", "Move the Nav item count slider from minimum to maximum and check that the dropdown moves under the new item, resizes to its menu, and stays inside the stage."),
+    notes: [
+      copy("导航一行排开，触发器高 36px，面板放在下方 6px 处，宽为 width 且最大不超过舞台宽度，靠近右缘时让面板右对齐。", "Lay nav triggers in one row at 36px tall. Place the panel 6px below, width wide but never wider than the stage, right-aligning it near the right edge."),
+      copy("作品集导航要在多类项目间切换下拉内容", "a portfolio navigation needs a dropdown that changes content between categories"),
+      copy("示例只演示三项导航与各自菜单，不负责路由跳转。", "The demo covers three nav items and their menus without routing."),
+    ],
+    related: [
+      link("animated-tag-input", "标签输入与删除提供另一种节奏和动手反馈，可以接着比较。", "Animated Tag Input offers another pacing and hands-on feedback pattern to compare next."),
+      link("particle-text", "文字粒子聚散提供另一种节奏和动手反馈，可以接着比较。", "Particle Text offers another pacing and hands-on feedback pattern to compare next."),
+    ],
+  },
+  "animated-tag-input": {
+    scenarios: [
+      copy("文章编辑器需要输入多个主题标签", "an article editor needs several topic tags"),
+      copy("筛选表单要展示可删除的条件标签", "a filter form should show removable condition chips"),
+    ],
+    limit: copy("示例只维护输入框里的标签，不负责去重或保存。", "The demo keeps tags in local input state and leaves deduplication or saving to the host."),
+    param: "maxTags",
+    tip: copy("拖动标签上限滑块，从最小值调到最大值，检查新标签缩放淡入，删除后其余标签在 enterMs 内平滑补位。", "Move the Tag limit slider from minimum to maximum and check that the new tag scales and fades in, and remaining tags close the gap within enterMs after a removal."),
+    notes: [
+      copy("输入容器宽占舞台，标签在 32px 高的行内换行排列，间距为 gap，单个标签最大宽度 140px 并裁切过长文字。", "Fill the stage width. Tags wrap in a 32px-tall flow with a gap between them, cap each tag at 140px, and truncate longer text."),
+      copy("文章编辑器需要输入多个主题标签", "an article editor needs several topic tags"),
+      copy("示例只维护输入框里的标签，不负责去重或保存。", "The demo keeps tags in local input state and leaves deduplication or saving to the host."),
+    ],
+    related: [
+      link("particle-text", "文字粒子聚散提供另一种节奏和动手反馈，可以接着比较。", "Particle Text offers another pacing and hands-on feedback pattern to compare next."),
+      link("variable-font-hover", "可变字体跟随提供另一种节奏和动手反馈，可以接着比较。", "Variable Font Hover offers another pacing and hands-on feedback pattern to compare next."),
+    ],
+  },
+  "particle-text": {
+    scenarios: [
+      copy("开场标题需要粒子聚成品牌词", "an opening title should assemble particles into a brand word"),
+      copy("活动页面要用点按散开再聚合强调主标题", "an event page should emphasize its headline with a scatter and regather"),
+    ],
+    limit: copy("示例使用固定拉丁词，中文或更长文案需要调整字号与粒子数。", "The demo uses a fixed Latin word. Chinese or longer copy needs a different font size and particle count."),
+    param: "count",
+    tip: copy("拖动粒子数量滑块，从最小值调到最大值，检查粒子向外散开并减速，随后在 gatherMs 内重新聚成原文字。", "Move the Particle count slider from minimum to maximum and check that particles burst outward, slow down, and regroup into the original word within gatherMs."),
+    notes: [
+      copy("画布约 320×180px，示例词居中，粒子半径 1.5px，目标点来自文字像素采样，散开距离限制为 scatter 像素。", "Use a 320×180px canvas with a centered sample word, 1.5px particles, targets sampled from text pixels, and burst offsets capped at scatter pixels."),
+      copy("开场标题需要粒子聚成品牌词", "an opening title should assemble particles into a brand word"),
+      copy("示例使用固定拉丁词，中文或更长文案需要调整字号与粒子数。", "The demo uses a fixed Latin word. Chinese or longer copy needs a different font size and particle count."),
+    ],
+    related: [
+      link("variable-font-hover", "可变字体跟随提供另一种节奏和动手反馈，可以接着比较。", "Variable Font Hover offers another pacing and hands-on feedback pattern to compare next."),
+      link("elastic-tabs", "弹性标签指示条提供另一种节奏和动手反馈，可以接着比较。", "Elastic Tabs offers another pacing and hands-on feedback pattern to compare next."),
+    ],
+  },
+  "variable-font-hover": {
+    scenarios: [
+      copy("字体展示页要让每个字符对指针作出反应", "a type specimen should react character by character to the pointer"),
+      copy("品牌标题需要在悬停时突出指针附近的字母", "a brand headline should emphasize letters near the pointer on hover"),
+    ],
+    limit: copy("示例用字重和水平缩放模拟可变轴，未加载可变的宽度轴。", "The demo simulates variable axes with weight and horizontal scaling, without loading a width-axis font."),
+    param: "weight",
+    tip: copy("拖动最大字重滑块，从最小值调到最大值，检查靠近指针的字符逐渐加粗并变宽，后方字符回落到默认样式。", "Move the Peak weight slider from minimum to maximum and check that characters near the pointer grow heavier and wider while those left behind ease back to normal."),
+    notes: [
+      copy("标题占满舞台一行，每个字符用独立内联块包裹，布局宽度不变，水平缩放以字符中心为原点，影响半径约 70px。", "Set the word across one stage row. Wrap each character in its own inline block, preserve layout width, scale horizontally from the character center, and use a 70px influence radius."),
+      copy("字体展示页要让每个字符对指针作出反应", "a type specimen should react character by character to the pointer"),
+      copy("示例用字重和水平缩放模拟可变轴，未加载可变的宽度轴。", "The demo simulates variable axes with weight and horizontal scaling, without loading a width-axis font."),
+    ],
+    related: [
+      link("elastic-tabs", "弹性标签指示条提供另一种节奏和动手反馈，可以接着比较。", "Elastic Tabs offers another pacing and hands-on feedback pattern to compare next."),
+      link("segmented-slider", "分段滑块提供另一种节奏和动手反馈，可以接着比较。", "Segmented Slider offers another pacing and hands-on feedback pattern to compare next."),
+    ],
+  },
+  "elastic-tabs": {
+    scenarios: [
+      copy("产品页需要在三个内容分区之间切换", "a product page should switch between three content sections"),
+      copy("个人主页要用标签整理作品与介绍", "a profile page should organize work and bio under tabs"),
+    ],
+    limit: copy("示例只切换本地面板，不负责路由或数据加载。", "The demo switches local panels only and leaves routing or data loading to the host."),
+    param: "duration",
+    tip: copy("拖动移动时长滑块，从最小值调到最大值，检查指示条移动并先拉长 stretch 像素，在 duration 内回弹贴合目标标签宽度，面板同步切换。", "Move the Move duration slider from minimum to maximum and check that the indicator moves, stretches by stretch pixels, then rebounds to the target tab width within duration while the panel switches."),
+    notes: [
+      copy("标签栏高 40px，标签均分舞台宽度，指示条高 4px、圆角 2px，位于文字下方 6px。切换时宽度先增加 stretch 像素再回弹到目标标签宽度。", "Use a 40px-tall tab row with tabs sharing the stage width. Place a 4px indicator with 2px corners 6px under the labels. On switch, add stretch pixels to its width before settling at the new tab width."),
+      copy("产品页需要在三个内容分区之间切换", "a product page should switch between three content sections"),
+      copy("示例只切换本地面板，不负责路由或数据加载。", "The demo switches local panels only and leaves routing or data loading to the host."),
+    ],
+    related: [
+      link("segmented-slider", "分段滑块提供另一种节奏和动手反馈，可以接着比较。", "Segmented Slider offers another pacing and hands-on feedback pattern to compare next."),
+      link("draw-checkbox", "描边勾选复选框提供另一种节奏和动手反馈，可以接着比较。", "Drawn Checkbox offers another pacing and hands-on feedback pattern to compare next."),
+    ],
+  },
+  "segmented-slider": {
+    scenarios: [
+      copy("画质设置需要在几个档位间选择", "a quality setting should choose among a few levels"),
+      copy("结账页要选择配送速度", "a checkout page should pick a delivery speed"),
+    ],
+    limit: copy("示例只改变本地档位，不绑定真实设置项。", "The demo changes a local level and writes no real setting."),
+    param: "duration",
+    tip: copy("拖动吸附时长滑块，从最小值调到最大值，检查松手后滑块在 duration 内吸附到最近的分段中心，上方文字同步显示该档位。", "Move the Snap duration slider from minimum to maximum and check that within duration the knob snaps to the closest segment center and the label above shows that level."),
+    notes: [
+      copy("轨道占满舞台宽度，等高为 height 的圆角滑块，轨道等分为 segments 段，滑块宽为单段宽度减 4px，松手后中心吸附到最近分段中心。", "Span the stage with a track whose rounded knob is height tall. Divide it into segments equal slots, make the knob 4px narrower than a slot, and snap its center to the nearest slot center on release."),
+      copy("画质设置需要在几个档位间选择", "a quality setting should choose among a few levels"),
+      copy("示例只改变本地档位，不绑定真实设置项。", "The demo changes a local level and writes no real setting."),
+    ],
+    related: [
+      link("draw-checkbox", "描边勾选复选框提供另一种节奏和动手反馈，可以接着比较。", "Drawn Checkbox offers another pacing and hands-on feedback pattern to compare next."),
+      link("radial-progress", "环形进度提供另一种节奏和动手反馈，可以接着比较。", "Radial Progress offers another pacing and hands-on feedback pattern to compare next."),
+    ],
+  },
+  "draw-checkbox": {
+    scenarios: [
+      copy("待办清单需要清楚的勾选反馈", "a todo list needs clear completion feedback"),
+      copy("设置页要用轻量动画强调已启用项", "a settings page should emphasize enabled items"),
+    ],
+    limit: copy("示例只维护一个本地勾选状态，不提交表单。", "The demo keeps one local checked state and submits no form."),
+    param: "size",
+    tip: copy("拖动方框边长滑块，从最小值调到最大值，检查勾选时底色填充、勾号在 drawMs 内沿路径画出，取消时勾号先收回再清空底色。", "Move the Box size slider from minimum to maximum and check that checking fills the box and draws the check within drawMs, while unticking retracts the check before clearing the fill."),
+    notes: [
+      copy("方框边长 size，圆角 8px，勾号路径在约 18×14px 区域内以 3px 圆头描边绘制，勾选时方框先放大约 bounce 倍再回到 1。", "Use a square of size with 8px corners. Draw a 3px round check within about 18×14px, and on check scale the box to bounce before returning to 1."),
+      copy("待办清单需要清楚的勾选反馈", "a todo list needs clear completion feedback"),
+      copy("示例只维护一个本地勾选状态，不提交表单。", "The demo keeps one local checked state and submits no form."),
+    ],
+    related: [
+      link("radial-progress", "环形进度提供另一种节奏和动手反馈，可以接着比较。", "Radial Progress offers another pacing and hands-on feedback pattern to compare next."),
+      link("corner-peel", "贴纸卷角提供另一种节奏和动手反馈，可以接着比较。", "Corner Peel offers another pacing and hands-on feedback pattern to compare next."),
+    ],
+  },
+  "radial-progress": {
+    scenarios: [
+      copy("个人资料页需要展示资料完整度", "a profile page should show completion progress"),
+      copy("训练打卡需要点按记录一次进度", "a workout tracker should log a step with one tap"),
+    ],
+    limit: copy("示例只维护百分比，不表示真实任务进度。", "The demo keeps a percentage only and reflects no real task state."),
+    param: "size",
+    tip: copy("拖动圆环直径滑块，从最小值调到最大值，检查每次点按增加 25%，弧线在 tickMs 内平滑伸长，圆心百分比同步更新。", "Move the Ring diameter slider from minimum to maximum and check that each tap adds 25%, the arc grows within tickMs, and the center percentage updates."),
+    notes: [
+      copy("圆环直径 size，描边 stroke，半径取直径减描边后的一半，弧长按百分比映射，起点在 12 点方向，数字位于圆心且不随弧线旋转。", "Use a ring of size with stroke width. Its radius is half of size minus stroke. Map progress onto the circumference clockwise from 12 o'clock, keeping the number level at the center."),
+      copy("个人资料页需要展示资料完整度", "a profile page should show completion progress"),
+      copy("示例只维护百分比，不表示真实任务进度。", "The demo keeps a percentage only and reflects no real task state."),
+    ],
+    related: [
+      link("corner-peel", "贴纸卷角提供另一种节奏和动手反馈，可以接着比较。", "Corner Peel offers another pacing and hands-on feedback pattern to compare next."),
+      link("swipe-to-delete", "左滑删除行提供另一种节奏和动手反馈，可以接着比较。", "Swipe to Delete Row offers another pacing and hands-on feedback pattern to compare next."),
+    ],
+  },
+  "corner-peel": {
+    scenarios: [
+      copy("票券卡片要隐藏背面使用说明", "a ticket card should hide instructions on its back"),
+      copy("照片卡片要有可揭开的标题", "a photo card should reveal its caption by peeling"),
+    ],
+    limit: copy("示例只演示一张本地图卡，不请求远程图片。", "The demo uses one local card and requests no remote image."),
+    param: "corner",
+    tip: copy("拖动卷角尺寸滑块，从最小值调到最大值，检查卷角跟随指针掀起并露出背面，越过一半行程松手后翻面，否则弹回正面。", "Move the Corner size slider from minimum to maximum and check that the corner lifts with the pointer to expose the back, then flips after release past halfway or returns to the front otherwise."),
+    notes: [
+      copy("卡片约 300×180px，右下角热点为 corner 像素见方，拖动投影到对角方向的行程限制为 peel，卷角用三角渐变表现并露出背面层。", "Use a roughly 300×180px card with a corner hotspot of corner pixels. Project drag travel onto the diagonal and cap it at peel, rendering a folded triangle over the back layer."),
+      copy("票券卡片要隐藏背面使用说明", "a ticket card should hide instructions on its back"),
+      copy("示例只演示一张本地图卡，不请求远程图片。", "The demo uses one local card and requests no remote image."),
+    ],
+    related: [
+      link("swipe-to-delete", "左滑删除行提供另一种节奏和动手反馈，可以接着比较。", "Swipe to Delete Row offers another pacing and hands-on feedback pattern to compare next."),
+      link("cursor-trail", "指针粒子拖尾提供另一种节奏和动手反馈，可以接着比较。", "Pointer Particle Trail offers another pacing and hands-on feedback pattern to compare next."),
+    ],
+  },
+  "swipe-to-delete": {
+    scenarios: [
+      copy("消息列表需要快速滑动删除", "a message list needs fast swipe deletion"),
+      copy("文件清单要在窄屏中露出删除操作", "a file list should reveal delete on narrow screens"),
+    ],
+    limit: copy("示例只删除本地列表项，不持久化数据。", "The demo removes local rows only and stores no data."),
+    param: "threshold",
+    tip: copy("拖动确认阈值滑块，从最小值调到最大值，检查行内容停靠到操作区，删除按钮可点按，点按后该行收起并从列表移除。", "Move the Confirm threshold slider from minimum to maximum and check that the row rests open, the delete button becomes pressable, and pressing it collapses and removes the row."),
+    notes: [
+      copy("行高 height，操作区宽 84px 固定在右侧，内容最大位移 96px，阈值按 96px 的 threshold 百分比计算，回弹与吸附均在 snapMs 内完成。", "Set row height to height and fix an 84px action area on the right. Content travel caps at 96px, and threshold is a percentage of that 96px. Return and snap both take snapMs."),
+      copy("消息列表需要快速滑动删除", "a message list needs fast swipe deletion"),
+      copy("示例只删除本地列表项，不持久化数据。", "The demo removes local rows only and stores no data."),
+    ],
+    related: [
+      link("cursor-trail", "指针粒子拖尾提供另一种节奏和动手反馈，可以接着比较。", "Pointer Particle Trail offers another pacing and hands-on feedback pattern to compare next."),
+      link("flip-card-reveal", "点击翻面卡片提供另一种节奏和动手反馈，可以接着比较。", "Flip Card Reveal offers another pacing and hands-on feedback pattern to compare next."),
+    ],
+  },
+  "cursor-trail": {
+    scenarios: [
+      copy("创意工具页需要指针经过时的轨迹反馈", "a creative tool page wants pointer motion feedback"),
+      copy("产品演示要突出可拖动画布的范围", "a product demo should emphasize the bounds of a draggable canvas"),
+    ],
+    limit: copy("示例只在舞台内绘制，不替换系统光标。", "The demo draws inside its stage only and never replaces the system cursor."),
+    param: "count",
+    tip: copy("拖动粒子数量滑块，从最小值调到最大值，检查指针路径上留下连续小点，移动越快间距越大，停下后在 life 内逐个淡出。", "Move the Particle count slider from minimum to maximum and check that dots trail along the path with wider spacing at higher speed, then each fades within life after movement stops."),
+    notes: [
+      copy("画布占满约 320×180px 的圆角舞台，最多存在 count 个粒子，初始直径 size，沿生命期缩小且透明度降到零，超出数量时回收最旧粒子。", "Fill a rounded stage of about 320×180px. Keep at most count dots that start at size pixels, shrink and fade to zero over their life, recycling the oldest when the cap is reached."),
+      copy("创意工具页需要指针经过时的轨迹反馈", "a creative tool page wants pointer motion feedback"),
+      copy("示例只在舞台内绘制，不替换系统光标。", "The demo draws inside its stage only and never replaces the system cursor."),
+    ],
+    related: [
+      link("flip-card-reveal", "点击翻面卡片提供另一种节奏和动手反馈，可以接着比较。", "Flip Card Reveal offers another pacing and hands-on feedback pattern to compare next."),
+      link("confetti-burst", "彩纸爆发提供另一种节奏和动手反馈，可以接着比较。", "Confetti Burst offers another pacing and hands-on feedback pattern to compare next."),
+    ],
+  },
+  "flip-card-reveal": {
+    scenarios: [
+      copy("团队介绍卡片要在背面显示联系方式", "a team card should show contact details on its back"),
+      copy("活动票卡需要翻面查看入场说明", "an event card should reveal entry notes on the back"),
+    ],
+    limit: copy("示例使用两段本地文案，不加载头像或外部素材。", "The demo uses two local text blocks and loads no portraits or external assets."),
+    param: "flipMs",
+    tip: copy("拖动翻转时长滑块，从最小值调到最大值，检查卡片在 flipMs 内绕垂直轴翻到背面，背面文字在翻转后半段保持正向可读。", "Move the Flip duration slider from minimum to maximum and check that within flipMs the card turns to the back, where text stays upright and readable during the second half of the turn."),
+    notes: [
+      copy("卡片约 300×170px，翻转轴为垂直中线，透视距离 perspective，翻起时上移 lift 像素后回落，背面层预旋转 180° 以保持文字正向。", "Use a card of about 300×170px around a vertical center axis with perspective as its depth. Lift by lift pixels mid-turn and come back down. Pre-rotate the back layer 180 degrees so its text reads upright."),
+      copy("团队介绍卡片要在背面显示联系方式", "a team card should show contact details on its back"),
+      copy("示例使用两段本地文案，不加载头像或外部素材。", "The demo uses two local text blocks and loads no portraits or external assets."),
+    ],
+    related: [
+      link("confetti-burst", "彩纸爆发提供另一种节奏和动手反馈，可以接着比较。", "Confetti Burst offers another pacing and hands-on feedback pattern to compare next."),
+      link("progress-steps", "步骤条推进提供另一种节奏和动手反馈，可以接着比较。", "Progress Steps offers another pacing and hands-on feedback pattern to compare next."),
+    ],
+  },
+  "confetti-burst": {
+    scenarios: [
+      copy("完成清单后需要一次庆祝反馈", "finishing a checklist should earn a quick celebration"),
+      copy("活动页抽奖按钮要显示中奖动画", "a raffle button on an event page should show a winning burst"),
+    ],
+    limit: copy("示例彩纸只出现在舞台画布内，不覆盖整个页面。", "The demo confines confetti to its stage canvas and does not cover the page."),
+    param: "count",
+    tip: copy("拖动彩纸数量滑块，从最小值调到最大值，检查一批彩纸向上喷出后向两边散开并下落，在 life 内旋转淡出。", "Move the Piece count slider from minimum to maximum and check that a batch shoots up, fans outward, falls, and fades within life while rotating."),
+    notes: [
+      copy("画布约 320×180px，发射点在按钮上方中心，纸片宽 6px 高 10px，初速度范围受 spread 影响，重力约 420px/s²，纸片边旋转边淡出。", "Use a 320×180px canvas with launch at the center above the button. Pieces are 6×10px, initial horizontal speed scales with spread, gravity is about 420px/s², and pieces rotate while fading."),
+      copy("完成清单后需要一次庆祝反馈", "finishing a checklist should earn a quick celebration"),
+      copy("示例彩纸只出现在舞台画布内，不覆盖整个页面。", "The demo confines confetti to its stage canvas and does not cover the page."),
+    ],
+    related: [
+      link("progress-steps", "步骤条推进提供另一种节奏和动手反馈，可以接着比较。", "Progress Steps offers another pacing and hands-on feedback pattern to compare next."),
+      link("gradient-text-sweep", "渐变扫光文字提供另一种节奏和动手反馈，可以接着比较。", "Gradient Text Sweep offers another pacing and hands-on feedback pattern to compare next."),
+    ],
+  },
+  "progress-steps": {
+    scenarios: [
+      copy("结账流程需要展示配送、支付、完成三步", "a checkout flow should show delivery, payment, and done"),
+      copy("开户引导要标出当前步骤与已完成项", "an account setup guide should mark the current and completed steps"),
+    ],
+    limit: copy("示例只提供本地步骤内容和上一步与下一步按钮，不校验表单。", "The demo supplies local step copy plus back and next buttons and validates no fields."),
+    param: "steps",
+    tip: copy("拖动步骤数量滑块，从最小值调到最大值，检查当前节点放大并出现勾号，连接线在 lineMs 内从左向右画到新节点，下方内容同步切换。", "Move the Step count slider from minimum to maximum and check that the current node grows with a check, the connector draws to it within lineMs, and content below switches."),
+    notes: [
+      copy("步骤条水平排布，节点直径 nodeSize，连接线位于节点中心高度、粗 2px，最后一个节点右侧不留线，下方按钮保持固定高度。", "Lay steps out horizontally. Nodes are nodeSize wide, the 2px connector aligns with their center, and no line extends past the last node. Keep button height unchanged."),
+      copy("结账流程需要展示配送、支付、完成三步", "a checkout flow should show delivery, payment, and done"),
+      copy("示例只提供本地步骤内容和上一步与下一步按钮，不校验表单。", "The demo supplies local step copy plus back and next buttons and validates no fields."),
+    ],
+    related: [
+      link("gradient-text-sweep", "渐变扫光文字提供另一种节奏和动手反馈，可以接着比较。", "Gradient Text Sweep offers another pacing and hands-on feedback pattern to compare next."),
+      link("typewriter-dialog", "打字机对话提供另一种节奏和动手反馈，可以接着比较。", "Typewriter Dialog offers another pacing and hands-on feedback pattern to compare next."),
+    ],
+  },
+  "gradient-text-sweep": {
+    scenarios: [
+      copy("落地页主标题需要悬停时的金属光泽", "a landing page headline should catch a metallic sheen on hover"),
+      copy("活动页需要强调一个品牌词", "an event page should emphasize one brand word"),
+    ],
+    limit: copy("示例使用单行拉丁词，中文等宽变化需要调整字号。", "The demo uses one Latin word. Chinese copy with different widths needs a different font size."),
+    param: "sweepMs",
+    tip: copy("拖动扫光时长滑块，从最小值调到最大值，检查高亮带在 sweepMs 内从左侧扫到右侧，结束后文字停在完整基础渐变上。", "Move the Sweep duration slider from minimum to maximum and check that the band crosses from left to right within sweepMs and the word settles on its full base gradient."),
+    notes: [
+      copy("单行标题居中，字号约 44px、字重 700，使用 background-clip:text，高亮带宽度占文字宽度 width，从左向右移动一次，渐变角度由 angle 决定。", "Center one 44px line at weight 700 with background-clip:text. Let the highlight band span width percent of the word, move once from left to right, and use angle for the gradient direction."),
+      copy("落地页主标题需要悬停时的金属光泽", "a landing page headline should catch a metallic sheen on hover"),
+      copy("示例使用单行拉丁词，中文等宽变化需要调整字号。", "The demo uses one Latin word. Chinese copy with different widths needs a different font size."),
+    ],
+    related: [
+      link("typewriter-dialog", "打字机对话提供另一种节奏和动手反馈，可以接着比较。", "Typewriter Dialog offers another pacing and hands-on feedback pattern to compare next."),
+      link("split-flap-board", "翻页字牌提供另一种节奏和动手反馈，可以接着比较。", "Split-Flap Board offers another pacing and hands-on feedback pattern to compare next."),
+    ],
+  },
+  "typewriter-dialog": {
+    scenarios: [
+      copy("客服产品页需要气泡轮流展示常见提问", "a support product page should rotate common questions in a bubble"),
+      copy("个人主页要用打字效果介绍三项技能", "a portfolio should type out three skills in turn"),
+    ],
+    limit: copy("示例只使用本地短句，不连接真实对话服务。", "The demo uses local phrases only and connects to no chat service."),
+    param: "typeMs",
+    tip: copy("拖动单字时长滑块，从最小值调到最大值，检查正在打字时点按立即显示完整句子；已显示完整句时点按先逐字退格，停顿后在 typeMs 内逐字打出下一句。", "Move the Type speed slider from minimum to maximum and check that A press while typing completes the sentence. From a full sentence, a press erases it, pauses, then types the next sentence within typeMs per character."),
+    notes: [
+      copy("气泡约占舞台宽，高约 96px，文本单行最多 28 个字符，光标宽 2px 并跟随最后一个字符，气泡高度保持不变。", "Let the bubble span the stage at about 96px tall. Keep text on one line up to 28 characters. The 2px caret follows the last character while bubble height stays fixed."),
+      copy("客服产品页需要气泡轮流展示常见提问", "a support product page should rotate common questions in a bubble"),
+      copy("示例只使用本地短句，不连接真实对话服务。", "The demo uses local phrases only and connects to no chat service."),
+    ],
+    related: [
+      link("split-flap-board", "翻页字牌提供另一种节奏和动手反馈，可以接着比较。", "Split-Flap Board offers another pacing and hands-on feedback pattern to compare next."),
+      link("clip-reveal-headline", "拖动分割标题提供另一种节奏和动手反馈，可以接着比较。", "Drag Clip Headline offers another pacing and hands-on feedback pattern to compare next."),
+    ],
+  },
+  "split-flap-board": {
+    scenarios: [
+      copy("演出排期页需要翻牌时刻表", "an event schedule needs a flipping timetable"),
+      copy("复古主题标题要一次切换一行短码", "a retro heading should switch a short line of codes"),
+    ],
+    limit: copy("示例只显示六格拉丁字符，不处理中文或更长句子。", "The demo shows six Latin tiles and does not handle Chinese or longer lines."),
+    param: "flipMs",
+    tip: copy("拖动翻转时长滑块，从最小值调到最大值，检查每个字符依次从中间翻开，上半片先落下、下半片翻起，在 flipMs 后显示新短句。", "Move the Flip duration slider from minimum to maximum and check that tiles flip from the middle in sequence, top halves falling first and bottom halves rising, showing the new phrase after flipMs."),
+    notes: [
+      copy("字符格宽约 28px、高 40px，最多 chars 格，整行居中，翻片以水平中线为轴，每个字符延迟 stagger 毫秒开始。", "Use tiles about 28×40px, at most chars wide, centered as a row. Hinges sit on the horizontal midline, and each tile starts stagger milliseconds after the previous one."),
+      copy("演出排期页需要翻牌时刻表", "an event schedule needs a flipping timetable"),
+      copy("示例只显示六格拉丁字符，不处理中文或更长句子。", "The demo shows six Latin tiles and does not handle Chinese or longer lines."),
+    ],
+    related: [
+      link("clip-reveal-headline", "拖动分割标题提供另一种节奏和动手反馈，可以接着比较。", "Drag Clip Headline offers another pacing and hands-on feedback pattern to compare next."),
+      link("cursor-invert-text", "指针反色文字提供另一种节奏和动手反馈，可以接着比较。", "Cursor Invert Text offers another pacing and hands-on feedback pattern to compare next."),
+    ],
+  },
+  "clip-reveal-headline": {
+    scenarios: [
+      copy("设计系统页需要对比两套标题配色", "a design system page should compare two headline palettes"),
+      copy("品牌页要用拖动展示双色主张", "a brand page should reveal a two-color statement by dragging"),
+    ],
+    limit: copy("示例只演示同一句文案的两种颜色，不切换图片。", "The demo compares two color versions of one phrase and switches no images."),
+    param: "split",
+    tip: copy("拖动初始分割滑块，从最小值调到最大值，检查分割线跟手移动，右侧强调层随分割线展开或收缩，两侧文字始终对齐。", "Move the Initial split slider from minimum to maximum and check that the divider tracks the pointer, the accent layer widens or narrows with it, and both text layers stay aligned."),
+    notes: [
+      copy("标题居中占舞台宽，字号约 36px，分割线贯穿标题高度，初始位置在宽度的 split 处，手柄宽高为 handleSize 像素并以分割线为中心。", "Center a roughly 36px headline across the stage. A divider spans the headline height, starts at split percent, and carries a centered handle of handleSize pixels."),
+      copy("设计系统页需要对比两套标题配色", "a design system page should compare two headline palettes"),
+      copy("示例只演示同一句文案的两种颜色，不切换图片。", "The demo compares two color versions of one phrase and switches no images."),
+    ],
+    related: [
+      link("cursor-invert-text", "指针反色文字提供另一种节奏和动手反馈，可以接着比较。", "Cursor Invert Text offers another pacing and hands-on feedback pattern to compare next."),
+      link("moving-underline-links", "滑动下划线链接提供另一种节奏和动手反馈，可以接着比较。", "Moving Underline Links offers another pacing and hands-on feedback pattern to compare next."),
+    ],
+  },
+  "cursor-invert-text": {
+    scenarios: [
+      copy("深色封面标题需要跟随指针的反色聚光", "a dark cover needs an inverting spotlight that follows the pointer"),
+      copy("创意工作室页要用大标题展示混合模式", "a studio page should showcase blending across a large headline"),
+    ],
+    limit: copy("示例只反色舞台内的标题层，不读取页面底色。", "The demo inverts only the stage headline layer and does not sample the page background."),
+    param: "radius",
+    tip: copy("拖动圆形半径滑块，从最小值调到最大值，检查指针周围出现圆形反色区，区域内文字和背景同时反相，边缘按 softness 柔和过渡。", "Move the Circle radius slider from minimum to maximum and check that a circular inverse appears around the pointer, inverting text and background together with a softness edge."),
+    notes: [
+      copy("标题占舞台中心，圆形覆盖层直径由 radius 决定，边缘羽化 softness 像素，外环宽 ring 像素，差值混合层被舞台圆角裁切。", "Center the headline. The circular overlay has a radius, a softness feather, and a ring-wide outline. A difference-blended layer stays clipped by the rounded stage."),
+      copy("深色封面标题需要跟随指针的反色聚光", "a dark cover needs an inverting spotlight that follows the pointer"),
+      copy("示例只反色舞台内的标题层，不读取页面底色。", "The demo inverts only the stage headline layer and does not sample the page background."),
+    ],
+    related: [
+      link("moving-underline-links", "滑动下划线链接提供另一种节奏和动手反馈，可以接着比较。", "Moving Underline Links offers another pacing and hands-on feedback pattern to compare next."),
+      link("rotating-word-slot", "轮换词槽提供另一种节奏和动手反馈，可以接着比较。", "Rotating Word Slot offers another pacing and hands-on feedback pattern to compare next."),
+    ],
+  },
+  "moving-underline-links": {
+    scenarios: [
+      copy("页脚导航需要统一的下划线指示", "a footer nav needs one shared underline indicator"),
+      copy("文章目录需要在三个章节入口间切换", "an article menu should move among three section links"),
+    ],
+    limit: copy("示例只更新本地点击计数，不跳转到其他页面。", "The demo updates a local click count and navigates nowhere."),
+    param: "thickness",
+    tip: copy("拖动下划线粗细滑块，从最小值调到最大值，检查下划线从第一项平滑滑到第三项并匹配其宽度，原下划线同时离开。", "Move the Underline thickness slider from minimum to maximum and check that the underline slides from the first label to the third, matching its width, with no leftover line behind."),
+    notes: [
+      copy("三项链接水平均分舞台，行高 40px，下划线高 thickness，位于文字下方 offset 像素，宽度贴合当前项，初始停在第一项。", "Share the stage across three links in a 40px row. The underline is thickness wide, offset pixels under the labels, matches the active item width, and starts on the first item."),
+      copy("页脚导航需要统一的下划线指示", "a footer nav needs one shared underline indicator"),
+      copy("示例只更新本地点击计数，不跳转到其他页面。", "The demo updates a local click count and navigates nowhere."),
+    ],
+    related: [
+      link("rotating-word-slot", "轮换词槽提供另一种节奏和动手反馈，可以接着比较。", "Rotating Word Slot offers another pacing and hands-on feedback pattern to compare next."),
+      link("text-sticker-highlight", "荧光笔高亮提供另一种节奏和动手反馈，可以接着比较。", "Marker Highlight offers another pacing and hands-on feedback pattern to compare next."),
+    ],
+  },
+  "rotating-word-slot": {
+    scenarios: [
+      copy("首页标题需要轮换三个动词", "a home headline should rotate three verbs"),
+      copy("产品副标题要强调实际用途", "a product subtitle should emphasize its current use case"),
+    ],
+    limit: copy("示例只轮换不超过 12 个字符的拉丁词，不处理换行。", "The demo rotates Latin words up to 12 characters and does not wrap them."),
+    param: "holdMs",
+    tip: copy("拖动停留时长滑块，从最小值调到最大值，检查旧词在 slideMs 内向上滑出、新词从下方滑入，随后停留 holdMs；点按后轮换停住，再点按从当前词恢复。", "Move the Hold time slider from minimum to maximum and check that the old word exits upward and the next enters from below within slideMs, then holds for holdMs. A press pauses, and another resumes from the current word."),
+    notes: [
+      copy("词槽高 1.25em，宽占舞台约 220px，最多 count 个词循环，每个词占满槽宽并居中，动画期间不改变行高。", "Set the slot to 1.25em tall and about 220px wide across the stage. Cycle up to count centered words at full slot width and keep the line height fixed during motion."),
+      copy("首页标题需要轮换三个动词", "a home headline should rotate three verbs"),
+      copy("示例只轮换不超过 12 个字符的拉丁词，不处理换行。", "The demo rotates Latin words up to 12 characters and does not wrap them."),
+    ],
+    related: [
+      link("text-sticker-highlight", "荧光笔高亮提供另一种节奏和动手反馈，可以接着比较。", "Marker Highlight offers another pacing and hands-on feedback pattern to compare next."),
+      link("spring-tooltip", "弹性跟随提示提供另一种节奏和动手反馈，可以接着比较。", "Spring Tooltip offers another pacing and hands-on feedback pattern to compare next."),
+    ],
+  },
+  "text-sticker-highlight": {
+    scenarios: [
+      copy("价格页需要突出免费试用短语", "a pricing page should emphasize the free trial phrase"),
+      copy("课程介绍要标出三个关键词之一", "a course intro should mark one of its keywords"),
+    ],
+    limit: copy("示例只高亮一个短语，不处理跨行选区。", "The demo highlights one phrase and does not handle multi-line selections."),
+    param: "duration",
+    tip: copy("拖动刷过时长滑块，从最小值调到最大值，检查高亮层在 duration 内从文字左侧展开到右侧，文字始终在高亮前方，整体宽度不跳动。", "Move the Reveal duration slider from minimum to maximum and check that the marker expands from left to right within duration, glyphs stay in front, and total width never jumps."),
+    notes: [
+      copy("文字单行居中，高亮层高为文字高度的 thickness 百分比，底边对齐文字基线下方 4px，水平倾斜 skew 度，端帽圆角，位于文字层后。", "Center one line of text. The marker layer spans thickness percent of the text height, sits 4px below the baseline, tilts by skew degrees with rounded caps, and stays behind the glyphs."),
+      copy("价格页需要突出免费试用短语", "a pricing page should emphasize the free trial phrase"),
+      copy("示例只高亮一个短语，不处理跨行选区。", "The demo highlights one phrase and does not handle multi-line selections."),
+    ],
+    related: [
+      link("spring-tooltip", "弹性跟随提示提供另一种节奏和动手反馈，可以接着比较。", "Spring Tooltip offers another pacing and hands-on feedback pattern to compare next."),
+      link("masonry-filter", "筛选重排卡片墙提供另一种节奏和动手反馈，可以接着比较。", "Filtered Card Wall offers another pacing and hands-on feedback pattern to compare next."),
+    ],
+  },
+  "spring-tooltip": {
+    scenarios: [
+      copy("编辑器工具栏需要说明三个图标按钮", "an editor toolbar should label three icon buttons"),
+      copy("数据面板要用气泡解释指标名称", "a metrics panel should explain control names through tooltips"),
+    ],
+    limit: copy("示例只演示提示气泡，按钮不执行真实编辑操作。", "The demo shows tooltips only. The buttons perform no real editing."),
+    param: "offset",
+    tip: copy("拖动气泡间距滑块，从最小值调到最大值，检查气泡带着箭头从第一个按钮上方平滑移到第三个按钮上方，宽度适配文字且不跳回第一个按钮。", "Move the Tooltip offset slider from minimum to maximum and check that the bubble and arrow glide from above the first button to above the third, resizing to the label without jumping back."),
+    notes: [
+      copy("三个 40×40px 图标按钮居中排成一行，气泡高 30px，箭头宽高由 arrow 决定，气泡在按钮上方 offset 像素，靠近舞台顶部时改为下方显示。", "Center three 40×40px icon buttons in a row. The bubble is 30px tall with an arrow sized by arrow, offset above the button. Near the stage top, flip it below."),
+      copy("编辑器工具栏需要说明三个图标按钮", "an editor toolbar should label three icon buttons"),
+      copy("示例只演示提示气泡，按钮不执行真实编辑操作。", "The demo shows tooltips only. The buttons perform no real editing."),
+    ],
+    related: [
+      link("masonry-filter", "筛选重排卡片墙提供另一种节奏和动手反馈，可以接着比较。", "Filtered Card Wall offers another pacing and hands-on feedback pattern to compare next."),
+      link("scroll-progress-line", "滚动进度线提供另一种节奏和动手反馈，可以接着比较。", "Scroll Progress Line offers another pacing and hands-on feedback pattern to compare next."),
+    ],
+  },
+  "masonry-filter": {
+    scenarios: [
+      copy("作品集需要按类别筛选八张项目卡", "a portfolio should filter eight project cards by type"),
+      copy("模板商店要在窄屏里切换卡片分类", "a template shop should switch card categories on narrow screens"),
+    ],
+    limit: copy("示例卡片仅显示本地标题与编号，不请求远程缩略图。", "The demo cards show local titles and numbers only and request no remote thumbnails."),
+    param: "items",
+    tip: copy("拖动卡片数量滑块，从最小值调到最大值，检查匹配的卡片移动到新行列位置，不匹配的卡片缩小淡出，重排在 duration 内完成且没有卡片重叠。", "Move the Card count slider from minimum to maximum and check that matching cards move to new row and column positions, others shrink and fade, and reflow finishes within duration without overlap."),
+    notes: [
+      copy("卡片两列排布，单卡高 58px，间隙 gap，最多 items 张卡片，分类标签在同一行，卡片宽按舞台减间隙后均分。", "Use two columns of 58px-tall cards with a gap between them and at most items cards. Keep category tabs on one row and split the stage width minus gap evenly."),
+      copy("作品集需要按类别筛选八张项目卡", "a portfolio should filter eight project cards by type"),
+      copy("示例卡片仅显示本地标题与编号，不请求远程缩略图。", "The demo cards show local titles and numbers only and request no remote thumbnails."),
+    ],
+    related: [
+      link("scroll-progress-line", "滚动进度线提供另一种节奏和动手反馈，可以接着比较。", "Scroll Progress Line offers another pacing and hands-on feedback pattern to compare next."),
+      link("scroll-velocity-skew", "滚动速度倾斜提供另一种节奏和动手反馈，可以接着比较。", "Scroll Velocity Skew offers another pacing and hands-on feedback pattern to compare next."),
+    ],
+  },
+  "scroll-progress-line": {
+    scenarios: [
+      copy("说明面板需要在顶部显示阅读进度", "an instruction panel should show reading progress along the top"),
+      copy("长文预览要提示还剩多少内容", "a long preview should indicate how much remains"),
+    ],
+    limit: copy("示例只滚动内嵌面板，不记录整页滚动位置。", "The demo scrolls its embedded panel only and does not track page scroll."),
+    param: "height",
+    tip: copy("拖动进度线粗细滑块，从最小值调到最大值，检查顶部进度线平滑增长到约 50% 宽，颜色在滚动停止后稳定，不来回抖动。", "Move the Line height slider from minimum to maximum and check that the line grows smoothly to about 50% width and settles without jitter once scrolling stops."),
+    notes: [
+      copy("滚动面板约 320×170px，内含约 520px 高的文本，进度线固定在面板顶部，高 height，宽度按滚动比例，每帧按 smooth 限制接近目标的比例，光晕强度为 glow。", "Use a 320×170px scroll panel with about 520px of text. Fix the line at the top, height pixels tall, width at the scroll ratio, approaching the target by smooth each frame with glow strength."),
+      copy("说明面板需要在顶部显示阅读进度", "an instruction panel should show reading progress along the top"),
+      copy("示例只滚动内嵌面板，不记录整页滚动位置。", "The demo scrolls its embedded panel only and does not track page scroll."),
+    ],
+    related: [
+      link("scroll-velocity-skew", "滚动速度倾斜提供另一种节奏和动手反馈，可以接着比较。", "Scroll Velocity Skew offers another pacing and hands-on feedback pattern to compare next."),
+      link("scroll-gallery-drift", "滚动驱动横向画廊提供另一种节奏和动手反馈，可以接着比较。", "Scroll-Driven Gallery Drift offers another pacing and hands-on feedback pattern to compare next."),
+    ],
+  },
+  "scroll-velocity-skew": {
+    scenarios: [
+      copy("作品清单需要随滚动速度出现的速度感", "a work index should convey speed through quick scroll response"),
+      copy("音乐列表要轻微呼应滚动节奏", "a music list should respond lightly to scrolling rhythm"),
+    ],
+    limit: copy("示例只倾斜内嵌滚动面板中的行，不旋转整个页面。", "The demo tilts rows inside its scroll panel only and never rotates the page."),
+    param: "maxSkew",
+    tip: copy("拖动最大倾斜滑块，从最小值调到最大值，检查条目随滚动方向轻微倾斜，速度越快角度越接近 maxSkew，停止滚动后在阻尼作用下回正。", "Move the Max tilt slider from minimum to maximum and check that rows tilt with scroll direction, approaching maxSkew at higher speed, then level out under damping after scrolling stops."),
+    notes: [
+      copy("面板约 320×170px，包含 items 行 44px 高的条目，行间留 6px，倾斜以每行中心为原点，最大角度为 maxSkew，滚动速度每帧按 damping 衰减。", "Use a 320×170px panel with items rows 44px tall and 6px gaps. Tilt around each row's center up to maxSkew degrees and decay velocity by damping each frame."),
+      copy("作品清单需要随滚动速度出现的速度感", "a work index should convey speed through quick scroll response"),
+      copy("示例只倾斜内嵌滚动面板中的行，不旋转整个页面。", "The demo tilts rows inside its scroll panel only and never rotates the page."),
+    ],
+    related: [
+      link("scroll-gallery-drift", "滚动驱动横向画廊提供另一种节奏和动手反馈，可以接着比较。", "Scroll-Driven Gallery Drift offers another pacing and hands-on feedback pattern to compare next."),
+      link("scroll-curtain-reveal", "滚动开幕帘提供另一种节奏和动手反馈，可以接着比较。", "Scroll Curtain Reveal offers another pacing and hands-on feedback pattern to compare next."),
+    ],
+  },
+  "scroll-gallery-drift": {
+    scenarios: [
+      copy("作品集需要在纵向滚动中展示横向项目轨", "a portfolio should reveal a horizontal project rail during vertical scroll"),
+      copy("文章章节要在滚动时切换配图", "an article chapter should shift its illustrations while scrolling"),
+    ],
+    limit: copy("示例只映射内嵌面板的纵向滚动，不接管页面滚轮做全屏横向滚动。", "The demo maps embedded vertical scroll only and does not hijack page wheels for full-screen horizontal scrolling."),
+    param: "drift",
+    tip: copy("拖动横移比例滑块，从最小值调到最大值，检查画廊轨道随纵向进度向左平移，越接近底部横向位移越大，卡片不被拉伸变形。", "Move the Drift ratio slider from minimum to maximum and check that the gallery track drifts left with vertical progress, traveling farther near the bottom while card proportions stay intact."),
+    notes: [
+      copy("面板约 320×180px，画廊轨道位于上半部，每张卡宽约 110px、高 72px，间距 gap，最多 cards 张，位移最大为轨道溢出宽度乘 drift 百分比，纵向内容高约 420px。", "Use a 320×180px panel with the gallery track in its upper half. Cards are about 110×72px with gap spacing, up to cards wide. Cap travel at the overflow width times drift percent, with roughly 420px of vertical content."),
+      copy("作品集需要在纵向滚动中展示横向项目轨", "a portfolio should reveal a horizontal project rail during vertical scroll"),
+      copy("示例只映射内嵌面板的纵向滚动，不接管页面滚轮做全屏横向滚动。", "The demo maps embedded vertical scroll only and does not hijack page wheels for full-screen horizontal scrolling."),
+    ],
+    related: [
+      link("scroll-curtain-reveal", "滚动开幕帘提供另一种节奏和动手反馈，可以接着比较。", "Scroll Curtain Reveal offers another pacing and hands-on feedback pattern to compare next."),
+      link("scroll-number-steps", "滚动数字步骤提供另一种节奏和动手反馈，可以接着比较。", "Scroll-Linked Numbered Steps offers another pacing and hands-on feedback pattern to compare next."),
+    ],
+  },
+  "scroll-curtain-reveal": {
+    scenarios: [
+      copy("新品章节需要在滚动中揭开主视觉", "a launch chapter should unveil its hero visual while scrolling"),
+      copy("专题封面要用幕帘过渡到正文图片", "a feature cover should transition to its article image through curtains"),
+    ],
+    limit: copy("示例只演示一扇内嵌幕帘，不覆盖页面其他内容。", "The demo presents one embedded curtain and covers no other page content."),
+    param: "panels",
+    tip: copy("拖动幕帘片数滑块，从最小值调到最大值，检查幕帘中缝打开到约 maxGap 的一半，后方图像逐渐露出，幕帘边缘不闪烁。", "Move the Curtain panels slider from minimum to maximum and check that the gap opens to about half of maxGap, the image behind shows through, and curtain edges do not flicker."),
+    notes: [
+      copy("面板高约 190px，幕帘由 panels 条竖幅组成，滚动进度从 0 到 1 时中缝从 0 增至 maxGap% 舞台宽，每条幕帘增加最多 fold 度透视倾斜。", "The panel is about 190px tall. Split the curtain into panels strips. As scroll progress runs from 0 to 1, the gap opens from 0 to maxGap percent of the stage width and each strip gains up to fold degrees of perspective tilt."),
+      copy("新品章节需要在滚动中揭开主视觉", "a launch chapter should unveil its hero visual while scrolling"),
+      copy("示例只演示一扇内嵌幕帘，不覆盖页面其他内容。", "The demo presents one embedded curtain and covers no other page content."),
+    ],
+    related: [
+      link("scroll-number-steps", "滚动数字步骤提供另一种节奏和动手反馈，可以接着比较。", "Scroll-Linked Numbered Steps offers another pacing and hands-on feedback pattern to compare next."),
+      link("scroll-squiggle-progress", "波浪路径进度提供另一种节奏和动手反馈，可以接着比较。", "Squiggle Path Progress offers another pacing and hands-on feedback pattern to compare next."),
+    ],
+  },
+  "scroll-number-steps": {
+    scenarios: [
+      copy("功能说明要在三步流程中标注当前阶段", "a feature tour should label the active stage across three steps"),
+      copy("新手引导需要在说明区旁固定序号", "an onboarding guide should pin step numbers beside its notes"),
+    ],
+    limit: copy("示例在窄面板里只保留数字和短标题，不展示长段落。", "The demo keeps only a number and short heading in its compact panel, with no long paragraphs."),
+    param: "steps",
+    tip: copy("拖动步骤数量滑块，从最小值调到最大值，检查左侧大数字在 transition 内向上滑出并换成下一个序号，右侧当前段落标题同步高亮。", "Move the Step count slider from minimum to maximum and check that the large number exits upward and changes within transition while the current heading highlights."),
+    notes: [
+      copy("面板约 320×180px，数字栏宽 72px 固定在左侧，右侧为可滚动的 steps 段，每段内容高 96px，阈值按每段高度的 threshold 百分比判定当前序号。", "Use a 320×180px panel with a fixed 72px number column. The right side scrolls through steps sections 96px tall each, switching at threshold percent of a section's height."),
+      copy("功能说明要在三步流程中标注当前阶段", "a feature tour should label the active stage across three steps"),
+      copy("示例在窄面板里只保留数字和短标题，不展示长段落。", "The demo keeps only a number and short heading in its compact panel, with no long paragraphs."),
+    ],
+    related: [
+      link("scroll-squiggle-progress", "波浪路径进度提供另一种节奏和动手反馈，可以接着比较。", "Squiggle Path Progress offers another pacing and hands-on feedback pattern to compare next."),
+      link("animated-plan-cards", "套餐单选卡片提供另一种节奏和动手反馈，可以接着比较。", "Animated Plan Cards offers another pacing and hands-on feedback pattern to compare next."),
+    ],
+  },
+  "scroll-squiggle-progress": {
+    scenarios: [
+      copy("故事线需要用波浪线显示阅读进度", "a story page should show reading progress as a wavy path"),
+      copy("步骤面板要在顶部绘制路径进度", "a step panel should trace path progress across its top"),
+    ],
+    limit: copy("示例只绘制一条本地生成的装饰路径，不代表真实测量数据。", "The demo draws one locally generated decorative path and represents no measured data."),
+    param: "amplitude",
+    tip: copy("拖动波浪振幅滑块，从最小值调到最大值，检查波浪线露出约一半路径，线头圆点贴住当前端点，未露出的后半段保持隐藏。", "Move the Wave amplitude slider from minimum to maximum and check that about half the path appears, the dot sits on the current endpoint, and the unrevealed half stays hidden."),
+    notes: [
+      copy("SVG 位于面板约 320×70px 的顶部，波浪线沿水平中线反复起伏，极差为 amplitude，一个完整波长为 wavelength，路径总长按滚动进度露出，端点圆点半径等于描边宽度。", "Place an SVG at the top of the panel, about 320×70px. The wave undulates around the midline by amplitude, repeats every wavelength, reveals in proportion to scroll, and carries an endpoint dot with a radius equal to stroke."),
+      copy("故事线需要用波浪线显示阅读进度", "a story page should show reading progress as a wavy path"),
+      copy("示例只绘制一条本地生成的装饰路径，不代表真实测量数据。", "The demo draws one locally generated decorative path and represents no measured data."),
+    ],
+    related: [
+      link("animated-plan-cards", "套餐单选卡片提供另一种节奏和动手反馈，可以接着比较。", "Animated Plan Cards offers another pacing and hands-on feedback pattern to compare next."),
+      link("progressive-image-blur", "渐进清晰图片提供另一种节奏和动手反馈，可以接着比较。", "Progressive Image Blur offers another pacing and hands-on feedback pattern to compare next."),
+    ],
+  },
+  "animated-plan-cards": {
+    scenarios: [
+      copy("定价页需要在三档套餐间单选", "a pricing page should pick one of three plans"),
+      copy("订阅设置要突出当前方案权益", "a subscription setting should highlight the active plan benefits"),
+    ],
+    limit: copy("示例只维护本地选中档位，不显示价格结算或发起支付。", "The demo tracks a local selected plan only and does not process payment."),
+    param: "cards",
+    tip: copy("拖动卡片数量滑块，从最小值调到最大值，检查新卡片在 expandMs 内上浮、边框与底色切换并展开权益，旧卡片平滑回到未选中状态。", "Move the Card count slider from minimum to maximum and check that the new card lifts, changes border and fill, and opens benefits within expandMs while the old one settles back."),
+    notes: [
+      copy("卡片一行等分舞台宽度，间隙 8px，未选中卡高约 112px，选中项上移 lift 像素并展开最多三条权益，选中态由边框、底色和对勾共同表示。", "Split the stage width across cards with 8px gaps. Unselected cards are about 112px tall. Lift the active card by lift pixels and open up to three benefits, marking selection with border, fill, and check."),
+      copy("定价页需要在三档套餐间单选", "a pricing page should pick one of three plans"),
+      copy("示例只维护本地选中档位，不显示价格结算或发起支付。", "The demo tracks a local selected plan only and does not process payment."),
+    ],
+    related: [
+      link("progressive-image-blur", "渐进清晰图片提供另一种节奏和动手反馈，可以接着比较。", "Progressive Image Blur offers another pacing and hands-on feedback pattern to compare next."),
+      link("expanding-panels", "伸展图文面板提供另一种节奏和动手反馈，可以接着比较。", "Expanding Image Panels offers another pacing and hands-on feedback pattern to compare next."),
+    ],
+  },
+  "progressive-image-blur": {
+    scenarios: [
+      copy("媒体卡片要在加载时避免突然跳出清晰图", "a media card should avoid a sharp image popping in abruptly"),
+      copy("作品封面需要可重播的清晰化过渡", "a cover should offer a replayable sharpening transition"),
+    ],
+    limit: copy("示例使用本地渐变插画，不发起真实网络请求。", "The demo uses a local gradient illustration and sends no network request."),
+    param: "blur",
+    tip: copy("拖动初始模糊滑块，从最小值调到最大值，检查图片回到模糊放大态并在 duration 内逐渐清晰，清晰后取消缩放，按钮显示已完成。", "Move the Initial blur slider from minimum to maximum and check that the image returns to blurred enlargement, sharpens across duration, drops the scale, and the button reports completion."),
+    notes: [
+      copy("图片容器约 300×160px、圆角 12px，加载态应用 blur 像素模糊与 scale 倍缩放，清晰层按 duration 插值透明度，完成后回到 scale 1 并保持裁切。", "Use a roughly 300×160px rounded image box. The loading state applies blur pixels and scale enlargement. The clear layer fades in over duration, then settles at scale 1 inside the clip."),
+      copy("媒体卡片要在加载时避免突然跳出清晰图", "a media card should avoid a sharp image popping in abruptly"),
+      copy("示例使用本地渐变插画，不发起真实网络请求。", "The demo uses a local gradient illustration and sends no network request."),
+    ],
+    related: [
+      link("expanding-panels", "伸展图文面板提供另一种节奏和动手反馈，可以接着比较。", "Expanding Image Panels offers another pacing and hands-on feedback pattern to compare next."),
+      link("floating-label-input", "浮动标签输入框提供另一种节奏和动手反馈，可以接着比较。", "Floating Label Input offers another pacing and hands-on feedback pattern to compare next."),
+    ],
+  },
+  "expanding-panels": {
+    scenarios: [
+      copy("旅行页需要四个目的地分栏展示", "a travel page should showcase four destinations in one row"),
+      copy("作品集要用分栏对比四个项目", "a portfolio should compare four projects in split panels"),
+    ],
+    limit: copy("示例使用本地渐变背景，不加载外部照片。", "The demo uses local gradient backgrounds and loads no external photos."),
+    param: "panels",
+    tip: copy("拖动面板数量滑块，从最小值调到最大值，检查目标面板在 expandMs 内扩展到活动宽度并淡入说明，其他面板收窄到 inactive 占比，内容不溢出窄条。", "Move the Panel count slider from minimum to maximum and check that the target widens within expandMs and fades in its caption while others narrow to the inactive share without text overflow."),
+    notes: [
+      copy("面板一行占满舞台宽约 300px、高 170px，间隙 6px，共有 panels 块，活动项占据剩余宽度，非活动项宽为其均分宽度的 inactive 百分比，并显示编号或短标题。", "Fill about 300px of width and 170px of height with panels cards and 6px gaps. The active card takes leftover width while each inactive card keeps inactive percent of an equal share and shows an index or short title."),
+      copy("旅行页需要四个目的地分栏展示", "a travel page should showcase four destinations in one row"),
+      copy("示例使用本地渐变背景，不加载外部照片。", "The demo uses local gradient backgrounds and loads no external photos."),
+    ],
+    related: [
+      link("floating-label-input", "浮动标签输入框提供另一种节奏和动手反馈，可以接着比较。", "Floating Label Input offers another pacing and hands-on feedback pattern to compare next."),
+      link("spring-bottom-sheet", "弹性底部抽屉提供另一种节奏和动手反馈，可以接着比较。", "Spring Bottom Sheet offers another pacing and hands-on feedback pattern to compare next."),
+    ],
+  },
+  "floating-label-input": {
+    scenarios: [
+      copy("订阅表单需要在空输入框中显示邮箱标签", "a signup form should label an empty email field inside the box"),
+      copy("登录页要用精简输入框呈现账号字段", "a sign-in page should present an account field with minimal chrome"),
+    ],
+    limit: copy("示例只校验是否为空，不提交真实账号或邮箱。", "The demo only checks for empty input and submits no real account or email."),
+    param: "offset",
+    tip: copy("拖动上浮距离滑块，从最小值调到最大值，检查聚焦时标签上移并缩到 labelSize，输入期间保持浮动；清空失焦后标签在 duration 内回到框内原位置。", "Move the Lift distance slider from minimum to maximum and check that on focus the label lifts and shrinks to labelSize, stays up while filled, then returns within duration after clearing and blurring."),
+    notes: [
+      copy("输入框高 52px 占满舞台宽，未浮动标签垂直居中且字号 15px，浮动态字号为 labelSize、上移 offset 像素，聚焦时边框高亮。", "Use a 52px-tall input across the stage. The resting label is 15px and vertically centered. Floated, it becomes labelSize and lifts offset pixels, while the border highlights on focus."),
+      copy("订阅表单需要在空输入框中显示邮箱标签", "a signup form should label an empty email field inside the box"),
+      copy("示例只校验是否为空，不提交真实账号或邮箱。", "The demo only checks for empty input and submits no real account or email."),
+    ],
+    related: [
+      link("spring-bottom-sheet", "弹性底部抽屉提供另一种节奏和动手反馈，可以接着比较。", "Spring Bottom Sheet offers another pacing and hands-on feedback pattern to compare next."),
+      link("reorder-list", "列表拖拽排序提供另一种节奏和动手反馈，可以接着比较。", "Drag to Reorder List offers another pacing and hands-on feedback pattern to compare next."),
+    ],
+  },
 };

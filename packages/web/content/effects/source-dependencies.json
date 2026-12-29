@@ -675,5 +675,712 @@
     "theme": true,
     "stageLight": false,
     "localeType": false
+  },
+  "components/effects/SpringBottomSheet.tsx": {
+    "direct": [
+      "components/effects/interaction-math.ts",
+      "components/effects/motion-kit.tsx",
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "motion",
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/ReorderList.tsx": {
+    "direct": [
+      "components/effects/interaction-math.ts",
+      "components/effects/motion-kit.tsx",
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/Accordion.tsx": {
+    "direct": [
+      "components/effects/motion-kit.tsx",
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/SpringCarousel.tsx": {
+    "direct": [
+      "components/effects/interaction-math.ts",
+      "components/effects/motion-kit.tsx",
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "motion",
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/CopyConfirmation.tsx": {
+    "direct": [
+      "components/effects/motion-kit.tsx",
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/UploadProgress.tsx": {
+    "direct": [
+      "components/effects/motion-kit.tsx",
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/InputErrorShake.tsx": {
+    "direct": [
+      "components/effects/motion-kit.tsx",
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": true,
+    "localeType": false
+  },
+  "components/effects/FlyToCart.tsx": {
+    "direct": [
+      "components/effects/motion-kit.tsx",
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/GooeyMenu.tsx": {
+    "direct": [
+      "components/effects/motion-kit.tsx",
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/MovingBorderButton.tsx": {
+    "direct": [
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": false,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/MeshGradient.tsx": {
+    "direct": [
+      "components/effects/motion-kit.tsx",
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/AuroraBackground.tsx": {
+    "direct": [
+      "components/effects/motion-kit.tsx",
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/ParticleNetwork.tsx": {
+    "direct": [
+      "components/effects/motion-kit.tsx",
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/SpotlightGrid.tsx": {
+    "direct": [
+      "components/effects/motion-kit.tsx"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": false,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/RippleDistortion.tsx": {
+    "direct": [
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/SlideToConfirm.tsx": {
+    "direct": [
+      "components/effects/motion-kit.tsx",
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/AdaptiveDropdown.tsx": {
+    "direct": [
+      "components/effects/motion-kit.tsx",
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/AnimatedTagInput.tsx": {
+    "direct": [
+      "components/effects/motion-kit.tsx",
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "motion",
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/ParticleText.tsx": {
+    "direct": [
+      "components/effects/motion-kit.tsx",
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/VariableFontHover.tsx": {
+    "direct": [
+      "components/effects/motion-kit.tsx",
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/ElasticTabs.tsx": {
+    "direct": [
+      "components/effects/SceneArt.tsx",
+      "components/effects/motion-kit.tsx",
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/SegmentedSlider.tsx": {
+    "direct": [
+      "components/effects/motion-kit.tsx",
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/DrawCheckbox.tsx": {
+    "direct": [
+      "components/effects/motion-kit.tsx",
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/RadialProgress.tsx": {
+    "direct": [
+      "components/effects/motion-kit.tsx",
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/CornerPeel.tsx": {
+    "direct": [
+      "components/effects/motion-kit.tsx",
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/SwipeToDelete.tsx": {
+    "direct": [
+      "components/effects/motion-kit.tsx",
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/CursorTrail.tsx": {
+    "direct": [
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": false,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/FlipCardReveal.tsx": {
+    "direct": [
+      "components/effects/motion-kit.tsx",
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/ConfettiBurst.tsx": {
+    "direct": [
+      "components/effects/motion-kit.tsx",
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/ProgressSteps.tsx": {
+    "direct": [
+      "components/effects/motion-kit.tsx",
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/GradientTextSweep.tsx": {
+    "direct": [
+      "components/effects/motion-kit.tsx",
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/TypewriterDialog.tsx": {
+    "direct": [
+      "components/effects/motion-kit.tsx",
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/SplitFlapBoard.tsx": {
+    "direct": [
+      "components/effects/motion-kit.tsx",
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/ClipRevealHeadline.tsx": {
+    "direct": [
+      "components/effects/motion-kit.tsx",
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/CursorInvertText.tsx": {
+    "direct": [
+      "components/effects/motion-kit.tsx",
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/MovingUnderlineLinks.tsx": {
+    "direct": [
+      "components/effects/motion-kit.tsx",
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/RotatingWordSlot.tsx": {
+    "direct": [
+      "components/effects/motion-kit.tsx",
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/TextStickerHighlight.tsx": {
+    "direct": [
+      "components/effects/motion-kit.tsx",
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/SpringTooltip.tsx": {
+    "direct": [
+      "components/effects/motion-kit.tsx",
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/MasonryFilter.tsx": {
+    "direct": [
+      "components/effects/motion-kit.tsx",
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/ScrollProgressLine.tsx": {
+    "direct": [
+      "components/effects/SceneArt.tsx",
+      "components/effects/motion-kit.tsx",
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/ScrollVelocitySkew.tsx": {
+    "direct": [
+      "components/effects/motion-kit.tsx",
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/ScrollGalleryDrift.tsx": {
+    "direct": [
+      "components/effects/SceneArt.tsx",
+      "components/effects/motion-kit.tsx",
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/ScrollCurtainReveal.tsx": {
+    "direct": [
+      "components/effects/SceneArt.tsx",
+      "components/effects/motion-kit.tsx",
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/ScrollNumberSteps.tsx": {
+    "direct": [
+      "components/effects/motion-kit.tsx",
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/ScrollSquiggleProgress.tsx": {
+    "direct": [
+      "components/effects/motion-kit.tsx",
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/AnimatedPlanCards.tsx": {
+    "direct": [
+      "components/effects/motion-kit.tsx",
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/ProgressiveImageBlur.tsx": {
+    "direct": [
+      "components/effects/motion-kit.tsx",
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/ExpandingPanels.tsx": {
+    "direct": [
+      "components/effects/SceneArt.tsx",
+      "components/effects/motion-kit.tsx",
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/FloatingLabelInput.tsx": {
+    "direct": [
+      "components/effects/motion-kit.tsx",
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
   }
 }

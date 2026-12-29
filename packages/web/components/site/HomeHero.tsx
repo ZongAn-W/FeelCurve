@@ -82,14 +82,14 @@ export function HomeHero() {
         <h1 id="home-title" className={styles.title} aria-live="off">
           <span className={styles.titleLead}>
             <span
-              key={`${locale}-${rotationIndex}-verb`}
+              key={`verb-${locale}-${rotation.verb}`}
               className={`${styles.rotatingWord} ${styles.titleVerb}`}
             >
               {rotation.verb}
             </span>
             {locale === "en" ? " " : ""}
             <span
-              key={`${locale}-${rotationIndex}-subject`}
+              key={`subject-${locale}-${rotation.subject}`}
               className={styles.rotatingWord}
             >
               {rotation.subject}
@@ -100,7 +100,7 @@ export function HomeHero() {
             <span className={styles.fixedWord}>{t.hero.rotationBridge}</span>
             {locale === "en" ? " " : ""}
             <span
-              key={`${locale}-${rotationIndex}-result`}
+              key={`result-${locale}-${rotation.result}`}
               className={styles.rotatingWord}
             >
               {rotation.result}

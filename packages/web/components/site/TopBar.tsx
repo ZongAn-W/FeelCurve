@@ -172,9 +172,6 @@ export function TopBar({
           >
             <GithubIcon />
             <span className={styles.githubLabel}>{t.nav.github}</span>
-            <span className={styles.githubArrow} aria-hidden>
-              ↗
-            </span>
           </a>
 
           {loading ? (

@@ -68,9 +68,9 @@
 | 测试覆盖 | 纯数值动效可加入 [interactive-effects.test.ts](../packages/web/tests/interactive-effects.test.ts) 的 `effects`。该循环断言每项为数字，含开关的动效要补布尔值和链接往返用例。另测当前组件独有的行为 |
 | 卡片和详情 | 从 `/effects?q=<slug>` 进入 `/effects/<slug>`。卡片内操作不误跳转，详情可直接刷新，源码可复制。中英文、深浅主题和窄屏下检查遮挡与布局变化 |
 | 配色与文字 | 按[浏览器检查](adding-an-effect.md#浏览器检查)切换站点与预览主题，触发组件的主要状态。深色下无大片白底，浅色下无大片黑底。中英文演示都只保留展示功能所需的文字 |
-| 手势与无障碍 | 检查一次操作只生效一次、取消后状态正确、键盘可操作、焦点可见、读屏名称与值正确。模拟触屏与手机真机分开记录 |
+| 手势与无障碍 | 检查一次操作只生效一次、松手前停住时不继续漂移、取消后状态正确、键盘可操作、焦点可见、读屏名称与值正确。模拟触屏与手机真机分开记录 |
 | 参数链接 | 调整参数，比较演示与提示词。在新标签打开复制的链接，确认调节项还原，临时状态和粘贴的代码未写入网址。重置后恢复默认参数 |
-| 浏览器脚本 | 普通交互参考 [verify-interactive.mjs](../packages/web/scripts/verify-interactive.mjs)，滚动交互参考 [verify-scroll.mjs](../packages/web/scripts/verify-scroll.mjs)。为目标 slug 加入可定位的页面和关键操作断言。仅列出 slug 不能验证行为 |
+| 浏览器脚本 | 普通交互参考 [verify-interactive.mjs](../packages/web/scripts/verify-interactive.mjs)，滚动交互参考 [verify-scroll.mjs](../packages/web/scripts/verify-scroll.mjs)，首批打磨的 5 个新动效参考 [verify-polish.mjs](../packages/web/scripts/verify-polish.mjs)。为目标 slug 加入可定位的页面和关键操作断言。仅列出 slug 不能验证行为 |
 
 ### 可复制的命令
 

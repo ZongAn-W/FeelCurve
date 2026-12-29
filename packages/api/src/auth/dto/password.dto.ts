@@ -1,9 +1,10 @@
-import { IsString, MaxLength, MinLength } from "class-validator";
+import { IsOptional, IsString, MaxLength, MinLength } from "class-validator";
 
 export class PasswordDto {
+  @IsOptional()
   @IsString()
   @MaxLength(200)
-  currentPassword!: string;
+  currentPassword?: string;
 
   @IsString()
   @MinLength(12, { message: "WEAK_PASSWORD" })

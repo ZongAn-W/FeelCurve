@@ -75,7 +75,7 @@ PromptCopyWindow 按动效、身份和来源生成临时标记，记录最近计
 .\deploy\set-github-secret.ps1
 ```
 
-脚本会写入 `/opt/feelcurve-api/.env` 并重启 `feelcurve-api`，然后检查 `/api/auth/github` 是否 302 到 GitHub。重定向正确不等于 Secret 一定有效；需在浏览器完成一次 GitHub 授权登录。
+脚本会按 PM2 给出的 PID 找到 `feelcurve-api` 的实际工作目录，写入该目录下的 `.env` 并重启进程，然后检查 `/api/auth/github` 是否 302 到 GitHub。重定向正确不等于 Secret 一定有效；需在浏览器完成一次 GitHub 授权登录。
 
 ### 从零重建 API（备查）
 
