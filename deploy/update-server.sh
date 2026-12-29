@@ -39,13 +39,15 @@ prune_matching_dirs() {
 }
 
 prune_successful_update_artifacts() {
-  local -a backup_dirs=() failed_dirs=() upload_dirs=()
+  local -a backup_dirs=() release_dirs=() failed_dirs=() upload_dirs=()
 
   mapfile -t backup_dirs < <(find "$deploy_root" -mindepth 1 -maxdepth 1 -type d -name 'feelcurve-backup-20*' -print)
+  mapfile -t release_dirs < <(find "$deploy_root" -mindepth 1 -maxdepth 1 -type d -name 'feelcurve-release-*' -print)
   mapfile -t failed_dirs < <(find "$deploy_root" -mindepth 1 -maxdepth 1 -type d -name 'feelcurve-failed-*' -print)
   mapfile -t upload_dirs < <(find "$upload_root" -mindepth 1 -maxdepth 1 -type d -name '20*' -print)
 
   prune_matching_dirs 'feelcurve-backup-20*' 3 'Web backup' "$deploy_root" "${backup_dirs[@]}"
+  prune_matching_dirs 'feelcurve-release-*' 0 'inactive staging release' "$deploy_root" "${release_dirs[@]}"
   prune_matching_dirs 'feelcurve-failed-*' 2 'failed release' "$deploy_root" "${failed_dirs[@]}"
   prune_matching_dirs '20*' 3 'dated upload' "$upload_root" "${upload_dirs[@]}"
 }
