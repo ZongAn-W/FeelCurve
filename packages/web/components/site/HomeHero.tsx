@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import { LayoutGroup, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import {
   useLocale,
@@ -11,6 +12,7 @@ import {
 import { GithubIcon } from "@/components/ui/GithubIcon";
 import { livePromptModules } from "@/content/effects/prompt-modules";
 import type { Locale } from "@/lib/i18n";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { REPO_URL } from "@/lib/site-info";
 import styles from "./HomeHero.module.css";
 
@@ -38,6 +40,7 @@ const copy = {
   zh: {
     browse: "浏览效果库",
     try: "打开磁吸按钮",
+    mcp: "接入 MCP",
     issue: "提交 Issue",
     star: "点个 Star",
     openWorkbench: "打开磁吸按钮完整工作台",
@@ -45,6 +48,7 @@ const copy = {
   en: {
     browse: "Browse effects",
     try: "Open Magnetic Button",
+    mcp: "Connect MCP",
     issue: "Open an issue",
     star: "Star on GitHub",
     openWorkbench: "Open the Magnetic Button workbench",
@@ -54,21 +58,103 @@ const copy = {
 export function HomeHero() {
   const { locale, t } = useLocale();
   const content = copy[locale];
+  const rotations = t.hero.rotations;
+  const [rotationIndex, setRotationIndex] = useState(0);
+  const reducedMotion = useReducedMotion();
+  const rotation = rotations[rotationIndex] ?? rotations[0];
+  const plateTransition = reducedMotion
+    ? { duration: 0 }
+    : { type: "spring" as const, stiffness: 520, damping: 42, mass: 0.7 };
+
+  useEffect(() => {
+    if (reducedMotion || rotations.length < 2) return;
+
+    const interval = window.setInterval(() => {
+      setRotationIndex((index) => (index + 1) % rotations.length);
+    }, 3400);
+
+    return () => window.clearInterval(interval);
+  }, [reducedMotion, rotations.length]);
 
   return (
     <section className={styles.hero} aria-labelledby="home-title">
       <div className={`shell ${styles.headerGrid}`}>
-        <h1 id="home-title" className={styles.title}>
-          <span>{t.hero.title}</span>
-          <span className={styles.titleAccent}>{t.hero.titleAccent}</span>
+        <h1 id="home-title" className={styles.title} aria-live="off">
+          <span className={styles.titleLead}>
+            <span
+              key={`${locale}-${rotationIndex}-verb`}
+              className={`${styles.rotatingWord} ${styles.titleVerb}`}
+            >
+              {rotation.verb}
+            </span>
+            {locale === "en" ? " " : ""}
+            <span
+              key={`${locale}-${rotationIndex}-subject`}
+              className={styles.rotatingWord}
+            >
+              {rotation.subject}
+            </span>
+            {t.hero.rotationSeparator}
+          </span>
+          <span className={styles.titleResult}>
+            <span className={styles.fixedWord}>{t.hero.rotationBridge}</span>
+            {locale === "en" ? " " : ""}
+            <span
+              key={`${locale}-${rotationIndex}-result`}
+              className={styles.rotatingWord}
+            >
+              {rotation.result}
+            </span>
+            {t.hero.rotationEnding}
+          </span>
         </h1>
         <div className={styles.actions}>
-          <Link href="/effects" className={styles.primary}>
-            {content.browse}
-          </Link>
-          <Link href={`/effects/${FEATURED}`} className={styles.secondary}>
-            {content.try}
-          </Link>
+          <LayoutGroup id="home-hero-actions">
+            <div className={styles.featuredActions}>
+              <Link
+                href="/effects"
+                className={`${styles.featureAction} ${rotationIndex === 0 ? styles.featureActionActive : ""}`}
+              >
+                {rotationIndex === 0 && (
+                  <motion.span
+                    layoutId="home-hero-active-action"
+                    className={styles.activeActionPlate}
+                    transition={plateTransition}
+                    aria-hidden="true"
+                  />
+                )}
+                <span className={styles.featureActionLabel}>{content.browse}</span>
+              </Link>
+              <Link
+                href={`/effects/${FEATURED}`}
+                className={`${styles.featureAction} ${rotationIndex === 1 ? styles.featureActionActive : ""}`}
+              >
+                {rotationIndex === 1 && (
+                  <motion.span
+                    layoutId="home-hero-active-action"
+                    className={styles.activeActionPlate}
+                    transition={plateTransition}
+                    aria-hidden="true"
+                  />
+                )}
+                <span className={styles.featureActionLabel}>{content.try}</span>
+              </Link>
+              <Link
+                href="/mcp/setup"
+                className={`${styles.featureAction} ${rotationIndex === 2 ? styles.featureActionActive : ""}`}
+              >
+                {rotationIndex === 2 && (
+                  <motion.span
+                    layoutId="home-hero-active-action"
+                    className={styles.activeActionPlate}
+                    transition={plateTransition}
+                    aria-hidden="true"
+                  />
+                )}
+                <span className={styles.featureActionLabel}>{content.mcp}</span>
+              </Link>
+            </div>
+          </LayoutGroup>
           <div className={styles.githubActions}>
             <a
               href={REPO_URL + "/issues/new"}

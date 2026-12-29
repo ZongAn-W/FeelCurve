@@ -33,7 +33,12 @@
 
 - **少用长破折号 `——`**：句中解释或转折优先拆成两句，或改用逗号、冒号、分号。
 - **按钮与状态短平快**：控制在 2–6 个字，不加感叹号（如「复制提示词」「重置」「源码可看」）。
-- **品牌口号统一**：`调好动效，复制给 AI。`
+- **品牌口号统一**：页脚与静态品牌图使用 `调好动效，复制给 AI。`。首页主标题轮播三组文案，第二行固定「AI 替你」，动词随标题轮换：
+  - `挑选一个动效，AI 替你照着提示词实现。`
+  - `调好一个动效，AI 替你写进项目。`
+  - `连上 FeelCurve MCP，AI 替你挑合适的动效。`
+- 首页前三个按钮依次对应「浏览效果库」「打开磁吸按钮」「接入 MCP」。对应标题出现时，动词和按钮一起强调。Issue 和 Star 保持常规样式。启用「减少动态效果」时固定在第一组。
+- 首页排版试调页为 `docs/hero-layout-playground.html`，用于调整标题位置、字号、字距、行距和轮播状态。
 
 ---
 
@@ -89,6 +94,8 @@
 | 概念 | 中文 | 英文 | 避免写法 |
 | --- | --- | --- | --- |
 | 品牌口号 | 调好动效，复制给 AI。 | Tune motion, paste to AI. | 看得上的动效，复制成提示词 / Motion you love, copied as a prompt. |
+| 首页轮播标题 | 挑选一个动效，AI 替你照着提示词实现。 / 调好一个动效，AI 替你写进项目。 / 连上 FeelCurve MCP，AI 替你挑合适的动效。 | Pick an effect. Let AI build it from the prompt. / Tune an effect. Let AI add it to your project. / Connect FeelCurve MCP. Let AI find the right effect. | — |
+| 首页前三个入口 | 浏览效果库 / 打开磁吸按钮 / 接入 MCP | Browse effects / Open Magnetic Button / Connect MCP | — |
 | 通用技术栈 | 通用（自动适配） | Universal (auto-detect) | — |
 | 提示词变体 | 完整版 / 精简版 / 改造版 | Full / Compact / Retrofit | — |
 | 文件改动边界 | 文件范围 | File scope | 文件契约 / File contract |
@@ -143,14 +150,14 @@
    ```
    提交 `packages/web/app/(site)/fonts/*.woff2`。
 
-2. **改动首页工作台文案或磁吸按钮 Demo → 重录 4 套演示视频**
-   涉及 `HomeHero`、`HeroWorkbench`、`MagneticButtonDemo` 或 `magnetic-button` 提示词摘要时，启动本地服务后执行：
+2. **改动首页工作台录制画面或磁吸按钮 Demo → 重录 4 套演示视频**
+   录制脚本只截取首页工作台。改动 `HeroWorkbench`、`MagneticButtonDemo` 或 `magnetic-button` 提示词摘要时，启动本地服务后执行：
    ```bash
    # Windows PowerShell（按实际端口设置 DEMO_BASE）
    $env:DEMO_BASE="http://127.0.0.1:3000"
    npm run record:hero-demo --workspace @feelcurve/web
    ```
-   确认输出日志 4 套素材均为 `loop delta 0.000px`，并提交 `packages/web/public/demos/` 下的 `.mp4` 与 `.webp`。
+   确认输出日志 4 套素材均为 `loop delta 0.000px`，并提交 `packages/web/public/demos/` 下的 `.mp4` 与 `.webp`。只改首页标题、按钮文字、标题背景或标题动画时不需要重录。
 
 3. **如需更新静态导出的提示词文件**：
    ```bash
