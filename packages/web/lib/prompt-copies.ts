@@ -82,7 +82,7 @@ export function useUsageCounts() {
 export function recordPromptCopy(meta: CopyAnalytics) {
   const { slug, surface, stack, variant, lang } = meta;
   trackEvent("copy_prompt", { slug, surface, stack, variant, lang });
-  void sendCopy(slug, stack, variant, lang).catch(() => {
+  void sendCopy(slug, stack, variant, lang, surface).catch(() => {
     // Clipboard success is independent of telemetry. Never retry an ambiguous write.
   });
 }
@@ -102,10 +102,10 @@ function browserIdForCopy() {
   }
 }
 
-async function sendCopy(slug: string, stack: string, variant: string, lang: string) {
+async function sendCopy(slug: string, stack: string, variant: string, lang: string, surface: string) {
   const requestId = crypto.randomUUID();
   const browserId = navigator.locks
     ? await navigator.locks.request(browserKey, browserIdForCopy)
     : browserIdForCopy();
-  await request(slug, JSON.stringify({ stack, variant, lang, requestId, browserId }));
+  await request(slug, JSON.stringify({ stack, variant, lang, requestId, browserId, surface }));
 }

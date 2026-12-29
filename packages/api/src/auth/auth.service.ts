@@ -73,11 +73,13 @@ export class AuthService {
 
     const password = await bcrypt.hash(dto.password, BCRYPT_ROUNDS);
     try {
+      // Public registration never accepts role fields.
       const user = await this.prisma.user.create({
         data: {
           email,
           password,
           name: dto.name?.trim() || null,
+          isAdmin: false,
         },
       });
       return this.issueSession(user);
@@ -101,7 +103,11 @@ export class AuthService {
       throw new UnauthorizedException("INVALID_CREDENTIALS");
     }
 
-    return this.issueSession(user);
+    const signedIn = await this.prisma.user.update({
+      where: { id: user.id },
+      data: { lastLoginAt: new Date() },
+    });
+    return this.issueSession(signedIn);
   }
 
   async me(userId: string): Promise<PublicUser> {
@@ -177,8 +183,22 @@ export class AuthService {
     return this.issueSession(user);
   }
 
-  private async issueSession(user: User): Promise<SessionResult> {
-    const token = await this.jwt.signAsync({ sub: user.id });
+  async changePassword(userId: string, currentPassword: string, newPassword: string): Promise<SessionResult> {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user?.password) throw new BadRequestException("PASSWORD_NOT_SET");
+    const matches = await bcrypt.compare(currentPassword, user.password);
+    if (!matches) throw new UnauthorizedException("INVALID_CURRENT_PASSWORD");
+    const password = await bcrypt.hash(newPassword, BCRYPT_ROUNDS);
+    // Incrementing sessionVersion invalidates every older cookie immediately.
+    const updated = await this.prisma.user.update({
+      where: { id: user.id },
+      data: { password, sessionVersion: { increment: 1 } },
+    });
+    return this.issueSession(updated);
+  }
+
+  async issueSession(user: User): Promise<SessionResult> {
+    const token = await this.jwt.signAsync({ sub: user.id, sv: user.sessionVersion ?? 0 });
     return { token, user: this.toPublicUser(user) };
   }
 
@@ -190,6 +210,7 @@ export class AuthService {
       avatarUrl: user.avatarUrl,
       hasPassword: Boolean(user.password),
       github: Boolean(user.githubId),
+      isAdmin: Boolean(user.isAdmin),
     };
   }
 

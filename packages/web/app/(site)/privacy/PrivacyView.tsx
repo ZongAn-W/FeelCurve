@@ -116,6 +116,15 @@ export function PrivacyView() {
                       事件。该事件只包含效果标识、复制入口、技术栈、版本和提示词语言，不包含提示词正文、源码、邮箱或账号信息。
                     </p>
                     <p>
+                      本站同时运行第一方访问统计。页面访问会记录页面路径和类型、发生时间、由随机匿名访客编号与会话编号经服务器密钥计算得到的不可逆标记、来源渠道、浏览器和操作系统类别、设备类型、近似地区、有效停留时长，以及会话的入口和退出页面。来源渠道只保存清洗后的来源域名或受控渠道标识，不保存完整来源链接或查询参数。统计只记录公开页面首次加载、刷新和站内路由切换，不读取你输入的源码、滑块数值或技术栈参数，调整动效参数不会计为新的页面访问。管理员后台不加载 Umami，后台页面的访问也不计入公开访问量。
+                    </p>
+                    <p>
+                      使用事件明细会记录每次成功复制或通过 MCP 获取提示词的时间、动效标识、来源渠道与网页入口、技术栈、提示词版本和语言、客户端类别、登录状态和当日去重状态。地区由服务器内置的离线 IP 数据库估算到国家、省份和城市级别，仅用于大致了解用户分布，不用于精准定位，也不会把访问地址发送给第三方 IP 查询服务。MCP 调用统计只记录工具名称、客户端类别、成功状态、标准化错误类别和响应时间，不保存请求正文、完整搜索词或 Agent 对话。
+                    </p>
+                    <p>
+                      IP 地址仅在服务器内存中用于限流和离线地区估算，不写入业务统计表。我们不会保存原始 IP、完整 User-Agent、含查询参数的来源链接、设备指纹、提示词正文、你输入的代码或剪贴板内容。页面访问和使用事件明细保留 90 天，MCP 调用明细保留 90 天，过期会话一并清理；每日匿名汇总和原有使用次数汇总长期保留。超过 90 天的明细不再可查询，因此历史总量中较早的部分只保留汇总数字，不包含逐条明细。
+                    </p>
+                    <p>
                       用途是了解哪些效果和页面被使用，以改进内容与交互。Umami
                       不使用 Cookie 做跨站跟踪；Umami Cloud 的 Hobby 计划保留统计数据 6 个月。
                     </p>
@@ -269,6 +278,15 @@ export function PrivacyView() {
                     <p>
                       We use Umami Cloud to count page views, recording paths, referrers, browser/OS, country or region, and{" "}
                       <code className={styles.code}>copy_prompt</code> events when you copy a prompt. That event only includes the effect slug, copy location, stack, prompt variant, and prompt language. It never contains prompt text, source code, email addresses, or account data.
+                    </p>
+                    <p>
+                      We also run first-party analytics on feelcurve.com. Page views record the page path and type, time, irreversible server-keyed markers derived from a random anonymous visitor ID and a session ID, source channel, browser and operating system categories, device type, approximate region, engaged time, and the entry and exit pages of each visit. The source channel stores only a cleaned referrer domain or controlled channel label, never the full referrer URL or query string. Counting covers initial loads, refreshes, and route changes on public pages. We do not read what you type, slider values, or stack settings, and changing effect parameters does not count as a new page view. Admin pages do not load Umami and their visits are excluded from public traffic counts.
+                    </p>
+                    <p>
+                      Usage events record the time of each successful prompt copy or MCP prompt retrieval, effect ID, source and web surface, stack, prompt variant and language, client category, sign-in status, and daily deduplication status. Region is estimated on the server from a local offline IP database to country, province, and city level. It is approximate, never used for precise location, and the address is not sent to third-party IP lookup services. MCP call records keep only the tool name, client category, success status, normalized error category, and response time. Request bodies, full search terms, and agent conversations are never stored.
+                    </p>
+                    <p>
+                      IP addresses are used only in server memory for rate limiting and offline region lookup, and are not written to analytics tables. We do not store raw IP addresses, full user agents, referrer URLs with query strings, device fingerprints, prompt text, code you enter, or clipboard contents. Page view and usage event details are kept for 90 days, MCP call details for 90 days, and expired sessions are cleaned up alongside them. Daily anonymous aggregates and the original usage totals are kept long term. Details older than 90 days are no longer queryable, so older parts of historical totals remain as aggregate numbers only.
                     </p>
                     <p>
                       Analytics help us see which effects and pages are useful. Umami does not use cross-site tracking cookies, and Umami Cloud&apos;s Hobby plan retains data for 6 months.

@@ -18,6 +18,9 @@ test('public totals count one daily copy while raw counts keep all prompt types'
   for (const sql of migration.split(';').filter((s) => s.trim())) await db.$executeRawUnsafe(sql);
   const usageMigration = readFileSync(join(__dirname, '../prisma/changes/20261228_mcp_usage.sql'), 'utf8');
   await db.$executeRawUnsafe(usageMigration);
+  const analyticsMigration = readFileSync(join(__dirname, '../prisma/changes/20261228_admin_analytics.sql'), 'utf8');
+  await db.$executeRawUnsafe('CREATE TABLE IF NOT EXISTS "User" ("id" TEXT NOT NULL PRIMARY KEY, "email" TEXT NOT NULL UNIQUE, "password" TEXT, "name" TEXT, "avatarUrl" TEXT, "githubId" TEXT UNIQUE, "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP)');
+  for (const sql of analyticsMigration.split(';').map((s) => s.split('\n').filter((l) => !l.trim().startsWith('--')).join('\n').trim()).filter(Boolean)) await db.$executeRawUnsafe(sql);
   const legacy = await db.promptCopy.findFirstOrThrow();
   assert.equal(legacy.count, 5);
   assert.equal(legacy.effectiveCount, 0);

@@ -7,6 +7,7 @@ export interface PublicUser {
   avatarUrl: string | null;
   hasPassword: boolean;
   github: boolean;
+  isAdmin: boolean;
 }
 
 export interface SessionResult {

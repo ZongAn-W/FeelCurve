@@ -102,6 +102,15 @@ export function AccountMenu({ user }: { user: AuthUser }) {
           >
             {t.auth.favorites}
           </Link>
+          {user.isAdmin ? (
+            <Link
+              href="/admin"
+              onClick={() => setOpen(false)}
+              className={styles.item}
+            >
+              {t.auth.admin}
+            </Link>
+          ) : null}
           <div className={styles.separator} />
           {error ? (
             <p className={styles.error} role="alert">

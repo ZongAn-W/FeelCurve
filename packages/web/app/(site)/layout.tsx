@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./fonts.css";
 import "./globals.css";
 import { Analytics } from "@/components/analytics/Analytics";
+import { PageTracker } from "@/components/analytics/PageTracker";
 import { Providers } from "@/components/providers/Providers";
 import { siteVerification } from "@/lib/seo";
 import { shareImage, SITE_URL } from "@/lib/site-info";
@@ -37,7 +38,10 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body>
-        <Providers>{children}</Providers>
+        <Providers>
+          <PageTracker />
+          {children}
+        </Providers>
         <Analytics />
       </body>
     </html>
