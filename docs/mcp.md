@@ -76,4 +76,4 @@ node packages/web/scripts/verify-mcp.mjs
 
 CLI 可省略 Origin。本地浏览器测试如需发送 Origin，在启动前设置 FEELCURVE_MCP_LOCAL_ORIGIN=http://127.0.0.1:3158，须与本地 Host 匹配。生产环境请移除此变量，保留正式 Host 和 Origin，透传 MCP 协议头，关闭代理缓存与流式缓冲，检查超时及 413、429 响应。上线后先复测协议协商、工具列表和真实调用，再切换地址。
 
-[FeelCurve](https://feelcurve.com) 的提示词和文档采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。转载或改编请署名、链接许可证并注明改动。代码采用 [AGPL-3.0](https://github.com/ZongAn-W/FeelCurve/blob/main/LICENSE)，第三方材料遵循各自的许可和声明。
+[FeelCurve](https://feelcurve.com) 的提示词和文档采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。转载或改编请署名、链接许可证并注明改动。代码采用 [FeelCurve License 1.0](https://github.com/ZongAn-W/FeelCurve/blob/main/LICENSE)，第三方材料遵循各自的许可和声明。

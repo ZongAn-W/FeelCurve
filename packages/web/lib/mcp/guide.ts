@@ -71,7 +71,7 @@ export function mcpGuide(locale: Locale) {
       ? "CLI 可省略 Origin。本地浏览器测试如需发送 Origin，在启动前设置 FEELCURVE_MCP_LOCAL_ORIGIN=http://127.0.0.1:3158，须与本地 Host 匹配。生产环境请移除此变量，保留正式 Host 和 Origin，透传 MCP 协议头，关闭代理缓存与流式缓冲，检查超时及 413、429 响应。上线后先复测协议协商、工具列表和真实调用，再切换地址。"
       : "CLI clients can omit Origin. For local browser tests, set FEELCURVE_MCP_LOCAL_ORIGIN=http://127.0.0.1:3158 before startup. It must match the local Host. Unset it in production. Preserve the public Host, Origin, and MCP protocol headers. Disable proxy caching and stream buffering. Check timeouts and 413 and 429 responses. Verify negotiation, tool discovery, and calls before switching endpoints.",
     zh
-      ? `[FeelCurve](${SITE_URL}) 的提示词和文档采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。转载或改编请署名、链接许可证并注明改动。代码采用 [AGPL-3.0](${REPO_URL}/blob/main/LICENSE)，第三方材料遵循各自的许可和声明。`
-      : `[FeelCurve](${SITE_URL}) prompts and documentation use [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit the source, link the license, and indicate changes when sharing or adapting them. Code uses [AGPL-3.0](${REPO_URL}/blob/main/LICENSE). Third-party licenses and notices apply separately.`,
+      ? `[FeelCurve](${SITE_URL}) 的提示词和文档采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。转载或改编请署名、链接许可证并注明改动。代码采用 [FeelCurve License 1.0](${REPO_URL}/blob/main/LICENSE)，第三方材料遵循各自的许可和声明。`
+      : `[FeelCurve](${SITE_URL}) prompts and documentation use [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit the source, link the license, and indicate changes when sharing or adapting them. Code uses [FeelCurve License 1.0](${REPO_URL}/blob/main/LICENSE). Third-party licenses and notices apply separately.`,
   ].join("\n\n") + "\n";
 }
