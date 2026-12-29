@@ -181,7 +181,7 @@ const acceptanceLines = (lang: Locale): string[] => spec.checklist[lang];
 
 function compactRules(stack: Stack, p: HoldValues, lang: Locale): string[] {
   const en = [
-    `- Hold ${n(p.holdMs)}ms to delete: the ${B.defaults.ringWidth}px ring fills linearly and must reach exactly 100% before \`onConfirm\` fires once; early release, leaving the button rect, pointercancel, lost capture, page hide, keyup, or Escape rewinds it over ${n(p.resetMs)}ms.`,
+    `- Hold ${n(p.holdMs)}ms to delete: the ${p.ringWidth}px ring fills linearly and must reach exactly 100% before \`onConfirm\` fires once; early release, leaving the button rect, pointercancel, lost capture, page hide, keyup, or Escape rewinds it over ${n(p.resetMs)}ms.`,
     `- The ${B.button.width}px × ${B.button.height}px box never changes; the ring is an absolute SVG overlay with \`pathLength={100}\` and \`stroke-dashoffset\` progress.`,
     "- Never `disabled`; keep the native button, focus-visible, aria-label with the hold seconds and an aria-live status; guard re-entry while holding.",
     "- Reduced motion must not shorten the countdown; only the cancel / delete state transitions collapse to ≤1ms.",
@@ -195,7 +195,7 @@ function compactRules(stack: Stack, p: HoldValues, lang: Locale): string[] {
     "- No extra dependencies, no `any`, no TODOs, no changes outside the listed files.",
   ];
   const zh = [
-    `- 按住 ${n(p.holdMs)}ms 才删除：${B.defaults.ringWidth}px 的环线性填满，进度精确到 100% 才触发一次 \`onConfirm\`；提前松开、移出按钮边界、pointercancel、丢失捕获、页面隐藏、keyup 或 Escape 都会让环在 ${n(p.resetMs)}ms 内退回。`,
+    `- 按住 ${n(p.holdMs)}ms 才删除：${p.ringWidth}px 的环线性填满，进度精确到 100% 才触发一次 \`onConfirm\`；提前松开、移出按钮边界、pointercancel、丢失捕获、页面隐藏、keyup 或 Escape 都会让环在 ${n(p.resetMs)}ms 内退回。`,
     `- ${B.button.width}px × ${B.button.height}px 的盒尺寸全程不变；环是绝对定位的 SVG 覆盖层，用 \`pathLength={100}\` 与 \`stroke-dashoffset\` 表示进度。`,
     "- 绝不 `disabled`；保留原生 button、focus-visible、写明按住秒数的 aria-label 和 aria-live 状态；按住期间防重复进入。",
     "- reduced motion 不允许缩短倒计时；只有取消 / 删除的视觉状态切换压到 ≤1ms。",

@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
   type KeyboardEvent,
+  type PointerEvent,
   type TransitionEvent,
 } from "react";
 import { NAV_INDICATOR } from "@/content/effects/nav-indicator/constants";
@@ -71,7 +72,7 @@ const STYLES = `
   border: 0;
   border-radius: ${NAV_INDICATOR.nav.itemRadius}px;
   background: transparent;
-  color: ${NAV_INDICATOR.nav.idleColor};
+  color: var(--demo-muted, ${NAV_INDICATOR.nav.idleColor});
   font-family: ${NAV_INDICATOR.nav.fontFamily};
   font-size: ${NAV_INDICATOR.nav.fontSize}px;
   font-weight: ${NAV_INDICATOR.nav.fontWeight};
@@ -83,15 +84,15 @@ const STYLES = `
   transition: background-color 140ms ease, color 140ms ease;
 }
 .fc-nav-indicator-tab:hover {
-  color: ${NAV_INDICATOR.nav.activeColor};
-  background: ${NAV_INDICATOR.nav.hoverBackground};
+  color: var(--demo-text, ${NAV_INDICATOR.nav.activeColor});
+  background: var(--demo-panel, ${NAV_INDICATOR.nav.hoverBackground});
 }
 .fc-nav-indicator-tab[aria-selected="true"] {
-  color: ${NAV_INDICATOR.nav.activeColor};
-  background: ${NAV_INDICATOR.nav.activeBackground};
+  color: var(--demo-text, ${NAV_INDICATOR.nav.activeColor});
+  background: var(--demo-green-soft, ${NAV_INDICATOR.nav.activeBackground});
 }
 .fc-nav-indicator-tab:focus-visible {
-  outline: 2px solid ${NAV_INDICATOR.nav.focusColor};
+  outline: 2px solid var(--demo-green, ${NAV_INDICATOR.nav.focusColor});
   outline-offset: ${NAV_INDICATOR.nav.focusOffset}px;
 }
 .fc-nav-indicator-bar {
@@ -130,6 +131,7 @@ export type NavIndicatorProps = {
   glow?: boolean;
   /** Stretch the leading edge ahead of the trailing edge during a move. */
   elastic?: boolean;
+  ink?: boolean;
   ariaLabel?: string;
   panelId?: string;
   className?: string;
@@ -149,6 +151,7 @@ export function NavIndicator({
   thickness = NAV_INDICATOR.defaults.thickness,
   glow = NAV_INDICATOR.defaults.glow,
   elastic = NAV_INDICATOR.defaults.elastic,
+  ink = NAV_INDICATOR.defaults.ink,
   ariaLabel = "Sections",
   panelId,
   className,
@@ -162,6 +165,9 @@ export function NavIndicator({
     ? requested
     : (items[0]?.id ?? "");
 
+  const swipe = useRef<{ id: number; x: number } | null>(null);
+  const [hovered, setHovered] = useState<string | null>(null);
+  const target = ink && hovered ? hovered : active;
   const rootRef = useRef<HTMLDivElement | null>(null);
   const barRef = useRef<HTMLSpanElement | null>(null);
   const itemRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
@@ -177,11 +183,11 @@ export function NavIndicator({
     const item = itemRefs.current.get(id);
     if (!item) return null;
     return {
-      left: item.offsetLeft,
-      width: item.offsetWidth,
-      top: item.offsetTop + item.offsetHeight,
+      left: ink ? item.offsetLeft + item.offsetWidth / 2 - thickness * 2 : item.offsetLeft,
+      width: ink ? thickness * 4 : item.offsetWidth,
+      top: item.offsetTop + item.offsetHeight - (ink ? thickness * 2 : 0),
     };
-  }, []);
+  }, [ink, thickness]);
 
   const isWrapped = useCallback((): boolean => {
     let rowTop: number | null = null;
@@ -216,6 +222,7 @@ export function NavIndicator({
     bar.style.top = "";
     bar.style.transition = "";
     bar.style.transform = "";
+    bar.style.clipPath = "";
     bar.style.transformOrigin = "";
     bar.style.willChange = "";
     geometryRef.current = geometry;
@@ -246,12 +253,31 @@ export function NavIndicator({
       const fromCenter = from.left + from.width / 2;
       const toCenter = to.left + to.width / 2;
       const distance = Math.abs(toCenter - fromCenter);
-      const maxStretch = Math.min(NAV_INDICATOR.elasticMaxStretch, distance);
+      const maxStretch = ink
+        ? Math.min(elastic ? NAV_INDICATOR.ink.elasticLimit : NAV_INDICATOR.ink.limit, distance * NAV_INDICATOR.ink.ratio)
+        : Math.min(NAV_INDICATOR.elasticMaxStretch, distance);
       const trackWidth = Math.max(root.clientWidth, to.left + to.width);
       const startedAt = performance.now();
       animatingRef.current = true;
 
       const paint = (left: number, width: number) => {
+        // Interaction inspired by 夏夏的AI灵感 (MIT).
+        // https://github.com/xiaxia-motion/xiaxia-motion-library/blob/85d21c1b60ab433aefe0d83a0fb74bf4dff1591e/source/37-nav-ink.js
+        if (ink) {
+          // Keep both ends round as the connecting neck thins.
+          const r = baseWidth / 2;
+          const end = width - r;
+          const mid = width / 2;
+          const pinch = Math.min(1.15 * r, (width - baseWidth) / 3);
+          const path = [
+            'M', r, 0, 'Q', mid, pinch, end, 0, 'A', r, r, 0, 0, 1, end, baseWidth,
+            'Q', mid, baseWidth - pinch, r, baseWidth, 'A', r, r, 0, 0, 1, r, 0, 'Z',
+          ].join(' ');
+          bar.style.clipPath = 'path("' + path + '")';
+          bar.style.width = width + 'px';
+          bar.style.transform = 'translateX(' + left + 'px)';
+          return;
+        }
         bar.style.transform = `translateX(${left}px) scaleX(${Math.max(
           0.001,
           width / baseWidth,
@@ -289,7 +315,7 @@ export function NavIndicator({
       };
       elasticFrameRef.current = requestAnimationFrame(tick);
     },
-    [settle],
+    [settle, ink, elastic],
   );
 
   const itemsSignature = items.map((item) => `${item.id}:${item.label}`).join("|");
@@ -297,14 +323,14 @@ export function NavIndicator({
   useIsomorphicLayoutEffect(() => {
     const bar = barRef.current;
     const root = rootRef.current;
-    const geometry = measure(active);
-    activeRef.current = active;
+    const geometry = measure(target);
+    activeRef.current = target;
     if (!bar || !root || !geometry) return;
 
     const first = firstMeasureRef.current;
-    const selectionChanged = lastActiveRef.current !== active;
+    const selectionChanged = lastActiveRef.current !== target;
     firstMeasureRef.current = false;
-    lastActiveRef.current = active;
+    lastActiveRef.current = target;
 
     const moved =
       Math.abs(geometry.left - geometryRef.current.left) > 0.5 ||
@@ -328,7 +354,7 @@ export function NavIndicator({
       return;
     }
 
-    // Both modes continue from the bar's real on-screen edges, including an
+    // All modes continue from the bar's real on-screen edges, including an
     // elastic transform or a half-finished CSS transition.
     const rootRect = root.getBoundingClientRect();
     const barRect = bar.getBoundingClientRect();
@@ -337,7 +363,7 @@ export function NavIndicator({
       width: barRect.width,
     };
 
-    if (elastic) {
+    if (elastic || ink) {
       cancelElastic();
       startElastic(visualFrom, geometry, root, bar, duration);
       geometryRef.current = geometry;
@@ -346,6 +372,7 @@ export function NavIndicator({
 
     cancelElastic();
     bar.style.transform = "";
+    bar.style.clipPath = "";
     bar.style.transformOrigin = "";
     bar.style.willChange = "";
     bar.style.transition = "none";
@@ -360,7 +387,8 @@ export function NavIndicator({
     geometryRef.current = geometry;
     animatingRef.current = true;
   }, [
-    active,
+    target,
+    ink,
     duration,
     elastic,
     reduced,
@@ -416,10 +444,36 @@ export function NavIndicator({
     onChange?.(id);
   };
 
+  function cancelSwipe() {
+    swipe.current = null;
+    setHovered(null);
+  }
+
+  useEffect(() => {
+    if (!ink) {
+      cancelSwipe();
+      return;
+    }
+    window.addEventListener("blur", cancelSwipe);
+    return () => window.removeEventListener("blur", cancelSwipe);
+  }, [ink]);
+
+  function swipeTarget(event: PointerEvent) {
+    const hit = document.elementFromPoint(event.clientX, event.clientY);
+    return items.find(({ id }) => itemRefs.current.get(id) === hit)?.id ?? null;
+  }
+
   const handleKeyDown = (
     event: KeyboardEvent<HTMLButtonElement>,
     index: number,
   ) => {
+    if (swipe.current) {
+      cancelSwipe();
+      if (event.key === "Escape") {
+        itemRefs.current.get(active)?.focus({ preventScroll: true });
+        return;
+      }
+    }
     const last = items.length - 1;
     let next = -1;
     if (event.key === "ArrowRight" || event.key === "ArrowDown") {
@@ -449,8 +503,8 @@ export function NavIndicator({
         .join(" ")}
       style={{
         position: "relative",
-        background: NAV_INDICATOR.nav.background,
-        border: `1px solid ${NAV_INDICATOR.nav.borderColor}`,
+        background: `var(--demo-inset, ${NAV_INDICATOR.nav.background})`,
+        border: `1px solid var(--demo-border, ${NAV_INDICATOR.nav.borderColor})`,
         borderRadius: NAV_INDICATOR.nav.radius,
       }}
     >
@@ -460,6 +514,31 @@ export function NavIndicator({
         role="tablist"
         aria-label={ariaLabel}
         aria-orientation="horizontal"
+        style={ink ? { touchAction: "pan-y", userSelect: "none" } : undefined}
+        onPointerDown={(event) => {
+          if (!ink || !event.isPrimary || event.button !== 0 || swipe.current) return;
+          swipe.current = { id: event.pointerId, x: event.clientX };
+        }}
+        onPointerMove={(event) => {
+          if (swipe.current?.id !== event.pointerId) return;
+          if (Math.abs(event.clientX - swipe.current.x) >= NAV_INDICATOR.ink.swipeThreshold) {
+            event.currentTarget.setPointerCapture(event.pointerId);
+            setHovered(swipeTarget(event));
+          } else setHovered(null);
+        }}
+        onPointerUp={(event) => {
+          if (swipe.current?.id !== event.pointerId) return;
+          const id = event.currentTarget.hasPointerCapture(event.pointerId) ? swipeTarget(event) : null;
+          cancelSwipe();
+          if (id) {
+            select(id);
+            itemRefs.current.get(id)?.focus({ preventScroll: true });
+          }
+        }}
+        onPointerCancel={(event) => { if (event.pointerId === swipe.current?.id) cancelSwipe(); }}
+        onLostPointerCapture={(event) => { if (event.pointerId === swipe.current?.id && event.target === event.currentTarget) cancelSwipe(); }}
+        onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) cancelSwipe(); }}
+        onPointerLeave={(event) => { if (event.pointerId === swipe.current?.id && !event.currentTarget.hasPointerCapture(event.pointerId)) cancelSwipe(); }}
       >
         {items.map((item, index) => {
           const isActive = item.id === active;
@@ -477,6 +556,7 @@ export function NavIndicator({
               aria-controls={panelId}
               tabIndex={isActive ? 0 : -1}
               className="fc-nav-indicator-tab"
+              style={ink ? { paddingInline: 8, flexGrow: 1 } : undefined}
               onClick={() => select(item.id)}
               onKeyDown={(event) => handleKeyDown(event, index)}
             >
@@ -489,15 +569,16 @@ export function NavIndicator({
         ref={barRef}
         aria-hidden="true"
         data-nav-indicator="true"
+        data-ink={ink || undefined}
         className="fc-nav-indicator-bar"
         onTransitionEnd={handleTransitionEnd}
         style={{
           position: "absolute",
-          height: thickness,
-          borderRadius: thickness,
-          background: NAV_INDICATOR.indicator.color,
+          height: ink ? thickness * 4 : thickness,
+          borderRadius: ink ? thickness * 2 : thickness,
+          background: `var(--demo-green, ${NAV_INDICATOR.indicator.color})`,
           boxShadow: glow
-            ? `0 0 ${NAV_INDICATOR.indicator.glowBlurNear}px ${NAV_INDICATOR.indicator.glowNear}, 0 0 ${NAV_INDICATOR.indicator.glowBlurFar}px ${NAV_INDICATOR.indicator.glowFar}`
+            ? `0 0 ${NAV_INDICATOR.indicator.glowBlurNear}px var(--demo-glow, ${NAV_INDICATOR.indicator.glowNear}), 0 0 ${NAV_INDICATOR.indicator.glowBlurFar}px var(--demo-glow, ${NAV_INDICATOR.indicator.glowFar})`
             : "none",
           pointerEvents: "none",
           zIndex: 2,

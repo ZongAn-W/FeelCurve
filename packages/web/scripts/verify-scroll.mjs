@@ -49,6 +49,8 @@ async function swipe(page, element) {
 
 async function verify(lang, mobile) {
   const page = await browser.newPage();
+  // Each locale must fetch the production HTML, even after a previous visit.
+  await page.setCacheEnabled(false);
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (message) => {
     if (/hydrat/i.test(message.text()) && message.type() === "error") errors.push(message.text());
@@ -63,7 +65,25 @@ async function verify(lang, mobile) {
   await reduce(page, false);
   await visit(page, "/effects?category=scroll", lang, scene);
   await page.waitForSelector("[data-stage=scroll-text-reveal] [data-scroll-scene][tabindex='0']");
-  assert.equal(await page.$$eval("[data-effect-card]", (nodes) => nodes.length), slugs.length);
+  const cards = await page.$$eval("[data-effect-card]", (nodes) => nodes.map((node) => node.dataset.effectCard));
+  assert.deepEqual(cards.sort(), [...slugs, "pull-to-refresh"].sort());
+
+  // This list scrolls normally below the top, without driving a ScrollScene.
+  const list = await page.waitForSelector("[data-demo=pull-to-refresh] [role=region]");
+  await list.evaluate((node) => {
+    node.scrollIntoView({ block: "center", behavior: "instant" });
+    node.focus({ preventScroll: true });
+  });
+  if (mobile) await swipe(page, list);
+  else await page.keyboard.press("End");
+  await page.waitForFunction((node) => node.scrollTop > 0, {}, list);
+  const box = await list.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + 12);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2, box.y + 100, { steps: 5 });
+  await page.mouse.up();
+  assert.equal(await page.$eval("[data-demo=pull-to-refresh]", (node) => node.dataset.status), "idle");
+  console.log("PASS", lang, "pull-to-refresh ignores pulls below the top");
   for (const slug of slugs) {
     const card = await page.waitForSelector(`[data-effect-card="${slug}"]`);
     await card.evaluate((node) => node.scrollIntoView({ block: "center", behavior: "instant" }));

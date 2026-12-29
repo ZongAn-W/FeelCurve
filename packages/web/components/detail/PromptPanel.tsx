@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  useCallback,
   useId,
   useMemo,
   useRef,
@@ -9,24 +8,20 @@ import {
 } from "react";
 import { useLocale } from "@/components/providers/Providers";
 import { promptStats } from "@/content/effects/shared/prompt";
-import {
-  PROMPT_STACKS,
-  VARIANTS,
-  type EffectModule,
-  type Params,
-  type Variant,
-} from "@/content/effects/types";
-import type { Locale } from "@/lib/i18n";
+import type { EffectModule } from "@/content/effects/types";
+import type { EffectPageState } from "@/lib/effect-url";
+import type { SourceDependencies } from "@/lib/source-dependencies";
+import { ExportMenu } from "./ExportMenu";
 import { CopyButton } from "@/components/ui/CopyButton";
 import type { CopyAnalytics } from "@/lib/analytics";
 import styles from "./PromptPanel.module.css";
 
 type PromptPanelProps = {
   module: EffectModule;
-  params: Params;
+  state: EffectPageState;
+  dependencies: SourceDependencies;
   demoSourceCode: string;
   prompt: string;
-  variant: Variant;
   existingSource: string;
   onExistingSourceChange: (source: string) => void;
   tab: "prompt" | "source";
@@ -158,10 +153,10 @@ function PromptBody({ text }: { text: string }) {
 
 export function PromptPanel({
   module,
-  params,
+  state,
+  dependencies,
   demoSourceCode,
   prompt,
-  variant,
   existingSource,
   onExistingSourceChange,
   tab,
@@ -194,40 +189,6 @@ export function PromptPanel({
     onTabChange(next);
     tabRefs.current[next]?.focus();
   }
-
-  const handleExportAll = useCallback(() => {
-    const parts: string[] = [];
-    for (const stackItem of PROMPT_STACKS) {
-      for (const variantItem of VARIANTS) {
-        for (const langItem of ["zh", "en"] as Locale[]) {
-          parts.push(
-            `# ${spec.slug} · ${stackItem} · ${variantItem} · ${langItem}`,
-            "",
-            module.buildPrompt({
-              params,
-              stack: stackItem,
-              variant: variantItem,
-              lang: langItem,
-            }),
-            "",
-            "---",
-            "",
-          );
-        }
-      }
-    }
-    const blob = new Blob([parts.join("\n")], {
-      type: "text/markdown;charset=utf-8",
-    });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `${spec.slug}-prompts.md`;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(url);
-  }, [module, params, spec.slug]);
 
   return (
     <section
@@ -265,14 +226,7 @@ export function PromptPanel({
 
         <div className={styles.actions}>
           {tab === "prompt" && (
-            <button
-              type="button"
-              onClick={handleExportAll}
-              title={`${t.detail.exportAll} · ${PROMPT_STACKS.length * VARIANTS.length * 2}`}
-              className={styles.export}
-            >
-              {t.detail.exportAll}
-            </button>
+            <ExportMenu module={module} state={state} hasSource={hasExistingSource} />
           )}
           <CopyButton
             key={tab}
@@ -293,7 +247,7 @@ export function PromptPanel({
         aria-labelledby={`${baseId}-tab-prompt`}
         hidden={tab !== "prompt"}
       >
-        {variant === "retrofit" && (
+        {state.variant === "retrofit" && (
           <div
             className={styles.retrofit}
             data-retrofit-source-state={hasExistingSource ? "filled" : "empty"}
@@ -322,6 +276,7 @@ export function PromptPanel({
               ref={sourceInputRef}
               id={sourceInputId}
               data-retrofit-source
+              autoComplete="off"
               value={existingSource}
               onChange={(event) => onExistingSourceChange(event.target.value)}
               rows={5}
@@ -368,7 +323,34 @@ export function PromptPanel({
         aria-labelledby={`${baseId}-tab-source`}
         hidden={tab !== "source"}
       >
-        <div className={styles.sourcePath}>{spec.sourcePath}</div>
+        <details className={styles.dependencies}>
+          <summary>
+            {t.detail.demoDependencies}
+            <code>{spec.sourcePath}</code>
+          </summary>
+          <p>{t.detail.demoStack}</p>
+          <dl>
+            <dt>{t.detail.directFiles}</dt>
+            <dd>{dependencies.direct.join(", ") || t.detail.none}</dd>
+            <dt>{t.detail.indirectFiles}</dt>
+            <dd>{dependencies.indirect.join(", ") || t.detail.none}</dd>
+            <dt>{t.detail.packages}</dt>
+            <dd>{dependencies.packages.join(", ")}</dd>
+            <dt>{t.detail.styles}</dt>
+            <dd>
+              Tailwind CSS v4
+              {dependencies.theme && <p>{t.detail.themeStyles}</p>}
+              {dependencies.stageLight && <p>{t.detail.stageLight}</p>}
+            </dd>
+            {dependencies.alias && (
+              <>
+                <dt>{t.detail.alias}</dt>
+                <dd>{t.detail.aliasConfig}</dd>
+              </>
+            )}
+          </dl>
+          {dependencies.localeType && <p>{t.detail.localeType}</p>}
+        </details>
         <div
           className={`prompt-scroll ${styles.scroll}`}
           tabIndex={0}

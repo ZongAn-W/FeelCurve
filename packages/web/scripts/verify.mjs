@@ -285,6 +285,31 @@ try {
     "scroll-parallax",
     "scroll-image-zoom",
     "auto-hide-nav",
+    "drag-stepper",
+    "elastic-slider",
+    "pull-to-refresh",
+    "magnetic-knob",
+    "range-slider",
+    "cart-updates",
+    "color-fan",
+    "hue-wheel",
+    "rgb-mixer",
+    "image-magnifier",
+    "mood-slider",
+    "month-picker",
+    "spring-checkbox",
+    "ring-timer",
+    "pull-cord-switch",
+    "verification-code-input",
+    "holographic-card",
+    "trend-inspector",
+    "character-counter",
+    "expandable-status-pill",
+    "image-comparison",
+    "radial-menu",
+    "expandable-card",
+    "directional-reveal",
+    "expanding-search",
   ];
 
   const cardTags = await page.$$eval("[data-effect-card]", (cards) =>
@@ -638,7 +663,7 @@ try {
   );
 
   // Sharing while the source is in page memory must not leak it into the URL.
-  const sourceShareClicked = await clickByText(page, "Copy tuned link");
+  const sourceShareClicked = await clickByText(page, "Copy preset link");
   await sleep(300);
   const sourceShareText = sourceShareClicked
     ? await readClipboard(page)
@@ -670,6 +695,7 @@ try {
     downloadPath: DOWNLOADS,
   });
   const downloadsBefore = fs.readdirSync(DOWNLOADS);
+  await clickByText(page, "Export");
   const exportClicked = await clickByText(page, "Export all");
   const downloadReady = exportClicked
     ? await waitForDownload(DOWNLOADS, downloadsBefore)
@@ -691,8 +717,8 @@ try {
     downloadReady && !exported.includes("SOURCE_MARKER_123"),
   );
   check(
-    "batch export still contains 24 prompts",
-    (exported.match(/^# magnetic-button · /gm) ?? []).length === 24,
+    "batch export includes all 30 prompts",
+    (exported.match(/^# magnetic-button · /gm) ?? []).length === 30,
   );
 
   // Copy success, then invalidate on a parameter change.
@@ -750,7 +776,7 @@ try {
   await clickByText(page, "Vue 3 + Tailwind");
   await clickByText(page, "Retrofit");
   await sleep(250);
-  const sharedClicked = await clickByText(page, "Copy tuned link");
+  const sharedClicked = await clickByText(page, "Copy preset link");
   await sleep(300);
   const shareText = sharedClicked ? await readClipboard(page) : "";
   let shareUrl = null;

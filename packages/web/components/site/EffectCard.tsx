@@ -15,9 +15,6 @@ import {
 } from "@/lib/use-preview-playback";
 import styles from "./EffectLibrary.module.css";
 
-// These previews use fixed light foregrounds over transparent controls.
-const darkPreviews = new Set(["submit-button", "jelly-toggle", "hold-to-delete"]);
-
 export type EffectCardCopy = {
   open: string;
   replay: string;
@@ -45,6 +42,7 @@ export function EffectCard({
   return (
     <article
       ref={ref}
+      tabIndex={-1}
       data-effect-card={spec.slug}
       aria-labelledby={`effect-card-${spec.slug}`}
       className={styles.card}
@@ -52,7 +50,7 @@ export function EffectCard({
       <div
         className={`${styles.preview} demoStage libraryCard`}
         data-stage={spec.slug}
-        data-stage-theme={darkPreviews.has(spec.slug) ? "dark" : theme}
+        data-stage-theme={theme}
       >
         <div
           className={styles.demo}
@@ -67,6 +65,7 @@ export function EffectCard({
             params={cardPreviewParams(spec)}
             locale={locale}
             compact
+            stageTheme={theme}
             preview={preview}
           />
         </div>

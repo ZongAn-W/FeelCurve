@@ -24,7 +24,7 @@ export const TextScrambleDemo: EffectModule["Demo"] = ({ params, locale, compact
         density={readNumber(params, "density", SCRAMBLE.density)}
         className={`font-mono leading-tight font-semibold tracking-tight ${compact ? "text-[30px]" : "text-[clamp(30px,4vw,44px)]"}`}
       />
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-xs text-muted">
+      <span className="demoSurface inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-xs text-muted">
         <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden>
           <path
             d="M3 6a5.5 5.5 0 1 1-.1 4M3 2v4h4"

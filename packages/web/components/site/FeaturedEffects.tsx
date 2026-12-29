@@ -6,6 +6,7 @@ import { useLocale } from "@/components/providers/Providers";
 import { featuredModules } from "@/content/effects/featured";
 import { livePromptModules } from "@/content/effects/prompt-modules";
 import { EffectGrid } from "./EffectGrid";
+import { MagneticLink } from "./MagneticLink";
 import styles from "./EffectLibrary.module.css";
 
 const phone = "(max-width: 560px)";
@@ -35,7 +36,7 @@ export function FeaturedEffects() {
           <EffectGrid modules={compact ? featuredModules.slice(0, 4) : featuredModules} />
         </div>
         <div className={styles.endRow}>
-          <Link href="/effects" className={styles.action}>{t.effects.browseAll}</Link>
+          <MagneticLink href="/effects">{t.effects.browseAll}</MagneticLink>
         </div>
       </div>
     </section>

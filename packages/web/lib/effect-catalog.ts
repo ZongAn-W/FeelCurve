@@ -1,3 +1,4 @@
+import { searchTerms } from "@/content/effects/search-terms";
 import type { EffectModule, EffectSpec } from "@/content/effects/types";
 
 export type EffectGroup = "all" | "buttons" | "text" | "feedback" | "layout" | "scroll";
@@ -18,22 +19,24 @@ export function getEffectGroup(spec: EffectSpec): Exclude<EffectGroup, "all"> {
   if (spec.category === "scroll") return "scroll";
   const tags = new Set(spec.tags.map((tag) => tag.toLowerCase()));
 
-  if (["button", "toggle", "hold"].some((tag) => tags.has(tag))) {
+  if (["button", "toggle", "hold", "slider", "knob"].some((tag) => tags.has(tag))) {
     return "buttons";
   }
   if (spec.category === "text" || tags.has("text")) return "text";
-  if (["skeleton", "list", "toast", "reaction"].some((tag) => tags.has(tag))) {
+  if (["skeleton", "list", "toast", "reaction", "timer", "chart"].some((tag) => tags.has(tag))) {
     return "feedback";
   }
   return "layout";
 }
 
-export function filterEffectModules(
-  modules: readonly EffectModule[],
+export function filterEffectModules<T extends { spec: EffectSpec }>(
+  modules: readonly T[],
   query: string,
   group: EffectGroup,
-): EffectModule[] {
-  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+): T[] {
+  const terms = query.toLowerCase()
+    .split(/\s+|(?<=\p{Script=Han})(?=[a-z])|(?<=[a-z])(?=\p{Script=Han})/u)
+    .filter(Boolean);
 
   return modules.filter(({ spec }) => {
     if (group !== "all" && getEffectGroup(spec) !== group) return false;
@@ -48,6 +51,7 @@ export function filterEffectModules(
       spec.description.zh,
       spec.description.en,
       ...spec.tags,
+      ...(searchTerms[spec.slug] ?? []),
     ]
       .join(" ")
       .toLowerCase();
@@ -56,7 +60,9 @@ export function filterEffectModules(
   });
 }
 
-export const batchSize = 12;
+/** Four-column desktop grid: 3 rows initially, then 5 more rows per click. */
+export const initialBatchSize = 12;
+export const loadMoreBatchSize = 20;
 
 export function readCatalogParams(params: Pick<URLSearchParams, "get">) {
   const category = params.get("category");
@@ -82,5 +88,9 @@ export function getCatalogResults(
     const collator = new Intl.Collator(locale, { numeric: true });
     matches.sort((a, b) => collator.compare(a.spec.name[locale], b.spec.name[locale]));
   }
-  return { visible: matches.slice(0, batches * batchSize), total: matches.length };
+  const visibleCount =
+    batches === 1
+      ? initialBatchSize
+      : initialBatchSize + (batches - 1) * loadMoreBatchSize;
+  return { visible: matches.slice(0, visibleCount), total: matches.length };
 }

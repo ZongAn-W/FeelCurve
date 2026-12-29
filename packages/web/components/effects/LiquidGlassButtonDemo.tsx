@@ -60,7 +60,7 @@ export function LiquidGlassButtonDemo({
         <div className="absolute inset-0 grid grid-cols-1 place-items-center px-4">
           <LiquidGlassButton
             title={zh ? "查看消息" : "View messages"}
-            subtitle={zh ? "3 条新消息 · 刚刚" : "3 new messages · Just now"}
+            subtitle={zh ? "3 条新消息" : "3 new messages"}
             blur={blur}
             tint={tint}
             bounce={bounce}

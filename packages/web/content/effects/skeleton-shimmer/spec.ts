@@ -204,7 +204,7 @@ export const skeletonShimmerSpec: EffectSpec = {
   },
   checklist: {
     zh: [
-      `滑动时长严格等于 duration（默认 ${C.defaults.duration}ms）：800ms / 2400ms 两端都能正常循环；默认模式下逐块延迟严格等于 stagger（默认 ${C.defaults.stagger}ms），第 ${BLOCKS} 块延迟 ${(BLOCKS - 1) * C.defaults.stagger}ms；整卡模式忽略该延迟。`,
+      `滑动时长严格等于 duration（默认 ${C.defaults.duration}ms）：800ms / 2400ms 两端都能正常循环；默认模式下逐块延迟严格等于 stagger（默认 ${C.defaults.stagger}ms），按默认间隔，第 ${BLOCKS} 块延迟 ${(BLOCKS - 1) * C.defaults.stagger}ms；整卡模式忽略该延迟。`,
       `默认模式下任取一块，60–80ms 时的 background-position 严格处于 ${C.sweep.from.split(" ")[0]} 与 ${C.sweep.to.split(" ")[0]} 之间；整卡模式下是一层整卡宽渐变按 transform 移动，只照亮 8 个骨架区域，卡片间隙不出现光带。`,
       "加载完成后骨架整棵卸载：DOM 里不残留骨架块、不残留进行中的 CSS 动画 / GSAP tween；深色 / 浅色两套 alpha 与规格一致。",
       "骨架与真实内容盒子尺寸一致：切换加载中 / 已加载前后卡片高度都是 260px，boundingBox 稳定，不抖动、不换行。",
@@ -213,7 +213,7 @@ export const skeletonShimmerSpec: EffectSpec = {
       "0 console 报错；加载状态来回切换不抛错；卸载后没有残留的计时器、监听或注入的 <style>。",
     ],
     en: [
-      `The sweep lasts exactly \`duration\` (default ${C.defaults.duration}ms) at both ends of its 800–2400ms range; in the default mode block i starts exactly \`i × stagger\` (default ${C.defaults.stagger}ms) later, so block ${BLOCKS} waits ${(BLOCKS - 1) * C.defaults.stagger}ms, while the continuous mode ignores that stagger.`,
+      `The sweep lasts exactly \`duration\` (default ${C.defaults.duration}ms) at both ends of its 800–2400ms range; in the default mode block i starts exactly \`i × stagger\` (default ${C.defaults.stagger}ms) later, so at the default interval block ${BLOCKS} waits ${(BLOCKS - 1) * C.defaults.stagger}ms, while the continuous mode ignores that stagger.`,
       `In the default mode any block's background-position at 60–80ms is strictly between ${C.sweep.from.split(" ")[0]} and ${C.sweep.to.split(" ")[0]}; in continuous mode one card-wide gradient moves by transform and lights only the 8 skeleton regions, with no sheen in the gaps.`,
       "Once loading completes the skeleton unmounts entirely: no skeleton nodes left, no running CSS animation / GSAP tween, and both the dark and light alpha sets match the spec.",
       "Skeleton and real content share the same boxes: the card is 260px tall in both loading and loaded states, and the bounding box never jumps or wraps.",

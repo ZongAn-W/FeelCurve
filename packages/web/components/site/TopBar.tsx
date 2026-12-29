@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { ThemeReveal } from "@/components/effects/ThemeReveal";
 import { useAuth } from "@/components/providers/AuthProvider";
 import {
@@ -12,6 +14,7 @@ import { BrandMark } from "@/components/ui/BrandMark";
 import { GithubIcon } from "@/components/ui/GithubIcon";
 import { livePromptModules } from "@/content/effects/prompt-modules";
 import { REPO_URL } from "@/lib/site-info";
+import { setupPath } from "@/lib/mcp/setup";
 import { AccountMenu } from "./AccountMenu";
 import { CommandPalette } from "./CommandPalette";
 import styles from "./TopBar.module.css";
@@ -56,6 +59,8 @@ export function TopBar({
   const { locale, toggleLocale, t } = useLocale();
   const { theme, setTheme } = useTheme();
   const { user, loading } = useAuth();
+  const pathname = usePathname();
+  const [scrolled, setScrolled] = useState(false);
   const actionHref = homeAction ? "/" : `/effects/${FIRST_EFFECT}`;
   const actionLabel = homeAction ? t.auth.backHome : t.nav.cta;
   const actionShortLabel = homeAction
@@ -78,8 +83,17 @@ export function TopBar({
         ? "浅色模式"
         : "Light mode";
 
+  useEffect(() => {
+    const updateScrolled = () => setScrolled(window.scrollY > 4);
+    updateScrolled();
+    window.addEventListener("scroll", updateScrolled, { passive: true });
+    return () => window.removeEventListener("scroll", updateScrolled);
+  }, [pathname]);
+
   return (
-    <header className={`${styles.header} ${compact ? styles.compact : ""}`}>
+    <header
+      className={`${styles.header} ${compact ? styles.compact : ""} ${scrolled ? styles.scrolled : ""}`}
+    >
       <div className={`shell ${styles.bar}`}>
         <div className={styles.left}>
           <Link href="/" className={styles.brand} aria-label={t.brand}>
@@ -112,6 +126,14 @@ export function TopBar({
               {t.nav.home}
             </Link>
             <Link href="/effects">{t.nav.effects}</Link>
+            <Link href={setupPath} className={styles.mcp} aria-label={t.nav.mcp}
+              aria-current={pathname === setupPath ? "page" : undefined}>
+              <svg aria-hidden width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor"
+                strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                <path d="m10 4 1.5-1.5a4.24 4.24 0 0 1 6 6L14 12a4.24 4.24 0 0 1-6 0M10 16l-1.5 1.5a4.24 4.24 0 0 1-6-6L6 8a4.24 4.24 0 0 1 6 0" />
+              </svg>
+              MCP
+            </Link>
             <a href="/#method">{t.nav.method}</a>
             <a href="/#faq">{t.nav.about}</a>
           </nav>

@@ -114,6 +114,7 @@ export type EffectModule = {
     params: Params;
     locale: Locale;
     compact?: boolean;
+    stageTheme?: "light" | "dark";
     preview?: DemoPreview;
     /** Detail pages hold the readable end state while a replay slider drags. */
     hold?: boolean;

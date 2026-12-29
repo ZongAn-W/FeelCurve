@@ -181,7 +181,7 @@ function compactRules(
     p.unifiedSweep
       ? `- ${BLOCKS} fixed blocks at the real content's sizes; one card-wide gradient moves by transform in ${n(p.duration)}ms (linear, infinite) behind a shared mask of the ${BLOCKS} measured block rects; stagger ${n(p.stagger)}ms is ignored.`
       : `- ${BLOCKS} fixed blocks at the real content's sizes; each block's ::after sweeps a 200%-wide gradient from ${C.sweep.from} to ${C.sweep.to} in ${n(p.duration)}ms (linear, infinite), delay = i × ${n(p.stagger)}ms, fill-mode both.`,
-    `- Radius ${n(C.defaults.radius)}px (media + 4px), card ${C.structure.cardRadius}px / ${C.structure.padding}px padding / ${C.structure.gap}px gap; dark and light alpha sets switch through CSS variables.`,
+    `- Radius ${n(p.radius)}px (media + 4px), card ${C.structure.cardRadius}px / ${C.structure.padding}px padding / ${C.structure.gap}px gap; dark and light alpha sets switch through CSS variables.`,
     '- Card role="status" aria-busy="true" aria-live="polite" + hidden loading label; blocks aria-hidden; the parent unmounts the skeleton once loaded; reduced motion disables the ::after animation with !important.',
     p.unifiedSweep
       ? "Only transform animates in the continuous mode; no layout animation, no fake fade; visible focus ring on every control."
@@ -199,7 +199,7 @@ function compactRules(
     p.unifiedSweep
       ? `- ${BLOCKS} 个固定骨架块，尺寸与真实内容一致；一道整卡宽渐变在 ${n(p.duration)}ms 内按 transform 移动（linear、infinite），由实测的 ${BLOCKS} 个块矩形共用遮罩限制照亮区域；stagger ${n(p.stagger)}ms 不生效。`
       : `- ${BLOCKS} 个固定骨架块，尺寸与真实内容一致；每块 ::after 的 200% 宽渐变在 ${n(p.duration)}ms 内从 ${C.sweep.from} 扫到 ${C.sweep.to}（linear、infinite），delay = i × ${n(p.stagger)}ms，fill-mode both。`,
-    `- 圆角 ${n(C.defaults.radius)}px（媒体 +4px），卡片 ${C.structure.cardRadius}px / 内边距 ${C.structure.padding}px / 行距 ${C.structure.gap}px；明暗两套 alpha 通过 CSS 变量切换。`,
+    `- 圆角 ${n(p.radius)}px（媒体 +4px），卡片 ${C.structure.cardRadius}px / 内边距 ${C.structure.padding}px / 行距 ${C.structure.gap}px；明暗两套 alpha 通过 CSS 变量切换。`,
     "- 卡片 role=\"status\" aria-busy=\"true\" aria-live=\"polite\" + 隐藏的加载文案；块 aria-hidden；加载完成由父级卸载骨架；reduced-motion 用 !important 关掉 ::after 动画。",
     p.unifiedSweep
       ? "- 整卡模式下只有 transform 在动；不要动画布局，不要假淡出；所有控件焦点环清晰。"

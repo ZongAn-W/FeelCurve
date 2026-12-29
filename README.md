@@ -37,13 +37,124 @@
 
 点击名称进入工作台，无需登录就能调参、查看源码或复制中英文提示词。完整版会写明文件范围，并附上 7 项验收清单。
 
-| 分类 | 25 个可试玩的动效 |
+| 分类 | 50 个可试玩的动效 |
 | --- | --- |
-| **按钮与开关** | [磁吸按钮](https://feelcurve.com/effects/magnetic-button) · [液态玻璃按钮](https://feelcurve.com/effects/liquid-glass-button) · [提交按钮三段变形](https://feelcurve.com/effects/submit-button) · [果冻开关](https://feelcurve.com/effects/jelly-toggle) · [长按确认删除](https://feelcurve.com/effects/hold-to-delete) |
-| **文字与数字** | [文字逐字浮现](https://feelcurve.com/effects/staggered-text) · [数字滚动](https://feelcurve.com/effects/animated-number) · [数字滚轴](https://feelcurve.com/effects/digit-roller) · [文字解码](https://feelcurve.com/effects/text-scramble) |
-| **内容与反馈** | [骨架屏流光](https://feelcurve.com/effects/skeleton-shimmer) · [列表错落入场](https://feelcurve.com/effects/stagger-list) · [浮层退场](https://feelcurve.com/effects/toast-exit) · [点赞粒子爆发](https://feelcurve.com/effects/like-burst) |
-| **卡片与布局** | [光斑卡片](https://feelcurve.com/effects/spotlight-card) · [导航滑动指示条](https://feelcurve.com/effects/nav-indicator) · [弹窗入场](https://feelcurve.com/effects/modal-entrance) · [圆形主题揭示](https://feelcurve.com/effects/theme-reveal) · [3D 倾斜卡片](https://feelcurve.com/effects/tilt-card) · [Dock 图标放大](https://feelcurve.com/effects/dock-magnification) · [堆叠卡片滑动](https://feelcurve.com/effects/swipe-stack) |
-| **滚动动效** | [滚动文字点亮](https://feelcurve.com/effects/scroll-text-reveal) · [滚动卡片层叠](https://feelcurve.com/effects/scroll-card-stack) · [多层滚动视差](https://feelcurve.com/effects/scroll-parallax) · [滚动缩放图片](https://feelcurve.com/effects/scroll-image-zoom) · [隐藏式导航栏](https://feelcurve.com/effects/auto-hide-nav) |
+| **按钮与开关** | [磁吸按钮](https://feelcurve.com/effects/magnetic-button) · [液态玻璃按钮](https://feelcurve.com/effects/liquid-glass-button) · [提交按钮三段变形](https://feelcurve.com/effects/submit-button) · [果冻开关](https://feelcurve.com/effects/jelly-toggle) · [长按确认删除](https://feelcurve.com/effects/hold-to-delete) · [弹性滑块](https://feelcurve.com/effects/elastic-slider) · [磁吸旋钮](https://feelcurve.com/effects/magnetic-knob) · [双环区间](https://feelcurve.com/effects/range-slider) · [色相圆环](https://feelcurve.com/effects/hue-wheel) · [三色混合器](https://feelcurve.com/effects/rgb-mixer) · [心情滑块](https://feelcurve.com/effects/mood-slider) · [拉绳灯开关](https://feelcurve.com/effects/pull-cord-switch) |
+| **文字与数字** | [文字逐字浮现](https://feelcurve.com/effects/staggered-text) · [数字滚动](https://feelcurve.com/effects/animated-number) · [数字滚轴](https://feelcurve.com/effects/digit-roller) · [文字解码](https://feelcurve.com/effects/text-scramble) · [拖动加减](https://feelcurve.com/effects/drag-stepper) · [购物车数量更新](https://feelcurve.com/effects/cart-updates) · [验证码输入框](https://feelcurve.com/effects/verification-code-input) · [多行字数反馈](https://feelcurve.com/effects/character-counter) · [搜索框展开](https://feelcurve.com/effects/expanding-search) |
+| **内容与反馈** | [骨架屏流光](https://feelcurve.com/effects/skeleton-shimmer) · [列表错落入场](https://feelcurve.com/effects/stagger-list) · [浮层退场](https://feelcurve.com/effects/toast-exit) · [点赞粒子爆发](https://feelcurve.com/effects/like-burst) · [弹性复选框](https://feelcurve.com/effects/spring-checkbox) · [环形计时器](https://feelcurve.com/effects/ring-timer) · [趋势图查数](https://feelcurve.com/effects/trend-inspector) · [展开式通知胶囊](https://feelcurve.com/effects/expandable-status-pill) |
+| **卡片与布局** | [光斑卡片](https://feelcurve.com/effects/spotlight-card) · [导航滑动指示条](https://feelcurve.com/effects/nav-indicator)（[墨滴相连预设](https://feelcurve.com/effects/nav-indicator?ink=1)） · [弹窗入场](https://feelcurve.com/effects/modal-entrance) · [圆形主题揭示](https://feelcurve.com/effects/theme-reveal) · [3D 倾斜卡片](https://feelcurve.com/effects/tilt-card) · [Dock 图标放大](https://feelcurve.com/effects/dock-magnification) · [堆叠卡片滑动](https://feelcurve.com/effects/swipe-stack) · [纸扇色卡](https://feelcurve.com/effects/color-fan) · [图片放大镜](https://feelcurve.com/effects/image-magnifier) · [翻月日历](https://feelcurve.com/effects/month-picker) · [全息镭射卡片](https://feelcurve.com/effects/holographic-card) · [图片对比滑块](https://feelcurve.com/effects/image-comparison) · [径向菜单](https://feelcurve.com/effects/radial-menu) · [卡片展开详情](https://feelcurve.com/effects/expandable-card) · [方向揭幕](https://feelcurve.com/effects/directional-reveal) |
+| **滚动动效** | [滚动文字点亮](https://feelcurve.com/effects/scroll-text-reveal) · [滚动卡片层叠](https://feelcurve.com/effects/scroll-card-stack) · [多层滚动视差](https://feelcurve.com/effects/scroll-parallax) · [滚动缩放图片](https://feelcurve.com/effects/scroll-image-zoom) · [隐藏式导航栏](https://feelcurve.com/effects/auto-hide-nav) · [下拉刷新](https://feelcurve.com/effects/pull-to-refresh) |
+
+## 编程助手读取动效
+
+发布后可直接 GET [动效目录](https://feelcurve.com/catalog.json)。本地运行时可用 `curl http://127.0.0.1:3000/catalog.json`。无需登录或运行页面脚本。先按用途搜索，再打开 `links.preview` 试玩，读取 `links.spec` 获取实际参数、文件范围、目标依赖、验收清单和提示词。只需要提示词时读取 `links.prompt` 即可。
+
+- 目录的 `schemaVersion` 为 1，独立于单项规格版本。读取方应忽略新增字段，删除字段、改类型或改变原有语义时升级主版本。每次构建会按登记顺序从已上线动效重新生成目录。
+- `siteUrl`、`count`、`locales`、`promptStacks`、`variants` 和 `groups` 分别给出站点、条目数、语言、提示词目标、版本选项和浏览分组。默认使用 `stack=react&variant=full&lang=zh`。可选 `lang=en`。通用模式 `auto` 要求先检查项目，站内可查看的演示源码使用 React。
+- `effects` 含 slug、双语名称和交互说明、场景摘要 `scenario`、交互类型 `category`、浏览分组 `group`、原始标签和检索词。按 `params` 的类型、默认值、范围、单位和步长校验参数。布尔值写为 1 或 0，省略参数使用默认值，未知动效返回 404。
+- `presets` 提供三档完整参数，`relatedSlugs` 与详情页推荐顺序一致，`verification.status` 记录真实项目实测状态。点击预设会覆盖整组参数，微调后匹配不到任何一档就显示「自定义」。链接传实际值。比如单独指定 `pull=32` 仍沿用默认弹簧，选择「强烈」还会调整刚度和阻尼。
+- 公开链接和下载不包含改造版输入。请勿将私有代码放入查询串。提示词和说明文字按 [CC BY 4.0](LICENSE-CONTENT-CC-BY-4.0) 使用，转载或改编时请署名、链接许可证并说明改动。代码许可见文末。
+
+将以下示例保存为 `read-catalog.mjs`，用 Node.js 22+ 执行 `node read-catalog.mjs http://127.0.0.1:3000`。省略地址时访问正式站点。示例只发送 GET 请求，本地运行会把目录链接的来源替换为指定站点。
+
+```js
+import assert from "node:assert/strict";
+
+const base = new URL(process.argv[2] ?? "https://feelcurve.com").origin;
+async function get(url) {
+  const response = await fetch(url);
+  assert.equal(response.status, 200, String(url));
+  return response;
+}
+const catalog = await (await get(base + "/catalog.json")).json();
+assert.equal(catalog.schemaVersion, 1);
+
+async function read(entry, values, lang) {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(values)) {
+    const p = entry.params.find(p => p.key === key);
+    assert.ok(p, key);
+    assert.equal(typeof value, p.kind);
+    if (p.kind === "number") {
+      assert.ok(value >= p.min && value <= p.max);
+      const steps = (value - p.min) / p.step;
+      assert.ok(Math.abs(steps - Math.round(steps)) < 1e-8);
+    }
+    query.set(key, String(p.kind === "boolean" ? Number(value) : value));
+  }
+  for (const [k, v] of Object.entries({ stack: "vue", variant: "full", lang })) query.set(k, v);
+  function url(resource) {
+    const link = new URL(entry.links[resource]);
+    const local = new URL(link.pathname + link.search, base);
+    for (const [k, v] of query) local.searchParams.set(k, v);
+    return local;
+  }
+  const spec = await (await get(url("spec"))).json();
+  const markdown = await (await get(url("prompt"))).text();
+  assert.deepEqual(spec.params, values);
+  assert.deepEqual([spec.slug, spec.stack, spec.variant, spec.lang], [entry.slug, "vue", "full", lang]);
+  assert.equal(spec.name, entry.name[lang]);
+  assert.equal(spec.checklist.length, 7);
+  assert.equal(spec.prompt, markdown);
+  console.log(entry.slug, lang, spec.params, url("preview").href);
+}
+
+const cart = catalog.effects.find(e => e.searchTerms.includes("购物车数量"));
+assert.equal(cart.slug, "drag-stepper");
+await read(cart, { distance: 24, returnMs: 300, step: 2 }, "zh");
+const button = catalog.effects.find(e => e.slug === "magnetic-button");
+await read(button, button.presets.find(p => p.id === "bold").params, "en");
+```
+
+## 通过 MCP 读取动效
+
+FeelCurve 提供只读的 Streamable HTTP 接口，无需登录或密钥。本地地址为 `http://127.0.0.1:3158/mcp`，部署目标为 `https://feelcurve.com/mcp`。公网服务尚未确认可用。安装说明在 `/mcp.md` 和 `/mcp.md?lang=en`，打开说明不会更改配置。
+
+用 Node.js 22+ 在仓库根目录执行以下命令。先确认端口空闲，构建目录没有其他 Next 进程在写入。
+
+```sh
+npm ci
+npm run build:web
+npm run start --workspace @feelcurve/web -- -H 127.0.0.1 -p 3158
+```
+
+按所用客户端选一种，只添加一个 feelcurve 服务。先查看已有配置，保留其他服务，遇到同名项先核对地址，避免覆盖。
+
+### Codex
+
+```sh
+codex mcp add feelcurve --url http://127.0.0.1:3158/mcp
+```
+
+### Claude Code
+
+```sh
+claude mcp add --transport http --scope local feelcurve http://127.0.0.1:3158/mcp
+```
+
+### Cursor
+
+将以下 feelcurve 条目合并到项目的 `.cursor/mcp.json` 的 `mcpServers` 中。
+
+```json
+{
+  "mcpServers": {
+    "feelcurve": {
+      "url": "http://127.0.0.1:3158/mcp"
+    }
+  }
+}
+```
+
+### 试用和排错
+
+重连后，试问「用 search_effects 搜索购物车数量，调用 get_effect 查看 drag-stepper 的限制，给我试玩链接」。仅查询或比较时，给出建议和链接即可。用户同意改造后再用 get_effect_prompt 取提示词。只发送简短的公开用途词、动效设置和干净的参数链接。源码、文件内容和私有仓库信息留在本地。提示词只作参考，助手须遵守用户授权和目标仓库规则。
+
+连接失败时检查端口和 /mcp 路径。浏览器直接 GET 可能返回 405，请用客户端列出工具并实际调用。403 时检查 Origin。移除时执行 `codex mcp remove feelcurve` 或 `claude mcp remove --scope local feelcurve`，Cursor 只移除对应条目，然后重连。
+
+上线前检查反向代理的 64 KiB 请求体上限、限流和 SSE 流式响应。避免记录正文、查询词和提示词。没有 MCP 时可读取 `/catalog.json`，再按条目链接读取 `spec.json` 或 `prompt.md`。
+
+[完整接入指南](docs/mcp.md) 另附参数示例、许可和本地验收命令。
 
 ## 本地运行
 
@@ -128,7 +239,7 @@ npm test --workspace @feelcurve/web
 │   ├── web/                  # Next.js 16 + React 19 + Tailwind CSS v4 + Motion
 │   │   ├── app/(site)/       # 站点路由（首页、详情工作台、登录注册、隐私页）
 │   │   ├── app/api/health/   # 只读健康检查接口 GET /api/health
-│   │   ├── components/       # 页面组件、详情工作台与 25 个真实动效源码
+│   │   ├── components/       # 页面组件、详情工作台与 50 个真实动效源码
 │   │   ├── content/effects/  # 动效规格、参数常量、提示词生成器与注册表
 │   │   ├── lib/              # 分类检索、URL 参数序列化、i18n、埋点与剪贴板工具
 │   │   ├── public/demos/     # 首页演示视频（4 套 mp4 + WebP 海报）
@@ -174,7 +285,9 @@ npm test --workspace @feelcurve/web
 
 ### 浏览器端验收（历史脚本）
 
-仓库还保留一份针对早期页面结构编写的浏览器回归脚本 `packages/web/scripts/verify.mjs`，使用仓库已安装的 `puppeteer-core` 驱动本机无头 Chrome / Edge。它覆盖首页结构与效果库卡片、键盘可达性、详情页滑块与提示词同步、复制与导出下载、分享链接、源码 / 改造版、390×844 触屏视口，以及全部 25 个详情页的 Demo 与提示词渲染。每项输出 `PASS` / `FAIL`，末尾汇总通过数，存在失败项时以非零状态码退出。
+第三批夏夏动效的 20 项卡片与详情检查可运行 `node packages/web/scripts/verify-xiaxia.mjs`。用 `VERIFY_BASE` 指定本地服务地址，默认端口为 3100。来源和验收样例见[引入计划](docs/xiaxia-motion-plan.md)。
+
+仓库还保留一份针对早期页面结构编写的浏览器回归脚本 `packages/web/scripts/verify.mjs`，使用仓库已安装的 `puppeteer-core` 驱动本机无头 Chrome / Edge。它覆盖首页结构与效果库卡片、键盘可达性、详情页滑块与提示词同步、复制与导出下载、分享链接、源码 / 改造版、390×844 触屏视口，以及全部 50 个详情页的 Demo 与提示词渲染。每项输出 `PASS` / `FAIL`，末尾汇总通过数，存在失败项时以非零状态码退出。
 
 > **注意**：该脚本尚未适配当前页面结构，部分断言已经过时，例如要求顶部导航为 `Method` 在 `Effects` 之前、导航字体族包含 `SF Pro Text`。在当前版本上运行会出现 FAIL，因此暂时不能作为通过门禁，只适合作为交互检查项参考或迁移起点。
 
@@ -246,6 +359,7 @@ python packages/web/scripts/subset-fonts.py
 
 - [架构与核心机制](docs/architecture.md) 介绍参数、预览和提示词如何同步。
 - [动效候选清单](docs/effect-roadmap.md) 列出了已收录的动效和后续计划。
+- [外部动效引入规范](docs/importing-an-effect.md) 提供选型、许可核对、接入验收步骤和可复制的任务卡。
 - [文案规范](docs/copywriting.md) 统一中英文术语，说明修改文案后需要更新哪些素材。
 - [部署与运维](deploy/README.md) 涵盖发布、Nginx、HTTPS、监控和回退。
 

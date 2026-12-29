@@ -3,6 +3,7 @@ import test from "node:test";
 import { featuredModules } from "../content/effects/featured";
 import { livePromptModules } from "../content/effects/prompt-modules";
 import { liveModules } from "../content/effects/registry";
+import { searchTerms } from "../content/effects/search-terms";
 import {
   effectGroups,
   filterEffectModules,
@@ -12,8 +13,7 @@ import {
   type EffectGroup,
 } from "../lib/effect-catalog";
 
-const slugs = (modules: typeof liveModules) =>
-  modules.map(({ spec }) => spec.slug);
+const slugs = (modules: typeof liveModules) => modules.map(({ spec }) => spec.slug);
 
 test("the catalog groups every live effect once under a useful browsing category", () => {
   const expected: Record<Exclude<EffectGroup, "all">, string[]> = {
@@ -23,19 +23,56 @@ test("the catalog groups every live effect once under a useful browsing category
       "submit-button",
       "jelly-toggle",
       "hold-to-delete",
+      "elastic-slider",
+      "magnetic-knob",
+      "range-slider",
+      "hue-wheel",
+      "rgb-mixer",
+      "mood-slider",
+      "pull-cord-switch",
     ],
-    text: ["staggered-text", "animated-number", "digit-roller", "text-scramble"],
-    feedback: ["skeleton-shimmer", "stagger-list", "toast-exit", "like-burst"],
+    text: [
+      "staggered-text", "animated-number", "digit-roller", "text-scramble", "drag-stepper",
+      "cart-updates",
+      "verification-code-input",
+      "character-counter",
+      "expanding-search",
+    ],
+    feedback: [
+      "skeleton-shimmer", "stagger-list", "toast-exit", "like-burst",
+      "spring-checkbox",
+      "ring-timer",
+      "trend-inspector",
+      "expandable-status-pill",
+    ],
     layout: [
-      "spotlight-card", "nav-indicator", "modal-entrance", "theme-reveal",
-      "tilt-card", "dock-magnification", "swipe-stack",
+      "spotlight-card",
+      "nav-indicator",
+      "modal-entrance",
+      "theme-reveal",
+      "tilt-card",
+      "dock-magnification",
+      "swipe-stack",
+      "color-fan",
+      "image-magnifier",
+      "month-picker",
+      "holographic-card",
+      "image-comparison",
+      "radial-menu",
+      "expandable-card",
+      "directional-reveal",
     ],
     scroll: [
-      "scroll-text-reveal", "scroll-card-stack", "scroll-parallax", "scroll-image-zoom", "auto-hide-nav",
+      "scroll-text-reveal",
+      "scroll-card-stack",
+      "scroll-parallax",
+      "scroll-image-zoom",
+      "auto-hide-nav",
+      "pull-to-refresh",
     ],
   };
 
-  assert.equal(liveModules.length, 25);
+  assert.equal(liveModules.length, 50);
   assert.deepEqual(
     effectGroups.map(({ id }) => id),
     ["all", "buttons", "text", "feedback", "layout", "scroll"],
@@ -61,17 +98,20 @@ test("the catalog groups every live effect once under a useful browsing category
 });
 
 test("search finds Chinese and English names, slugs, and implementation tags", () => {
-  for (const query of ["磁吸", "Magnetic Button", "magnetic-button"]) {
-    assert.deepEqual(slugs(filterEffectModules(liveModules, query, "all")), [
-      "magnetic-button",
-    ]);
+  for (const module of liveModules) {
+    const { slug } = module.spec;
+    for (const query of [slug, module.spec.name.zh, module.spec.name.en]) {
+      assert.ok(filterEffectModules(liveModules, query, "all").includes(module), query);
+    }
   }
-  assert.deepEqual(slugs(filterEffectModules(liveModules, "raf", "all")), [
-    "animated-number",
-  ]);
-  assert.deepEqual(slugs(filterEffectModules(liveModules, "滚轴", "all")), [
-    "digit-roller",
-  ]);
+  for (const query of ["墨滴相连", "Ink Drops"]) {
+    assert.deepEqual(slugs(filterEffectModules(liveModules, query, "all")), ["nav-indicator"]);
+  }
+  for (const query of ["磁吸按钮", "Magnetic Button", "magnetic-button"]) {
+    assert.deepEqual(slugs(filterEffectModules(liveModules, query, "all")), ["magnetic-button"]);
+  }
+  assert.deepEqual(slugs(filterEffectModules(liveModules, "raf", "all")), ["animated-number"]);
+  assert.deepEqual(slugs(filterEffectModules(liveModules, "滚轴", "all")), ["digit-roller"]);
 });
 
 test("search also includes both languages of the tagline and description", () => {
@@ -87,10 +127,9 @@ test("search also includes both languages of the tagline and description", () =>
 });
 
 test("search normalizes case and whitespace and requires every search term", () => {
-  assert.deepEqual(
-    slugs(filterEffectModules(liveModules, "  MAGNETIC\t\n BUTTON  ", "all")),
-    ["magnetic-button"],
-  );
+  assert.deepEqual(slugs(filterEffectModules(liveModules, "  MAGNETIC\t\n BUTTON  ", "all")), [
+    "magnetic-button",
+  ]);
   assert.deepEqual(slugs(filterEffectModules(liveModules, "磁吸 spring", "all")), [
     "magnetic-button",
   ]);
@@ -100,8 +139,13 @@ test("search normalizes case and whitespace and requires every search term", () 
 test("category and search combine without changing registry order", () => {
   assert.deepEqual(slugs(filterEffectModules(liveModules, "magnetic", "buttons")), [
     "magnetic-button",
+    "magnetic-knob",
   ]);
   assert.deepEqual(filterEffectModules(liveModules, "magnetic", "text"), []);
+  assert.deepEqual(slugs(filterEffectModules(liveModules, "磁吸", "all")), [
+    "magnetic-button",
+    "magnetic-knob",
+  ]);
   assert.deepEqual(filterEffectModules(liveModules, "\t \n", "all"), liveModules);
   assert.deepEqual(filterEffectModules(liveModules, "does-not-exist-731", "all"), []);
   assert.deepEqual(filterEffectModules([], "", "all"), []);
@@ -115,7 +159,10 @@ test("filtering preserves the source collection and effect objects", () => {
 
   assert.notEqual(result, modules);
   assert.deepEqual(slugs(liveModules), originalSlugs);
-  assert.deepEqual(liveModules.map(({ spec }) => spec.tags), originalTags);
+  assert.deepEqual(
+    liveModules.map(({ spec }) => spec.tags),
+    originalTags,
+  );
   for (const module of result) assert.ok(modules.includes(module));
   assert.deepEqual(
     result.map((module) => modules.indexOf(module)),
@@ -127,17 +174,22 @@ test("featured demos and global search only reference published effects", () => 
   assert.equal(featuredModules.length, 8);
   assert.equal(new Set(slugs(featuredModules)).size, 8);
   for (const module of featuredModules) assert.ok(liveModules.includes(module));
-  assert.deepEqual(livePromptModules.map(({ spec }) => spec.slug), slugs(liveModules));
+  assert.deepEqual(
+    livePromptModules.map(({ spec }) => spec.slug),
+    slugs(liveModules),
+  );
 });
 
 function results(search: string) {
   return getCatalogResults(liveModules, readCatalogParams(new URLSearchParams(search)), "en");
 }
 
-test("catalog links restore batches and search the whole collection before slicing", () => {
+test("catalog links keep three initial rows and add five rows per load more", () => {
   assert.deepEqual(results("").visible, liveModules.slice(0, 12));
-  assert.deepEqual(results("batches=2").visible, liveModules.slice(0, 24));
-  assert.deepEqual(results("batches=3").visible, liveModules);
+  for (const batches of [2, 3, 4, 5]) {
+    const count = Math.min(liveModules.length, 12 + (batches - 1) * 20);
+    assert.deepEqual(results(`batches=${batches}`).visible, liveModules.slice(0, count));
+  }
   assert.equal(results("").total, liveModules.length);
   assert.deepEqual(slugs(results("category=scroll&q=parallax").visible), ["scroll-parallax"]);
   assert.equal(results("category=text&q=parallax").total, 0);
@@ -150,6 +202,43 @@ test("sort applies to all matches without reordering the registry", () => {
   const original = [...liveModules];
   assert.deepEqual(results("sort=recent").visible, [...original].reverse().slice(0, 12));
   const sorted = results("category=scroll&sort=name").visible.map(({ spec }) => spec.name.en);
-  assert.deepEqual(sorted, [...sorted].sort((a, b) => a.localeCompare(b, "en")));
+  assert.deepEqual(
+    sorted,
+    [...sorted].sort((a, b) => a.localeCompare(b, "en")),
+  );
   assert.deepEqual(liveModules, original);
+});
+
+test("scenario aliases give the same full recommended results in both search surfaces", () => {
+  const cases = {
+    "drag-stepper": ["购物车", "购物车数量", "cart quantity", "  CART   数量  ", "购物车quantity"],
+    "hold-to-delete": ["长按删除", "长按 删除", "防误删", "delete confirmation"],
+    "submit-button": ["表单提交", "submit form", "save button"],
+    "scroll-card-stack": ["滚动 卡片", "卡片叠加", "stacking cards"],
+    "skeleton-shimmer": ["加载中", "skeleton loading"],
+    "nav-indicator": ["墨滴相连", "Ink Drops"],
+    "magnetic-button": ["磁力按钮", "鼠标跟随", "CTA", "cursor attraction"],
+  };
+  for (const [slug, queries] of Object.entries(cases)) {
+    for (const query of queries) {
+      const library = getCatalogResults(liveModules, {
+        query, sort: "recommended", group: "all", batches: liveModules.length,
+      }, "zh");
+      const palette = filterEffectModules(livePromptModules, query, "all");
+      assert.ok(slugs(library.visible).includes(slug), query);
+      assert.deepEqual(palette.map(m => m.spec.slug), slugs(library.visible), query);
+      assert.equal(palette.length, library.total);
+    }
+  }
+});
+
+test("every published effect has searchable Chinese and English scenarios", () => {
+  for (const { spec } of livePromptModules) {
+    const terms = searchTerms[spec.slug];
+    assert.ok(terms.some(term => /\p{Script=Han}/u.test(term)), spec.slug);
+    assert.ok(terms.some(term => /[a-z]/i.test(term)), spec.slug);
+    for (const term of terms) {
+      assert.ok(filterEffectModules([{ spec }], term, "all").length, term);
+    }
+  }
 });

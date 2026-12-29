@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant stage-light (&:where(.demoStage[data-stage-theme="light"] *));
+
 /*
   FeelCurve — Quiet Craft Workbench
   Clean neutral shell (light & dark), hairline borders, authentic mono type,
@@ -491,6 +493,8 @@ input[type="range"]:active::-webkit-slider-thumb {
   --color-faint: #6b7280;
   --color-accent: #c9f45a;
   --color-accent-dim: #8fae3f;
+  --demo-lift-dark: 0 2px 5px rgb(0 0 0 / 20%);
+  --demo-lift-light: 0 2px 5px rgb(15 23 42 / 6%);
   background-color: #0b0c10;
   background-image: radial-gradient(
       ellipse 80% 60% at 50% 0%,
@@ -516,11 +520,39 @@ input[type="range"]:active::-webkit-slider-thumb {
   --color-faint: #71717a;
   --color-accent: #18181b;
   --color-accent-dim: #3f3f46;
+  /* Inline demo styles fall back to their original palette outside light stages. */
+  --demo-panel: var(--color-surface);
+  --demo-inset: #f3f5f8;
+  --demo-border: rgb(34 47 66 / 12%);
+  --demo-text: #192232;
+  --demo-muted: #505d70;
+  --demo-green: #407317;
+  --demo-green-soft: #e4f4d7;
+  --demo-green-line: #a7ce85;
+  --demo-glow: rgb(84 145 35 / 24%);
+  --demo-spot-rgb: 141, 213, 58;
+  --demo-warning: #ad6207;
+  --demo-switch-track: #c4ccd7;
+  --demo-switch-shadow: 0 2px 5px rgb(18 31 53 / 20%);
+  --demo-overlay: rgb(30 41 59 / 22%);
+  --demo-shadow: 0 8px 24px rgb(30 41 59 / 12%);
   background-color: #f3f4f6;
   background-image: radial-gradient(rgba(9, 9, 11, 0.06) 1px, transparent 1px);
   background-size: 20px 20px;
   background-position: center;
   color: var(--color-ink);
+}
+
+.demoStage[data-stage-theme="dark"] .demoSurface,
+.demoStage [data-demo="magnetic-button"] button,
+.demoStage [data-tone="dark"] :is([data-skeleton-card], [data-loaded-card]) {
+  box-shadow: var(--demo-lift-dark);
+}
+
+.demoStage[data-stage-theme="light"] [data-demo="magnetic-button"] button,
+[data-theme="light"] .demoStage:not([data-stage-theme]) [data-demo="magnetic-button"] button,
+.demoStage [data-tone="light"] :is([data-skeleton-card], [data-loaded-card]) {
+  box-shadow: var(--demo-lift-light);
 }
 
 .demoStage .panel {
@@ -547,6 +579,55 @@ input[type="range"]:active::-webkit-slider-thumb {
 
 .demoStage .mono-label {
   color: var(--color-faint);
+}
+
+/* Back translucent controls without overriding their animated state colors. */
+.demoStage .demoControl {
+  display: inline-flex;
+  background: #11141b;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 38%), 0 5px 14px rgb(0 0 0 / 18%);
+}
+
+.demoStage[data-stage-theme="light"] .demoControl {
+  background: var(--demo-panel);
+  box-shadow: 0 0 0 1px var(--demo-border), 0 3px 10px rgb(30 41 59 / 9%);
+}
+
+.demoStage[data-stage-theme="light"] .demoControl button:focus-visible {
+  outline-color: var(--demo-green);
+}
+
+.demoStage .demoAction {
+  padding: 6px 10px;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: var(--color-surface-2);
+  color: var(--color-ink);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.demoStage .demoAction:hover:not(:disabled) {
+  border-color: var(--color-muted);
+}
+
+.demoStage .demoAction[aria-pressed="true"] {
+  background: var(--color-ink);
+  color: var(--color-void);
+}
+
+.demoStage .demoAction[data-push="success"] {
+  background: var(--color-accent);
+  color: var(--color-void);
+}
+
+.demoStage .demoAction[data-push="error"] {
+  border-color: currentColor;
+  color: #ff988d;
+}
+
+.demoStage[data-stage-theme="light"] .demoAction[data-push="error"] {
+  color: #b42318;
 }
 
 .libraryCard [data-preview-hint] {

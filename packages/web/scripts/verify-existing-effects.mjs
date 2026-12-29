@@ -50,11 +50,11 @@ page.on("pageerror", (error) => pageErrors.push(error.message));
 let currentPage = "/";
 const failures = [];
 
-async function setLocale(locale) {
-  await page.evaluate((value) => {
+async function setLocale(locale, theme = "dark") {
+  await page.evaluate((value, mode) => {
     localStorage.setItem("fc-locale", value);
-    localStorage.setItem("fc-theme", "dark");
-  }, locale);
+    localStorage.setItem("fc-theme", mode);
+  }, locale, theme);
 }
 
 async function setReducedMotion(reduce) {
@@ -151,12 +151,48 @@ try {
   await setLocale("en");
   await setReducedMotion(false);
 
+  await test("demo surfaces follow the site theme and the local preview switch", async () => {
+    const panels = [
+      "[data-demo=digit-roller] > div",
+      "[data-stagger-index]",
+      "[data-demo=nav-indicator] [role=tabpanel]",
+      "[data-demo=modal-entrance] > div",
+      "[data-demo=theme-reveal] [data-theme]",
+    ];
+    const isLight = (selector) => page.$eval(selector, (node) => {
+      const rgb = getComputedStyle(node).backgroundColor.match(/[0-9]+/g);
+      return rgb.slice(0, 3).every((channel) => Number(channel) > 200);
+    });
+    for (const mode of ["dark", "light"]) {
+      await setLocale("en", mode);
+      await visit("/effects?batches=3", "[data-effect-card] [data-stage-theme=" + mode + "]");
+      await page.waitForSelector("[data-demo=theme-reveal] [data-theme=" + mode + "]");
+      for (const selector of panels) {
+        assert.equal(await isLight(selector), mode === "light", mode + " " + selector);
+      }
+      const backgrounds = await page.evaluate(() =>
+        ["[data-demo=magnetic-button] button", "[data-skeleton-card]"].map(
+          (selector) => getComputedStyle(document.querySelector(selector)).backgroundColor,
+        ),
+      );
+      assert.deepEqual(backgrounds, mode === "light"
+        ? ["rgb(255, 255, 255)", "rgb(255, 255, 255)"]
+        : ["rgb(242, 240, 233)", "rgb(18, 21, 26)"]);
+    }
+    await visit("/effects/digit-roller", "[data-stage-theme=light]");
+    assert.ok(await isLight(panels[0]));
+    await clickText("main", "Dark");
+    await page.waitForSelector("[data-stage-theme=dark]");
+    assert.equal(await isLight(panels[0]), false);
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), "light");
+  });
+
   // Both languages, every old detail page and its generated prompt.
   for (const locale of ["en", "zh"]) {
     await test(`${locale}: 15 detail pages and prompts`, async () => {
       await setLocale(locale);
-      await visit("/effects?batches=3", "[data-effect-card]", locale);
-      assert.equal(await page.$$eval("[data-effect-card]", (nodes) => nodes.length), 25);
+      await visit("/effects?batches=5", "[data-effect-card]", locale);
+      assert.equal(await page.$$eval("[data-effect-card]", (nodes) => nodes.length), 50);
       for (const slug of slugs) {
         const path = `/effects/${slug}`;
         await visit(path, `[data-demo=${slug}]`, locale);
@@ -191,18 +227,56 @@ try {
     assert.ok(await page.$eval("[data-demo=spotlight-card] [data-spotlight-glow]", (node) => Number(getComputedStyle(node).opacity)) < 0.03);
   });
 
-  await test("staggered text splits into units and replays", async () => {
-    await visit("/effects/staggered-text", "[data-demo=staggered-text]");
-    const units = await page.$$eval("[data-demo=staggered-text] .staggered-unit", (nodes) => nodes.length);
-    assert.ok(units > 1, `expected multiple units, got ${units}`);
-    await clickText("[data-demo=staggered-text]", "Replay");
-    await delay(80);
-    const animations = await page.$$eval(
-      "[data-demo=staggered-text] .staggered-unit",
-      (nodes) => nodes.reduce((total, node) => total + node.getAnimations().length, 0),
-    );
-    assert.ok(animations > 0, "Replay did not start any unit animation");
-  });
+  for (const [locale, query] of [
+    ["zh", ""],
+    ["zh", "?wordMode=1&maxDelayMs=200"],
+    ["en", ""],
+  ]) {
+    await setLocale(locale);
+    const mode = query ? "word mode with delay cap" : "default";
+    await test(locale + ": staggered replay across lines (" + mode + ")", async () => {
+      const demo = "[data-demo=staggered-text]";
+      await visit("/effects/staggered-text" + query, demo, locale);
+      // The server renders default parameters before the workbench reads the URL.
+      await page.waitForFunction(
+        (capped) => {
+          const root = document.querySelector("[data-effective-stagger]");
+          return root?.querySelector(".staggered-unit")?.getAnimations().length &&
+            (!capped || document.querySelector("[data-stagger-effective]") !== null);
+        },
+        { timeout: 5000 },
+        Boolean(query),
+      );
+      const previous = await page.$("[data-effective-stagger]");
+      await clickText(demo, locale === "zh" ? "重播" : "Replay");
+      await page.waitForFunction(
+        (old) => {
+          const current = document.querySelector("[data-effective-stagger]");
+          return !old.isConnected && current?.dataset.visibleUnits === old.dataset.visibleUnits &&
+            current.querySelector(".staggered-unit")?.getAnimations().length;
+        },
+        { timeout: 5000 },
+        previous,
+      );
+      const { gap, delays } = await page.$eval("[data-effective-stagger]", (root) => ({
+        gap: Number(root.dataset.effectiveStagger),
+        delays: Array.from(root.querySelectorAll(".staggered-unit"), (unit) => {
+          const fade = unit.getAnimations().find((animation) =>
+            animation.effect.getKeyframes().some((frame) => "opacity" in frame),
+          );
+          return fade?.effect.getTiming().delay;
+        }),
+      }));
+      assert.ok(gap > 0 && delays.length > 2);
+      if (query) assert.ok(Math.abs(delays.at(-1) - 200) < 0.1);
+      delays.forEach((delayMs, index) => {
+        assert.ok(
+          Math.abs(delayMs - index * gap) < 0.1,
+          "Unexpected delay at unit " + index + ": " + delayMs + "ms",
+        );
+      });
+    });
+  }
 
   await test("liquid glass button compresses while held", async () => {
     await visit("/effects/liquid-glass-button", "[data-demo=liquid-glass-button-stage]");
@@ -267,7 +341,7 @@ try {
       before,
       number,
     );
-    await clickText("[data-demo=animated-number]", "Pass NaN (non-finite values render as-is)");
+    await clickText("[data-demo=animated-number]", "Pass NaN");
     await page.waitForFunction((selector) => document.querySelector(selector)?.textContent?.trim() === "NaN", {}, number);
     await clickText("[data-demo=animated-number]", "Restore live value");
     await page.waitForFunction((selector) => document.querySelector(selector)?.textContent?.trim() !== "NaN", {}, number);

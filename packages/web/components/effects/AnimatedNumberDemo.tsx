@@ -116,20 +116,20 @@ export function AnimatedNumberDemo({
       data-compact={compact || undefined}
       className="flex w-full max-w-[340px] flex-col gap-3"
     >
-      <div className="overflow-hidden rounded-[18px] border border-white/10 bg-[#12151a] px-4 pb-3.5 pt-3">
+      <div className="demoSurface overflow-hidden rounded-[18px] border border-white/10 bg-[#12151a] stage-light:border-line stage-light:bg-surface px-4 pb-3.5 pt-3">
         <div className="flex items-center justify-between gap-2">
-          <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-faint">
+          <span className="text-xs text-[#bec4ce] stage-light:text-muted">
             {zh ? "本月营收" : "Monthly revenue"}
           </span>
-          <span className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.12em] text-faint">
+          <span className="flex items-center gap-1.5 text-xs text-[#bec4ce] stage-light:text-muted">
             <span
               aria-hidden
               className="h-1.5 w-1.5 rounded-full"
               style={{
-                background: nonFinite ? "rgba(244,201,90,0.9)" : "#c9f45a",
+                background: nonFinite ? "var(--demo-warning, rgba(244,201,90,0.9))" : "var(--demo-green, #c9f45a)",
                 boxShadow: nonFinite
                   ? "none"
-                  : "0 0 8px rgba(201,244,90,0.45)",
+                  : "0 0 8px var(--demo-glow, rgba(201,244,90,0.45))",
               }}
             />
             {nonFinite
@@ -143,7 +143,7 @@ export function AnimatedNumberDemo({
         </div>
 
         <div className="mt-2.5 flex h-[50px] items-end gap-1">
-          <span className="pb-[3px] text-[13px] font-medium text-faint">
+          <span className="pb-[3px] text-[13px] font-medium text-[#bec4ce] stage-light:text-muted">
             {zh ? "¥" : "$"}
           </span>
           <AnimatedNumber
@@ -158,26 +158,9 @@ export function AnimatedNumberDemo({
               fontWeight: C.display.fontWeight,
               letterSpacing: C.display.letterSpacing,
               lineHeight: C.display.lineHeight,
-              color: C.display.color,
+              color: `var(--demo-text, ${C.display.color})`,
             }}
           />
-        </div>
-
-        <div className="mt-1.5 flex items-center justify-between gap-2 font-mono text-[9px] uppercase tracking-[0.1em] text-faint">
-          <span>
-            {duration}ms
-            {adaptiveDuration ? (zh ? " 最长" : " max") : ""} · {precision}
-            {zh ? " 位小数" : precision === 1 ? " decimal" : " decimals"}
-          </span>
-          <span>
-            {separators
-              ? zh
-                ? "千分位开"
-                : "grouping on"
-              : zh
-                ? "千分位关"
-                : "grouping off"}
-          </span>
         </div>
       </div>
 
@@ -187,14 +170,14 @@ export function AnimatedNumberDemo({
             <button
               type="button"
               onClick={applyDelta}
-              className="flex-1 rounded-full border border-accent/40 bg-accent/10 px-3 py-2 text-[11.5px] font-medium text-ink transition-colors hover:border-accent/70 hover:bg-accent/15"
+              className="demoAction flex-1"
             >
               {refreshLabel}
             </button>
             <button
               type="button"
               onClick={reset}
-              className="rounded-full border border-line px-3 py-2 text-[11.5px] text-muted transition-colors hover:bg-white/[0.05] hover:text-ink"
+              className="demoAction"
             >
               {zh ? "归零" : "Reset"}
             </button>
@@ -204,27 +187,12 @@ export function AnimatedNumberDemo({
             type="button"
             aria-pressed={nonFinite}
             onClick={toggleNonFinite}
-            className={[
-              "rounded-full border px-3 py-2 text-[11.5px] transition-colors",
-              nonFinite
-                ? "border-amber-300/50 bg-amber-300/10 text-ink"
-                : "border-white/10 bg-white/[0.03] text-muted hover:border-white/25 hover:text-ink",
-            ].join(" ")}
+            className="demoAction"
           >
             {nonFinite
-              ? zh
-                ? "NaN 已透传 — 点击恢复"
-                : "NaN passed through. Click to restore"
-              : zh
-                ? "传入 NaN（非有限值原样透传）"
-                : "Pass NaN (non-finite values render as-is)"}
+              ? zh ? "恢复数字" : "Restore number"
+              : zh ? "传入 NaN" : "Pass NaN"}
           </button>
-
-          <p className="text-center font-mono text-[9px] uppercase tracking-[0.1em] text-faint">
-            {zh
-              ? "连点刷新：从当前显示值改道重数"
-              : "Click refresh mid-count to retarget from the number on screen"}
-          </p>
         </>
       )}
     </div>

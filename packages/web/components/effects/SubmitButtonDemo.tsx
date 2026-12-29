@@ -14,12 +14,14 @@ export type SubmitButtonDemoProps = {
   params: Params;
   locale: Locale;
   compact?: boolean;
+  stageTheme?: "light" | "dark";
 };
 
 export function SubmitButtonDemo({
   params,
   locale,
   compact = false,
+  stageTheme,
 }: SubmitButtonDemoProps) {
   const zh = locale === "zh";
   const [simulateError, setSimulateError] = useState(false);
@@ -48,39 +50,27 @@ export function SubmitButtonDemo({
       )}
 
       <div className="relative flex flex-col items-center gap-3">
-        <SubmitButton
-          locale={locale}
-          shrinkMs={shrinkMs}
-          checkMs={checkMs}
-          bounceMs={bounceMs}
-          successMs={successMs}
-          breathe={breathe}
-          simulateError={simulateError}
-          onSettled={setLastResult}
-        />
-        {!compact && (
-          <div className="flex flex-col items-center gap-1.5">
-            <p className="h-4 text-[11px] leading-4 tracking-[0.01em] text-faint">
-              {zh
-                ? "点击按钮，观察收起 → 加载环 → 对勾的三段变形"
-                : "Click to watch the label collapse, the ring spin, then the check draw"}
-            </p>
-            {bounceMs > successMs && (
-              <p className="text-[11px] leading-4 text-amber-600 dark:text-amber-400">
-                {zh
-                  ? `回弹超过成功停留 ${successMs}ms 的部分会被截断，实际按 ${Math.min(bounceMs, successMs)}ms 执行`
-                  : `Bounce beyond the ${successMs}ms success hold is cut off at ${Math.min(bounceMs, successMs)}ms`}
-              </p>
-            )}
-          </div>
+        <span className="demoControl rounded-[16px]">
+          <SubmitButton
+            locale={locale}
+            light={stageTheme === "light"}
+            shrinkMs={shrinkMs}
+            checkMs={checkMs}
+            bounceMs={bounceMs}
+            successMs={successMs}
+            breathe={breathe}
+            simulateError={simulateError}
+            onSettled={setLastResult}
+          />
+        </span>
+        {!compact && bounceMs > successMs && (
+          <p className="text-center text-xs text-muted">
+            {zh ? "回弹时长受成功停留时间限制" : "The success hold limits the bounce duration."}
+          </p>
         )}
       </div>
 
-      {compact ? (
-        <p className="relative font-mono text-[9.5px] uppercase tracking-[0.1em] text-faint">
-          {zh ? "点击体验三段变形" : "Click to morph"}
-        </p>
-      ) : (
+      {!compact && (
         <div className="relative flex flex-col items-center gap-3 text-[11px]">
           <label className="flex cursor-pointer select-none items-center gap-2.5 text-muted">
             <span>{zh ? "模拟提交失败" : "Simulate failure"}</span>
@@ -112,7 +102,7 @@ export function SubmitButtonDemo({
             </span>
           </label>
 
-          <p className="mono-label h-4 text-faint" aria-live="polite">
+          <p className="text-xs text-muted" aria-live="polite">
             {lastResult === "success"
               ? zh
                 ? "上次结果：成功"

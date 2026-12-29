@@ -1,0 +1,430 @@
+import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import { setTimeout as wait } from "node:timers/promises";
+import puppeteer from "puppeteer-core";
+
+const base = new URL(process.env.VERIFY_BASE ?? "http://127.0.0.1:3100").origin;
+const slugs = [
+  "cart-updates",
+  "color-fan",
+  "hue-wheel",
+  "rgb-mixer",
+  "image-magnifier",
+  "mood-slider",
+  "month-picker",
+  "spring-checkbox",
+  "ring-timer",
+  "pull-cord-switch",
+  "verification-code-input",
+  "holographic-card",
+  "trend-inspector",
+  "character-counter",
+  "expandable-status-pill",
+  "image-comparison",
+  "radial-menu",
+  "expandable-card",
+  "directional-reveal",
+  "expanding-search",
+];
+const executablePath = [
+  process.env.CHROME_PATH,
+  "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+  "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  "/usr/bin/google-chrome",
+  "/usr/bin/chromium",
+].find((p) => p && existsSync(p));
+assert.ok(executablePath, "Set CHROME_PATH");
+const browser = await puppeteer.launch({ headless: true, executablePath });
+const errors = [];
+const mobile = { width: 390, height: 844, hasTouch: true, isMobile: true };
+const desktop = { width: 1366, height: 900 };
+const page = await browser.newPage();
+const checkPage = (p) => {
+  p.on("pageerror", (e) => errors.push(e.message));
+  p.setDefaultTimeout(12000);
+};
+checkPage(page);
+const center = async (selector) => {
+  const node = await page.waitForSelector(selector);
+  await node.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+  return node.boundingBox();
+};
+const key = async (s, k) => {
+  await page.focus(s);
+  await page.keyboard.press(k);
+};
+const attr = (s, k) => page.$eval(s, (el, k) => el.getAttribute(k), k);
+const txt = (s) => page.$eval(s, (el) => el.textContent.trim());
+const click = (s) => page.$eval(s, (el) => el.click());
+const range = "section:has([data-preset]) input[type=range]";
+const selected = "[data-preset=default][aria-pressed=true]";
+
+async function exercise(slug, root, card) {
+  const button = root + " button",
+    field = root + " input",
+    slider = root + " [role=slider]",
+    output = root + " output";
+  const press = async (selector = button, k = "Enter") =>
+    card ? page.tap(selector) : key(selector, k);
+  const value = () => attr(slider, "aria-valuenow");
+  const tapAt = async (s, fx, fy) => {
+    const b = await center(s);
+    await page.touchscreen.tap(b.x + b.width * fx, b.y + b.height * fy);
+  };
+  const active = (s) => page.$eval(s, (e) => document.activeElement === e);
+  switch (slug) {
+    case "cart-updates":
+      await press();
+      assert.match(await txt(output), /0$/);
+      assert.ok(await active(button + " + button"));
+      await press(button + " + button");
+      assert.match(await txt(output), /12$/);
+      break;
+    case "color-fan":
+      if (card) await tapAt(button, 0.2, 0.28);
+      else await press(button, "Space");
+      assert.equal(await attr(button, "aria-pressed"), "true");
+      assert.equal(await txt(output), "#E65453");
+      break;
+    case "hue-wheel":
+      if (card) {
+        await tapAt(slider, 0.94, 0.5);
+        const angle = +(await value());
+        assert.ok(Math.abs(angle - 90) < 5, String(angle));
+      } else {
+        await key(slider, "End");
+        await key(slider, "ArrowRight");
+        assert.equal(await value(), "0");
+        await key(slider, "ArrowLeft");
+        assert.equal(await value(), "359");
+      }
+      break;
+    case "rgb-mixer":
+      if (card) {
+        await tapAt(field, 0.75, 0.5);
+        assert.notEqual(await txt(output), "#6496C8");
+      } else {
+        await key(field, "ArrowRight");
+        assert.equal(await txt(output), "#6996C8");
+      }
+      break;
+    case "image-magnifier": {
+      const hex = await txt(output);
+      if (card) await tapAt(button, 0.7, 0.5);
+      else await key(button, "ArrowRight");
+      assert.notEqual(await txt(output), hex);
+      break;
+    }
+    case "mood-slider":
+      if (card) await tapAt(field, 0.96, 0.5);
+      else await key(field, "End");
+      assert.match(await txt(output), /5 \/ 5/);
+      break;
+    case "month-picker":
+      await press(button + ":last-child");
+      assert.ok(await page.$(root + ' [aria-label="2024-03-01"]'));
+      await press();
+      assert.ok(await page.$(root + ' [aria-label="2024-02-29"][aria-pressed=true]'));
+      break;
+    case "spring-checkbox":
+      await press(button + ":nth-of-type(2)", "Space");
+      assert.equal(await txt(output), "1 / 3");
+      break;
+    case "ring-timer":
+      if (card) {
+        await tapAt(slider, 0.94, 0.5);
+        assert.equal(await value(), "900");
+      } else {
+        await key(slider, "ArrowLeft");
+        assert.equal(await value(), "1200");
+        await press();
+        await page.waitForSelector(slider + '[aria-valuenow="1199"]');
+        await press();
+        await wait(1050);
+        assert.equal(await value(), "1199");
+      }
+      break;
+    case "pull-cord-switch": {
+      const b = await center(button);
+      const x = b.x + b.width / 2,
+        y = b.y + b.height - 10;
+      if (card) {
+        await page.touchscreen.touchStart(x, y);
+        // An instantaneous 48px jump can suppress the next tap in Chromium.
+        for (let dy = 8; dy <= 48; dy += 8) {
+          await wait(32);
+          await page.touchscreen.touchMove(x, y + dy);
+        }
+        await wait(110);
+        await page.touchscreen.touchEnd();
+      } else {
+        for (const dy of [35, 36, 40]) {
+          await page.mouse.move(x, y);
+          await page.mouse.down();
+          await page.mouse.move(x, y + dy);
+          if (dy === 40) await page.keyboard.press("Escape");
+          await page.mouse.up();
+          assert.equal(await attr(button, "aria-checked"), String(dy !== 35));
+          await wait(270);
+        }
+        await press();
+        assert.equal(await attr(button, "aria-checked"), "false");
+        await press();
+      }
+      assert.equal(await attr(button, "aria-checked"), "true");
+      break;
+    }
+    case "verification-code-input":
+      if (card) await page.tap(field);
+      else await page.focus(field);
+      await page.keyboard.sendCharacter("12a34567");
+      assert.equal(await page.$eval(field, (e) => e.value), "123456");
+      await page.keyboard.press("Backspace");
+      assert.equal(await page.$eval(field, (e) => e.value), "12345");
+      break;
+    case "holographic-card": {
+      const layer = button + " div:nth-child(2)";
+      const x = await attr(layer, "style");
+      if (card) await page.tap(button);
+      else await key(button, "ArrowRight");
+      assert.notEqual(await attr(layer, "style"), x);
+      break;
+    }
+    case "trend-inspector":
+      if (card) {
+        await tapAt(slider, 0.95, 0.5);
+        assert.equal(await value(), "7");
+      } else {
+        await key(slider, "ArrowRight");
+        assert.match(await txt(output), /52$/);
+      }
+      break;
+    case "character-counter": {
+      const area = root + " textarea";
+      if (card) await page.tap(area);
+      else await page.focus(area);
+      await page.keyboard.sendCharacter("👩‍💻AB");
+      assert.match(await txt(output), /^3 /);
+      await page.keyboard.sendCharacter("x".repeat(58));
+      assert.equal(await attr(area, "aria-invalid"), "true");
+      await page.keyboard.press("Backspace");
+      assert.equal(await attr(area, "aria-invalid"), "false");
+      break;
+    }
+    case "expandable-status-pill":
+      await press();
+      await wait(300);
+      await press(root + " p + button");
+      assert.equal(await txt(output), "2");
+      await page.keyboard.press("Escape");
+      assert.equal(await attr(button, "aria-expanded"), "false");
+      break;
+    case "image-comparison":
+      if (card) {
+        await tapAt(slider, 0.75, 0.5);
+        assert.ok(Math.abs(+(await value()) - 75) <= 1);
+      } else {
+        const b = await center(slider);
+        await page.mouse.move(b.x + b.width / 2, b.y + 40);
+        await page.mouse.down();
+        await page.mouse.move(b.x + b.width * 0.75, b.y + 40);
+        assert.ok(Math.abs(+(await value()) - 75) <= 1);
+        await page.keyboard.press("Escape");
+        await page.mouse.up();
+        assert.equal(await value(), "50");
+        await key(slider, "End");
+        assert.equal(await value(), "100");
+      }
+      break;
+    case "radial-menu":
+      await press();
+      await wait(400);
+      await press(button + ":nth-child(3)");
+      assert.equal(await attr(button, "aria-expanded"), "false");
+      assert.match(await txt(button), /图片|Image/);
+      assert.ok(await active(button));
+      break;
+    case "expandable-card":
+      await press();
+      assert.equal(await attr(button, "aria-expanded"), "true");
+      await page.keyboard.press("Escape");
+      assert.equal(await attr(button, "aria-expanded"), "false");
+      break;
+    case "directional-reveal":
+      if (card) await page.tap(button);
+      else {
+        const b = await center(button);
+        await page.mouse.move(b.x - 20, b.y + 70);
+        await page.mouse.move(b.x + 3, b.y + 70);
+      }
+      assert.equal(await attr(button, "aria-expanded"), "true");
+      if (card) await page.tap(button);
+      else {
+        const b = await center(button);
+        await page.mouse.move(b.x + 100, b.y + 40);
+        await page.mouse.move(b.x + 100, b.y - 5);
+      }
+      assert.equal(await attr(button, "aria-expanded"), "false");
+      break;
+    case "expanding-search":
+      await press();
+      await wait(260);
+      assert.ok(await active(field));
+      await page.keyboard.type("ab");
+      await page.keyboard.press("Escape");
+      assert.ok(await active(button));
+      assert.equal(await attr(button, "aria-expanded"), "false");
+      break;
+    default:
+      throw Error(slug);
+  }
+}
+try {
+  console.log(await browser.version());
+  const catalog = await (await fetch(base + "/catalog.json")).json();
+  // Keep the automated copies inside the test page.
+  await page.evaluateOnNewDocument(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: async (value) => {
+          window.lastCopy = value;
+        },
+      },
+    });
+  });
+  await page.goto(base + "/effects", { waitUntil: "domcontentloaded" });
+  await page.goto(base + "/effects?q=夏夏第三批&batches=2", { waitUntil: "domcontentloaded" });
+  await page.waitForSelector("[data-demo=expanding-search]");
+  assert.deepEqual(
+    await page.$$eval("[data-effect-card]", (els) => els.map((el) => el.dataset.effectCard)),
+    slugs,
+  );
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [320, 390, 561, 821, 1201, 1440]) {
+    await page.setViewport({ width, height: 900 });
+    await wait(300);
+    const clipped = await page.$$eval("[data-stage]", (stages) =>
+      stages.flatMap((stage) => {
+        const frame = stage.getBoundingClientRect();
+        const controls = stage.querySelectorAll(
+          "button:not([hidden]), [role=slider], textarea, input, [data-demo] > div",
+        );
+        return [...controls].some((control) => {
+          if (control.closest("[inert]")) return false;
+          const box = control.getBoundingClientRect();
+          return box.width > 0 && (
+            box.top < frame.top - 1 || box.bottom > frame.bottom + 1 ||
+            box.left < frame.left - 1 || box.right > frame.right + 1
+          );
+        }) ? [stage.dataset.stage] : [];
+      }),
+    );
+    assert.deepEqual(clipped, [], "Controls clipped at " + width + "px");
+  }
+  for (const slug of slugs) {
+    const root = "[data-demo=" + slug + "]";
+    const params = catalog.effects.find((e) => e.slug === slug).params;
+    try {
+      await page.setViewport(mobile);
+      await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
+      await page.evaluate(() => {
+        localStorage.setItem("fc-locale", "zh");
+        localStorage.setItem("fc-theme", "light");
+      });
+      await page.goto(base + "/effects?q=" + slug, { waitUntil: "domcontentloaded" });
+      await page.waitForSelector("html[lang^=zh] [data-stage-theme=light] " + root);
+      await center(root);
+      await wait(180);
+      await exercise(slug, root, true);
+      assert.equal(new URL(page.url()).pathname, "/effects");
+      console.log("CARD", slug);
+      const link = "[data-effect-link=" + slug + "]";
+      await center(link);
+      await page.waitForFunction((selector) => {
+        const link = document.querySelector(selector);
+        const r = link.getBoundingClientRect();
+        return link.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+      }, {}, link);
+      await page.tap(link);
+      await page.waitForSelector("[data-effect-preview] " + root);
+      assert.equal(new URL(page.url()).pathname, "/effects/" + slug);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await click("[data-effect-preview] [role=group] button:first-child");
+      await page.waitForSelector("[data-stage-theme=dark] " + root);
+      assert.equal(await attr("html", "data-theme"), "light");
+      await page.setViewport(desktop);
+      await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "no-preference" }]);
+      await page.evaluate(() => {
+        localStorage.setItem("fc-locale", "en");
+        localStorage.setItem("fc-theme", "dark");
+      });
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await page.waitForSelector("html[lang^=en] [data-stage-theme=dark] " + root);
+      await page.waitForSelector(selected);
+      await center(root);
+      await wait(150);
+      await exercise(slug, root, false);
+      await click("[data-preset=relaxed]");
+      await key(range, "End");
+      await page.waitForFunction(
+        (k, v) => location.search.includes(k + "=" + v) && location.search.includes("duration=460"),
+        {},
+        params[0].key,
+        params[0].max,
+      );
+      await click("[data-share-status]");
+      await page.waitForSelector("[data-share-status=shared]");
+      const url = await page.evaluate(() => window.lastCopy);
+      assert.equal(new URL(url).origin, base);
+      assert.deepEqual(Object.fromEntries(new URL(url).searchParams), {
+        [params[0].key]: String(params[0].max),
+        duration: "460",
+        stack: "react",
+        lang: "en",
+        variant: "full",
+      });
+      await click("#effect-output [role=tab]:last-child");
+      await click("#effect-output [data-copy-status]");
+      await page.waitForSelector("#effect-output [data-copy-status=copied]");
+      assert.ok((await page.evaluate(() => window.lastCopy)).includes("/source/"));
+      const other = await browser.newPage();
+      try {
+        checkPage(other);
+        await other.setViewport(mobile);
+        await other.goto(url, { waitUntil: "domcontentloaded" });
+        await other.waitForFunction(
+          (s, v) => document.querySelector(s)?.valueAsNumber === v,
+          {},
+          range,
+          params[0].max,
+        );
+        assert.deepEqual(await other.$$eval(range, (els) => els.map((el) => el.valueAsNumber)), [
+          params[0].max,
+          460,
+        ]);
+        await other.$eval("section:has([data-preset]) h2 + button", (el) => el.click());
+        await other.waitForSelector(selected);
+        assert.deepEqual(
+          await other.$$eval(range, (els) => els.map((el) => el.valueAsNumber)),
+          params.map((p) => p.default),
+        );
+      } finally {
+        await other.close();
+        await page.bringToFront();
+      }
+      console.log("PASS", slug);
+    } catch (e) {
+      console.error(
+        "FAIL",
+        slug,
+        page.url(),
+        e.message,
+        e.stack.split("\n").find((l) => l.includes("verify-xiaxia")),
+      );
+      errors.push(slug);
+    }
+  }
+  assert.deepEqual(errors, []);
+} finally {
+  await browser.close();
+}

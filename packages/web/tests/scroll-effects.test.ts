@@ -8,9 +8,9 @@ import { readingUnits, unitLight } from "../components/effects/ScrollTextReveal"
 import { liveModules } from "../content/effects/registry";
 import { filterEffectModules } from "../lib/effect-catalog";
 
-test("the five scroll scenes are searchable in both languages", () => {
+test("the scroll effects are searchable in both languages", () => {
   const scroll = liveModules.filter(({ spec }) => spec.category === "scroll");
-  assert.equal(scroll.length, 5);
+  assert.equal(scroll.length, 6);
   for (const term of ["滚动", "scroll"]) {
     const results = filterEffectModules(liveModules, term, "all");
     for (const effect of scroll) assert.ok(results.includes(effect));

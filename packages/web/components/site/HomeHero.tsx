@@ -53,6 +53,57 @@ const copy = {
 
 export function HomeHero() {
   const { locale, t } = useLocale();
+  const content = copy[locale];
+
+  return (
+    <section className={styles.hero} aria-labelledby="home-title">
+      <div className={`shell ${styles.headerGrid}`}>
+        <h1 id="home-title" className={styles.title}>
+          <span>{t.hero.title}</span>
+          <span className={styles.titleAccent}>{t.hero.titleAccent}</span>
+        </h1>
+        <div className={styles.actions}>
+          <Link href="/effects" className={styles.primary}>
+            {content.browse}
+          </Link>
+          <Link href={`/effects/${FEATURED}`} className={styles.secondary}>
+            {content.try}
+          </Link>
+          <div className={styles.githubActions}>
+            <a
+              href={REPO_URL + "/issues/new"}
+              className={styles.secondary}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <GithubIcon />
+              {content.issue}
+            </a>
+            <a
+              href={REPO_URL}
+              className={styles.secondary}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden>
+                <path
+                  d="M8 1.2 10.1 5.6 15 6.3 11.5 9.7 12.3 14.5 8 12.2 3.7 14.5 4.5 9.7 1 6.3 5.9 5.6Z"
+                  stroke="currentColor"
+                  strokeWidth="1.35"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              {content.star}
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function WorkbenchDemo() {
+  const { locale } = useLocale();
   const { theme } = useTheme();
   const content = copy[locale];
   const [recording, setRecording] = useState(false);
@@ -65,110 +116,37 @@ export function HomeHero() {
   }, []);
 
   return (
-    <section className={styles.hero} aria-labelledby="home-title">
-      <div className={`shell ${styles.inner}`}>
-        <div className={styles.headerGrid}>
-          <div className={styles.copyCol}>
-            <div className={styles.eyebrow}>
-              <span className={styles.eyebrowDot} aria-hidden />
-              <span>{t.hero.eyebrow.replace("{count}", String(livePromptModules.length))}</span>
-            </div>
-
-            <h1 id="home-title" className={styles.title}>
-              <span>{t.hero.title}</span>
-              <span className={styles.titleAccent}>{t.hero.titleAccent}</span>
-            </h1>
-
-            <p className={styles.lead}>{t.hero.lead}</p>
-
-            <div className={styles.actions}>
-              <Link href="/effects" className={styles.primary}>
-                {content.browse}
-              </Link>
-              <Link href={`/effects/${FEATURED}`} className={styles.secondary}>
-                {content.try}
-              </Link>
-              <div className={styles.githubActions}>
-                <a
-                  href={REPO_URL + "/issues/new"}
-                  className={styles.secondary}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <GithubIcon />
-                  {content.issue}
-                </a>
-                <a
-                  href={REPO_URL}
-                  className={styles.secondary}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden>
-                    <path
-                      d="M8 1.2 10.1 5.6 15 6.3 11.5 9.7 12.3 14.5 8 12.2 3.7 14.5 4.5 9.7 1 6.3 5.9 5.6Z"
-                      stroke="currentColor"
-                      strokeWidth="1.35"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                  {content.star}
-                </a>
-              </div>
-            </div>
-          </div>
-
-          <dl className={styles.facts}>
-            <div>
-              <dt>{t.hero.statEffects}</dt>
-              <dd>{livePromptModules.length}</dd>
-            </div>
-            <div>
-              <dt>{t.hero.statStacks}</dt>
-              <dd>4 + Auto</dd>
-            </div>
-            <div>
-              <dt>{t.hero.statVariants}</dt>
-              <dd>3</dd>
-            </div>
-            <div>
-              <dt>{t.hero.statLangs}</dt>
-              <dd>ZH / EN</dd>
-            </div>
-          </dl>
-        </div>
-
-        {recording ? (
-          <HeroWorkbench />
-        ) : (
-          <div className={`${styles.workbenchCard} ${styles.videoCard}`}>
-            <Link
-              href={`/effects/${FEATURED}`}
-              className={styles.demoLink}
-              aria-label={content.openWorkbench}
+    <div className={`shell ${styles.demoSection}`}>
+      {recording ? (
+        <HeroWorkbench />
+      ) : (
+        <div className={`${styles.workbenchCard} ${styles.videoCard}`}>
+          <Link
+            href={`/effects/${FEATURED}`}
+            className={styles.demoLink}
+            aria-label={content.openWorkbench}
+          >
+            <video
+              key={`${theme}-${locale}`}
+              className={styles.demoVideo}
+              width={DEMO_WIDTH}
+              height={DEMO_HEIGHT}
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              poster={assets.poster}
+              aria-hidden="true"
+              tabIndex={-1}
+              draggable={false}
+              disablePictureInPicture
             >
-              <video
-                key={`${theme}-${locale}`}
-                className={styles.demoVideo}
-                width={DEMO_WIDTH}
-                height={DEMO_HEIGHT}
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="metadata"
-                poster={assets.poster}
-                aria-hidden="true"
-                tabIndex={-1}
-                draggable={false}
-                disablePictureInPicture
-              >
-                <source src={assets.video} type="video/mp4" />
-              </video>
-            </Link>
-          </div>
-        )}
-      </div>
-    </section>
+              <source src={assets.video} type="video/mp4" />
+            </video>
+          </Link>
+        </div>
+      )}
+    </div>
   );
 }

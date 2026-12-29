@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { dockLayout } from "../components/effects/DockMagnification";
+import { elasticPosition } from "../components/effects/ElasticSlider";
+import { pullState } from "../components/effects/PullToRefresh";
+import { turnAngle } from "../components/effects/MagneticKnob";
+import { fitRange } from "../components/effects/RangeSlider";
+import { stepperValue } from "../components/effects/DragStepper";
 import { burstPoint } from "../components/effects/LikeBurst";
 import { swipeDirection } from "../components/effects/SwipeStack";
 import { scrambleFrame, splitGraphemes } from "../components/effects/TextScramble";
@@ -81,6 +86,56 @@ test("swipe distinguishes distance, flick, pause, reversal, jitter, and identica
   assert.equal(release(25, 0), 0);
 });
 
+test("drag stepper uses the final distance, commits one step, and clamps at both limits", () => {
+  assert.deepEqual(
+    [-200, -32, -31, 0, 31, 32, 200].map((dx) => stepperValue(5, dx, 32, 1)),
+    [4, 4, 5, 5, 5, 6, 6],
+  );
+  assert.equal(stepperValue(5, 30, 24, 2), 7);
+  assert.equal(stepperValue(5, 30, 40, 2), 5);
+  assert.equal(stepperValue(98, 64, 64, 2), 99);
+  assert.equal(stepperValue(1, -64, 64, 2), 0);
+});
+
+test("elastic pull is symmetric and independent of the clamped value", () => {
+  assert.deepEqual(elasticPosition(50, 100, 24), { percent: 50, offset: 0 });
+  assert.deepEqual(elasticPosition(-40, 100, 24), { percent: 0, offset: -12 });
+  assert.deepEqual(elasticPosition(140, 100, 24), { percent: 100, offset: 12 });
+  assert.equal(elasticPosition(100, 100, 24).offset, 0);
+  assert.ok(elasticPosition(101, 100, 24).offset > 0);
+  assert.ok(elasticPosition(10000, 100, 24).offset < 24);
+});
+
+test("refresh depends on final travel even after crossing the threshold", () => {
+  assert.deepEqual(
+    [0, 63, 64, 65, 63, -1].map((d) => pullState(d, 64).status),
+    ["idle", "pull", "ready", "ready", "pull", "idle"],
+  );
+  assert.equal(pullState(200, 112).offset, 62);
+});
+
+test("dial wraps deltas at the seam and clamps the selected end", () => {
+  assert.equal(turnAngle(0, 0, 45, 270), 45);
+  assert.equal(turnAngle(120, 179, -179, 270), 122);
+  assert.equal(turnAngle(-120, -179, 179, 270), -122);
+  assert.equal(turnAngle(135, 179, -179, 270), 135);
+  assert.equal(turnAngle(-135, -179, 179, 270), -135);
+});
+
+test("prices stay on the grid after tuning the gap or step", () => {
+  assert.deepEqual(fitRange([300, 420], 50, 120), [300, 450]);
+  assert.deepEqual(fitRange([300, 420], 20, 120), [300, 420]);
+  for (let step = 10; step <= 50; step += 10) {
+    for (let gap = 120; gap <= 360; gap += 60) {
+      for (const low of [-1, 300, 790, 1140, 1201]) {
+        const [a, b] = fitRange([low, 900], step, gap);
+        assert.ok(a >= 0 && b <= 1200 && b - a >= gap);
+        assert.equal((a % step) + (b % step), 0);
+      }
+    }
+  }
+});
+
 const effects = [
   "tilt-card",
   "dock-magnification",
@@ -92,16 +147,45 @@ const effects = [
   "scroll-parallax",
   "scroll-image-zoom",
   "auto-hide-nav",
+  "drag-stepper",
+  "nav-indicator",
+  "elastic-slider",
+  "pull-to-refresh",
+  "magnetic-knob",
+  "range-slider",
+  "cart-updates",
+  "color-fan",
+  "hue-wheel",
+  "rgb-mixer",
+  "image-magnifier",
+  "mood-slider",
+  "month-picker",
+  "spring-checkbox",
+  "ring-timer",
+  "pull-cord-switch",
+  "verification-code-input",
+  "holographic-card",
+  "trend-inspector",
+  "character-counter",
+  "expandable-status-pill",
+  "image-comparison",
+  "radial-menu",
+  "expandable-card",
+  "directional-reveal",
+  "expanding-search",
 ];
 
-test("interactive and scroll effects preserve tuned values in links and all 300 prompt combinations", () => {
+test("interactive and scroll effects preserve tuned values in links and all prompt combinations", () => {
   for (const slug of effects) {
     const module = promptModules.find(({ spec }) => spec.slug === slug);
     assert.ok(module, slug);
     const { spec, buildPrompt } = module;
     const params: Params = {};
     for (const param of spec.params) {
-      assert.equal(param.kind, "number");
+      if (param.kind === "boolean") {
+        params[param.key] = !param.default;
+        continue;
+      }
       params[param.key] = Number((param.max - param.step).toFixed(3));
     }
     for (const stack of PROMPT_STACKS) {
@@ -116,7 +200,29 @@ test("interactive and scroll effects preserve tuned values in links and all 300 
             const row = prompt
               .split("\n")
               .find((line) => line.includes(param.label[lang]) && line.includes(param.key));
-            assert.ok(row?.includes(String(params[param.key])), `${key} missing ${param.key}`);
+            const expected =
+              param.kind === "number"
+                ? String(params[param.key])
+                : stack === "auto" && lang === "zh"
+                  ? params[param.key]
+                    ? "开启"
+                    : "关闭"
+                  : params[param.key]
+                    ? "on"
+                    : "off";
+            if (param.kind === "number" && param.unit) assert.ok(row?.includes(param.unit), key);
+            assert.ok(row?.includes(expected), `${key} missing ${param.key}`);
+          }
+          if (variant === "retrofit") {
+            const existingSource = "export function ExistingControl() { return null; }";
+            assert.match(
+              prompt,
+              lang === "zh" ? /先向我索取完整组件/ : /Ask me to paste the full component/,
+            );
+            assert.ok(
+              buildPrompt({ ...state, lang, existingSource }).includes(existingSource),
+              key,
+            );
           }
           for (const item of spec.checklist[lang]) assert.ok(prompt.includes(item), key);
         }

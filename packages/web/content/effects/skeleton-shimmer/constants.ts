@@ -36,7 +36,7 @@ export const SKELETON_SHIMMER = {
       chart: "rgba(201, 244, 90, 0.55)",
     },
     light: {
-      surface: "#EEF0F3",
+      surface: "#FFFFFF",
       border: "rgba(9, 11, 16, 0.1)",
       block: "rgba(9, 11, 16, 0.09)",
       sheenScale: 2,

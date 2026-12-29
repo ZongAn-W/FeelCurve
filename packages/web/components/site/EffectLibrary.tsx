@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { useLocale } from "@/components/providers/Providers";
 import { liveModules } from "@/content/effects/registry";
 import {
@@ -11,6 +11,7 @@ import {
   readCatalogParams,
 } from "@/lib/effect-catalog";
 import { EffectGrid } from "./EffectGrid";
+import { MagneticButton } from "./MagneticLink";
 import styles from "./EffectLibrary.module.css";
 
 const copy = {
@@ -54,6 +55,116 @@ const groupCounts = Object.fromEntries(
       : liveModules.filter(({ spec }) => getEffectGroup(spec) === id).length,
   ]),
 );
+
+const sortOptions = ["recommended", "recent", "name"] as const;
+type Sort = (typeof sortOptions)[number];
+
+function SortPicker({ value, labels, onChange }: {
+  value: Sort;
+  labels: Record<Sort | "sort", string>;
+  onChange: (sort: Sort) => void;
+}) {
+  const id = useId();
+  const root = useRef<HTMLDivElement>(null);
+  // Focus stays on the trigger. Browsing options shouldn't reorder the grid.
+  const [active, setActive] = useState<Sort | null>(null);
+  const open = active !== null;
+
+  useEffect(() => {
+    if (!open) return;
+    function dismiss(event: PointerEvent) {
+      if (!root.current?.contains(event.target as Node)) setActive(null);
+    }
+    document.addEventListener("pointerdown", dismiss);
+    return () => document.removeEventListener("pointerdown", dismiss);
+  }, [open]);
+
+  function choose(option: Sort) {
+    setActive(null);
+    if (value !== option) onChange(option);
+  }
+
+  function handleKey(event: KeyboardEvent<HTMLButtonElement>) {
+    const index = sortOptions.indexOf(active ?? value);
+    switch (event.key) {
+      case "ArrowDown":
+      case "ArrowUp": {
+        const step = event.key === "ArrowDown" ? 1 : -1;
+        setActive(sortOptions[(index + step + sortOptions.length) % sortOptions.length]);
+        break;
+      }
+      case "Home": setActive(sortOptions[0]); break;
+      case "End": setActive(sortOptions[sortOptions.length - 1]); break;
+      case "Enter":
+      case " ":
+        if (active) choose(active);
+        else setActive(value);
+        break;
+      case "Escape":
+        if (!open) return;
+        event.stopPropagation();
+        setActive(null);
+        break;
+      default: return;
+    }
+    event.preventDefault();
+  }
+
+  return (
+    <div ref={root} className={styles.sortPicker}>
+      <button
+        type="button"
+        className={styles.sort}
+        role="combobox"
+        aria-label={labels.sort}
+        aria-expanded={open}
+        aria-controls={id}
+        aria-activedescendant={active ? id + active : undefined}
+        onKeyDown={handleKey}
+        onBlur={() => setActive(null)}
+        onClick={(event) => {
+          event.currentTarget.focus({ preventScroll: true });
+          setActive(open ? null : value);
+        }}
+      >
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden>
+          <path d="M2 4h12M2 8h8M2 12h4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+        </svg>
+        {labels[value]}
+        <svg className={styles.chevron} width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden>
+          <path d="m4 6 4 4 4-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+      <div
+        id={id}
+        role="listbox"
+        aria-label={labels.sort}
+        className={styles.sortMenu}
+        hidden={!open}
+        onMouseDown={(event) => event.preventDefault()}
+      >
+        {sortOptions.map((option) => (
+          <div
+            key={option}
+            id={id + option}
+            role="option"
+            aria-selected={value === option}
+            className={styles.sortOption}
+            data-active={active === option || undefined}
+            onClick={() => choose(option)}
+          >
+            {labels[option]}
+            {value === option && (
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden>
+                <path d="m3 8 3.2 3.2L13 4.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export function EffectLibrary() {
   const { locale, t } = useLocale();
@@ -197,16 +308,11 @@ export function EffectLibrary() {
                   </button>
                 )}
               </div>
-              <select
-                className={styles.sort}
-                aria-label={content.sort}
+              <SortPicker
+                labels={content}
                 value={sort}
-                onChange={({ target }) => update({ sort: target.value === "recommended" ? "" : target.value })}
-              >
-                <option value="recommended">{content.recommended}</option>
-                <option value="recent">{content.recent}</option>
-                <option value="name">{content.name}</option>
-              </select>
+                onChange={(next) => update({ sort: next === "recommended" ? "" : next })}
+              />
             </div>
           </div>
 
@@ -225,14 +331,12 @@ export function EffectLibrary() {
           </div>
           {visible.length < total && (
             <div className={styles.endRow}>
-              <button
-                className={styles.action}
-                type="button"
-                aria-controls="effect-results"
+              <MagneticButton
+                ariaControls="effect-results"
                 onClick={() => update({ batches: String(batches + 1) })}
               >
                 {content.more}
-              </button>
+              </MagneticButton>
             </div>
           )}
         </div>

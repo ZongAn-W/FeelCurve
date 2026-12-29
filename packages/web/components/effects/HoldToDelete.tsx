@@ -322,7 +322,7 @@ export function HoldToDelete({
         height: HOLD.button.height,
         borderColor: palette.border,
         backgroundColor: palette.background,
-        color: palette.text,
+        color: deleted ? `var(--demo-green, ${palette.text})` : `var(--demo-text, ${palette.text})`,
         fontSize: HOLD.button.fontSize,
       }}
       onPointerDown={handlePointerDown}
@@ -343,6 +343,7 @@ export function HoldToDelete({
           left: -HOLD.ring.outset,
           top: -HOLD.ring.outset,
           width: ringBox.width,
+          maxWidth: "none",
           height: ringBox.height,
           opacity: deleted ? 0 : 1,
           transition: "opacity 160ms linear",
@@ -356,7 +357,7 @@ export function HoldToDelete({
           height={HOLD.button.height}
           rx={HOLD.button.radius}
           fill="none"
-          stroke={HOLD.colors.ringTrack}
+          stroke={`var(--demo-border, ${HOLD.colors.ringTrack})`}
           strokeWidth={ringWidth}
         />
         <rect
@@ -367,7 +368,7 @@ export function HoldToDelete({
           height={HOLD.button.height}
           rx={HOLD.button.radius}
           fill="none"
-          stroke={HOLD.colors.ringProgress}
+          stroke={`var(--demo-green, ${HOLD.colors.ringProgress})`}
           strokeWidth={ringWidth}
           strokeLinecap="round"
           pathLength={100}
