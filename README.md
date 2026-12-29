@@ -14,7 +14,9 @@
   <a href="https://feelcurve.com/effects/magnetic-button"><strong>试玩磁吸按钮</strong></a> ·
   <a href="https://feelcurve.com/mcp/setup"><strong>接入 MCP</strong></a> ·
   <a href="#本地运行">本地运行</a> ·
-  <a href="docs/adding-an-effect.md">新增动效</a>
+  <a href="docs/index.md">文档导航</a> ·
+  <a href="docs/adding-an-effect.md">新增动效</a> ·
+  <a href="README.en.md">English</a>
 </p>
 
 <a href="https://feelcurve.com/effects/magnetic-button">
@@ -183,12 +185,13 @@ npm run dev:web
 打开 [localhost:3000](http://localhost:3000) 即可预览、调参和复制提示词，无需启动 API 或配置数据库。
 
 <details>
-<summary><strong>启用邮箱或 GitHub 登录</strong> · NestJS 11、Prisma 6 和 SQLite</summary>
+<summary><strong>启用登录、收藏、统计与后台</strong> · NestJS 11、Prisma 6 和 SQLite</summary>
 
 1. 复制 `packages/api/.env.example` 为 `packages/api/.env`，保留本地默认配置并填写 `JWT_SECRET`（可用 `openssl rand -hex 32` 生成）。需要 GitHub 登录时再填 OAuth App 的 Client ID / Secret。
 2. 初始化或同步 SQLite 表结构。
 
    ```bash
+   npm run prisma:generate --workspace @feelcurve/api
    npm run db:push
    ```
 
@@ -199,6 +202,8 @@ npm run dev:web
    ```
 
 > 前端默认请求 `http://localhost:3001`，本地通常无需配置 `packages/web/.env.local`。生产构建时需设置 `NEXT_PUBLIC_API_URL`。
+
+在 `packages/web/.env.local` 中设置 `FEELCURVE_USAGE_PORT=3001` 后，本地复制提示词和 MCP 调用会向本机 API 上报统计，后台报表才有数据。更完整的后端启动、测试和排查步骤见 [API 本地运行](packages/api/README.md)，创建管理员和统计口径见[管理员手册](docs/admin.md)。
 
 ### 环境变量
 
@@ -215,35 +220,48 @@ npm run dev:web
 | `GITHUB_CLIENT_ID` | 否 | GitHub OAuth App Client ID（留空时仅保留邮箱登录） |
 | `GITHUB_CLIENT_SECRET` | 否 | GitHub OAuth App Client Secret |
 | `GITHUB_CALLBACK_URL` | 否 | 自定义回调地址，默认 `${API_PUBLIC_URL}/api/auth/github/callback` |
+| `ANALYTICS_SALT` | 否 | 匿名访客标记的 HMAC 密钥；未设置时回退到 `JWT_SECRET`，更换后旧标记不再匹配 |
 
 #### `packages/web/.env.local`
 
 | 变量 | 必填 | 说明 |
 | --- | --- | --- |
 | `NEXT_PUBLIC_API_URL` | 否 | 前端请求的 API 地址（构建时注入），本地默认 `http://localhost:3001` |
+| `FEELCURVE_USAGE_PORT` | 否 | 设置后 Web 把复制和 MCP 使用统计上报到本机 API 的该端口；生产为 `3001`，本地不上报时页面对应计数不更新 |
+| `GOOGLE_SITE_VERIFICATION` | 否 | Google 站长验证 meta 标签内容，构建时注入；留空则输出 DNS 验证 |
+| `BING_SITE_VERIFICATION` | 否 | Bing 站长验证 meta 标签内容，构建时注入 |
+| `BAIDU_SITE_VERIFICATION` | 否 | 百度站长验证 meta 标签内容，构建时注入 |
+| `FEELCURVE_MCP_LOCAL_ORIGIN` | 否 | 仅本地浏览器测试 MCP 时使用的 Origin，须与本地 Host 匹配；生产不要设置 |
+| `PROMPT_EXPORT_DIR` | 否 | `export:prompts` 的输出子目录名，目录位于 `packages/web/exports/` 下 |
 
 ### 登录与安全边界
 
-- 认证接口：`POST /api/auth/register`、`POST /api/auth/login`、`POST /api/auth/logout`、`GET /api/auth/me`、`GET /api/auth/github`、`GET /api/auth/github/callback`。
+- 认证接口：`POST /api/auth/register`、`POST /api/auth/login`、`POST /api/auth/password`、`POST /api/auth/logout`、`GET /api/auth/me`、`GET /api/auth/github`、`GET /api/auth/github/callback`。完整参数、状态码和响应见 [HTTP 接口参考](docs/api.md#注册会话与-github)。
 - 会话使用 `httpOnly` Cookie（`fc_session`，`SameSite=Lax`，有效期 7 天），密码经 `bcryptjs` 哈希保存。生产环境建议让 API 与站点同源或同主域。
-- 当前已知边界：暂未实现邮箱验证、找回密码、账号自助删除与登录限流；登出仅清除浏览器 Cookie，已签发的 JWT 在有效期内仍有效。上线公网开放注册前建议补充登录限流并评估缩短会话时长。
+- 登录失败按 IP、IP 与账号组合、邮箱分别限制：单进程内每 15 分钟累计 30 / 5 / 20 次失败后返回 429 和 `Retry-After`，服务重启会清空内存中的计数。注册接口没有限流。
+- 修改密码会让 `sessionVersion` 加一并返回新会话，其他浏览器里的旧登录立即失效。当前尚未实现邮箱验证、找回密码和账号自助删除。
+- 登出只清除浏览器 Cookie，已签发的 JWT 在 7 天有效期内仍可被使用；不要只依赖登出操作撤销泄露的令牌。
 
 </details>
 
 ## 开发与贡献
 
-项目用 npm workspaces 管理。前端基于 Next.js 16、React 19、Tailwind CSS v4 和 Motion，登录服务位于 [packages/api](packages/api)。
+项目用 npm workspaces 管理。前端基于 Next.js 16、React 19、Tailwind CSS v4 和 Motion，API 位于 [packages/api](packages/api)。首次参与先看[文档导航](docs/index.md)，贡献流程见[贡献指南](CONTRIBUTING.md)，漏洞报告渠道见[安全说明](SECURITY.md)，用户可见变化记录在[变更记录](CHANGELOG.md)。
 
 遇到问题或想推荐新动效，欢迎 [提交 Issue](https://github.com/ZongAn-W/FeelCurve/issues)。如果问题只在特定参数下出现，可以附上参数链接。
 
 想新增动效，可以对照磁吸按钮的 [组件实现](packages/web/components/effects/MagneticButton.tsx)、[参数与验收清单](packages/web/content/effects/magnetic-button/spec.ts) 和 [提示词模板](packages/web/content/effects/magnetic-button/prompt.ts)，按 [新增动效指南](docs/adding-an-effect.md) 注册。
 
-提交前在仓库根目录运行类型检查和前端测试。
+提交前在仓库根目录运行类型检查和前端测试。改动后端时先生成 Prisma Client，再运行 API 测试。
 
 ```bash
+npm run prisma:generate --workspace @feelcurve/api
 npm run typecheck --workspace @feelcurve/web
 npm test --workspace @feelcurve/web
+npm test --workspace @feelcurve/api
 ```
+
+完整门禁、浏览器验收和发布检查见[验收说明](docs/verification.md)。
 
 <details>
 <summary><strong>目录结构与常用命令</strong></summary>
@@ -252,19 +270,24 @@ npm test --workspace @feelcurve/web
 .
 ├── packages/
 │   ├── web/                  # Next.js 16 + React 19 + Tailwind CSS v4 + Motion
-│   │   ├── app/(site)/       # 站点路由（首页、详情工作台、登录注册、隐私页）
+│   │   ├── app/(site)/       # 首页、动效详情、收藏、登录注册、隐私页与 MCP 接入页
+│   │   ├── app/admin/        # 管理员后台页面，数据来自 /api/admin/*
+│   │   ├── app/mcp/          # 无状态 Streamable HTTP MCP 入口与 /mcp/setup
 │   │   ├── app/api/health/   # 只读健康检查接口 GET /api/health
-│   │   ├── components/       # 页面组件、详情工作台与 50 个真实动效源码
+│   │   ├── app/catalog.json/ # 构建时生成的公开动效目录
+│   │   ├── components/       # 页面组件、详情工作台与动效展示组件
 │   │   ├── content/effects/  # 动效规格、参数常量、提示词生成器与注册表
-│   │   ├── lib/              # 分类检索、URL 参数序列化、i18n、埋点与剪贴板工具
+│   │   ├── lib/              # 分类检索、URL 参数序列化、i18n、统计、MCP 工具与剪贴板工具
 │   │   ├── public/demos/     # 首页演示视频（4 套 mp4 + WebP 海报）
 │   │   ├── scripts/          # 提示词批量导出、首页演示视频录制、字体子集生成与浏览器端验收脚本
 │   │   └── tests/            # 单元测试（node:test + tsx）
 │   └── api/                  # NestJS 11 + Prisma 6 + SQLite
-│       ├── prisma/           # schema.prisma 与本地 SQLite 数据库
-│       └── src/              # 认证接口（/api/auth/*）与健康检查
-├── deploy/                   # Nginx、PM2、安全头配置与一键更新脚本
-├── docs/                     # 架构说明、新增动效指南与设计调研记录
+│       ├── prisma/           # schema.prisma、changes/*.sql 与本地 SQLite 数据库
+│       ├── scripts/          # 管理员账号与 90 天明细清理脚本
+│       ├── src/              # 认证、收藏点赞、复制计数、统计、后台与健康检查
+│       └── tests/            # 使用临时 SQLite 的接口测试
+├── deploy/                   # Nginx、PM2、安全头配置与更新脚本
+├── docs/                     # 架构、数据流图、接口、后台、数据库、验收与计划记录
 └── update.cmd                # Windows 一键构建并发布到服务器的入口
 ```
 
@@ -275,11 +298,15 @@ npm test --workspace @feelcurve/web
 | `npm run build:web` | 构建前端生产产物 |
 | `npm run build:api` | 构建后端生产产物 |
 | `npm run db:push` | 将 Prisma schema 推送到数据库 |
+| `npm run prisma:generate --workspace @feelcurve/api` | 重新生成 Prisma Client（首次安装依赖或修改 schema 后） |
 | `npm test --workspace @feelcurve/web` | 运行前端单元测试（规格、提示词、URL 同步等） |
 | `npm run typecheck --workspace @feelcurve/web` | 运行前端 TypeScript 类型检查 |
+| `npm test --workspace @feelcurve/api` | 先编译 API，再用临时 SQLite 运行接口测试 |
 | `npm run export:prompts --workspace @feelcurve/web` | 批量导出所有动效的 Markdown 提示词到 `packages/web/exports/` |
 | `npm run record:hero-demo --workspace @feelcurve/web` | 重录首页演示视频（默认录制 4 套；环境与步骤见下文） |
 | `python packages/web/scripts/subset-fonts.py` | 按当前源码重新生成内部品牌字体子集（需要 `fonttools`、`brotli`；新增中文文案后运行，见下文） |
+| `node packages/web/scripts/verify-mcp.mjs` | 在本地生产构建上验收 `/mcp` 协议、三个工具与统计隐私 |
+| `node packages/web/scripts/verify-copies.mjs` | 在本地生产构建上验收复制按钮、计数和移动端布局 |
 | `node packages/web/scripts/verify-interactive.mjs` | 在已启动的站点验收第一批五个交互动效 |
 | `node packages/web/scripts/verify-existing-effects.mjs` | 在已启动的站点验收原有 15 项动效的页面与主要交互 |
 | `node packages/web/scripts/verify-scroll.mjs` | 检查 5 个滚动动效的桌面和触屏交互 |
@@ -372,11 +399,13 @@ python packages/web/scripts/subset-fonts.py
 
 ## 更多文档
 
-- [架构与核心机制](docs/architecture.md) 介绍参数、预览和提示词如何同步。
-- [动效候选清单](docs/effect-roadmap.md) 列出了已收录的动效和后续计划。
-- [外部动效引入规范](docs/importing-an-effect.md) 提供选型、许可核对、接入验收步骤和可复制的任务卡。
-- [文案规范](docs/copywriting.md) 统一中英文术语，说明修改文案后需要更新哪些素材。
-- [部署与运维](deploy/README.md) 涵盖发布、Nginx、HTTPS、监控和回退。
+完整索引见 [docs/index.md](docs/index.md)，可以按任务找到入口和完成标准。
+
+- **开始开发**：[架构与核心机制](docs/architecture.md) · [数据流与统计链路](docs/data-flow.md) · [新增动效指南](docs/adding-an-effect.md) · [外部动效引入规范](docs/importing-an-effect.md) · [API 本地运行](packages/api/README.md) · [文案规范](docs/copywriting.md) · [English guide](README.en.md)
+- **接口与数据**：[HTTP 接口参考](docs/api.md) · [管理员与统计口径](docs/admin.md) · [数据库与维护](docs/database.md) · [数据流图](docs/data-flow.md) · [MCP 接入指南](docs/mcp.md) · [MCP 协议参考](docs/mcp-protocol.md)
+- **检查与发布**：[验收说明](docs/verification.md) · [发布流程](docs/release.md) · [部署与运维](deploy/README.md)
+- **参与项目**：[贡献指南](CONTRIBUTING.md) · [安全说明](SECURITY.md) · [变更记录](CHANGELOG.md)
+- **计划与历史记录**：[动效候选清单](docs/effect-roadmap.md) · [动效升级方案](docs/effect-upgrade-plan.md) · [当次验收](docs/effect-upgrade-acceptance.md) · [夏夏动效引入](docs/xiaxia-motion-plan.md) · [SEO 计划](docs/seo-upgrade-plan.md)
 
 ## 许可
 
