@@ -96,6 +96,49 @@ if mode == "health-fail" and build_id() == "new-build":
 sys.exit(0)
 '''
 
+NODE_MOCK = MOCK_COMMON + r'''
+if len(sys.argv) > 1 and sys.argv[1] == "-e":
+    payload = json.load(sys.stdin)
+    root = pathlib.Path(sys.argv[-1]).resolve()
+    app = next((item for item in payload if item.get("name") == "feelcurve-web"), None)
+    if app is None or app["pm2_env"].get("status") != "online":
+        sys.exit(1)
+    if app["pm2_env"].get("pm_cwd") != str(root / "packages/web"):
+        sys.exit(1)
+    pid = int(app["pid"])
+    if pathlib.Path(f"/proc/{pid}/cwd").resolve() != root / "packages/web":
+        sys.exit(1)
+    print(pid)
+else:
+    root = pathlib.Path(sys.argv[-1])
+    config = (root / "deploy/ecosystem.config.cjs").read_text()
+    required = [
+        'name: "feelcurve-web"',
+        'path.join(__dirname, "..", "packages", "web")',
+        'path.join(__dirname, "..", "node_modules", "next", "dist", "bin", "next")',
+        'args: ["start", "--hostname", "127.0.0.1", "--port", "3000"]',
+        'instances: 1',
+        'exec_mode: "fork"',
+    ]
+    if any(fragment not in config for fragment in required):
+        print("[FeelCurve] PM2 configuration must keep the existing application, paths, and port.", file=sys.stderr)
+        sys.exit(1)
+'''
+
+SYSTEMD_RUN_MOCK = MOCK_COMMON + r'''
+event("systemd-run " + " ".join(sys.argv[1:]))
+try:
+    command_index = sys.argv.index("env")
+except ValueError:
+    sys.exit("Missing env command")
+command = sys.argv[command_index + 1:]
+child_env = os.environ.copy()
+while command and "=" in command[0]:
+    key, value = command.pop(0).split("=", 1)
+    child_env[key] = value
+os.execvpe(command[0], command, child_env)
+'''
+
 
 class ServerUpdateTests(unittest.TestCase):
     output_root = None
@@ -117,7 +160,8 @@ class ServerUpdateTests(unittest.TestCase):
         (self.current / "packages/web/source.ts").write_text("old source")
         self.bin = self.case / "bin"
         self.bin.mkdir()
-        for name, body in {"pm2": PM2_MOCK, "npm": NPM_MOCK, "curl": CURL_MOCK,
+        for name, body in {"pm2": PM2_MOCK, "npm": NPM_MOCK, "curl": CURL_MOCK, "node": NODE_MOCK,
+                           "systemd-run": SYSTEMD_RUN_MOCK,
                            "sleep": "import sys; sys.exit(0)\n"}.items():
             executable = self.bin / name
             executable.write_text("#!/usr/bin/env python3\n" + body)
@@ -128,7 +172,7 @@ class ServerUpdateTests(unittest.TestCase):
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         (self.case / "state.json").write_text(json.dumps({
             "pid": self.old_process.pid, "pids": [self.old_process.pid], "status": "online"}))
-        self.release_id = "test-release"
+        self.release_id = "20261229-120000-test"
         upload = self.upload_root / self.release_id
         upload.mkdir()
         self.archive = upload / "source.tar.gz"
@@ -192,6 +236,62 @@ class ServerUpdateTests(unittest.TestCase):
         backup = self.deploy_root / ("feelcurve-backup-" + self.release_id)
         self.assertEqual((backup / "packages/web/source.ts").read_text(), "old source")
         self.assertEqual(json.loads((self.case / "state.json").read_text())["saved_build"], "new-build")
+
+    def test_success_retains_only_recent_web_artifacts(self):
+        old_backup_names = [
+            "feelcurve-backup-20261210-100000-old1",
+            "feelcurve-backup-20261211-100000-old2",
+            "feelcurve-backup-20261212-100000-old3",
+            "feelcurve-backup-20261213-100000-old4",
+        ]
+        old_failed_names = [
+            "feelcurve-failed-20261210-100000-old1",
+            "feelcurve-failed-20261211-100000-old2",
+            "feelcurve-failed-20261212-100000-old3",
+        ]
+        old_upload_names = [
+            "20261210-100000-old1",
+            "20261211-100000-old2",
+            "20261212-100000-old3",
+            "20261213-100000-old4",
+        ]
+        for name in old_backup_names + old_failed_names:
+            target = self.deploy_root / name
+            (target / "marker").mkdir(parents=True)
+            (target / "marker/state").write_text(name)
+        for name in old_upload_names:
+            target = self.upload_root / name
+            target.mkdir()
+            (target / "source.tar.gz").write_text(name)
+
+        result = self.run_update()
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertTrue((self.deploy_root / "feelcurve-backup-20261212-100000-old3").is_dir())
+        self.assertTrue((self.deploy_root / "feelcurve-backup-20261213-100000-old4").is_dir())
+        self.assertTrue((self.deploy_root / "feelcurve-backup-20261229-120000-test").is_dir())
+        self.assertFalse((self.deploy_root / "feelcurve-backup-20261210-100000-old1").exists())
+        self.assertFalse((self.deploy_root / "feelcurve-backup-20261211-100000-old2").exists())
+
+        self.assertTrue((self.deploy_root / "feelcurve-failed-20261211-100000-old2").is_dir())
+        self.assertTrue((self.deploy_root / "feelcurve-failed-20261212-100000-old3").is_dir())
+        self.assertFalse((self.deploy_root / "feelcurve-failed-20261210-100000-old1").exists())
+
+        self.assertTrue((self.upload_root / "20261212-100000-old3").is_dir())
+        self.assertTrue((self.upload_root / "20261213-100000-old4").is_dir())
+        self.assertTrue((self.upload_root / self.release_id).is_dir())
+        self.assertFalse((self.upload_root / "20261210-100000-old1").exists())
+        self.assertFalse((self.upload_root / "20261211-100000-old2").exists())
+
+    def test_failed_update_does_not_prune_artifacts(self):
+        old_backup = self.deploy_root / "feelcurve-backup-20261210-100000-old"
+        old_upload = self.upload_root / "20261210-100000-old"
+        old_backup.mkdir()
+        old_upload.mkdir()
+
+        result = self.run_update("health-fail")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertTrue(old_backup.is_dir())
+        self.assertTrue(old_upload.is_dir())
 
     def test_ci_failure_keeps_old_site(self):
         result = self.run_update("ci-fail")
