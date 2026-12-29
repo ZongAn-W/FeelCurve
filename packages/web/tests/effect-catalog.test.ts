@@ -26,9 +26,25 @@ test("the catalog groups every live effect once under a useful browsing category
       "elastic-slider",
       "magnetic-knob",
       "range-slider",
+      "hue-wheel",
+      "rgb-mixer",
+      "mood-slider",
+      "pull-cord-switch",
     ],
-    text: ["staggered-text", "animated-number", "digit-roller", "text-scramble", "drag-stepper"],
-    feedback: ["skeleton-shimmer", "stagger-list", "toast-exit", "like-burst"],
+    text: [
+      "staggered-text", "animated-number", "digit-roller", "text-scramble", "drag-stepper",
+      "cart-updates",
+      "verification-code-input",
+      "character-counter",
+      "expanding-search",
+    ],
+    feedback: [
+      "skeleton-shimmer", "stagger-list", "toast-exit", "like-burst",
+      "spring-checkbox",
+      "ring-timer",
+      "trend-inspector",
+      "expandable-status-pill",
+    ],
     layout: [
       "spotlight-card",
       "nav-indicator",
@@ -37,6 +53,14 @@ test("the catalog groups every live effect once under a useful browsing category
       "tilt-card",
       "dock-magnification",
       "swipe-stack",
+      "color-fan",
+      "image-magnifier",
+      "month-picker",
+      "holographic-card",
+      "image-comparison",
+      "radial-menu",
+      "expandable-card",
+      "directional-reveal",
     ],
     scroll: [
       "scroll-text-reveal",
@@ -48,7 +72,7 @@ test("the catalog groups every live effect once under a useful browsing category
     ],
   };
 
-  assert.equal(liveModules.length, 30);
+  assert.equal(liveModules.length, 50);
   assert.deepEqual(
     effectGroups.map(({ id }) => id),
     ["all", "buttons", "text", "feedback", "layout", "scroll"],
@@ -74,14 +98,8 @@ test("the catalog groups every live effect once under a useful browsing category
 });
 
 test("search finds Chinese and English names, slugs, and implementation tags", () => {
-  for (const slug of [
-    "elastic-slider",
-    "pull-to-refresh",
-    "magnetic-knob",
-    "range-slider",
-    "nav-indicator",
-  ]) {
-    const module = liveModules.find(({ spec }) => spec.slug === slug)!;
+  for (const module of liveModules) {
+    const { slug } = module.spec;
     for (const query of [slug, module.spec.name.zh, module.spec.name.en]) {
       assert.ok(filterEffectModules(liveModules, query, "all").includes(module), query);
     }
@@ -166,10 +184,12 @@ function results(search: string) {
   return getCatalogResults(liveModules, readCatalogParams(new URLSearchParams(search)), "en");
 }
 
-test("catalog links restore batches and search the whole collection before slicing", () => {
+test("catalog links keep three initial rows and add five rows per load more", () => {
   assert.deepEqual(results("").visible, liveModules.slice(0, 12));
-  assert.deepEqual(results("batches=2").visible, liveModules.slice(0, 24));
-  assert.deepEqual(results("batches=3").visible, liveModules);
+  for (const batches of [2, 3, 4, 5]) {
+    const count = Math.min(liveModules.length, 12 + (batches - 1) * 20);
+    assert.deepEqual(results(`batches=${batches}`).visible, liveModules.slice(0, count));
+  }
   assert.equal(results("").total, liveModules.length);
   assert.deepEqual(slugs(results("category=scroll&q=parallax").visible), ["scroll-parallax"]);
   assert.equal(results("category=text&q=parallax").total, 0);

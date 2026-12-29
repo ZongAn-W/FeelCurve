@@ -404,5 +404,276 @@
     "theme": true,
     "stageLight": false,
     "localeType": false
+  },
+  "components/effects/CartUpdates.tsx": {
+    "direct": [
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "motion",
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/ColorFan.tsx": {
+    "direct": [
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/HueWheel.tsx": {
+    "direct": [
+      "components/effects/usePointerPreview.ts",
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/RgbMixer.tsx": {
+    "direct": [
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/ImageMagnifier.tsx": {
+    "direct": [
+      "components/effects/usePointerPreview.ts",
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/MoodSlider.tsx": {
+    "direct": [
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "motion",
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/MonthPicker.tsx": {
+    "direct": [
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "motion",
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/SpringCheckbox.tsx": {
+    "direct": [
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "motion",
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/RingTimer.tsx": {
+    "direct": [
+      "components/effects/usePointerPreview.ts",
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/PullCordSwitch.tsx": {
+    "direct": [
+      "components/effects/usePointerPreview.ts",
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/VerificationCodeInput.tsx": {
+    "direct": [
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "motion",
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/HolographicCard.tsx": {
+    "direct": [
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/TrendInspector.tsx": {
+    "direct": [
+      "components/effects/usePointerPreview.ts",
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/CharacterCounter.tsx": {
+    "direct": [
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/ExpandableStatusPill.tsx": {
+    "direct": [
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/ImageComparison.tsx": {
+    "direct": [
+      "components/effects/usePointerPreview.ts",
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": false,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/RadialMenu.tsx": {
+    "direct": [
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/ExpandableCard.tsx": {
+    "direct": [
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/DirectionalReveal.tsx": {
+    "direct": [
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/ExpandingSearch.tsx": {
+    "direct": [
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
   }
 }

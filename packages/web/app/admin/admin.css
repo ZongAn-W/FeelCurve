@@ -405,4 +405,3 @@ a.fc-link:hover { text-decoration: underline; }
   .fc-two-col, .fc-three-col { grid-template-columns: minmax(0, 1fr); }
   .fc-password-form { grid-template-columns: minmax(0, 1fr); }
 }
-

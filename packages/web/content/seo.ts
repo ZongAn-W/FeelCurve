@@ -325,4 +325,84 @@ export const effectCopy: Record<string, SearchCopy> = {
       description: "Drag to preview a quantity, release to confirm, or pull back to cancel. Tune the threshold, return duration, and step size for a shopping cart.",
     },
   },
+  "cart-updates": {
+    zh: { title: "购物车数量更新 · 交互演示与源码 | FeelCurve", description: "点按加减同步更新合计，数量归零时只留加号。调节展开宽度和过渡时长，查看组件源码与提示词。" },
+    en: { title: "Cart Updates Demo and Source Code | FeelCurve", description: "Adjust an item to update the total and collapse empty rows to a plus button. Adjust open width and transition duration, then inspect the code and prompt." },
+  },
+  "color-fan": {
+    zh: { title: "纸扇色卡 · 交互演示与源码 | FeelCurve", description: "点一张色卡，纸扇绕底部展开，选中的颜色抬起。调节展开角度和过渡时长，查看组件源码与提示词。" },
+    en: { title: "Swatch Fan Demo and Source Code | FeelCurve", description: "Pick a swatch to lift it above a fan of colors. Adjust fan angle and transition duration, then inspect the code and prompt." },
+  },
+  "hue-wheel": {
+    zh: { title: "色相圆环 · 交互演示与源码 | FeelCurve", description: "沿圆环拖动，中心色块和角度一起变化。调节环宽和过渡时长，查看组件源码与提示词。" },
+    en: { title: "Hue Wheel Demo and Source Code | FeelCurve", description: "Drag around the ring to change the center color and angle. Adjust ring width and transition duration, then inspect the code and prompt." },
+  },
+  "rgb-mixer": {
+    zh: { title: "三色混合器 · 交互演示与源码 | FeelCurve", description: "拖动三条滑轨，色块和十六进制色号同步更新。调节键盘步长和过渡时长，查看组件源码与提示词。" },
+    en: { title: "RGB Mixer Demo and Source Code | FeelCurve", description: "Move three sliders to mix a color and update its hex code. Adjust keyboard step and transition duration, then inspect the code and prompt." },
+  },
+  "image-magnifier": {
+    zh: { title: "图片放大镜 · 交互演示与源码 | FeelCurve", description: "拖动圆形镜片，放大局部并读取中心色号。调节放大倍率和过渡时长，查看组件源码与提示词。" },
+    en: { title: "Image Magnifier Demo and Source Code | FeelCurve", description: "Drag a lens to magnify a detail and sample its center. Adjust magnification and transition duration, then inspect the code and prompt." },
+  },
+  "mood-slider": {
+    zh: { title: "心情滑块 · 交互演示与源码 | FeelCurve", description: "拖动评分滑块，表情从皱眉变成微笑。调节嘴角弧度和过渡时长，查看组件源码与提示词。" },
+    en: { title: "Mood Slider Demo and Source Code | FeelCurve", description: "Slide the rating to turn a frown into a smile. Adjust smile depth and transition duration, then inspect the code and prompt." },
+  },
+  "month-picker": {
+    zh: { title: "翻月日历 · 交互演示与源码 | FeelCurve", description: "点箭头翻月，选中的日期在返回时重新亮起。调节翻月距离和过渡时长，查看组件源码与提示词。" },
+    en: { title: "Month Picker Demo and Source Code | FeelCurve", description: "Page through months and return to the highlighted date. Adjust slide distance and transition duration, then inspect the code and prompt." },
+  },
+  "spring-checkbox": {
+    zh: { title: "弹性复选框 · 交互演示与源码 | FeelCurve", description: "勾选任务时方框收缩回弹，对勾随笔画出现。调节收缩幅度和过渡时长，查看组件源码与提示词。" },
+    en: { title: "Spring Checkbox Demo and Source Code | FeelCurve", description: "Check a task to bounce the box and draw the checkmark. Adjust compression and transition duration, then inspect the code and prompt." },
+  },
+  "ring-timer": {
+    zh: { title: "环形计时器 · 交互演示与源码 | FeelCurve", description: "转动外圈设定时长，按中央按钮开始或暂停。调节分钟步长和过渡时长，查看组件源码与提示词。" },
+    en: { title: "Ring Timer Demo and Source Code | FeelCurve", description: "Turn the dial to set a timer and press the center to start or pause. Adjust minute step and transition duration, then inspect the code and prompt." },
+  },
+  "pull-cord-switch": {
+    zh: { title: "拉绳灯开关 · 交互演示与源码 | FeelCurve", description: "向下拉灯绳，达到距离后松手切换灯光。调节触发距离和过渡时长，查看组件源码与提示词。" },
+    en: { title: "Pull Cord Switch Demo and Source Code | FeelCurve", description: "Pull down and release past the threshold to toggle the lamp. Adjust pull threshold and transition duration, then inspect the code and prompt." },
+  },
+  "verification-code-input": {
+    zh: { title: "验证码输入框 · 交互演示与源码 | FeelCurve", description: "输入数字时焦点框前移，第六位填满后依次上跳。调节完成抬升和过渡时长，查看组件源码与提示词。" },
+    en: { title: "Verification Code Input Demo and Source Code | FeelCurve", description: "Type digits to advance the highlight and lift all six on completion. Adjust digit lift and transition duration, then inspect the code and prompt." },
+  },
+  "holographic-card": {
+    zh: { title: "全息镭射卡片 · 交互演示与源码 | FeelCurve", description: "横移指针，彩色反光扫过卡面，圆章反向转动。调节反光强度和过渡时长，查看组件源码与提示词。" },
+    en: { title: "Holographic Card Demo and Source Code | FeelCurve", description: "Move across the pass to sweep the foil and rotate its seal in reverse. Adjust glare opacity and transition duration, then inspect the code and prompt." },
+  },
+  "trend-inspector": {
+    zh: { title: "趋势图查数 · 交互演示与源码 | FeelCurve", description: "沿折线横拖，标记吸附到最近一天并显示读数。调节标记半径和过渡时长，查看组件源码与提示词。" },
+    en: { title: "Trend Inspector Demo and Source Code | FeelCurve", description: "Drag across the line to inspect the nearest daily value. Adjust marker radius and transition duration, then inspect the code and prompt." },
+  },
+  "character-counter": {
+    zh: { title: "多行字数反馈 · 交互演示与源码 | FeelCurve", description: "输入文字时进度条增长，超过上限显示超出的字数。调节字数上限和过渡时长，查看组件源码与提示词。" },
+    en: { title: "Character Counter Demo and Source Code | FeelCurve", description: "Type to fill a meter and see how many characters exceed the limit. Adjust character limit and transition duration, then inspect the code and prompt." },
+  },
+  "expandable-status-pill": {
+    zh: { title: "展开式通知胶囊 · 交互演示与源码 | FeelCurve", description: "点开未读胶囊，逐条查看消息，已读后数量递减。调节展开宽度和过渡时长，查看组件源码与提示词。" },
+    en: { title: "Expandable Status Pill Demo and Source Code | FeelCurve", description: "Expand the pill to read messages and lower the unread count. Adjust open width and transition duration, then inspect the code and prompt." },
+  },
+  "image-comparison": {
+    zh: { title: "图片对比滑块 · 交互演示与源码 | FeelCurve", description: "拖动分界线，在彩色原图和黑白版本之间滑动对比。调节手柄直径和过渡时长，查看组件源码与提示词。" },
+    en: { title: "Image Comparison Slider Demo and Source Code | FeelCurve", description: "Drag the divider to compare a color image with its grayscale version. Adjust handle diameter and transition duration, then inspect the code and prompt." },
+  },
+  "radial-menu": {
+    zh: { title: "径向菜单 · 交互演示与源码 | FeelCurve", description: "点开加号，四个素材入口沿圆周向外展开。调节展开半径和过渡时长，查看组件源码与提示词。" },
+    en: { title: "Radial Menu Demo and Source Code | FeelCurve", description: "Press plus to spread four media choices around a circle. Adjust menu radius and transition duration, then inspect the code and prompt." },
+  },
+  "expandable-card": {
+    zh: { title: "卡片展开详情 · 交互演示与源码 | FeelCurve", description: "点按封面，卡片横向展开，标题移到简介上方。调节详情宽度和过渡时长，查看组件源码与提示词。" },
+    en: { title: "Expandable Card Demo and Source Code | FeelCurve", description: "Press the cover to widen the card and move its title above the summary. Adjust detail width and transition duration, then inspect the code and prompt." },
+  },
+  "directional-reveal": {
+    zh: { title: "方向揭幕 · 交互演示与源码 | FeelCurve", description: "从哪一侧移入，说明层就从哪一侧滑入。调节遮罩行程和过渡时长，查看组件源码与提示词。" },
+    en: { title: "Directional Reveal Demo and Source Code | FeelCurve", description: "Enter from any edge to slide the caption in from that side. Adjust mask travel and transition duration, then inspect the code and prompt." },
+  },
+  "expanding-search": {
+    zh: { title: "搜索框展开 · 交互演示与源码 | FeelCurve", description: "点放大镜展开输入框，关闭后恢复为图标。调节展开宽度和过渡时长，查看组件源码与提示词。" },
+    en: { title: "Expanding Search Demo and Source Code | FeelCurve", description: "Select the magnifier to expand a field and close it to restore the icon. Adjust open width and transition duration, then inspect the code and prompt." },
+  },
 };

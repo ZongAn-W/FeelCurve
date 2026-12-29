@@ -23,7 +23,7 @@ export function getEffectGroup(spec: EffectSpec): Exclude<EffectGroup, "all"> {
     return "buttons";
   }
   if (spec.category === "text" || tags.has("text")) return "text";
-  if (["skeleton", "list", "toast", "reaction"].some((tag) => tags.has(tag))) {
+  if (["skeleton", "list", "toast", "reaction", "timer", "chart"].some((tag) => tags.has(tag))) {
     return "feedback";
   }
   return "layout";
@@ -60,7 +60,9 @@ export function filterEffectModules<T extends { spec: EffectSpec }>(
   });
 }
 
-export const batchSize = 12;
+/** Four-column desktop grid: 3 rows initially, then 5 more rows per click. */
+export const initialBatchSize = 12;
+export const loadMoreBatchSize = 20;
 
 export function readCatalogParams(params: Pick<URLSearchParams, "get">) {
   const category = params.get("category");
@@ -92,5 +94,9 @@ export function getCatalogResults(
     const collator = new Intl.Collator(locale, { numeric: true });
     matches.sort((a, b) => collator.compare(a.spec.name[locale], b.spec.name[locale]));
   }
-  return { visible: matches.slice(0, batches * batchSize), total: matches.length };
+  const visibleCount =
+    batches === 1
+      ? initialBatchSize
+      : initialBatchSize + (batches - 1) * loadMoreBatchSize;
+  return { visible: matches.slice(0, visibleCount), total: matches.length };
 }

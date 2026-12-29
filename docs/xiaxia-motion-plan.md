@@ -2,9 +2,9 @@
 
 每项按[外部动效引入规范](importing-an-effect.md)执行。把任务卡填在本计划里，候选表和续做记录只在这里更新。
 
-**第二批 · 已完成本地接入。** 本批新增 4 个独立动效，合并 1 个导航预设，仅链接 0 项，暂缓 0 项。效果库由 26 项增至 30 项，尚未部署。
+**第三批 · 本地接入 20 项。** 新增 20 个独立动效，合并 0 项，仅链接 0 项，本批暂缓 0 项。效果库由 30 项增至 50 项，未部署。详见[逐项记录](#第三批--20-项交互)。
 
-**下次从这里开始**　先用手机和读屏软件复测两批交互。下一项是第 38 期「伸缩胶囊」，先对照 `drag-stepper` 评估折叠模式，检查数量归零时焦点能否留在加号按钮上。
+**下次从这里开始**　先用手机和读屏软件复测，再对照 `like-burst` 评估第 35 期「长按连赞」的按住累加、松手停止和取消行为。第 26 期已选用拉绳灯，其他仅换外观的开关继续暂缓。
 
 ## 两种内容怎么放
 
@@ -24,7 +24,7 @@
 - 每项记录作者、期数、原作名、原文件永久链接（含提交 SHA）、许可证、复用范围和对应的 FeelCurve 路径。先看原作是否依赖额外的字体、图片、音乐或第三方代码。
 - 复用上游代码时，保留 `Copyright (c) 2026 夏夏的AI灵感` 和完整的 [MIT 许可文本](https://github.com/xiaxia-motion/xiaxia-motion-library/blob/main/LICENSE)，包括免责声明。检查仓库、详情页可复制源码和独立下载包，确保用户单独取得代码时也能拿到声明。只放作者链接不够。
 - FeelCurve 自有代码沿用 [AGPL-3.0](../LICENSE)，自写提示词和文档沿用 [CC BY 4.0](../LICENSE-CONTENT-CC-BY-4.0)。按实际行为重写提示词。第三方素材单独核对，许可不明时只链接原作。
-- [个人站](https://xiaxialab.com/)的 4,818 组组件不默认纳入。截图中的「10 种选色 UI」当时未在公开仓库找到对应版本，暂缓收录。
+- [个人站](https://xiaxialab.com/)的 4,818 组组件不默认纳入。截图中的「10 种选色 UI」当时未在公开仓库找到对应版本。第 39 期现已公开，本批选取其中四种不同的选色方式。
 
 ## 试点任务 · 拖动加减
 
@@ -82,9 +82,47 @@
 - 另在模拟触屏下开启减少动态效果，5 项均可取消后再次操作。滑块和墨滴导航的纵向滑动保留页面滚动。用可控 Promise 模拟刷新失败、重试成功和卸载后的迟到响应，确认请求互斥且卸载时 AbortSignal 已取消。`python packages/web/scripts/subset-fonts.py` 已重建四份 WOFF2。
 - 本地端口 3145 的登录和互动统计请求受 API 跨域限制。手机真机、读屏软件、真实网络失败重试及外部项目尚未验收，保持「待实测」。
 
+## 第三批 · 20 项交互
+
+参考夏夏的AI灵感[提交 103848c 的 MIT 许可](https://github.com/xiaxia-motion/xiaxia-motion-library/blob/103848cea7d7d50855b9c1a82b88c2f981c32f24/LICENSE)。每项仅借鉴下表所述交互，另写 React 组件、示例图形和双语提示词，不使用原作代码、文案、音效、字体和外部素材。源码页提供 React 实现，Vue、原生 JS 和 GSAP 提供对应提示词。分享链接仅保存调节项和提示词选项，不带计数、输入、选中项、读数、展开状态或粘贴的源码。
+
+以下按原作目录编号。伸缩胶囊按商品分别增减和结算，归零后仍保留商品行。原来的拖动加减只调整一个数字，横拖松手才确认，两者分别保留。第二个参数均为过渡时长 duration，默认 240ms，范围 0–600ms，步进 20ms。第一项参数按默认值、范围、步进列出。验收样例使用默认参数，边界、取消和键盘操作另见各规格的验收清单。
+
+| 原作与源码 | 对照与选型 | 参数 | 验收样例 |
+| --- | --- | --- | --- |
+| [38-09 伸缩胶囊](https://xiaxia-motion.github.io/xiaxia-motion-library/#item=38-count-capsule) · [源码](https://github.com/xiaxia-motion/xiaxia-motion-library/blob/103848cea7d7d50855b9c1a82b88c2f981c32f24/source/38-count-capsule.js) | [cart-updates](../packages/web/components/effects/CartUpdates.tsx) 购物车数量更新。两行分别计数并联动合计，区别于 `drag-stepper`。 | width 110px（94–126，每步 4） | 商品数量从 1 减到 0，合计从 12 降到 0，焦点落在加号，再按一次恢复。 |
+| [39-03 纸扇色卡](https://xiaxia-motion.github.io/xiaxia-motion-library/#item=39-color-fan) · [源码](https://github.com/xiaxia-motion/xiaxia-motion-library/blob/103848cea7d7d50855b9c1a82b88c2f981c32f24/source/39-color-fan.js) | [color-fan](../packages/web/components/effects/ColorFan.tsx) 纸扇色卡。五张离散色卡共用支点，区别于 `hue-wheel`。 | spread 104°（80–128，每步 8） | 选第 1 张再选第 5 张，只有最后一张抬起，色号同步。 |
+| [39-04 色相圆环](https://xiaxia-motion.github.io/xiaxia-motion-library/#item=39-color-wheel) · [源码](https://github.com/xiaxia-motion/xiaxia-motion-library/blob/103848cea7d7d50855b9c1a82b88c2f981c32f24/source/39-color-wheel.js) | [hue-wheel](../packages/web/components/effects/HueWheel.tsx) 色相圆环。整圈连续选色并跨过零度，区别于 `rgb-mixer`。 | thickness 18px（10–26，每步 2） | 从 359° 加 1° 回到 0°，反向一步回到 359°。 |
+| [39-09 三色推子](https://xiaxia-motion.github.io/xiaxia-motion-library/#item=39-color-rgb) · [源码](https://github.com/xiaxia-motion/xiaxia-motion-library/blob/103848cea7d7d50855b9c1a82b88c2f981c32f24/source/39-color-rgb.js) | [rgb-mixer](../packages/web/components/effects/RgbMixer.tsx) 三色混合器。三个通道独立混色，区别于 `hue-wheel`。 | step 5（1–17，每步 1） | 红色从 100 调到 105，绿和蓝保持 150 和 200，色号为 #6996C8。 |
+| [39-06 壁纸取色](https://xiaxia-motion.github.io/xiaxia-motion-library/#item=39-color-loupe) · [源码](https://github.com/xiaxia-motion/xiaxia-motion-library/blob/103848cea7d7d50855b9c1a82b88c2f981c32f24/source/39-color-loupe.js) | [image-magnifier](../packages/web/components/effects/ImageMagnifier.tsx) 图片放大镜。从二维位置放大取色，区别于 `image-comparison`。 | zoom 3×（2–6，每步 1） | 从中心向右移 10%，镜内外中心对齐，取色读数随位置变化。 |
+| [33-04 心情滑块](https://xiaxia-motion.github.io/xiaxia-motion-library/#item=33-slider-mood) · [源码](https://github.com/xiaxia-motion/xiaxia-motion-library/blob/103848cea7d7d50855b9c1a82b88c2f981c32f24/source/33-slider-mood.js) | [mood-slider](../packages/web/components/effects/MoodSlider.tsx) 心情滑块。五档表情反馈，区别于 `elastic-slider`。 | curve 10px（4–16，每步 2） | 从 3 分调到 5 分，平嘴变笑脸，1 分时变为皱眉。 |
+| [32-06 月历](https://xiaxia-motion.github.io/xiaxia-motion-library/#item=32-glow-calendar) · [源码](https://github.com/xiaxia-motion/xiaxia-motion-library/blob/103848cea7d7d50855b9c1a82b88c2f981c32f24/source/32-glow-calendar.js) | [month-picker](../packages/web/components/effects/MonthPicker.tsx) 翻月日历。按真实月份选择某一天，区别于 `ring-timer`。 | travel 24px（8–48，每步 4） | 从 2024 年 2 月 29 日前进 1 个月，再返回，闰日仍被选中。 |
+| [32-11 待办清单](https://xiaxia-motion.github.io/xiaxia-motion-library/#item=32-glow-checklist) · [源码](https://github.com/xiaxia-motion/xiaxia-motion-library/blob/103848cea7d7d50855b9c1a82b88c2f981c32f24/source/32-glow-checklist.js) | [spring-checkbox](../packages/web/components/effects/SpringCheckbox.tsx) 弹性复选框。多行独立勾选并汇总，区别于 `expandable-status-pill`。 | shrink 20%（5–35，每步 5） | 勾选第 2 行，完成数从 0 变 1，再按一次回到 0。 |
+| [32-13 环形计时器](https://xiaxia-motion.github.io/xiaxia-motion-library/#item=32-glow-timer) · [源码](https://github.com/xiaxia-motion/xiaxia-motion-library/blob/103848cea7d7d50855b9c1a82b88c2f981c32f24/source/32-glow-timer.js) | [ring-timer](../packages/web/components/effects/RingTimer.tsx) 环形计时器。设置时间后持续倒计时，区别于 `magnetic-knob`。 | step 5min（1–5，每步 1） | 从 25 分钟下调到 20，启动 1 秒显示 19:59，暂停后读数不变。 |
+| [26-06 拉绳台灯开关](https://xiaxia-motion.github.io/xiaxia-motion-library/#item=26-switch-lamp) · [源码](https://github.com/xiaxia-motion/xiaxia-motion-library/blob/103848cea7d7d50855b9c1a82b88c2f981c32f24/source/26-switch-lamp.js) | [pull-cord-switch](../packages/web/components/effects/PullCordSwitch.tsx) 拉绳灯开关。拉绳松手决定开关，区别于 `jelly-toggle`。 | threshold 36px（16–64，每步 4） | 下拉 35px 松手灯不亮，36px 松手亮灯，再拉一次关闭。 |
+| [21-06 验证码](https://xiaxia-motion.github.io/xiaxia-motion-library/#item=21-diffuse-code) · [源码](https://github.com/xiaxia-motion/xiaxia-motion-library/blob/103848cea7d7d50855b9c1a82b88c2f981c32f24/source/21-diffuse-code.js) | [verification-code-input](../packages/web/components/effects/VerificationCodeInput.tsx) 验证码输入框。单输入映射六格，区别于 `character-counter`。 | lift 6px（2–12，每步 2） | 粘贴 12a34567 只保留 123456，退格一次恢复到 5 位。 |
+| [21-04 全息通行证](https://xiaxia-motion.github.io/xiaxia-motion-library/#item=21-diffuse-pass) · [源码](https://github.com/xiaxia-motion/xiaxia-motion-library/blob/103848cea7d7d50855b9c1a82b88c2f981c32f24/source/21-diffuse-pass.js) | [holographic-card](../packages/web/components/effects/HolographicCard.tsx) 全息镭射卡片。反光与圆章反向移动，区别于 `tilt-card`。 | shine 60%（20–100，每步 10） | 从左侧移到右侧，彩色反光越过圆章，离开后回到 50% 中点。 |
+| [19-09 七日趋势描线与查数](https://xiaxia-motion.github.io/xiaxia-motion-library/#item=19-neumorph-chart) · [源码](https://github.com/xiaxia-motion/xiaxia-motion-library/blob/103848cea7d7d50855b9c1a82b88c2f981c32f24/source/19-neumorph-chart.js) | [trend-inspector](../packages/web/components/effects/TrendInspector.tsx) 趋势图查数。吸附到离散采样点并读数，区别于 `animated-number`。 | radius 5px（3–9，每步 1） | 从第 1 天移到第 2 天，读数从 34 变为 52，标记与折线相交。 |
+| [16-10 多行输入与字数反馈](https://xiaxia-motion.github.io/xiaxia-motion-library/#item=16-geo-textarea) · [源码](https://github.com/xiaxia-motion/xiaxia-motion-library/blob/103848cea7d7d50855b9c1a82b88c2f981c32f24/source/16-geo-textarea.js) | [character-counter](../packages/web/components/effects/CharacterCounter.tsx) 多行字数反馈。按字素统计并显示溢出，区别于 `verification-code-input`。 | limit 60（20–120，每步 10） | 输入 1 个表情和 2 个字，显示 3，删除表情后剩 2。 |
+| [08-01 流体通知岛](https://xiaxia-motion.github.io/xiaxia-motion-library/#item=08-rm16-01) · [源码](https://github.com/xiaxia-motion/xiaxia-motion-library/blob/103848cea7d7d50855b9c1a82b88c2f981c32f24/source/08-rm16-01.js) | [expandable-status-pill](../packages/web/components/effects/ExpandableStatusPill.tsx) 展开式通知胶囊。展开后逐条标记已读，区别于 `toast-exit`。 | width 244px（204–268，每步 8） | 展开后读完第 1 条，未读数从 3 变 2，收起再展开仍为 2。 |
+| [07-04 前后对比滑杆](https://xiaxia-motion.github.io/xiaxia-motion-library/#item=07-rm09-04) · [源码](https://github.com/xiaxia-motion/xiaxia-motion-library/blob/103848cea7d7d50855b9c1a82b88c2f981c32f24/source/07-rm09-04.js) | [image-comparison](../packages/web/components/effects/ImageComparison.tsx) 图片对比滑块。两层图像固定，仅裁切边界移动，区别于 `image-magnifier`。 | size 36px（24–48，每步 4） | 分界线从 50% 拖到 75%，地平线位置不变，右图剩四分之一。 |
+| [06-01 环形散开](https://xiaxia-motion.github.io/xiaxia-motion-library/#item=06-rm01-01) · [源码](https://github.com/xiaxia-motion/xiaxia-motion-library/blob/103848cea7d7d50855b9c1a82b88c2f981c32f24/source/06-rm01-01.js) | [radial-menu](../packages/web/components/effects/RadialMenu.tsx) 径向菜单。从中心展开四个入口，区别于 `expandable-status-pill`。 | radius 68px（52–84，每步 4） | 展开 4 个入口，选第 2 项后菜单收起，焦点回到主按钮。 |
+| [03-03 共享展开](https://xiaxia-motion.github.io/xiaxia-motion-library/#item=03-rm17-03) · [源码](https://github.com/xiaxia-motion/xiaxia-motion-library/blob/103848cea7d7d50855b9c1a82b88c2f981c32f24/source/03-rm17-03.js) | [expandable-card](../packages/web/components/effects/ExpandableCard.tsx) 卡片展开详情。封面和标题原位展开，区别于 `modal-entrance`。 | width 260px（220–292，每步 8） | 展开 1 张封面，按 Escape 收回，标题与封面回到原位。 |
+| [03-04 方向揭幕](https://xiaxia-motion.github.io/xiaxia-motion-library/#item=03-rm17-04) · [源码](https://github.com/xiaxia-motion/xiaxia-motion-library/blob/103848cea7d7d50855b9c1a82b88c2f981c32f24/source/03-rm17-04.js) | [directional-reveal](../packages/web/components/effects/DirectionalReveal.tsx) 方向揭幕。进入与离开方向独立计算，区别于 `expandable-card`。 | travel 110%（100–140，每步 5） | 从左移入、上方离开，遮罩先从左侧进入，再向上退出，连续做 2 次。 |
+| [20-26 分隔线擦开搜索框与逐字输入](https://xiaxia-motion.github.io/xiaxia-motion-library/#item=20-brut-search) · [源码](https://github.com/xiaxia-motion/xiaxia-motion-library/blob/103848cea7d7d50855b9c1a82b88c2f981c32f24/source/20-brut-search.js) | [expanding-search](../packages/web/components/effects/ExpandingSearch.tsx) 搜索框展开。展开后输入，收起时归还焦点，区别于 `character-counter`。 | width 236px（196–276，每步 8） | 打开后输入 2 个字，按 Escape 清空收起，焦点回到放大镜。 |
+
+### 第三批本地检查记录
+
+- 2026-12-28，在效果库搜索「夏夏第三批」或 `Xiaxia 3`，打开 `/effects?q=夏夏第三批&batches=2` 可一次查看 20 项。按上表链接检查第 39 期等原作及同版本许可。展馆中伸缩胶囊、纸扇色卡、色相圆环的操作超时，改用同一提交的源文件挂载到本地画布，确认归零和恢复、切换色卡及环形取色。
+- `python packages/web/scripts/subset-fonts.py` 重建四份 WOFF2。`npm run prebuild --workspace @feelcurve/web` 更新源码依赖清单。运行 `npm run typecheck --workspace @feelcurve/web` 和 `npm test --workspace @feelcurve/web`，类型检查和 116 项测试通过。[参数测试](../packages/web/tests/interactive-effects.test.ts)覆盖本批 20 × 5 种技术栈选项 × 3 种提示词版本 × 2 种语言，共 600 种组合，包括非默认参数、单位、链接往返、双语 7 条验收项和改造版有无源码。[边界测试](../packages/web/tests/selection-effects.test.ts)另测色相零点、颜色取整、闰年、计时刻度、图表分界、字素与遮罩方向。
+- 设置 `VERIFY_BASE=http://127.0.0.1:3167`，运行 [verify-xiaxia.mjs](../packages/web/scripts/verify-xiaxia.mjs)。无头 Edge 159 下，390×844 中文浅色模拟触屏开启减少动态效果，操作卡片后打开详情、切换舞台。1366×900 英文深色下刷新并检查鼠标或键盘操作。逐项调到第一个参数上限及 460ms，在新标签页还原并重置。使用测试页内模拟剪贴板检查复制的源码与链接。脚本还检查 320、390、561、821、1201、1440px 六种宽度，已修正多列卡片里的日历等控件裁切。
+- 同一服务下，`node packages/web/scripts/verify-interactive.mjs`、`node packages/web/scripts/verify-scroll.mjs` 和 `node packages/web/scripts/verify-existing-effects.mjs` 均通过。端口 3167 的登录请求受本地 API 跨域限制。未部署，手机真机、读屏软件、系统剪贴板与外部项目尚未验收，保留「待实测」。
+
+- 公开目录返回 50 项。对本批每项请求 `spec.json` 和 `prompt.md`，使用英文 Vue、460ms，确认两处提示词一致且规格均有 7 条验收项。拉绳测试若用单次事件跳过 48px，Edge 模拟触屏偶尔会在下一次点链接时只发出触摸事件，没有 click。改成分 6 次各拉 8px 再松手，连续 4 次进入详情。真机复测时留意快速甩动后立即点击的情况。
+
 ## 后续候选与进度
 
-前面讨论的 20 个是首轮筛选的参考规模，后续按需补充候选。实际新增数量取决于去重和试用结果。以下顺序不改变原路线图的批次。
+候选按交互去重，具体原作与参数见各批次表格。以下顺序不改变原路线图的批次。
 
 | 顺序 | 参考主题 | 建议处理 | 最值得验证的细节 | 进度 |
 | --- | --- | --- | --- | --- |
@@ -94,8 +132,9 @@
 | 4 | [墨滴相连 · 37](https://github.com/xiaxia-motion/xiaxia-motion-library/blob/main/notes/note-37.md) | 合并到 `nav-indicator?ink=1` | 快速切换时指示器跟上最后一次选择 | 已合并，待真机检查 |
 | 5 | [磁吸旋钮 · 34](https://xiaxia-motion.github.io/xiaxia-motion-library/#note=34) | 新增 `magnetic-knob` | 指针跨过角度分界时不跳值，方向键可逐档调节 | 已接入，待真机检查 |
 | 6 | [双环区间 · 33](https://xiaxia-motion.github.io/xiaxia-motion-library/#note=33) | 备选转入 `range-slider` | 双手柄分别可聚焦，最小间距始终有效 | 已接入，待真机检查 |
-| 7 | [伸缩胶囊 · 38](https://xiaxia-motion.github.io/xiaxia-motion-library/#note=38) | 先试计数器的折叠模式 | 数量归零收起时，键盘焦点仍有落点 | 待选 |
-| 8 | [点赞 · 35](https://xiaxia-motion.github.io/xiaxia-motion-library/#note=35)与[开关 · 26](https://xiaxia-motion.github.io/xiaxia-motion-library/#note=26) | 对照 `like-burst` 和 `jelly-toggle`，仅换外观的先留作参考 | 找到新操作或新反馈后再安排 | 暂缓 |
+| 7 | [伸缩胶囊 · 38](https://xiaxia-motion.github.io/xiaxia-motion-library/#note=38) | 沿用备选 `cart-updates`，两行商品独立增减并更新合计 | 数量归零收起时，键盘焦点仍有落点 | 已接入，待真机检查 |
+| 8 | [点赞 · 35](https://xiaxia-motion.github.io/xiaxia-motion-library/#note=35)与[开关 · 26](https://xiaxia-motion.github.io/xiaxia-motion-library/#note=26) | 对照 `like-burst` 和 `jelly-toggle`，仅换外观的先留作参考 | 拉绳灯单独接入，长按连赞待评估 | 部分接入 |
+| 9–26 | 第 39 期选色与其余 14 项 | 见[第三批记录](#第三批--20-项交互) | 逐项复测手势和键盘 | 已接入，待真机检查 |
 
 ### 继续引入
 
@@ -118,3 +157,4 @@
 | 2026-12-27 | 计划草案 | 已核对公开仓库、MIT 许可及现有路线图，尚未接入组件 | 第 38 期「拉动加减」，先补原文件永久链接和依赖清单 |
 | 2026-12-27 | 第一批 · 拖动加减 | 已接入原生组件，见[本地检查记录](#本地检查记录) | 真机与读屏复测，再核对第 33 期弹性滑块 |
 | 2026-12-27 | 第二批 · 第 2 至 6 项 | 新增 4 项，合并 1 项，见[第二批本地检查记录](#第二批本地检查记录) | 真机与读屏复测，再核对第 38 期伸缩胶囊 |
+| 2026-12-28 | 第三批 · 第 7 至 26 项 | 新增 20 项，见[第三批本地检查记录](#第三批本地检查记录) | 真机复测拉绳和环形手势，读屏复测购物车归零焦点。再对照 `LikeBurst.tsx` 评估第 35 期长按连赞 |

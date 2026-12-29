@@ -260,6 +260,23 @@
   transform: scale(calc(var(--preview-scale, 1) * 0.92));
 }
 
+/* At grid breakpoints a 4:3 preview can be shorter than the control. */
+.preview:is(
+  [data-stage="color-fan"],
+  [data-stage="rgb-mixer"],
+  [data-stage="month-picker"],
+  [data-stage="ring-timer"],
+  [data-stage="radial-menu"]
+) {
+  container: control-preview / inline-size;
+}
+
+@container control-preview (width < 288px) {
+  .demo {
+    transform: scale(0.86);
+  }
+}
+
 .replay {
   position: absolute;
   left: 10px;
@@ -400,8 +417,7 @@
   font-size: 13.5px;
 }
 
-.empty button,
-.action {
+.empty button {
   display: inline-flex;
   min-height: 36px;
   align-items: center;
@@ -463,14 +479,6 @@
   font-weight: 500;
 }
 .allLink:hover { color: var(--accent); }
-.action {
-  min-height: 42px;
-  margin-top: 0;
-  padding-inline: 22px;
-  border-radius: 999px;
-  font-size: 14px;
-}
-.action:hover { opacity: 0.85; }
 .list {
   margin-top: 20px;
   scroll-margin-top: 57px;

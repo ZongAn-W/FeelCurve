@@ -475,8 +475,8 @@ function EffectWorkbench({
             <div className={styles.disclosureBody}>
               <p><strong>{t.detail.example}</strong> · {spec.description[locale]}</p>
               <dl className={styles.specGrid}>
-                {specRows.map((row) => (
-                  <div key={row.label}>
+                {specRows.map((row, index) => (
+                  <div key={`${row.label}-${index}`}>
                     <dt>{row.label}</dt>
                     <dd>{row.value}</dd>
                   </div>

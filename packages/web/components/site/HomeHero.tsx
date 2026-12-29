@@ -12,7 +12,6 @@ import { GithubIcon } from "@/components/ui/GithubIcon";
 import { livePromptModules } from "@/content/effects/prompt-modules";
 import type { Locale } from "@/lib/i18n";
 import { REPO_URL } from "@/lib/site-info";
-import { HeroCurve } from "./HeroCurve";
 import styles from "./HomeHero.module.css";
 
 const HeroWorkbench = dynamic(() => import("./HeroWorkbench").then((mod) => mod.HeroWorkbench));
@@ -63,65 +62,41 @@ export function HomeHero() {
           <span>{t.hero.title}</span>
           <span className={styles.titleAccent}>{t.hero.titleAccent}</span>
         </h1>
-        <HeroCurve />
-        <div className={styles.copyCol}>
-          <p className={styles.lead}>{t.hero.lead}</p>
-
-          <div className={styles.actions}>
-            <Link href="/effects" className={styles.primary}>
-              {content.browse}
-            </Link>
-            <Link href={`/effects/${FEATURED}`} className={styles.secondary}>
-              {content.try}
-            </Link>
-            <div className={styles.githubActions}>
-              <a
-                href={REPO_URL + "/issues/new"}
-                className={styles.secondary}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <GithubIcon />
-                {content.issue}
-              </a>
-              <a
-                href={REPO_URL}
-                className={styles.secondary}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden>
-                  <path
-                    d="M8 1.2 10.1 5.6 15 6.3 11.5 9.7 12.3 14.5 8 12.2 3.7 14.5 4.5 9.7 1 6.3 5.9 5.6Z"
-                    stroke="currentColor"
-                    strokeWidth="1.35"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-                {content.star}
-              </a>
-            </div>
+        <div className={styles.actions}>
+          <Link href="/effects" className={styles.primary}>
+            {content.browse}
+          </Link>
+          <Link href={`/effects/${FEATURED}`} className={styles.secondary}>
+            {content.try}
+          </Link>
+          <div className={styles.githubActions}>
+            <a
+              href={REPO_URL + "/issues/new"}
+              className={styles.secondary}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <GithubIcon />
+              {content.issue}
+            </a>
+            <a
+              href={REPO_URL}
+              className={styles.secondary}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden>
+                <path
+                  d="M8 1.2 10.1 5.6 15 6.3 11.5 9.7 12.3 14.5 8 12.2 3.7 14.5 4.5 9.7 1 6.3 5.9 5.6Z"
+                  stroke="currentColor"
+                  strokeWidth="1.35"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              {content.star}
+            </a>
           </div>
         </div>
-
-        <dl className={styles.facts}>
-          <div>
-            <dt>{t.hero.statEffects}</dt>
-            <dd>{livePromptModules.length}</dd>
-          </div>
-          <div>
-            <dt>{t.hero.statStacks}</dt>
-            <dd>4 + Auto</dd>
-          </div>
-          <div>
-            <dt>{t.hero.statVariants}</dt>
-            <dd>3</dd>
-          </div>
-          <div>
-            <dt>{t.hero.statLangs}</dt>
-            <dd>ZH / EN</dd>
-          </div>
-        </dl>
       </div>
     </section>
   );

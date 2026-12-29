@@ -3,6 +3,11 @@ import { defaultParams, normalizeParams, type EffectSpec, type Localized, type P
 export type EffectPreset = { id: string; label: Localized; params: Params };
 type Pair = readonly [EffectPreset, EffectPreset];
 
+const transitionPresets: Pair = [
+  { id: "snappy", label: { zh: "利落", en: "Snappy" }, params: { duration: 100 } },
+  { id: "relaxed", label: { zh: "舒缓", en: "Relaxed" }, params: { duration: 460 } },
+];
+
 // Only the two sets of overrides live here. Card previews have their own settings.
 export const presetOverrides: Record<string, Pair> = {
   "magnetic-button": [
@@ -125,6 +130,26 @@ export const presetOverrides: Record<string, Pair> = {
     { id: "fine", label: { zh: "细调", en: "Fine" }, params: { step: 10 } },
     { id: "coarse", label: { zh: "粗调", en: "Coarse" }, params: { step: 30 } },
   ],
+  "cart-updates": transitionPresets,
+  "color-fan": transitionPresets,
+  "hue-wheel": transitionPresets,
+  "rgb-mixer": transitionPresets,
+  "image-magnifier": transitionPresets,
+  "mood-slider": transitionPresets,
+  "month-picker": transitionPresets,
+  "spring-checkbox": transitionPresets,
+  "ring-timer": transitionPresets,
+  "pull-cord-switch": transitionPresets,
+  "verification-code-input": transitionPresets,
+  "holographic-card": transitionPresets,
+  "trend-inspector": transitionPresets,
+  "character-counter": transitionPresets,
+  "expandable-status-pill": transitionPresets,
+  "image-comparison": transitionPresets,
+  "radial-menu": transitionPresets,
+  "expandable-card": transitionPresets,
+  "directional-reveal": transitionPresets,
+  "expanding-search": transitionPresets,
 };
 
 export function effectPresets(spec: EffectSpec, pair = presetOverrides[spec.slug]): EffectPreset[] {

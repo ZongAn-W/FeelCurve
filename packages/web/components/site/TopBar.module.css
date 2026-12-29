@@ -2,10 +2,32 @@
   position: sticky;
   top: 0;
   z-index: 60;
-  border-bottom: 1px solid var(--border);
-  background: var(--surface-elevated);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+}
+
+.scrolled {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(243, 246, 251, 0.54));
+  backdrop-filter: blur(24px) saturate(170%);
+}
+
+:global([data-theme="dark"]) .scrolled {
+  background: linear-gradient(180deg, rgba(24, 24, 30, 0.64), rgba(10, 10, 13, 0.48));
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .scrolled {
+    background: rgba(245, 247, 251, 0.95);
+  }
+
+  :global([data-theme="dark"]) .scrolled {
+    background: rgba(7, 7, 7, 0.95);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .scrolled {
+    background: var(--bg);
+    backdrop-filter: none;
+  }
 }
 
 .bar {
@@ -193,11 +215,6 @@
 }
 
 /* 21st-inspired compact navigation */
-.header {
-  border-bottom-color: var(--border);
-  background: var(--surface-elevated);
-}
-
 .bar { height: 56px; }
 .compact .bar { height: 52px; }
 .left { gap: 26px; }

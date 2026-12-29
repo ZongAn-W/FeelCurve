@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { ThemeReveal } from "@/components/effects/ThemeReveal";
 import { useAuth } from "@/components/providers/AuthProvider";
 import {
@@ -59,6 +60,7 @@ export function TopBar({
   const { theme, setTheme } = useTheme();
   const { user, loading } = useAuth();
   const pathname = usePathname();
+  const [scrolled, setScrolled] = useState(false);
   const actionHref = homeAction ? "/" : `/effects/${FIRST_EFFECT}`;
   const actionLabel = homeAction ? t.auth.backHome : t.nav.cta;
   const actionShortLabel = homeAction
@@ -81,8 +83,17 @@ export function TopBar({
         ? "浅色模式"
         : "Light mode";
 
+  useEffect(() => {
+    const updateScrolled = () => setScrolled(window.scrollY > 4);
+    updateScrolled();
+    window.addEventListener("scroll", updateScrolled, { passive: true });
+    return () => window.removeEventListener("scroll", updateScrolled);
+  }, [pathname]);
+
   return (
-    <header className={`${styles.header} ${compact ? styles.compact : ""}`}>
+    <header
+      className={`${styles.header} ${compact ? styles.compact : ""} ${scrolled ? styles.scrolled : ""}`}
+    >
       <div className={`shell ${styles.bar}`}>
         <div className={styles.left}>
           <Link href="/" className={styles.brand} aria-label={t.brand}>

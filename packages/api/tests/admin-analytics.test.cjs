@@ -82,7 +82,7 @@ test('admin analytics: permissions, events, totals, history, exports', async (t)
   assert.equal(overview.cumulative.mcpRaw, 4);
   assert.equal(overview.cumulative.favorites, 1);
   assert.equal(overview.cumulative.likes, 1);
-  assert.equal(overview.cumulative.effects, 30);
+  assert.equal(overview.cumulative.effects, 50);
 
   // 2. Register cannot become admin through extra fields; OAuth payloads never set isAdmin.
   const reg = await fetch(base + '/auth/register', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'newbie@example.com', password: 'NewbiePass-123', name: 'New', isAdmin: true }) });

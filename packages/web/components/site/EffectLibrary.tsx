@@ -10,8 +10,9 @@ import {
   getEffectGroup,
   readCatalogParams,
 } from "@/lib/effect-catalog";
-import { EffectGrid } from "./EffectGrid";
 import { useUsageCounts } from "@/lib/prompt-copies";
+import { EffectGrid } from "./EffectGrid";
+import { MagneticButton } from "./MagneticLink";
 import styles from "./EffectLibrary.module.css";
 
 const copy = {
@@ -334,14 +335,12 @@ export function EffectLibrary() {
           </div>
           {visible.length < total && (
             <div className={styles.endRow}>
-              <button
-                className={styles.action}
-                type="button"
-                aria-controls="effect-results"
+              <MagneticButton
+                ariaControls="effect-results"
                 onClick={() => update({ batches: String(batches + 1) })}
               >
                 {content.more}
-              </button>
+              </MagneticButton>
             </div>
           )}
         </div>

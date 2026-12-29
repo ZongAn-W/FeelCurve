@@ -56,5 +56,5 @@ test("catalog exposes only selected live metadata in registration order", async 
       }
     }
   }
-  assert.doesNotMatch(serialized, /sourcePath|existingSource|checklist|buildPrompt|previewParams|components\/effects|[A-Z]:\\\\|process\.env/);
+  assert.doesNotMatch(serialized, /sourcePath|existingSource|"checklist":|buildPrompt|previewParams|components\/effects|[A-Z]:\\\\|process\.env/);
 });

@@ -534,4 +534,344 @@ export const guides: Record<string, EffectGuide> = {
       link("drag-stepper", "按固定数量增减时，单次拖动就能准确改一档。", "Move exactly one step per drag for fixed quantity changes."),
     ],
   },
+  "cart-updates": {
+    scenarios: [
+      copy("咖啡店点单时可以随时补回刚移除的商品。", "Let customers add a removed drink back to a café order."),
+      copy("在套餐页把两种加购项分开计价。", "Price two add-ons separately in a bundle."),
+    ],
+    limit: copy("库存和结算金额仍需服务端确认。", "Confirm inventory and payment totals on the server."),
+    param: "width",
+    tip: copy("加宽胶囊，比较连点时两个按钮的间距。", "Widen the capsule to spread the controls apart for repeated taps."),
+    notes: [
+      copy("两行单价分别为 12 和 8，各限 0–9 件。合计为数量与单价乘积之和，胶囊在 40px 和 width 间切换。", "Price two rows at 12 and 8, with 0–9 units each. Sum price times count and switch each capsule between 40px and width."),
+      copy("归零前把焦点移到同一行加号，保留行和单价。", "Move focus to the same plus before hiding minus. Keep the row and unit price."),
+    ],
+    related: [
+      link("drag-stepper", "横拖直接调整数量。", "Drag to change one quantity."),
+      link("digit-roller", "让合计数字逐位滚动。", "Roll the digits of a total."),
+    ],
+  },
+  "color-fan": {
+    scenarios: [
+      copy("主题编辑器里可以快速比较五种品牌色。", "Compare five brand colors in a theme editor."),
+      copy("给笔记标签选色时显示对应色号。", "Show a hex code when assigning a note color."),
+    ],
+    limit: copy("色卡固定为五张，更多颜色适合网格。", "The fan holds five colors. Use a grid for larger sets."),
+    param: "spread",
+    tip: copy("增大角度，让最外侧两张更容易点到。", "Increase the angle to expose the two outer swatches."),
+    notes: [
+      copy("五个色块共用底部支点，第 i 张从 0 开始旋转 (i − 2) × spread / 4 度，选中后沿自身轴上移 16px。", "Pivot five swatches at the base. Rotate zero-based card i by (i − 2) × spread / 4 degrees and lift the selection 16px along its own axis."),
+      copy("切换时同步更新色号和层级，重复选中同一色卡不叠加位移。", "Update the hex code and stacking order together. Repeated selection never adds displacement."),
+    ],
+    related: [
+      link("hue-wheel", "沿圆环拖动，中心色块和角度一起变化。", "Drag around the ring to change the center color and angle."),
+      link("rgb-mixer", "拖动三条滑轨，色块和十六进制色号同步更新。", "Move three sliders to mix a color and update its hex code."),
+    ],
+  },
+  "hue-wheel": {
+    scenarios: [
+      copy("为插画挑选色相时可以连续跨过红色。", "Sweep through red while choosing a hue for an illustration."),
+      copy("在灯光面板里环绕选择颜色。", "Choose a light color on a circular control."),
+    ],
+    limit: copy("这里只调整色相，饱和度和亮度保持固定。", "Only hue changes. Saturation and lightness stay fixed."),
+    param: "thickness",
+    tip: copy("加宽色环，检查手柄是否仍对准色带中线。", "Widen the ring and check that the handle follows its midpoint."),
+    notes: [
+      copy("以正上方为零，顺时针取 atan2(dx, −dy) 的整度数并对 360 取正余数。环宽为 thickness，中心显示 HSL(hue,82%,52%)。", "Start at the top. Round clockwise atan2(dx, −dy) in degrees modulo 360. Set the ring to thickness and show HSL(hue,82%,52%) in the center."),
+      copy("距中心不足 4px 时保留原角度，松手才提交，Escape 撤销预览。", "Keep the original angle within 4px of center. Commit on release and cancel the preview with Escape."),
+    ],
+    related: [
+      link("rgb-mixer", "拖动三条滑轨，色块和十六进制色号同步更新。", "Move three sliders to mix a color and update its hex code."),
+      link("magnetic-knob", "用有限角度选档。", "Pick a detent within a limited arc."),
+    ],
+  },
+  "rgb-mixer": {
+    scenarios: [
+      copy("设计系统里可以逐个通道微调主题色。", "Fine-tune theme colors one channel at a time."),
+      copy("为图表系列配色时核对色号。", "Check hex values when styling chart series."),
+    ],
+    limit: copy("这里只混合不透明颜色，不能调透明度。", "This mixer handles opaque colors only."),
+    param: "step",
+    tip: copy("把步长设为 1，用方向键逐级比较相邻色值。", "Set the step to 1 to compare adjacent levels with the arrow keys."),
+    notes: [
+      copy("红绿蓝各用一个 0–255 的原生范围输入。每个数值转为两位大写十六进制，按 RGB 顺序拼接，色块渐变到目标色。", "Use three native ranges from 0 to 255. Pad uppercase hex pairs, join in RGB order, and fade the swatch to the target."),
+      copy("拖动精确到 1，键盘越界时截断，其他两个通道保持原值。", "Drag in units of one. Clamp keyboard input and preserve the other channels."),
+    ],
+    related: [
+      link("hue-wheel", "沿圆环拖动，中心色块和角度一起变化。", "Drag around the ring to change the center color and angle."),
+      link("color-fan", "点一张色卡，纸扇绕底部展开，选中的颜色抬起。", "Pick a swatch to lift it above a fan of colors."),
+    ],
+  },
+  "image-magnifier": {
+    scenarios: [
+      copy("从渐变背景中提取按钮配色。", "Sample button colors from a gradient."),
+      copy("为海报挑选局部色调时保留完整画面。", "Keep the whole poster in view while inspecting a detail."),
+    ],
+    limit: copy("示例按渐变公式取色，换成照片后要读取原图像素。", "The demo samples a computed gradient. For photos, read the original pixels."),
+    param: "zoom",
+    tip: copy("放大倍率越高，镜片里覆盖的原图范围越小。", "Higher magnification shows a smaller region in the lens."),
+    notes: [
+      copy("以指针百分比为缩放原点，在半径 38px 的圆内放大 zoom 倍。横向按 sRGB 从 #FFB440 插值到 #5040FF，纵向乘以 1 − y/100 取色。", "Scale by zoom around the pointer percentages inside a 38px radius. Interpolate sRGB from #FFB440 to #5040FF across x and multiply by 1 − y/100."),
+      copy("中心点取整到百分比，松手提交，Escape 或指针取消时还原取色位置。", "Round coordinates to whole percentages. Commit on release and restore the sample on Escape or pointer cancellation."),
+    ],
+    related: [
+      link("image-comparison", "拖动分界线，在彩色原图和黑白版本之间滑动对比。", "Drag the divider to compare a color image with its grayscale version."),
+      link("hue-wheel", "沿圆环拖动，中心色块和角度一起变化。", "Drag around the ring to change the center color and angle."),
+    ],
+  },
+  "mood-slider": {
+    scenarios: [
+      copy("收集一次服务后的五级满意度。", "Collect a five-point satisfaction rating after a service."),
+      copy("记录日记中每天的心情。", "Log a daily mood in a journal."),
+    ],
+    limit: copy("保留数字，避免仅靠表情区分评分。", "Keep the numeric score visible alongside the face."),
+    param: "curve",
+    tip: copy("调大弧度，比较 1 分和 5 分时嘴角变化。", "Increase the depth and compare the expressions at 1 and 5."),
+    notes: [
+      copy("把 1–5 分映射到五种底色。SVG 嘴角固定在 y=53，二次曲线控制点高度为 53 + (评分 − 3) × curve。", "Map scores 1–5 to five fills. Anchor the SVG mouth at y=53 and set the quadratic control point to 53 + (score − 3) × curve."),
+      copy("用原生范围输入提供名称和数值，切换时同步更新分数和表情。", "Expose the label and value through a native range. Keep score and expression in sync."),
+    ],
+    related: [
+      link("elastic-slider", "试试越过端点的弹性反馈。", "Try stretching past an endpoint."),
+      link("spring-checkbox", "勾选任务时方框收缩回弹，对勾随笔画出现。", "Check a task to bounce the box and draw the checkmark."),
+    ],
+  },
+  "month-picker": {
+    scenarios: [
+      copy("预约日期时可以先浏览下个月的空档。", "Browse next month before choosing an appointment date."),
+      copy("查阅日记时保留上次选择的日期。", "Keep a journal date selected while browsing."),
+    ],
+    limit: copy("日历不含时区换算和预约库存。", "The calendar omits time zone conversion and availability checks."),
+    param: "travel",
+    tip: copy("缩短位移，连续翻月时更容易看清日期。", "Reduce travel to keep dates readable during rapid paging."),
+    notes: [
+      copy("用 UTC 年月和月初星期排出 7 列 6 行。翻页时新月份沿对应方向移动 travel 像素，选中日期单独保存为 ISO 日期。", "Use UTC month boundaries and the first weekday for a 7-by-6 grid. Slide the incoming month by travel pixels in the paging direction. Store the selected ISO date separately."),
+      copy("12 月前进到次年 1 月，空白格不可聚焦，翻月不改选中日期。", "Advance from December to January of the next year. Skip empty cells and preserve the selection when paging."),
+    ],
+    related: [
+      link("ring-timer", "转动外圈设定时长，按中央按钮开始或暂停。", "Turn the dial to set a timer and press the center to start or pause."),
+      link("trend-inspector", "沿折线横拖，标记吸附到最近一天并显示读数。", "Drag across the line to inspect the nearest daily value."),
+    ],
+  },
+  "spring-checkbox": {
+    scenarios: [
+      copy("核对发布清单时随时查看完成数。", "Track completion on a publishing checklist."),
+      copy("整理打包清单时逐项勾选。", "Tick off items on a packing list."),
+    ],
+    limit: copy("动态排序时应按任务 ID 保存状态。", "Use stable task IDs when rows can move."),
+    param: "shrink",
+    tip: copy("调大收缩幅度，观察方框回弹时文字是否保持原位。", "Increase compression and check that text stays still during the bounce."),
+    notes: [
+      copy("每行独立存储选中状态，勾选时缩放到 1 − shrink/100，再到 1.08 后复位。SVG 对勾路径从 0 绘到 1。", "Track rows independently. Scale to 1 − shrink/100, then 1.08, then 1. Draw the SVG check from path length 0 to 1."),
+      copy("取消勾选后移除划线，完成数按已选行数重新计算。", "Remove the line on uncheck and recompute the count from checked rows."),
+    ],
+    related: [
+      link("expandable-status-pill", "点开未读胶囊，逐条查看消息，已读后数量递减。", "Expand the pill to read messages and lower the unread count."),
+      link("jelly-toggle", "用单个开关表示两种状态。", "Switch between two states."),
+    ],
+  },
+  "ring-timer": {
+    scenarios: [
+      copy("给专注工作安排一段倒计时。", "Set a countdown for focused work."),
+      copy("为短时练习设定结束时间。", "Time a short practice session."),
+    ],
+    limit: copy("关闭页面后不提供到时提醒。", "There is no alert after the page closes."),
+    param: "step",
+    tip: copy("设为 1 分钟可以更细地安排练习。", "Choose a one-minute step for finer control."),
+    notes: [
+      copy("以顶部为 60 分钟，顺时针将一圈映射到 60 分钟并按 step 取整。圆弧长度按剩余秒数除以 3600 计算。", "Map a clockwise turn to 60 minutes with 60 at the top. Round to step minutes. Divide remaining seconds by 3600 for the arc fraction."),
+      copy("松手重新设定并暂停，Escape 取消。用截止时间校正读数，离屏停更，卸载时清除定时器。", "Release to set and pause or press Escape to cancel. Track a deadline, suspend offscreen updates, and clear timers on teardown."),
+    ],
+    related: [
+      link("magnetic-knob", "用有限角度选档。", "Pick a detent within a limited arc."),
+      link("month-picker", "点箭头翻月，选中的日期在返回时重新亮起。", "Page through months and return to the highlighted date."),
+    ],
+  },
+  "pull-cord-switch": {
+    scenarios: [
+      copy("用拉绳开关预览床头灯的开关状态。", "Preview a bedside lamp with a pull switch."),
+      copy("在阅读器中切换局部照明。", "Toggle local lighting in a reader."),
+    ],
+    limit: copy("只在拉绳把手上接管纵向触摸。", "Capture vertical touches only on the handle."),
+    param: "threshold",
+    tip: copy("增大触发距离，同样下拉 36px 时对比亮灭。", "Raise the threshold and compare the result of the same 36px pull."),
+    notes: [
+      copy("按下时记录起点，绳长增加 clamp(clientY − startY, 0, 70) 像素。松手时位移大于等于 threshold 才翻转灯光。", "Record the press origin. Extend by clamp(clientY − startY, 0, 70) pixels. Toggle only when the final displacement reaches threshold."),
+      copy("拖回阈值内、失焦或 Escape 时收绳，不切换。忽略松手后的合成点击。", "Retract without toggling on retreat, blur, or Escape. Ignore the pointer click after release."),
+    ],
+    related: [
+      link("jelly-toggle", "用单个开关表示两种状态。", "Switch between two states."),
+      link("pull-to-refresh", "在列表顶部用下拉距离判断刷新。", "Apply a pull threshold to list refreshes."),
+    ],
+  },
+  "verification-code-input": {
+    scenarios: [
+      copy("在登录表单中一次粘贴完整的六位数字。", "Paste six digits into a sign-in form in one step."),
+      copy("在配对界面提示还差几位。", "Show how many digits remain during device pairing."),
+    ],
+    limit: copy("填满只表示长度达标，验证结果由服务端返回。", "A full field only indicates length. Validate codes on the server."),
+    param: "lift",
+    tip: copy("把抬升设低，检查填满时是否还看得清数字。", "Lower the lift to keep all six digits legible during completion."),
+    notes: [
+      copy("用一个文本输入接收数字，过滤非 ASCII 数字后保留前六位。用六个等宽格展示，填满后按 duration/5 的间隔依次上移 lift 像素并复位。", "Use one text input. Filter to ASCII digits and keep the first six. Render six equal cells and stagger a lift-pixel bounce by duration/5 on completion."),
+      copy("使用数字键盘提示和可访问名称，退格后取消完成高亮。", "Request a numeric keyboard and provide a label. Clear the completion highlight on backspace."),
+    ],
+    related: [
+      link("character-counter", "输入文字时进度条增长，超过上限显示超出的字数。", "Type to fill a meter and see how many characters exceed the limit."),
+      link("expanding-search", "点放大镜展开输入框，关闭后恢复为图标。", "Select the magnifier to expand a field and close it to restore the icon."),
+    ],
+  },
+  "holographic-card": {
+    scenarios: [
+      copy("给展览电子票加上随手势变化的反光。", "Add responsive foil to a digital exhibition pass."),
+      copy("在会员卡上突出等级徽章。", "Highlight a membership badge on a card."),
+    ],
+    limit: copy("反光仅作装饰，不能用来鉴别票据真伪。", "Decorative foil does not authenticate tickets."),
+    param: "shine",
+    tip: copy("调低反光强度，检查浅色背景上的票面文字。", "Lower the glare and check the pass text on a light background."),
+    notes: [
+      copy("按卡面宽度将横坐标映射到 0–100%，用作双倍宽渐变的位置。反光层透明度为 shine/100，圆章转角为 −2 × (x − 50) 度。", "Map horizontal position to 0–100% across a double-width gradient. Set foil opacity to shine/100 and rotate the seal by −2 × (x − 50) degrees."),
+      copy("移出、取消触摸或失焦后复位，文字层保持静止。", "Reset on exit, touch cancellation, or blur. Keep the text layer still."),
+    ],
+    related: [
+      link("tilt-card", "转动整个卡面。", "Tilt the whole card."),
+      link("spotlight-card", "让局部光斑跟随指针。", "Track the pointer with a spotlight."),
+    ],
+  },
+  "trend-inspector": {
+    scenarios: [
+      copy("在周报里逐日核对访问量。", "Inspect daily visits in a weekly report."),
+      copy("查看最近七天的运动记录。", "Review a week of activity data."),
+    ],
+    limit: copy("横轴假设每天一条数据，缺失日期要先补齐。", "The scale assumes one sample per day. Account for missing dates first."),
+    param: "radius",
+    tip: copy("增大标记半径，确认端点没有被图表裁掉。", "Increase the marker radius and check that both endpoints remain visible."),
+    notes: [
+      copy("在 240×112 的 SVG 中给两侧各留 12 单位。把横坐标映射到 0–6 后四舍五入，圆点半径取 radius，竖线与圆点同移。", "Inset a 240×112 SVG by 12 units per side. Map x to 0–6 and round to the nearest sample. Move a vertical guide with the radius-sized dot."),
+      copy("越界停在首尾，松手选中，Escape 恢复按下前的日期。", "Clamp at both ends. Release to select or press Escape to restore the previous day."),
+    ],
+    related: [
+      link("animated-number", "平滑过渡到新的读数。", "Ease into the next value."),
+      link("month-picker", "点箭头翻月，选中的日期在返回时重新亮起。", "Page through months and return to the highlighted date."),
+    ],
+  },
+  "character-counter": {
+    scenarios: [
+      copy("写个人简介时预估还能输入多少字。", "Check space while writing a profile bio."),
+      copy("发布短评前检查字数。", "Check the length of a short review before posting."),
+    ],
+    limit: copy("字符数与数据库占用的字节数不同。", "A character count cannot predict database storage in bytes."),
+    param: "limit",
+    tip: copy("把上限降到已输入字数以下，检查超出提示。", "Lower the limit below the current count to check the warning."),
+    notes: [
+      copy("用 Intl.Segmenter 的 grapheme 模式计数，进度为 min(1, 字数 / limit)。超出后标记 aria-invalid，保留全文。", "Count graphemes with Intl.Segmenter and set progress to min(1, count / limit). Mark overflow with aria-invalid and preserve the full text."),
+      copy("达到上限仍有效，多一个字符才提示，删回上限后清除错误。", "Allow exactly the limit. Flag one extra character and clear the warning when back at the limit."),
+    ],
+    related: [
+      link("verification-code-input", "输入数字时焦点框前移，第六位填满后依次上跳。", "Type digits to advance the highlight and lift all six on completion."),
+      link("expanding-search", "点放大镜展开输入框，关闭后恢复为图标。", "Select the magnifier to expand a field and close it to restore the icon."),
+    ],
+  },
+  "expandable-status-pill": {
+    scenarios: [
+      copy("在工具栏中快速浏览未读通知。", "Preview unread notifications in a toolbar."),
+      copy("依次处理后台导出完成的提醒。", "Dismiss completed export notices one at a time."),
+    ],
+    limit: copy("实时收件箱需要按消息 ID 同步已读状态。", "Sync read state by message ID for a live inbox."),
+    param: "width",
+    tip: copy("用最长一条消息检查展开宽度，给操作按钮留出空间。", "Check the longest message at the chosen width and leave room for the action."),
+    notes: [
+      copy("从 148×48px 展开到 width × 142px。按消息索引展示下一条，未读数为消息总数减去已读数。", "Expand from 148×48px to width × 142px. Advance the message index and subtract it from the total for the unread count."),
+      copy("读到最后显示全部已读，收起时禁用内部焦点，重复收起不改计数。", "Show an empty state after the last message. Make closed content inert and preserve the count on collapse."),
+    ],
+    related: [
+      link("toast-exit", "让通知自动退场。", "Dismiss a notice automatically."),
+      link("expandable-card", "点按封面，卡片横向展开，标题移到简介上方。", "Press the cover to widen the card and move its title above the summary."),
+    ],
+  },
+  "image-comparison": {
+    scenarios: [
+      copy("检查照片滤镜对同一处细节的影响。", "Compare a photo detail before and after applying a filter."),
+      copy("对照修图前后相同位置的内容。", "Review retouching at the same image coordinates."),
+    ],
+    limit: copy("两张图片应事先对齐并使用相同裁切。", "Align and crop both source images identically first."),
+    param: "size",
+    tip: copy("放大手柄，对比触屏下的可见范围。", "Enlarge the handle to check its footprint on touchscreens."),
+    notes: [
+      copy("两层图像共用尺寸和位置，底层去色，顶层右侧裁去 100% − 当前百分比。分界线使用同一百分比，圆形手柄直径为 size。", "Align equal image layers. Desaturate the base and clip 100% minus the current percentage from the right of the top layer. Center a size-diameter handle on the divider."),
+      copy("横拖时允许纵向滚动，松手保留位置，Escape 和指针取消还原分界线。", "Allow vertical scrolling during horizontal drags. Release to keep the position or restore it on Escape or pointer cancellation."),
+    ],
+    related: [
+      link("image-magnifier", "拖动圆形镜片，放大局部并读取中心色号。", "Drag a lens to magnify a detail and sample its center."),
+      link("elastic-slider", "试试越过端点的弹性反馈。", "Try stretching past an endpoint."),
+    ],
+  },
+  "radial-menu": {
+    scenarios: [
+      copy("在编辑器里集中放置插入素材的操作。", "Group insertion tools in an editor."),
+      copy("给画布留出空间，按需展开快捷入口。", "Keep canvas shortcuts folded until needed."),
+    ],
+    limit: copy("长标签和更多选项适合纵向列表。", "Use a vertical list for longer labels or more choices."),
+    param: "radius",
+    tip: copy("缩小半径时检查相邻按钮的点击区域。", "Reduce the radius and check neighboring hit targets."),
+    notes: [
+      copy("从上方起顺时针放置四个按钮，间隔 90°，中心距为 radius。每项延迟前一项 duration/6，收起时回到原点。", "Place four buttons clockwise from the top at 90° intervals and distance radius. Stagger by duration/6 and collapse back to the origin."),
+      copy("收起时选项不可聚焦，焦点移到组外时自动关闭。", "Make collapsed choices inert and close when focus leaves the group."),
+    ],
+    related: [
+      link("expandable-status-pill", "点开未读胶囊，逐条查看消息，已读后数量递减。", "Expand the pill to read messages and lower the unread count."),
+      link("dock-magnification", "把常用入口排成一行。", "Arrange shortcuts in a row."),
+    ],
+  },
+  "expandable-card": {
+    scenarios: [
+      copy("在旅行列表里就地查看路线简介。", "Preview a route within a travel list."),
+      copy("在作品集缩略图旁显示项目摘要。", "Show a project summary beside its thumbnail."),
+    ],
+    limit: copy("卡片本身是按钮，内部不应再放链接。", "The card is a button. Keep links outside it."),
+    param: "width",
+    tip: copy("按最长的简介调整宽度，确保文字不盖住封面。", "Tune the width against the longest summary to keep it clear of the cover."),
+    notes: [
+      copy("卡片保持 156px 高，宽度从 146px 过渡到 width。封面从 128×102px 变为 84×138px，标题移到右栏并淡入简介。", "Keep the card 156px high and widen from 146px to width. Resize the cover from 128×102px to 84×138px. Shift the title right and fade in the summary."),
+      copy("复用同一封面和标题节点，收起后简介从辅助技术中隐藏。", "Reuse the cover and title nodes. Hide the collapsed description from assistive technology."),
+    ],
+    related: [
+      link("modal-entrance", "打开独立对话框展示长内容。", "Show longer content in a dialog."),
+      link("directional-reveal", "从哪一侧移入，说明层就从哪一侧滑入。", "Enter from any edge to slide the caption in from that side."),
+    ],
+  },
+  "directional-reveal": {
+    scenarios: [
+      copy("在摄影网格里查看作品说明。", "Read captions in a photo grid."),
+      copy("为商品缩略图补充简短信息。", "Show a short note on a product thumbnail."),
+    ],
+    limit: copy("关键信息应常驻卡面或提供可聚焦入口。", "Keep essential information visible or reachable by keyboard."),
+    param: "travel",
+    tip: copy("把行程设为 100%，观察遮罩从边缘直接进入。", "Set travel to 100% so the mask starts at the edge."),
+    notes: [
+      copy("将指针位置归一化为 x、y，从 x、1−x、y、1−y 中找最小值确定左、右、上、下。遮罩沿对应轴移动 travel%，离开时重新计算。", "Normalize the pointer to x and y. Find the minimum of x, 1−x, y, and 1−y for left, right, top, and bottom. Move the mask by travel% and recompute the edge on exit."),
+      copy("触屏点按切换，反向移动时从当前遮罩位置继续。", "Tap to toggle. Reverse an active animation from its current position."),
+    ],
+    related: [
+      link("expandable-card", "点按封面，卡片横向展开，标题移到简介上方。", "Press the cover to widen the card and move its title above the summary."),
+      link("spotlight-card", "让局部光斑跟随指针。", "Track the pointer with a spotlight."),
+    ],
+  },
+  "expanding-search": {
+    scenarios: [
+      copy("给空间有限的工具栏加入搜索。", "Add search to a compact toolbar."),
+      copy("在文档列表里临时输入关键词。", "Enter a temporary query in a document list."),
+    ],
+    limit: copy("示例只处理输入，结果列表由调用方提供。", "The demo handles input only. Supply search results in the host app."),
+    param: "width",
+    tip: copy("用长关键词检查展开宽度和关闭按钮位置。", "Check the open width and close button with a long query."),
+    notes: [
+      copy("外壳从 56px 展开到 width，最大宽度受容器限制。保持同一个搜索输入节点，打开时立即聚焦。", "Expand from 56px to width within the container. Keep a single search input mounted and focus it as soon as it opens."),
+      copy("关闭按钮和 Escape 清空文本，收起后输入框退出 Tab 顺序。", "The close button and Escape clear text. Remove the collapsed field from the tab order."),
+    ],
+    related: [
+      link("character-counter", "输入文字时进度条增长，超过上限显示超出的字数。", "Type to fill a meter and see how many characters exceed the limit."),
+      link("radial-menu", "点开加号，四个素材入口沿圆周向外展开。", "Press plus to spread four media choices around a circle."),
+    ],
+  },
 };

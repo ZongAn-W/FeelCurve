@@ -30,7 +30,13 @@ test("usage rank is stable across batches, filters, and unavailable totals", () 
   }
   assert.deepEqual(results("").slice(0, 5), ["drag-stepper", "nav-indicator", "elastic-slider", "range-slider", "magnetic-button"]);
   assert.deepEqual(results("batches=2").slice(0, 12), results(""));
-  assert.deepEqual(results("q=slider&category=buttons"), ["elastic-slider", "range-slider"]);
+  assert.deepEqual(results("q=slider&category=buttons"), [
+    "elastic-slider",
+    "range-slider",
+    "hue-wheel",
+    "rgb-mixer",
+    "mood-slider",
+  ]);
   const filters = readCatalogParams(new URLSearchParams("sort=uses"));
   assert.deepEqual(getCatalogResults(liveModules, filters, "zh").visible, liveModules.slice(0, 12));
 });

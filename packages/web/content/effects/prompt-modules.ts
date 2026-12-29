@@ -1,3 +1,43 @@
+import { cartUpdatesSpec } from "./cart-updates/spec";
+import { buildCartUpdatesPrompt } from "./cart-updates/prompt";
+import { colorFanSpec } from "./color-fan/spec";
+import { buildColorFanPrompt } from "./color-fan/prompt";
+import { hueWheelSpec } from "./hue-wheel/spec";
+import { buildHueWheelPrompt } from "./hue-wheel/prompt";
+import { rgbMixerSpec } from "./rgb-mixer/spec";
+import { buildRgbMixerPrompt } from "./rgb-mixer/prompt";
+import { imageMagnifierSpec } from "./image-magnifier/spec";
+import { buildImageMagnifierPrompt } from "./image-magnifier/prompt";
+import { moodSliderSpec } from "./mood-slider/spec";
+import { buildMoodSliderPrompt } from "./mood-slider/prompt";
+import { monthPickerSpec } from "./month-picker/spec";
+import { buildMonthPickerPrompt } from "./month-picker/prompt";
+import { springCheckboxSpec } from "./spring-checkbox/spec";
+import { buildSpringCheckboxPrompt } from "./spring-checkbox/prompt";
+import { ringTimerSpec } from "./ring-timer/spec";
+import { buildRingTimerPrompt } from "./ring-timer/prompt";
+import { pullCordSwitchSpec } from "./pull-cord-switch/spec";
+import { buildPullCordSwitchPrompt } from "./pull-cord-switch/prompt";
+import { verificationCodeInputSpec } from "./verification-code-input/spec";
+import { buildVerificationCodeInputPrompt } from "./verification-code-input/prompt";
+import { holographicCardSpec } from "./holographic-card/spec";
+import { buildHolographicCardPrompt } from "./holographic-card/prompt";
+import { trendInspectorSpec } from "./trend-inspector/spec";
+import { buildTrendInspectorPrompt } from "./trend-inspector/prompt";
+import { characterCounterSpec } from "./character-counter/spec";
+import { buildCharacterCounterPrompt } from "./character-counter/prompt";
+import { expandableStatusPillSpec } from "./expandable-status-pill/spec";
+import { buildExpandableStatusPillPrompt } from "./expandable-status-pill/prompt";
+import { imageComparisonSpec } from "./image-comparison/spec";
+import { buildImageComparisonPrompt } from "./image-comparison/prompt";
+import { radialMenuSpec } from "./radial-menu/spec";
+import { buildRadialMenuPrompt } from "./radial-menu/prompt";
+import { expandableCardSpec } from "./expandable-card/spec";
+import { buildExpandableCardPrompt } from "./expandable-card/prompt";
+import { directionalRevealSpec } from "./directional-reveal/spec";
+import { buildDirectionalRevealPrompt } from "./directional-reveal/prompt";
+import { expandingSearchSpec } from "./expanding-search/spec";
+import { buildExpandingSearchPrompt } from "./expanding-search/prompt";
 import { buildScrollTextRevealPrompt } from "./scroll-text-reveal/prompt";
 import { scrollTextRevealSpec } from "./scroll-text-reveal/spec";
 import { buildScrollCardStackPrompt } from "./scroll-card-stack/prompt";
@@ -101,6 +141,26 @@ export const promptModules: PromptModule[] = [
   { spec: pullToRefreshSpec, buildPrompt: buildPullToRefreshPrompt },
   { spec: magneticKnobSpec, buildPrompt: buildMagneticKnobPrompt },
   { spec: rangeSliderSpec, buildPrompt: buildRangeSliderPrompt },
+  { spec: cartUpdatesSpec, buildPrompt: buildCartUpdatesPrompt },
+  { spec: colorFanSpec, buildPrompt: buildColorFanPrompt },
+  { spec: hueWheelSpec, buildPrompt: buildHueWheelPrompt },
+  { spec: rgbMixerSpec, buildPrompt: buildRgbMixerPrompt },
+  { spec: imageMagnifierSpec, buildPrompt: buildImageMagnifierPrompt },
+  { spec: moodSliderSpec, buildPrompt: buildMoodSliderPrompt },
+  { spec: monthPickerSpec, buildPrompt: buildMonthPickerPrompt },
+  { spec: springCheckboxSpec, buildPrompt: buildSpringCheckboxPrompt },
+  { spec: ringTimerSpec, buildPrompt: buildRingTimerPrompt },
+  { spec: pullCordSwitchSpec, buildPrompt: buildPullCordSwitchPrompt },
+  { spec: verificationCodeInputSpec, buildPrompt: buildVerificationCodeInputPrompt },
+  { spec: holographicCardSpec, buildPrompt: buildHolographicCardPrompt },
+  { spec: trendInspectorSpec, buildPrompt: buildTrendInspectorPrompt },
+  { spec: characterCounterSpec, buildPrompt: buildCharacterCounterPrompt },
+  { spec: expandableStatusPillSpec, buildPrompt: buildExpandableStatusPillPrompt },
+  { spec: imageComparisonSpec, buildPrompt: buildImageComparisonPrompt },
+  { spec: radialMenuSpec, buildPrompt: buildRadialMenuPrompt },
+  { spec: expandableCardSpec, buildPrompt: buildExpandableCardPrompt },
+  { spec: directionalRevealSpec, buildPrompt: buildDirectionalRevealPrompt },
+  { spec: expandingSearchSpec, buildPrompt: buildExpandingSearchPrompt },
 ];
 
 // Navigation and search do not need to import the interactive demos.

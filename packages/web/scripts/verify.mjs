@@ -48,6 +48,11 @@ function check(name, ok, detail = "") {
 }
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const waitForAppReady = (page) =>
+  page.waitForFunction(
+    () => document.documentElement.lang === "en",
+    { timeout: 5000 },
+  );
 
 async function waitFor(checkFn, timeout = 5000, interval = 60) {
   const started = Date.now();
@@ -241,6 +246,10 @@ try {
   await page.evaluate(() => localStorage.setItem("fc-locale", "en"));
   await page.reload({ waitUntil: "domcontentloaded" });
   await page.waitForSelector("h1", { timeout: 15000 });
+  await page.waitForFunction(
+    () => document.querySelector("header nav a")?.textContent?.trim() === "Home",
+    { timeout: 5000 },
+  );
 
   // ---------- home structure ----------
   const navOrder = await page.$$eval("header nav a", (links) =>
@@ -298,6 +307,26 @@ try {
     "pull-to-refresh",
     "magnetic-knob",
     "range-slider",
+    "cart-updates",
+    "color-fan",
+    "hue-wheel",
+    "rgb-mixer",
+    "image-magnifier",
+    "mood-slider",
+    "month-picker",
+    "spring-checkbox",
+    "ring-timer",
+    "pull-cord-switch",
+    "verification-code-input",
+    "holographic-card",
+    "trend-inspector",
+    "character-counter",
+    "expandable-status-pill",
+    "image-comparison",
+    "radial-menu",
+    "expandable-card",
+    "directional-reveal",
+    "expanding-search",
   ];
 
   const cardTags = await page.$$eval("[data-effect-card]", (cards) =>
@@ -589,6 +618,7 @@ try {
     { waitUntil: "domcontentloaded" },
   );
   await promptText(page);
+  await page.waitForSelector("[data-retrofit-source]", { timeout: 5000 });
   const sourceMarker =
     "export function ExistingCard() { return <div>SOURCE_MARKER_123</div>; }";
   await page.click("[data-retrofit-source]");
@@ -714,6 +744,7 @@ try {
     waitUntil: "domcontentloaded",
   });
   await promptText(page);
+  await waitForAppReady(page);
   const copyButton = await page.$("[data-copy-status]");
   if (!copyButton) throw new Error("copy button missing");
   await copyButton.click();
@@ -850,19 +881,29 @@ try {
   // Reload to restore the real clipboard before testing reset + refresh.
   await page.reload({ waitUntil: "domcontentloaded" });
   await promptText(page);
+  await waitForAppReady(page);
+  await waitFor(async () => (await promptText(page)).includes("170px"));
   const resetClicked = await clickByText(page, "Reset");
-  await sleep(350);
+  const resetApplied = await waitFor(async () => {
+    const prompt = await promptText(page);
+    const url = await page.evaluate(() => location.href);
+    return prompt.includes("140px") && url.includes("radius=140");
+  });
   const resetPrompt = await promptText(page);
   const resetUrl = await page.evaluate(() => location.href);
   check(
     "reset writes default params back to the URL",
     resetClicked &&
+      resetApplied &&
       resetPrompt.includes("140px") &&
       resetUrl.includes("radius=140") &&
       resetUrl.includes("stack=vue") &&
       resetUrl.includes("variant=retrofit"),
   );
   await page.reload({ waitUntil: "domcontentloaded" });
+  await promptText(page);
+  await waitForAppReady(page);
+  await waitFor(async () => (await promptText(page)).includes("140px"));
   const refreshedPrompt = await promptText(page);
   const refreshedUrl = await page.evaluate(() => location.href);
   check(

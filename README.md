@@ -37,12 +37,12 @@
 
 点击名称进入工作台，无需登录就能调参、查看源码或复制中英文提示词。完整版会写明文件范围，并附上 7 项验收清单。
 
-| 分类 | 30 个可试玩的动效 |
+| 分类 | 50 个可试玩的动效 |
 | --- | --- |
-| **按钮与开关** | [磁吸按钮](https://feelcurve.com/effects/magnetic-button) · [液态玻璃按钮](https://feelcurve.com/effects/liquid-glass-button) · [提交按钮三段变形](https://feelcurve.com/effects/submit-button) · [果冻开关](https://feelcurve.com/effects/jelly-toggle) · [长按确认删除](https://feelcurve.com/effects/hold-to-delete) · [弹性滑块](https://feelcurve.com/effects/elastic-slider) · [磁吸旋钮](https://feelcurve.com/effects/magnetic-knob) · [双环区间](https://feelcurve.com/effects/range-slider) |
-| **文字与数字** | [文字逐字浮现](https://feelcurve.com/effects/staggered-text) · [数字滚动](https://feelcurve.com/effects/animated-number) · [数字滚轴](https://feelcurve.com/effects/digit-roller) · [文字解码](https://feelcurve.com/effects/text-scramble) · [拖动加减](https://feelcurve.com/effects/drag-stepper) |
-| **内容与反馈** | [骨架屏流光](https://feelcurve.com/effects/skeleton-shimmer) · [列表错落入场](https://feelcurve.com/effects/stagger-list) · [浮层退场](https://feelcurve.com/effects/toast-exit) · [点赞粒子爆发](https://feelcurve.com/effects/like-burst) |
-| **卡片与布局** | [光斑卡片](https://feelcurve.com/effects/spotlight-card) · [导航滑动指示条](https://feelcurve.com/effects/nav-indicator)（[墨滴相连预设](https://feelcurve.com/effects/nav-indicator?ink=1)） · [弹窗入场](https://feelcurve.com/effects/modal-entrance) · [圆形主题揭示](https://feelcurve.com/effects/theme-reveal) · [3D 倾斜卡片](https://feelcurve.com/effects/tilt-card) · [Dock 图标放大](https://feelcurve.com/effects/dock-magnification) · [堆叠卡片滑动](https://feelcurve.com/effects/swipe-stack) |
+| **按钮与开关** | [磁吸按钮](https://feelcurve.com/effects/magnetic-button) · [液态玻璃按钮](https://feelcurve.com/effects/liquid-glass-button) · [提交按钮三段变形](https://feelcurve.com/effects/submit-button) · [果冻开关](https://feelcurve.com/effects/jelly-toggle) · [长按确认删除](https://feelcurve.com/effects/hold-to-delete) · [弹性滑块](https://feelcurve.com/effects/elastic-slider) · [磁吸旋钮](https://feelcurve.com/effects/magnetic-knob) · [双环区间](https://feelcurve.com/effects/range-slider) · [色相圆环](https://feelcurve.com/effects/hue-wheel) · [三色混合器](https://feelcurve.com/effects/rgb-mixer) · [心情滑块](https://feelcurve.com/effects/mood-slider) · [拉绳灯开关](https://feelcurve.com/effects/pull-cord-switch) |
+| **文字与数字** | [文字逐字浮现](https://feelcurve.com/effects/staggered-text) · [数字滚动](https://feelcurve.com/effects/animated-number) · [数字滚轴](https://feelcurve.com/effects/digit-roller) · [文字解码](https://feelcurve.com/effects/text-scramble) · [拖动加减](https://feelcurve.com/effects/drag-stepper) · [购物车数量更新](https://feelcurve.com/effects/cart-updates) · [验证码输入框](https://feelcurve.com/effects/verification-code-input) · [多行字数反馈](https://feelcurve.com/effects/character-counter) · [搜索框展开](https://feelcurve.com/effects/expanding-search) |
+| **内容与反馈** | [骨架屏流光](https://feelcurve.com/effects/skeleton-shimmer) · [列表错落入场](https://feelcurve.com/effects/stagger-list) · [浮层退场](https://feelcurve.com/effects/toast-exit) · [点赞粒子爆发](https://feelcurve.com/effects/like-burst) · [弹性复选框](https://feelcurve.com/effects/spring-checkbox) · [环形计时器](https://feelcurve.com/effects/ring-timer) · [趋势图查数](https://feelcurve.com/effects/trend-inspector) · [展开式通知胶囊](https://feelcurve.com/effects/expandable-status-pill) |
+| **卡片与布局** | [光斑卡片](https://feelcurve.com/effects/spotlight-card) · [导航滑动指示条](https://feelcurve.com/effects/nav-indicator)（[墨滴相连预设](https://feelcurve.com/effects/nav-indicator?ink=1)） · [弹窗入场](https://feelcurve.com/effects/modal-entrance) · [圆形主题揭示](https://feelcurve.com/effects/theme-reveal) · [3D 倾斜卡片](https://feelcurve.com/effects/tilt-card) · [Dock 图标放大](https://feelcurve.com/effects/dock-magnification) · [堆叠卡片滑动](https://feelcurve.com/effects/swipe-stack) · [纸扇色卡](https://feelcurve.com/effects/color-fan) · [图片放大镜](https://feelcurve.com/effects/image-magnifier) · [翻月日历](https://feelcurve.com/effects/month-picker) · [全息镭射卡片](https://feelcurve.com/effects/holographic-card) · [图片对比滑块](https://feelcurve.com/effects/image-comparison) · [径向菜单](https://feelcurve.com/effects/radial-menu) · [卡片展开详情](https://feelcurve.com/effects/expandable-card) · [方向揭幕](https://feelcurve.com/effects/directional-reveal) |
 | **滚动动效** | [滚动文字点亮](https://feelcurve.com/effects/scroll-text-reveal) · [滚动卡片层叠](https://feelcurve.com/effects/scroll-card-stack) · [多层滚动视差](https://feelcurve.com/effects/scroll-parallax) · [滚动缩放图片](https://feelcurve.com/effects/scroll-image-zoom) · [隐藏式导航栏](https://feelcurve.com/effects/auto-hide-nav) · [下拉刷新](https://feelcurve.com/effects/pull-to-refresh) |
 
 ## 编程助手读取动效
@@ -241,7 +241,7 @@ npm test --workspace @feelcurve/web
 │   ├── web/                  # Next.js 16 + React 19 + Tailwind CSS v4 + Motion
 │   │   ├── app/(site)/       # 站点路由（首页、详情工作台、登录注册、隐私页）
 │   │   ├── app/api/health/   # 只读健康检查接口 GET /api/health
-│   │   ├── components/       # 页面组件、详情工作台与 30 个真实动效源码
+│   │   ├── components/       # 页面组件、详情工作台与 50 个真实动效源码
 │   │   ├── content/effects/  # 动效规格、参数常量、提示词生成器与注册表
 │   │   ├── lib/              # 分类检索、URL 参数序列化、i18n、埋点与剪贴板工具
 │   │   ├── public/demos/     # 首页演示视频（4 套 mp4 + WebP 海报）
@@ -287,7 +287,9 @@ npm test --workspace @feelcurve/web
 
 ### 浏览器端验收（历史脚本）
 
-仓库还保留一份针对早期页面结构编写的浏览器回归脚本 `packages/web/scripts/verify.mjs`，使用仓库已安装的 `puppeteer-core` 驱动本机无头 Chrome / Edge。它覆盖首页结构与效果库卡片、键盘可达性、详情页滑块与提示词同步、复制与导出下载、分享链接、源码 / 改造版、390×844 触屏视口，以及全部 30 个详情页的 Demo 与提示词渲染。每项输出 `PASS` / `FAIL`，末尾汇总通过数，存在失败项时以非零状态码退出。
+第三批夏夏动效的 20 项卡片与详情检查可运行 `node packages/web/scripts/verify-xiaxia.mjs`。用 `VERIFY_BASE` 指定本地服务地址，默认端口为 3100。来源和验收样例见[引入计划](docs/xiaxia-motion-plan.md)。
+
+仓库还保留一份针对早期页面结构编写的浏览器回归脚本 `packages/web/scripts/verify.mjs`，使用仓库已安装的 `puppeteer-core` 驱动本机无头 Chrome / Edge。它覆盖首页结构与效果库卡片、键盘可达性、详情页滑块与提示词同步、复制与导出下载、分享链接、源码 / 改造版、390×844 触屏视口，以及全部 50 个详情页的 Demo 与提示词渲染。每项输出 `PASS` / `FAIL`，末尾汇总通过数，存在失败项时以非零状态码退出。
 
 > **注意**：该脚本尚未适配当前页面结构，部分断言已经过时，例如要求顶部导航为 `Method` 在 `Effects` 之前、导航字体族包含 `SF Pro Text`。在当前版本上运行会出现 FAIL，因此暂时不能作为通过门禁，只适合作为交互检查项参考或迁移起点。
 
