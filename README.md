@@ -380,4 +380,4 @@ python packages/web/scripts/subset-fonts.py
 
 ## 许可
 
-代码采用 [AGPL-3.0](LICENSE)。提示词、文档等文字内容采用 [CC BY 4.0](LICENSE-CONTENT-CC-BY-4.0)。
+代码采用 [FeelCurve License 1.0](LICENSE)。个人项目和客户项目都能免费使用，也可以修改后随项目分发，包括商用。不能单独出售动效本身，不能移除版权声明，也不能镜像本站或仓库。复制源码时请保留版权声明和许可证引用。提示词、文档等文字内容采用 [CC BY 4.0](LICENSE-CONTENT-CC-BY-4.0)。

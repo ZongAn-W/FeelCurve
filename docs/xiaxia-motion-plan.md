@@ -23,7 +23,7 @@
 
 - 每项记录作者、期数、原作名、原文件永久链接（含提交 SHA）、许可证、复用范围和对应的 FeelCurve 路径。先看原作是否依赖额外的字体、图片、音乐或第三方代码。
 - 复用上游代码时，保留 `Copyright (c) 2026 夏夏的AI灵感` 和完整的 [MIT 许可文本](https://github.com/xiaxia-motion/xiaxia-motion-library/blob/main/LICENSE)，包括免责声明。检查仓库、详情页可复制源码和独立下载包，确保用户单独取得代码时也能拿到声明。只放作者链接不够。
-- FeelCurve 自有代码沿用 [AGPL-3.0](../LICENSE)，自写提示词和文档沿用 [CC BY 4.0](../LICENSE-CONTENT-CC-BY-4.0)。按实际行为重写提示词。第三方素材单独核对，许可不明时只链接原作。
+- FeelCurve 自有代码遵循 [FeelCurve License 1.0](../LICENSE)，自写提示词和文档沿用 [CC BY 4.0](../LICENSE-CONTENT-CC-BY-4.0)。按实际行为重写提示词。第三方素材单独核对，许可不明时只链接原作。
 - [个人站](https://xiaxialab.com/)的 4,818 组组件不默认纳入。截图中的「10 种选色 UI」当时未在公开仓库找到对应版本。第 39 期现已公开，本批选取其中四种不同的选色方式。
 
 ## 试点任务 · 拖动加减
