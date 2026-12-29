@@ -259,6 +259,9 @@ class ServerUpdateTests(unittest.TestCase):
             target = self.deploy_root / name
             (target / "marker").mkdir(parents=True)
             (target / "marker/state").write_text(name)
+        old_release = self.deploy_root / "feelcurve-release-20261209-100000-stale"
+        (old_release / "marker").mkdir(parents=True)
+        (old_release / "marker/state").write_text("stale staging release")
         for name in old_upload_names:
             target = self.upload_root / name
             target.mkdir()
@@ -271,6 +274,7 @@ class ServerUpdateTests(unittest.TestCase):
         self.assertTrue((self.deploy_root / "feelcurve-backup-20261229-120000-test").is_dir())
         self.assertFalse((self.deploy_root / "feelcurve-backup-20261210-100000-old1").exists())
         self.assertFalse((self.deploy_root / "feelcurve-backup-20261211-100000-old2").exists())
+        self.assertFalse(old_release.exists())
 
         self.assertTrue((self.deploy_root / "feelcurve-failed-20261211-100000-old2").is_dir())
         self.assertTrue((self.deploy_root / "feelcurve-failed-20261212-100000-old3").is_dir())
@@ -284,13 +288,16 @@ class ServerUpdateTests(unittest.TestCase):
 
     def test_failed_update_does_not_prune_artifacts(self):
         old_backup = self.deploy_root / "feelcurve-backup-20261210-100000-old"
+        old_release = self.deploy_root / "feelcurve-release-20261210-100000-stale"
         old_upload = self.upload_root / "20261210-100000-old"
         old_backup.mkdir()
+        old_release.mkdir()
         old_upload.mkdir()
 
         result = self.run_update("health-fail")
         self.assertNotEqual(result.returncode, 0)
         self.assertTrue(old_backup.is_dir())
+        self.assertTrue(old_release.is_dir())
         self.assertTrue(old_upload.is_dir())
 
     def test_ci_failure_keeps_old_site(self):
