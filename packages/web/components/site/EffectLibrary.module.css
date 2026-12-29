@@ -266,7 +266,19 @@
   [data-stage="rgb-mixer"],
   [data-stage="month-picker"],
   [data-stage="ring-timer"],
-  [data-stage="radial-menu"]
+  [data-stage="radial-menu"],
+  [data-stage="spring-bottom-sheet"],
+  [data-stage="spring-carousel"],
+  [data-stage="accordion"],
+  [data-stage="mesh-gradient"],
+  [data-stage="aurora-background"],
+  [data-stage="particle-network"],
+  [data-stage="spotlight-grid"],
+  [data-stage="ripple-distortion"],
+  [data-stage="swipe-to-delete"],
+  [data-stage="scroll-progress-line"],
+  [data-stage="scroll-velocity-skew"],
+  [data-stage="scroll-curtain-reveal"]
 ) {
   container: control-preview / inline-size;
 }

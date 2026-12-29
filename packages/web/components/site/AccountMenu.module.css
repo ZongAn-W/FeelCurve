@@ -6,17 +6,17 @@
 
 .trigger {
   display: inline-flex;
-  height: 32px;
+  height: 30px;
   align-items: center;
   gap: 5px;
-  border-radius: var(--radius-xs);
+  border-radius: 6px;
   padding: 0 6px;
   color: var(--ink);
   transition: background-color 140ms ease;
 }
 
 .trigger:hover {
-  background: var(--surface-subtle);
+  background: var(--surface-hover);
 }
 
 .avatar {

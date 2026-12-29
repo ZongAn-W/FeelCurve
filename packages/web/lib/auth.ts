@@ -94,11 +94,48 @@ export async function registerUser(input: {
   email: string;
   password: string;
   name?: string;
+  code: string;
 }): Promise<AuthUser> {
   return requestUser("/register", {
     method: "POST",
     body: JSON.stringify(input),
   });
+}
+
+async function postAuthAction(
+  path: string,
+  body: Record<string, string>,
+): Promise<void> {
+  const response = await fetch(AUTH_BASE + path, {
+    method: "POST",
+    credentials: "include",
+    cache: "no-store",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!response.ok) {
+    throw await readError(response);
+  }
+}
+
+export async function sendRegisterCode(email: string): Promise<void> {
+  await postAuthAction("/register/code", { email });
+}
+
+export async function sendPasswordResetCode(email: string): Promise<void> {
+  await postAuthAction("/password/forgot", { email });
+}
+
+export async function resetPassword(input: {
+  email: string;
+  code: string;
+  newPassword: string;
+}): Promise<void> {
+  await postAuthAction("/password/reset", input);
+}
+
+export function isPlausibleEmail(value: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 }
 
 export async function logoutUser(): Promise<void> {
@@ -118,12 +155,24 @@ export function githubLoginUrl(nextPath: string): string {
   return AUTH_BASE + "/github?next=" + encodeURIComponent(next);
 }
 
+export function githubLinkUrl(nextPath: string): string {
+  const next = nextPath.startsWith("/") ? nextPath : "/account";
+  return AUTH_BASE + "/github/link?next=" + encodeURIComponent(next);
+}
+
+export async function updatePassword(input: {
+  currentPassword?: string;
+  newPassword: string;
+}): Promise<AuthUser> {
+  return requestUser("/password", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
 export async function changePassword(
   currentPassword: string,
   newPassword: string,
 ): Promise<AuthUser> {
-  return requestUser("/password", {
-    method: "POST",
-    body: JSON.stringify({ currentPassword, newPassword }),
-  });
+  return updatePassword({ currentPassword, newPassword });
 }

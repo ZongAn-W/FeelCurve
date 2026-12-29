@@ -14,6 +14,27 @@ import { DOCK, DOCK_GAP } from "../content/effects/dock-magnification/constants"
 import { promptModules } from "../content/effects/prompt-modules";
 import { PROMPT_STACKS, VARIANTS, type Params } from "../content/effects/types";
 import { readEffectPageState, writeEffectSearch } from "../lib/effect-url";
+import { recentVelocity } from "../components/effects/interaction-math";
+
+test("drag velocity uses only recent movement and drops to zero after a held pause", () => {
+  const moving = [
+    { value: 0, time: 0 },
+    { value: 30, time: 40 },
+    { value: 65, time: 80 },
+  ];
+  assert.equal(recentVelocity(moving, 90, 3), 65 / 80);
+  assert.equal(
+    recentVelocity([...moving, { value: 65, time: 300 }], 90, 3),
+    0,
+  );
+  assert.ok(
+    Math.abs(
+      recentVelocity([...moving, { value: 65, time: 100 }], 90, 3) -
+        (65 - 30) / 60,
+    ) < 1e-9,
+  );
+  assert.equal(recentVelocity([{ value: 0, time: 0 }], 90, 3), 0);
+});
 
 test("tilt maps each half-axis symmetrically and clamps outside the fixed hit area", () => {
   assert.deepEqual(

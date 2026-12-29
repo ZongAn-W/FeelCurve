@@ -96,6 +96,13 @@ export function AccountMenu({ user }: { user: AuthUser }) {
           </div>
           <div className={styles.separator} />
           <Link
+            href="/account"
+            onClick={() => setOpen(false)}
+            className={styles.item}
+          >
+            {t.account.title}
+          </Link>
+          <Link
             href="/favorites"
             onClick={() => setOpen(false)}
             className={styles.item}

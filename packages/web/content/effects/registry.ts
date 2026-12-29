@@ -50,6 +50,56 @@ import { textScramble } from "./text-scramble";
 import { themeReveal } from "./theme-reveal";
 import { tiltCard } from "./tilt-card";
 import { toastExit } from "./toast-exit";
+import { springBottomSheet } from "./spring-bottom-sheet";
+import { reorderList } from "./reorder-list";
+import { accordion } from "./accordion";
+import { springCarousel } from "./spring-carousel";
+import { copyConfirmation } from "./copy-confirmation";
+import { uploadProgress } from "./upload-progress";
+import { inputErrorShake } from "./input-error-shake";
+import { flyToCart } from "./fly-to-cart";
+import { gooeyMenu } from "./gooey-menu";
+import { movingBorderButton } from "./moving-border-button";
+import { meshGradient } from "./mesh-gradient";
+import { auroraBackground } from "./aurora-background";
+import { particleNetwork } from "./particle-network";
+import { spotlightGrid } from "./spotlight-grid";
+import { rippleDistortion } from "./ripple-distortion";
+import { slideToConfirm } from "./slide-to-confirm";
+import { adaptiveDropdown } from "./adaptive-dropdown";
+import { animatedTagInput } from "./animated-tag-input";
+import { particleText } from "./particle-text";
+import { variableFontHover } from "./variable-font-hover";
+import { elasticTabs } from "./elastic-tabs";
+import { segmentedSlider } from "./segmented-slider";
+import { drawCheckbox } from "./draw-checkbox";
+import { radialProgress } from "./radial-progress";
+import { cornerPeel } from "./corner-peel";
+import { swipeToDelete } from "./swipe-to-delete";
+import { cursorTrail } from "./cursor-trail";
+import { flipCardReveal } from "./flip-card-reveal";
+import { confettiBurst } from "./confetti-burst";
+import { progressSteps } from "./progress-steps";
+import { gradientTextSweep } from "./gradient-text-sweep";
+import { typewriterDialog } from "./typewriter-dialog";
+import { splitFlapBoard } from "./split-flap-board";
+import { clipRevealHeadline } from "./clip-reveal-headline";
+import { cursorInvertText } from "./cursor-invert-text";
+import { movingUnderlineLinks } from "./moving-underline-links";
+import { rotatingWordSlot } from "./rotating-word-slot";
+import { textStickerHighlight } from "./text-sticker-highlight";
+import { springTooltip } from "./spring-tooltip";
+import { masonryFilter } from "./masonry-filter";
+import { scrollProgressLine } from "./scroll-progress-line";
+import { scrollVelocitySkew } from "./scroll-velocity-skew";
+import { scrollGalleryDrift } from "./scroll-gallery-drift";
+import { scrollCurtainReveal } from "./scroll-curtain-reveal";
+import { scrollNumberSteps } from "./scroll-number-steps";
+import { scrollSquiggleProgress } from "./scroll-squiggle-progress";
+import { animatedPlanCards } from "./animated-plan-cards";
+import { progressiveImageBlur } from "./progressive-image-blur";
+import { expandingPanels } from "./expanding-panels";
+import { floatingLabelInput } from "./floating-label-input";
 import type { EffectModule } from "./types";
 
 export const effectModules: EffectModule[] = [
@@ -103,6 +153,56 @@ export const effectModules: EffectModule[] = [
   expandableCard,
   directionalReveal,
   expandingSearch,
+  springBottomSheet,
+  reorderList,
+  accordion,
+  springCarousel,
+  copyConfirmation,
+  uploadProgress,
+  inputErrorShake,
+  flyToCart,
+  gooeyMenu,
+  movingBorderButton,
+  meshGradient,
+  auroraBackground,
+  particleNetwork,
+  spotlightGrid,
+  rippleDistortion,
+  slideToConfirm,
+  adaptiveDropdown,
+  animatedTagInput,
+  particleText,
+  variableFontHover,
+  elasticTabs,
+  segmentedSlider,
+  drawCheckbox,
+  radialProgress,
+  cornerPeel,
+  swipeToDelete,
+  cursorTrail,
+  flipCardReveal,
+  confettiBurst,
+  progressSteps,
+  gradientTextSweep,
+  typewriterDialog,
+  splitFlapBoard,
+  clipRevealHeadline,
+  cursorInvertText,
+  movingUnderlineLinks,
+  rotatingWordSlot,
+  textStickerHighlight,
+  springTooltip,
+  masonryFilter,
+  scrollProgressLine,
+  scrollVelocitySkew,
+  scrollGalleryDrift,
+  scrollCurtainReveal,
+  scrollNumberSteps,
+  scrollSquiggleProgress,
+  animatedPlanCards,
+  progressiveImageBlur,
+  expandingPanels,
+  floatingLabelInput,
 ];
 
 // Fail at import time (dev and production build) if the two lists drift.

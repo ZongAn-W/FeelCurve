@@ -9,10 +9,13 @@ import { ConfigService } from "@nestjs/config";
 import { JwtService } from "@nestjs/jwt";
 import type { User } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import type { Request } from "express";
 import { PrismaService } from "../prisma/prisma.service";
 import type { PublicUser, SessionResult } from "./auth.types";
 import type { LoginDto } from "./dto/login.dto";
 import type { RegisterDto } from "./dto/register.dto";
+import { EmailCodeService } from "./email-code.service";
+import { readVerifiedSession } from "./session";
 
 const BCRYPT_ROUNDS = 12;
 // 固定假哈希：邮箱不存在时也执行一次 compare，避免通过响应时间枚举账号。
@@ -62,7 +65,24 @@ export class AuthService {
     private readonly prisma: PrismaService,
     private readonly jwt: JwtService,
     private readonly config: ConfigService,
+    private readonly emailCodes: EmailCodeService,
   ) {}
+
+  async sendRegisterCode(emailInput: string): Promise<void> {
+    const email = emailInput.trim().toLowerCase();
+    const existing = await this.prisma.user.findUnique({ where: { email } });
+    if (existing) {
+      throw new ConflictException("EMAIL_TAKEN");
+    }
+    await this.emailCodes.send(email, "register");
+  }
+
+  async sendPasswordResetCode(emailInput: string): Promise<void> {
+    const email = emailInput.trim().toLowerCase();
+    const user = await this.prisma.user.findUnique({ where: { email } });
+    if (!user) return;
+    await this.emailCodes.send(email, "reset");
+  }
 
   async register(dto: RegisterDto): Promise<SessionResult> {
     const email = dto.email.trim().toLowerCase();
@@ -70,6 +90,7 @@ export class AuthService {
     if (existing) {
       throw new ConflictException("EMAIL_TAKEN");
     }
+    await this.emailCodes.verify(email, "register", dto.code);
 
     const password = await bcrypt.hash(dto.password, BCRYPT_ROUNDS);
     try {
@@ -89,6 +110,24 @@ export class AuthService {
       }
       throw error;
     }
+  }
+
+  async resetPassword(
+    emailInput: string,
+    code: string,
+    newPassword: string,
+  ): Promise<void> {
+    const email = emailInput.trim().toLowerCase();
+    const user = await this.prisma.user.findUnique({ where: { email } });
+    if (!user) throw new BadRequestException("CODE_INVALID");
+
+    await this.emailCodes.verify(email, "reset", code);
+    const password = await bcrypt.hash(newPassword, BCRYPT_ROUNDS);
+    // Resetting a password signs out every device that held an older cookie.
+    await this.prisma.user.update({
+      where: { id: user.id },
+      data: { password, sessionVersion: { increment: 1 } },
+    });
   }
 
   async login(dto: LoginDto): Promise<SessionResult> {
@@ -144,18 +183,12 @@ export class AuthService {
     });
 
     if (byEmail) {
-      if (byEmail.githubId && byEmail.githubId !== profile.id) {
+      // 本地注册不验证邮箱归属，不能凭 GitHub 返回的同名邮箱接管已有账号。
+      // 已有账号必须先登录，再在账号设置中主动关联 GitHub。
+      if (byEmail.githubId) {
         throw new ConflictException("GITHUB_ALREADY_LINKED");
       }
-      user = await this.prisma.user.update({
-        where: { id: byEmail.id },
-        data: {
-          githubId: profile.id,
-          name: byEmail.name ?? profile.name,
-          avatarUrl: profile.avatarUrl,
-        },
-      });
-      return this.issueSession(user);
+      throw new ConflictException("GITHUB_LINK_REQUIRED");
     }
 
     try {
@@ -176,6 +209,16 @@ export class AuthService {
         where: { githubId: profile.id },
       });
       if (!user) {
+        const existingEmail = await this.prisma.user.findUnique({
+          where: { email: profile.email },
+        });
+        if (existingEmail) {
+          throw new ConflictException(
+            existingEmail.githubId
+              ? "GITHUB_ALREADY_LINKED"
+              : "GITHUB_LINK_REQUIRED",
+          );
+        }
         throw new ConflictException("GITHUB_LINK_FAILED");
       }
     }
@@ -183,11 +226,62 @@ export class AuthService {
     return this.issueSession(user);
   }
 
-  async changePassword(userId: string, currentPassword: string, newPassword: string): Promise<SessionResult> {
+  async linkGithub(userId: string, code: string): Promise<PublicUser> {
+    const profile = await this.fetchGithubProfile(code, false);
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
-    if (!user?.password) throw new BadRequestException("PASSWORD_NOT_SET");
-    const matches = await bcrypt.compare(currentPassword, user.password);
-    if (!matches) throw new UnauthorizedException("INVALID_CURRENT_PASSWORD");
+    if (!user) throw new UnauthorizedException("UNAUTHENTICATED");
+
+    if (user.githubId) {
+      if (user.githubId === profile.id) return this.toPublicUser(user);
+      throw new ConflictException("GITHUB_ALREADY_LINKED");
+    }
+
+    const linked = await this.prisma.user.findUnique({
+      where: { githubId: profile.id },
+    });
+    if (linked && linked.id !== user.id) {
+      throw new ConflictException("GITHUB_ALREADY_LINKED");
+    }
+
+    try {
+      const updated = await this.prisma.user.update({
+        where: { id: user.id },
+        data: {
+          githubId: profile.id,
+          name: user.name ?? profile.name,
+          avatarUrl: profile.avatarUrl,
+        },
+      });
+      return this.toPublicUser(updated);
+    } catch (error) {
+      if (isUniqueConstraintError(error)) {
+        throw new ConflictException("GITHUB_ALREADY_LINKED");
+      }
+      throw error;
+    }
+  }
+
+  async sessionUserId(request: Request): Promise<string | null> {
+    const session = await readVerifiedSession(request, this.jwt, this.prisma);
+    return session?.userId ?? null;
+  }
+
+  async changePassword(
+    userId: string,
+    currentPassword: string | undefined,
+    newPassword: string,
+  ): Promise<SessionResult> {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) throw new UnauthorizedException("UNAUTHENTICATED");
+
+    if (user.password) {
+      if (!currentPassword) {
+        throw new BadRequestException("CURRENT_PASSWORD_REQUIRED");
+      }
+      const matches = await bcrypt.compare(currentPassword, user.password);
+      if (!matches) throw new UnauthorizedException("INVALID_CURRENT_PASSWORD");
+    }
+
     const password = await bcrypt.hash(newPassword, BCRYPT_ROUNDS);
     // Incrementing sessionVersion invalidates every older cookie immediately.
     const updated = await this.prisma.user.update({
@@ -223,7 +317,10 @@ export class AuthService {
     return { clientId, clientSecret };
   }
 
-  private async fetchGithubProfile(code: string): Promise<GithubProfile> {
+  private async fetchGithubProfile(
+    code: string,
+    requireEmail = true,
+  ): Promise<GithubProfile> {
     const { clientId, clientSecret } = this.getGithubCredentials();
 
     const tokenResponse = await fetch(
@@ -270,25 +367,27 @@ export class AuthService {
     const githubUser = (await userResponse.json()) as GithubUserResponse;
 
     let email: string | null = null;
-    try {
-      const emailsResponse = await fetch(
-        "https://api.github.com/user/emails",
-        { headers },
-      );
-      if (emailsResponse.ok) {
-        const emails = (await emailsResponse.json()) as GithubEmail[];
-        if (Array.isArray(emails)) {
-          const verified = emails.filter((item) => item.verified);
-          email =
-            verified.find((item) => item.primary)?.email ??
-            verified[0]?.email ??
-            null;
+    if (requireEmail) {
+      try {
+        const emailsResponse = await fetch(
+          "https://api.github.com/user/emails",
+          { headers },
+        );
+        if (emailsResponse.ok) {
+          const emails = (await emailsResponse.json()) as GithubEmail[];
+          if (Array.isArray(emails)) {
+            const verified = emails.filter((item) => item.verified);
+            email =
+              verified.find((item) => item.primary)?.email ??
+              verified[0]?.email ??
+              null;
+          }
         }
+      } catch (error) {
+        this.logger.warn(
+          `GitHub email lookup failed: ${error instanceof Error ? error.message : String(error)}`,
+        );
       }
-    } catch (error) {
-      this.logger.warn(
-        `GitHub email lookup failed: ${error instanceof Error ? error.message : String(error)}`,
-      );
     }
 
     // 只接受 GitHub 验证过的邮箱，避免用未验证地址关联本地账号。

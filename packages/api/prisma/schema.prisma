@@ -24,6 +24,22 @@ model User {
   effectLikes     EffectLike[]
 }
 
+// 邮箱验证码：每个邮箱、用途只保留一条记录，验证成功后删除。
+model EmailCode {
+  email           String
+  purpose         String
+  codeHash        String
+  expiresAt       DateTime
+  attempts        Int      @default(0)
+  sends           Int      @default(1)
+  windowStartedAt DateTime
+  sentAt          DateTime
+  createdAt       DateTime @default(now())
+
+  @@id([email, purpose])
+  @@index([expiresAt])
+}
+
 model Effect {
   id        String   @id @default(cuid())
   slug      String   @unique

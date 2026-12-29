@@ -1,5 +1,12 @@
 import { Transform } from "class-transformer";
-import { IsEmail, IsOptional, IsString, MaxLength, MinLength } from "class-validator";
+import {
+  IsEmail,
+  IsOptional,
+  IsString,
+  Matches,
+  MaxLength,
+  MinLength,
+} from "class-validator";
 
 const normalizeEmail = ({ value }: { value: unknown }) =>
   typeof value === "string" ? value.trim().toLowerCase() : value;
@@ -13,7 +20,7 @@ export class RegisterDto {
   email!: string;
 
   @IsString()
-  @MinLength(8, { message: "WEAK_PASSWORD" })
+  @MinLength(12, { message: "WEAK_PASSWORD" })
   @MaxLength(72, { message: "PASSWORD_TOO_LONG" })
   password!: string;
 
@@ -22,4 +29,8 @@ export class RegisterDto {
   @IsString()
   @MaxLength(50, { message: "NAME_TOO_LONG" })
   name?: string;
+
+  @IsString({ message: "CODE_INVALID" })
+  @Matches(/^\d{6}$/, { message: "CODE_INVALID" })
+  code!: string;
 }

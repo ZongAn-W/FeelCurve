@@ -6,35 +6,16 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useLocale } from "@/components/providers/Providers";
 import { TopBar } from "@/components/site/TopBar";
-import { AuthApiError, githubLoginUrl } from "@/lib/auth";
-import type { Dictionary } from "@/lib/i18n";
+import {
+  AuthApiError,
+  githubLoginUrl,
+  isPlausibleEmail,
+  sendRegisterCode,
+} from "@/lib/auth";
+import { translateAuthError } from "@/lib/auth-errors";
 import styles from "./AuthView.module.css";
 
 type AuthMode = "login" | "register";
-
-const ERROR_KEY_BY_CODE: Record<string, keyof Dictionary["auth"]> = {
-  INVALID_CREDENTIALS: "errorInvalidCredentials",
-  TOO_MANY_ATTEMPTS: "errorTooManyAttempts",
-  EMAIL_TAKEN: "errorEmailTaken",
-  WEAK_PASSWORD: "errorWeakPassword",
-  INVALID_EMAIL: "errorInvalidEmail",
-  NAME_TOO_LONG: "errorNameTooLong",
-  github_config: "errorGithubConfig",
-  github_denied: "errorGithubDenied",
-  github_state: "errorGithubState",
-  github_email: "errorGithubEmail",
-  github_linked: "errorGithubLinked",
-  github_failed: "errorGithubFailed",
-};
-
-function translateAuthError(
-  code: string | null | undefined,
-  auth: Dictionary["auth"],
-): string | null {
-  if (!code) return null;
-  const key = ERROR_KEY_BY_CODE[code];
-  return key ? auth[key] : auth.errorGeneric;
-}
 
 function safeNextPath(value: string | undefined): string {
   if (
@@ -66,6 +47,10 @@ export function AuthView({
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [code, setCode] = useState("");
+  const [sendingCode, setSendingCode] = useState(false);
+  const [codeSentTo, setCodeSentTo] = useState<string | null>(null);
+  const [cooldown, setCooldown] = useState(0);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(() =>
     translateAuthError(initialError, t.auth),
@@ -75,13 +60,64 @@ export function AuthView({
     setError(translateAuthError(initialError, t.auth));
   }, [initialError, t]);
 
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const timer = window.setTimeout(() => setCooldown(cooldown - 1), 1000);
+    return () => window.clearTimeout(timer);
+  }, [cooldown]);
+
+  async function handleSendCode() {
+    if (sendingCode || pending) return;
+    const emailValue = email.trim().toLowerCase();
+    if (!isPlausibleEmail(emailValue)) {
+      setError(t.auth.errorInvalidEmail);
+      return;
+    }
+
+    setSendingCode(true);
+    setError(null);
+    try {
+      await sendRegisterCode(emailValue);
+      setCodeSentTo(emailValue);
+      setCooldown(60);
+    } catch (caught) {
+      if (caught instanceof AuthApiError) {
+        setError(
+          translateAuthError(caught.code, t.auth) ?? t.auth.errorGeneric,
+        );
+      } else {
+        setError(t.auth.errorNetwork);
+      }
+    } finally {
+      setSendingCode(false);
+    }
+  }
+
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending) return;
 
-    if (mode === "register" && password !== confirmPassword) {
-      setError(t.auth.errorPasswordMismatch);
-      return;
+    if (mode === "register") {
+      if (!code) {
+        setError(t.auth.errorCodeRequired);
+        return;
+      }
+      if (!/^\d{6}$/.test(code)) {
+        setError(t.auth.errorCodeInvalid);
+        return;
+      }
+      if (password.length < 12) {
+        setError(t.auth.errorWeakPassword);
+        return;
+      }
+      if (password.length > 72) {
+        setError(t.auth.errorPasswordTooLong);
+        return;
+      }
+      if (password !== confirmPassword) {
+        setError(t.auth.errorPasswordMismatch);
+        return;
+      }
     }
 
     setPending(true);
@@ -95,6 +131,7 @@ export function AuthView({
           email: email.trim(),
           password,
           name: name.trim() || undefined,
+          code,
         });
       }
       router.replace(next);
@@ -128,6 +165,17 @@ export function AuthView({
   const switchHref =
     (isLogin ? "/register" : "/login") +
     (next !== "/" ? "?next=" + encodeURIComponent(next) : "");
+  const emailKey = email.trim().toLowerCase();
+  const codeSent = codeSentTo === emailKey;
+  const codeButtonDisabled =
+    sendingCode || pending || (codeSent && cooldown > 0);
+  const codeButtonLabel = sendingCode
+    ? t.auth.sendingCode
+    : codeSent && cooldown > 0
+      ? t.auth.codeResendIn.replace("{seconds}", String(cooldown))
+      : codeSent
+        ? t.auth.resendCode
+        : t.auth.sendCode;
 
   return (
     <div className={styles.page}>
@@ -246,6 +294,47 @@ export function AuthView({
 
                 {isLogin ? null : (
                   <div className={styles.field}>
+                    <label className={styles.label} htmlFor="auth-code">
+                      {t.auth.codeLabel}
+                    </label>
+                    <div className={styles.codeRow}>
+                      <input
+                        id="auth-code"
+                        name="code"
+                        type="text"
+                        required
+                        inputMode="numeric"
+                        autoComplete="one-time-code"
+                        pattern="[0-9]*"
+                        maxLength={6}
+                        placeholder={t.auth.codePlaceholder}
+                        value={code}
+                        onChange={(event) =>
+                          setCode(
+                            event.target.value.replace(/\D/g, "").slice(0, 6),
+                          )
+                        }
+                        className={styles.input}
+                      />
+                      <button
+                        type="button"
+                        className={styles.codeButton}
+                        onClick={handleSendCode}
+                        disabled={codeButtonDisabled}
+                      >
+                        {codeButtonLabel}
+                      </button>
+                    </div>
+                    {codeSent ? (
+                      <p className={styles.hint} role="status">
+                        {t.auth.codeSent}
+                      </p>
+                    ) : null}
+                  </div>
+                )}
+
+                {isLogin ? null : (
+                  <div className={styles.field}>
                     <label className={styles.label} htmlFor="auth-name">
                       {t.auth.nameOptional}
                     </label>
@@ -273,7 +362,7 @@ export function AuthView({
                     type="password"
                     required
                     autoComplete={isLogin ? "current-password" : "new-password"}
-                    minLength={isLogin ? undefined : 8}
+                    minLength={isLogin ? undefined : 12}
                     maxLength={72}
                     placeholder={t.auth.passwordPlaceholder}
                     value={password}
@@ -281,6 +370,14 @@ export function AuthView({
                     className={styles.input}
                   />
                 </div>
+
+                {isLogin ? (
+                  <p className={styles.forgot}>
+                    <Link href="/forgot-password">
+                      {t.auth.forgotPassword}
+                    </Link>
+                  </p>
+                ) : null}
 
                 {isLogin ? null : (
                   <div className={styles.field}>
@@ -296,7 +393,7 @@ export function AuthView({
                       type="password"
                       required
                       autoComplete="new-password"
-                      minLength={8}
+                      minLength={12}
                       maxLength={72}
                       placeholder={t.auth.confirmPasswordPlaceholder}
                       value={confirmPassword}
