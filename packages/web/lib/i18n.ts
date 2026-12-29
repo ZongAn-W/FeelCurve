@@ -109,8 +109,14 @@ export const dict = {
       results: "个效果",
     },
     hero: {
-      title: "调好动效，",
-      titleAccent: "复制给 AI。",
+      rotationSeparator: "，",
+      rotationBridge: "AI 替你",
+      rotationEnding: "。",
+      rotations: [
+        { verb: "挑选", subject: "一个动效", result: "照着提示词实现" },
+        { verb: "调好", subject: "一个动效", result: "写进项目" },
+        { verb: "连上", subject: "FeelCurve MCP", result: "挑合适的动效" },
+      ],
       evidenceBadge: "真实界面",
       evidenceCaption: "拖动参数，提示词跟着更新。",
       evidenceAlt: "磁吸按钮详情页：左侧实时预览，右侧参数滑块。",
@@ -386,8 +392,14 @@ export const dict = {
       results: "effects",
     },
     hero: {
-      title: "Tune motion,",
-      titleAccent: "paste to AI.",
+      rotationSeparator: ".",
+      rotationBridge: "Let AI",
+      rotationEnding: ".",
+      rotations: [
+        { verb: "Pick", subject: "an effect", result: "build it from the prompt" },
+        { verb: "Tune", subject: "an effect", result: "add it to your project" },
+        { verb: "Connect", subject: "FeelCurve MCP", result: "find the right effect" },
+      ],
       evidenceBadge: "Live UI",
       evidenceCaption: "Drag a slider and the prompt updates live.",
       evidenceAlt: "Magnetic Button workbench: live preview on the left, parameter sliders on the right.",

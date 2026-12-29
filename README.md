@@ -12,6 +12,7 @@
 <p align="center">
   <a href="https://feelcurve.com/effects"><strong>动效库</strong></a> ·
   <a href="https://feelcurve.com/effects/magnetic-button"><strong>试玩磁吸按钮</strong></a> ·
+  <a href="https://feelcurve.com/mcp/setup"><strong>接入 MCP</strong></a> ·
   <a href="#本地运行">本地运行</a> ·
   <a href="docs/adding-an-effect.md">新增动效</a>
 </p>
@@ -32,6 +33,18 @@
 3. **分享设置**。点击「复制参数链接」，同事打开后就能看到相同的动效参数、技术栈、提示词版本和语言。
 
 提示词支持 React + Tailwind + Motion、Vue 3 + Tailwind、原生 HTML/CSS/JS 和 React + GSAP 3。选「通用（自动适配）」，让 AI 根据项目里已有的依赖来实现。
+
+## 首页轮播
+
+首页会轮播三个使用场景，前三个按钮分别打开对应入口。标题动词和对应按钮会同步强调，紫色底板在三个按钮之间滑动。提交 Issue 和 Star 保持常规样式。系统开启“减少动态效果”时，首页停在第一组。
+
+| 中文标题 | English headline | 按钮 |
+| --- | --- | --- |
+| 挑选一个动效，AI 替你照着提示词实现。 | Pick an effect. Let AI build it from the prompt. | 浏览效果库 / Browse effects |
+| 调好一个动效，AI 替你写进项目。 | Tune an effect. Let AI add it to your project. | 打开磁吸按钮 / Open Magnetic Button |
+| 连上 FeelCurve MCP，AI 替你挑合适的动效。 | Connect FeelCurve MCP. Let AI find the right effect. | 接入 MCP / Connect MCP |
+
+本地可打开 [首页标题排版试验页](docs/hero-layout-playground.html)，调整标题位置、字号、字距和行距。
 
 ## 动效目录
 
