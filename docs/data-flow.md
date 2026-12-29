@@ -1,76 +1,65 @@
-# FeelCurve 数据流
+# 数据流与统计链路
 
-两张图都按当前仓库代码整理，可点击查看原尺寸：
+本文用两张图和四条链路说明请求怎样在 Web、API 和 SQLite 之间流动。字段、错误码和示例见 [HTTP 接口参考](api.md)；使用次数和后台口径见 [管理员手册](admin.md)；表结构和清理步骤见 [数据库与维护](database.md)。模块分工和动效参数机制见[架构说明](architecture.md)。
 
-- 总览：[feelcurve-data-flow.svg](diagrams/feelcurve-data-flow.svg)（[PNG](diagrams/feelcurve-data-flow.png)，3600×2420）
-- 统计与计数细图：[feelcurve-usage-pipeline.svg](diagrams/feelcurve-usage-pipeline.svg)（[PNG](diagrams/feelcurve-usage-pipeline.png)，3600×3208）
+## 两张图
 
-## 1. 系统边界
+第一张看整体边界：浏览器、Next.js、NestJS、SQLite、Nginx 和 MCP 客户端各自负责什么，哪些写入绕过账号服务。
 
-| 节点 | 位置 | 说明 |
-| --- | --- | --- |
-| 浏览器页面 | `packages/web`（Next.js 16，:3000） | 渲染公开目录、工作台、管理后台；页面只读接口，复制才写服务端 |
-| MCP 网关 | `packages/web/app/mcp/route.ts` | 无状态 Streamable HTTP，带 Host / Origin 白名单，不查数据库 |
-| API | `packages/api`（NestJS 11，:3001） | 全局 `/api` 前缀，`ValidationPipe`，业务写入与读取都在这里 |
-| Prisma / SQLite | `packages/api/prisma/schema.prisma` | 本地文件数据库，单写者 |
-| Nginx | 部署层 | 把 `/api/effects`、`/api/admin`、`/api/analytics` 转到 API；`/mcp`、`/catalog.json` 留给 Web |
+![FeelCurve 数据流总览：浏览器、Web、MCP、API 与 SQLite](diagrams/feelcurve-data-flow.png)
 
-## 2. 总览：五条数据流
+[查看 SVG 源文件](diagrams/feelcurve-data-flow.svg)
 
-| 编号 | 发起方 | 处理方 | 数据落点 | 说明 |
-| --- | --- | --- | --- | --- |
-| ① 公开读取 | 访客 / 登录用户、MCP 客户端 | Next.js 公开接口、`/mcp` | 无（内容包只读，每次按图构建） | `EffectSpec`、预设、中英文提示词模块同一份源，经 `/catalog.json`、`/api/effects/*` 对外 |
-| ② 账号与互动 | 页面 `AuthProvider` | `AuthController` → `AuthService` | `User`、`Favorite`、`Like` | JWT 只放 `{ sub, sv }`，Cookie `fc_session`；`sessionVersion` 变更即全端下线 |
-| ③ 页面统计 | `PageTracker` / 心跳 | `AnalyticsController` → `AnalyticsService` | `PageViewEvent`、`VisitSession` | 访客 ID 只在浏览器；服务端 HMAC 成 marker 后入库，内存队列串行写 |
-| ④ 复制计数 | 工作台 / 详情页 | `CopiesController` → `CopiesService` | `PromptCopy`、`PromptCopyWindow`、`UsageEvent` | 5 分钟窗口去重，区分原始次数与有效次数；同 IP + slug + requestId 合并进行中请求 |
-| ⑤ MCP 用量 | MCP 网关 `after()` | 回环调用 `/api/internal/mcp-usage`、`/api/internal/mcp-events` | `McpPromptUse`、`McpCallEvent`、`UsageEvent` | 仅从 127.0.0.1 回环；1.5s 超时，失败不影响 MCP 响应 |
+第二张按链路展开：页面访问、网页复制、MCP 获取与调用、只读报表和 90 天清理分别写哪些表、读哪些表。
 
-读取侧：公开用量走 `GET /api/effects/usage`；管理端全部经 `AdminGuard`（验签 + 查库校验 `isAdmin` 与 `sessionVersion`），只读聚合，导出走 `/api/admin/export/*` CSV（`Cache-Control: private, no-store`）。
+![FeelCurve 统计与计数流水线：页面访问、网页复制、MCP 与报表](diagrams/feelcurve-usage-pipeline.png)
 
-## 3. 写入链路细图（四种计数）
+[查看 SVG 源文件](diagrams/feelcurve-usage-pipeline.svg)
 
-1. **页面访问与停留**  
-   `page-analytics.ts` 在首次加载、切页时发 `/api/analytics/pageview`（eventId、path、visitorId、sessionId、width、prevPath、referrerHost、notFound）；心跳只在页面可见时计时，每 15s 或切后台 / `pagehide` 时发 `/api/analytics/heartbeat`（deltaMs 服务端封顶 30s，单次请求客户端上限 120s）。  
-   服务端按 IP 限流（页面 180/min、心跳 150/min），Bot UA 与 `/admin`、`/api`、`/mcp`、静态文件直接忽略；`visitorMarker` / `sessionMarker` 由 `ANALYTICS_SALT` 做 HMAC；`pageViewEvent` 以 `eventId` 唯一索引去重，同事务维护 30 分钟滑动窗口的 `VisitSession`；心跳 180s 内在内存 Map 去重，仅累加 `engagedMs`。
+两张图整理于 2026-12-29，依据当时的仓库代码。修改接口、数据表、去重规则或保留策略时，先更新对应文档，再同步重画图片。图片里的文字是说明，实际契约以接口文档和源码为准。
 
-2. **提示词复制**  
-   只有剪贴板写入成功后才 `recordPromptCopy`，只发送 `slug`、`surface`、`stack`、`variant`、`lang`、`requestId`、`browserId`，不发送提示词正文。`CopiesService` 在 `writeTail` 串行事务里：清过期窗口 → `claimWindow` 判定是否首次使用（访客按 browser marker；登录查 browser + account，访客转登录不重复计有效）→ upsert `PromptCopy` 的 `count` / `effectiveCount` → best-effort 写 `UsageEvent`（失败只告警，不回滚计数）。
+## 请求边界
 
-3. **MCP 用量**  
-   网关在响应成功后通过 `after()` 上报：`get_effect_prompt` 成功调用触发 `usageReporter` → `POST /api/internal/mcp-usage`，去重 marker 为 `(slug, "mcp:" + client, IP)`，窗口 5 分钟，upsert `McpPromptUse`，同事务写 `UsageEvent(source="mcp")`。
+生产环境由 Nginx 统一处理 HTTPS。`/api/auth/`、`/api/effects/`、`/api/admin/` 和 `/api/analytics/` 转到本机 3001 端口，其余页面、静态资源、`/catalog.json`、`/effects/:slug/*`、`/mcp` 和 `/mcp.md` 由 Next.js 的 3000 端口处理。`/api/internal/` 不对外转发，只有同机 Web 进程能访问。路由表见[部署手册](../deploy/README.md#路由分流)。
 
-4. **MCP 调用与协议遥测**  
-   工具调用与协议方法（`initialize`、`tools_list`、其它方法）收集为最多 64 条的批次 → `POST /api/internal/mcp-events`；服务端做白名单归一化（工具、客户端、错误分类、时长 0–60s、slug 必须为 live slug），一个事务批量写 `McpCallEvent`。
+Web 和 API 都只读写各自的进程内存与文件。SQLite 只由 API 通过 Prisma 访问，Web 不直接打开数据库。管理后台的 `/admin` 页面在浏览器中运行，数据来自 `/api/admin/*`；构建产物和只读规格在构建时生成，不依赖数据库。
 
-## 4. 数据模型分组（`packages/api/prisma/schema.prisma`）
+## 页面访问
 
-| 分组 | 模型 |
-| --- | --- |
-| 账号与互动 | `User`、`EffectFavorite`、`EffectLike`（同一 user + slug 唯一约束） |
-| 复制计数 | `PromptCopy`（按 slug + stack + variant + lang 保留 `count` 与 `effectiveCount`）、`PromptCopyWindow`（5 分钟 marker，`claimedAt`、`unclaimed`） |
-| 页面统计 | `PageViewEvent`、`VisitSession` |
-| MCP 统计 | `McpPromptUse`（按 slug + stack + variant + lang + client）、`McpCallEvent` |
-| 统一明细 | `UsageEvent`（`source` 为 `web` / `mcp`，记录 `effective`、`dedupReason`、`actorMarker`、地区与设备分类） |
-| 历史遗留 | `Effect`、`PromptCopyDay` 未接入当前写入链路 |
+1. 访问者打开页面，站点脚本在客户端生成匿名访客编号和会话编号，向 `POST /api/analytics/pageview` 发送路径、来源域名、视口宽度等信息。刷新、客户端路由切换和前进后退各记一次，查询参数变化不新建访问。
+2. 页面在前台可见期间发送 `POST /api/analytics/heartbeat`。每次心跳最多计入 30 秒，页面切到后台后停止累计。
+3. API 校验字段、排除后台路径和自动化客户端，用可信代理传入的 `X-Real-IP` 在写入时解析地区，用 User-Agent 归类设备、浏览器和系统。原始 IP、完整 User-Agent 和完整访客编号不进入明细表。
+4. 写入两张表：`PageViewEvent` 保存单次访问，`VisitSession` 按同一访客 30 分钟无活动切分会话。访客编号由服务端用 `ANALYTICS_SALT` 生成 HMAC 标记，未设置时使用 `JWT_SECRET`；更换密钥后旧访客无法和新标记匹配。
 
-## 5. 保留与维护
+后台的 PV、UV、会话、停留、跳出、来源和地区由这些明细计算。保留期是 90 天，过期明细不会自动删除，按数据库文档手动清理。清理后历史只剩汇总，不能还原到访客、日期或地区。接口字段见 [HTTP 接口参考](api.md#页面访问和停留)，指标定义见[管理员手册](admin.md#页面访问停留和来源)。
 
-- 明细 90 天：`UsageEvent`、`PageViewEvent`、`VisitSession`、`McpCallEvent` 由 `packages/api/scripts/analytics-maintenance.cjs` 清理，默认 dry-run，需 `--prune --yes` 才删除，没有自动清理任务。
-- `PromptCopy`、`McpPromptUse` 等聚合计数长期保留，不清洗。
-- 管理端 `system` 接口返回的 `retention` 字段即上述规则。
+## 网页提示词复制
 
-## 6. 隐私与一致性
+1. 用户在页面或工作台复制提示词。复制成功后，浏览器调用 `POST /api/effects/:slug/copies`，带上技术栈、版本、语言、`requestId` 和可选的浏览器编号、上下文位置。上报失败不会重试，因此次数可能少于实际复制。
+2. API 用后端目录校验 slug、参数枚举和请求编号，并限制每个来源地址每分钟 30 次。同一地址、slug 和请求编号在窗口内只处理一次。
+3. 服务端确定本次身份。登录用户用会话中的用户编号生成标记，游客用页面提供的浏览器编号生成标记。游客登录后沿用这台浏览器已经计入的记录，登录后的复制会刷新本地标记。
+4. 同一个动效编号五分钟内重复有效上报只计一次。API 在 `PromptCopyWindow` 中占用窗口标记，把原始次数写入 `PromptCopy.count`，把符合五分钟规则的一次写入 `PromptCopy.effectiveCount`，无论有效还是重复都写一条 `UsageEvent`。重复记录的 `effective=false`，去重原因写入 `dedupReason`。
+5. 页面显示的公开总数来自 `GET /api/effects/usage` 和 `/api/effects/copies`。五分钟内的重复复制不会让有效总数增加，但原始次数和明细仍会增加。
 
-- 原始 `visitorId`、`sessionId`、`browserId` 只存在浏览器本地；IP 只在写入瞬间参与 HMAC 或离线 Geo 归类，落库的是 marker 与地区、UA 粗分类，不保存原始值、请求正文或提示词内容。
-- 三个写入服务各自维护进程内串行队列（`writeTail`）与积压保护（Analytics 队列 ≥ 128 返回 429；Copies 的 MCP 回环 ≥ 64 返回 429；Telemetry ≥ 64 静默跳过），写入经 Prisma 事务，SQLite 单写者。
-- 第三方 Umami / Sentry 均可选，默认关闭，关闭时页面埋点与错误上报为空操作。
+`PromptCopy` 是累计表，保存各动效、技术栈、变体和语言的网页复制次数与有效次数。`PromptCopyDay` 是旧版按日去重留下的回溯表，新链路不再写入。旧版每日标记、旧总量和明细的差额在后台显示为 `legacy`，只能从汇总还原。`PromptCopyWindow` 的过期行由 API 在写入去重记录时清理，不影响累计值。
 
-## 7. 源码索引
+## MCP 获取与调用
 
-- `packages/web/lib/page-analytics.ts`、`packages/web/lib/prompt-copies.ts`、`packages/web/lib/analytics.ts`
-- `packages/web/app/mcp/route.ts`、`packages/web/lib/mcp/server.ts`、`packages/web/lib/mcp/usage.ts`
-- `packages/api/src/analytics/analytics.service.ts`、`packages/api/src/analytics/analytics.controller.ts`
-- `packages/api/src/copies/copies.service.ts`、`packages/api/src/copies/copies.controller.ts`
-- `packages/api/src/analytics/mcp-telemetry.ts`、`packages/api/src/analytics/mcp-telemetry.controller.ts`
-- `packages/api/src/auth/*`、`packages/api/src/reactions/*`、`packages/api/src/admin/*`
-- `packages/api/prisma/schema.prisma`、`packages/api/scripts/analytics-maintenance.cjs`
+1. MCP 客户端（Codex、Cursor、Claude 等）向 `/mcp` 发送 Streamable HTTP 请求。路由由 Next.js 处理，直接读取与站点相同的动效注册表和提示词生成器，不登录，也不访问数据库。
+2. 三个工具是 `search_effects`、`get_effect` 和 `get_effect_prompt`。只有 `get_effect_prompt` 成功返回提示词后才算一次获取。Web 服务端读取客户端声明的客户端类别和来源地址，异步向 `POST /api/internal/mcp-usage` 上报；调用事件按批发往 `POST /api/internal/mcp-events`。
+3. 内部接口只接受回环地址，并要求 `X-Feelcurve-Source: mcp`。`mcp-usage` 拒绝带 `Origin`、`X-Real-IP`、`X-Forwarded-For` 或 `Forwarded` 的请求，地区由请求体里的地址解析；`mcp-events` 允许用可选的 `X-Real-IP` 解析地区，拒绝 `Origin`、`X-Forwarded-For` 和 `Forwarded`。浏览器和公网请求不能直接调用。
+4. API 校验上报后写入两组数据。获取记录进入 `McpPromptUse` 和来源为 `mcp` 的 `UsageEvent`，按动效、客户端类别和地址五分钟去重，与网页复制分开。调用记录进入 `McpCallEvent`，保存工具或协议方法、客户端类别、成功状态、错误分类、耗时和动效维度。
+5. 没有设置 `FEELCURVE_USAGE_PORT`，或请求没有可信来源地址时，Web 不上报明细，后台只剩历史汇总或空数据。上报失败不影响 MCP 响应，也不会重试。
+
+`McpPromptUse` 是长期累计表，`McpCallEvent` 和 `UsageEvent` 是 90 天明细。后台 MCP 报表合并这两类数据，查看[管理员手册](admin.md#mcp-统计)和 [MCP 协议参考](mcp-protocol.md)。
+
+## 只读报表与维护
+
+- 后台接口在请求时查询 SQLite，按 `Asia/Shanghai` 自然日聚合，不预先物化新的大宽表。`/api/admin/system` 给出明细表行数、最早采集时间、待清理数量和数据库估算大小。
+- CSV 导出使用同一套查询和日期参数，单次最多 20000 行使用明细，超出时通过响应头标出截断。导出文件可能包含账号、地区和使用明细，按管理员手册限制分享范围。
+- 明细保留 90 天。`packages/api/scripts/analytics-maintenance.cjs` 默认只输出报告，加上 `--prune --yes` 才按批删除过期行。它保留所有累计表，清理后短期趋势变短，`legacy` 可能变大。操作步骤见[数据库与维护](database.md#清理-90-天前的明细)。
+- 备份用 SQLite 在线备份接口，恢复时停 API 并保留现有库副本。结构升级按 `prisma/changes/*.sql` 补齐缺少的文件，不要让旧版代码依赖被删除的新表。
+
+## 隐私边界
+
+原始 IP 只在写入时用于解析地区，完整 User-Agent 只在解析设备类别时使用，二者都不落库。明细表不保存完整访问编号、客户端令牌、MCP 查询词、提示词、源码、会话内容，也不把 MCP 使用关联到账号或真实身份。统计用的 HMAC 密钥只保存在 API 环境变量中。需要核对某个字段是否会被记录时，先查[表结构](database.md#表结构)和接口白名单，再改代码。

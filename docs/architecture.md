@@ -1,6 +1,6 @@
 # 架构与核心机制
 
-本文档说明 FeelCurve 的整体模块划分、参数与提示词的数据流、双主题与动效舞台隔离策略，以及前后端在生产环境下的协作方式。
+本文档说明 FeelCurve 的整体模块划分、参数与提示词的数据流、双主题与动效舞台隔离策略，以及前后端在生产环境下的协作方式。页面访问、网页复制、MCP 和后台报表的完整链路见[数据流与统计链路](data-flow.md)。
 
 ---
 
@@ -9,19 +9,30 @@
 项目拆分为两个独立 workspace：
 
 - **`@feelcurve/web`（Next.js 16 App Router）**：以静态生成为主的动效展示与提示词工作台。预览、调参、复制和下载都在浏览器本地完成。Next.js 也提供按参数读取 Markdown 和 JSON 的只读接口，无需调用账号服务。
-- **`@feelcurve/api`（NestJS 11 + Prisma 6 + SQLite）**：轻量账号与认证服务，负责邮箱注册/登录、GitHub OAuth 和 `fc_session` 会话签发。
+- **`@feelcurve/api`（NestJS 11 + Prisma 6 + SQLite）**：账号与数据服务，负责邮箱注册/登录、GitHub OAuth、`fc_session` 会话、改密码与令牌版本、收藏和点赞、网页复制与 MCP 提示词计数、第一方访问统计、管理员报表和 CSV 导出。接口见 [HTTP 参考](api.md)，后台口径见[管理员与统计](admin.md)。
 
 ### 生产环境路由分流
 
 线上由 Nginx 统一接入 HTTPS（`https://feelcurve.com`）并按路径分流：
 
 ```text
-https://feelcurve.com/api/auth/*  ──▶  127.0.0.1:3001 (NestJS: feelcurve-api)
-https://feelcurve.com/api/health  ──▶  127.0.0.1:3000 (Next.js: feelcurve-web)
-https://feelcurve.com/*           ──▶  127.0.0.1:3000 (Next.js: feelcurve-web)
+https://feelcurve.com/api/auth/*        ──▶  127.0.0.1:3001 (NestJS: feelcurve-api)
+https://feelcurve.com/api/effects/*     ──▶  127.0.0.1:3001 (收藏、点赞、使用次数)
+https://feelcurve.com/api/admin/*       ──▶  127.0.0.1:3001 (管理员校验)
+https://feelcurve.com/api/analytics/*   ──▶  127.0.0.1:3001 (第一方页面与停留事件)
+https://feelcurve.com/api/internal/*    ──▶  仅本机 API，公网不转发
+https://feelcurve.com/api/health        ──▶  127.0.0.1:3000 (Next.js: feelcurve-web)
+https://feelcurve.com/mcp               ──▶  127.0.0.1:3000 (Next.js Route Handler)
+https://feelcurve.com/*                 ──▶  127.0.0.1:3000 (Next.js: feelcurve-web)
 ```
 
-保持同源后，`SameSite=Lax` 的 `httpOnly` 会话 Cookie 可以在前后端间直接传递，无需跨站 Cookie 配置。
+保持同源后，`SameSite=Lax` 的 `httpOnly` 会话 Cookie 可以在前后端间直接传递，无需跨站 Cookie 配置。Nginx 为 API 转发覆盖 `X-Real-IP`，后台地区和每 IP 限流只信任该字段。`/api/internal/*` 供 Web 服务端向同机 API 上报 MCP 获取与调用事件，公网不暴露；页面访问和停留由浏览器发往公开的 `/api/analytics/*`。实际配置步骤见[部署手册](../deploy/README.md#路由分流)。
+
+### MCP 与只读资源
+
+`/mcp` 是无状态 Streamable HTTP 入口，解析服务器在 `packages/web/lib/mcp/`，工具定义在 `server.ts`、`schemas.ts` 和 `tools.ts`。它直接读取同一份 `promptModules`，不经过账号服务，也不需要数据库；只有配置了 `FEELCURVE_USAGE_PORT` 时，调用事件才经 `/api/internal/mcp-events`、成功获取才经 `/api/internal/mcp-usage` 异步计入 API。首次接入页为 `/mcp/setup`，给助手看的安装说明是 `/mcp.md` 和 `/mcp.md?lang=en`。完整协议与隐私边界见 [MCP 协议参考](mcp-protocol.md)。
+
+动效目录在构建时生成到 `/catalog.json`，每个公开动效另有 `/effects/<slug>/spec.json` 与 `/effects/<slug>/prompt.md`，参数由查询串还原，响应设置 `no-store` 和 `noindex`。这些静态资源与 MCP 使用相同的规格和提示词生成器。
 
 ---
 
@@ -110,7 +121,9 @@ JSON 的 `schemaVersion` 为 1。`fileScope.mode` 为 `create` 时，`files` 列
 ## 5. 可观测性与健康检查
 
 - **健康检查**：`GET /api/health` 返回 `200` 及 `{ status: "ok", timestamp, uptime }`，响应头为 `Cache-Control: no-store`。
-- **访问统计（Umami）**：配置在 `packages/web/lib/analytics-config.ts`，默认关闭；仅记录页面访问和 `copy_prompt` 公开元数据（`slug`、`surface`、`stack`、`variant`、`lang`），不采集提示词正文或用户粘贴的源码。
+- **第一方统计**：Web 的 `lib/analytics.ts` 与 API 的 `analytics`、`usage`、`mcp-telemetry` 模块记录页面访问、有效停留、MCP 调用和提示词使用次数。生产环境要求把 `/api/analytics/` 和 `/api/effects/` 按上面的路由转发到 API，并设置 `FEELCURVE_USAGE_PORT=3001`。事件表只保留匿名标记、经离线库换算的地区、来源路径和公开参数，不保存原始 IP、完整 User-Agent、查询词、提示词正文或用户粘贴的源码；明细保留 90 天，由 `packages/api/scripts/analytics-maintenance.cjs` 手工清理。口径和隐私边界见[管理员与统计](admin.md)。
+- **管理员后台**：`/admin` 只在 API 数据库的 `User.isAdmin` 为真时可用，所有 `/api/admin/*` 请求由 `AdminGuard` 在服务端校验会话版本和权限。管理员账号用 `packages/api/scripts/admin-account.cjs` 在服务器上创建和重置，不经过公开注册。后台报表读取第一方事件表和历史汇总表，CSV 导出分页面、动效、地区、MCP 等维度。
+- **访问统计（Umami）**：配置在 `packages/web/lib/analytics-config.ts`，默认关闭；仅记录页面访问和 `copy_prompt` 公开元数据（`slug`、`surface`、`stack`、`variant`、`lang`），不采集提示词正文或用户粘贴的源码。它与第一方统计相互独立，可以只启用其中一种。
 - **错误上报（Sentry）**：配置在 `packages/web/lib/telemetry.ts`，默认关闭；构建期关闭 source map 上传，无 token 时构建不报错。
 
 ## 6. 详情页预设、使用指南与公开目录

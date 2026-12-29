@@ -1,6 +1,21 @@
 # Ubuntu 服务器部署
 
-当前同时部署前端展示站与登录 API，访问地址为 https://feelcurve.com（HTTP 自动跳转到 HTTPS）。Web 运行在 127.0.0.1:3000，登录 API 运行在 127.0.0.1:3001；账号数据保存在独立目录 `/opt/feelcurve-data/feelcurve.db`。
+当前同时部署前端展示站与登录 API，访问地址为 https://feelcurve.com（HTTP 自动跳转到 HTTPS）。Web 运行在 127.0.0.1:3000，API 运行在 127.0.0.1:3001；账号数据保存在独立目录 `/opt/feelcurve-data/feelcurve.db`。
+
+## 路由分流
+
+Nginx 按路径把请求分给两个进程，其他请求交给 Next.js：
+
+| 路径 | 去向 | 说明 |
+| --- | --- | --- |
+| `/api/auth/` | `127.0.0.1:3001` | 注册、登录、会话、GitHub OAuth、改密码 |
+| `/api/effects/` | `127.0.0.1:3001` | 收藏、点赞和提示词使用次数 |
+| `/api/admin/` | `127.0.0.1:3001` | 管理员接口，由 API 校验权限 |
+| `/api/analytics/` | `127.0.0.1:3001` | 第一方页面访问和停留事件 |
+| `/api/internal/` | `127.0.0.1:3001`，仅本机 | Web 服务端上报统计；公网不转发并拒绝外部来源 |
+| `/api/health`、`/mcp`、页面与静态资源 | `127.0.0.1:3000` | Next.js 健康检查、MCP 入口和站点 |
+
+所有转发到 3001 的 location 都要覆盖 `X-Real-IP $remote_addr`；`/api/internal/` 只接受回环地址直连。`/mcp` 需要关闭代理缓存与流式缓冲，并允许至少 64 KiB 请求体。仓库里的 `feelcurve.nginx.conf` 是首次部署的 HTTP 模板，线上 HTTPS 配置已经包含登录、收藏和后台路由，修改前先备份并执行 `nginx -t`。完整的请求头与证书说明见[部署与运维](README.md)。
 
 ## 提示词使用统计
 
@@ -50,7 +65,7 @@ PromptCopyWindow 按动效、身份和来源生成临时标记，记录最近计
 - GitHub OAuth App 的 callback URL 为 `https://feelcurve.com/api/auth/github/callback`。
 - Web 构建时设置 `NEXT_PUBLIC_API_URL=https://feelcurve.com`（构建时变量）。2026-11-11 已发布并验证注册、自动登录、刷新保持、退出、重新登录、重复注册和错误密码。
 - 服务器内存有限：`deploy/update-server.sh` 的依赖安装使用 `systemd-run --scope` 限制 900MB 内存/1GB swap，并默认使用 npmmirror；安装失败只退出，不切换线上。该脚本只负责 Web，不负责 API。
-- 尚未完成：GitHub Client Secret 写入与真实 GitHub 授权验证、登录限流、邮箱验证、找回密码、账号自助删除。JWT 有效期为 7 天；退出只清除 Cookie，已签发的 token 在有效期内仍可用。
+- 尚未完成：GitHub Client Secret 写入与真实 GitHub 授权验证、邮箱验证、找回密码、账号自助删除。登录接口已有单进程内存限流；JWT 有效期为 7 天，退出只清除 Cookie，已签发的 token 在有效期内仍可用，改密码或停用账号会递增会话版本使其失效。
 
 ### 写入 GitHub Client Secret
 
@@ -82,13 +97,16 @@ cd D:\_projects\aiprompt
 
 脚本会先在本机执行 `npm run build:web`，再把源码和 `packages/web/.next` 生产产物打包，包含未提交到 Git 的修改；无需先执行提交或推送。服务器只在新目录安装运行时依赖，成功后短暂停止旧进程、切换目录，再启动和检查新版本。这样构建不再占用服务器内存。关闭本机开发服务不会影响这个过程。
 
-本地构建失败时不会上传；服务器安装、切换、启动、健康检查或保存 PM2 配置失败时会尝试恢复旧版本。全过程不删除文件或目录。成功后，窗口显示 `Deployment complete`，然后打开 https://feelcurve.com 检查页面。
+本地构建失败时不会上传；服务器安装、切换、启动、健康检查或保存 PM2 配置失败时会尝试恢复旧版本。成功后自动保留当前 Web 版本和最近 3 份 Web 回滚备份、最近 2 个失败发布目录，以及最近 3 个自动上传包。只有名称与发布脚本版本号 `YYYYMMDD-HHMMSS-xxxxxxxx`（8 位小写十六进制）完全一致的 `/opt/feelcurve-backup-*`、`/opt/feelcurve-failed-*`、`/opt/feelcurve-release-*` 和上传目录会参与计数与清理，本次发布刚生成的备份和上传包始终保留。手工命名目录（包括按手动步骤生成的 `feelcurve-release-<时间戳>`）、符号链接、API 目录和数据目录不会由清理逻辑处理。清理只在健康检查和 `pm2 save` 成功后运行；清理失败会记录警告，不会撤销已健康的新版本。成功后，窗口显示 `Deployment complete`，然后打开 https://feelcurve.com 检查页面。
 
 - 本地私钥：`.secrets/_feelcurve-ecs.pem`，仅用于 SSH 认证。
 - 本地发布包和记录：`output/deploy/<版本号>/`。
-- 服务器上传目录：`/root/feelcurve-uploads/<版本号>/`。
+- 服务器上传目录：`/root/feelcurve-uploads/<版本号>/`；自动发布生成的版本号格式为 `YYYYMMDD-HHMMSS-xxxxxxxx`。
 - 服务器旧版本：`/opt/feelcurve-backup-<版本号>`。
-- 发布失败的目录会保留，清理时按 AGENTS.md 规则手动处理。
+- 最近 3 份自动回滚备份、最近 2 个失败目录和最近 3 个自动上传包由服务器脚本保留，本次发布的回滚备份和上传包优先保留。只有版本号符合自动格式的目录参与计数和清理，旧目录和遗留的发布准备目录在一次成功发布后删除。
+- 手工命名的备份、上传和准备目录（包括手动更新步骤生成的 `feelcurve-release-<时间戳>`）、符号链接、API 备份和 `/opt/feelcurve-data/` 数据库不会由 Web 发布脚本清理。
+
+服务器磁盘预检要求可用空间至少达到发布包解压后大小再加 6 GiB。空间不足时会在安装依赖前停止发布，不触碰线上版本。查看根分区空间可运行 `df -h /`。
 
 打包范围固定为项目的包配置、`packages/`、`deploy/` 和几个根目录文档/入口文件。本地构建模式会额外包含 `packages/web/.next` 的生产产物，并排除 `.next/cache`、`.next/dev`、`.next/trace` 等开发文件；私钥、`.secrets`、`.env*`、`node_modules`、`dist` 和本地数据库仍会被排除。源码模式（`-SourceBuild`）仍排除 `.next`，由服务器构建。归档中存在链接时会拒绝上传。服务器再次验证包的 SHA-256、成员路径和文件类型，并使用文件锁阻止同时更新。
 

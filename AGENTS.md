@@ -25,8 +25,12 @@
    ```bash
    npm run record:hero-demo --workspace @feelcurve/web
    ```
-3. **提交前必跑检查**（含 `tests/copywriting.test.ts` 文案回归门禁）：
+3. **提交前必跑检查**（含 `tests/copywriting.test.ts` 文案回归门禁）。改动后端时先生成 Prisma Client，再运行 API 测试：
    ```bash
+   npm run prisma:generate --workspace @feelcurve/api
    npm run typecheck --workspace @feelcurve/web
    npm test --workspace @feelcurve/web
+   npm test --workspace @feelcurve/api
    ```
+
+文档入口、浏览器验收和发布检查见 `docs/index.md`、`docs/verification.md` 与 `docs/release.md`。
