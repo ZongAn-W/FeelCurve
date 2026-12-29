@@ -5,9 +5,11 @@ import {
   Controller,
   Get,
   HttpCode,
+  HttpException,
   HttpStatus,
   Logger,
   Post,
+  UnauthorizedException,
   Query,
   Req,
   Res,
@@ -16,6 +18,7 @@ import {
 import { ConfigService } from "@nestjs/config";
 import type { CookieOptions, Request, Response } from "express";
 import { randomBytes, timingSafeEqual } from "node:crypto";
+import { isIP } from "node:net";
 import {
   OAUTH_STATE_COOKIE,
   OAUTH_STATE_COOKIE_PATH,
@@ -27,7 +30,9 @@ import { AuthGuard } from "./auth.guard";
 import { AuthService } from "./auth.service";
 import { CurrentUserId } from "./current-user.decorator";
 import { LoginDto } from "./dto/login.dto";
+import { PasswordDto } from "./dto/password.dto";
 import { RegisterDto } from "./dto/register.dto";
+import { LoginThrottleService } from "./login-throttle";
 
 function safeEqual(left: string, right: string): boolean {
   const leftBuffer = Buffer.from(left);
@@ -36,6 +41,13 @@ function safeEqual(left: string, right: string): boolean {
     leftBuffer.length === rightBuffer.length &&
     timingSafeEqual(leftBuffer, rightBuffer)
   );
+}
+
+function addressOf(request: Request): string {
+  const peer = request.socket.remoteAddress ?? "unknown";
+  const forwarded = request.get("x-real-ip");
+  if (["::1", "127.0.0.1", "::ffff:127.0.0.1"].includes(peer) && forwarded && isIP(forwarded)) return forwarded;
+  return peer;
 }
 
 function sanitizeNext(next: unknown): string {
@@ -64,6 +76,7 @@ export class AuthController {
   constructor(
     private readonly auth: AuthService,
     private readonly config: ConfigService,
+    private readonly throttle: LoginThrottleService,
   ) {}
 
   @Post("register")
@@ -80,9 +93,38 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   async login(
     @Body() dto: LoginDto,
+    @Req() request: Request,
     @Res({ passthrough: true }) response: Response,
   ) {
-    const session = await this.auth.login(dto);
+    const address = addressOf(request);
+    const email = dto.email.trim().toLowerCase();
+    const keys = [`ip:${address}`, `account:${address}:${email}`, `email:${email}`];
+    const wait = this.throttle.retryAfterSeconds(keys);
+    if (wait > 0) {
+      response.setHeader("Retry-After", String(wait));
+      throw new HttpException("TOO_MANY_ATTEMPTS", HttpStatus.TOO_MANY_REQUESTS);
+    }
+    let session;
+    try {
+      session = await this.auth.login(dto);
+    } catch (error) {
+      if (error instanceof UnauthorizedException) this.throttle.fail(keys, keys[1]);
+      throw error;
+    }
+    this.throttle.reset(keys);
+    this.setSessionCookie(response, session.token);
+    return { user: session.user };
+  }
+
+  @Post("password")
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(AuthGuard)
+  async password(
+    @CurrentUserId() userId: string,
+    @Body() dto: PasswordDto,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    const session = await this.auth.changePassword(userId, dto.currentPassword, dto.newPassword);
     this.setSessionCookie(response, session.token);
     return { user: session.user };
   }

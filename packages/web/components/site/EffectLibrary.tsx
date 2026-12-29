@@ -10,6 +10,7 @@ import {
   getEffectGroup,
   readCatalogParams,
 } from "@/lib/effect-catalog";
+import { useUsageCounts } from "@/lib/prompt-copies";
 import { EffectGrid } from "./EffectGrid";
 import { MagneticButton } from "./MagneticLink";
 import styles from "./EffectLibrary.module.css";
@@ -56,7 +57,7 @@ const groupCounts = Object.fromEntries(
   ]),
 );
 
-const sortOptions = ["recommended", "recent", "name"] as const;
+const sortOptions = ["recommended", "recent", "uses", "name"] as const;
 type Sort = (typeof sortOptions)[number];
 
 function SortPicker({ value, labels, onChange }: {
@@ -116,6 +117,7 @@ function SortPicker({ value, labels, onChange }: {
         type="button"
         className={styles.sort}
         role="combobox"
+        value={value}
         aria-label={labels.sort}
         aria-expanded={open}
         aria-controls={id}
@@ -171,7 +173,8 @@ export function EffectLibrary() {
   const content = copy[locale];
   const filters = readCatalogParams(useSearchParams());
   const { query, group, sort, batches } = filters;
-  const { visible, total } = getCatalogResults(liveModules, filters, locale);
+  const { counts, mcp } = useUsageCounts();
+  const { visible, total } = getCatalogResults(liveModules, filters, locale, counts);
   const searchRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const categoriesRef = useRef<HTMLDivElement>(null);
@@ -204,7 +207,8 @@ export function EffectLibrary() {
       if (value) url.searchParams.set(key, value);
       else url.searchParams.delete(key);
     }
-    window.history.replaceState(null, "", url);
+    if (changes.sort !== undefined) window.history.pushState(null, "", url);
+    else window.history.replaceState(null, "", url);
   }
 
   function clearFilters() {
@@ -309,7 +313,7 @@ export function EffectLibrary() {
                 )}
               </div>
               <SortPicker
-                labels={content}
+                labels={{ ...content, uses: t.effects.mostUsed }}
                 value={sort}
                 onChange={(next) => update({ sort: next === "recommended" ? "" : next })}
               />
@@ -318,7 +322,7 @@ export function EffectLibrary() {
 
           <div id="effect-results" className={styles.results}>
             {total > 0 ? (
-              <EffectGrid modules={visible} />
+              <EffectGrid modules={visible} counts={counts} mcp={mcp} />
             ) : (
               <div className={styles.empty}>
                 <h2>{content.emptyTitle}</h2>

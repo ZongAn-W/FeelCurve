@@ -218,7 +218,7 @@ export function HeroWorkbench() {
             failedLabel={t.toast.failed}
             analytics={{
               slug: FEATURED,
-              surface: "library_card",
+              surface: "hero",
               stack: "react",
               variant: "full",
               lang: locale,

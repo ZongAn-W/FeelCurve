@@ -81,11 +81,13 @@ export const dict = {
       logout: "退出登录",
       account: "账号",
       favorites: "我的收藏",
+      admin: "管理后台",
       backHome: "返回首页",
       signedInAs: "已登录",
       continue: "继续",
       errorGeneric: "出了点问题，请稍后再试。",
       errorInvalidCredentials: "邮箱或密码不正确。",
+      errorTooManyAttempts: "尝试次数过多，请稍后再试。",
       errorEmailTaken: "这个邮箱已经注册过了，直接登录吧。",
       errorWeakPassword: "密码至少需要 8 个字符。",
       errorInvalidEmail: "请输入有效的邮箱地址。",
@@ -138,6 +140,10 @@ export const dict = {
       building: "开发中",
       open: "打开效果",
       tune: "调参",
+      mostUsed: "使用最多",
+      usageRule: "按北京时间每天分别去重。网页按账号或浏览器，MCP 按出口 IP 和客户端类别。",
+      sources: (web: string, mcp: string) => "网页复制 " + web + " 次 · MCP 获取 " + mcp + " 次",
+      uses: (value: string) => "已使用 " + value + (value.endsWith("万") || value.endsWith("亿") ? "次" : " 次"),
       replay: "重播预览",
       empty: "更多效果正在制作中",
     },
@@ -352,11 +358,13 @@ export const dict = {
       logout: "Sign out",
       account: "Account",
       favorites: "My favorites",
+      admin: "Admin dashboard",
       backHome: "Back to home",
       signedInAs: "Signed in",
       continue: "Continue",
       errorGeneric: "Something went wrong. Please try again.",
       errorInvalidCredentials: "Incorrect email or password.",
+      errorTooManyAttempts: "Too many attempts. Please try again later.",
       errorEmailTaken: "That email is already registered. Try signing in.",
       errorWeakPassword: "Password must be at least 8 characters.",
       errorInvalidEmail: "Enter a valid email address.",
@@ -409,6 +417,10 @@ export const dict = {
       building: "BUILDING",
       open: "Open effect",
       tune: "Tune",
+      mostUsed: "Most used",
+      usageRule: "Counted daily by account or browser on the web and by IP and client type for MCP, using Beijing time.",
+      sources: (web: string, mcp: string) => "Web copies " + web + " · MCP requests " + mcp,
+      uses: (value: string) => value + (value === "1" ? " use" : " uses"),
       replay: "Replay preview",
       empty: "More effects in the works",
     },
@@ -549,6 +561,16 @@ export const dict = {
 } as const;
 
 export type Dictionary = (typeof dict)["zh"];
+
+export function formatUses(count: number, locale: Locale) {
+  const language = locale === "zh" ? "zh-CN" : "en-US";
+  const exact = count.toLocaleString(language);
+  const number = count < 10_000 ? exact : count.toLocaleString(language, {
+    notation: "compact", maximumFractionDigits: 1,
+  });
+  const uses = dict[locale].effects.uses;
+  return { number, label: uses(number), full: uses(exact) };
+}
 
 export function getDict(locale: Locale): Dictionary {
   return dict[locale] as unknown as Dictionary;

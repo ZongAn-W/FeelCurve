@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { CopyCount } from "@/components/ui/CopyCount";
 import type { CSSProperties } from "react";
 import { useTheme } from "@/components/providers/Providers";
 import {
@@ -25,7 +26,11 @@ export function EffectCard({
   locale,
   content,
   playedRef,
+  count,
+  mcp,
 }: {
+  count?: number;
+  mcp?: number;
   module: EffectModule;
   locale: Locale;
   content: EffectCardCopy;
@@ -96,6 +101,7 @@ export function EffectCard({
             {spec.name[locale]}
           </Link>
         </h3>
+        <CopyCount count={count} mcp={mcp} locale={locale} compact />
         <Link href={href} className={styles.tuneLink}>
           {content.open}
         </Link>

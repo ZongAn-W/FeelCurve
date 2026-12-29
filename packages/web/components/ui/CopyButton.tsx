@@ -1,8 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { trackEvent, type CopyAnalytics } from "@/lib/analytics";
+import type { CopyAnalytics } from "@/lib/analytics";
 import { writeTextToClipboard } from "@/lib/clipboard";
+import { recordPromptCopy } from "@/lib/prompt-copies";
+import { CopyIcon } from "./CopyIcon";
 import styles from "./CopyButton.module.css";
 
 type CopyState = "idle" | "copied" | "failed";
@@ -47,9 +49,7 @@ export function CopyButton({
     const ok = await writeTextToClipboard(text);
     setStatus(ok ? "copied" : "failed");
 
-    if (ok) {
-      trackEvent("copy_prompt", analytics ? { ...analytics } : undefined);
-    }
+    if (ok && analytics) recordPromptCopy(analytics);
   }, [analytics, text]);
 
   return (
@@ -94,22 +94,7 @@ export function CopyButton({
           />
         </svg>
       ) : (
-        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden>
-          <rect
-            x="5.2"
-            y="5.2"
-            width="8.2"
-            height="8.2"
-            stroke="currentColor"
-            strokeWidth="1.4"
-          />
-          <path
-            d="M10.6 5.1V4.1a1.9 1.9 0 0 0-1.9-1.9H4.1A1.9 1.9 0 0 0 2.2 4.1v4.6a1.9 1.9 0 0 0 1.9 1.9h1"
-            stroke="currentColor"
-            strokeWidth="1.4"
-            strokeLinecap="square"
-          />
-        </svg>
+        <CopyIcon />
       )}
       <span>
         {status === "copied"

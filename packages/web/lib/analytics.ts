@@ -1,3 +1,5 @@
+import type { PromptLang, PromptStack, Variant } from "@/content/effects/types";
+
 export type AnalyticsProps = Record<string, string | number | boolean>;
 
 export type CopySurface =
@@ -5,15 +7,16 @@ export type CopySurface =
   | "library_card"
   | "effect_desktop"
   | "effect_mobile"
-  | "prompt_panel";
+  | "prompt_panel"
+  | "other";
 
 /** Only the public prompt metadata is sent; never the prompt text itself. */
 export type CopyAnalytics = {
   slug: string;
   surface: CopySurface;
-  stack: string;
-  variant: string;
-  lang: string;
+  stack: PromptStack;
+  variant: Variant;
+  lang: PromptLang;
 };
 
 type UmamiTracker = {

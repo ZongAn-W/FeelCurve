@@ -17,6 +17,7 @@ module.exports = {
       env: {
         NODE_ENV: "production",
         NEXT_TELEMETRY_DISABLED: "1",
+        FEELCURVE_USAGE_PORT: "3001",
       },
     },
   ],

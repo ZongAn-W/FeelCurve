@@ -15,6 +15,9 @@ model User {
   name            String?
   avatarUrl       String?
   githubId        String?          @unique
+  isAdmin         Boolean          @default(false)
+  sessionVersion  Int              @default(0)
+  lastLoginAt     DateTime?
   createdAt       DateTime         @default(now())
   effects         Effect[]
   effectFavorites EffectFavorite[]
@@ -54,4 +57,159 @@ model EffectLike {
   @@unique([userId, slug])
   @@index([slug])
   @@index([userId, createdAt])
+}
+
+// One counter per public prompt type. Parameters and account IDs are never stored.
+model PromptCopy {
+  slug           String
+  stack          String
+  variant        String
+  lang           String
+  count          Int      @default(0)
+  effectiveCount Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@id([slug, stack, variant, lang])
+}
+
+// Scoped to a Beijing calendar day and effect. No original identity is stored.
+model PromptCopyDay {
+  day       Int
+  marker    String
+  unclaimed Boolean @default(false)
+
+  @@id([day, marker])
+}
+
+// Successful MCP prompt retrievals. Client is a fixed category, never a user agent.
+model McpPromptUse {
+  slug           String
+  stack          String
+  variant        String
+  lang           String
+  client         String
+  count          Int      @default(0)
+  effectiveCount Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@id([slug, stack, variant, lang, client])
+}
+
+// First-party usage detail added in the admin release. No raw IP, UA, prompt text, or account IDs.
+model UsageEvent {
+  id           String   @id @default(cuid())
+  occurredAt   DateTime @default(now())
+  day          Int
+  slug         String
+  source       String
+  surface      String?
+  client       String?
+  stack        String
+  variant      String
+  lang         String
+  country      String?
+  region       String?
+  city         String?
+  deviceType   String?
+  browser      String?
+  os           String?
+  authenticated Boolean @default(false)
+  effective    Boolean  @default(false)
+  dedupReason  String
+  eventId      String   @unique
+  actorMarker  String?
+
+  @@index([occurredAt])
+  @@index([slug, occurredAt])
+  @@index([day, source])
+  @@index([effective, day])
+  @@index([country, day])
+  @@index([region, day])
+  @@index([client, day])
+}
+
+model PageViewEvent {
+  id             String   @id @default(cuid())
+  occurredAt     DateTime @default(now())
+  day            Int
+  pagePath       String
+  pageType       String
+  effectSlug     String?
+  visitorMarker  String
+  sessionId      String
+  prevPath       String?
+  referrerDomain String?
+  sourceChannel  String
+  country        String?
+  region         String?
+  city           String?
+  browser        String?
+  os             String?
+  deviceType     String?
+  eventId        String   @unique
+  engagedMs      Int      @default(0)
+
+  @@index([occurredAt])
+  @@index([pagePath, occurredAt])
+  @@index([pagePath, day])
+  @@index([day])
+  @@index([visitorMarker, day])
+  @@index([sessionId])
+  @@index([effectSlug, day])
+  @@index([country, day])
+  @@index([region, day])
+}
+
+model VisitSession {
+  id             String   @id @default(cuid())
+  startedAt      DateTime @default(now())
+  lastActivityAt DateTime @default(now())
+  day            Int
+  visitorMarker  String
+  sessionMarker  String
+  entryPath      String
+  exitPath       String
+  pageViews      Int      @default(0)
+  engagedMs      Int      @default(0)
+  referrerDomain String?
+  sourceChannel  String?
+  country        String?
+  region         String?
+  city           String?
+  browser        String?
+  os             String?
+  deviceType     String?
+
+  @@index([lastActivityAt])
+  @@index([visitorMarker])
+  @@index([sessionMarker, lastActivityAt])
+  @@index([startedAt])
+  @@index([entryPath, startedAt])
+  @@index([exitPath, startedAt])
+  @@index([day])
+}
+
+model McpCallEvent {
+  id            String   @id @default(cuid())
+  occurredAt    DateTime @default(now())
+  day           Int
+  tool          String
+  client        String
+  success       Boolean
+  errorCategory String?
+  durationMs    Int?
+  slug          String?
+  stack         String?
+  variant       String?
+  lang          String?
+  country       String?
+  region        String?
+  city          String?
+
+  @@index([occurredAt])
+  @@index([tool, day])
+  @@index([client, day])
+  @@index([success, day])
 }

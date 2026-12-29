@@ -108,28 +108,20 @@ await read(button, button.presets.find(p => p.id === "bold").params, "en");
 
 ## 通过 MCP 读取动效
 
-FeelCurve 提供只读的 Streamable HTTP 接口，无需登录或密钥。本地地址为 `http://127.0.0.1:3158/mcp`，部署目标为 `https://feelcurve.com/mcp`。公网服务尚未确认可用。安装说明在 `/mcp.md` 和 `/mcp.md?lang=en`，打开说明不会更改配置。
-
-用 Node.js 22+ 在仓库根目录执行以下命令。先确认端口空闲，构建目录没有其他 Next 进程在写入。
-
-```sh
-npm ci
-npm run build:web
-npm run start --workspace @feelcurve/web -- -H 127.0.0.1 -p 3158
-```
+FeelCurve 提供只读的 Streamable HTTP 接口，无需登录或密钥。公网地址为 `https://feelcurve.com/mcp`。打开 [接入页](https://feelcurve.com/mcp/setup) 可复制配置或让助手帮你接入。安装说明在 `/mcp.md` 和 `/mcp.md?lang=en`，打开说明不会更改配置。
 
 按所用客户端选一种，只添加一个 feelcurve 服务。先查看已有配置，保留其他服务，遇到同名项先核对地址，避免覆盖。
 
 ### Codex
 
 ```sh
-codex mcp add feelcurve --url http://127.0.0.1:3158/mcp
+codex mcp add feelcurve --url https://feelcurve.com/mcp
 ```
 
 ### Claude Code
 
 ```sh
-claude mcp add --transport http --scope local feelcurve http://127.0.0.1:3158/mcp
+claude mcp add --transport http --scope local feelcurve https://feelcurve.com/mcp
 ```
 
 ### Cursor
@@ -140,10 +132,20 @@ claude mcp add --transport http --scope local feelcurve http://127.0.0.1:3158/mc
 {
   "mcpServers": {
     "feelcurve": {
-      "url": "http://127.0.0.1:3158/mcp"
+      "url": "https://feelcurve.com/mcp"
     }
   }
 }
+```
+
+### 本地运行（可选）
+
+如需本地运行，将上面配置中的地址换为 `http://127.0.0.1:3158/mcp`。用 Node.js 22+ 在仓库根目录执行以下命令。先确认端口空闲，构建目录没有其他 Next 进程在写入。
+
+```sh
+npm ci
+npm run build:web
+npm run start --workspace @feelcurve/web -- -H 127.0.0.1 -p 3158
 ```
 
 ### 试用和排错

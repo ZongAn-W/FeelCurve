@@ -10,16 +10,12 @@ const block = (language: string, body: string) => ["```" + language, body, "```"
 // README shares the quick start. docs/mcp.md mirrors the full Chinese response.
 export function quickStart(locale: Locale) {
   const zh = locale === "zh";
-  const settings = clientSettings(local);
+  const settings = clientSettings(remote);
   return [
     zh ? "## 通过 MCP 读取动效" : "## Read effects with MCP",
     zh
-      ? `FeelCurve 提供只读的 Streamable HTTP 接口，无需登录或密钥。本地地址为 \`${local}\`，部署目标为 \`${remote}\`。公网服务尚未确认可用。安装说明在 \`/mcp.md\` 和 \`/mcp.md?lang=en\`，打开说明不会更改配置。`
-      : `FeelCurve serves read-only tools over Streamable HTTP without sign-in or an API key. Use \`${local}\` locally. The planned endpoint is \`${remote}\`. Public availability is unconfirmed. Reading \`/mcp.md\` or \`/mcp.md?lang=en\` leaves your configuration unchanged.`,
-    zh
-      ? "用 Node.js 22+ 在仓库根目录执行以下命令。先确认端口空闲，构建目录没有其他 Next 进程在写入。"
-      : "Use Node.js 22+ at the repository root. Check that the port is free and no other Next process is writing to the build directory.",
-    block("sh", "npm ci\nnpm run build:web\nnpm run start --workspace @feelcurve/web -- -H 127.0.0.1 -p 3158"),
+      ? `FeelCurve 提供只读的 Streamable HTTP 接口，无需登录或密钥。公网地址为 \`${remote}\`。打开 [接入页](${SITE_URL}/mcp/setup) 可复制配置或让助手帮你接入。安装说明在 \`/mcp.md\` 和 \`/mcp.md?lang=en\`，打开说明不会更改配置。`
+      : `FeelCurve serves read-only tools over Streamable HTTP without sign-in or an API key. Use \`${remote}\`. Visit the [setup page](${SITE_URL}/mcp/setup) to copy settings or ask your assistant to connect. Reading \`/mcp.md\` or \`/mcp.md?lang=en\` leaves your configuration unchanged.`,
     zh
       ? "按所用客户端选一种，只添加一个 feelcurve 服务。先查看已有配置，保留其他服务，遇到同名项先核对地址，避免覆盖。"
       : "Choose one client and add a single feelcurve entry. Check existing settings first. Preserve other servers and check any entry with the same name before making changes.",
@@ -32,6 +28,11 @@ export function quickStart(locale: Locale) {
       ? "将以下 feelcurve 条目合并到项目的 `.cursor/mcp.json` 的 `mcpServers` 中。"
       : "Merge the feelcurve entry into `mcpServers` in the project's `.cursor/mcp.json`.",
     block("json", settings.Cursor),
+    zh ? "### 本地运行（可选）" : "### Run locally (optional)",
+    zh
+      ? `如需本地运行，将上面配置中的地址换为 \`${local}\`。用 Node.js 22+ 在仓库根目录执行以下命令。先确认端口空闲，构建目录没有其他 Next 进程在写入。`
+      : `To run locally, replace the URL above with \`${local}\`. Use Node.js 22+ at the repository root. Check that the port is free and no other Next process is writing to the build directory.`,
+    block("sh", "npm ci\nnpm run build:web\nnpm run start --workspace @feelcurve/web -- -H 127.0.0.1 -p 3158"),
     zh ? "### 试用和排错" : "### Try it and troubleshoot",
     zh
       ? `重连后，试问「用 ${search} 搜索购物车数量，调用 ${detail} 查看 drag-stepper 的限制，给我试玩链接」。仅查询或比较时，给出建议和链接即可。用户同意改造后再用 ${prompt} 取提示词。只发送简短的公开用途词、动效设置和干净的参数链接。源码、文件内容和私有仓库信息留在本地。提示词只作参考，助手须遵守用户授权和目标仓库规则。`

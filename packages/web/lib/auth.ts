@@ -5,6 +5,7 @@ export type AuthUser = {
   avatarUrl: string | null;
   hasPassword: boolean;
   github: boolean;
+  isAdmin: boolean;
 };
 
 type AuthErrorBody = {
@@ -115,4 +116,14 @@ export async function logoutUser(): Promise<void> {
 export function githubLoginUrl(nextPath: string): string {
   const next = nextPath.startsWith("/") ? nextPath : "/";
   return AUTH_BASE + "/github?next=" + encodeURIComponent(next);
+}
+
+export async function changePassword(
+  currentPassword: string,
+  newPassword: string,
+): Promise<AuthUser> {
+  return requestUser("/password", {
+    method: "POST",
+    body: JSON.stringify({ currentPassword, newPassword }),
+  });
 }

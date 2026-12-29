@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { LOCALE_STORAGE_KEY, type Locale } from "@/lib/i18n";
+import { NotFoundTracker } from "@/components/analytics/PageTracker";
 
 export function GlobalNotFoundView() {
   const [locale, setLocale] = useState<Locale>("zh");
@@ -22,6 +23,7 @@ export function GlobalNotFoundView() {
 
   return (
     <main className="page">
+      <NotFoundTracker />
       <div className="top">
         <span>
           <span className="red">404 / NOT FOUND</span> / FEELCURVE

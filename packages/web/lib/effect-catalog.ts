@@ -66,12 +66,13 @@ export const loadMoreBatchSize = 20;
 
 export function readCatalogParams(params: Pick<URLSearchParams, "get">) {
   const category = params.get("category");
-  const sort = params.get("sort");
+  const requested = params.get("sort");
+  const sort = requested === "copies" ? "uses" : requested;
   const batches = Number(params.get("batches"));
   return {
     query: params.get("q") ?? "",
     group: effectGroups.find(({ id }) => id === category)?.id ?? "all",
-    sort: sort === "name" || sort === "recent" ? sort : "recommended",
+    sort: sort === "name" || sort === "recent" || sort === "uses" ? sort : "recommended",
     batches: Number.isSafeInteger(batches) && batches > 0 ? batches : 1,
   } as const;
 }
@@ -80,10 +81,15 @@ export function getCatalogResults(
   modules: readonly EffectModule[],
   { query, group, sort, batches }: ReturnType<typeof readCatalogParams>,
   locale: "zh" | "en",
+  uses: Readonly<Record<string, number>> = {},
 ) {
   const matches = filterEffectModules(modules, query, group);
   // New effects are appended to the registry. Specs have no publication date.
   if (sort === "recent") matches.reverse();
+  if (sort === "uses") {
+    // Stable sort keeps registry order on ties, including while counts load.
+    matches.sort((a, b) => (uses[b.spec.slug] ?? 0) - (uses[a.spec.slug] ?? 0));
+  }
   if (sort === "name") {
     const collator = new Intl.Collator(locale, { numeric: true });
     matches.sort((a, b) => collator.compare(a.spec.name[locale], b.spec.name[locale]));
