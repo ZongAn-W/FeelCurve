@@ -8,17 +8,17 @@
 
 在已部署网页复制统计的数据库上，先通过 SQLite 在线备份并检查备份完整性，再执行 `packages/api/prisma/changes/20261228_mcp_usage.sql`。只添加 McpPromptUse 表，保留原始和有效复制数。先更新 API 并检查 usage，再更新 Web。回退时先切回 Web 再切回 API，保留新表。
 
-Web 仅在设置 `FEELCURVE_USAGE_PORT` 时，才会在成功返回提示词后向本机 API 上报一次。PM2 设置为 3001。Next 必须仅监听回环地址，前置代理必须覆盖 X-Real-IP，禁止向公网转发 `/api/internal/`。服务仅接受本机直连的内部请求。按北京时间、动效、出口 IP 和客户端类别生成当日标记，和网页分开去重。类别取自客户端声明或 User-Agent，无法识别时归入 other。来源不代表已验证的客户端身份。统计表不保存原始 IP、完整客户端标识、查询或提示词。McpPromptUse.count 为实际收到的次数，effectiveCount 为去重后的次数。上报失败不重试。
+Web 仅在设置 `FEELCURVE_USAGE_PORT` 时，才会在成功返回提示词后向本机 API 上报一次。PM2 设置为 3001。Next 必须仅监听回环地址，前置代理必须覆盖 X-Real-IP，禁止向公网转发 `/api/internal/`。服务仅接受本机直连的内部请求。按动效、出口 IP 和客户端类别生成 5 分钟去重标记，和网页分开去重。类别取自客户端声明或 User-Agent，无法识别时归入 other。来源不代表已验证的客户端身份。统计表不保存原始 IP、完整客户端标识、查询或提示词。McpPromptUse.count 为实际收到的次数，effectiveCount 为去重后的次数。上报失败不重试。
 
 ## 提示词复制统计
 
-原有 SQLite 库由 Prisma db push 管理。先用 SQLite 在线备份接口备份生产库，确认备份的 integrity_check 返回 ok。在独立的 API 发布目录运行 prisma generate 和 npm run build。没有 PromptCopy 表时先执行 prisma/changes/20261227_prompt_copy.sql。已有 PromptCopy 表但没有 effectiveCount 字段时，在同一事务内执行 prisma/changes/20261228_daily_copies.sql。已按新版 schema 建库的环境跳过这两步。不要重置数据库。
+原有 SQLite 库由 Prisma db push 管理。先用 SQLite 在线备份接口备份生产库，确认备份的 integrity_check 返回 ok。在独立的 API 发布目录运行 prisma generate 和 npm run build。没有 PromptCopy 表时先执行 prisma/changes/20261227_prompt_copy.sql。已有 PromptCopy 表但没有 effectiveCount 字段时，在同一事务内执行 prisma/changes/20261228_daily_copies.sql。还没有 PromptCopyWindow 表时，在同一事务内执行 prisma/changes/20261229_copy_window.sql。已按新版 schema 建库的环境跳过这些步骤。不要重置数据库。
 
 先切换 API，确认 GET /api/effects/copies 返回全部在线动效，旧版登录、收藏、点赞仍可用，再运行 Web 发布脚本。Nginx 将 /api/effects/ 转发至 3001，并覆盖 X-Real-IP。回滚时先还原 Web，再还原 API 目录，保留新增表和其余数据。
 
-PromptCopy.count 保留历史数据，继续累计通过校验的实际复制次数。历史数据无法识别用户，公开的 effectiveCount 从新规则上线时起累计。同一动效按北京时间每天计一次，归入当天第一次复制的技术栈、版本和语言。登录后以服务端会话为准，游客以浏览器本地随机编号为准。缺少两种标识的旧客户端只记实际次数。
+PromptCopy.count 保留历史数据，继续累计通过校验的实际复制次数。历史数据无法识别用户，公开的 effectiveCount 从新规则上线时起累计。同一动效在 5 分钟内只计一次，归入窗口内第一次有效复制的技术栈、版本和语言。登录后以服务端会话为准，游客以浏览器本地随机编号为准。缺少两种标识的旧客户端只记实际次数。
 
-PromptCopyDay 按日期、动效和身份生成临时标记，跨日后首次写入时清理。登录后首次复制会沿用这台浏览器当天未关联账号的游客记录。清除本地数据或换浏览器可能让游客重复计入。单进程内每个 IP 每分钟最多提交 30 次，窗口内按动效和请求编号去重。服务重启会重置限流窗口，数据库里的当日标记仍有效。新增动效时同步更新 packages/api/src/copies/catalog.ts 并先发布 API。
+PromptCopyWindow 按动效、身份和来源生成临时标记，记录最近计入时间，并在后续写入时清理超过 5 分钟的记录。PromptCopyDay 保留历史当日标记，不再参与新计数。5 分钟内游客转登录会沿用这台浏览器已计入的游客记录。登录后的复制会刷新浏览器标记，退出后 5 分钟内不会再次计入游客。清除本地数据、换浏览器或超过 5 分钟后再次复制可能让游客重复计入。单进程内每个 IP 每分钟最多提交 30 次，同一请求编号在写入期间复用结果。服务重启会重置限流窗口，数据库里的 5 分钟标记仍有效。新增动效时同步更新 packages/api/src/copies/catalog.ts 并先发布 API。
 
 ## 管理员后台与第一方统计
 
@@ -37,7 +37,7 @@ PromptCopyDay 按日期、动效和身份生成临时标记，跨日后首次写
 
 地区由 `ip2region` 离线库在 API 进程内换算，只使用 Nginx 传入的可信 `X-Real-IP`；私网、回环、保留地址和无法识别的前缀记为未知。统计表不保存原始 IP、完整 User-Agent 或带查询参数的来源地址。ip2region 数据随 npm 包发布，商用前需按项目方当前许可条款确认授权范围；离线库只适合近似省级和主要城市判断。
 
-明细保留策略为 90 天。`node scripts/analytics-maintenance.cjs` 只做只读统计；加 `--prune --yes` 才分批清理超过 90 天的 `UsageEvent`、`PageViewEvent`、`McpCallEvent` 与旧 `VisitSession`，不会删除 `PromptCopy`、`PromptCopyDay`、`McpPromptUse` 和每日汇总。后台不会自动清理，执行前先做 SQLite 在线备份。
+明细保留策略为 90 天。`node scripts/analytics-maintenance.cjs` 只做只读统计；加 `--prune --yes` 才分批清理超过 90 天的 `UsageEvent`、`PageViewEvent`、`McpCallEvent` 与旧 `VisitSession`，不会删除 `PromptCopy`、`PromptCopyDay`、`PromptCopyWindow`、`McpPromptUse` 和每日汇总。后台不会自动清理，执行前先做 SQLite 在线备份。
 
 可选环境变量 `ANALYTICS_SALT` 用于匿名访客标记的 HMAC，未设置时回退到 `JWT_SECRET`。更换后旧的匿名标记不再匹配。
 

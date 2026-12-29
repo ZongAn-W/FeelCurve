@@ -96,7 +96,7 @@ export class EffectsService {
     const [usageRows, pageRows, favRows, likeRows, lastRows, growthRows] = await Promise.all([
       this.sql<UsageSlugRow>(
         "SELECT slug, source, COUNT(*) AS raw, COALESCE(SUM(CASE WHEN effective = 1 THEN 1 ELSE 0 END), 0) AS eff, " +
-          "COALESCE(SUM(CASE WHEN dedupReason = 'same_day_duplicate' THEN 1 ELSE 0 END), 0) AS repeats " +
+          "COALESCE(SUM(CASE WHEN dedupReason IN ('same_day_duplicate', 'window_duplicate') THEN 1 ELSE 0 END), 0) AS repeats " +
           "FROM UsageEvent WHERE day BETWEEN ? AND ? GROUP BY slug, source",
         range.fromDay, range.toDay,
       ),

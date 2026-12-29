@@ -285,7 +285,7 @@ export function UsageView() {
               </div>
             </div>
             <div className="fc-details">
-              <Note>{L(locale, "原始次数为所有成功操作的记录；有效次数按北京时间每日去重；重复次数只表示有可靠身份的重复事件，缺少身份的记录仅计入原始次数。", "Raw counts every successful operation. Effective applies daily deduplication by Beijing date. Repeats only represent duplicate events with a reliable identity; events missing an identity count toward raw usage only.")}</Note>
+              <Note>{L(locale, "原始次数为所有成功操作的记录；有效次数按 5 分钟去重；重复次数只表示有可靠身份的重复事件，缺少身份的记录仅计入原始次数。", "Raw counts every successful operation. Effective applies 5-minute deduplication. Repeats only represent duplicate events with a reliable identity; events missing an identity count toward raw usage only.")}</Note>
             </div>
           </>
         )}

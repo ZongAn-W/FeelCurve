@@ -78,7 +78,7 @@ test("admin effect metadata follows the live registry without a hardcoded list",
 
 test("admin dictionary covers every required range, dedup state, surface and page label in both languages", () => {
   assert.deepEqual(RANGE_PRESETS.map((r) => r.id), ["today", "yesterday", "7d", "14d", "30d", "90d", "thisMonth", "lastMonth", "all", "custom"]);
-  for (const key of ["first_use", "same_day_duplicate", "guest_to_login_carried", "missing_identity", "historical_unknown"]) {
+  for (const key of ["first_use", "window_duplicate", "same_day_duplicate", "guest_to_login_carried", "missing_identity", "historical_unknown"]) {
     assert.ok(DEDUP_LABELS[key]?.label.zh && DEDUP_LABELS[key]?.label.en, "missing dedup label " + key);
   }
   for (const key of ["hero", "library_card", "effect_desktop", "effect_mobile", "prompt_panel", "other"]) {

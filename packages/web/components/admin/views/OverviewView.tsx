@@ -194,7 +194,7 @@ export function OverviewView() {
           hint={L(locale, "原始 " + fmtNum(m.rawUsage), "Raw " + fmtNum(m.rawUsage))}
           series={bucketValues("effectiveUsage")}
           color="var(--ad-green)"
-          title={L(locale, "网页复制与 MCP 获取按每日去重规则累计的有效次数。", "Daily-deduplicated web copies plus MCP prompt fetches.")}
+          title={L(locale, "网页复制与 MCP 获取按 5 分钟去重规则累计的有效次数。", "Effective web copies plus MCP prompt fetches, deduplicated within 5 minutes.")}
         />
         <KpiCard
           label={L(locale, "MCP 获取", "MCP fetches")}

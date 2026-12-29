@@ -101,13 +101,13 @@ export function PrivacyView() {
                   <h2>提示词使用与访问统计</h2>
                   <div className={styles.body}>
                     <p>
-                      公开的使用次数和排序包含两项，分别是网页复制提示词和通过 MCP 成功获取提示词。两项按动效分别去重，每天从北京时间零点开始计算。切换参数、技术栈、版本或语言不会重复计入。搜索、查看详情、复制源码或参数链接、导出和失败的请求都不计入。
+                      公开的使用次数和排序包含两项，分别是网页复制提示词和通过 MCP 成功获取提示词。两项按动效分别去重，同一动效在 5 分钟内重复使用只计一次。切换参数、技术栈、版本或语言不会绕过 5 分钟去重。搜索、查看详情、复制源码或参数链接、导出和失败的请求都不计入。
                     </p>
                     <p>
-                      MCP 无需登录。我们按出口 IP 和客户端类别估算每天的使用次数。共用网络和同类客户端的用户可能只计一次。统计表只保存按动效、技术栈、版本、语言和客户端类别汇总的次数及当日去重标记，不保存原始 IP、完整客户端标识、搜索词或提示词正文。使用次数表示已获取提示词，无法确认是否在项目中采用。
+                      MCP 无需登录。我们按出口 IP 和客户端类别估算 5 分钟内去重后的使用次数。共用网络和同类客户端的用户，如果在 5 分钟内获取同一动效的提示词，可能只计一次。统计表只保存按动效、技术栈、版本、语言和客户端类别汇总的次数及 5 分钟去重标记，不保存原始 IP、完整客户端标识、搜索词或提示词正文。使用次数表示已获取提示词，无法确认是否在项目中采用。
                     </p>
                     <p>
-                      网页复制在登录时按账号去重，未登录时按浏览器去重。首次复制时，浏览器会在本地保存一个随机编号，清除网站数据即可移除。服务器用当天日期、动效和账号或浏览器编号生成临时标记，在次日或之后的首次复制时清理过期标记。复制统计表不保存账号或浏览器编号原文。服务器会在内存中短暂使用 IP 地址和请求编号来限流和过滤重复请求。我们不收集提示词正文、你输入的代码或剪贴板内容。
+                      网页复制在登录时按账号去重，未登录时按浏览器去重。首次复制时，浏览器会在本地保存一个随机编号，清除网站数据即可移除。服务器用动效和账号或浏览器编号生成临时标记，并记录最近计入时间。后续写入时会清理超过 5 分钟的标记。复制统计表不保存账号或浏览器编号原文。服务器会在内存中短暂使用 IP 地址和请求编号来限流和过滤重复请求。我们不收集提示词正文、你输入的代码或剪贴板内容。
                     </p>
                     <p>
                       本站使用 Umami Cloud
@@ -119,7 +119,7 @@ export function PrivacyView() {
                       本站同时运行第一方访问统计。页面访问会记录页面路径和类型、发生时间、由随机匿名访客编号与会话编号经服务器密钥计算得到的不可逆标记、来源渠道、浏览器和操作系统类别、设备类型、近似地区、有效停留时长，以及会话的入口和退出页面。来源渠道只保存清洗后的来源域名或受控渠道标识，不保存完整来源链接或查询参数。统计只记录公开页面首次加载、刷新和站内路由切换，不读取你输入的源码、滑块数值或技术栈参数，调整动效参数不会计为新的页面访问。管理员后台不加载 Umami，后台页面的访问也不计入公开访问量。
                     </p>
                     <p>
-                      使用事件明细会记录每次成功复制或通过 MCP 获取提示词的时间、动效标识、来源渠道与网页入口、技术栈、提示词版本和语言、客户端类别、登录状态和当日去重状态。地区由服务器内置的离线 IP 数据库估算到国家、省份和城市级别，仅用于大致了解用户分布，不用于精准定位，也不会把访问地址发送给第三方 IP 查询服务。MCP 调用统计只记录工具名称、客户端类别、成功状态、标准化错误类别和响应时间，不保存请求正文、完整搜索词或 Agent 对话。
+                      使用事件明细会记录每次成功复制或通过 MCP 获取提示词的时间、动效标识、来源渠道与网页入口、技术栈、提示词版本和语言、客户端类别、登录状态和去重状态。地区由服务器内置的离线 IP 数据库估算到国家、省份和城市级别，仅用于大致了解用户分布，不用于精准定位，也不会把访问地址发送给第三方 IP 查询服务。MCP 调用统计只记录工具名称、客户端类别、成功状态、标准化错误类别和响应时间，不保存请求正文、完整搜索词或 Agent 对话。
                     </p>
                     <p>
                       IP 地址仅在服务器内存中用于限流和离线地区估算，不写入业务统计表。我们不会保存原始 IP、完整 User-Agent、含查询参数的来源链接、设备指纹、提示词正文、你输入的代码或剪贴板内容。页面访问和使用事件明细保留 90 天，MCP 调用明细保留 90 天，过期会话一并清理；每日匿名汇总和原有使用次数汇总长期保留。超过 90 天的明细不再可查询，因此历史总量中较早的部分只保留汇总数字，不包含逐条明细。
@@ -267,13 +267,13 @@ export function PrivacyView() {
                   <h2>Prompt Usage and Site Analytics</h2>
                   <div className={styles.body}>
                     <p>
-                      Public totals and rankings include successful prompt copies on the web and successful prompt retrievals through MCP. Each source counts separately for each effect, with a new day starting at midnight Beijing time. Changing settings, stacks, variants, or languages does not add another use. Searches, detail views, code or link copies, exports, and failed requests do not count.
+                      Public totals and rankings include successful prompt copies on the web and successful prompt retrievals through MCP. Each source counts separately for each effect; repeat use of the same effect within 5 minutes counts once. Changing settings, stacks, variants, or languages does not bypass the 5-minute dedupe window. Searches, detail views, code or link copies, exports, and failed requests do not count.
                     </p>
                     <p>
-                      MCP requires no sign-in. We estimate daily uses by public IP address and client type. People sharing both may count as one. Usage tables store totals by effect, stack, variant, language, and client type, along with temporary daily markers. They exclude raw IP addresses, full client identifiers, search terms, and prompt text. A use means someone retrieved a prompt. We cannot tell whether they implemented it.
+                      MCP requires no sign-in. We estimate uses by public IP address and client type after 5-minute deduplication. People sharing the same network and client type may count as one when they retrieve the same effect’s prompt within 5 minutes. Usage tables store totals by effect, stack, variant, language, and client type, along with temporary 5-minute dedupe markers. They exclude raw IP addresses, full client identifiers, search terms, and prompt text. A use means someone retrieved a prompt. We cannot tell whether they implemented it.
                     </p>
                     <p>
-                      On the web, we count once per account when you’re signed in and once per browser otherwise. On your first copy, your browser stores a random ID locally. You can remove it by clearing site data. The server combines the date, effect, and account or browser ID to create a temporary marker. We remove expired markers on the next copy after midnight. Copy statistics don’t store the original IDs. The server briefly uses IP addresses and request IDs in memory to limit traffic and filter out duplicates. We don’t collect prompt text, code you enter, or clipboard contents.
+                      On the web, we count once per account when you’re signed in and once per browser otherwise. On your first copy, your browser stores a random ID locally. You can remove it by clearing site data. The server combines the effect and account or browser ID to create a temporary marker and records the claim time. Markers older than 5 minutes are removed on later copies. Copy statistics don’t store the original IDs. The server briefly uses IP addresses and request IDs in memory to limit traffic and filter out duplicates. We don’t collect prompt text, code you enter, or clipboard contents.
                     </p>
                     <p>
                       We use Umami Cloud to count page views, recording paths, referrers, browser/OS, country or region, and{" "}
@@ -283,7 +283,7 @@ export function PrivacyView() {
                       We also run first-party analytics on feelcurve.com. Page views record the page path and type, time, irreversible server-keyed markers derived from a random anonymous visitor ID and a session ID, source channel, browser and operating system categories, device type, approximate region, engaged time, and the entry and exit pages of each visit. The source channel stores only a cleaned referrer domain or controlled channel label, never the full referrer URL or query string. Counting covers initial loads, refreshes, and route changes on public pages. We do not read what you type, slider values, or stack settings, and changing effect parameters does not count as a new page view. Admin pages do not load Umami and their visits are excluded from public traffic counts.
                     </p>
                     <p>
-                      Usage events record the time of each successful prompt copy or MCP prompt retrieval, effect ID, source and web surface, stack, prompt variant and language, client category, sign-in status, and daily deduplication status. Region is estimated on the server from a local offline IP database to country, province, and city level. It is approximate, never used for precise location, and the address is not sent to third-party IP lookup services. MCP call records keep only the tool name, client category, success status, normalized error category, and response time. Request bodies, full search terms, and agent conversations are never stored.
+                      Usage events record the time of each successful prompt copy or MCP prompt retrieval, effect ID, source and web surface, stack, prompt variant and language, client category, sign-in status, and deduplication status. Region is estimated on the server from a local offline IP database to country, province, and city level. It is approximate, never used for precise location, and the address is not sent to third-party IP lookup services. MCP call records keep only the tool name, client category, success status, normalized error category, and response time. Request bodies, full search terms, and agent conversations are never stored.
                     </p>
                     <p>
                       IP addresses are used only in server memory for rate limiting and offline region lookup, and are not written to analytics tables. We do not store raw IP addresses, full user agents, referrer URLs with query strings, device fingerprints, prompt text, code you enter, or clipboard contents. Page view and usage event details are kept for 90 days, MCP call details for 90 days, and expired sessions are cleaned up alongside them. Daily anonymous aggregates and the original usage totals are kept long term. Details older than 90 days are no longer queryable, so older parts of historical totals remain as aggregate numbers only.

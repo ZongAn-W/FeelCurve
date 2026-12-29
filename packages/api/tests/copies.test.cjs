@@ -8,7 +8,7 @@ const { NestFactory } = require('@nestjs/core');
 const { ValidationPipe } = require('@nestjs/common');
 const { PrismaClient } = require('@prisma/client');
 
-test('public totals count one daily copy while raw counts keep all prompt types', async (t) => {
+test('public totals count one copy per five-minute window while raw counts keep all prompt types', async (t) => {
   process.env.DATABASE_URL = 'file:' + join(mkdtempSync(join(tmpdir(), 'fc-copies-')), 'test.db');
   const { AppModule } = require('../dist/app.module');
   const db = new PrismaClient();
@@ -16,6 +16,8 @@ test('public totals count one daily copy while raw counts keep all prompt types'
   await db.$executeRawUnsafe("INSERT INTO PromptCopy VALUES ('nav-indicator','react','full','zh',5,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)");
   const migration = readFileSync(join(__dirname, '../prisma/changes/20261228_daily_copies.sql'), 'utf8');
   for (const sql of migration.split(';').filter((s) => s.trim())) await db.$executeRawUnsafe(sql);
+  const windowMigration = readFileSync(join(__dirname, '../prisma/changes/20261229_copy_window.sql'), 'utf8');
+  for (const sql of windowMigration.split(';').map((s) => s.split('\n').filter((l) => !l.trim().startsWith('--')).join('\n').trim()).filter(Boolean)) await db.$executeRawUnsafe(sql);
   const usageMigration = readFileSync(join(__dirname, '../prisma/changes/20261228_mcp_usage.sql'), 'utf8');
   await db.$executeRawUnsafe(usageMigration);
   const analyticsMigration = readFileSync(join(__dirname, '../prisma/changes/20261228_admin_analytics.sql'), 'utf8');
@@ -57,8 +59,8 @@ test('public totals count one daily copy while raw counts keep all prompt types'
   assert.equal(counts['nav-indicator'], 1);
   assert.equal(counts['elastic-slider'], 0);
   assert.equal(await db.promptCopy.count(), 4);
-  assert.equal(await db.promptCopyDay.count(), 3);
-  assert.ok(!JSON.stringify(await db.promptCopyDay.findMany()).includes(browserId));
+  assert.equal(await db.promptCopyWindow.count(), 3);
+  assert.ok(!JSON.stringify(await db.promptCopyWindow.findMany()).includes(browserId));
   await db.$disconnect();
   assert.equal((await db.promptCopy.aggregate({ where: { slug }, _sum: { count: true } }))._sum.count, 15);
   for (let i = 27; i < 30; i++) assert.equal((await post(slug, event)).status, 200);
@@ -76,15 +78,25 @@ test('public totals count one daily copy while raw counts keep all prompt types'
   let now = Date.parse('2030-01-01T15:59:59.999Z');
   t.mock.method(Date, 'now', () => now);
   assert.equal(await record(null, browserId), 1);
-  assert.equal(await record('a', browserId), 1); // guest signs in
+  assert.equal(await record('a', browserId), 1); // guest signs in within the window
   assert.equal(await record('a', randomUUID(), freshService()), 1); // different device and process
   assert.equal(await record('b', browserId), 2); // shared browser, different account
   assert.equal(await record(null, browserId), 2); // logout
-  now += 1; // midnight in Beijing
-  assert.equal(await record('a', browserId), 3);
-  assert.equal(await record('a', randomUUID()), 3);
-  assert.equal(await db.promptCopyDay.count(), 3); // only today's account and two browsers
-  assert.equal((await db.promptCopy.findFirstOrThrow({ where: { slug: other } })).count, 7);
+  now += 5 * 60 * 1000 - 1;
+  assert.equal(await record(null, browserId), 2); // still inside the five-minute window
+  now += 1;
+  assert.equal(await record(null, browserId), 3);
+  assert.equal(await record('a', browserId), 3); // guest credit carried into the signed-in copy
+  const secondDevice = randomUUID();
+  assert.equal(await record('a', secondDevice), 3); // account is active on another device
+  now += 5 * 60 * 1000 - 1;
+  assert.equal(await record('a', secondDevice), 3); // account still blocked at five minutes minus one millisecond
+  now += 1;
+  assert.equal(await record('a', secondDevice), 4); // account claim expired
+  assert.equal(await record(null, browserId), 5); // guest browser claim expired
+  assert.equal(await db.promptCopyWindow.count(), 3);
+  assert.ok(!JSON.stringify(await db.promptCopyWindow.findMany()).includes(browserId));
+  assert.equal((await db.promptCopy.findFirstOrThrow({ where: { slug: other } })).count, 12);
 
   const visitor = randomUUID();
   let failOnce = true;
@@ -101,12 +113,12 @@ test('public totals count one daily copy while raw counts keep all prompt types'
   const first = record(null, visitor, recovering);
   const next = record(null, visitor, recovering);
   await assert.rejects(first, /simulated rollback/);
-  assert.equal(await next, 4);
-  assert.equal((await db.promptCopy.findFirstOrThrow({ where: { slug: other } })).count, 8);
+  assert.equal(await next, 6);
+  assert.equal((await db.promptCopy.findFirstOrThrow({ where: { slug: other } })).count, 13);
 
   const before = await get('usage');
   assert.equal(before.counts[slug], 2);
-  assert.equal(before.counts[other], 4);
+  assert.equal(before.counts[other], 6);
   const eventMcp = { slug, stack: 'vue', lang: 'zh', variant: 'retrofit', client: 'cursor', address: '192.0.2.5' };
   const report = (fields = {}, headers = {}) => fetch(new URL('/internal/mcp-usage', base), {
     method: 'POST', headers: { 'content-type': 'application/json', 'x-feelcurve-source': 'mcp', ...headers },
@@ -127,13 +139,13 @@ test('public totals count one daily copy while raw counts keep all prompt types'
   await report({ client: 'codex' });
   await report({ address: '2001:db8::1' });
   await report({ slug: other });
-  now += 86400000;
+  now += 5 * 60 * 1000;
   await report();
   const last = await get('usage');
   assert.equal(last.counts[slug], 6);
-  assert.equal(last.counts[other], 5);
+  assert.equal(last.counts[other], 7);
   assert.equal((await db.mcpPromptUse.aggregate({ where: { slug }, _sum: { count: true } }))._sum.count, 9);
-  for (const rows of [await db.mcpPromptUse.findMany(), await db.promptCopyDay.findMany(), last]) {
+  for (const rows of [await db.mcpPromptUse.findMany(), await db.promptCopyWindow.findMany(), last]) {
     assert.ok(!JSON.stringify(rows).includes(eventMcp.address));
   }
 });

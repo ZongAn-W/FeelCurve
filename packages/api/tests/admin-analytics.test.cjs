@@ -29,7 +29,7 @@ test('admin analytics: permissions, events, totals, history, exports', async (t)
   await db.$executeRawUnsafe('CREATE UNIQUE INDEX "EffectFavorite_userId_slug_key" ON "EffectFavorite"("userId", "slug");');
   await db.$executeRawUnsafe('CREATE TABLE "EffectLike" ("id" TEXT NOT NULL PRIMARY KEY, "userId" TEXT NOT NULL, "slug" TEXT NOT NULL, "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, CONSTRAINT "EffectLike_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE);');
   await db.$executeRawUnsafe('CREATE UNIQUE INDEX "EffectLike_userId_slug_key" ON "EffectLike"("userId", "slug");');
-  for (const file of ['20261227_prompt_copy.sql', '20261228_daily_copies.sql', '20261228_mcp_usage.sql']) {
+  for (const file of ['20261227_prompt_copy.sql', '20261228_daily_copies.sql', '20261229_copy_window.sql', '20261228_mcp_usage.sql']) {
     const sql = readFileSync(join(__dirname, '../prisma/changes', file), 'utf8');
     for (const statement of statements(sql)) await db.$executeRawUnsafe(statement);
   }
@@ -126,7 +126,7 @@ test('admin analytics: permissions, events, totals, history, exports', async (t)
   const webEvents = await db.usageEvent.findMany({ where: { slug: 'magnetic-button', source: 'web' } });
   assert.equal(webEvents.length, 11);
   assert.equal(webEvents.filter((e) => e.effective).length, 1);
-  assert.equal(webEvents.filter((e) => e.dedupReason === 'same_day_duplicate').length, 10);
+  assert.equal(webEvents.filter((e) => e.dedupReason === 'window_duplicate').length, 10);
   assert.ok(webEvents.every((e) => e.surface === 'hero' && e.source === 'web' && e.eventId));
   assert.ok(webEvents.every((e) => !('address' in e) || e.address === undefined));
   assert.equal((await db.promptCopy.findFirstOrThrow({ where: { slug: 'magnetic-button', stack: 'react', variant: 'full', lang: 'zh' } })).count, 11);
@@ -313,7 +313,7 @@ test('admin analytics: permissions, events, totals, history, exports', async (t)
   assert.ok(usageCsv.includes('时间（北京时间）'));
   assert.ok(usageCsv.includes('magnetic-button'));
   assert.ok(usageCsv.includes('首次使用，已计入'));
-  assert.ok(usageCsv.includes('当日重复，未计入'));
+  assert.ok(usageCsv.includes('5 分钟内重复，未计入'));
   assert.ok(!usageCsv.includes('AdminPass') && !usageCsv.includes('NewAdminPass') && !usageCsv.includes('192.0.2.5'));
   for (const kind of ['effects', 'pages', 'regions', 'mcp', 'stacks']) {
     const response = await adminGet('/admin/export/' + kind + '?range=all&locale=en');

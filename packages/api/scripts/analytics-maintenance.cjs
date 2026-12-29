@@ -42,7 +42,7 @@ async function main() {
     retentionDays: RETENTION_DAYS,
     olderThanRetention: { usageEvents: usage, pageViewEvents: pageViews, mcpCallEvents: mcpCalls, visitSessions: sessions },
     totals: { usageEvents: totals[0], pageViewEvents: totals[1], mcpCallEvents: totals[2], visitSessions: totals[3], promptCopyRaw: totals[4]._sum.count ?? 0, mcpPromptRaw: totals[5]._sum.count ?? 0 },
-    aggregatesPreserved: ['PromptCopy', 'PromptCopyDay', 'McpPromptUse'],
+    aggregatesPreserved: ['PromptCopy', 'PromptCopyDay', 'PromptCopyWindow', 'McpPromptUse'],
   };
   if (!args.has('--prune')) { process.stdout.write(JSON.stringify(report, null, 2) + '\n'); return; }
   if (!args.has('--yes')) { process.stderr.write('Pass --prune --yes to delete detail rows older than the retention window. Aggregates are never deleted.\n'); process.exitCode = 2; return; }
