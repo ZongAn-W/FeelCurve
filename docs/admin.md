@@ -1,0 +1,130 @@
+# 管理员手册与统计口径
+
+[接口参考](api.md) · [数据流与统计链路](data-flow.md) · [部署手册](../deploy/README.md) · [数据库维护](database.md) · [本地启动 API](../packages/api/README.md)
+
+后台入口为 `/admin`。页面复用站点的邮箱登录，未登录时跳到 `/login?next=/admin`，普通账号会看到无访问权限的提示。管理权限来自数据库的 `User.isAdmin`，每个 `/api/admin/*` 请求都会重新检查 JWT、用户是否存在、`sessionVersion` 和管理员标记。
+
+## 创建和停用管理员
+
+仓库没有公开的管理员注册接口。管理员账号由服务器或本地终端上的脚本创建。脚本会读取当前目录的 `.env`，也可以在执行命令时追加 `--db <sqlite 文件路径>` 直接指定数据库。
+
+```sh
+cd packages/api
+node scripts/admin-account.cjs create --email admin@example.com --out /path/to/admin-credentials.json
+node scripts/admin-account.cjs list
+node scripts/admin-account.cjs reset-password --email admin@example.com --out /path/to/admin-credentials.json
+node scripts/admin-account.cjs disable --email admin@example.com
+node scripts/admin-account.cjs enable --email admin@example.com
+node scripts/admin-account.cjs revoke-sessions --email admin@example.com
+```
+
+- `create` 生成 32 位随机密码，用 bcrypt 12 轮保存，并创建新增的管理员账号。省略 `--email` 时会生成一个随机的 `admin-` 开头邮箱。密码只写入 `--out` 指定的文件，文件权限为 0600，父目录为 0700。只有显式加上 `--print-password` 才会把密码打印到终端。
+- `reset-password` 同样需要 `--out` 或 `--print-password`。重置会撤销该账号的现有会话。
+- `disable`、`enable` 和 `revoke-sessions` 会让 `sessionVersion` 加一，旧浏览器中的会话随即失效。
+- `list` 只输出管理员账号的邮箱、名称、创建时间和最近登录时间，不输出密码。
+- 凭据文件不要放进 Web 发布目录、上传归档或 Git。保存到密码管理器后删除临时文件。管理员登录后可以在后台修改自己的密码，修改后当前浏览器换发新 Cookie，其他会话失效。
+
+生产环境执行前先按[数据库维护](database.md)完成在线备份。生产脚本位于 `/opt/feelcurve-api` 目录下的 `scripts/`。
+
+## 日期范围和时区
+
+所有报表按 `Asia/Shanghai` 的自然日统计，接口返回的 `range` 给出实际使用的 `from`、`to` 和 `days`。
+
+| `range` 参数 | 含义 |
+| --- | --- |
+| `today`、`yesterday` | 当天或前一天 |
+| `7d`、`14d`、`30d`、`90d` | 含今天在内的最近 N 个自然日 |
+| `thisMonth`、`lastMonth` | 当前或上一个自然月 |
+| `all` | 全部历史。使用次数和累计值包含明细事件上线前的历史汇总 |
+| `custom` 或省略 `range` 并给出 `from`、`to` | 自定义闭区间，格式 `YYYY-MM-DD`，最长 732 天 |
+
+不传参数时默认为 `7d`。日期晚于今天时会被截到当天，`from` 晚于 `to` 时会被压到同一天。趋势接口可用 `granularity=hour|day|week|month` 指定粒度，不传时 1–2 天用小时、3–62 天用天、63–240 天用周、更长的范围用月。小时粒度最多覆盖 7 天。趋势点的 `status` 为 `uncollected`、`partial` 或 `collected`，起点来自实际收到的第一条事件，见 `trackingStartAt`，它只表示开始采集明细的时间。
+
+## 如何理解使用次数
+
+后台的“使用次数”统计提示词被取走的次数，分网页复制和 MCP 获取两个来源，相关接口是 `GET /api/effects/usage` 和 `/api/effects/copies`。
+
+- **原始次数**：通过接口校验的实际请求次数。网页端在复制成功后上报，MCP 端在成功返回提示词后由 Web 服务上报到本机 API。同一动效在五分钟内重复复制或获取只计一次有效使用，归入窗口内第一次使用的技术栈、提示词版本和语言。
+- **有效次数**：按上面的五分钟规则计入的次数。重复请求仍保留为明细行，标记 `effective=false`，`dedupReason` 可能是 `window_duplicate`，旧规则产生的数据标记为 `same_day_duplicate`。`first_use` 是首次使用的有效记录。
+- **网页去重身份**：登录用户使用服务端会话身份，游客使用浏览器本地的随机编号。游客登录后会沿用这台浏览器已计入的游客记录；登录后的复制会刷新浏览器标记，因此退出后五分钟内不会再次按游客计入。清除本地数据、换浏览器或超过五分钟后再次复制，可能让游客重复计入。缺少可靠的两种身份时只记原始次数，原因是 `missing_identity`。
+- **MCP 去重身份**：按动效、出口 IP 和客户端类别生成五分钟标记，与网页分开去重。客户端类别取自客户端声明或 User-Agent，无法识别时归入 `other`。这个类别不代表已经验证的客户端身份。
+- **历史数据**：明细事件上线前的复制和 MCP 使用量保存在 `PromptCopy` 与 `McpPromptUse` 的总量中。后台用总量减明细得到 `legacy`，它无法拆分到用户、日期或地区。历史原始次数保留，`effectiveCount` 从新规则开始累计。`PromptCopyDay` 保存旧版每日标记，只用于回溯，不参与新计数。
+- **延迟和失败**：网页复制上报在复制成功后进行，MCP 上报在响应成功返回后异步进行。上报失败不重试，因此使用次数可能少于实际复制或获取的次数，但不影响复制、页面和 MCP 响应。
+
+单进程内每个来源地址每分钟最多提交 30 次复制上报，超过返回 `429 COPY_RATE_LIMIT`；同一窗口内同一地址、slug 和请求编号复用已有结果。MCP 侧使用五分钟窗口时，服务重启不会清掉数据库中已经计入的标记，只剩进程内的限流计数会重置。
+
+## 页面访问、停留和来源
+
+第一方访问统计由站点自己的脚本上报到 `POST /api/analytics/pageview` 与 `POST /api/analytics/heartbeat`，接口字段见 [HTTP 接口参考](api.md)。
+
+| 指标 | 口径 |
+| --- | --- |
+| PV | 页面首次加载、刷新、客户端路由切换以及前进后退各计一次；查询参数或动效参数变化不算新访问 |
+| UV | 浏览器本地随机编号经服务端 HMAC 生成的匿名访客标记，在所选日期范围内去重，不能把每日 UV 相加 |
+| 会话 | 同一访客 30 分钟无活动后切分；可用于计算跳出率、入口和退出路径 |
+| 有效停留 | 页面前台可见期间通过心跳累计的毫秒数，单次心跳最多计入 30 秒 |
+| 来源渠道 | 首次进入页面的外部来源和内部跳转。统计只保存来源域名，不保存带查询参数的完整地址 |
+| 设备、浏览器、系统 | 由 User-Agent 解析出的类别；不保存完整 User-Agent |
+| 地区 | 使用 `ip2region` 离线库，根据 Nginx 传入的可信 `X-Real-IP` 换算到国家、省级和主要城市；私网、回环、保留地址和无法识别的地址记为未知 |
+| 排除项 | 后台页面、API、静态资源、健康检查、自动测试和自动化客户端，以及明确标记的排除路径 |
+
+统计表不保存原始 IP、完整 User-Agent、完整客户端标识、MCP 查询词、提示词或源码。原始访问事件和每日去重标记都保留在各自的表中，`ANALYTICS_SALT` 用于生成匿名 HMAC；未设置时回退到 `JWT_SECRET`。更换密钥后旧的匿名访客标记不再与新的标记匹配。
+
+页面使用转化率的分子是归因到该页面的网页提示词复制次数：详情页使用该动效的全部网页复制，首页使用工作台（`hero`）入口的复制，其他页面不展示这一项。分母是该页面在所选范围内的 UV。样本不足时后台标明最低访客数，不显示容易误导的比率。
+
+## MCP 统计
+
+后台的 MCP 部分分两层：`McpCallEvent` 记录协议调用和工具调用，`UsageEvent` 中 `source=mcp` 的行记录成功返回提示词的获取次数。
+
+- **调用次数**包括三个业务工具 `search_effects`、`get_effect`、`get_effect_prompt`，以及协议事件 `initialize`、`tools/list` 和归类为 `other` 的协议请求。成功率和平均响应、P95 只统计业务工具，P95 基于明细响应时间。
+- **获取次数**只在 `get_effect_prompt` 成功返回提示词后会计入，按动效、技术栈、版本、语言和地区汇总，五分钟内重复获取只计一次有效次数。`search_effects` 和 `get_effect` 不产生使用次数。
+- **客户端**来自请求声明或 User-Agent，取值为 `codex`、`cursor`、`claude`、`other`、`unknown`，不能作为身份依据。
+- 调用和获取分别上报，失败不影响 MCP 响应。没有传入 `FEELCURVE_USAGE_PORT` 或没有可信 `X-Real-IP` 时不上报明细，此时后台只显示历史总量或为空。
+- `/mcp/setup` 的 PV 与 UV 来自页面访问统计，用于观察接入页效果。
+
+MCP 协议细节和工具输入输出见 [MCP 协议参考](mcp-protocol.md)。
+
+## 账号、收藏和点赞
+
+用户报表按自然日展示新增账号、登录用户的网页复制活跃人数、新增收藏和新增点赞。活跃人数只统计当天至少有一次网页提示词复制的登录账号，MCP 使用无法关联到账号。收藏和点赞趋势只覆盖数据库中当前仍存在的记录，取消收藏或取消点赞后相应记录会被删除，历史趋势可能随之变化。注册时间对全部账号可用；`registeredSince` 给出最早的账号创建时间。
+
+## 管理员接口
+
+所有接口都在 `/api/admin` 下，需要管理员会话，成功响应为 JSON（导出为 CSV），并带有 `Cache-Control: private, no-store`。日期参数统一使用上面的 `range`、`from`、`to`。未知查询参数会返回 `400 UNKNOWN_QUERY_PARAMETER`，风格与 [HTTP 接口参考](api.md) 一致。分页接口默认每页 20 或 25 行，最大 100。
+
+| 接口 | 用途与常用参数 |
+| --- | --- |
+| `GET /overview` | 概览。返回所选范围、今日、上一周期、累计、明细上线前总量 `legacy`、最早采集时间 `starts` 和累计计数 |
+| `GET /trends` | 趋势序列。参数含 `granularity`；每桶返回 PV、UV、原始和有效使用、网页与 MCP 分项、新增账号和采集状态 |
+| `GET /effects` | 动效排行。支持 `q`（按 slug 模糊匹配）、`source=all\|web\|mcp`、`slugs`（逗号分隔）、`sort`、`order`、`page`、`pageSize` |
+| `GET /effects/:slug` | 单个动效详情与分布：按日、按小时、技术栈组合、地区、来源渠道和最近事件 |
+| `GET /stacks` | 技术栈、版本和语言分布。支持 `source` 和 `slug`，同时返回按组合拆分的 `combos` |
+| `GET /usage` | 使用明细。支持 `slug`、`source`、`client`、`surface`、`country`、`region`、`stack`、`variant`、`lang`、`effective`、`authenticated`、`sort`（仅 `occurredAt`）、`order`、`page`、`pageSize` |
+| `GET /pages` | 页面排行。支持 `q`（路径子串）、`pageType`、`sort`、`order`、分页。返回 PV、UV、会话、平均停留、跳出率、入口、退出、归因复制和转化率 |
+| `GET /pages/detail` | 单个页面详情。必填 `path`，返回按日序列、来源渠道、地区、设备、浏览器和最近会话等分布 |
+| `GET /regions` | 地区分布。支持 `source=all\|web\|mcp\|pageview` 等取值，返回国家、地区、城市维度的访问或使用量 |
+| `GET /mcp` | MCP 报表。返回工具调用与成功率、响应时间、协议事件、客户端、地区、获取次数、注入页 UV 和近期调用 |
+| `GET /users/summary` | 账号与互动汇总。返回累计和范围内新增、GitHub 与邮箱账号占比、登录与游客使用占比、按日序列 |
+| `GET /realtime` | 最近 5 分钟的活跃访客、最近 30 分钟的 PV 与复制、MCP 获取，以及最近 10 条使用事件 |
+| `GET /system` | 系统状态。返回最早采集时间、四张明细表的行数、最早记录、90 天保留策略的待清理数量、数据库估算大小 |
+
+CSV 导出接口支持日期范围和页面的筛选参数，默认使用中文表头，`,` 和换行会被正确转义，响应以 UTF-8 BOM 开头。
+
+| 接口 | 内容 | 额外参数 |
+| --- | --- | --- |
+| `GET /export/usage` | 使用事件明细，最多 20000 行，按时间倒序；超出时标出截断 | `slug`、`source`、`client`、`surface`、`country`、`region`、`stack`、`variant`、`lang`、`effective`、`authenticated` 等筛选 |
+| `GET /export/effects` | 动效使用汇总 | `q`、`slugs`、`source`、`sort`、`order` |
+| `GET /export/pages` | 页面访问汇总 | `q`、`pageType`、`sort`、`order` |
+| `GET /export/regions` | 地区分布 | `source` |
+| `GET /export/mcp` | MCP 调用和获取统计 | 日期范围 |
+| `GET /export/stacks` | 技术栈、版本、语言组合 | `source`、`slug` |
+
+导出响应头包含 `Content-Disposition`（文件名带日期）、`X-Export-Count`（实际导出行数）、`X-Export-Total`（满足条件的总行数）和 `X-Export-Truncated`（`true` 表示达到 20000 行上限）。CSV 文件包含用户数据或地区明细，分享前先确认接收范围。
+
+## 常见问题
+
+- **登录能成功但打开后台提示无权限**：确认账号的 `isAdmin` 为 `true`，并检查 API 是否使用了同一个数据库文件。普通注册账号不会获得管理员权限。
+- **使用次数没有增加**：确认 API 正在运行、页面复制请求成功、MCP 的 `FEELCURVE_USAGE_PORT` 已设置且请求带有可信 `X-Real-IP`。五分钟内重复操作只计一次有效次数，仍可看到原始次数增加。
+- **后台看不到页面访问**：确认 Nginx 已将 `/api/analytics/` 转发到 3001 并覆盖 `X-Real-IP`，生产 Web 进程设置了 `FEELCURVE_USAGE_PORT=3001`。直接打开本地静态页面不会上报到生产 API。
+- **数据看起来比页面少**：检查统计明细的最早时间 `starts`。报表范围早于该时间时只显示可用部分。
+- **如何清理过期明细**：按[数据库维护](database.md)运行 `scripts/analytics-maintenance.cjs`，先看 dry-run 结果，再按需执行 `--prune --yes`。后台不自动清理，清理前先做在线备份。

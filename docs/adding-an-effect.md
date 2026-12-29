@@ -81,6 +81,8 @@ npm run typecheck --workspace @feelcurve/web
 npm test --workspace @feelcurve/web
 ```
 
+如果改动涉及 API、复制计数或后台统计，先执行 `npm run prisma:generate --workspace @feelcurve/api`，再运行 `npm test --workspace @feelcurve/api`。需要浏览器验收时按[验收说明](verification.md)启动本地生产构建并运行对应脚本。
+
 单元测试会自动检查以下约束：
 
 - 中英文规格字段完整、slug 唯一、`sourcePath` 指向真实存在的组件文件；

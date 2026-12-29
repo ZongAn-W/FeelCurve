@@ -81,6 +81,8 @@ npm run typecheck --workspace @feelcurve/web
 npm test --workspace @feelcurve/web
 ```
 
+涉及 API、复制计数或后台统计时，按[验收说明](verification.md)生成 Prisma Client 并运行 `npm test --workspace @feelcurve/api`。
+
 已有本地服务时直接使用实际地址。没有服务时在单独的终端启动。
 
 ```powershell

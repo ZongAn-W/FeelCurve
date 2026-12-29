@@ -1,6 +1,21 @@
 # Ubuntu 服务器部署
 
-当前同时部署前端展示站与登录 API，访问地址为 https://feelcurve.com（HTTP 自动跳转到 HTTPS）。Web 运行在 127.0.0.1:3000，登录 API 运行在 127.0.0.1:3001；账号数据保存在独立目录 `/opt/feelcurve-data/feelcurve.db`。
+当前同时部署前端展示站与登录 API，访问地址为 https://feelcurve.com（HTTP 自动跳转到 HTTPS）。Web 运行在 127.0.0.1:3000，API 运行在 127.0.0.1:3001；账号数据保存在独立目录 `/opt/feelcurve-data/feelcurve.db`。
+
+## 路由分流
+
+Nginx 按路径把请求分给两个进程，其他请求交给 Next.js：
+
+| 路径 | 去向 | 说明 |
+| --- | --- | --- |
+| `/api/auth/` | `127.0.0.1:3001` | 注册、登录、会话、GitHub OAuth、改密码 |
+| `/api/effects/` | `127.0.0.1:3001` | 收藏、点赞和提示词使用次数 |
+| `/api/admin/` | `127.0.0.1:3001` | 管理员接口，由 API 校验权限 |
+| `/api/analytics/` | `127.0.0.1:3001` | 第一方页面访问和停留事件 |
+| `/api/internal/` | `127.0.0.1:3001`，仅本机 | Web 服务端上报统计；公网不转发并拒绝外部来源 |
+| `/api/health`、`/mcp`、页面与静态资源 | `127.0.0.1:3000` | Next.js 健康检查、MCP 入口和站点 |
+
+所有转发到 3001 的 location 都要覆盖 `X-Real-IP $remote_addr`；`/api/internal/` 只接受回环地址直连。`/mcp` 需要关闭代理缓存与流式缓冲，并允许至少 64 KiB 请求体。仓库里的 `feelcurve.nginx.conf` 是首次部署的 HTTP 模板，线上 HTTPS 配置已经包含登录、收藏和后台路由，修改前先备份并执行 `nginx -t`。完整的请求头与证书说明见[部署与运维](README.md)。
 
 ## 提示词使用统计
 
@@ -50,7 +65,7 @@ PromptCopyWindow 按动效、身份和来源生成临时标记，记录最近计
 - GitHub OAuth App 的 callback URL 为 `https://feelcurve.com/api/auth/github/callback`。
 - Web 构建时设置 `NEXT_PUBLIC_API_URL=https://feelcurve.com`（构建时变量）。2026-11-11 已发布并验证注册、自动登录、刷新保持、退出、重新登录、重复注册和错误密码。
 - 服务器内存有限：`deploy/update-server.sh` 的依赖安装使用 `systemd-run --scope` 限制 900MB 内存/1GB swap，并默认使用 npmmirror；安装失败只退出，不切换线上。该脚本只负责 Web，不负责 API。
-- 尚未完成：GitHub Client Secret 写入与真实 GitHub 授权验证、登录限流、邮箱验证、找回密码、账号自助删除。JWT 有效期为 7 天；退出只清除 Cookie，已签发的 token 在有效期内仍可用。
+- 尚未完成：GitHub Client Secret 写入与真实 GitHub 授权验证、邮箱验证、找回密码、账号自助删除。登录接口已有单进程内存限流；JWT 有效期为 7 天，退出只清除 Cookie，已签发的 token 在有效期内仍可用，改密码或停用账号会递增会话版本使其失效。
 
 ### 写入 GitHub Client Secret
 
