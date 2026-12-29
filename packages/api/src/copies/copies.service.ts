@@ -40,6 +40,7 @@ type Total = { slug: string; count: number };
 type CopyWindow = { attempts: number; writes: Map<string, Promise<Total>> };
 type DedupeOutcome = { effective: number; reason: string };
 type CopyMeta = { userAgent?: string };
+const COPY_DEDUP_WINDOW_MS = 5 * 60 * 1000;
 
 @Injectable()
 export class CopiesService {
@@ -81,11 +82,17 @@ export class CopiesService {
     return { counts, web, mcp };
   }
 
-  private marker(day: number, slug: string, kind: string, id: string) {
+  private marker(slug: string, kind: string, id: string) {
     const key = this.config.get<string>("JWT_SECRET") ?? "local-copy-markers";
     return createHmac("sha256", key)
-      .update(JSON.stringify(["prompt-copy-day", day, slug, kind, id]))
+      .update(JSON.stringify(["prompt-copy-window", slug, kind, id]))
       .digest("hex");
+  }
+
+  private async clearExpiredClaims(tx: Prisma.TransactionClient, nowMs: number) {
+    await tx.promptCopyWindow.deleteMany({
+      where: { claimedAt: { lte: new Date(nowMs - COPY_DEDUP_WINDOW_MS) } },
+    });
   }
 
   private actor(kind: string, id: string) {
@@ -142,14 +149,15 @@ export class CopiesService {
     const dimensions = { slug, stack, variant, lang, client };
     const nowMs = Date.now();
     const occurredAt = new Date(nowMs);
-    const day = beijingDay(nowMs);
-    const marker = this.marker(day, slug, "mcp:" + client, address);
+    const marker = this.marker(slug, "mcp:" + client, address);
     this.pendingMcp++;
     return this.enqueue(async (tx) => {
-      await tx.promptCopyDay.deleteMany({ where: { day: { lt: day } } });
-      // The composite key survives process restarts and concurrent requests.
-      const effectiveCount = await tx.$executeRaw`INSERT INTO "PromptCopyDay" ("day", "marker", "unclaimed")
-        VALUES (${day}, ${marker}, false) ON CONFLICT ("day", "marker") DO NOTHING`;
+      await this.clearExpiredClaims(tx, nowMs);
+      let effectiveCount = 0;
+      if (!await tx.promptCopyWindow.findUnique({ where: { marker }, select: { marker: true } })) {
+        await tx.promptCopyWindow.create({ data: { marker, claimedAt: occurredAt, unclaimed: false } });
+        effectiveCount = 1;
+      }
       await tx.mcpPromptUse.upsert({
         where: { slug_stack_variant_lang_client: dimensions },
         create: { ...dimensions, count: 1, effectiveCount },
@@ -157,7 +165,7 @@ export class CopiesService {
       });
       await this.saveUsage(tx, {
         occurredAt, slug, source: "mcp", client, stack, variant, lang, authenticated: false,
-        effective: effectiveCount === 1, dedupReason: effectiveCount === 1 ? "first_use" : "same_day_duplicate",
+        effective: effectiveCount === 1, dedupReason: effectiveCount === 1 ? "first_use" : "window_duplicate",
         eventId: "mcp:" + randomUUID(), actorMarker: this.actor("mcp", client + ":" + address), address,
       });
     }).finally(() => { this.pendingMcp--; });
@@ -169,34 +177,36 @@ export class CopiesService {
     return { slug, count: result._sum.effectiveCount ?? 0 };
   }
 
-  private async claimDay(
-    tx: Prisma.TransactionClient, day: number, slug: string, userId: string | null, browserId?: string,
+  private async claimWindow(
+    tx: Prisma.TransactionClient, nowMs: number, slug: string, userId: string | null, browserId?: string,
   ): Promise<DedupeOutcome> {
-    await tx.promptCopyDay.deleteMany({ where: { day: { lt: day } } });
-    const marker = (kind: string, id: string) => this.marker(day, slug, kind, id);
+    await this.clearExpiredClaims(tx, nowMs);
+    const claimedAt = new Date(nowMs);
 
     let guestCredit = false;
     if (browserId) {
-      const browser = { day, marker: marker("browser", browserId) };
-      const where = { day_marker: browser };
-      const seen = await tx.promptCopyDay.findUnique({ where });
-      if (!seen) {
-        // A signed-in visit also marks this browser so logout cannot count again.
-        await tx.promptCopyDay.create({ data: { ...browser, unclaimed: !userId } });
-      } else if (userId && seen.unclaimed) {
-        // Attribute a guest's earlier credit to the first account that signs in.
-        await tx.promptCopyDay.update({ where, data: { unclaimed: false } });
-        guestCredit = true;
+      const marker = this.marker(slug, "browser", browserId);
+      const seen = await tx.promptCopyWindow.findUnique({ where: { marker } });
+      if (!userId) {
+        if (seen) return { effective: 0, reason: "window_duplicate" };
+        await tx.promptCopyWindow.create({ data: { marker, claimedAt, unclaimed: true } });
+        return { effective: 1, reason: "first_use" };
       }
-      if (!userId) return seen ? { effective: 0, reason: "same_day_duplicate" } : { effective: 1, reason: "first_use" };
+      guestCredit = Boolean(seen?.unclaimed);
+      // A signed-in visit also marks this browser so logout cannot count again in the window.
+      if (seen) {
+        await tx.promptCopyWindow.update({ where: { marker }, data: { claimedAt, unclaimed: false } });
+      } else {
+        await tx.promptCopyWindow.create({ data: { marker, claimedAt, unclaimed: false } });
+      }
     }
     // Older clients and storage-blocked guests can report raw copies only.
     if (!userId) return { effective: 0, reason: "missing_identity" };
-    const account = { day, marker: marker("account", userId) };
-    if (await tx.promptCopyDay.findUnique({ where: { day_marker: account } })) {
-      return { effective: 0, reason: "same_day_duplicate" };
+    const accountMarker = this.marker(slug, "account", userId);
+    if (await tx.promptCopyWindow.findUnique({ where: { marker: accountMarker }, select: { marker: true } })) {
+      return { effective: 0, reason: "window_duplicate" };
     }
-    await tx.promptCopyDay.create({ data: account });
+    await tx.promptCopyWindow.create({ data: { marker: accountMarker, claimedAt, unclaimed: false } });
     if (guestCredit) return { effective: 0, reason: "guest_to_login_carried" };
     return { effective: 1, reason: "first_use" };
   }
@@ -217,13 +227,12 @@ export class CopiesService {
     const pending = entry.writes.get(key);
     if (pending) return pending.then(() => this.get(slug));
 
-    // Use Beijing time at receipt, even when a write waits across midnight.
+    // Use receipt time even when a write waits in the queue.
     const nowMs = Date.now();
     const occurredAt = new Date(nowMs);
-    const day = beijingDay(nowMs);
     const where = { slug, ...dimensions };
     const transaction = this.enqueue(async (tx) => {
-      const outcome = await this.claimDay(tx, day, slug, userId, browserId);
+      const outcome = await this.claimWindow(tx, nowMs, slug, userId, browserId);
       await tx.promptCopy.upsert({
         where: { slug_stack_variant_lang: where },
         create: { ...where, count: 1, effectiveCount: outcome.effective },

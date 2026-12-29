@@ -53,8 +53,9 @@ const T = {
 
 const DEDUP: Record<string, { zh: string; en: string }> = {
   first_use: { zh: "首次使用，已计入", en: "First use, counted" },
-  same_day_duplicate: { zh: "当日重复，未计入", en: "Same-day duplicate, not counted" },
-  guest_to_login_carried: { zh: "游客转登录，沿用当日记录", en: "Guest to signed-in, carried from the same day" },
+  window_duplicate: { zh: "5 分钟内重复，未计入", en: "Repeat within 5 minutes, not counted" },
+  same_day_duplicate: { zh: "当日重复，未计入（旧规则）", en: "Same-day duplicate, not counted (legacy rule)" },
+  guest_to_login_carried: { zh: "游客转登录，沿用游客记录", en: "Guest to sign-in, carried from guest use" },
   missing_identity: { zh: "缺少可靠身份，仅计入原始次数", en: "No reliable identity, raw count only" },
   historical_unknown: { zh: "历史数据，无法判断", en: "Historical record, state unknown" },
 };

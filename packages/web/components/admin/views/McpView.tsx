@@ -62,7 +62,7 @@ export function McpView() {
               <KpiCard label={L(locale, "MCP 工具调用次数", "MCP tool calls")} value={fmtNum(calls.totalToolCalls)} hint={L(locale, "成功 " + fmtNum(calls.successCalls) + " · 失败 " + fmtNum(calls.failureCalls), "Success " + fmtNum(calls.successCalls) + " · failed " + fmtNum(calls.failureCalls))} locale={locale} title={L(locale, "仅统计 search_effects、get_effect、get_effect_prompt 三类工具调用，不含协议初始化与 tools/list。", "Counts only search_effects, get_effect, and get_effect_prompt tool calls, excluding protocol initialize and tools/list.")} />
               <KpiCard label={L(locale, "调用成功率", "Tool call success rate")} value={fmtRatio(calls.successRate)} hint={L(locale, "成功调用 / 工具调用", "Successful / total tool calls")} locale={locale} />
               <KpiCard label={L(locale, "提示词获取（原始）", "Prompt fetches (raw)")} value={fmtNum(data.prompts.raw)} hint={L(locale, "有效 " + fmtNum(data.prompts.effective) + " · 重复 " + fmtNum(data.prompts.repeats), "Effective " + fmtNum(data.prompts.effective) + " · repeats " + fmtNum(data.prompts.repeats))} locale={locale} />
-              <KpiCard label={L(locale, "提示词有效获取", "Effective prompt fetches")} value={fmtNum(data.prompts.effective)} hint={L(locale, "按出口 IP、客户端类别、组件与北京时间日期去重", "Deduplicated by exit IP, client category, effect, and Beijing date")} locale={locale} />
+              <KpiCard label={L(locale, "提示词有效获取", "Effective prompt fetches")} value={fmtNum(data.prompts.effective)} hint={L(locale, "按出口 IP、客户端类别和组件进行 5 分钟去重", "Deduplicated by exit IP, client category, and effect within 5-minute windows")} locale={locale} />
               <KpiCard label={L(locale, "平均响应时间", "Average response time")} value={data.latency.avgDurationMs === null ? "–" : fmtDuration(data.latency.avgDurationMs, locale)} hint={L(locale, "样本 " + fmtNum(data.latency.samples) + " 次工具调用", "From " + fmtNum(data.latency.samples) + " tool calls")} locale={locale} />
               <KpiCard label={L(locale, "P95 响应时间", "P95 response time")} value={data.latency.p95DurationMs === null ? "–" : fmtDuration(data.latency.p95DurationMs, locale)} hint={L(locale, "仅成功调用样本", "Successful tool calls only")} locale={locale} />
             </div>
@@ -85,7 +85,7 @@ export function McpView() {
                         <td className="fc-num">{fmtNum(row.stats.success)}</td>
                         <td className="fc-num">{fmtNum(row.stats.failure)}</td>
                         <td className="fc-num">{toolSuccess(row.stats)}</td>
-                        <td className="fc-muted">{row.key === "search_effects" ? L(locale, "不增加组件使用次数，不保存搜索词", "No effect usage; search terms are not stored") : row.key === "get_effect" ? L(locale, "不增加组件使用次数", "No effect usage") : L(locale, "成功才增加原始获取，按规则计入有效获取", "Raw fetch counted on success; effective follows daily dedupe")}</td>
+                        <td className="fc-muted">{row.key === "search_effects" ? L(locale, "不增加组件使用次数，不保存搜索词", "No effect usage; search terms are not stored") : row.key === "get_effect" ? L(locale, "不增加组件使用次数", "No effect usage") : L(locale, "成功才增加原始获取，按规则计入有效获取", "Raw fetch counted on success; effective follows the 5-minute dedupe rule")}</td>
                       </tr>
                     ))}
                     <tr>

@@ -46,7 +46,7 @@ export class AdminService {
     const params = where ? [fromDay, toDay] : [];
     const rows = await this.sql<UsageGroupRow>(
       "SELECT source, COUNT(*) AS raw, COALESCE(SUM(CASE WHEN effective = 1 THEN 1 ELSE 0 END), 0) AS eff, " +
-        "COALESCE(SUM(CASE WHEN dedupReason = 'same_day_duplicate' THEN 1 ELSE 0 END), 0) AS repeats " +
+        "COALESCE(SUM(CASE WHEN dedupReason IN ('same_day_duplicate', 'window_duplicate') THEN 1 ELSE 0 END), 0) AS repeats " +
         "FROM UsageEvent" + where + " GROUP BY source",
       ...params,
     );

@@ -90,8 +90,9 @@ export const LANG_LABELS: Record<string, LText> = {
 
 export const DEDUP_LABELS: Record<string, { label: LText; tone: string }> = {
   first_use: { label: { zh: "首次使用，已计入", en: "First use, counted" }, tone: "success" },
-  same_day_duplicate: { label: { zh: "当日重复，未计入", en: "Same-day duplicate, not counted" }, tone: "muted" },
-  guest_to_login_carried: { label: { zh: "游客转登录，沿用当日记录", en: "Guest to sign-in, carried" }, tone: "accent" },
+  window_duplicate: { label: { zh: "5 分钟内重复，未计入", en: "Repeat within 5 minutes, not counted" }, tone: "muted" },
+  same_day_duplicate: { label: { zh: "当日重复，未计入（旧规则）", en: "Same-day duplicate, not counted (legacy rule)" }, tone: "muted" },
+  guest_to_login_carried: { label: { zh: "游客转登录，沿用游客记录", en: "Guest to sign-in, carried from guest use" }, tone: "accent" },
   missing_identity: { label: { zh: "缺少可靠身份，仅计入原始次数", en: "Missing identity, raw count only" }, tone: "warn" },
   historical_unknown: { label: { zh: "历史数据，无法判断", en: "Historical, unknown" }, tone: "muted" },
 };

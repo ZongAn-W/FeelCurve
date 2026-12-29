@@ -327,7 +327,7 @@ export function EffectsView() {
             </div>
             <div className="fc-details">
               <Note>
-                {L(locale, "转化率 = 有效网页复制次数 / 详情页独立访客。重复次数只统计有可靠身份、按每日去重规则排除的事件，缺少身份的记录只计入原始次数。", "Conversion = effective web copies / detail-page unique visitors. Repeats count only events excluded by daily deduplication with a reliable identity; events missing an identity count toward raw usage only.")}
+                {L(locale, "转化率 = 有效网页复制次数 / 详情页独立访客。重复次数只统计有可靠身份、在 5 分钟去重窗口内排除的事件，缺少身份的记录只计入原始次数。", "Conversion = effective web copies / detail-page unique visitors. Repeats count only events excluded within the 5-minute dedupe window with a reliable identity; events missing an identity count toward raw usage only.")}
               </Note>
             </div>
           </>

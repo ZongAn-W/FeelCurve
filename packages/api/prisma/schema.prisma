@@ -73,13 +73,22 @@ model PromptCopy {
   @@id([slug, stack, variant, lang])
 }
 
-// Scoped to a Beijing calendar day and effect. No original identity is stored.
+// Legacy daily claims. Kept for historical data and rollback; new writes use PromptCopyWindow.
 model PromptCopyDay {
   day       Int
   marker    String
   unclaimed Boolean @default(false)
 
   @@id([day, marker])
+}
+
+// Rolling five-minute claims scoped to an effect and source. No original identity is stored.
+model PromptCopyWindow {
+  marker    String   @id
+  claimedAt DateTime
+  unclaimed Boolean  @default(false)
+
+  @@index([claimedAt])
 }
 
 // Successful MCP prompt retrievals. Client is a fixed category, never a user agent.
