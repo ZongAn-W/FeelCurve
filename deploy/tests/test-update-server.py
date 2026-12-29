@@ -172,7 +172,7 @@ class ServerUpdateTests(unittest.TestCase):
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         (self.case / "state.json").write_text(json.dumps({
             "pid": self.old_process.pid, "pids": [self.old_process.pid], "status": "online"}))
-        self.release_id = "20261229-120000-test"
+        self.release_id = "20261229-120000-a1b2c3d4"
         upload = self.upload_root / self.release_id
         upload.mkdir()
         self.archive = upload / "source.tar.gz"
@@ -239,27 +239,27 @@ class ServerUpdateTests(unittest.TestCase):
 
     def test_success_retains_only_recent_web_artifacts(self):
         old_backup_names = [
-            "feelcurve-backup-20261210-100000-old1",
-            "feelcurve-backup-20261211-100000-old2",
-            "feelcurve-backup-20261212-100000-old3",
-            "feelcurve-backup-20261213-100000-old4",
+            "feelcurve-backup-20261210-100000-a1000001",
+            "feelcurve-backup-20261211-100000-a1000002",
+            "feelcurve-backup-20261212-100000-a1000003",
+            "feelcurve-backup-20261213-100000-a1000004",
         ]
         old_failed_names = [
-            "feelcurve-failed-20261210-100000-old1",
-            "feelcurve-failed-20261211-100000-old2",
-            "feelcurve-failed-20261212-100000-old3",
+            "feelcurve-failed-20261210-100000-b1000001",
+            "feelcurve-failed-20261211-100000-b1000002",
+            "feelcurve-failed-20261212-100000-b1000003",
         ]
         old_upload_names = [
-            "20261210-100000-old1",
-            "20261211-100000-old2",
-            "20261212-100000-old3",
-            "20261213-100000-old4",
+            "20261210-100000-c1000001",
+            "20261211-100000-c1000002",
+            "20261212-100000-c1000003",
+            "20261213-100000-c1000004",
         ]
         for name in old_backup_names + old_failed_names:
             target = self.deploy_root / name
             (target / "marker").mkdir(parents=True)
             (target / "marker/state").write_text(name)
-        old_release = self.deploy_root / "feelcurve-release-20261209-100000-stale"
+        old_release = self.deploy_root / "feelcurve-release-20261209-100000-d1000001"
         (old_release / "marker").mkdir(parents=True)
         (old_release / "marker/state").write_text("stale staging release")
         for name in old_upload_names:
@@ -269,22 +269,89 @@ class ServerUpdateTests(unittest.TestCase):
 
         result = self.run_update()
         self.assertEqual(result.returncode, 0, result.stdout)
-        self.assertTrue((self.deploy_root / "feelcurve-backup-20261212-100000-old3").is_dir())
-        self.assertTrue((self.deploy_root / "feelcurve-backup-20261213-100000-old4").is_dir())
-        self.assertTrue((self.deploy_root / "feelcurve-backup-20261229-120000-test").is_dir())
-        self.assertFalse((self.deploy_root / "feelcurve-backup-20261210-100000-old1").exists())
-        self.assertFalse((self.deploy_root / "feelcurve-backup-20261211-100000-old2").exists())
+        self.assertTrue((self.deploy_root / "feelcurve-backup-20261212-100000-a1000003").is_dir())
+        self.assertTrue((self.deploy_root / "feelcurve-backup-20261213-100000-a1000004").is_dir())
+        self.assertTrue((self.deploy_root / ("feelcurve-backup-" + self.release_id)).is_dir())
+        self.assertFalse((self.deploy_root / "feelcurve-backup-20261210-100000-a1000001").exists())
+        self.assertFalse((self.deploy_root / "feelcurve-backup-20261211-100000-a1000002").exists())
         self.assertFalse(old_release.exists())
 
-        self.assertTrue((self.deploy_root / "feelcurve-failed-20261211-100000-old2").is_dir())
-        self.assertTrue((self.deploy_root / "feelcurve-failed-20261212-100000-old3").is_dir())
-        self.assertFalse((self.deploy_root / "feelcurve-failed-20261210-100000-old1").exists())
+        self.assertTrue((self.deploy_root / "feelcurve-failed-20261211-100000-b1000002").is_dir())
+        self.assertTrue((self.deploy_root / "feelcurve-failed-20261212-100000-b1000003").is_dir())
+        self.assertFalse((self.deploy_root / "feelcurve-failed-20261210-100000-b1000001").exists())
 
-        self.assertTrue((self.upload_root / "20261212-100000-old3").is_dir())
-        self.assertTrue((self.upload_root / "20261213-100000-old4").is_dir())
+        self.assertTrue((self.upload_root / "20261212-100000-c1000003").is_dir())
+        self.assertTrue((self.upload_root / "20261213-100000-c1000004").is_dir())
         self.assertTrue((self.upload_root / self.release_id).is_dir())
-        self.assertFalse((self.upload_root / "20261210-100000-old1").exists())
-        self.assertFalse((self.upload_root / "20261211-100000-old2").exists())
+        self.assertFalse((self.upload_root / "20261210-100000-c1000001").exists())
+        self.assertFalse((self.upload_root / "20261211-100000-c1000002").exists())
+
+    def test_success_preserves_manual_directories_and_symlinks(self):
+        manual_targets = [
+            self.deploy_root / "feelcurve-backup-manual",
+            self.deploy_root / "feelcurve-backup-20261210-100000-manual",
+            self.deploy_root / "feelcurve-failed-20261210-100000-manual",
+            self.deploy_root / "feelcurve-release-20261229-120000",
+            self.deploy_root / "feelcurve-release-20261229-120000-manual",
+            self.upload_root / "20261229-120000-manual",
+            self.upload_root / "manualweb-20261229-120000",
+        ]
+        for target in manual_targets:
+            target.mkdir()
+            (target / "keep.txt").write_text("manual")
+
+        symlink_target = self.case / "symlink-target"
+        symlink_target.mkdir()
+        (symlink_target / "keep.txt").write_text("symlink target")
+        symlinks = [
+            self.deploy_root / "feelcurve-backup-20261210-100000-a2000001",
+            self.deploy_root / "feelcurve-failed-20261210-100000-a2000002",
+            self.deploy_root / "feelcurve-release-20261210-100000-a2000003",
+            self.upload_root / "20261210-100000-a2000004",
+        ]
+        for link in symlinks:
+            link.symlink_to(symlink_target, target_is_directory=True)
+
+        stale_release = self.deploy_root / "feelcurve-release-20261209-100000-a2000005"
+        stale_release.mkdir()
+        (stale_release / "state.txt").write_text("stale")
+
+        result = self.run_update()
+        self.assertEqual(result.returncode, 0, result.stdout)
+        for target in manual_targets:
+            self.assertTrue((target / "keep.txt").is_file(), target)
+        for link in symlinks:
+            self.assertTrue(link.is_symlink(), link)
+            self.assertEqual(os.readlink(link), str(symlink_target))
+        self.assertEqual((symlink_target / "keep.txt").read_text(), "symlink target")
+        self.assertFalse(stale_release.exists())
+
+    def test_success_keeps_current_backup_and_upload_regardless_of_name_order(self):
+        previous_upload = self.upload_root / self.release_id
+        self.release_id = "20261201-120000-deadbeef"
+        previous_upload.rename(self.upload_root / self.release_id)
+        self.archive = self.upload_root / self.release_id / "source.tar.gz"
+
+        older_names = []
+        for day, suffix in [("10", "0001"), ("11", "0002"), ("12", "0003"), ("13", "0004")]:
+            backup_name = f"feelcurve-backup-202612{day}-100000-e100{suffix}"
+            upload_name = f"202612{day}-100000-f100{suffix}"
+            older_names.append((self.deploy_root / backup_name, self.upload_root / upload_name))
+            (self.deploy_root / backup_name).mkdir()
+            (self.upload_root / upload_name).mkdir()
+
+        result = self.run_update()
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertTrue((self.deploy_root / ("feelcurve-backup-" + self.release_id)).is_dir())
+        self.assertTrue((self.upload_root / self.release_id).is_dir())
+        self.assertTrue(older_names[3][0].is_dir())
+        self.assertTrue(older_names[3][1].is_dir())
+        self.assertTrue(older_names[2][0].is_dir())
+        self.assertTrue(older_names[2][1].is_dir())
+        self.assertFalse(older_names[0][0].exists())
+        self.assertFalse(older_names[0][1].exists())
+        self.assertFalse(older_names[1][0].exists())
+        self.assertFalse(older_names[1][1].exists())
 
     def test_failed_update_does_not_prune_artifacts(self):
         old_backup = self.deploy_root / "feelcurve-backup-20261210-100000-old"
