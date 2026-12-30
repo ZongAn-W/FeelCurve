@@ -105,6 +105,7 @@ export function EffectCard({
         data-stage={spec.slug}
         data-effect-preview={spec.slug}
         data-stage-theme={theme}
+        data-preview-name={spec.name[locale]}
       >
         <div
           className={styles.demo}

@@ -1,4 +1,4 @@
-import { animate, cubicBezier } from "motion/react";
+import { animate as motionAnimate, cubicBezier } from "motion/react";
 import { useLayoutEffect, useRef, type RefObject } from "react";
 import {
   saveLibraryVisit, takeLibraryReturn, takeLibraryVisit,
@@ -9,14 +9,38 @@ import { announceScrollPosition } from "@/lib/scroll-state";
 import styles from "./EffectLibrary.module.css";
 
 const glide = cubicBezier(0.22, 1, 0.36, 1);
-const duration = 500;
+const glideCss = "cubic-bezier(0.22, 1, 0.36, 1)";
+const duration = 420;
 const dockAt = 73;
 const expandAt = 105;
 const desktop = "(width > 1200px) and (height >= 480px)";
-const foldDuration = 260;
+const foldDuration = 220;
+const toolbarFade = 230;
+const directoryReveal = 280;
+const previewRestore = 140;
 const mix = (a: number, b: number, p: number) => a + (b - a) * p;
-const phase = (time: number, start: number, end: number) =>
-  glide(Math.max(0, Math.min(1, (time - start) / (end - start))));
+
+type IdleWindow = Window & {
+  requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number;
+  cancelIdleCallback?: (id: number) => void;
+};
+
+type Box = {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  top: number;
+  bottom: number;
+};
+
+type FrozenPreview = {
+  preview: HTMLElement;
+  placeholder: HTMLElement;
+  paused: Animation[];
+};
+
+let previewFreezeSequence = 0;
 
 // Put the layout state on the elements that react to it. Toggling an
 // attribute on the list made the browser recalculate styles for every card.
@@ -32,8 +56,195 @@ function syncLayout(list: HTMLElement, grid: HTMLElement | null, sidebar: boolea
   }
 }
 
-// Read both layouts once. All positions are relative to the sticky toolbar
-// or the grid, so scrolling during a transition doesn't pull them off course.
+// Repaint the old toolbar on its own layer while the real toolbar fades in at
+// its final size. Animating widths made every frame lay out the toolbar.
+function cloneToolbar(bar: HTMLElement, rect: DOMRect) {
+  const clone = bar.cloneNode(true) as HTMLElement;
+  clone.removeAttribute("data-moving");
+  clone.removeAttribute("data-folded");
+  clone.removeAttribute("id");
+  clone.querySelector("[data-directory-slot]")?.remove();
+  clone.querySelectorAll("[id]").forEach((node) => node.removeAttribute("id"));
+  clone.querySelectorAll("[for]").forEach((node) => node.removeAttribute("for"));
+  clone.setAttribute("aria-hidden", "true");
+  clone.inert = true;
+  clone.style.position = "fixed";
+  clone.style.top = rect.top + "px";
+  clone.style.left = rect.left + "px";
+  clone.style.width = rect.width + "px";
+  clone.style.height = "auto";
+  clone.style.maxHeight = "none";
+  clone.style.margin = "0";
+  clone.style.zIndex = "80";
+  clone.style.pointerEvents = "none";
+  clone.style.opacity = "1";
+  clone.style.visibility = "visible";
+  document.body.appendChild(clone);
+  return clone;
+}
+
+function cardFrames(
+  from: Box,
+  to: Box,
+  wraps: boolean,
+  alpha: number,
+  sidebar: boolean,
+  rowDelta: number,
+): Keyframe[] {
+  const frames: Keyframe[] = [];
+  const steps = 20;
+  for (let index = 0; index <= steps; index++) {
+    const t = index / steps;
+    const p = glide(t);
+    let x: number;
+    let y: number;
+    let opacity: number | undefined;
+    if (wraps) {
+      const leaving = p < 0.5;
+      const offset = leaving ? p : p - 1;
+      x = (leaving ? from.x - to.x : 0) + offset * to.width * (sidebar ? 1 : -1);
+      y = (leaving ? from.y - to.y : 0) + offset * rowDelta;
+      opacity = (leaving ? alpha : 1) * (1 - 2 * p) ** 2;
+    } else {
+      x = (from.x - to.x) * (1 - p);
+      y = (from.y - to.y) * (1 - p);
+      if (alpha !== 1) opacity = mix(alpha, 1, p);
+    }
+    const frame: Keyframe = {
+      offset: t,
+      transform: `translate3d(${x}px, ${y}px, 0)`,
+    };
+    if (opacity !== undefined) frame.opacity = String(opacity);
+    frames.push(frame);
+  }
+  return frames;
+}
+
+// A small labeled card replaces expensive live demos only while the gallery
+// changes layout. The live DOM stays intact but out of layout and paint, so a
+// canvas, blur filter or WebGL scene is not rasterized at a new card width.
+function freezePreviews(cards: HTMLElement[], frozen: FrozenPreview[]) {
+  const previews: HTMLElement[] = [];
+  for (const card of cards) {
+    const preview = card.querySelector<HTMLElement>(`.${styles.preview}`);
+    if (!preview || preview.dataset.previewFrozen !== undefined) continue;
+    previews.push(preview);
+  }
+  if (!previews.length) return;
+  const byPreview = new Map<HTMLElement, Animation[]>(previews.map((preview) => [preview, []]));
+  // Read the animation list once. Asking each preview separately flushes
+  // styles after every placeholder is appended.
+  for (const animation of document.getAnimations()) {
+    if (animation.playState !== "running") continue;
+    const target = (animation.effect as KeyframeEffect | null)?.target;
+    if (target instanceof HTMLElement && target.hasAttribute("data-preview-placeholder")) continue;
+    const preview = target instanceof Element
+      ? target.closest<HTMLElement>(`.${styles.preview}`)
+      : null;
+    if (preview && byPreview.has(preview)) byPreview.get(preview)!.push(animation);
+  }
+  for (const preview of previews) {
+    let placeholder = preview.querySelector<HTMLElement>(":scope > [data-preview-placeholder]");
+    if (!placeholder) {
+      placeholder = document.createElement("span");
+      placeholder.dataset.previewPlaceholder = "";
+      placeholder.setAttribute("aria-hidden", "true");
+      preview.appendChild(placeholder);
+    }
+    placeholder.className = styles.previewPlaceholder;
+    placeholder.getAnimations().forEach((animation) => animation.cancel());
+    delete placeholder.dataset.previewFade;
+    placeholder.style.removeProperty("opacity");
+    placeholder.textContent = preview.dataset.previewName ?? "";
+    const paused: Animation[] = [];
+    for (const animation of byPreview.get(preview) ?? []) {
+      animation.pause();
+      paused.push(animation);
+    }
+    preview.dataset.previewFrozen = String(++previewFreezeSequence);
+    frozen.push({ preview, placeholder, paused });
+  }
+}
+
+let pendingPreviewRestore: (() => void) | undefined;
+
+function restorePreview({ preview, placeholder, paused }: FrozenPreview, fade: boolean) {
+  if (preview.dataset.previewFrozen === undefined) return;
+  for (const animation of paused) {
+    try {
+      animation.play();
+    } catch {
+      // The demo may have unmounted while its preview was resting.
+    }
+  }
+  delete preview.dataset.previewFrozen;
+  if (!fade) {
+    placeholder.getAnimations().forEach((animation) => animation.cancel());
+    placeholder.remove();
+    return;
+  }
+  const fadeId = String(++previewFreezeSequence);
+  placeholder.dataset.previewFade = fadeId;
+  const fadeOut = placeholder.animate(
+    [{ opacity: 1 }, { opacity: 0 }],
+    { duration: previewRestore, easing: "ease-out", fill: "forwards" },
+  );
+  fadeOut.finished.then(() => {
+    if (placeholder.dataset.previewFade === fadeId) placeholder.remove();
+  }).catch(() => {});
+}
+
+function restorePreviews(frozen: FrozenPreview[], fade: boolean) {
+  pendingPreviewRestore?.();
+  if (!fade || !frozen.length) {
+    for (const item of frozen) restorePreview(item, false);
+    return;
+  }
+  let index = 0;
+  let frame = 0;
+  const flush = () => {
+    window.clearTimeout(frame);
+    while (index < frozen.length) restorePreview(frozen[index++], true);
+    pendingPreviewRestore = undefined;
+  };
+  const step = () => {
+    // Pace the reveal a row at a time so restoring live demos never lands as
+    // one large style and layout task at the end of the flight.
+    for (let count = 0; count < 3 && index < frozen.length; count++) {
+      restorePreview(frozen[index++], true);
+    }
+    if (index < frozen.length) frame = window.setTimeout(step, 12);
+    else pendingPreviewRestore = undefined;
+  };
+  pendingPreviewRestore = flush;
+  step();
+}
+
+// Force the closed directory through layout once while the page is idle.
+// When the sidebar opens, the browser only has to paint the already measured
+// panel, not discover and lay out every name at the end of the animation.
+function prewarmDirectory(list: HTMLElement) {
+  if (list.dataset.libraryLayout === "sidebar") return;
+  const slot = list.querySelector<HTMLElement>("[data-directory-slot]");
+  const panel = slot?.firstElementChild as HTMLElement | null;
+  if (!slot || !panel) return;
+  const previous = slot.getAttribute("style");
+  slot.style.display = "block";
+  slot.style.position = "absolute";
+  slot.style.top = "0";
+  slot.style.left = "0";
+  slot.style.width = "200px";
+  slot.style.height = "auto";
+  slot.style.visibility = "hidden";
+  slot.style.pointerEvents = "none";
+  void panel.getBoundingClientRect().height;
+  void panel.scrollHeight;
+  if (previous === null) slot.removeAttribute("style");
+  else slot.setAttribute("style", previous);
+}
+
+// Read both layouts once. Cards travel with transforms only, the toolbar swaps
+// through a static clone, and the directory fades in while the cards move.
 function rearrange(
   list: HTMLElement,
   grid: HTMLElement | null,
@@ -42,25 +253,39 @@ function rearrange(
   onFinish: () => void,
 ) {
   const bar = list.querySelector<HTMLElement>(`.${styles.controls}`)!;
-  const categories = Array.from(bar.querySelectorAll<HTMLElement>(`.${styles.categories} button`));
-  const tools = Array.from(bar.querySelectorAll<HTMLElement>(`.${styles.tools} > *`));
-  const controls = [...categories, ...tools];
   const cards = grid ? Array.from(grid.querySelectorAll<HTMLElement>(":scope > [data-effect-card]")) : [];
   const rect = (node: Element) => node.getBoundingClientRect();
-  const before = controls.map(rect);
   const oldCards = cards.map(rect);
   const opacity = cards.map((card) => Number(card.style.opacity || 1));
   const library = list.closest<HTMLElement>(`.${styles.library}`);
+  const slot = list.querySelector<HTMLElement>("[data-directory-slot]");
 
-  // Capture the actual in-flight positions before clearing any transforms.
+  // Stop the previous flight first, leaving its target layout in place.
   interrupt?.();
+  pendingPreviewRestore?.();
+  const oldBarRect = rect(bar);
+  const snapshot = cloneToolbar(bar, oldBarRect);
+  const frozen: FrozenPreview[] = [];
+  if (grid) {
+    const restingCards = cards.filter((_, i) => {
+      const box = oldCards[i];
+      return box.bottom > -160 && box.top < window.innerHeight + 160;
+    });
+    freezePreviews(restingCards, frozen);
+  }
+  if (slot) {
+    if (sidebar) {
+      collapseSlot(slot);
+      slot.style.visibility = "hidden";
+    } else {
+      resetSlot(slot);
+    }
+  }
   // Set this directly instead of matching :has() on the library. Toggling
   // data-moving through :has() made every descendant recalculate styles.
   library?.style.setProperty("overflow-x", "clip");
-  list.toggleAttribute("data-folded", sidebar);
+  list.removeAttribute("data-folded");
   syncLayout(list, grid, sidebar);
-  const target = rect(bar);
-  const after = controls.map(rect);
   const newCards = cards.map(rect);
   const visible = cards.flatMap((card, i) => {
     const from = oldCards[i];
@@ -72,71 +297,85 @@ function rearrange(
     const wraps = (to.x - from.x) * (sidebar ? 1 : -1) < 0;
     return [{ card, from, to, wraps, alpha: opacity[i] }];
   });
-
-  bar.style.height = target.height + "px";
+  freezePreviews(
+    visible
+      .filter(({ to }) => to.bottom > -160 && to.top < window.innerHeight + 160)
+      .map(({ card }) => card),
+    frozen,
+  );
   bar.dataset.moving = "";
-  function draw(time: number) {
-    // Separate the rows before bringing the pills together. A real width
-    // keeps labels, counters, and the focused input at their natural scale.
-    const vertical = sidebar ? phase(time, 0, 180) : phase(time, 235, duration);
-    controls.forEach((control, i) => {
-      const from = before[i];
-      const to = after[i];
-      const order = sidebar ? i : categories.length - 1 - i;
-      const delay = i < categories.length ? order * 18 : 0;
-      const horizontal = sidebar
-        ? phase(time - delay, 64, duration - (categories.length - 1) * 18)
-        : phase(time - delay, 0, 290);
-      const x = mix(from.x, to.x, horizontal) - target.x;
-      const y = mix(from.y, to.y, vertical) - target.y;
-      control.style.width = mix(from.width, to.width, horizontal) + "px";
-      control.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-    });
+  const playback: Animation[] = [];
+  playback.push(snapshot.animate(
+    [
+      { opacity: 1, transform: "translate3d(0, 0, 0)" },
+      { opacity: 0, transform: sidebar ? "translate3d(0, -8px, 0)" : "translate3d(-8px, 0, 0)" },
+    ],
+    { duration: toolbarFade, easing: glideCss, fill: "both" },
+  ));
+  playback.push(bar.animate(
+    [
+      { opacity: 0, transform: "translate3d(0, 6px, 0)" },
+      { opacity: 1, transform: "translate3d(0, 0, 0)" },
+    ],
+    { duration: toolbarFade, delay: 40, easing: glideCss, fill: "both" },
+  ));
 
-    const p = phase(time, 0, duration);
-    for (const { card, from, to, wraps, alpha } of visible) {
-      const scale = mix(from.width / to.width, 1, p);
-      let x = (from.x - to.x) * (1 - p);
-      let y = (from.y - to.y) * (1 - p);
-      // Fade through the row break so previews don't slide over one another.
-      if (wraps) {
-        const leaving = p < 0.5;
-        const offset = leaving ? p : p - 1;
-        x = (leaving ? from.x - to.x : 0) + offset * to.width * (sidebar ? 1 : -1);
-        y = (leaving ? from.y - to.y : 0) + offset * (newCards[0].y - oldCards[0].y);
-        card.style.opacity = String((leaving ? alpha : 1) * (1 - 2 * p) ** 2);
-      } else if (alpha !== 1) {
-        card.style.opacity = String(mix(alpha, 1, p));
-      }
-      card.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${scale})`;
+  const rowDelta = newCards[0] && oldCards[0] ? newCards[0].y - oldCards[0].y : 0;
+  for (const { card, from, to, wraps, alpha } of visible) {
+    playback.push(card.animate(
+      cardFrames(from, to, wraps, alpha, sidebar, rowDelta),
+      { duration, easing: "linear", fill: "both" },
+    ));
+  }
+  if (sidebar && slot) {
+    slot.style.removeProperty("height");
+    slot.style.removeProperty("margin-bottom");
+    slot.style.removeProperty("visibility");
+    const panel = slot.firstElementChild as HTMLElement | null;
+    if (panel) {
+      playback.push(panel.animate(
+        [
+          { opacity: 0, transform: "translate3d(0, -8px, 0)" },
+          { opacity: 1, transform: "translate3d(0, 0, 0)" },
+        ],
+        { duration: directoryReveal, delay: 50, easing: glideCss, fill: "both" },
+      ));
     }
   }
-  function finish() {
+
+  let stopped = false;
+  let timer = 0;
+  function finish(fadePreviews: boolean) {
+    if (stopped) return;
+    stopped = true;
+    window.clearTimeout(timer);
+    for (const animation of playback) animation.cancel();
+    snapshot.remove();
+    bar.style.removeProperty("opacity");
+    bar.style.removeProperty("transform");
     delete bar.dataset.moving;
     library?.style.removeProperty("overflow-x");
-    bar.style.height = "";
-    for (const control of controls) {
-      control.style.width = "";
-      control.style.transform = "";
-    }
     for (const { card } of visible) {
       card.style.transform = "";
       card.style.opacity = "";
     }
+    restorePreviews(frozen, fadePreviews);
+    if (slot) {
+      if (sidebar) {
+        slot.style.removeProperty("height");
+        slot.style.removeProperty("margin-bottom");
+        slot.style.removeProperty("visibility");
+      } else {
+        resetSlot(slot);
+      }
+    }
   }
-  draw(0);
-  const playback = animate(0, duration, {
-    duration: duration / 1000,
-    ease: "linear",
-    onUpdate: draw,
-    onComplete: () => {
-      finish();
-      onFinish();
-    },
-  });
+  timer = window.setTimeout(() => {
+    finish(true);
+    onFinish();
+  }, duration + 30);
   return () => {
-    playback.stop();
-    finish();
+    finish(false);
   };
 }
 
@@ -158,7 +397,7 @@ function foldDirectories(list: HTMLElement, open: boolean, done: () => void) {
   }
   const gap = parseFloat(getComputedStyle(panels[0].slot.parentElement!).rowGap);
   list.dataset.folding = open ? "opening" : "closing";
-  const playback = animate(0, 1, {
+  const playback = motionAnimate(0, 1, {
     duration: foldDuration * distance / 1000,
     ease: cubicBezier(.4, 0, .2, 1),
     onUpdate(progress) {
@@ -184,15 +423,21 @@ function collapseSlot(slot: HTMLElement) {
   slot.style.marginBottom = "-" + getComputedStyle(slot.parentElement!).rowGap;
 }
 
+function resetSlot(slot: HTMLElement) {
+  slot.style.removeProperty("height");
+  slot.style.removeProperty("margin-bottom");
+  slot.style.removeProperty("visibility");
+  const panel = slot.firstElementChild as HTMLElement | null;
+  panel?.style.removeProperty("opacity");
+  panel?.style.removeProperty("transform");
+}
+
 function resetDirectories(list: HTMLElement) {
   list.removeAttribute("data-folded");
   list.querySelector<HTMLElement>(`.${styles.controls}`)?.removeAttribute("data-folded");
   for (const slot of list.querySelectorAll<HTMLElement>("[data-directory-slot]")) {
     if (slot.inert) slot.remove();
-    else {
-      slot.style.height = "";
-      slot.style.marginBottom = "";
-    }
+    else resetSlot(slot);
   }
 }
 
@@ -206,7 +451,11 @@ export function useLibraryLayout(locale: string, group: string, mode: "library" 
   function prepareCategoryChange() {
     const list = listRef.current;
     if (reduced || list?.dataset.libraryLayout !== "sidebar") return;
-    if (list.dataset.folding === "closing" || list.hasAttribute("data-folded")) return;
+    if (
+      list.dataset.folding === "closing" ||
+      list.hasAttribute("data-folded") ||
+      list.querySelector(`.${styles.controls}`)?.hasAttribute("data-moving")
+    ) return;
     const pill = list.querySelector<HTMLElement>(`.${styles.categories} > [aria-pressed="true"]`);
     const slot = pill?.nextElementSibling;
     if (!pill || !(slot instanceof HTMLElement) || !slot.matches("[data-directory-slot]") || !slot.firstElementChild?.clientHeight) return;
@@ -261,19 +510,40 @@ export function useLibraryLayout(locale: string, group: string, mode: "library" 
     }
     const media = window.matchMedia(desktop);
     let stop: (() => void) | undefined;
+    const idleWindow = window as IdleWindow;
+    let cancelWarm: (() => void) | undefined;
+    let warmTimer = 0;
 
-    function openDirectory() {
-      const slot = list.querySelector<HTMLElement>("[data-directory-slot]");
-      if (slot && list.hasAttribute("data-folded")) collapseSlot(slot);
-      list.removeAttribute("data-folded");
-      list.querySelector<HTMLElement>(`.${styles.controls}`)?.removeAttribute("data-folded");
-      fold.current = foldDirectories(list, true, () => resetDirectories(list));
+    function warm() {
+      cancelWarm = undefined;
+      if (!list.isConnected || list.querySelector(`.${styles.controls}`)?.hasAttribute("data-moving")) return;
+      if (list.dataset.libraryLayout !== "sidebar") prewarmDirectory(list);
+    }
+
+    function scheduleWarm(delay = 0) {
+      if (!media.matches) return;
+      cancelWarm?.();
+      cancelWarm = undefined;
+      window.clearTimeout(warmTimer);
+      const run = () => {
+        warmTimer = 0;
+        if (!list.isConnected) return;
+        if (idleWindow.requestIdleCallback) {
+          const id = idleWindow.requestIdleCallback(warm, { timeout: 800 });
+          cancelWarm = () => idleWindow.cancelIdleCallback?.(id);
+        } else {
+          warmTimer = window.setTimeout(warm, 140);
+          cancelWarm = () => window.clearTimeout(warmTimer);
+        }
+      };
+      if (delay > 0) warmTimer = window.setTimeout(run, delay);
+      else run();
     }
 
     function moveControls(sidebar: boolean) {
       stop = rearrange(list, gridRef.current, sidebar, stop, () => {
         stop = undefined;
-        if (sidebar) openDirectory();
+        scheduleWarm(40);
       });
     }
 
@@ -281,33 +551,41 @@ export function useLibraryLayout(locale: string, group: string, mode: "library" 
       const sidebar = list.dataset.libraryLayout === "sidebar";
       // The list's normal-flow origin stays put even when its toolbar sticks.
       const top = media.matches ? list.getBoundingClientRect().top : Infinity;
-      const closing = list.dataset.folding === "closing";
-      const next = sidebar && !closing ? top < expandAt : top <= dockAt;
+      const next = sidebar ? top < expandAt : top <= dockAt;
       if (!animate || reduced) {
         if (animate && sidebar === next) return;
         stop?.();
         stop = undefined;
         fold.current?.();
+        fold.current = undefined;
         resetDirectories(list);
         syncLayout(list, gridRef.current, next);
+        const slot = list.querySelector<HTMLElement>("[data-directory-slot]");
+        if (slot) resetSlot(slot);
+        scheduleWarm(80);
         return;
       }
-      if (next === (sidebar && !closing)) return;
+      if (next === sidebar) return;
       fold.current?.();
-      if (closing) openDirectory();
-      else if (next || stop) moveControls(next);
-      else fold.current = foldDirectories(list, false, () => {
-        list.setAttribute("data-folded", "");
-        moveControls(false);
-        resetDirectories(list);
-      });
+      fold.current = undefined;
+      resetDirectories(list);
+      moveControls(next);
     }
-    const onScroll = () => measure(true);
-    const onResize = () => measure(false);
+    const onScroll = () => {
+      measure(true);
+      scheduleWarm(160);
+    };
+    const onResize = () => {
+      measure(false);
+      scheduleWarm(80);
+    };
     onResize();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize);
+    scheduleWarm(0);
     return () => {
+      cancelWarm?.();
+      window.clearTimeout(warmTimer);
       stop?.();
       fold.current?.();
       resetDirectories(list);

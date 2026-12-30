@@ -18,6 +18,7 @@ export function useDirectoryScroll(
     if (!directoryRef.current || !gridRef?.current) return;
     const directory = directoryRef.current;
     const grid = gridRef.current;
+    const list = grid.closest<HTMLElement>("[data-library-layout]")!;
     const links = Array.from(directory.querySelectorAll("a"));
     const header = document.querySelector("header");
     let frame = 0;
@@ -29,6 +30,10 @@ export function useDirectoryScroll(
     let tabStop: HTMLAnchorElement | undefined;
 
     function measure() {
+      // The gallery is being rearranged. Its grid columns, page height, and
+      // directory position all change together, so syncing the two scroll
+      // surfaces now would fight the transition and pull the page with it.
+      if (list.querySelector("[data-moving]")) return;
       if (!directory.clientHeight) return;
       const cards = grid.children;
       const card = cards[0].getBoundingClientRect();
@@ -38,7 +43,6 @@ export function useDirectoryScroll(
         : card.height;
       const gridTop = grid.getBoundingClientRect().top + window.scrollY;
       const inset = header?.getBoundingClientRect().bottom ?? 0;
-      const list = grid.closest("[data-library-layout]")!;
       const start = gridTop - parseFloat(getComputedStyle(list).scrollMarginTop);
       const finish = gridTop + grid.offsetHeight - window.innerHeight;
       const capacity = directory.clientHeight;
@@ -123,6 +127,15 @@ export function useDirectoryScroll(
     observer.observe(directory);
     observer.observe(grid);
     if (header) observer.observe(header);
+    const layoutObserver = new MutationObserver(() => {
+      if (list.querySelector("[data-moving]")) return;
+      refresh();
+    });
+    layoutObserver.observe(list, {
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["data-moving"],
+    });
     refresh();
     window.addEventListener("resize", refresh);
     window.addEventListener("scroll", schedule, { passive: true });
@@ -130,6 +143,7 @@ export function useDirectoryScroll(
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
+      layoutObserver.disconnect();
       window.removeEventListener("resize", refresh);
       window.removeEventListener("scroll", schedule);
       directory.removeEventListener("scroll", schedule);
