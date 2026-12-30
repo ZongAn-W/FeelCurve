@@ -5,6 +5,7 @@ import {
   type CatalogFilters, type LibraryReturn, type LibraryVisit,
 } from "./catalogNavigation";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
+import { announceScrollPosition } from "@/lib/scroll-state";
 import styles from "./EffectLibrary.module.css";
 
 const glide = cubicBezier(0.22, 1, 0.36, 1);
@@ -16,6 +17,20 @@ const foldDuration = 260;
 const mix = (a: number, b: number, p: number) => a + (b - a) * p;
 const phase = (time: number, start: number, end: number) =>
   glide(Math.max(0, Math.min(1, (time - start) / (end - start))));
+
+// Put the layout state on the elements that react to it. Toggling an
+// attribute on the list made the browser recalculate styles for every card.
+function syncLayout(list: HTMLElement, grid: HTMLElement | null, sidebar: boolean) {
+  list.dataset.libraryLayout = sidebar ? "sidebar" : "row";
+  list.classList.toggle(styles.sidebarList, sidebar);
+  const bar = list.querySelector<HTMLElement>(`.${styles.controls}`);
+  bar?.classList.toggle(styles.sidebarControls, sidebar);
+  bar?.toggleAttribute("data-folded", list.hasAttribute("data-folded"));
+  if (grid) {
+    grid.classList.toggle(styles.sidebarGrid, sidebar);
+    grid.parentElement?.classList.toggle(styles.sidebarResults, sidebar);
+  }
+}
 
 // Read both layouts once. All positions are relative to the sticky toolbar
 // or the grid, so scrolling during a transition doesn't pull them off course.
@@ -35,11 +50,15 @@ function rearrange(
   const before = controls.map(rect);
   const oldCards = cards.map(rect);
   const opacity = cards.map((card) => Number(card.style.opacity || 1));
+  const library = list.closest<HTMLElement>(`.${styles.library}`);
 
   // Capture the actual in-flight positions before clearing any transforms.
   interrupt?.();
+  // Set this directly instead of matching :has() on the library. Toggling
+  // data-moving through :has() made every descendant recalculate styles.
+  library?.style.setProperty("overflow-x", "clip");
   list.toggleAttribute("data-folded", sidebar);
-  list.dataset.libraryLayout = sidebar ? "sidebar" : "row";
+  syncLayout(list, grid, sidebar);
   const target = rect(bar);
   const after = controls.map(rect);
   const newCards = cards.map(rect);
@@ -94,6 +113,7 @@ function rearrange(
   }
   function finish() {
     delete bar.dataset.moving;
+    library?.style.removeProperty("overflow-x");
     bar.style.height = "";
     for (const control of controls) {
       control.style.width = "";
@@ -166,6 +186,7 @@ function collapseSlot(slot: HTMLElement) {
 
 function resetDirectories(list: HTMLElement) {
   list.removeAttribute("data-folded");
+  list.querySelector<HTMLElement>(`.${styles.controls}`)?.removeAttribute("data-folded");
   for (const slot of list.querySelectorAll<HTMLElement>("[data-directory-slot]")) {
     if (slot.inert) slot.remove();
     else {
@@ -245,6 +266,7 @@ export function useLibraryLayout(locale: string, group: string, mode: "library" 
       const slot = list.querySelector<HTMLElement>("[data-directory-slot]");
       if (slot && list.hasAttribute("data-folded")) collapseSlot(slot);
       list.removeAttribute("data-folded");
+      list.querySelector<HTMLElement>(`.${styles.controls}`)?.removeAttribute("data-folded");
       fold.current = foldDirectories(list, true, () => resetDirectories(list));
     }
 
@@ -267,7 +289,7 @@ export function useLibraryLayout(locale: string, group: string, mode: "library" 
         stop = undefined;
         fold.current?.();
         resetDirectories(list);
-        list.dataset.libraryLayout = next ? "sidebar" : "row";
+        syncLayout(list, gridRef.current, next);
         return;
       }
       if (next === (sidebar && !closing)) return;
@@ -373,8 +395,18 @@ export function useLibraryReturn(
     entered.current = true;
     const saved = window.history.state?.effectDirectory;
     const visit = takeLibraryVisit();
-    const position: LibraryReturn | undefined = pending.current ?? takeLibraryReturn() ??
-      (!saved && visit && acceptsVisit(visit, filters) ? visit : undefined);
+    const canResume = Boolean(
+      visit && acceptsVisit(visit, filters) &&
+      (!saved || (visit.viewport.width === saved.width && window.innerWidth === saved.width)),
+    );
+    const returned = takeLibraryReturn();
+    const returnedViewport = (returned as LibraryReturn | undefined)?.viewport;
+    // Browser Back reports a workbench position without a viewport. Prefer
+    // the captured library view there so the layout does not switch to the
+    // sidebar and animate again while the return transition is landing.
+    const position: LibraryReturn | undefined = pending.current ??
+      (saved && canResume && !returnedViewport ? visit : returned) ??
+      (canResume ? visit : undefined);
     if (!position && !saved) return;
 
     if (position) {
@@ -409,8 +441,8 @@ export function useLibraryReturn(
     const margin = parseFloat(getComputedStyle(list).scrollMarginTop);
     const start = list.getBoundingClientRect().top + window.scrollY - margin;
     const sidebar = window.matchMedia(desktop).matches && (!resume || resume.sidebar || resume.y >= start);
-    list.dataset.libraryLayout = sidebar ? "sidebar" : "row";
     const grid = gridRef.current;
+    syncLayout(list, grid, sidebar);
     const slug = position?.slug ?? saved?.slug;
     const card = slug && grid?.querySelector<HTMLElement>(`[data-effect-card="${CSS.escape(slug)}"]`);
     let top = resume?.y ?? start;
@@ -434,7 +466,10 @@ export function useLibraryReturn(
         top = saved.y;
       }
     }
-    const restore = () => window.scrollTo({ top, behavior: "instant" });
+    const restore = () => {
+      window.scrollTo({ top, behavior: "instant" });
+      announceScrollPosition();
+    };
     restore();
     // Back can start a native smooth scroll to the old offset after the
     // router commits. Cancel it before the first painted frame.

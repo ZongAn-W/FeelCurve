@@ -31,6 +31,10 @@ import {
 import type { SourceDependencies } from "@/lib/source-dependencies";
 import { writeTextToClipboard } from "@/lib/clipboard";
 import { recordGrowth } from "@/lib/growth";
+import {
+  beginSharedPreview,
+  completeSharedPreview,
+} from "@/lib/shared-preview-transition";
 import { useMergedPreviewParams } from "@/lib/use-merged-preview-params";
 import {
   buildEffectPath,
@@ -98,6 +102,11 @@ function EffectWorkbench({
   const restoredRef = useRef(false);
   const interactedRef = useRef(false);
   const explicitPromptLangRef = useRef(false);
+  const previewRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    completeSharedPreview(spec.slug, previewRef.current, "forward");
+  }, [spec.slug]);
 
   useEffect(() => {
     if (restoredRef.current) return;
@@ -275,13 +284,18 @@ function EffectWorkbench({
 
   return (
     <div className={`min-h-screen ${styles.page}`}>
-      <TopBar compact homeAction />
+      <TopBar compact homeAction transitionSlug={spec.slug} />
       <WorkbenchLayout slug={spec.slug}>
         <nav
           className={styles.crumbs}
           aria-label={locale === "zh" ? "面包屑" : "Breadcrumb"}
         >
-          <Link href="/effects" scroll={false} onNavigate={prepareLibraryReturn}>{t.effects.label}</Link>
+          <Link
+            href="/effects"
+            scroll={false}
+            onClick={() => beginSharedPreview(spec.slug, previewRef.current, "back")}
+            onNavigate={prepareLibraryReturn}
+          >{t.effects.label}</Link>
           <span aria-hidden>/</span>
           <span>{categoryLabel}</span>
           <span aria-hidden>/</span>
@@ -291,7 +305,9 @@ function EffectWorkbench({
         <header className={styles.topHeader}>
           <div className={styles.titleBlock}>
             <div className={styles.titleLine}>
-              <h1>{spec.name[locale]}</h1>
+              <h1>
+                <span>{spec.name[locale]}</span>
+              </h1>
               <span className={styles.altName}>{otherName}</span>
               <span
                 className={`${styles.statusBadge} ${verified ? styles.statusVerified : ""}`}
@@ -409,7 +425,9 @@ function EffectWorkbench({
               </div>
 
               <div
+                ref={previewRef}
                 className={`${styles.stage} demoStage`}
+                data-effect-preview={spec.slug}
                 data-stage-theme={stageTheme}
               >
                 <Demo

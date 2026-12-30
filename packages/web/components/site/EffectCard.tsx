@@ -2,8 +2,8 @@
 
 import { useInView } from "motion/react";
 import Link from "next/link";
+import { useEffect, useRef, type CSSProperties, type MouseEvent } from "react";
 import { CopyCount } from "@/components/ui/CopyCount";
-import type { CSSProperties } from "react";
 import { useTheme } from "@/components/providers/Providers";
 import {
   cardPresetHref,
@@ -12,6 +12,11 @@ import {
 } from "@/content/effects/types";
 import type { Locale } from "@/lib/i18n";
 import { recordGrowth } from "@/lib/growth";
+import {
+  beginSharedPreview,
+  completeSharedPreview,
+  isPlainPrimaryClick,
+} from "@/lib/shared-preview-transition";
 import type { SearchContext } from "./EffectGrid";
 import { rememberCatalog } from "./catalogNavigation";
 import {
@@ -59,6 +64,7 @@ export function EffectCard({
   const { theme } = useTheme();
   const href = cardPresetHref(`/effects/${spec.slug}`, spec);
   const onNavigate = searchContext && (() => rememberCatalog(spec.slug, searchContext.filters));
+  const previewRef = useRef<HTMLDivElement>(null);
   const { ref, preview, replay, canReplay } = usePreviewPlayback({
     slug: spec.slug,
     playedRef,
@@ -66,6 +72,16 @@ export function EffectCard({
   // Keep the card and both links in the initial HTML. Prepare the interactive
   // preview ahead of scrolling and keep its state once the user has seen it.
   const ready = useInView(ref, { initial: !deferDemo, once: true, margin: "800px 0px" });
+
+  useEffect(() => {
+    completeSharedPreview(spec.slug, previewRef.current, "back");
+  }, [spec.slug]);
+
+  function capturePreview(event: MouseEvent<HTMLAnchorElement>) {
+    if (isPlainPrimaryClick(event)) {
+      beginSharedPreview(spec.slug, previewRef.current, "forward");
+    }
+  }
 
   function trackOpen() {
     if (searchContext) {
@@ -84,8 +100,10 @@ export function EffectCard({
       className={styles.card}
     >
       <div
+        ref={previewRef}
         className={`${styles.preview} demoStage libraryCard`}
         data-stage={spec.slug}
+        data-effect-preview={spec.slug}
         data-stage-theme={theme}
       >
         <div
@@ -130,12 +148,22 @@ export function EffectCard({
 
       <div className={styles.cardBody}>
         <h3 id={`effect-card-${spec.slug}`}>
-          <Link href={href} data-effect-link={spec.slug} onClick={trackOpen} onNavigate={onNavigate}>
-            {spec.name[locale]}
+          <Link
+            href={href}
+            data-effect-link={spec.slug}
+            onClick={(event) => { capturePreview(event); trackOpen(); }}
+            onNavigate={onNavigate}
+          >
+            <span>{spec.name[locale]}</span>
           </Link>
         </h3>
         <CopyCount count={count} mcp={mcp} locale={locale} compact />
-        <Link href={href} className={styles.tuneLink} onClick={trackOpen} onNavigate={onNavigate}>
+        <Link
+          href={href}
+          className={styles.tuneLink}
+          onClick={(event) => { capturePreview(event); trackOpen(); }}
+          onNavigate={onNavigate}
+        >
           {content.open}
         </Link>
       </div>
