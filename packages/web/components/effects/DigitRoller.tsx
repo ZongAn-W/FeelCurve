@@ -223,7 +223,6 @@ function RollingDigit({
   const stripRef = useRef<HTMLSpanElement | null>(null);
   const offsetRef = useRef(digit);
   const frameRef = useRef<number | null>(null);
-  const mountedRef = useRef(false);
   const lastRollKeyRef = useRef(rollKey);
   const optionsRef = useRef({ duration, delay, cycles });
   optionsRef.current = { duration, delay, cycles };
@@ -235,10 +234,7 @@ function RollingDigit({
     const strip = stripRef.current;
     if (!strip) return;
 
-    const firstMount = !mountedRef.current;
-    mountedRef.current = true;
-
-    if (firstMount || lastRollKeyRef.current === rollKey) {
+    if (lastRollKeyRef.current === rollKey) {
       offsetRef.current = digit;
       setStripOffset(strip, digit);
       return;
@@ -438,10 +434,11 @@ export function DigitRoller({
   // Keep the same pair across parent re-renders until the exit finishes.
   const current = carryEligible ? value : null;
   const [pair, setPair] = useState({ current, previous: null as number | null });
-  if (current !== pair.current) {
-    setPair({ current, previous: pair.current });
+  const instant = reduced || safeDuration === 0;
+  if (current !== pair.current || (instant && pair.previous !== null)) {
+    setPair({ current, previous: instant ? null : pair.current });
   }
-  const oldCarryText = pair.previous === null || reduced || safeDuration === 0
+  const oldCarryText = pair.previous === null || instant
     ? null
     : formatDigitRollerValue(pair.previous);
   const digitsOf = (source: string) =>
@@ -471,7 +468,9 @@ export function DigitRoller({
   const span = Math.max(0, safeDuration - maxDelay);
 
   let digitOrdinal = 0;
-  const handleCarryExit = () => setPair({ current, previous: null });
+  const handleCarryExit = () => {
+    setPair((latest) => latest === pair ? { current, previous: null } : latest);
+  };
 
   let reels: ReactNode;
   if (carryEligible) {
@@ -501,7 +500,7 @@ export function DigitRoller({
               key={`place-${place}`}
               digit={Number(oldDigit)}
               duration={span}
-              reduced={reduced}
+              reduced={instant}
               onDone={handleCarryExit}
             />,
           );
@@ -521,7 +520,7 @@ export function DigitRoller({
           active={carryActive[ordinal]}
           direction={carryDirection}
           entering={carryEntering[ordinal]}
-          reduced={reduced}
+          reduced={instant}
         />,
       );
     }
@@ -547,7 +546,7 @@ export function DigitRoller({
           duration={span}
           delay={ordinal * perDigitDelay}
           cycles={safeCycles}
-          reduced={reduced}
+          reduced={instant}
         />
       );
     });

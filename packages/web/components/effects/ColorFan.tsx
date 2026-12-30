@@ -2,7 +2,7 @@
 
 // Interaction inspired by 夏夏的AI灵感 · 纸扇色卡 (MIT).
 // https://github.com/xiaxia-motion/xiaxia-motion-library/blob/103848cea7d7d50855b9c1a82b88c2f981c32f24/source/39-color-fan.js
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 type Props = {
@@ -15,39 +15,57 @@ type Props = {
 export function ColorFan({ zh, spread, duration, colors, onSelect }: Props) {
   const ms = useReducedMotion() ? 0 : duration;
 
-  const [index, set] = useState(2);
+  const [index, setIndex] = useState(2);
+  const cards = useRef<Array<HTMLButtonElement | null>>([]);
+  const active = Math.min(index, colors.length - 1);
+  if (!colors.length) return null;
   return (
     <div className="relative h-[196px] w-full text-center">
-      <output className="rounded-full border border-line bg-surface px-3 py-1 font-mono">
-        {colors[index]}
+      <output className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 font-mono">
+        <span aria-hidden className="size-3 rounded-full" style={{ backgroundColor: colors[active] }} />
+        {colors[active]}
       </output>
       {colors.map((color, i) => {
-        const selected = i === index;
+        const selected = i === active;
+        const angle = colors.length === 1 ? 0 : (i / (colors.length - 1) - 0.5) * spread;
         return (
           <button
             key={i}
             type="button"
             aria-label={(zh ? "色卡 " : "Swatch ") + (i + 1) + " " + color}
             aria-pressed={selected}
+            ref={(node) => { cards.current[i] = node; }}
+            onKeyDown={(event) => {
+              const last = colors.length - 1;
+              const next = event.key === "Home" ? 0
+                : event.key === "End" ? last
+                : event.key === "ArrowLeft" ? (i + last) % colors.length
+                : event.key === "ArrowRight" ? (i + 1) % colors.length
+                : null;
+              if (next === null) return;
+              event.preventDefault();
+              cards.current[next]?.focus({ preventScroll: true });
+            }}
             onClick={() => {
-              set(i);
+              setIndex(i);
               onSelect?.(color);
             }}
-            className="absolute bottom-4 left-1/2 -ml-[22px] h-[118px] w-11 origin-[50%_98px] rounded-xl border! border-white/40! shadow-lg focus-visible:z-20"
+            className="absolute bottom-4 left-1/2 -ml-[22px] h-[118px] w-11 cursor-pointer origin-[50%_98px] rounded-xl border! border-white/40! shadow-lg focus-visible:z-20! focus-visible:outline-2 focus-visible:outline-offset-2"
             style={{
               background: color,
-              transform:
-                "rotate(" +
-                ((i - 2) * spread) / 4 +
-                "deg) translateY(" +
-                (selected ? -16 : 0) +
-                "px)",
-              transition: "transform " + ms + "ms cubic-bezier(.25,1.4,.5,1)",
+              transform: `rotate(${angle}deg) translateY(${selected ? -16 : 0}px)`,
+              transition: ms ? `transform ${ms}ms cubic-bezier(.25,1.25,.5,1)` : "none",
               zIndex: selected ? 5 : undefined,
             }}
           >
             <span className="absolute inset-x-2 top-3 h-5 rounded-md bg-white/45" />
             <span className="absolute inset-x-2 top-9 h-5 rounded-md bg-white/20" />
+            {selected && (
+              <svg aria-hidden viewBox="0 0 20 20" className="absolute left-3 top-3 size-5">
+                <path d="m5 10 3 3 7-7" fill="none" stroke="#132132" strokeWidth="2"
+                  strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            )}
           </button>
         );
       })}

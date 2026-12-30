@@ -26,6 +26,7 @@ export function scrambleFrame(
 type TextScrambleProps = Partial<typeof SCRAMBLE> & {
   text: string;
   replay?: number;
+  paused?: boolean;
   className?: string;
 };
 
@@ -33,6 +34,7 @@ export function TextScramble({
   text,
   className,
   replay = 0,
+  paused = false,
   duration = SCRAMBLE.duration,
   frequency = SCRAMBLE.frequency,
   density = SCRAMBLE.density,
@@ -42,35 +44,41 @@ export function TextScramble({
   const [frame, setFrame] = useState<string[] | null>(null);
 
   useEffect(() => {
-    if (reduced || !text || !density || typeof Intl.Segmenter !== "function") {
+    if (paused || reduced || !text || !(density > 0 && duration > 0 && frequency > 0) ||
+        typeof Intl.Segmenter !== "function") {
       setFrame(null);
       return;
     }
     const start = performance.now();
-    let tick = -1;
-    let id: number;
-    function update(now: number) {
-      const elapsed = Math.max(0, now - start);
+    const interval = 1000 / frequency;
+    let timer: number;
+    let frameId: number;
+    function update() {
+      const elapsed = performance.now() - start;
       if (elapsed >= duration) {
         setFrame(null);
         return;
       }
-      const nextTick = Math.floor((elapsed * frequency) / 1000);
-      if (nextTick !== tick) {
-        tick = nextTick;
-        setFrame(scrambleFrame(units, elapsed / duration, density));
-      }
-      id = requestAnimationFrame(update);
+      setFrame(scrambleFrame(units, elapsed / duration, density));
+      // Wake only for the next glyph change. Derive each deadline from the
+      // original start so a delayed frame never stretches the sequence.
+      const deadline = Math.min(duration, (Math.floor(elapsed / interval) + 1) * interval);
+      timer = window.setTimeout(() => {
+        frameId = requestAnimationFrame(update);
+      }, Math.ceil(deadline - elapsed));
     }
-    update(start);
-    return () => cancelAnimationFrame(id);
-  }, [units, text, replay, duration, frequency, density, reduced]);
+    update();
+    return () => {
+      window.clearTimeout(timer);
+      cancelAnimationFrame(frameId);
+    };
+  }, [units, text, replay, duration, frequency, density, reduced, paused]);
 
   return (
     <span className={className}>
       <span className="sr-only">{text}</span>
       <span aria-hidden className="whitespace-pre-wrap">
-        {reduced
+        {reduced || paused || typeof Intl.Segmenter !== "function"
           ? text
           : units.map((unit, i) => {
               if (!unit.trim()) return unit;

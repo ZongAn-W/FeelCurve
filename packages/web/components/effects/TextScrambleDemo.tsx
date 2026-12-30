@@ -5,7 +5,7 @@ import { SCRAMBLE } from "@/content/effects/text-scramble/constants";
 import { readNumber, type EffectModule } from "@/content/effects/types";
 import { TextScramble } from "./TextScramble";
 
-export const TextScrambleDemo: EffectModule["Demo"] = ({ params, locale, compact }) => {
+export const TextScrambleDemo: EffectModule["Demo"] = ({ params, locale, compact, preview }) => {
   const [replay, setReplay] = useState(0);
   const zh = locale === "zh";
   return (
@@ -19,6 +19,7 @@ export const TextScrambleDemo: EffectModule["Demo"] = ({ params, locale, compact
         key={locale}
         text={zh ? "一闪而过" : "In a flash"}
         replay={replay}
+        paused={preview && (!preview.visible || preview.play + preview.replay + replay === 0)}
         duration={readNumber(params, "duration", SCRAMBLE.duration)}
         frequency={readNumber(params, "frequency", SCRAMBLE.frequency)}
         density={readNumber(params, "density", SCRAMBLE.density)}

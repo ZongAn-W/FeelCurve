@@ -131,6 +131,27 @@ async function verifyControls() {
   }
   await visit("/effects/elastic-slider", root("elastic-slider"));
   const [ex, ey] = await center("[data-elastic-track]");
+  await page.mouse.click(ex + 11, ey);
+  assert.deepEqual(await values("elastic-slider"), [50], "thumb edge preserves volume");
+  const rail = await page.$eval("[data-elastic-track]", (node) => {
+    const { left, right } = node.parentElement.getBoundingClientRect();
+    return { left, right };
+  });
+  await page.mouse.move(ex, ey);
+  await page.mouse.down();
+  await page.mouse.move(rail.left - 40, ey);
+  await page.waitForFunction(() =>
+    Math.abs(parseFloat(document.querySelector("[data-elastic-track]").style.left) + 12) < 0.3,
+    { timeout: 2000 },
+  );
+  await page.mouse.move(rail.right + 40, ey);
+  await page.waitForFunction(() => {
+    const track = document.querySelector("[data-elastic-track]");
+    return parseFloat(track.style.left) === 0 && Math.abs(parseFloat(track.style.right) + 12) < 0.3;
+  }, { timeout: 2000 });
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  assert.deepEqual(await values("elastic-slider"), [50]);
   await drag(ex, ey, 200, 0, "Escape");
   assert.deepEqual(await values("elastic-slider"), [50]);
   await page.mouse.move(ex, ey);
@@ -149,6 +170,17 @@ async function verifyControls() {
   await setReducedMotion(false);
   await visit("/effects/pull-to-refresh", list);
   const [px, py] = await center(list);
+  await page.mouse.move(px, py);
+  await page.mouse.down();
+  await page.mouse.move(px, py + 80);
+  await page.waitForSelector("[data-status=ready] [data-pull-progress]", { timeout: 2000 });
+  await page.mouse.move(px, py + 32);
+  await page.waitForFunction(() =>
+    document.querySelector("[data-pull-progress]")?.getAttribute("stroke-dashoffset") === "0.5",
+    { timeout: 2000 },
+  );
+  await page.mouse.up();
+  assert.equal(await status(), "idle", "retreating cancels the pull");
   await drag(px, py, 0, 63);
   assert.equal(await status(), "idle");
   await drag(px, py, 0, 80, "Escape");
@@ -171,6 +203,12 @@ async function verifyControls() {
   assert.equal(await status(), "busy");
   await visit("/effects/magnetic-knob", knob);
   const [kx, ky] = await center(knob);
+  await page.mouse.move(kx, ky - 80);
+  await page.mouse.down();
+  await page.mouse.move(kx, ky);
+  await page.mouse.move(kx, ky + 80);
+  await page.mouse.up();
+  assert.equal(await gain(), 6, "passing through the center should not spin half a turn");
   await drag(kx, ky - 80, 60, 20, "Escape");
   assert.equal(await gain(), 6);
   await drag(kx, ky - 80, 60, 20);
@@ -180,10 +218,25 @@ async function verifyControls() {
   await page.keyboard.press("ArrowLeft");
   assert.equal(await gain(), 11);
   await visit("/effects/range-slider", root("range-slider"));
-  const [rx, ry] = await center(root("range-slider"));
-  await drag(rx - 75, ry + 44, 200, 0, "Escape");
+  const [upperX, upperY] = await center("[data-range-thumb='1']");
+  await drag(upperX, upperY, -270, 0, "Escape");
   assert.deepEqual(await values("range-slider"), [300, 900]);
-  await drag(rx - 75, ry + 44, 200, 0);
+  await page.mouse.move(upperX, upperY);
+  await page.mouse.down();
+  await page.mouse.move(upperX - 270, upperY);
+  await page.waitForFunction(() =>
+    document.querySelectorAll("[data-demo=range-slider] input")[1].valueAsNumber === 420,
+    { timeout: 2000 },
+  );
+  await page.mouse.move(upperX, upperY);
+  await page.mouse.up();
+  assert.deepEqual(await values("range-slider"), [300, 900]);
+  // center() scrolls the page. Measure the lower grip after positioning
+  // the upper one so neither drag uses stale viewport coordinates.
+  const [lowerX, lowerY] = await center("[data-range-thumb='0']");
+  await drag(lowerX, lowerY, 200, 0, "Escape");
+  assert.deepEqual(await values("range-slider"), [300, 900]);
+  await drag(lowerX, lowerY, 200, 0);
   assert.deepEqual(await values("range-slider"), [780, 900]);
   await page.keyboard.press("Tab");
   await page.keyboard.press("End");
@@ -295,6 +348,16 @@ try {
   await page.waitForFunction(() =>
     document.querySelector("[data-demo=swipe-stack] [role=status]").textContent.includes("2/3"),
   );
+  await page.$eval(stack + " button", (button) => { button.style.transform = "scale(.6)"; });
+  const [stackX, stackY] = await center(stack + " button");
+  await page.touchscreen.touchStart(stackX + 30, stackY);
+  await page.touchscreen.touchMove(stackX - 30, stackY);
+  await delay(180);
+  await page.touchscreen.touchEnd();
+  await page.waitForFunction(() =>
+    document.querySelector("[data-demo=swipe-stack] [role=status]").textContent.includes("3/3"),
+    { timeout: 3000 },
+  );
   console.log("PASS touch return and single-card swipe");
 
   await page.setViewport({ width: 1366, height: 840 });
@@ -308,6 +371,19 @@ try {
     await page.mouse.up();
     return quantity();
   }
+  await page.mouse.move(cx, cy);
+  await page.mouse.down();
+  await page.mouse.move(cx + 32, cy);
+  await page.waitForFunction(() => {
+    const rail = document.querySelector("[data-demo=drag-stepper] [role=spinbutton]");
+    const handle = rail.querySelector("[data-stepper-handle]").getBoundingClientRect();
+    const box = rail.getBoundingClientRect();
+    return Math.abs(handle.x + handle.width / 2 - (box.x + box.width / 2 + 32)) < 1;
+  }, { timeout: 2000 });
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  assert.equal(await quantity(), 5);
+  console.log("PASS thumb grip, pull reversal, center crossing, collision and stepper position");
   assert.equal(await dragCount(31), 5);
   assert.equal(await dragCount(32), 6);
   assert.equal(await dragCount(-32), 5);
@@ -371,7 +447,11 @@ try {
   await page.focus(tilt);
   await page.keyboard.down("ArrowLeft");
   await waitForTilt(true);
+  await page.keyboard.down("ArrowUp");
   await page.keyboard.up("ArrowLeft");
+  await delay(600);
+  await waitForTilt(true);
+  await page.keyboard.up("ArrowUp");
   await waitForTilt(false);
   console.log("PASS tilt with mouse, keyboard and reduced motion");
 
@@ -391,6 +471,11 @@ try {
   await page.keyboard.press("Tab");
   await page.keyboard.press("Space");
   await page.waitForSelector(`${dock} button:nth-of-type(2)[aria-pressed=true]`);
+  await page.keyboard.press("End");
+  await page.keyboard.press("Enter");
+  await page.waitForSelector(dock + " button:last-of-type[aria-pressed=true]");
+  await page.keyboard.press("ArrowRight");
+  assert.ok(await page.$eval(dock + " button", (node) => node === document.activeElement));
   console.log("PASS dock falloff and keyboard selection");
 
   const text = "[data-demo=text-scramble]";
@@ -424,6 +509,12 @@ try {
       {},
       number,
     );
+  await particleCount(36);
+  await page.keyboard.down("Enter");
+  await page.keyboard.down("Enter");
+  await page.keyboard.up("Enter");
+  assert.equal(await page.$eval(like, (el) => el.ariaPressed), "false");
+  await page.click(like);
   await particleCount(36);
   await page.keyboard.press("Space");
   await page.waitForSelector(`${like}[aria-pressed=false]`);

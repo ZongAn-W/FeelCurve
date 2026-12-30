@@ -31,10 +31,12 @@ export function LikeBurst({
   duration = BURST.duration,
 }: LikeBurstProps) {
   const reduced = useReducedMotion();
-  const [burst, setBurst] = useState(false);
-  const playing = burst && liked && !reduced;
+  // Capture the burst at activation so moving a slider mid-flight cannot
+  // change the number of particles or restart the heart's bounce.
+  const [burst, setBurst] = useState<typeof BURST | null>(null);
+  const playing = liked && !reduced ? burst : null;
   useEffect(() => {
-    if (reduced || !liked) setBurst(false);
+    if (reduced || !liked) setBurst(null);
   }, [reduced, liked]);
 
   return (
@@ -43,8 +45,11 @@ export function LikeBurst({
       data-demo="like-burst"
       aria-label={label}
       aria-pressed={liked}
+      onKeyDown={(event) => {
+        if (event.repeat && (event.key === "Enter" || event.key === " ")) event.preventDefault();
+      }}
       onClick={() => {
-        setBurst(!reduced && !liked);
+        setBurst(!reduced && !liked ? { count, radius, bounce, duration } : null);
         onChange(!liked);
       }}
       className="mx-auto flex w-fit cursor-pointer items-center justify-center gap-3 rounded-full shadow-md outline-offset-4 focus-visible:outline-2"
@@ -60,11 +65,11 @@ export function LikeBurst({
             className="absolute inset-0"
             initial={{ opacity: 1 }}
             animate={{ opacity: [1, 1, 0] }}
-            transition={{ duration: duration / 1000, times: [0, 0.68, 1] }}
-            onAnimationComplete={() => setBurst(false)}
+            transition={{ duration: playing.duration / 1000, times: [0, 0.68, 1] }}
+            onAnimationComplete={() => setBurst((current) => current === playing ? null : current)}
           >
-            {Array.from({ length: count }, (_, i) => {
-              const point = burstPoint(i, count, radius);
+            {Array.from({ length: playing.count }, (_, i) => {
+              const point = burstPoint(i, playing.count, playing.radius);
               const size = i % 2 === 0 ? 8 : 5;
               return (
                 <motion.span
@@ -79,7 +84,15 @@ export function LikeBurst({
                   }}
                   initial={{ x: 0, y: 0, scale: 0 }}
                   animate={{ ...point, scale: [0, 1, 0] }}
-                  transition={{ duration: duration / 1000, ease: [0.18, 0.75, 0.3, 1] }}
+                  transition={{
+                    duration: playing.duration / 1000,
+                    ease: [0.18, 0.75, 0.3, 1],
+                    scale: {
+                      duration: playing.duration / 1000,
+                      times: [0, 0.24, 1],
+                      ease: ["easeOut", "easeIn"],
+                    },
+                  }}
                 />
               );
             })}
@@ -94,10 +107,10 @@ export function LikeBurst({
           strokeWidth="2.25"
           strokeLinejoin="round"
           initial={{ scale: 1 }}
-          animate={{ scale: playing ? [1, 0.82, bounce, 0.96, 1] : 1 }}
+          animate={{ scale: playing ? [1, 0.82, playing.bounce, 0.96, 1] : 1 }}
           transition={
             playing
-              ? { duration: duration / 1000, times: [0, 0.12, 0.36, 0.7, 1] }
+              ? { duration: playing.duration / 1000, times: [0, 0.12, 0.36, 0.7, 1] }
               : { duration: 0 }
           }
         >

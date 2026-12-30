@@ -70,15 +70,31 @@ async function verify(lang, mobile) {
   assert.equal(cards.length, total);
   for (const slug of [...slugs, "pull-to-refresh"]) assert.ok(cards.includes(slug), slug);
 
-  // This list scrolls normally below the top, without driving a ScrollScene.
-  const list = await page.waitForSelector("[data-demo=pull-to-refresh] [role=region]");
-  await list.evaluate((node) => {
-    node.scrollIntoView({ block: "center", behavior: "instant" });
-    node.focus({ preventScroll: true });
-  });
+  // Wait for lazy previews and their native scroll ranges.
+  async function visiblePreview(slug, selector) {
+    const card = await page.waitForSelector(`[data-effect-card="${slug}"]`);
+    await card.evaluate((node) => node.scrollIntoView({ block: "center", behavior: "instant" }));
+    const ready = `[data-effect-preview="${slug}"]:not([data-preview-frozen]) ${selector}`;
+    // Scrolling the library can temporarily freeze the preview and drop
+    // its focus. Wait for a stable, interactive box before sending keys.
+    await page.waitForFunction(async (query) => {
+      const node = document.querySelector(query);
+      if (!node || !node.clientHeight || node.scrollHeight <= node.clientHeight ||
+          document.querySelector("[data-moving]")) return false;
+      const y = node.getBoundingClientRect().top;
+      await new Promise((resolve) => setTimeout(resolve, 350));
+      return document.querySelector(query) === node &&
+        !document.querySelector("[data-moving]") &&
+        Math.abs(y - node.getBoundingClientRect().top) < 1;
+    }, { timeout: 8000 }, ready);
+    return page.waitForSelector(ready, { visible: true });
+  }
+  const list = await visiblePreview("pull-to-refresh", "[data-demo=pull-to-refresh] [role=region]");
+  await list.evaluate((node) => node.focus({ preventScroll: true }));
+  assert.ok(await list.evaluate((node) => document.activeElement === node));
   if (mobile) await swipe(page, list);
   else await page.keyboard.press("End");
-  await page.waitForFunction((node) => node.scrollTop > 0, {}, list);
+  await page.waitForFunction((node) => node.scrollTop > 0, { timeout: 3500 }, list);
   const box = await list.boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + 12);
   await page.mouse.down();
@@ -88,8 +104,7 @@ async function verify(lang, mobile) {
   console.log("PASS", lang, "pull-to-refresh ignores pulls below the top");
   for (const slug of slugs) {
     const card = await page.waitForSelector(`[data-effect-card="${slug}"]`);
-    await card.evaluate((node) => node.scrollIntoView({ block: "center", behavior: "instant" }));
-    const preview = await card.$(scene);
+    const preview = await visiblePreview(slug, scene);
     assert.ok(await preview.evaluate((el) => el.scrollHeight > el.clientHeight), slug);
     if (output) await card.screenshot({ path: `${output}/${lang}-card-${slug}.png` });
   }
@@ -118,7 +133,8 @@ async function verify(lang, mobile) {
     }
     await scroll(0);
     const snapshot = () => el.evaluate((node) =>
-      Array.from(node.querySelectorAll("[style]"), (child) => child.getAttribute("style")));
+      Array.from(node.querySelectorAll("[style]"), (child) =>
+        Array.from(child.style).sort().map((key) => [key, child.style.getPropertyValue(key)])));
     const initial = await snapshot();
     await scroll(Math.round(max / 2));
     const middle = await snapshot();
@@ -173,6 +189,27 @@ async function verify(lang, mobile) {
       assert.ok(await el.evaluate((node) => node.scrollHeight === node.clientHeight), slug);
     }
     await reduce(page, false);
+    if (nav) {
+      await delay(300);
+      assert.equal(await el.$eval("nav", (bar) => bar.style.transform), "none");
+      await scroll(0);
+      await scroll(35);
+      assert.ok(await el.$eval("nav", (bar) => bar.style.transform.includes("-100%")));
+    } else {
+      await page.waitForFunction((node, max) => node.scrollHeight - node.clientHeight === max, {}, el, max);
+      await scroll(Math.round(max / 2));
+      await reduce(page, true);
+      await delay(160);
+      await reduce(page, false);
+      await page.waitForFunction((node, max) => Math.abs(node.scrollTop - max / 2) <= 1, { timeout: 3000 }, el, max);
+      const distance = (await page.$$("input[type=range]")).at(-1);
+      await distance.focus();
+      await page.keyboard.press("ArrowRight");
+      await page.waitForFunction((node, max) => {
+        const range = node.scrollHeight - node.clientHeight;
+        return range > max && Math.abs(node.scrollTop - range / 2) <= 1;
+      }, { timeout: 3500 }, el, max);
+    }
     const slider = await page.waitForSelector("input[type=range]");
     await slider.focus();
     await page.keyboard.press("ArrowRight");

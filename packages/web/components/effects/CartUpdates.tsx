@@ -19,11 +19,15 @@ export function CartUpdates({ zh, width, duration, items, counts, onChange }: Pr
   const ms = useReducedMotion() ? 0 : duration;
 
   const add = useRef<Array<HTMLButtonElement | null>>([]);
+  const remove = useRef<Array<HTMLButtonElement | null>>([]);
+  const direction = useRef<number[]>([]);
   const money = zh ? "¥" : "$";
   function change(index: number, by: number) {
     const next = counts.map((n, i) => (i === index ? Math.max(0, Math.min(9, n + by)) : n));
-    if (next[index] === 0) add.current[index]?.focus();
-    if (next[index] === 9) add.current[index]?.parentElement?.querySelector("button")?.focus();
+    if (next[index] === counts[index]) return;
+    direction.current[index] = by;
+    if (next[index] === 0) add.current[index]?.focus({ preventScroll: true });
+    if (next[index] === 9) remove.current[index]?.focus({ preventScroll: true });
     onChange(next);
   }
   return (
@@ -38,12 +42,20 @@ export function CartUpdates({ zh, width, duration, items, counts, onChange }: Pr
             </div>
           </div>
           <div
-            className="flex h-10 items-center justify-end overflow-hidden rounded-full bg-surface-2"
-            style={{ width: counts[i] ? width : 40, transition: "width " + ms + "ms" }}
+            className="flex h-10 shrink-0 items-center justify-end overflow-hidden rounded-full bg-surface-2"
+            onKeyDown={(event) => {
+              // A held Enter must not activate the opposite button after focus moves.
+              if (event.repeat && event.key === "Enter") event.preventDefault();
+            }}
+            style={{
+              width: counts[i] ? width : 40,
+              transition: ms ? `width ${ms}ms cubic-bezier(.2,.8,.2,1)` : "none",
+            }}
           >
             <button
               type="button"
-              className="h-10 flex-1 text-lg!"
+              ref={(node) => { remove.current[i] = node; }}
+              className="h-10 min-w-0 flex-1 cursor-pointer rounded-full text-lg! hover:bg-current/10 focus-visible:outline-2 focus-visible:-outline-offset-4 active:bg-current/15"
               hidden={!counts[i]}
               aria-label={(zh ? "减少" : "Remove ") + item}
               onClick={() => change(i, -1)}
@@ -53,17 +65,17 @@ export function CartUpdates({ zh, width, duration, items, counts, onChange }: Pr
             {counts[i] > 0 && (
               <motion.span
                 key={counts[i]}
-                initial={{ y: ms ? 8 : 0 }}
-                animate={{ y: 0 }}
-                transition={{ duration: ms / 1000 }}
-                className="w-5 text-center font-bold"
+                initial={ms ? { y: (direction.current[i] ?? 1) * 8, opacity: 0.45 } : false}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ duration: ms / 1000, ease: "easeOut" }}
+                className="w-5 shrink-0 text-center font-bold"
               >
                 {counts[i]}
               </motion.span>
             )}
             <button
               type="button"
-              className="size-10 shrink-0 rounded-full bg-indigo-600! text-xl! text-white! disabled:opacity-50"
+              className="size-10 shrink-0 cursor-pointer rounded-full bg-indigo-600! text-xl! text-white! focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white active:bg-indigo-700! disabled:cursor-default disabled:opacity-50"
               ref={(el) => {
                 add.current[i] = el;
               }}

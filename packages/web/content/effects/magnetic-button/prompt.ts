@@ -142,7 +142,7 @@ function forbiddenLines(
   if (lang === "en") {
     return [
       p.pull === 0
-        ? "- Do not add a pull effect when the configured pull distance is 0; keep the hover scale and glow only."
+        ? "- Do not add a pull effect or glow when the pull distance is 0. Keep hover and press scaling."
         : "- Do not animate width, height, top, left, margin or box-shadow.",
       "- Do not put a CSS transition on transform while the spring is driving it.",
       "- No TODOs, no `// rest of the code`, no `any`, no console.log, no commented-out experiments.",
@@ -155,7 +155,7 @@ function forbiddenLines(
   }
   return [
     p.pull === 0
-      ? "- 吸附距离配置为 0，不要实现吸附，只保留悬停缩放与光晕。"
+      ? "- 吸附距离配置为 0 时，不要实现吸附和光晕。保留悬停与按压缩放。"
       : "- 不要用动画改变 width / height / top / left / margin / box-shadow。",
     "- 弹簧驱动 transform 的同时，不要再给它加 CSS transition。",
     "- 不要留 TODO、不要写 `// 其余代码`、不要用 `any`、不要 console.log、不要留注释掉的实验代码。",

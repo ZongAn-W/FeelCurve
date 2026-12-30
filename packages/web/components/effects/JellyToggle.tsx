@@ -115,7 +115,7 @@ export function JellyToggle({
   dragSlop = JELLY.defaults.dragSlop,
   className = "",
 }: JellyToggleProps) {
-  const reduceMotion = useReducedMotion() ?? false;
+  const reduceMotion = useReducedMotion();
   const [internalOn, setInternalOn] = useState(defaultChecked);
   const isControlled = checked !== undefined;
   const on = isControlled ? checked : internalOn;
@@ -126,7 +126,7 @@ export function JellyToggle({
   const scaleX = useMotionValue(1);
   const scaleY = useMotionValue(1);
   const lastOnRef = useRef(on);
-  const skipSyncRef = useRef(false);
+  const releaseVelocity = useRef(0);
   const [dragDirection, setDragDirection] = useState<-1 | 0 | 1>(0);
   const settle = useCallback(
     (desiredOn: boolean, velocityPxPerSecond: number) => {
@@ -168,16 +168,19 @@ export function JellyToggle({
 
   const commitTarget = useCallback(
     (next: boolean, velocityPxPerSecond: number) => {
-      if (next !== on) {
-        if (!isControlled) {
-          skipSyncRef.current = true;
-          setInternalOn(next);
-        }
-        onChange?.(next);
+      if (next === on) {
+        settle(on, velocityPxPerSecond);
+        return;
       }
-      // Controlled switches settle toward the value the parent actually
-      // passes; the sync effect animates to it as soon as the prop changes.
-      settle(isControlled ? on : next, velocityPxPerSecond);
+      if (isControlled) {
+        // A parent can decline the change. Settle back unless the new prop
+        // arrives, then use the original flick velocity for that transition.
+        settle(on, 0);
+      } else {
+        setInternalOn(next);
+      }
+      releaseVelocity.current = velocityPxPerSecond;
+      onChange?.(next);
     },
     [on, isControlled, onChange, settle],
   );
@@ -197,7 +200,8 @@ export function JellyToggle({
   const handlePointerDown = (event: ReactPointerEvent<HTMLButtonElement>) => {
     if (event.pointerType === "mouse" && event.button !== 0) return;
     if (!event.isPrimary || dragRef.current) return;
-    const layoutScale = event.currentTarget.getBoundingClientRect().width / JELLY.track.width || 1;
+    const layoutScale =
+      event.currentTarget.getBoundingClientRect().width / JELLY.track.width || 1;
     x.stop();
     scaleX.stop();
     scaleY.stop();
@@ -236,7 +240,12 @@ export function JellyToggle({
       previous === nextDirection ? previous : nextDirection,
     );
     x.set(clamp(drag.startX + dx, 0, JELLY.track.travel));
-    const shape = jellyDragStretch(dx, jellyReleaseVelocity(drag.samples), stretch, reduceMotion ? 0 : maxStretch);
+    const shape = jellyDragStretch(
+      dx,
+      jellyReleaseVelocity(drag.samples),
+      stretch,
+      reduceMotion ? 0 : maxStretch,
+    );
     scaleX.set(shape.scaleX);
     scaleY.set(shape.scaleY);
   };
@@ -302,17 +311,14 @@ export function JellyToggle({
     }
     if (reduceMotion) {
       lastOnRef.current = on;
-      skipSyncRef.current = false;
+      releaseVelocity.current = 0;
       settle(on, 0);
       return;
     }
     if (lastOnRef.current === on) return;
     lastOnRef.current = on;
-    if (skipSyncRef.current) {
-      skipSyncRef.current = false;
-      return;
-    }
-    settle(on, 0);
+    settle(on, releaseVelocity.current);
+    releaseVelocity.current = 0;
   }, [on, settle, reduceMotion, scaleX, scaleY]);
 
   const origin =

@@ -6,6 +6,7 @@ import {
   computeMagneticOffset,
   MAGNETIC,
 } from "../content/effects/magnetic-button/constants";
+import { buildMagneticPrompt } from "../content/effects/magnetic-button/prompt";
 import { magneticButtonSpec } from "../content/effects/magnetic-button/spec";
 
 test("magnetic pull is zero and continuous through the center with no singularity jump", () => {
@@ -108,4 +109,20 @@ test("MagneticButton implementation uses continuous useSpring and transform-only
   assert.doesNotMatch(source, /useMotionTemplate/);
   assert.match(source, /onPointerLeave=\{handleButtonLeave\}/);
   assert.match(source, /fieldRef\.current/);
+});
+
+test("zero pull disables the glow in both the detail rows and generated prompts", () => {
+  const params = { ...MAGNETIC.defaults, pull: 0, glow: true };
+  for (const lang of ["zh", "en"] as const) {
+    const rows = magneticButtonSpec.extraRows?.(params, lang);
+    assert.equal(rows?.find((row) => row.label === (lang === "zh" ? "光晕" : "Glow"))?.value,
+      lang === "zh" ? "关闭" : "off");
+    for (const variant of ["full", "compact", "retrofit"] as const) {
+      const prompt = buildMagneticPrompt({
+        stack: "react", lang, variant, params, existingSource: "<button />",
+      });
+      assert.match(prompt, lang === "zh" ? /光晕：不要做/ : /Glow: none/);
+      assert.doesNotMatch(prompt, /hover scale and glow only|只保留悬停缩放与光晕/);
+    }
+  }
 });

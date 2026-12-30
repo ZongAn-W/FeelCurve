@@ -2,7 +2,7 @@
 
 // Interaction inspired by 夏夏的AI灵感 · 色相圆环 (MIT).
 // https://github.com/xiaxia-motion/xiaxia-motion-library/blob/103848cea7d7d50855b9c1a82b88c2f981c32f24/source/39-color-wheel.js
-import type { ReactElement } from "react";
+import { useRef, type ReactElement } from "react";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { usePointerPreview } from "./usePointerPreview";
 
@@ -20,13 +20,17 @@ type Props = {
 export function HueWheel({ zh, thickness, duration, value, onChange }: Props): ReactElement {
   const ms = useReducedMotion() ? 0 : duration;
 
+  const lastHue = useRef(value);
   const drag = usePointerPreview(
     value,
     (e) => {
       const r = e.currentTarget.getBoundingClientRect();
-      return hueAt(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2, value);
+      const previous = e.type === "pointerdown" ? value : lastHue.current;
+      const next = hueAt(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2, previous);
+      lastHue.current = next;
+      return next;
     },
-    onChange,
+    (next) => { if (next !== value) onChange(next); },
   );
   const hue = drag.current;
   const color = "hsl(" + hue + " 82% 52%)";
@@ -51,15 +55,16 @@ export function HueWheel({ zh, thickness, duration, value, onChange }: Props): R
             End: 359,
           } as Record<string, number>
         )[e.key];
-        if (next != null) {
+        if (typeof next === "number") {
           e.preventDefault();
           drag.cancel();
-          onChange((next + 360) % 360);
+          const wrapped = (next + 360) % 360;
+          if (wrapped !== value) onChange(wrapped);
         }
       }}
-      className="relative grid size-44 touch-none cursor-crosshair place-items-center rounded-full shadow-lg"
+      className="relative grid size-44 touch-none cursor-crosshair place-items-center rounded-full shadow-lg outline-offset-4 focus-visible:outline-2"
       style={{
-        background: "conic-gradient(#ff3030,#ffed00,#29d057,#00eaff,#3157ff,#ff24de,#ff3030)",
+        background: "conic-gradient(in srgb, hsl(0 82% 52%), hsl(60 82% 52%), hsl(120 82% 52%), hsl(180 82% 52%), hsl(240 82% 52%), hsl(300 82% 52%), hsl(360 82% 52%))",
       }}
     >
       <div
@@ -69,7 +74,7 @@ export function HueWheel({ zh, thickness, duration, value, onChange }: Props): R
         <span
           className="mx-auto size-12 rounded-full shadow-inner"
           style={{
-            background: color,
+            backgroundColor: color,
             transition: "background-color " + (drag.dragging ? 0 : ms) + "ms",
           }}
         />
@@ -81,7 +86,7 @@ export function HueWheel({ zh, thickness, duration, value, onChange }: Props): R
       >
         <div
           className="absolute left-1/2 size-6 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-white shadow-[0_0_0_2px_#2228]"
-          style={{ top: thickness / 2 }}
+          style={{ top: thickness / 2, backgroundColor: color }}
         />
       </div>
     </div>

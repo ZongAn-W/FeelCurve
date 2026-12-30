@@ -148,7 +148,7 @@ export function AnimatedNumberDemo({
           </span>
         </div>
 
-        <div className="mt-2.5 flex h-[50px] items-end gap-1">
+        <div className="mt-2.5 flex h-[50px] items-end gap-1 [container-type:inline-size]">
           <span className="pb-[3px] text-[13px] font-medium text-[#bec4ce] stage-light:text-muted">
             {zh ? "¥" : "$"}
           </span>
@@ -160,7 +160,7 @@ export function AnimatedNumberDemo({
             adaptiveDuration={adaptiveDuration}
             className="text-ink"
             style={{
-              fontSize: C.display.fontSize,
+              fontSize: `min(${C.display.fontSize}px, 17cqi)`,
               fontWeight: C.display.fontWeight,
               letterSpacing: C.display.letterSpacing,
               lineHeight: C.display.lineHeight,

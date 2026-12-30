@@ -82,14 +82,14 @@ export const jellyToggleSpec: EffectSpec = {
       files: ["components/effects/JellyToggle.tsx"],
       deps: ["motion@14"],
       depsNote: {
-        zh: "项目已安装 `motion@14`，从 `motion/react` 引入 `animate`、`motion`、`useReducedMotion`。不要新增任何其他包。",
-        en: "`motion@14` is already installed: import `animate`, `motion` and `useReducedMotion` from `motion/react`. Do not add any other package.",
+        zh: "项目已安装 `motion@14`，从 `motion/react` 引入 `animate`、`motion`、`useMotionValue`、`useReducedMotion`。不要新增任何其他包。",
+        en: "`motion@14` is already installed: import `animate`, `motion`, `useMotionValue`, and `useReducedMotion` from `motion/react`. Do not add any other package.",
       },
       notes: {
         zh: [
           "文件顶部加 `\"use client\"`；`checked` / `defaultChecked` / `onChange` 同时支持受控与非受控，四个参数全部来自 props（默认值取自 constants）。",
           "指针事件全部挂在真实 `<button type=\"button\" role=\"switch\">` 上：`onPointerDown` 里 `setPointerCapture(pointerId)` 并记录起点，`onPointerMove` 用 `clientX` 差值计算 `dx`，`onPointerUp` / `onPointerCancel` 释放捕获并结算。",
-          "拖动期间用 `animate(knob, { x, scaleX, scaleY }, { duration: 0 })` 直接跟手：`x = clamp(startX + dx, 0, travel)`；拉伸像素 `p = min(maxStretch, |dx|)`，`scaleX = 1 + p / knobSize`、`scaleY = 1 - stretch * p / knobSize`；`transform-origin` 设在拖动起始的拖尾边（向右拖用 left，向左拖用 right）。",
+          "将指针位移除以轨道的显示缩放比例，得到本地位移 dx。拖动时直接更新 `useMotionValue` 返回的值，`x = clamp(startX + dx, 0, travel)`；拉伸像素 `p = min(maxStretch, |dx| × (1 + 0.2 × min(1, |velocity| / maxVelocity)))`，`scaleX = 1 + p / knobSize`、`scaleY = 1 - stretch * p / knobSize`；`transform-origin` 设在拖动起始的拖尾边（向右拖用 left，向左拖用 right）。",
           "松手结算：`|velocity| > flickThreshold` 时按速度方向翻面，否则按 `x` 是否越过 `travel / 2` 判断；随后 `animate` 用 `{ type: \"spring\", visualDuration: Math.max(minVisualDuration, duration / 1000), bounce: stretch * releaseBounce, velocity: clamp(velocity, ±maxVelocity) }` 把 `x`、`scaleX`、`scaleY` 一起弹回终态。",
           "`|dx| <= dragSlop` 视为点击：不产生拉伸，直接切换并只用弹簧移动 `x`；键盘点击（`event.detail === 0`）走同一路径。指针事件要 `preventDefault()` 避免拖动时选中文本，按钮用 `[touch-action:pan-y]` 保留纵向滚动。",
           "`prefers-reduced-motion: reduce`：拖动只更新 `x` 不做拉伸，松手与键盘切换都在 ≤1ms 内跳到终态；卸载时停止所有 `animate()` 控制、释放 pointer capture，不留下动画。",
@@ -97,7 +97,7 @@ export const jellyToggleSpec: EffectSpec = {
         en: [
           'Add `"use client"`; support both controlled (`checked` / `onChange`) and uncontrolled (`defaultChecked`) use, with all four tunables coming from props (defaults from constants).',
           'Bind every pointer event to the real `<button type="button" role="switch">`: `onPointerDown` calls `setPointerCapture(pointerId)` and records the origin, `onPointerMove` derives `dx` from `clientX`, and `onPointerUp` / `onPointerCancel` release capture and settle.',
-          "While dragging, follow the pointer with `animate(knob, { x, scaleX, scaleY }, { duration: 0 })`: `x = clamp(startX + dx, 0, travel)`; stretch pixels `p = min(maxStretch, |dx|)`, with `scaleX = 1 + p / knobSize` and `scaleY = 1 - stretch * p / knobSize`; anchor `transform-origin` on the trailing edge (left when dragging right, right when dragging left).",
+          "Divide the pointer displacement by the rendered track scale to get local dx. Update the values from `useMotionValue` directly while dragging. `x = clamp(startX + dx, 0, travel)`; stretch pixels `p = min(maxStretch, |dx| × (1 + 0.2 × min(1, |velocity| / maxVelocity)))`, with `scaleX = 1 + p / knobSize` and `scaleY = 1 - stretch * p / knobSize`; anchor `transform-origin` on the trailing edge (left when dragging right, right when dragging left).",
           'Release: if `|velocity| > flickThreshold` flip toward the flick, otherwise use whether `x` passed `travel / 2`; then `animate` back with `{ type: "spring", visualDuration: Math.max(minVisualDuration, duration / 1000), bounce: stretch * releaseBounce, velocity: clamp(velocity, ±maxVelocity) }` on `x`, `scaleX` and `scaleY` together.',
           "Treat `|dx| <= dragSlop` as a click: no stretch, just toggle and spring `x` to the other side; keyboard-generated clicks (`event.detail === 0`) take the same path. Call `preventDefault()` on the pointer events and give the button `[touch-action:pan-y]` so vertical page scroll still works.",
           "Under `prefers-reduced-motion: reduce` the drag only updates `x` with no stretch, and both release and keyboard toggles land on the final state in ≤1ms; on unmount stop every `animate()` control and release pointer capture so nothing keeps running.",
@@ -148,14 +148,14 @@ export const jellyToggleSpec: EffectSpec = {
       notes: {
         zh: [
           "文件顶部加 `\"use client\"`；拖动跟手与松手回弹都放在一个 `gsap.context()` 里，卸载或重新拖动前 `context.revert()` / `tweens.killTweensOf(knob)`。",
-          "pointerdown 记录起点并 `setPointerCapture`；pointermove 用 `gsap.set(knob, { x, scaleX, scaleY, transformOrigin })` 直接跟手，数值公式与规格一致（`p = min(maxStretch, |dx|)`）。",
+          "pointerdown 记录起点并 `setPointerCapture`；pointermove 用 `gsap.set(knob, { x, scaleX, scaleY, transformOrigin })` 直接跟手，数值公式与规格一致（`p = min(maxStretch, |dx| × (1 + 0.2 × min(1, |velocity| / maxVelocity)))`）。",
           "松手用 `gsap.to(knob, { x: target, scaleX: 1, scaleY: 1, duration: duration / 1000, ease: \"elastic.out(1, 0.5)\" })` 近似弹簧过冲；速度方向由 move 事件最后两帧的 `deltaX / dt` 判断并做阈值过滤。",
           "点击（`|dx| <= dragSlop` 或 `event.detail === 0` 的键盘 click）只切换状态并用 `gsap.to` 移动 `x`，不触发按压缩放；颜色过渡交给 CSS `transition`（`colorMs`）。",
           "`prefers-reduced-motion` 时所有 `gsap.to` 换成 `gsap.set` 直接落终态；卸载时杀掉全部补间与 pointer capture，`aria-checked` 始终与状态同步。",
         ],
         en: [
           'Add `"use client"`; drive both the drag-follow and the release inside one `gsap.context()`, reverting it on unmount or before re-dragging with `tweens.killTweensOf(knob)`.',
-          "On pointerdown record the origin and `setPointerCapture`; on pointermove follow with `gsap.set(knob, { x, scaleX, scaleY, transformOrigin })` using the same formulas as the spec (`p = min(maxStretch, |dx|)`).",
+          "On pointerdown record the origin and `setPointerCapture`; on pointermove follow with `gsap.set(knob, { x, scaleX, scaleY, transformOrigin })` using the same formulas as the spec (`p = min(maxStretch, |dx| × (1 + 0.2 × min(1, |velocity| / maxVelocity)))`).",
           'Release with `gsap.to(knob, { x: target, scaleX: 1, scaleY: 1, duration: duration / 1000, ease: "elastic.out(1, 0.5)" })` for a spring-like overshoot; decide the direction from the last two move frames\' `deltaX / dt`, filtered by the threshold.',
           'For clicks (`|dx| <= dragSlop`, or keyboard clicks where `event.detail === 0`) toggle the state and only `gsap.to` the `x`, with no press stretch; color transitions stay in CSS `transition` (`colorMs`).',
           "Under `prefers-reduced-motion` every `gsap.to` becomes `gsap.set` straight to the final state; kill all tweens and pointer capture on unmount, and keep `aria-checked` in sync with the state at all times.",

@@ -137,7 +137,11 @@ export function ThemeReveal({
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   const transitionRef = useRef<ViewTransition | null>(null);
   const sequenceRef = useRef(0);
-  const scopedElementRef = useRef<HTMLElement | null>(null);
+  const scopedElementRef = useRef<{
+    element: HTMLElement;
+    name: string;
+    previous: string;
+  } | null>(null);
   const fadeAnimationsRef = useRef<Animation[]>([]);
   /** The theme the next click should start from, including a pending transition. */
   const pendingThemeRef = useRef<ThemeRevealTheme | null>(null);
@@ -164,13 +168,12 @@ export function ThemeReveal({
   }, [target]);
 
   const releaseScopedElement = useCallback(() => {
-    const element = scopedElementRef.current;
-    if (!element) return;
+    const scope = scopedElementRef.current;
     scopedElementRef.current = null;
-    if (element.style.viewTransitionName === scopedName) {
-      element.style.viewTransitionName = "";
+    if (scope && scope.element.style.viewTransitionName === scope.name) {
+      scope.element.style.viewTransitionName = scope.previous;
     }
-  }, [scopedName]);
+  }, []);
 
   const stopFades = useCallback(() => {
     const animations = fadeAnimationsRef.current;
@@ -199,25 +202,23 @@ export function ThemeReveal({
     releaseScopedElement();
   }, [releaseScopedElement, stopFades]);
 
-  // Never leave a running transition or a temporary view-transition-name behind.
+  // Release only the snapshot name this instance installed.
   useEffect(() => {
-    return () => {
-      sequenceRef.current += 1;
+    const media = (target?.ownerDocument ?? document).defaultView?.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    );
+    const settle = () => {
+      if (!media?.matches) return;
       stopFades();
-      const pending = transitionRef.current;
-      transitionRef.current = null;
-      if (pending) {
-        try {
-          pending.skipTransition();
-        } catch {
-          /* the transition may already be gone */
-        }
-      }
-      const element = scopedElementRef.current;
-      scopedElementRef.current = null;
-      if (element) element.style.viewTransitionName = "";
+      // Skipping the reveal must still let the pending theme update run.
+      transitionRef.current?.skipTransition();
     };
-  }, [stopFades]);
+    media?.addEventListener("change", settle);
+    return () => {
+      media?.removeEventListener("change", settle);
+      stopTransition();
+    };
+  }, [target, stopFades, stopTransition]);
 
   const commitTheme = useCallback(
     (element: HTMLElement, next: ThemeRevealTheme) => {
@@ -240,8 +241,9 @@ export function ThemeReveal({
 
   const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
     const surface = measureSurface(target, scopedName);
-    const current =
-      pendingThemeRef.current ?? resolveTheme(surface.element, theme);
+    const current = transitionRef.current && pendingThemeRef.current
+      ? pendingThemeRef.current
+      : resolveTheme(surface.element, theme);
     const next: ThemeRevealTheme =
       current === C.themes.light ? C.themes.dark : C.themes.light;
     // Record the intent immediately so a second click during the transition
@@ -316,6 +318,7 @@ export function ThemeReveal({
 
     if (
       reduced ||
+      (!surface.root && !scopedName) ||
       typeof surface.document.startViewTransition !== "function"
     ) {
       fadeFallback();
@@ -323,8 +326,12 @@ export function ThemeReveal({
     }
 
     if (scopedName && !surface.root) {
+      scopedElementRef.current = {
+        element: surface.element,
+        name: scopedName,
+        previous: surface.element.style.viewTransitionName,
+      };
       surface.element.style.viewTransitionName = scopedName;
-      scopedElementRef.current = surface.element;
     }
 
     let transition: ViewTransition;

@@ -14,6 +14,15 @@ export function fitRange([low, high]: PriceRange, step: number, minGap: number):
   return [start, Math.max(start + gap, Math.min(MAX, Math.round(high / step) * step))];
 }
 
+export function moveRangeThumb(
+  range: PriceRange, index: number, amount: number, step: number, gap: number,
+): PriceRange {
+  const tick = Math.round(amount / step) * step;
+  return index === 0
+    ? [Math.max(0, Math.min(range[1] - gap, tick)), range[1]]
+    : [range[0], Math.min(MAX, Math.max(range[0] + gap, tick))];
+}
+
 export function RangeSlider({
   value,
   onChange,
@@ -31,8 +40,9 @@ export function RangeSlider({
 }) {
   const rail = useRef<HTMLDivElement>(null);
   const drag = useRef<{ id: number; index: number; shift: number } | null>(null);
-  const [preview, setPreview] = useState<PriceRange | null>(null);
-  const range = fitRange(preview ?? value, step, minGap);
+  const [preview, setPreview] = useState<{ range: PriceRange; index: number } | null>(null);
+  const committed = fitRange(value, step, minGap);
+  const range = preview?.range ?? committed;
   const gap = Math.ceil(minGap / step) * step;
   const min = [0, range[0] + gap];
   const max = [range[1] - gap, MAX];
@@ -51,23 +61,31 @@ export function RangeSlider({
     return () => window.removeEventListener("blur", cancel);
   }, []);
 
-  function moved(index: number, amount: number): PriceRange {
-    const next: PriceRange = [...range];
-    next[index] = Math.max(min[index], Math.min(max[index], Math.round(amount / step) * step));
-    return next;
-  }
+  // A new grid invalidates both the preview and the original grab point.
+  const [lower, upper] = value;
+  useEffect(() => {
+    cancel();
+  }, [step, minGap, lower, upper]);
 
   function update(event: PointerEvent, commit = false) {
     const active = drag.current;
     if (!active || active.id !== event.pointerId) return;
     const rect = rail.current!.getBoundingClientRect();
-    const next = moved(
-      active.index,
-      ((event.clientX - rect.left - active.shift) / rect.width) * MAX,
+    if (!rect.width) return cancel();
+    const next = moveRangeThumb(
+      committed, active.index, ((event.clientX - rect.left) / rect.width - active.shift) * MAX,
+      step, gap,
     );
-    if (!commit) return setPreview(next);
+    if (!commit) {
+      setPreview((old) =>
+        old && old.range[0] === next[0] && old.range[1] === next[1]
+          ? old
+          : { index: active.index, range: next },
+      );
+      return;
+    }
     cancel();
-    if (next[0] !== value[0] || next[1] !== value[1]) onChange(next);
+    if (next[0] !== committed[0] || next[1] !== committed[1]) onChange(next);
   }
 
   return (
@@ -88,13 +106,28 @@ export function RangeSlider({
           if (!event.isPrimary || event.button !== 0 || drag.current) return;
           event.preventDefault();
           const rect = event.currentTarget.getBoundingClientRect();
+          if (!rect.width) return;
           const x = event.clientX - rect.left;
-          const index = x < ((range[0] + range[1]) / (2 * MAX)) * rect.width ? 0 : 1;
+          const midpoint = ((range[0] + range[1]) / (2 * MAX)) * rect.width;
+          const index = x < midpoint ? 0 : 1;
           const delta = x - (range[index] / MAX) * rect.width;
           event.currentTarget.querySelectorAll("input")[index].focus({ preventScroll: true });
-          event.currentTarget.setPointerCapture(event.pointerId);
-          drag.current = { id: event.pointerId, index, shift: Math.abs(delta) <= 14 ? delta : 0 };
-          update(event);
+          try {
+            event.currentTarget.setPointerCapture(event.pointerId);
+          } catch {
+            return;
+          }
+          const grip = Math.min(14, ((range[1] - range[0]) * rect.width) / (2 * MAX));
+          drag.current = {
+            id: event.pointerId, index,
+            shift: Math.abs(delta) <= grip ? delta / rect.width : 0,
+          };
+          setPreview({
+            index,
+            range: Math.abs(delta) <= grip
+              ? committed
+              : moveRangeThumb(committed, index, (x / rect.width) * MAX, step, gap),
+          });
         }}
         onPointerMove={(event) => update(event)}
         onPointerUp={(event) => update(event, true)}
@@ -130,6 +163,7 @@ export function RangeSlider({
         {range.map((amount, index) => (
           <div
             key={index}
+            data-range-thumb={index}
             className="absolute top-[62px] -translate-1/2 focus-within:z-10"
             style={{ left: percent(amount) }}
           >
@@ -148,10 +182,12 @@ export function RangeSlider({
               }}
               onChange={(event) => {
                 cancel();
-                onChange(moved(index, event.currentTarget.valueAsNumber));
+                onChange(moveRangeThumb(committed, index, event.currentTarget.valueAsNumber, step, gap));
               }}
             />
-            <div className="size-6 rounded-full border-[5px] border-teal-600 bg-white shadow-md peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-teal-500 motion-reduce:transition-none motion-safe:transition-transform peer-focus:scale-110" />
+            <div
+              data-active={preview?.index === index || undefined}
+              className="size-6 rounded-full border-[5px] border-teal-600 bg-white shadow-md data-[active=true]:ring-4 data-[active=true]:ring-teal-500/20 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-teal-500 motion-reduce:transition-none motion-safe:transition-transform motion-safe:peer-focus:scale-110" />
           </div>
         ))}
       </div>

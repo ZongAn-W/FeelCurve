@@ -123,8 +123,15 @@ export function SpotlightCard({
     if (reduced) return;
     // Position on the very first press frame, before any movement arrives.
     track(event, true);
-    glowOpacity.set(1);
-    if (event.pointerType !== "touch") cardScale.set(scale);
+    if (event.pointerType === "touch") {
+      glowOpacity.jump(1);
+      rotateX.jump(0);
+      rotateY.jump(0);
+      cardScale.jump(1);
+    } else {
+      glowOpacity.set(1);
+      cardScale.set(scale);
+    }
   };
 
   const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {

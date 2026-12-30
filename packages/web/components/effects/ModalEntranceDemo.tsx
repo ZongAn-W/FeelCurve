@@ -73,8 +73,8 @@ const OPEN_BUTTON_STYLE: CSSProperties = {
 };
 
 const DIALOG_BUTTON_BASE: CSSProperties = {
-  flex: 1,
-  padding: "8px 10px",
+  flex: "1 0 auto",
+  padding: "8px 8px",
   borderRadius: 9,
   fontSize: 12.5,
   fontWeight: 600,
@@ -176,7 +176,7 @@ export default function ModalEntranceDemo({
           scale={scale}
           closeLabel={copy.close}
         >
-          <div style={{ display: "flex", gap: 8 }}>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
             <button
               type="button"
               onClick={() => setOpen(false)}

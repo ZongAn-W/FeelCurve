@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import {
   StaggerList,
   type StaggerListItem,
@@ -117,33 +117,23 @@ export function StaggerListDemo({
   // Bumping the token remounts StaggerList; the entrance is one-shot per mount.
   const [run, setRun] = useState(0);
   const [addedCount, setAddedCount] = useState(0);
-  const [settled, setSettled] = useState(false);
   const previewRun = preview ? preview.play + preview.replay : 0;
   const activeRun = preview ? previewRun : run;
-  const shouldAnimate = hold
-    ? false
-    : preview
-      ? previewRun > 0 && preview.visible && !settled
-      : true;
+  const shouldAnimate = !hold && (!preview || (previewRun > 0 && preview.visible));
   const visibleItems = preview
     ? copy.items
     : [...copy.items, ...copy.added.slice(0, addedCount)];
 
-  useEffect(() => {
-    if (!preview) return;
-    if (previewRun === 0 || !preview.visible) {
-      setSettled(true);
-      return;
-    }
-    setSettled(false);
-    const lastDelay = Math.min(copy.items.length - 1, cap) * stagger;
-    const timer = window.setTimeout(
-      () => setSettled(true),
-      lastDelay + duration + 40,
-    );
-    return () => window.clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [previewRun, preview?.visible, stagger, duration, cap, copy.items.length]);
+  // Keep the controls anchored when rows are appended. Scroll only the
+  // local list so adding an item never moves the document or steals focus.
+  const viewport = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const node = viewport.current;
+    if (node && addedCount) node.scrollTop = node.scrollHeight;
+  }, [addedCount]);
+  useLayoutEffect(() => {
+    if (viewport.current) viewport.current.scrollTop = 0;
+  }, [run]);
 
   return (
     <div
@@ -162,7 +152,6 @@ export function StaggerListDemo({
                   data-replay="stagger-list"
                   onClick={() => {
                     onReplayClick?.();
-                    setAddedCount(0);
                     setRun((value) => value + 1);
                   }}
                   className="demoAction"
@@ -187,9 +176,12 @@ export function StaggerListDemo({
           </div>
         )}
 
-        <div className={compact ? "" : "mt-3"}>
+        <div
+          ref={viewport}
+          className={compact ? "" : "mt-3 max-h-[272px] overflow-y-auto"}
+        >
           <StaggerList
-            key={`${activeRun}-${shouldAnimate ? "a" : "s"}-${stagger}-${duration}-${rise}-${cap}`}
+            key={`${activeRun}-${hold ? "hold" : "ready"}-${stagger}-${duration}-${rise}-${cap}`}
             items={visibleItems}
             stagger={stagger}
             duration={duration}

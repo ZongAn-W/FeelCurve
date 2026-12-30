@@ -486,6 +486,14 @@ try {
       { timeout: 3000 },
       before + 2,
     );
+    await page.click("[data-replay=stagger-list]");
+    assert.equal(await count(), before + 2);
+    await setReducedMotion(true);
+    await page.waitForFunction(() =>
+      [...document.querySelectorAll("li[data-stagger-id]")].every((el) =>
+        !el.style.animationDelay && getComputedStyle(el).opacity === "1"),
+    );
+    await setReducedMotion(false);
   });
 
   await test("toast stack pushes and dismisses a toast", async () => {
@@ -498,6 +506,36 @@ try {
       { timeout: 3000 },
       before,
     );
+  });
+
+  await test("toast hold begins after entrance and pauses on keyboard focus", async () => {
+    const root = "[data-demo=toast-exit]";
+    await visit("/effects/toast-exit?enterMs=400&holdMs=1200", root);
+    await page.mouse.move(1, 1);
+    await page.click(root + " [data-push=error]");
+    const toast = root + " [data-toast=error]";
+    await page.focus(toast + " button");
+    await delay(1700);
+    assert.equal(await page.$eval(toast, (el) => el.dataset.exiting), "false");
+    await page.focus(root + " [data-push=success]");
+    await page.waitForSelector(toast + "[data-exiting=true]", { timeout: 2500 });
+    await page.waitForSelector(toast, { hidden: true });
+    const elapsed = await page.$eval(root, (panel) => new Promise((resolve) => {
+      const start = performance.now();
+      const timeout = setTimeout(() => {
+        observe.disconnect();
+        resolve(-1);
+      }, 4500);
+      const observe = new MutationObserver(() => {
+        if (!panel.querySelector("[data-toast=error][data-exiting=true]")) return;
+        observe.disconnect();
+        clearTimeout(timeout);
+        resolve(performance.now() - start);
+      });
+      observe.observe(panel, { subtree: true, attributes: true });
+      panel.querySelector("[data-push=error]").click();
+    }));
+    assert.ok(elapsed >= 1500, "entrance time consumed the hold");
   });
 
   await test("navigation indicator follows the selected tab", async () => {
@@ -529,6 +567,13 @@ try {
     await visit("/effects/modal-entrance", "[data-demo=modal-entrance]");
     await page.click("[data-demo=modal-entrance] [data-demo-open]");
     await page.waitForSelector("[role=dialog]", { visible: true });
+    assert.equal(await page.evaluate(() => document.activeElement?.getAttribute("role")), "dialog");
+    await page.keyboard.down("Shift");
+    await page.keyboard.press("Tab");
+    await page.keyboard.up("Shift");
+    assert.ok(await page.evaluate(() =>
+      document.activeElement === [...document.querySelectorAll("[role=dialog] button")].at(-1),
+    ));
     for (let index = 0; index < 5; index += 1) {
       await page.keyboard.press("Tab");
       assert.ok(await page.evaluate(() => Boolean(document.activeElement?.closest("[role=dialog]"))), "focus escaped the dialog");
@@ -549,6 +594,21 @@ try {
       stage,
       before,
     );
+  });
+
+  await test("rapid theme switches preserve the stage snapshot name", async () => {
+    const stage = "[data-stage=theme-reveal]";
+    await visit("/effects/theme-reveal", stage);
+    const before = await page.$eval(stage, (node) => {
+      node.style.viewTransitionName = "existing-preview";
+      const previous = node.dataset.theme;
+      for (let i = 0; i < 3; i++) node.querySelector("button").click();
+      return previous;
+    });
+    await page.waitForFunction((selector, old) => {
+      const node = document.querySelector(selector);
+      return node.dataset.theme !== old && node.style.viewTransitionName === "existing-preview";
+    }, { timeout: 4000 }, stage, before);
   });
 
   await test("reduced motion keeps all 15 old effects visible", async () => {

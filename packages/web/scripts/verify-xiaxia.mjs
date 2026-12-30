@@ -79,12 +79,25 @@ async function exercise(slug, root, card) {
       assert.ok(await active(button + " + button"));
       await press(button + " + button");
       assert.match(await txt(output), /12$/);
+      if (!card) {
+        for (let i = 1; i < 9; i++) await page.keyboard.press("Enter");
+        assert.match(await txt(output), /108$/);
+        assert.ok(await active(button));
+        await page.keyboard.press("Enter");
+        assert.match(await txt(output), /96$/);
+      }
       break;
     case "color-fan":
       if (card) await tapAt(button, 0.2, 0.28);
       else await press(button, "Space");
       assert.equal(await attr(button, "aria-pressed"), "true");
       assert.equal(await txt(output), "#E65453");
+      if (!card) {
+        await page.keyboard.press("End");
+        await page.keyboard.press("Space");
+        assert.equal(await txt(output), "#9255DC");
+        assert.equal(await page.$$eval(root + " [aria-pressed=true]", els => els.length), 1);
+      }
       break;
     case "hue-wheel":
       if (card) {
@@ -97,6 +110,16 @@ async function exercise(slug, root, card) {
         assert.equal(await value(), "0");
         await key(slider, "ArrowLeft");
         assert.equal(await value(), "359");
+        const b = await center(slider);
+        await page.mouse.move(b.x + b.width - 8, b.y + b.height / 2);
+        await page.mouse.down();
+        const previous = await value();
+        assert.ok(Math.abs(Number(previous) - 90) <= 1);
+        await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+        assert.equal(await value(), previous);
+        await page.keyboard.press("Escape");
+        await page.mouse.up();
+        assert.equal(await value(), "359");
       }
       break;
     case "rgb-mixer":
@@ -106,6 +129,18 @@ async function exercise(slug, root, card) {
       } else {
         await key(field, "ArrowRight");
         assert.equal(await txt(output), "#6996C8");
+        for (const input of await page.$$(field)) {
+          await input.focus();
+          await page.keyboard.press("End");
+          await page.keyboard.press("ArrowRight");
+        }
+        assert.equal(await txt(output), "#FFFFFF");
+        for (const input of await page.$$(field)) {
+          await input.focus();
+          await page.keyboard.press("Home");
+          await page.keyboard.press("ArrowLeft");
+        }
+        assert.equal(await txt(output), "#000000");
       }
       break;
     case "image-magnifier": {
@@ -113,6 +148,33 @@ async function exercise(slug, root, card) {
       if (card) await tapAt(button, 0.7, 0.5);
       else await key(button, "ArrowRight");
       assert.notEqual(await txt(output), hex);
+      if (!card) {
+        const b = await center(button);
+        const old = await txt(output);
+        await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+        await page.mouse.down();
+        await page.mouse.move(b.x - 10, b.y - 10);
+        await page.keyboard.press("Escape");
+        await page.mouse.up();
+        assert.equal(await txt(output), old);
+        for (const [x, y, expected] of [
+          [-10, -10, "#FFB440"], [b.width + 10, -10, "#5040FF"],
+          [-10, b.height + 10, "#000000"], [b.width + 10, b.height + 10, "#000000"],
+        ]) {
+          await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+          await page.mouse.down();
+          await page.mouse.move(b.x + x, b.y + y);
+          await page.mouse.up();
+          assert.equal(await txt(output), expected);
+          assert.ok(await page.$eval(root + " [data-lens]", (lens) => {
+            const r = lens.getBoundingClientRect();
+            const frame = lens.parentElement.getBoundingClientRect();
+            return r.left >= frame.left - 0.1 && r.top >= frame.top - 0.1 &&
+              r.right <= frame.right + 0.1 && r.bottom <= frame.bottom + 0.1 &&
+              getComputedStyle(lens.previousElementSibling).backgroundImage !== "none";
+          }));
+        }
+      }
       break;
     }
     case "mood-slider":
@@ -350,7 +412,8 @@ try {
         return link.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
       }, {}, link);
       await page.tap(link);
-      await page.waitForSelector("[data-effect-preview] " + root);
+      await page.waitForFunction((path) => location.pathname === path, {}, "/effects/" + slug);
+      await page.waitForSelector("main [data-effect-preview] .demoStage " + root);
       assert.equal(new URL(page.url()).pathname, "/effects/" + slug);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       await click("[data-effect-preview] [role=group] button:first-child");

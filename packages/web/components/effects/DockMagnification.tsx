@@ -50,6 +50,8 @@ export function DockMagnification({
   const reduced = useReducedMotion();
   const area = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
+  const pending = useRef<number | null>(null);
+  const pointerX = useRef(0);
   const [cursor, setCursor] = useState<number | null>(null);
   const span = items.length * (size + DOCK_GAP) - DOCK_GAP;
   const available = width || span;
@@ -59,18 +61,44 @@ export function DockMagnification({
     magnification,
   });
 
+  function clearPointer() {
+    if (pending.current !== null) cancelAnimationFrame(pending.current);
+    pending.current = null;
+  }
+
+  function reset() {
+    clearPointer();
+    setCursor(null);
+  }
+
   useEffect(() => {
     const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
     observer.observe(area.current!);
-    return () => observer.disconnect();
+    window.addEventListener("blur", reset);
+    return () => {
+      clearPointer();
+      observer.disconnect();
+      window.removeEventListener("blur", reset);
+    };
   }, []);
+
+  useEffect(() => {
+    if (reduced) reset();
+  }, [reduced]);
 
   function follow(event: PointerEvent<HTMLDivElement>) {
     if (reduced || !event.isPrimary) return;
-    const rect = event.currentTarget.getBoundingClientRect();
-    const local = (event.clientX - rect.left) / rect.width - 0.5;
-    const limit = (span - size) / 2;
-    setCursor(Math.max(-limit, Math.min(limit, local * Math.max(span, available))));
+    pointerX.current = event.clientX;
+    if (pending.current !== null) return;
+    // Coalesce high-rate input, measuring only the fixed hit surface.
+    pending.current = requestAnimationFrame(() => {
+      pending.current = null;
+      const rect = area.current?.getBoundingClientRect();
+      if (!rect?.width) return;
+      const local = (pointerX.current - rect.left) / rect.width - 0.5;
+      const limit = (span - size) / 2;
+      setCursor(Math.max(-limit, Math.min(limit, local * Math.max(span, available))));
+    });
   }
 
   return (
@@ -81,14 +109,17 @@ export function DockMagnification({
       aria-label={label}
       className="relative mx-auto w-full touch-pan-y select-none"
       style={{ maxWidth: span + size * (magnification - 1) * 3, height: size + 32 }}
+      onPointerEnter={follow}
       onPointerMove={follow}
       onPointerDown={follow}
-      onPointerLeave={() => setCursor(null)}
-      onPointerCancel={() => setCursor(null)}
+      onPointerLeave={reset}
+      onPointerCancel={reset}
       onPointerUp={(event) => {
-        if (event.pointerType !== "mouse") setCursor(null);
+        if (event.pointerType !== "mouse") reset();
       }}
-      onBlur={() => setCursor(null)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) reset();
+      }}
     >
       <span
         aria-hidden
@@ -102,9 +133,21 @@ export function DockMagnification({
           aria-pressed={selected === index}
           type="button"
           onFocus={(event) => {
-            if (event.currentTarget.matches(":focus-visible")) {
+            if (!reduced && event.currentTarget.matches(":focus-visible")) {
+              clearPointer();
               setCursor((index - (items.length - 1) / 2) * (size + DOCK_GAP));
             }
+          }}
+          onKeyDown={(event) => {
+            const last = items.length - 1;
+            const next = event.key === "Home" ? 0
+              : event.key === "End" ? last
+              : event.key === "ArrowLeft" ? (index || items.length) - 1
+              : event.key === "ArrowRight" ? (index + 1) % items.length
+              : null;
+            if (next === null) return;
+            event.preventDefault();
+            area.current?.querySelectorAll("button")[next]?.focus({ preventScroll: true });
           }}
           onClick={() => onSelect(index)}
           initial={false}

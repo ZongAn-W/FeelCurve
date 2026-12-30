@@ -21,11 +21,20 @@ export function stepperValue(value: number, dx: number, distance: number, step: 
 // Narrow rails compress only the drawing. Measure gestures in CSS pixels.
 const position = (px: number) => `calc(50% + clamp(0px, 50% - 32px, 64px) * ${px / 64})`;
 
+const ticks = Array.from({ length: 17 }, (_, i) => (
+  <span
+    key={i}
+    className="absolute top-1/2 h-2 w-px -translate-y-1/2 bg-current/30"
+    style={{ left: position((i - 8) * 8) }}
+  />
+));
+
 export function DragStepper({ value, onChange, distance, returnMs, step, labels }: DragStepperProps) {
   const drag = useRef<{ id: number; x: number } | null>(null);
   const rail = useRef<HTMLDivElement>(null);
   const [offset, setOffset] = useState<number | null>(null);
   const dx = offset ?? 0;
+  const progress = Math.min(1, Math.abs(dx) / distance);
   const preview = stepperValue(value, dx, distance, step);
   const lower = Math.max(0, value - step);
   const higher = Math.min(99, value + step);
@@ -53,7 +62,11 @@ export function DragStepper({ value, onChange, distance, returnMs, step, labels 
   function start(event: PointerEvent<HTMLDivElement>) {
     if (!event.isPrimary || event.button !== 0 || drag.current) return;
     event.currentTarget.focus({ preventScroll: true });
-    event.currentTarget.setPointerCapture(event.pointerId);
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      return;
+    }
     drag.current = { id: event.pointerId, x: event.clientX };
     setOffset(0);
   }
@@ -113,7 +126,7 @@ export function DragStepper({ value, onChange, distance, returnMs, step, labels 
         onPointerDown={start}
         onPointerMove={(event) => {
           const active = drag.current;
-          if (active?.id === event.pointerId) setOffset(event.clientX - active.x);
+          if (active?.id === event.pointerId) setOffset(Math.max(-64, Math.min(64, event.clientX - active.x)));
         }}
         onPointerUp={finish}
         onPointerCancel={abort}
@@ -130,28 +143,27 @@ export function DragStepper({ value, onChange, distance, returnMs, step, labels 
           }
           event.preventDefault();
         }}
-        className="relative h-16 min-w-0 flex-1 cursor-grab touch-pan-y rounded-full bg-current/5 shadow-inner focus-visible:outline-2 active:cursor-grabbing"
+        className="relative h-16 min-w-0 flex-1 [container-type:inline-size] cursor-grab touch-pan-y rounded-full bg-current/5 shadow-inner focus-visible:outline-2 active:cursor-grabbing"
       >
         <div aria-hidden className="pointer-events-none absolute inset-0">
-          {Array.from({ length: 17 }, (_, i) => (
-            <span
-              key={i}
-              className="absolute top-1/2 h-2 w-px -translate-y-1/2 bg-current/30"
-              style={{ left: position((i - 8) * 8) }}
-            />
-          ))}
+          {ticks}
           {[-distance, distance].map((tick) => (
             <span
               key={tick}
               className="absolute inset-y-1 w-0.5 -translate-x-1/2 rounded-full bg-current/60"
-              style={{ left: position(tick) }}
+              style={{
+                left: position(tick),
+                backgroundColor: tick * dx > 0 && preview !== value ? "#16a085" : undefined,
+                transform: `scaleY(${tick * dx > 0 ? 0.65 + progress * 0.35 : 0.65})`,
+              }}
             />
           ))}
           <span
             data-stepper-handle
-            className="absolute top-2 flex h-12 w-16 -translate-x-1/2 items-center justify-evenly rounded-full text-2xl font-semibold text-white tabular-nums shadow-md transition-[left] ease-out motion-reduce:transition-none"
+            className="absolute top-2 left-1/2 flex h-12 w-16 -translate-x-1/2 items-center justify-evenly rounded-full text-2xl font-semibold text-white tabular-nums shadow-md transition-transform ease-out motion-reduce:transition-none"
             style={{
-              left: position(Math.max(-64, Math.min(64, dx))),
+              // Use the resting rail width for the drawing, even on narrow cards.
+              transform: `translateX(calc(clamp(0px, 50cqi - 32px, 64px) * ${dx / 64}))`,
               transitionDuration: offset === null ? `${returnMs}ms` : "0ms",
               background: preview === value ? "#3058d5" : "#096957",
             }}

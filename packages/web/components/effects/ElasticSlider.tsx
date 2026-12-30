@@ -24,18 +24,27 @@ export function elasticPosition(x: number, width: number, stretch: number) {
 export function ElasticSlider({ value, onChange, label, stretch, returnMs }: Props) {
   const rail = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
-  const pointer = useRef<number | null>(null);
+  const pointer = useRef<{ id: number; shift: number } | null>(null);
   const [preview, setPreview] = useState<ReturnType<typeof elasticPosition> | null>(null);
   const { percent, offset } = preview ?? { percent: value, offset: 0 };
 
-  function position(event: PointerEvent) {
-    const rect = rail.current!.getBoundingClientRect();
-    return elasticPosition(event.clientX - rect.left, rect.width, stretch);
+  function position(event: PointerEvent, start = false) {
+    const node = rail.current!;
+    const rect = node.getBoundingClientRect();
+    const width = node.offsetWidth;
+    if (!rect.width || !width) return null;
+    const x = ((event.clientX - rect.left) / rect.width) * width;
+    if (start) {
+      // Grabbing the thumb off center should not change the volume.
+      const delta = x - (value / 100) * width;
+      pointer.current = { id: event.pointerId, shift: Math.abs(delta) <= 16 ? delta : 0 };
+    }
+    return elasticPosition(x - (pointer.current?.shift ?? 0), width, stretch);
   }
 
   function cancel() {
-    const id = pointer.current;
-    if (id === null) return;
+    if (!pointer.current) return;
+    const { id } = pointer.current;
     pointer.current = null;
     if (rail.current?.hasPointerCapture(id)) rail.current.releasePointerCapture(id);
     setPreview(null);
@@ -59,24 +68,32 @@ export function ElasticSlider({ value, onChange, label, stretch, returnMs }: Pro
           if (!event.isPrimary || event.button !== 0 || pointer.current !== null) return;
           event.preventDefault();
           input.current?.focus({ preventScroll: true });
-          event.currentTarget.setPointerCapture(event.pointerId);
-          pointer.current = event.pointerId;
-          setPreview(position(event));
+          try {
+            event.currentTarget.setPointerCapture(event.pointerId);
+          } catch {
+            return;
+          }
+          setPreview(position(event, true));
         }}
         onPointerMove={(event) => {
-          if (event.pointerId === pointer.current) setPreview(position(event));
+          if (event.pointerId !== pointer.current?.id) return;
+          const next = position(event);
+          if (!next) return cancel();
+          setPreview((old) =>
+            old?.percent === next.percent && old.offset === next.offset ? old : next,
+          );
         }}
         onPointerUp={(event) => {
-          if (event.pointerId !== pointer.current) return;
-          const next = position(event).percent;
+          if (event.pointerId !== pointer.current?.id) return;
+          const next = position(event)?.percent;
           cancel();
-          if (next !== value) onChange(next);
+          if (next !== undefined && next !== value) onChange(next);
         }}
         onLostPointerCapture={(event) => {
-          if (event.pointerId === pointer.current) cancel();
+          if (event.pointerId === pointer.current?.id) cancel();
         }}
         onPointerCancel={(event) => {
-          if (event.pointerId === pointer.current) cancel();
+          if (event.pointerId === pointer.current?.id) cancel();
         }}
       >
         <input
@@ -93,8 +110,9 @@ export function ElasticSlider({ value, onChange, label, stretch, returnMs }: Pro
             if (event.key === "Escape") cancel();
           }}
           onChange={(event) => {
+            const next = event.currentTarget.valueAsNumber;
             cancel();
-            onChange(event.currentTarget.valueAsNumber);
+            if (next !== value) onChange(next);
           }}
         />
         <div aria-hidden className="absolute inset-x-0 flex justify-between">
@@ -109,7 +127,7 @@ export function ElasticSlider({ value, onChange, label, stretch, returnMs }: Pro
         <div
           aria-hidden
           data-elastic-track=""
-          className="absolute rounded-full bg-blue-500/25 motion-reduce:transition-none motion-safe:transition-all motion-safe:ease-[cubic-bezier(.2,1.5,.4,1)]"
+          className="absolute rounded-full bg-blue-500/25 motion-reduce:transition-none motion-safe:transition-[left,right,height] motion-safe:ease-[cubic-bezier(.2,1.5,.4,1)]"
           style={{
             left: Math.min(0, offset),
             right: -Math.max(0, offset),
@@ -122,8 +140,12 @@ export function ElasticSlider({ value, onChange, label, stretch, returnMs }: Pro
             style={{ width: percent + "%" }}
           />
           <div
-            className="absolute top-1/2 grid size-8 -translate-1/2 place-items-center rounded-full border-4 border-white bg-blue-600 shadow-lg"
-            style={{ left: percent + "%" }}
+            className="absolute top-1/2 grid size-8 -translate-1/2 place-items-center rounded-full border-4 border-white bg-blue-600 shadow-lg motion-safe:transition-transform motion-safe:duration-150"
+            style={{
+              left: percent + "%",
+              transform: preview ? "scale(1.1)" : "none",
+              transitionDuration: returnMs === 0 ? "0ms" : undefined,
+            }}
           >
             <span className="h-2.5 w-1.5 border-x border-white" />
           </div>
