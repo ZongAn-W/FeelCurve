@@ -18,6 +18,7 @@ import { recordGrowth } from "@/lib/growth";
 import { setupPath } from "@/lib/mcp/setup";
 import { AccountMenu } from "./AccountMenu";
 import { CommandPalette } from "./CommandPalette";
+import { prepareLibraryReturn } from "./catalogNavigation";
 import styles from "./TopBar.module.css";
 
 const FIRST_EFFECT = livePromptModules[0]?.spec.slug ?? "magnetic-button";
@@ -51,22 +52,22 @@ function MoonIcon() {
 
 export function TopBar({
   compact = false,
-  homeAction = false,
+  homeAction: returnToLibrary = false,
 }: {
   compact?: boolean;
-  /** Tuning pages already are the destination of the default CTA, so swap it for a way back home. */
+  /** Workbench navigation. Keep the existing prop name for callers. */
   homeAction?: boolean;
 }) {
   const { locale, toggleLocale, t } = useLocale();
   const { theme, setTheme } = useTheme();
   const { user, loading } = useAuth();
   const pathname = usePathname();
+  const SectionLink = pathname === "/" ? "a" : Link;
   const [scrolled, setScrolled] = useState(false);
-  const actionHref = homeAction ? "/" : `/effects/${FIRST_EFFECT}`;
-  const actionLabel = homeAction ? t.auth.backHome : t.nav.cta;
-  const actionShortLabel = homeAction
-    ? locale === "zh" ? "首页" : "Home"
-    : locale === "zh" ? "调参" : "Tune";
+  const libraryReturn = returnToLibrary ? { scroll: false, onNavigate: prepareLibraryReturn } : {};
+  const actionHref = returnToLibrary ? "/effects" : `/effects/${FIRST_EFFECT}`;
+  const actionLabel = returnToLibrary ? t.detail.back : t.nav.cta;
+  const actionShortLabel = returnToLibrary ? t.nav.effects : t.effects.tune;
   const themeToggleLabel =
     theme === "light"
       ? locale === "zh"
@@ -126,7 +127,11 @@ export function TopBar({
             >
               {t.nav.home}
             </Link>
-            <Link href="/effects" onClick={() => recordGrowth("cta_click", { target: "nav_effects" })}>{t.nav.effects}</Link>
+            <Link
+              href="/effects"
+              {...libraryReturn}
+              onClick={() => recordGrowth("cta_click", { target: "nav_effects" })}
+            >{t.nav.effects}</Link>
             <Link href={setupPath} className={styles.mcp} aria-label={t.nav.mcp}
               aria-current={pathname === setupPath ? "page" : undefined}
               onClick={() => recordGrowth("cta_click", { target: "nav_mcp" })}>
@@ -136,8 +141,8 @@ export function TopBar({
               </svg>
               MCP
             </Link>
-            <a href="/#method">{t.nav.method}</a>
-            <a href="/#faq">{t.nav.about}</a>
+            <SectionLink href="/#method">{t.nav.method}</SectionLink>
+            <SectionLink href="/#faq">{t.nav.about}</SectionLink>
           </nav>
         </div>
 
@@ -186,14 +191,24 @@ export function TopBar({
             </Link>
           )}
 
-          <Link
-            href={actionHref}
-            className={styles.cta}
-            onClick={() => recordGrowth("cta_click", { target: homeAction ? "browse_effects" : "effect_card", slug: FIRST_EFFECT })}
+          <div
+            className={styles.ctaSlot}
+            data-alternate={returnToLibrary ? t.nav.cta : t.detail.back}
+            data-alternate-short={returnToLibrary ? t.effects.tune : t.nav.effects}
           >
-            <span className={styles.ctaText}>{actionLabel}</span>
-            <span className={styles.ctaShort}>{actionShortLabel}</span>
-          </Link>
+            <Link
+              href={actionHref}
+              {...libraryReturn}
+              aria-label={returnToLibrary ? actionLabel : undefined}
+              className={styles.cta}
+              onClick={() => recordGrowth("cta_click", returnToLibrary
+                ? { target: "browse_effects" }
+                : { target: "effect_card", slug: FIRST_EFFECT })}
+            >
+              <span className={styles.ctaText}>{actionLabel}</span>
+              <span className={styles.ctaShort}>{actionShortLabel}</span>
+            </Link>
+          </div>
         </div>
       </div>
     </header>

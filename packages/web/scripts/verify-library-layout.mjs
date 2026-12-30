@@ -59,6 +59,20 @@ async function checkDirectory(page, centered = true) {
   assert.ok(Math.abs(result.bottom - 16) < 2, `Bottom gap ${result.bottom}px`);
 }
 
+async function headerGeometry(page) {
+  const padding = await page.$eval("header .shell > :last-child > :last-child a", (button) => {
+    const box = button.getBoundingClientRect();
+    const text = [...button.children].find((span) => span.offsetWidth).getBoundingClientRect();
+    return [text.left - box.left, box.right - text.right];
+  });
+  assert.deepEqual(padding, [8, 8], "The action background must hug the visible label");
+  return page.$eval("header .shell", (bar) =>
+    [bar, bar.querySelector("nav"), ...bar.lastElementChild.children].map((el) => {
+      const { x, y, width, height } = el.getBoundingClientRect();
+      return [x, y, width, height];
+    }));
+}
+
 async function checkScrollAndOpen(page) {
   await scrollToTopOffset(page, -820, "sidebar");
   await checkDirectory(page);
@@ -87,12 +101,14 @@ async function checkScrollAndOpen(page) {
     return document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2) === a;
   }, {}, link);
   const { y, href } = await page.$eval(link, (a) => ({ y: scrollY, href: a.href }));
+  const header = await headerGeometry(page);
   await page.locator(link).click();
   await page.waitForFunction((href) => location.href === href, {}, href).catch((error) => {
     throw new Error(`Expected ${href}, reached ${page.url()}`, { cause: error });
   });
   const active = '[data-workbench-directory] [data-directory-link][aria-current="page"]';
   await page.waitForSelector(active, { visible: true });
+  assert.deepEqual(await headerGeometry(page), header, "Header shifted on entering workbench");
   assert.ok(await page.$eval(active, (link) => {
     const nav = link.parentElement;
     return link.textContent === document.querySelector("main h1").textContent &&
@@ -101,6 +117,7 @@ async function checkScrollAndOpen(page) {
   await page.goBack();
   await page.waitForSelector("#effects " + directory, { visible: true });
   await page.waitForFunction((y) => Math.abs(scrollY - y) < 2, {}, y);
+  assert.deepEqual(await headerGeometry(page), header, "Header shifted on leaving workbench");
   await checkDirectory(page);
 }
 
@@ -301,6 +318,53 @@ async function verify(lang, reduced) {
   console.log("PASS", lang, { reduced });
 }
 
+async function checkLibraryResume() {
+  const page = await browser.newPage();
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.setViewport({ width: 1440, height: 900 });
+  const home = 'header nav a[href="/"]';
+  const library = 'header nav a[href="/effects"]';
+  await page.goto(new URL("/effects?category=layout&sort=recent", base).href, { waitUntil: "networkidle2" });
+  await page.evaluate(() => document.fonts.ready);
+  await page.click(home);
+  await page.waitForFunction(() => location.pathname === "/");
+  await page.click(library);
+  await page.waitForSelector(sort + '[value="recent"]');
+  await waitForRest(page);
+  assert.equal(await page.evaluate(() => scrollY), 0);
+  await scrollToTopOffset(page, 71, "sidebar");
+  await waitForRest(page);
+  await scrollToTopOffset(page, -4260, "sidebar");
+  await waitForRest(page);
+  const view = () => page.evaluate(() => ({
+    y: scrollY,
+    directory: document.querySelector("[data-effect-directory]").scrollTop,
+    cards: [...document.querySelectorAll("[data-directory-link][data-visible]")].map((a) => a.dataset.directoryLink),
+  }));
+  await checkDirectory(page);
+  const original = await view();
+  for (const destination of [home, 'header nav a[href="/#method"]']) {
+    await page.click(destination);
+    await page.waitForFunction(() => location.pathname === "/");
+    await page.waitForSelector(library, { visible: true });
+    await page.click(library);
+    await page.waitForFunction((y) => location.pathname === "/effects" && Math.abs(scrollY - y) < 2, {}, original.y);
+    await waitForRest(page);
+    await checkDirectory(page);
+    assert.deepEqual(await view(), original);
+    assert.equal(new URL(page.url()).searchParams.get("category"), "layout");
+    assert.equal(new URL(page.url()).searchParams.get("sort"), "recent");
+  }
+  // A deliberate category change overrides the remembered visit.
+  await page.click(home);
+  await page.waitForFunction(() => location.pathname === "/");
+  await page.locator('footer a[href="/effects?category=text"]').click();
+  await page.waitForSelector('#effect-results [data-effect-card="staggered-text"]');
+  assert.equal(new URL(page.url()).searchParams.get("category"), "text");
+  await page.close();
+  console.log("PASS library resume");
+}
+
 async function checkWorkbench() {
   const page = await browser.newPage();
   page.on("pageerror", (error) => errors.push(error.message));
@@ -350,6 +414,49 @@ async function checkWorkbench() {
     assert.equal(await page.$eval(panel, (el) => el.offsetWidth), visible ? 200 : 0);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   }
+  await page.setViewport({ width: 1440, height: 900 });
+  await page.click('main nav a[href="/effects"]');
+  await page.waitForSelector('#effects [data-effect-card="jelly-toggle"]:only-child');
+  assert.equal(await page.$eval(search, (el) => el.value), "jelly-toggle");
+  assert.equal(new URL(page.url()).searchParams.get("category"), "buttons");
+  assert.equal(new URL(page.url()).searchParams.get("sort"), "recent");
+
+  // Change the selected effect in the directory, then use the top-right CTA.
+  await page.locator('#effects [data-directory-link="jelly-toggle"]').click();
+  await page.waitForSelector(active);
+  await page.focus(search);
+  await page.keyboard.press("Escape");
+  await page.click("#workbench-effects > button:nth-of-type(5)");
+  await waitForRest(page);
+  const target = await page.$eval(panel + " [data-directory-link]:nth-child(44)", (link) => {
+    link.parentElement.scrollTop = link.offsetTop - 120;
+    return link.dataset.directoryLink;
+  });
+  const name = `[data-directory-link="${target}"]`;
+  await page.locator(panel + " " + name).click();
+  await page.waitForSelector(active + name);
+  await page.click('header a[href="/effects"][aria-label]');
+  await page.waitForSelector("#effects " + name + "[data-visible]");
+  await checkDirectory(page);
+  assert.equal(new URL(page.url()).searchParams.get("category"), "layout");
+  assert.equal(new URL(page.url()).searchParams.get("sort"), "recent");
+  const rect = await page.$eval(`[data-effect-card="${target}"]`, (card) => card.getBoundingClientRect().toJSON());
+  assert.ok(Math.abs(rect.top + rect.height / 2 - (900 + 73) / 2) < 2);
+
+  // A scroll in the workbench can move the selected name out of view.
+  // Back should follow the new range instead of the original pixel offset.
+  await page.locator("#effects " + name).click();
+  await page.waitForSelector(active + name);
+  const middle = await page.$eval(panel + " [data-directory-link]:nth-child(16)", (link) => {
+    link.parentElement.scrollTop = link.offsetTop + (link.offsetHeight - link.parentElement.clientHeight) / 2;
+    return link.dataset.directoryLink;
+  });
+  await page.goBack();
+  const restored = `#effects [data-directory-link="${middle}"][data-visible]`;
+  await page.waitForSelector(restored);
+  await wait(800);
+  assert.ok(await page.$(restored));
+  await checkDirectory(page);
   await page.close();
   console.log("PASS workbench directory");
 }
@@ -363,6 +470,7 @@ try {
   await verify("zh", false);
   await verify("en", false);
   await verify("en", true);
+  await checkLibraryResume();
   await checkWorkbench();
   assert.deepEqual(errors, []);
 } finally {

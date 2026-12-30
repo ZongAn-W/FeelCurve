@@ -81,12 +81,6 @@ export function EffectDirectory({ label, locale, modules, gridRef, searchContext
           onNavigate={(event) => {
             if (currentSlug === spec.slug) return event.preventDefault();
             rememberCatalog(spec.slug, searchContext.filters);
-            if (currentSlug) return;
-            // A deep scroll can exceed the height of the initial four-column grid.
-            history.replaceState({
-              ...history.state,
-              effectDirectory: { y: window.scrollY, width: window.innerWidth },
-            }, "");
           }}
           onClick={() => {
             if (currentSlug !== spec.slug) trackResultOpen(spec.slug, index + 1, searchContext);

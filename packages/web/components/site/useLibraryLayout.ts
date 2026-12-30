@@ -1,5 +1,9 @@
 import { animate, cubicBezier } from "motion/react";
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, type RefObject } from "react";
+import {
+  saveLibraryVisit, takeLibraryReturn, takeLibraryVisit,
+  type CatalogFilters, type LibraryReturn, type LibraryVisit,
+} from "./catalogNavigation";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import styles from "./EffectLibrary.module.css";
 
@@ -7,6 +11,7 @@ const glide = cubicBezier(0.22, 1, 0.36, 1);
 const duration = 500;
 const dockAt = 73;
 const expandAt = 105;
+const desktop = "(width > 1200px) and (height >= 480px)";
 const foldDuration = 260;
 const mix = (a: number, b: number, p: number) => a + (b - a) * p;
 const phase = (time: number, start: number, end: number) =>
@@ -233,7 +238,7 @@ export function useLibraryLayout(locale: string, group: string, mode: "library" 
         reset();
       };
     }
-    const media = window.matchMedia("(width > 1200px) and (height >= 480px)");
+    const media = window.matchMedia(desktop);
     let stop: (() => void) | undefined;
 
     function openDirectory() {
@@ -278,18 +283,6 @@ export function useLibraryLayout(locale: string, group: string, mode: "library" 
     const onScroll = () => measure(true);
     const onResize = () => measure(false);
     onResize();
-    const saved = window.history.state?.effectDirectory;
-    if (saved) {
-      // Restore only after three columns are in flow. Browser back can
-      // otherwise clamp the offset to the shorter four-column document.
-      if (media.matches && saved.width === window.innerWidth) {
-        list.dataset.libraryLayout = "sidebar";
-        window.scrollTo({ top: saved.y, behavior: "instant" });
-      }
-      const state = { ...window.history.state };
-      delete state.effectDirectory;
-      window.history.replaceState(state, "");
-    }
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize);
     return () => {
@@ -311,4 +304,142 @@ export function useLibraryLayout(locale: string, group: string, mode: "library" 
   }
 
   return { listRef, gridRef, showFirstResult, prepareCategoryChange };
+}
+
+function captureVisit(list: HTMLElement, grid: HTMLElement | null, filters: CatalogFilters, y: number) {
+  // Read geometry once on departure, not on every scroll. Keep the center
+  // card as an anchor if the column count or result order changes.
+  const center = window.innerHeight / 2;
+  const cards = grid?.querySelectorAll<HTMLElement>(":scope > [data-effect-card]") ?? [];
+  let slug = "";
+  let offset = 0;
+  for (const card of cards) {
+    const rect = card.getBoundingClientRect();
+    slug = card.dataset.effectCard!;
+    offset = rect.top;
+    if (rect.bottom >= center) break;
+  }
+  return {
+    filters, slug,
+    viewport: {
+      offset, y, width: window.innerWidth,
+      sidebar: list.dataset.libraryLayout === "sidebar",
+    },
+  };
+}
+
+function acceptsVisit(visit: LibraryVisit, filters: CatalogFilters) {
+  const { searchParams, hash } = new URL(window.location.href);
+  if (hash) return false;
+  if (!["category", "q", "sort"].some((key) => searchParams.has(key))) return true;
+  return filters.group === visit.filters.group && filters.sort === visit.filters.sort &&
+    filters.query === visit.filters.query;
+}
+
+export function useLibraryReturn(
+  listRef: RefObject<HTMLDivElement | null>,
+  gridRef: RefObject<HTMLDivElement | null>,
+  filters: CatalogFilters,
+) {
+  const pending = useRef<LibraryReturn | undefined>(undefined);
+  const entered = useRef(false);
+  const latest = useRef(filters);
+  useLayoutEffect(() => { latest.current = filters; }, [filters]);
+
+  useLayoutEffect(() => {
+    const list = listRef.current!;
+    // The router can remove the header before this subtree unmounts.
+    // Near the top that clamps scrollY to zero and shifts all the cards.
+    let y = window.scrollY;
+    const onScroll = () => { y = window.scrollY; };
+    const save = () => saveLibraryVisit(captureVisit(list, gridRef.current, latest.current, window.scrollY));
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("pagehide", save);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("pagehide", save);
+      const visit = captureVisit(list, gridRef.current, latest.current, y);
+      // Ignore Strict Mode replay while keeping the pre-unmount geometry.
+      queueMicrotask(() => {
+        if (!list.isConnected || listRef.current !== list) saveLibraryVisit(visit);
+      });
+    };
+  }, [listRef, gridRef]);
+
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    if (entered.current && !pending.current) return;
+    entered.current = true;
+    const saved = window.history.state?.effectDirectory;
+    const visit = takeLibraryVisit();
+    const position: LibraryReturn | undefined = pending.current ?? takeLibraryReturn() ??
+      (!saved && visit && acceptsVisit(visit, filters) ? visit : undefined);
+    if (!position && !saved) return;
+
+    if (position) {
+      const { group, sort, query } = position.filters;
+      if (group !== filters.group || sort !== filters.sort || query !== filters.query) {
+        // Wait for useSearchParams and the rendered cards to agree before
+        // measuring. Preserve unrelated parameters on the library entry.
+        pending.current = position;
+        const url = new URL(window.location.href);
+        for (const [key, value] of Object.entries({
+          category: group === "all" ? "" : group,
+          sort: sort === "recommended" ? "" : sort,
+          q: query,
+        })) {
+          if (value) url.searchParams.set(key, value);
+          else url.searchParams.delete(key);
+        }
+        window.history.replaceState(null, "", url);
+        return;
+      }
+    }
+    pending.current = undefined;
+    if (saved) {
+      const state = { ...window.history.state };
+      delete state.effectDirectory;
+      window.history.replaceState(state, "");
+    }
+
+    // Measure the actual row after docking. A four-column measurement can
+    // put the selected card several screens away once the sidebar appears.
+    const resume = position?.viewport;
+    const margin = parseFloat(getComputedStyle(list).scrollMarginTop);
+    const start = list.getBoundingClientRect().top + window.scrollY - margin;
+    const sidebar = window.matchMedia(desktop).matches && (!resume || resume.sidebar || resume.y >= start);
+    list.dataset.libraryLayout = sidebar ? "sidebar" : "row";
+    const grid = gridRef.current;
+    const slug = position?.slug ?? saved?.slug;
+    const card = slug && grid?.querySelector<HTMLElement>(`[data-effect-card="${CSS.escape(slug)}"]`);
+    let top = resume?.y ?? start;
+    if (card && grid) {
+      const rect = card.getBoundingClientRect();
+      const inset = sidebar ? dockAt : list.firstElementChild!.getBoundingClientRect().height + margin;
+      const cardTop = rect.top + window.scrollY;
+      const end = grid.getBoundingClientRect().bottom + window.scrollY - window.innerHeight + 16;
+      const center = cardTop + (rect.height - window.innerHeight - inset) / 2;
+      top = Math.max(start, Math.min(center, end));
+      if (resume) {
+        if (!resume.sidebar && resume.y < start) {
+          top = resume.y;
+        } else if (resume.width === window.innerWidth && resume.sidebar === sidebar) {
+          top = cardTop - resume.offset;
+        }
+      }
+      // Ordinary Back keeps the exact previous view if it still shows the card.
+      if (saved?.slug === slug && saved.width === window.innerWidth &&
+          cardTop >= saved.y + inset - 1 && cardTop + rect.height <= saved.y + window.innerHeight + 1) {
+        top = saved.y;
+      }
+    }
+    const restore = () => window.scrollTo({ top, behavior: "instant" });
+    restore();
+    // Back can start a native smooth scroll to the old offset after the
+    // router commits. Cancel it before the first painted frame.
+    requestAnimationFrame(() => {
+      if (listRef.current === list && list.isConnected) restore();
+    });
+  }, [listRef, gridRef, filters.group, filters.query, filters.sort]);
 }

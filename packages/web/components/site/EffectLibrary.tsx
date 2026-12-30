@@ -12,7 +12,7 @@ import { useUsageCounts } from "@/lib/prompt-copies";
 import { CatalogControls, catalogCopy, type CatalogChanges } from "./CatalogControls";
 import { EffectGrid } from "./EffectGrid";
 import { getSearchContext } from "./catalogNavigation";
-import { useLibraryLayout } from "./useLibraryLayout";
+import { useLibraryLayout, useLibraryReturn } from "./useLibraryLayout";
 import styles from "./EffectLibrary.module.css";
 
 export function EffectLibrary() {
@@ -26,6 +26,7 @@ export function EffectLibrary() {
   const searchContext = getSearchContext(filters, total);
   const searchRef = useRef<HTMLInputElement>(null);
   const { listRef, gridRef, showFirstResult, prepareCategoryChange } = useLibraryLayout(locale, group);
+  useLibraryReturn(listRef, gridRef, filters);
 
   function update(changes: CatalogChanges) {
     const url = new URL(window.location.href);

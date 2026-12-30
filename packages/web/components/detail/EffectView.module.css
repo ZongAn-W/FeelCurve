@@ -546,7 +546,7 @@
     width: 100%;
     max-width: calc(var(--shell-max) + 2 * var(--page-pad));
     margin-inline: auto;
-    padding: 21px var(--page-pad) clamp(64px, 7vw, 96px);
+    padding: 17px var(--page-pad) clamp(64px, 7vw, 96px);
   }
   .layout .main { padding: 0; }
 }
