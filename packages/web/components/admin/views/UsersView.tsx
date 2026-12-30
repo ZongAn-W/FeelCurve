@@ -3,10 +3,11 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useLocale } from "@/components/providers/Providers";
 import { adminEffects, adminEffectName } from "@/lib/admin-effects";
-import { fmtDateTime, fmtNum, fmtRatio } from "@/lib/admin-format";
+import { fmtDateTime, fmtNum } from "@/lib/admin-format";
 import { CLIENT_LABELS, L, LANG_LABELS, SOURCE_LABELS, STACK_LABELS, VARIANT_LABELS, labelFor } from "@/lib/admin-i18n";
 import type { StacksResponse, UsersResponse } from "@/lib/admin-types";
-import { BarList, LineChart } from "../Charts";
+import { BarList, LineChart, SplitChart } from "../Charts";
+import { UsageSplitCard } from "../UsageSplitCard";
 import { useAdminQuery, useCsvExport, useRangeFilter } from "../hooks";
 import { AdminErrorState, Card, ExportMessage, KpiCard, LoadingGrid, Note, PageHeader } from "../ui";
 
@@ -70,10 +71,25 @@ export function UsersView() {
               <KpiCard label={L(locale, "今日新增用户", "New users today")} value={fmtNum(totals.newToday)} hint={L(locale, "北京时间自然日", "Beijing calendar day")} locale={locale} />
               <KpiCard label={L(locale, "近 7 天新增", "New in last 7 days")} value={fmtNum(totals.new7d)} hint={L(locale, "含今日，按北京时间", "Including today, Asia/Shanghai")} locale={locale} />
               <KpiCard label={L(locale, "近 30 天新增", "New in last 30 days")} value={fmtNum(totals.new30d)} hint={L(locale, "含今日，按北京时间", "Including today, Asia/Shanghai")} locale={locale} />
-              <KpiCard label={L(locale, "邮箱注册占比", "Email sign-up share")} value={fmtRatio(data.providers.emailRatio)} hint={fmtNum(data.providers.email) + " / " + fmtNum(totals.totalUsers)} locale={locale} />
-              <KpiCard label={L(locale, "GitHub 注册占比", "GitHub sign-up share")} value={fmtRatio(data.providers.githubRatio)} hint={fmtNum(data.providers.github) + " / " + fmtNum(totals.totalUsers)} locale={locale} />
-              <KpiCard label={L(locale, "登录用户使用（有效）", "Signed-in effective usage")} value={fmtNum(data.usageByAuth.authenticated.effective)} hint={L(locale, "原始 " + fmtNum(data.usageByAuth.authenticated.raw) + " · 占比 " + fmtRatio(data.usageByAuth.authenticatedRatio), "Raw " + fmtNum(data.usageByAuth.authenticated.raw) + " · " + fmtRatio(data.usageByAuth.authenticatedRatio))} locale={locale} />
-              <KpiCard label={L(locale, "游客使用（有效）", "Guest effective usage")} value={fmtNum(data.usageByAuth.guest.effective)} hint={L(locale, "原始 " + fmtNum(data.usageByAuth.guest.raw) + " · 占比 " + fmtRatio(data.usageByAuth.guestRatio), "Raw " + fmtNum(data.usageByAuth.guest.raw) + " · " + fmtRatio(data.usageByAuth.guestRatio))} locale={locale} />
+            </div>
+            <div className="fc-grid fc-grid-2">
+              <Card title={L(locale, "账号类型", "Account types")} subtitle={L(locale, "全部注册账号，不受日期筛选影响", "All registered accounts, regardless of the date filter")}>
+                <SplitChart
+                  items={[
+                    { label: L(locale, "仅邮箱", "Email only"), color: "var(--ad-blue)", value: data.providers.email },
+                    { label: "GitHub", color: "var(--ad-purple)", value: data.providers.github },
+                  ]}
+                  totalLabel={L(locale, "账号总数", "Accounts")}
+                  emptyLabel={L(locale, "暂无注册账号", "No registered accounts")}
+                />
+              </Card>
+              <UsageSplitCard
+                title={L(locale, "按登录状态统计使用次数", "Usage by sign-in status")}
+                groups={[
+                  { label: L(locale, "已登录", "Signed in"), color: "var(--ad-teal)", ...data.usageByAuth.authenticated },
+                  { label: L(locale, "游客和 MCP", "Guests and MCP"), color: "var(--ad-amber)", ...data.usageByAuth.guest },
+                ]}
+              />
             </div>
             <Card title={L(locale, "用户与互动趋势", "User and engagement trends")} subtitle={L(locale, "活跃用户指当日发生网页提示词复制的登录账号；MCP 调用无法关联到账号。", "Active users are signed-in accounts with a web prompt copy on that Beijing day; MCP calls are not linked to accounts.")}>
               <LineChart

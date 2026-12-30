@@ -4,14 +4,15 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useLocale } from "@/components/providers/Providers";
-import { adminFetch, AdminApiError } from "@/lib/admin-api";
 import { adminEffectName } from "@/lib/admin-effects";
 import { fmtDateTime, fmtNum, fmtRatio } from "@/lib/admin-format";
-import { CHANNEL_LABELS, CLIENT_LABELS, L, labelFor, METRIC_LABELS, SOURCE_LABELS, STACK_LABELS, SURFACE_LABELS, countryDisplay } from "@/lib/admin-i18n";
+import { CLIENT_LABELS, L, labelFor, METRIC_LABELS, STACK_LABELS, SURFACE_LABELS, countryDisplay } from "@/lib/admin-i18n";
 import type { EffectListResponse, OverviewResponse, RealtimeResponse, RegionsResponse, StacksResponse, TrendBucket, TrendsResponse } from "@/lib/admin-types";
-import { BarList, LineChart, type ChartSeries } from "../Charts";
+import { Icon } from "../AdminShell";
+import { BarList, TrendChart, type ChartSeries } from "../Charts";
+import { UsageSplitCard } from "../UsageSplitCard";
 import { useAdminQuery, useRangeFilter } from "../hooks";
-import { AdminErrorState, Badge, Card, DedupBadge, DeltaBadge, EmptyState, ExportMessage, KpiCard, LoadingGrid, Note, PageHeader } from "../ui";
+import { AdminErrorState, Badge, Card, DedupBadge, EmptyState, KpiCard, LoadingGrid, Note, PageHeader } from "../ui";
 
 type MetricKey = "pv" | "uv" | "rawUsage" | "effectiveUsage" | "webCopies" | "mcpGets" | "newUsers";
 type Granularity = "hour" | "day" | "week" | "month";
@@ -27,43 +28,30 @@ const TREND_METRICS: { key: MetricKey; color: string }[] = [
 ];
 
 const GRANULARITIES: Granularity[] = ["hour", "day", "week", "month"];
+const SOURCES = [
+  { key: "webEffective", raw: "webRaw", label: "webCopies", color: "var(--ad-teal)" },
+  { key: "mcpEffective", raw: "mcpRaw", label: "mcpGets", color: "var(--ad-pink)" },
+] as const;
 
 function useRealtime() {
-  const [data, setData] = useState<RealtimeResponse | null>(null);
-  const [error, setError] = useState(false);
+  const { data, error, reload } = useAdminQuery<RealtimeResponse>("realtime");
   useEffect(() => {
-    let stopped = false;
-    const load = async () => {
-      if (document.visibilityState === "hidden") return;
-      try {
-        const result = await adminFetch<RealtimeResponse>("realtime");
-        if (!stopped) {
-          setData(result);
-          setError(false);
-        }
-      } catch {
-        if (!stopped) setError(true);
-      }
-    };
-    void load();
-    const timer = window.setInterval(load, 45000);
-    const onVisibility = () => { if (document.visibilityState === "visible") void load(); };
-    const onRefresh = () => { void load(); };
-    document.addEventListener("visibilitychange", onVisibility);
-    window.addEventListener("fc-admin-refresh", onRefresh);
+    const refresh = () => { if (document.visibilityState === "visible") reload(); };
+    const timer = window.setInterval(refresh, 45000);
+    document.addEventListener("visibilitychange", refresh);
     return () => {
-      stopped = true;
       window.clearInterval(timer);
-      document.removeEventListener("visibilitychange", onVisibility);
-      window.removeEventListener("fc-admin-refresh", onRefresh);
+      document.removeEventListener("visibilitychange", refresh);
     };
-  }, []);
-  return { data, error };
+  }, [reload]);
+  return { data, error, reload };
 }
 
 export function OverviewView() {
   const { locale } = useLocale();
   const filter = useRangeFilter();
+  const [showTotals, setShowTotals] = useState(false);
+  const [bySource, setBySource] = useState(false);
   const [selectedMetrics, setSelectedMetrics] = useState<MetricKey[]>(["pv", "effectiveUsage", "mcpGets"]);
   const router = useRouter();
   const pathname = usePathname();
@@ -103,14 +91,18 @@ export function OverviewView() {
 
   const selectedBucket: TrendBucket | null = trends.data && selectedIndex !== null ? trends.data.buckets[selectedIndex] ?? null : null;
   const series: ChartSeries[] = useMemo(() => {
-    if (!trends.data) return [];
+    const buckets = trends.data?.buckets;
+    if (!buckets) return [];
+    if (bySource) return SOURCES.map(({ key, label, color }) => ({
+      key, color, label: labelFor(METRIC_LABELS, label, locale), values: buckets.map((bucket) => bucket[key]),
+    }));
     return TREND_METRICS.filter((metric) => selectedMetrics.includes(metric.key)).map((metric) => ({
       key: metric.key,
       label: labelFor(METRIC_LABELS, metric.key, locale),
       color: metric.color,
-      values: trends.data!.buckets.map((bucket) => bucket[metric.key]),
+      values: buckets.map((bucket) => bucket[metric.key]),
     }));
-  }, [trends.data, selectedMetrics, locale]);
+  }, [trends.data, selectedMetrics, bySource, locale]);
 
   function toggleMetric(key: MetricKey) {
     setSelectedMetrics((current) => current.includes(key) ? current.filter((item) => item !== key) : [...current, key]);
@@ -135,13 +127,16 @@ export function OverviewView() {
 
   const data = overview.data;
   const m = data.metrics;
+  const sourceGroup = ({ key, raw, label, color }: typeof SOURCES[number]) => ({
+    label: labelFor(METRIC_LABELS, label, locale), color, effective: m[key], raw: m[raw],
+  });
   const prev = data.previous;
   const today = data.today;
   const cum = data.cumulative;
   const legacy = data.legacy;
-  const bucketValues = (key: MetricKey) => trends.data ? trends.data.buckets.map((bucket) => bucket[key]) : undefined;
+  const bucketValues = (key: MetricKey) => trends.data ? trends.data.buckets.map((bucket) => bucket.status === "uncollected" ? null : bucket[key]) : undefined;
   const hasUncollected = trends.data?.buckets.some((bucket) => bucket.status === "uncollected") ?? false;
-  const rangeLabel = data.range.from + " ~ " + data.range.to;
+  const rangeLabel = data.range.from + " – " + data.range.to;
   const duplicateRate = m.rawUsage > 0 ? (m.rawUsage - m.effectiveUsage) / m.rawUsage : null;
   const mostUsed = effects.data?.rankings.most_used.slice(0, 8) ?? [];
   const topCountries = regions.data?.countries.slice(0, 7) ?? [];
@@ -155,16 +150,16 @@ export function OverviewView() {
         title={L(locale, "数据概览", "Overview")}
         description={
           <>
-            {rangeLabel} · {L(locale, "按北京时间统计", "Beijing time")} · {L(locale, "数据更新于", "Updated")} {fmtDateTime(data.updatedAt)}
+            {rangeLabel} · {L(locale, "北京时间", "Beijing time")} · <span className="fc-nowrap">{L(locale, "更新于", "Updated")} {fmtDateTime(data.updatedAt).slice(-8)}</span>
             {overview.refreshing ? " · " + L(locale, "更新中", "Refreshing") : ""}
           </>
         }
       >
-        <Link className="fc-btn" href="/admin/effects">{L(locale, "组件分析", "Effects")}</Link>
-        <Link className="fc-btn" href="/admin/usage">{L(locale, "使用记录", "Usage log")}</Link>
+        <Link className="fc-btn" href={filter.href("/admin/effects")}><Icon name="effects" />{L(locale, "组件分析", "Effects")}</Link>
+        <Link className="fc-btn" href={filter.href("/admin/usage")}><Icon name="usage" />{L(locale, "使用记录", "Usage log")}</Link>
       </PageHeader>
 
-      <div className="fc-grid-kpi">
+      <div className="fc-grid-kpi fc-overview-kpis">
         <KpiCard
           label={L(locale, "浏览量", "Page views")}
           value={fmtNum(m.pv)}
@@ -186,7 +181,7 @@ export function OverviewView() {
           title={L(locale, "选定范围内出现过的匿名浏览器访客数，按整个区间去重。", "Distinct anonymous browsers seen inside the selected range.")}
         />
         <KpiCard
-          label={L(locale, "使用次数（有效）", "Effective usage")}
+          label={L(locale, "有效使用次数", "Effective usage")}
           value={fmtNum(m.effectiveUsage)}
           current={m.effectiveUsage}
           previous={prev?.effectiveUsage}
@@ -209,149 +204,137 @@ export function OverviewView() {
         />
       </div>
 
-      <Card
-        title={L(locale, "今日概况", "Today")}
-        subtitle={L(locale, "按北京时间自然日统计，不受顶部日期范围影响", "Beijing calendar day, independent of the range filter")}
-      >
-        <div className="fc-info-grid">
-          <div className="fc-info-cell"><div className="label">{L(locale, "今日浏览量 PV", "Today PV")}</div><div className="value">{fmtNum(today.pv)}</div></div>
-          <div className="fc-info-cell"><div className="label">{L(locale, "今日独立访客 UV", "Today UV")}</div><div className="value">{fmtNum(today.uv)}</div></div>
-          <div className="fc-info-cell"><div className="label">{L(locale, "今日原始使用", "Today raw usage")}</div><div className="value">{fmtNum(today.rawUsage)}</div></div>
-          <div className="fc-info-cell"><div className="label">{L(locale, "今日有效使用", "Today effective usage")}</div><div className="value">{fmtNum(today.effectiveUsage)}</div></div>
-          <div className="fc-info-cell"><div className="label">{L(locale, "今日网页复制", "Today web copies")}</div><div className="value">{fmtNum(today.webRaw)}</div></div>
-          <div className="fc-info-cell"><div className="label">{L(locale, "今日 MCP 获取", "Today MCP fetches")}</div><div className="value">{fmtNum(today.mcpRaw)}</div></div>
-          <div className="fc-info-cell"><div className="label">{L(locale, "今日新增用户", "New users today")}</div><div className="value">{fmtNum(today.newUsers)}</div></div>
-          <div className="fc-info-cell"><div className="label">{L(locale, "今日新增收藏 / 点赞", "Favorites / likes today")}</div><div className="value">{fmtNum(today.favoritesAdded)} / {fmtNum(today.likesAdded)}</div></div>
-        </div>
-      </Card>
-
-      <div className="fc-grid-kpi">
-        <KpiCard label={L(locale, "累计原始使用", "Cumulative raw usage")} value={fmtNum(cum.rawUsage)} locale={locale} hint={L(locale, "网页 " + fmtNum(cum.webRaw) + " · MCP " + fmtNum(cum.mcpRaw), "Web " + fmtNum(cum.webRaw) + " · MCP " + fmtNum(cum.mcpRaw))} />
-        <KpiCard label={L(locale, "累计有效使用", "Cumulative effective usage")} value={fmtNum(cum.effectiveUsage)} locale={locale} hint={L(locale, "网页 " + fmtNum(cum.webEffective) + " · MCP " + fmtNum(cum.mcpEffective), "Web " + fmtNum(cum.webEffective) + " · MCP " + fmtNum(cum.mcpEffective))} />
-        <KpiCard label={L(locale, "网页复制（累计）", "Web copies (total)")} value={fmtNum(cum.webRaw)} locale={locale} hint={L(locale, "有效 " + fmtNum(cum.webEffective), "Effective " + fmtNum(cum.webEffective))} />
-        <KpiCard label={L(locale, "MCP 获取（累计）", "MCP fetches (total)")} value={fmtNum(cum.mcpRaw)} locale={locale} hint={L(locale, "有效 " + fmtNum(cum.mcpEffective), "Effective " + fmtNum(cum.mcpEffective))} />
-        <KpiCard label={L(locale, "注册用户总数", "Registered users")} value={fmtNum(cum.users)} locale={locale} hint={L(locale, "今日新增 " + fmtNum(today.newUsers), "Today +" + fmtNum(today.newUsers))} />
-        <KpiCard label={L(locale, "收藏总数", "Favorites")} value={fmtNum(cum.favorites)} locale={locale} hint={L(locale, "今日新增 " + fmtNum(today.favoritesAdded), "Today +" + fmtNum(today.favoritesAdded))} />
-        <KpiCard label={L(locale, "点赞总数", "Likes")} value={fmtNum(cum.likes)} locale={locale} hint={L(locale, "今日新增 " + fmtNum(today.likesAdded), "Today +" + fmtNum(today.likesAdded))} />
-        <KpiCard label={L(locale, "已发布组件", "Published effects")} value={fmtNum(cum.effects)} locale={locale} hint={L(locale, "来自当前线上注册表", "From the live registry")} />
-      </div>
-
-      <Card
-        title={L(locale, "访问与使用趋势", "Traffic and usage trend")}
-        subtitle={
-          trends.data
-            ? L(locale, "格式 " + trends.data.granularity + " · 明细开始于 ", "Bucket " + trends.data.granularity + " · details since ") + fmtDateTime(trends.data.trackingStartAt)
-            : L(locale, "正在加载趋势", "Loading trend")
-        }
-        action={
-          <div className="fc-seg" role="group" aria-label={L(locale, "时间粒度", "Granularity")}>
-            {GRANULARITIES.map((item) => {
-              const disabled = item === "hour" && !hourAllowed;
-              return (
-                <button
-                  key={item}
-                  type="button"
-                  className="fc-seg-btn"
-                  aria-pressed={trends.data?.granularity === item}
-                  disabled={disabled}
-                  title={disabled ? L(locale, "按小时仅支持 7 天以内的范围", "Hourly buckets are available for ranges up to 7 days") : undefined}
-                  onClick={() => setGranularity(item)}
-                >
-                  {{ hour: L(locale, "按小时", "Hourly"), day: L(locale, "按天", "Daily"), week: L(locale, "按周", "Weekly"), month: L(locale, "按月", "Monthly") }[item]}
-                </button>
-              );
-            })}
-          </div>
-        }
-      >
-        <div className="fc-seg" style={{ marginBottom: 10 }} role="group" aria-label={L(locale, "趋势指标", "Trend metrics")}>
-          {TREND_METRICS.map((metric) => (
-            <button
-              key={metric.key}
-              type="button"
-              className="fc-seg-btn"
-              aria-pressed={selectedMetrics.includes(metric.key)}
-              onClick={() => toggleMetric(metric.key)}
-            >
-              <span className="fc-swatch" style={{ background: metric.color }} />
-              {labelFor(METRIC_LABELS, metric.key, locale)}
-            </button>
-          ))}
-        </div>
-        {trends.error && !trends.data ? (
-          <AdminErrorState error={trends.error} onRetry={trends.reload} locale={locale} />
-        ) : !trends.data ? (
-          <div className="fc-skeleton fc-skeleton-block" />
-        ) : (
-          <>
-            <LineChart
-              labels={trends.data.buckets.map((bucket) => bucket.label)}
-              series={series}
-              statuses={trends.data.buckets.map((bucket) => bucket.status)}
-              selectedIndex={selectedIndex}
-              onSelect={(index) => setSelectedIndex(selectedIndex === index ? null : index)}
-              emptyLabel={selectedMetrics.length === 0 ? L(locale, "请至少选择一个指标", "Select at least one metric") : L(locale, "所选范围内暂无趋势数据", "No trend data in this range")}
-              uncollectedLabel={L(locale, "未采集", "Not collected")}
-              ariaLabel={L(locale, "访问与使用趋势图，方向键切换数据点，回车选中", "Traffic and usage trend chart. Use arrow keys to move between points and Enter to select.")}
-              height={280}
-            />
-            {hasUncollected ? (
-              <Note>{L(locale, "灰色区间表示该时段尚未开始采集明细，按未采集处理，不计作真实零值。", "Gray bands mark periods before detail tracking started. They are treated as not collected instead of real zero.")}</Note>
-            ) : null}
-            {selectedBucket ? (
-              <div className="fc-selected-panel" role="status">
-                <span>{L(locale, "已选数据点", "Selected point")} <strong>{selectedBucket.label}</strong></span>
-                <Badge tone={selectedBucket.status === "collected" ? "success" : selectedBucket.status === "partial" ? "warn" : "muted"}>
-                  {selectedBucket.status === "collected" ? L(locale, "已采集", "Collected") : selectedBucket.status === "partial" ? L(locale, "部分采集", "Partially collected") : L(locale, "未采集", "Not collected")}
-                </Badge>
-                {selectedBucket.status !== "uncollected" ? (
-                  <>
-                    <span>{labelFor(METRIC_LABELS, "pv", locale)} <strong>{fmtNum(selectedBucket.pv)}</strong></span>
-                    <span>{labelFor(METRIC_LABELS, "uv", locale)} <strong>{fmtNum(selectedBucket.uv)}</strong></span>
-                    <span>{L(locale, "原始使用", "Raw usage")} <strong>{fmtNum(selectedBucket.rawUsage)}</strong></span>
-                    <span>{L(locale, "有效使用", "Effective usage")} <strong>{fmtNum(selectedBucket.effectiveUsage)}</strong></span>
-                    <span>{L(locale, "网页复制", "Web copies")} <strong>{fmtNum(selectedBucket.webCopies)}</strong></span>
-                    <span>{L(locale, "MCP 获取", "MCP fetches")} <strong>{fmtNum(selectedBucket.mcpGets)}</strong></span>
-                    <span>{L(locale, "新增用户", "New users")} <strong>{fmtNum(selectedBucket.newUsers)}</strong></span>
-                  </>
-                ) : (
-                  <span>{L(locale, "该时段明细未采集", "Details were not collected in this period")}</span>
-                )}
+      <div className="fc-overview-charts">
+        <Card
+          title={
+            <span className="fc-chart-modes" role="group" aria-label={L(locale, "趋势图", "Trend chart")}>
+              <button type="button" aria-pressed={!bySource} onClick={() => setBySource(false)}>{L(locale, "访问与使用趋势", "Traffic and usage")}</button>
+              <button type="button" aria-pressed={bySource} onClick={() => setBySource(true)}>{L(locale, "有效使用来源", "Effective usage by source")}</button>
+            </span>
+          }
+          action={
+            <div className="fc-seg fc-granularity" role="group" aria-label={L(locale, "时间粒度", "Granularity")}>
+              {GRANULARITIES.map((item) => {
+                const disabled = item === "hour" && !hourAllowed;
+                return (
+                  <button
+                    key={item}
+                    type="button"
+                    className="fc-seg-btn"
+                    aria-pressed={trends.data?.granularity === item}
+                    disabled={disabled}
+                    title={disabled ? L(locale, "按小时仅支持 7 天以内的范围", "Hourly buckets are available for ranges up to 7 days") : undefined}
+                    onClick={() => setGranularity(item)}
+                  >
+                    {{ hour: L(locale, "按小时", "Hourly"), day: L(locale, "按天", "Daily"), week: L(locale, "按周", "Weekly"), month: L(locale, "按月", "Monthly") }[item]}
+                  </button>
+                );
+              })}
+            </div>
+          }
+        >
+          {!bySource && <div className="fc-seg fc-trend-controls" role="group" aria-label={L(locale, "趋势指标", "Trend metrics")}>
+            {TREND_METRICS.map((metric) => (
+              <button
+                key={metric.key}
+                type="button"
+                className="fc-seg-btn"
+                aria-pressed={selectedMetrics.includes(metric.key)}
+                onClick={() => toggleMetric(metric.key)}
+              >
+                <span className="fc-swatch" style={{ background: selectedMetrics.includes(metric.key) ? metric.color : undefined }} aria-hidden="true">{selectedMetrics.includes(metric.key) ? "✓" : ""}</span>
+                {labelFor(METRIC_LABELS, metric.key, locale)}
+              </button>
+            ))}
+          </div>}
+          {trends.error && !trends.data ? (
+            <AdminErrorState error={trends.error} onRetry={trends.reload} locale={locale} />
+          ) : !trends.data ? (
+            <div className="fc-skeleton fc-skeleton-block" />
+          ) : (
+            <>
+              <TrendChart
+                stackedColumns={bySource ? { totalLabel: L(locale, "有效合计", "Effective total") } : undefined}
+                labels={trends.data.buckets.map((bucket) => bucket.label)}
+                series={series}
+                statuses={trends.data.buckets.map((bucket) => bucket.status)}
+                selectedIndex={selectedIndex}
+                onSelect={(index) => setSelectedIndex(selectedIndex === index ? null : index)}
+                emptyLabel={!bySource && selectedMetrics.length === 0 ? L(locale, "请至少选择一个指标", "Select at least one metric") : L(locale, "所选范围内暂无趋势数据", "No trend data in this range")}
+                uncollectedLabel={L(locale, "未采集", "Not collected")}
+                ariaLabel={bySource
+                  ? L(locale, "有效使用来源堆叠柱状图，方向键切换时段，回车选中", "Effective usage by source. Use arrow keys to move between periods and Enter to select.")
+                  : L(locale, "访问与使用趋势图，方向键切换数据点，回车选中", "Traffic and usage trend chart. Use arrow keys to move between points and Enter to select.")}
+                hideLegend={!bySource}
+                height={246}
+              />
+              {hasUncollected ? (
+                <Note>{L(locale, "灰色区间表示该时段尚未开始采集明细，按未采集处理，不计作真实零值。", "Gray bands mark periods before detail tracking started. They are treated as not collected instead of real zero.")}</Note>
+              ) : null}
+              {selectedBucket ? (
+                <div className="fc-selected-panel" role="status">
+                  <span>{L(locale, "已选数据点", "Selected point")} <strong>{selectedBucket.label}</strong></span>
+                  <Badge tone={selectedBucket.status === "collected" ? "success" : selectedBucket.status === "partial" ? "warn" : "muted"}>
+                    {selectedBucket.status === "collected" ? L(locale, "已采集", "Collected") : selectedBucket.status === "partial" ? L(locale, "部分采集", "Partially collected") : L(locale, "未采集", "Not collected")}
+                  </Badge>
+                  {selectedBucket.status !== "uncollected" ? (
+                    <>
+                      <span>{labelFor(METRIC_LABELS, "pv", locale)} <strong>{fmtNum(selectedBucket.pv)}</strong></span>
+                      <span>{labelFor(METRIC_LABELS, "uv", locale)} <strong>{fmtNum(selectedBucket.uv)}</strong></span>
+                      <span>{L(locale, "原始使用", "Raw usage")} <strong>{fmtNum(selectedBucket.rawUsage)}</strong></span>
+                      <span>{L(locale, "有效使用", "Effective usage")} <strong>{fmtNum(selectedBucket.effectiveUsage)}</strong></span>
+                      <span>{bySource ? L(locale, "有效网页复制", "Effective web copies") : L(locale, "网页复制", "Web copies")} <strong>{fmtNum(bySource ? selectedBucket.webEffective : selectedBucket.webCopies)}</strong></span>
+                      <span>{bySource ? L(locale, "有效 MCP 获取", "Effective MCP fetches") : L(locale, "MCP 获取", "MCP fetches")} <strong>{fmtNum(bySource ? selectedBucket.mcpEffective : selectedBucket.mcpGets)}</strong></span>
+                      <span>{L(locale, "新增用户", "New users")} <strong>{fmtNum(selectedBucket.newUsers)}</strong></span>
+                    </>
+                  ) : (
+                    <span>{L(locale, "该时段明细未采集", "Details were not collected in this period")}</span>
+                  )}
+                </div>
+              ) : (
+                <Note>{bySource
+                  ? L(locale, "柱高表示该时段的有效使用总次数。点击柱子或按回车查看明细。", "Each column shows total effective usage. Click a column or press Enter for details.")
+                  : L(locale, "可多选指标进行对比。点击数据点或按回车查看详情。", "Select metrics to compare. Click a point or press Enter for details.")}</Note>
+              )}
+            </>
+          )}
+        </Card>
+        <Card
+          className="fc-live"
+          title={L(locale, "实时数据", "Live activity")}
+          action={
+            realtime.error ? <Badge tone="warn">{L(locale, "更新失败", "Update failed")}</Badge> :
+            realtime.data ? <Badge tone="success"><span className="fc-badge-dot" />{fmtDateTime(realtime.data.generatedAt).slice(-8)}</Badge> : null
+          }
+        >
+          {!realtime.data ? (
+            realtime.error ? <AdminErrorState error={realtime.error} onRetry={realtime.reload} locale={locale} /> : <div className="fc-skeleton fc-skeleton-block" />
+          ) : (
+            <>
+              <div className="fc-live-visitors">
+                <span>{L(locale, "最近 5 分钟活跃访客", "Active visitors in the last 5 minutes")}</span>
+                <strong>{fmtNum(realtime.data.activeVisitors5m)}</strong>
               </div>
-            ) : (
-              <Note>{L(locale, "悬停查看数值，点击或按回车选中数据点；多选指标可叠加对比。", "Hover for values, then click or press Enter to select a point. Select several metrics to compare them.")}</Note>
-            )}
-          </>
-        )}
-      </Card>
-
-      <Card
-        title={L(locale, "实时数据", "Realtime")}
-        subtitle={L(locale, "每 45 秒刷新，页面不可见时暂停轮询", "Refreshes every 45 seconds and pauses while the tab is hidden")}
-        action={
-          <span className="fc-row">
-            {realtime.error ? <Badge tone="warn">{L(locale, "实时接口暂时不可用", "Realtime API unavailable")}</Badge> : <Badge tone="accent"><span className="fc-badge-dot" />{L(locale, "实时", "Live")}</Badge>}
-            {realtime.data ? <span className="fc-small fc-muted">{fmtDateTime(realtime.data.generatedAt)}</span> : null}
-          </span>
-        }
-      >
-        {!realtime.data ? (
-          <EmptyState>{realtime.error ? L(locale, "无法读取实时数据，稍后会自动重试。", "Realtime data is unavailable. It will retry automatically.") : L(locale, "正在读取实时数据", "Loading realtime data")}</EmptyState>
-        ) : (
-          <div className="fc-info-grid" style={{ marginBottom: 14 }}>
-            <div className="fc-info-cell"><div className="label">{L(locale, "最近 5 分钟活跃访客", "Active visitors, 5 min")}</div><div className="value">{fmtNum(realtime.data.activeVisitors5m)}</div></div>
-            <div className="fc-info-cell"><div className="label">{L(locale, "最近 30 分钟访问量", "Page views, 30 min")}</div><div className="value">{fmtNum(realtime.data.pv30m)}</div></div>
-            <div className="fc-info-cell"><div className="label">{L(locale, "最近 30 分钟网页复制", "Web copies, 30 min")}</div><div className="value">{fmtNum(realtime.data.webCopies30m)}</div></div>
-            <div className="fc-info-cell"><div className="label">{L(locale, "最近 30 分钟 MCP 获取", "MCP fetches, 30 min")}</div><div className="value">{fmtNum(realtime.data.mcpGets30m)}</div></div>
-          </div>
-        )}
-      </Card>
+              <div className="fc-live-window">{L(locale, "最近 30 分钟", "Last 30 minutes")}</div>
+              <dl className="fc-live-list">
+                <div><dt><Icon name="pages" />{labelFor(METRIC_LABELS, "pv", locale)}</dt><dd>{fmtNum(realtime.data.pv30m)}</dd></div>
+                <div><dt><Icon name="usage" />{labelFor(METRIC_LABELS, "webCopies", locale)}</dt><dd>{fmtNum(realtime.data.webCopies30m)}</dd></div>
+                <div><dt><Icon name="mcp" />{labelFor(METRIC_LABELS, "mcpGets", locale)}</dt><dd>{fmtNum(realtime.data.mcpGets30m)}</dd></div>
+              </dl>
+              <div className="fc-live-foot">
+                <Note>{L(locale, "每 45 秒自动刷新", "Refreshes every 45 seconds")}</Note>
+                <a className="fc-link fc-small" href="#recent">{L(locale, "最近记录", "Recent usage")}</a>
+              </div>
+            </>
+          )}
+        </Card>
+      </div>
 
       <div className="fc-grid fc-grid-2">
         <Card
           title={L(locale, "热门动效组件", "Top effects")}
           subtitle={L(locale, "按有效使用次数排序，点击进入组件详情", "Ranked by effective usage. Open a row for details.")}
-          action={<Link className="fc-link fc-small" href="/admin/effects">{L(locale, "全部组件", "All effects")}</Link>}
+          action={<Link className="fc-link fc-small" href={filter.href("/admin/effects")}>{L(locale, "全部组件", "All effects")}</Link>}
         >
           {!effects.data ? (
             effects.error ? <EmptyState>{L(locale, "排行暂时无法加载", "Rankings are unavailable")}</EmptyState> : <div className="fc-skeleton fc-skeleton-block" />
@@ -362,7 +345,7 @@ export function OverviewView() {
                 key: item.slug,
                 label: adminEffectName(item.slug, locale),
                 value: item.value,
-                href: "/admin/effects/" + item.slug,
+                href: filter.href("/admin/effects/" + item.slug),
               }))}
               color="var(--ad-blue)"
               emptyLabel={L(locale, "所选范围内暂无组件使用记录", "No effect usage in this range")}
@@ -370,15 +353,10 @@ export function OverviewView() {
           )}
         </Card>
 
-        <Card title={L(locale, "使用来源分布", "Usage by source")} subtitle={L(locale, "网页复制与 MCP 获取分别统计", "Web copies and MCP fetches are counted separately")}>
-          <BarList
-            items={[
-              { key: "web", label: labelFor(SOURCE_LABELS, "web", locale), value: m.webRaw, secondary: L(locale, "有效 " + fmtNum(m.webEffective), "Effective " + fmtNum(m.webEffective)) },
-              { key: "mcp", label: labelFor(SOURCE_LABELS, "mcp", locale), value: m.mcpRaw, secondary: L(locale, "有效 " + fmtNum(m.mcpEffective), "Effective " + fmtNum(m.mcpEffective)) },
-            ]}
-            color="var(--ad-teal)"
-            emptyLabel={L(locale, "暂无来源数据", "No source data")}
-          />
+        <UsageSplitCard
+          title={L(locale, "使用来源分布", "Usage by source")}
+          groups={[sourceGroup(SOURCES[0]), sourceGroup(SOURCES[1])]}
+        >
           <div className="fc-details">
             <div className="fc-metrics-line">
               <span>{L(locale, "原始合计", "Raw total")} <strong>{fmtNum(m.rawUsage)}</strong></span>
@@ -387,12 +365,12 @@ export function OverviewView() {
             </div>
             <Note>{L(locale, "重复率 =（原始次数 - 有效次数）/ 原始次数。缺少可靠身份的事件只计入原始次数。", "Repeat rate = (raw - effective) / raw. Events without a reliable identity count toward raw only.")}</Note>
           </div>
-        </Card>
+        </UsageSplitCard>
 
         <Card
           title={L(locale, "来源地区", "Top regions")}
           subtitle={L(locale, "按页面访问量排序，离线 IP 库近似识别", "Ranked by page views, estimated with a local offline IP database")}
-          action={<Link className="fc-link fc-small" href="/admin/regions">{L(locale, "地域分析", "Regions")}</Link>}
+          action={<Link className="fc-link fc-small" href={filter.href("/admin/regions")}>{L(locale, "地域分析", "Regions")}</Link>}
         >
           {!regions.data ? (
             regions.error ? <EmptyState>{L(locale, "地区数据暂时无法加载", "Region data is unavailable")}</EmptyState> : <div className="fc-skeleton fc-skeleton-block" />
@@ -433,12 +411,48 @@ export function OverviewView() {
       </div>
 
       <Card
+        title={L(locale, "今日与累计数据", "Today and all time")}
+        subtitle={L(locale, "按北京时间统计，不受顶部日期范围影响", "Uses Beijing time, independent of the date filter")}
+        action={
+          <div className="fc-seg" role="group" aria-label={L(locale, "统计时段", "Summary period")}>
+            <button type="button" className="fc-seg-btn" aria-pressed={!showTotals} onClick={() => setShowTotals(false)}>{L(locale, "今日概况", "Today")}</button>
+            <button type="button" className="fc-seg-btn" aria-pressed={showTotals} onClick={() => setShowTotals(true)}>{L(locale, "累计数据", "All time")}</button>
+          </div>
+        }
+      >
+        {showTotals ? (
+          <div className="fc-grid-kpi">
+            <KpiCard label={L(locale, "累计原始使用", "Cumulative raw usage")} value={fmtNum(cum.rawUsage)} locale={locale} hint={L(locale, "网页 " + fmtNum(cum.webRaw) + " · MCP " + fmtNum(cum.mcpRaw), "Web " + fmtNum(cum.webRaw) + " · MCP " + fmtNum(cum.mcpRaw))} />
+            <KpiCard label={L(locale, "累计有效使用", "Cumulative effective usage")} value={fmtNum(cum.effectiveUsage)} locale={locale} hint={L(locale, "网页 " + fmtNum(cum.webEffective) + " · MCP " + fmtNum(cum.mcpEffective), "Web " + fmtNum(cum.webEffective) + " · MCP " + fmtNum(cum.mcpEffective))} />
+            <KpiCard label={L(locale, "网页复制（累计）", "Web copies (total)")} value={fmtNum(cum.webRaw)} locale={locale} hint={L(locale, "有效 " + fmtNum(cum.webEffective), "Effective " + fmtNum(cum.webEffective))} />
+            <KpiCard label={L(locale, "MCP 获取（累计）", "MCP fetches (total)")} value={fmtNum(cum.mcpRaw)} locale={locale} hint={L(locale, "有效 " + fmtNum(cum.mcpEffective), "Effective " + fmtNum(cum.mcpEffective))} />
+            <KpiCard label={L(locale, "注册用户总数", "Registered users")} value={fmtNum(cum.users)} locale={locale} hint={L(locale, "今日新增 " + fmtNum(today.newUsers), "Today +" + fmtNum(today.newUsers))} />
+            <KpiCard label={L(locale, "收藏总数", "Favorites")} value={fmtNum(cum.favorites)} locale={locale} hint={L(locale, "今日新增 " + fmtNum(today.favoritesAdded), "Today +" + fmtNum(today.favoritesAdded))} />
+            <KpiCard label={L(locale, "点赞总数", "Likes")} value={fmtNum(cum.likes)} locale={locale} hint={L(locale, "今日新增 " + fmtNum(today.likesAdded), "Today +" + fmtNum(today.likesAdded))} />
+            <KpiCard label={L(locale, "已发布组件", "Published effects")} value={fmtNum(cum.effects)} locale={locale} hint={L(locale, "来自当前线上注册表", "From the live registry")} />
+          </div>
+        ) : (
+          <div className="fc-info-grid">
+            <div className="fc-info-cell"><div className="label">{L(locale, "今日浏览量 PV", "Today PV")}</div><div className="value">{fmtNum(today.pv)}</div></div>
+            <div className="fc-info-cell"><div className="label">{L(locale, "今日独立访客 UV", "Today UV")}</div><div className="value">{fmtNum(today.uv)}</div></div>
+            <div className="fc-info-cell"><div className="label">{L(locale, "今日原始使用", "Today raw usage")}</div><div className="value">{fmtNum(today.rawUsage)}</div></div>
+            <div className="fc-info-cell"><div className="label">{L(locale, "今日有效使用", "Today effective usage")}</div><div className="value">{fmtNum(today.effectiveUsage)}</div></div>
+            <div className="fc-info-cell"><div className="label">{L(locale, "今日网页复制", "Today web copies")}</div><div className="value">{fmtNum(today.webRaw)}</div></div>
+            <div className="fc-info-cell"><div className="label">{L(locale, "今日 MCP 获取", "Today MCP fetches")}</div><div className="value">{fmtNum(today.mcpRaw)}</div></div>
+            <div className="fc-info-cell"><div className="label">{L(locale, "今日新增用户", "New users today")}</div><div className="value">{fmtNum(today.newUsers)}</div></div>
+            <div className="fc-info-cell"><div className="label">{L(locale, "今日新增收藏 / 点赞", "Favorites / likes today")}</div><div className="value">{fmtNum(today.favoritesAdded)} / {fmtNum(today.likesAdded)}</div></div>
+          </div>
+        )}
+      </Card>
+
+      <Card
+        id="recent"
         title={L(locale, "最近使用记录", "Recent usage")}
         subtitle={L(locale, "最新发生的网页复制与 MCP 获取，包含未计入有效次数的重复事件", "Newest web copies and MCP fetches, including repeats excluded from effective usage")}
-        action={<Link className="fc-link fc-small" href="/admin/usage">{L(locale, "查看全部记录", "Open usage log")}</Link>}
+        action={<Link className="fc-link fc-small" href={filter.href("/admin/usage")}>{L(locale, "查看全部记录", "Open usage log")}</Link>}
       >
         {!realtime.data ? (
-          <EmptyState>{L(locale, "正在读取最近使用记录", "Loading recent usage")}</EmptyState>
+          <EmptyState>{realtime.error ? L(locale, "暂时无法加载，稍后会自动重试。", "Recent usage is unavailable. We’ll retry shortly.") : L(locale, "正在读取最近使用记录", "Loading recent usage")}</EmptyState>
         ) : realtime.data.recent.length === 0 ? (
           <EmptyState>{L(locale, "还没有使用明细。上线后发生的网页复制和 MCP 获取会显示在这里。", "No usage details yet. Web copies and MCP fetches recorded after launch will appear here.")}</EmptyState>
         ) : (

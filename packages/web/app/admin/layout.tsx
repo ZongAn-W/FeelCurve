@@ -30,20 +30,20 @@ export default async function AdminRootLayout({ children }: Readonly<{ children:
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body className="fc-admin-body">
-        <Providers>
-          <Suspense
-            fallback={
-              <div className="fc-admin-gate">
-                <div className="fc-splash">
-                  <div className="fc-spinner" aria-hidden="true" />
-                  <div className="fc-splash-brand">FeelCurve Admin</div>
-                </div>
+        <Suspense
+          fallback={
+            <div className="fc-admin-gate">
+              <div className="fc-splash">
+                <div className="fc-spinner" aria-hidden="true" />
+                <div className="fc-splash-brand">FeelCurve Admin</div>
               </div>
-            }
-          >
+            </div>
+          }
+        >
+          <Providers>
             <AdminShell>{children}</AdminShell>
-          </Suspense>
-        </Providers>
+          </Providers>
+        </Suspense>
       </body>
     </html>
   );

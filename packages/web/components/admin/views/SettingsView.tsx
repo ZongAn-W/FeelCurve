@@ -121,12 +121,12 @@ export function SettingsView() {
           ) : data ? (
             <>
               <div className="fc-info-grid">
-                <div className="fc-info-cell"><div className="label">{L(locale, "明细统计正式起始（最早事件）", "Detail tracking start (first event)")}</div><div className="value" style={{ fontSize: 13, whiteSpace: "nowrap" }}>{fmtDateTime(data.starts.trackingStartAt)}</div></div>
-                <div className="fc-info-cell"><div className="label">{L(locale, "使用事件起始", "Usage events since")}</div><div className="value" style={{ fontSize: 13, whiteSpace: "nowrap" }}>{fmtDateTime(data.starts.usageDetailStartAt)}</div></div>
-                <div className="fc-info-cell"><div className="label">{L(locale, "页面访问起始", "Page views since")}</div><div className="value" style={{ fontSize: 13, whiteSpace: "nowrap" }}>{fmtDateTime(data.starts.pageViewDetailStartAt)}</div></div>
-                <div className="fc-info-cell"><div className="label">{L(locale, "MCP 调用起始", "MCP calls since")}</div><div className="value" style={{ fontSize: 13, whiteSpace: "nowrap" }}>{fmtDateTime(data.starts.mcpCallDetailStartAt)}</div></div>
-                <div className="fc-info-cell"><div className="label">{L(locale, "最早账号注册时间", "First account registered")}</div><div className="value" style={{ fontSize: 13, whiteSpace: "nowrap" }}>{fmtDateTime(data.starts.registeredSince)}</div></div>
-                <div className="fc-info-cell"><div className="label">{L(locale, "数据库大小（SQLite）", "Database size (SQLite)")}</div><div className="value" style={{ fontSize: 13, whiteSpace: "nowrap" }}>{fmtBytes(data.database.sizeBytes)}</div></div>
+                <div className="fc-info-cell"><div className="label">{L(locale, "明细统计正式起始（最早事件）", "Detail tracking start (first event)")}</div><div className="value" style={{ fontSize: 13 }}>{fmtDateTime(data.starts.trackingStartAt)}</div></div>
+                <div className="fc-info-cell"><div className="label">{L(locale, "使用事件起始", "Usage events since")}</div><div className="value" style={{ fontSize: 13 }}>{fmtDateTime(data.starts.usageDetailStartAt)}</div></div>
+                <div className="fc-info-cell"><div className="label">{L(locale, "页面访问起始", "Page views since")}</div><div className="value" style={{ fontSize: 13 }}>{fmtDateTime(data.starts.pageViewDetailStartAt)}</div></div>
+                <div className="fc-info-cell"><div className="label">{L(locale, "MCP 调用起始", "MCP calls since")}</div><div className="value" style={{ fontSize: 13 }}>{fmtDateTime(data.starts.mcpCallDetailStartAt)}</div></div>
+                <div className="fc-info-cell"><div className="label">{L(locale, "最早账号注册时间", "First account registered")}</div><div className="value" style={{ fontSize: 13 }}>{fmtDateTime(data.starts.registeredSince)}</div></div>
+                <div className="fc-info-cell"><div className="label">{L(locale, "数据库大小（SQLite）", "Database size (SQLite)")}</div><div className="value" style={{ fontSize: 13 }}>{fmtBytes(data.database.sizeBytes)}</div></div>
               </div>
               <div className="fc-table-wrap fc-mt">
                 <table className="fc-table fc-mini-table">

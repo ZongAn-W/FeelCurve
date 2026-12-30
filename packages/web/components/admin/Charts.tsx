@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { fmtCompact, fmtNum } from "@/lib/admin-format";
+import Link from "next/link";
+import { fmtCompact, fmtNum, fmtRatio } from "@/lib/admin-format";
 
 export type ChartSeries = { key: string; label: string; color: string; values: (number | null)[] };
 
@@ -24,7 +25,7 @@ function niceMax(value: number): number {
   if (value <= 5) return Math.max(1, Math.ceil(value));
   const magnitude = Math.pow(10, Math.floor(Math.log10(value)));
   const normalized = value / magnitude;
-  const step = normalized <= 1 ? 1 : normalized <= 2 ? 2 : normalized <= 2.5 ? 2.5 : normalized <= 5 ? 5 : 10;
+  const step = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 7.5, 10].find((tick) => tick >= normalized) ?? 10;
   return step * magnitude;
 }
 
@@ -34,7 +35,7 @@ function shortTick(label: string): string {
   return label;
 }
 
-type LineChartProps = {
+type TrendChartProps = {
   labels: string[];
   series: ChartSeries[];
   statuses?: string[];
@@ -45,15 +46,18 @@ type LineChartProps = {
   emptyLabel: string;
   uncollectedLabel: string;
   ariaLabel?: string;
+  hideLegend?: boolean;
+  stackedColumns?: { totalLabel: string };
 };
 
-export function LineChart({
+export function TrendChart({
   labels, series, statuses, height = 260, formatValue = fmtNum, onSelect, selectedIndex = null,
-  emptyLabel, uncollectedLabel, ariaLabel,
-}: LineChartProps) {
+  emptyLabel, uncollectedLabel, ariaLabel, hideLegend = false, stackedColumns,
+}: TrendChartProps) {
   const { ref, width } = useContainerWidth<HTMLDivElement>();
   const [hover, setHover] = useState<number | null>(null);
-  const margin = { top: 14, right: 14, bottom: 28, left: 46 };
+  const hourly = labels.some((label) => label.includes(" "));
+  const margin = { top: 14, right: hourly ? 40 : 20, bottom: 28, left: 46 };
   const plotW = Math.max(40, width - margin.left - margin.right);
   const plotH = Math.max(40, height - margin.top - margin.bottom);
   const count = labels.length;
@@ -65,22 +69,29 @@ export function LineChart({
   );
   const flatValues = values.flat().filter((value): value is number => value !== null);
   const hasValues = flatValues.length > 0;
-  const yMax = hasValues ? niceMax(Math.max(...flatValues)) : 4;
-  const xOf = (index: number) => count <= 1 ? margin.left + plotW / 2 : margin.left + (index * plotW) / (count - 1);
+  const totals = stackedColumns ? labels.map((_, i) => values.reduce((sum, row) => sum + (row[i] ?? 0), 0)) : null;
+  const peak = hasValues ? Math.max(...(totals ?? flatValues)) : 4;
+  const step = niceMax(peak / 4);
+  const divisions = Math.max(1, Math.ceil(peak / step));
+  const yMax = step * divisions;
+  const bandWidth = plotW / Math.max(1, count);
+  const columnWidth = Math.min(54, bandWidth * (bandWidth < 5 ? 1 : 0.68));
+  const xOf = (index: number) => {
+    if (stackedColumns || count <= 1) return margin.left + (index + 0.5) * bandWidth;
+    return margin.left + (index * plotW) / (count - 1);
+  };
   const yOf = (value: number) => margin.top + plotH - (value / yMax) * plotH;
-  const bandWidth = count <= 1 ? plotW : Math.max(2, plotW / count);
-  const yTicks = [0, 0.25, 0.5, 0.75, 1].map((fraction) => fraction * yMax);
-  const xTickStep = Math.max(1, Math.ceil(count / Math.max(2, Math.floor(plotW / 74))));
-  const xTickIndexes: number[] = [];
-  for (let i = 0; i < count; i += xTickStep) xTickIndexes.push(i);
-  if (count > 0 && xTickIndexes[xTickIndexes.length - 1] !== count - 1) xTickIndexes.push(count - 1);
+  const yTicks = Array.from({ length: divisions + 1 }, (_, i) => i * step);
+  const tickCount = Math.min(count, Math.max(2, Math.floor(plotW / (hourly ? 86 : 56)) + 1));
+  const xTickIndexes = Array.from({ length: tickCount }, (_, i) => Math.round(i * (count - 1) / Math.max(1, tickCount - 1)));
   const active = hover ?? selectedIndex;
 
   function indexFromPointer(event: React.MouseEvent<SVGSVGElement>): number {
     const rect = event.currentTarget.getBoundingClientRect();
     const x = event.clientX - rect.left - margin.left;
     if (count <= 1) return 0;
-    return Math.max(0, Math.min(count - 1, Math.round((x / plotW) * (count - 1))));
+    const index = stackedColumns ? Math.floor(x / bandWidth) : Math.round((x / plotW) * (count - 1));
+    return Math.max(0, Math.min(count - 1, index));
   }
 
   function pathsFor(seriesIndex: number): string[] {
@@ -103,14 +114,16 @@ export function LineChart({
 
   return (
     <div className="fc-chart" ref={ref}>
-      <div className="fc-chart-legend" aria-hidden={series.length === 0}>
-        {series.map((item) => (
-          <span key={item.key} className="fc-legend-item">
-            <span className="fc-legend-swatch" style={{ background: item.color }} />
-            {item.label}
-          </span>
-        ))}
-      </div>
+      {!hideLegend && (
+        <div className="fc-chart-legend" aria-hidden={series.length === 0}>
+          {series.map((item) => (
+            <span key={item.key} className="fc-legend-item">
+              <span className="fc-legend-swatch" style={{ background: item.color }} />
+              {item.label}
+            </span>
+          ))}
+        </div>
+      )}
       <div className="fc-chart-canvas" style={{ height }}>
         {count === 0 ? (
           <div className="fc-chart-empty">{emptyLabel}</div>
@@ -126,6 +139,7 @@ export function LineChart({
               className="fc-chart-svg"
               onPointerMove={(event) => setHover(indexFromPointer(event))}
               onPointerLeave={() => setHover(null)}
+              onBlur={() => setHover(null)}
               onClick={(event) => {
                 if (!onSelect) return;
                 const idx = indexFromPointer(event);
@@ -142,7 +156,6 @@ export function LineChart({
                 const base = hover ?? selectedIndex ?? 0;
                 const next = Math.max(0, Math.min(count - 1, base + (event.key === "ArrowRight" ? 1 : -1)));
                 setHover(next);
-                onSelect?.(next);
               }}
             >
               {labels.map((_, index) =>
@@ -182,14 +195,30 @@ export function LineChart({
                   className="fc-chart-selected"
                 />
               ) : null}
-              {hasValues && series.map((item, seriesIndex) => (
+              {hasValues && stackedColumns && labels.map((_, index) => {
+                if (isMissing(index)) return null;
+                let base = 0;
+                return (
+                  <g key={index} opacity={active == null || active === index ? 1 : 0.5}>
+                    {series.map((item, seriesIndex) => {
+                      const value = values[seriesIndex][index];
+                      if (!value) return null;
+                      const bottom = yOf(base);
+                      base += value;
+                      const top = yOf(base);
+                      return <rect key={item.key} x={xOf(index) - columnWidth / 2} y={top} width={columnWidth} height={bottom - top} fill={item.color} />;
+                    })}
+                  </g>
+                );
+              })}
+              {hasValues && !stackedColumns && series.map((item, seriesIndex) => (
                 <g key={item.key}>
                   {pathsFor(seriesIndex).map((d, pathIndex) => (
                     <path key={pathIndex} d={d} fill="none" stroke={item.color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
                   ))}
                   {values[seriesIndex].map((value, index) =>
-                    value !== null && (count === 1 || (active === index)) ? (
-                      <circle key={index} cx={xOf(index)} cy={yOf(value)} r={active === index ? 3.6 : 2.4} fill={item.color} stroke="var(--surface)" strokeWidth={1.5} />
+                    value !== null && (count <= 14 || active === index || (values[seriesIndex][index - 1] == null && values[seriesIndex][index + 1] == null)) ? (
+                      <circle key={index} cx={xOf(index)} cy={yOf(value)} r={active === index ? 4.6 : 3.2} fill={item.color} stroke="var(--surface)" strokeWidth={1.5} />
                     ) : null,
                   )}
                 </g>
@@ -202,16 +231,22 @@ export function LineChart({
               ) : null}
             </svg>
             {!hasValues ? <div className="fc-chart-empty fc-chart-empty-float">{emptyLabel}</div> : null}
-            {typeof active === "number" && active >= 0 && active < count ? (
+            {hover !== null && hover >= 0 && hover < count ? (
               <div
                 className="fc-chart-tooltip"
-                style={{ left: Math.max(96, Math.min(width - 96, xOf(active))), top: 6 }}
+                style={{ left: Math.max(0, Math.min(width - 204, xOf(hover) + (xOf(hover) > width / 2 ? -216 : 12))), top: 6 }}
                 role="status"
               >
-                <div className="fc-tooltip-title">{labels[active]}</div>
-                {isMissing(active) ? <div className="fc-tooltip-note">{uncollectedLabel}</div> : null}
-                {!isMissing(active) && series.map((item, seriesIndex) => {
-                  const value = values[seriesIndex][active];
+                <div className="fc-tooltip-title">{labels[hover]}</div>
+                {isMissing(hover) ? <div className="fc-tooltip-note">{uncollectedLabel}</div> : null}
+                {!isMissing(hover) && stackedColumns && totals && (
+                  <div className="fc-tooltip-row">
+                    <span className="fc-tooltip-label">{stackedColumns.totalLabel}</span>
+                    <strong className="fc-tooltip-value">{formatValue(totals[hover])}</strong>
+                  </div>
+                )}
+                {!isMissing(hover) && series.map((item, seriesIndex) => {
+                  const value = values[seriesIndex][hover];
                   return (
                     <div key={item.key} className="fc-tooltip-row">
                       <span className="fc-legend-swatch" style={{ background: item.color }} />
@@ -229,21 +264,55 @@ export function LineChart({
   );
 }
 
+export const LineChart = TrendChart;
+
+type Slice = { label: string; value: number; color: string };
+
+export function SplitChart({ items, totalLabel, emptyLabel }: {
+  items: [Slice, Slice];
+  totalLabel: string;
+  emptyLabel: string;
+}) {
+  const [first, second] = items;
+  const total = first.value + second.value;
+  if (!total) return <div className="fc-empty">{emptyLabel}</div>;
+  const split = (first.value / total) * 100;
+  return (
+    <div className="fc-split">
+      <div className="fc-split-ring" style={{ background: `conic-gradient(${first.color} ${split}%, ${second.color} 0)` }}>
+        <div className="fc-split-total">
+          <strong title={fmtNum(total)}>{fmtCompact(total)}</strong>
+          <span>{totalLabel}</span>
+        </div>
+      </div>
+      <dl className="fc-split-legend">
+        {items.map((item) => (
+          <div key={item.label}>
+            <dt className="fc-legend-item">
+              <span className="fc-legend-swatch" style={{ background: item.color }} aria-hidden="true" />
+              {item.label}
+            </dt>
+            <dd><strong>{fmtNum(item.value)}</strong> {fmtRatio(item.value / total)}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
 export function Sparkline({ values, color = "var(--accent)", height = 34 }: { values: (number | null)[]; color?: string; height?: number }) {
   const width = 120;
-  const points = values.map((value, index) => ({ value, index })).filter((item): item is { value: number; index: number } => item.value !== null);
-  if (points.length === 0) return <svg width={width} height={height} aria-hidden="true" className="fc-sparkline" />;
-  const max = Math.max(1, ...points.map((item) => item.value));
-  const stepX = points.length > 1 ? (width - 4) / (values.length - 1) : 0;
-  const coords = points.map((item) => {
-    const x = 2 + (values.length > 1 ? item.index * stepX : width / 2);
-    const y = height - 3 - (item.value / max) * (height - 6);
-    return [x, y] as const;
+  const max = Math.max(1, ...values.map((value) => value ?? 0));
+  const step = (width - 6) / Math.max(1, values.length - 1);
+  const points = values.map((value, i) => value === null ? null : {
+    x: values.length === 1 ? width / 2 : 3 + i * step,
+    y: height - 3 - (value / max) * (height - 6),
   });
-  const d = coords.map(([x, y], index) => (index === 0 ? "M" : "L") + x.toFixed(1) + " " + y.toFixed(1)).join(" ");
+  const d = points.map((point, i) => point ? (points[i - 1] ? "L" : "M") + point.x.toFixed(1) + " " + point.y.toFixed(1) : "").join(" ");
   return (
     <svg width={width} height={height} viewBox={"0 0 " + width + " " + height} aria-hidden="true" className="fc-sparkline" preserveAspectRatio="none">
-      <path d={d} fill="none" stroke={color} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+      <path d={d} fill="none" stroke={color} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+      {points.map((point, i) => point && !points[i + 1] ? <circle key={i} cx={point.x} cy={point.y} r={3} fill={color} /> : null)}
     </svg>
   );
 }
@@ -284,7 +353,7 @@ export function BarList({
         if (item.href) {
           return (
             <li key={item.key}>
-              <a className="fc-barlist-row fc-barlist-link" href={item.href}>{content}</a>
+              <Link className="fc-barlist-row fc-barlist-link" href={item.href}>{content}</Link>
             </li>
           );
         }
@@ -322,9 +391,9 @@ export function ColumnChart({
   return (
     <div className="fc-colchart" style={{ height }}>
       {items.map((item) => (
-        <div key={item.key} className="fc-col" tabIndex={0} aria-label={item.label + ": " + formatValue(item.value)}>
+        <div key={item.key} className="fc-col" tabIndex={0} aria-label={[item.label, formatValue(item.value), item.secondary].filter(Boolean).join(", ")}>
           <div className="fc-col-bar-wrap">
-            <span className="fc-col-bar" style={{ height: Math.max(1, (item.value / max) * 100) + "%", background: color }} />
+            <span className="fc-col-bar" style={{ height: item.value > 0 ? Math.max(1, (item.value / max) * 100) + "%" : 0, background: color }} />
             <span className="fc-col-tip">
               {item.label} · {formatValue(item.value)}{item.secondary ? " · " + item.secondary : ""}
             </span>
