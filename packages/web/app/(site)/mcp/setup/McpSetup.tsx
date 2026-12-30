@@ -77,8 +77,18 @@ function Connect() {
       <div className={styles.heading}>
         <h2 id="connect">{mcp.title}</h2>
         <div className={styles.switch} role="group" aria-label={mcp.mode}>
-          <button type="button" aria-pressed={!manual} onClick={() => setManual(false)}>{mcp.agent}</button>
-          <button type="button" aria-pressed={manual} onClick={() => setManual(true)}>{mcp.manual}</button>
+          <button type="button" aria-pressed={!manual} onClick={() => setManual(false)}>
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M3 3.5A2.5 2.5 0 0 1 5.5 1H13v11h-7.5A2.5 2.5 0 0 0 3 14.5v-11Z" /><path d="M5.5 12A2.5 2.5 0 0 0 3 14.5m3.5-10H10" />
+            </svg>
+            {mcp.agent}
+          </button>
+          <button type="button" aria-pressed={manual} onClick={() => setManual(true)}>
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
+              <path d="M2 4h4m4 0h4M2 12h7m4 0h1" /><circle cx="8" cy="4" r="2" /><circle cx="11" cy="12" r="2" />
+            </svg>
+            {mcp.manual}
+          </button>
         </div>
       </div>
       <div className={styles.panel}>
@@ -164,7 +174,7 @@ export function McpSetup() {
       <main className={`shell ${styles.page}`}>
         <div className={styles.hero}>
           <div>
-            <h1>FeelCurve MCP</h1>
+            <h1>FeelCurve{" "}<span>MCP</span></h1>
             <p>{mcp.intro}</p>
             <ul className={styles.supported}>
               {clients.map(name => <li key={name}>{name}</li>)}
