@@ -228,6 +228,29 @@
   transform-origin: center;
 }
 
+/* Swap costly live demos for a quiet label while cards move between layouts. */
+.previewPlaceholder {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  border-radius: inherit;
+  background: inherit;
+  color: inherit;
+  font-size: clamp(15px, 1.5vw, 20px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-align: center;
+  pointer-events: none;
+}
+
+.preview[data-preview-frozen] > :not([data-preview-placeholder]) {
+  display: none !important;
+}
+
 /* Clean, centered scale adjustments where needed — no off-center skew */
 .preview[data-stage="spotlight-card"] .demo {
   transform: scale(calc(var(--preview-scale, 1) * 0.88));
@@ -668,19 +691,9 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .controls[data-moving] :is(.categories, .tools) {
-    display: contents;
-  }
-  .controls[data-moving] :is(.categories button, .search, .sortPicker) {
-    position: absolute;
-    top: 0;
-    left: 0;
-    will-change: transform;
-  }
   .categories button { justify-content: space-between; z-index: 1; }
   .sort { width: 100%; }
   .chevron { margin-left: auto; }
-  .controls[data-moving] .sortPicker { z-index: 1; }
   .list .card {
     transform-origin: top left;
     transition: none;
@@ -695,7 +708,7 @@
   .workbenchDirectory .directory {
     overscroll-behavior-y: contain;
   }
-  .controls.sidebarControls:not([data-moving]):not([data-folded]) .directorySlot {
+  .controls.sidebarControls .directorySlot {
     display: block;
     flex: none;
     overflow: clip;
@@ -714,7 +727,7 @@
     padding: 5px;
     background: var(--surface);
   }
-  .sidebarControls:not([data-moving]) .directory[data-fits] {
+  .sidebarControls .directory[data-fits] {
     overflow-y: hidden;
   }
   .directory a {
@@ -759,6 +772,7 @@
 .preview {
   height: auto;
   aspect-ratio: 4 / 3;
+  content-visibility: auto;
   border: 0;
   border-radius: 14px;
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.025);
