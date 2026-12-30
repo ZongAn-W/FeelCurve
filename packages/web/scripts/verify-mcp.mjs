@@ -148,8 +148,13 @@ async function connect(era) {
 async function exercise(client) {
   const call = (name, args, expect) => check(client, { name, arguments: args, expect });
   const prompt = (args, expect) => call("get_effect_prompt", args, expect);
-  for (const [query, target] of [["购物车数量", cart.slug], ["cart quantity", cart.slug], ["保存成功", "submit-button"], ["防误删", "hold-to-delete"]]) {
-    await call("search_effects", { query }, { total: 1, items: [{ slug: target }] });
+  const cartMatches = [cart.slug, "cart-updates"];
+  for (const [query, matches] of [
+    ["点赞动画", ["like-burst"]], ["heart animation", ["like-burst"]],
+    ["购物车数量", cartMatches], ["cart quantity", cartMatches],
+    ["保存成功", ["submit-button"]], ["防误删", ["hold-to-delete"]],
+  ]) {
+    await call("search_effects", { query }, { total: matches.length, items: matches.map(slug => ({ slug })) });
   }
   await call("search_effects", { query: marker }, { total: 0, items: [], nextOffset: null });
   const detail = await call("get_effect", { slug: "submit-button" }, {

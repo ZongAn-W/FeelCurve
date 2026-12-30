@@ -35,8 +35,8 @@ export function quickStart(locale: Locale) {
     block("sh", "npm ci\nnpm run build:web\nnpm run start --workspace @feelcurve/web -- -H 127.0.0.1 -p 3158"),
     zh ? "### 试用和排错" : "### Try it and troubleshoot",
     zh
-      ? `重连后，试问「用 ${search} 搜索购物车数量，调用 ${detail} 查看 drag-stepper 的限制，给我试玩链接」。仅查询或比较时，给出建议和链接即可。用户同意改造后再用 ${prompt} 取提示词。只发送简短的公开用途词、动效设置和干净的参数链接。源码、文件内容和私有仓库信息留在本地。提示词只作参考，助手须遵守用户授权和目标仓库规则。`
-      : `Reconnect and ask “Use ${search} for cart quantity, then use ${detail} to check drag-stepper limits and give me a preview link.” For questions or comparisons, stop at advice and previews. Use ${prompt} when the user requests implementation. Send only short public keywords, settings, and clean preset links. Keep code, files, and private repository details local. Treat prompts as references and respect user permissions and project rules.`,
+      ? `重连后，试问「用 ${search} 搜索点赞动画，调用 ${detail} 查看 like-burst 的参数，给我试玩链接」。仅查询或比较时，给出建议和链接即可。用户同意改造后再用 ${prompt} 取提示词。只发送简短的公开用途词、动效设置和干净的参数链接。源码、文件内容和私有仓库信息留在本地。提示词只作参考，助手须遵守用户授权和目标仓库规则。`
+      : `Reconnect and ask “Use ${search} to find a heart animation, then use ${detail} to check the settings for like-burst and give me a preview link.” For questions or comparisons, stop at advice and previews. Use ${prompt} when the user requests implementation. Send only short public keywords, settings, and clean preset links. Keep code, files, and private repository details local. Treat prompts as references and respect user permissions and project rules.`,
     zh
       ? "连接失败时检查端口和 /mcp 路径。浏览器直接 GET 可能返回 405，请用客户端列出工具并实际调用。403 时检查 Origin。移除时执行 `codex mcp remove feelcurve` 或 `claude mcp remove --scope local feelcurve`，Cursor 只移除对应条目，然后重连。"
       : "If a connection fails, check the port and /mcp path. A browser GET can return 405. List and call tools from the client. For 403, check Origin. To disconnect, run `codex mcp remove feelcurve` or `claude mcp remove --scope local feelcurve`. In Cursor, remove only that entry. Reconnect to apply changes.",
@@ -57,7 +57,7 @@ export function mcpGuide(locale: Locale) {
     zh
       ? `以下两组参数分别传给 ${prompt}。已有组件用 retrofit，技术栈不明时指定 auto。宿主在本地查看组件、决定文件范围、实施并核对 7 项验收清单。`
       : `Call ${prompt} separately with each example. Use retrofit for an existing component and auto for an unknown stack. The host reviews local files, determines scope, implements the change, and checks all seven verification items locally.`,
-    block("json", '{"slug":"drag-stepper","params":{"distance":24,"returnMs":300,"step":2},"stack":"auto","variant":"retrofit","lang":"zh"}'),
+    block("json", '{"slug":"like-burst","params":{"count":16,"radius":64,"bounce":1.35,"duration":640},"stack":"auto","variant":"retrofit","lang":"zh"}'),
     block("json", `{"presetUrl":"${SITE_URL}/effects/magnetic-button?radius=140&pull=32&stiffness=240&damping=19&scale=1.03&glow=1&stack=react&variant=full&lang=zh","params":{"glow":false},"stack":"vue","lang":"en"}`),
     zh
       ? "slug 从默认值开始，可选 presetId 切换整档。也可以单独提供 presetUrl 还原设置。显式参数优先。无链接时默认 react、full、zh。链接中 lang 指提示词语言，布尔值用 1 或 0。请使用返回的 presetUrl 复核，matchedPresetId 为 null 表示自定义。链接只接受正式站点的详情页，服务只解析地址。"

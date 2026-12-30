@@ -78,11 +78,11 @@ export function resolveRange(query: Record<string, unknown>): ResolvedRange {
     fromDay = parsedFrom;
     toDay = parsedTo;
     if (toDay < fromDay) throw new BadRequestException("INVALID_CUSTOM_RANGE");
+    toDay = Math.min(toDay, today);
+    fromDay = Math.min(fromDay, toDay);
     if (toDay - fromDay + 1 > MAX_CUSTOM_DAYS) throw new BadRequestException("RANGE_TOO_LONG");
     spanPrev(fromDay, toDay);
   }
-  if (toDay > today) toDay = today;
-  if (fromDay > toDay) fromDay = toDay;
   return {
     preset, fromDay, toDay, from: dayIso(fromDay), to: dayIso(toDay), days: toDay - fromDay + 1, isAll,
     prevFromDay: isAll ? null : prevFromDay, prevToDay: isAll ? null : prevToDay,
@@ -144,7 +144,7 @@ export function buildBuckets(fromDay: number, toDay: number, granularity: Granul
   const last = startOfBeijingMonth(toDay);
   while (day <= last) {
     const next = addMonthsToDay(day, 1);
-      buckets.push({ key: dayIso(day), startDay: day, startMs: dayStartUtc(day).getTime(), endMs: dayStartUtc(next).getTime() });
+    buckets.push({ key: dayIso(day), startDay: day, startMs: dayStartUtc(day).getTime(), endMs: dayStartUtc(next).getTime() });
     day = next;
   }
   return buckets;

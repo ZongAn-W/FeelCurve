@@ -46,7 +46,7 @@ export function RegionsView() {
     else params.set("range", filter.range);
     params.set("slug", slug);
     if (source !== "all") params.set("source", source);
-    if (country && country !== "unknown") params.set("country", country);
+    if (country) params.set("country", country);
     return "/admin/usage?" + params.toString();
   }
 
@@ -82,7 +82,7 @@ export function RegionsView() {
         ) : data && totals ? (
           <>
             <div className={"fc-grid-kpi" + (loading ? " fc-refreshing" : "")}>
-              <KpiCard label={L(locale, "地区访问量 PV", "Regional page views")} value={fmtNum(totals.pv)} hint={L(locale, "PageViewEvent", "PageViewEvent")} locale={locale} />
+              <KpiCard label={L(locale, "地区访问量 PV", "Regional page views")} value={fmtNum(totals.pv)} hint={L(locale, "来源筛选只影响使用次数", "Source filters apply to usage only")} locale={locale} />
               <KpiCard label={L(locale, "地区独立访客 UV", "Regional unique visitors")} value={fmtNum(totals.uv)} hint={L(locale, "范围内整体去重", "Distinct across the range")} locale={locale} />
               <KpiCard label={L(locale, "原始使用次数", "Raw usage")} value={fmtNum(totals.rawUsage)} hint={L(locale, "网页 " + fmtNum(totals.webRaw) + " · MCP " + fmtNum(totals.mcpRaw), "Web " + fmtNum(totals.webRaw) + " · MCP " + fmtNum(totals.mcpRaw))} locale={locale} />
               <KpiCard label={L(locale, "有效使用次数", "Effective usage")} value={fmtNum(totals.effectiveUsage)} hint={L(locale, "网页 " + fmtNum(totals.webEffective) + " · MCP " + fmtNum(totals.mcpEffective), "Web " + fmtNum(totals.webEffective) + " · MCP " + fmtNum(totals.mcpEffective))} locale={locale} />

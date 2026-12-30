@@ -55,21 +55,24 @@ export class UsageService {
     const range = resolveRange(query);
     const { sort, order } = parseSort(query, USAGE_SORTS, "occurredAt");
     const paging = parsePaging(query, 25, 100);
-    const [rows, total, effectiveCount] = await Promise.all([
+    const grouped = this.prisma.usageEvent.groupBy({ by: ["effective"], where, _count: { _all: true } });
+    const [rows, counts] = await this.prisma.$transaction([
       this.prisma.usageEvent.findMany({
         where,
         orderBy: [{ occurredAt: order }, { id: order }],
         skip: paging.skip,
         take: paging.take,
       }),
-      this.prisma.usageEvent.count({ where }),
-      this.prisma.usageEvent.count({ where: { ...where, effective: true } }),
+      grouped,
     ]);
+    const effectiveCount = counts.find((row) => row.effective)?._count._all ?? 0;
+    const excluded = counts.find((row) => !row.effective)?._count._all ?? 0;
+    const total = effectiveCount + excluded;
     return {
       range,
       rows: rows.map((row) => this.serialize(row)),
       total, page: paging.page, pageSize: paging.pageSize, totalPages: Math.ceil(total / paging.pageSize),
-      summary: { raw: total, effective: effectiveCount, duplicates: Math.max(0, total - effectiveCount) },
+      summary: { raw: total, effective: effectiveCount, duplicates: excluded },
       updatedAt: new Date().toISOString(),
     };
   }

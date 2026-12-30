@@ -1,4 +1,5 @@
-import { Controller, Get, Header, Param, Post, Put, Query, Res, UseGuards } from "@nestjs/common";
+import { Controller, Get, Header, Param, Post, Query, Res, UseGuards } from "@nestjs/common";
+import { assertKnownQuery } from "./range";
 import type { Response } from "express";
 import { AdminGuard } from "./admin.guard";
 import { AdminService } from "./admin.service";
@@ -52,10 +53,6 @@ export class AdminController {
   @Get("effects/:slug")
   @Header("Cache-Control", NO_STORE)
   effectDetail(@Param("slug") slug: string, @Query() query: Record<string, unknown>) {
-    if (!/^[a-z0-9-]{1,80}$/.test(slug)) {
-      // Fall through to service validation without embedding input in queries.
-      return this.effects.detail(slug, query);
-    }
     return this.effects.detail(slug, query);
   }
 
@@ -89,6 +86,12 @@ export class AdminController {
     return this.mcp.report(query);
   }
 
+  @Get("mcp/calls")
+  @Header("Cache-Control", NO_STORE)
+  mcpCalls(@Query() query: Record<string, unknown>) {
+    return this.mcp.calls(query);
+  }
+
   @Get("users/summary")
   @Header("Cache-Control", NO_STORE)
   usersSummary(@Query() query: Record<string, unknown>) {
@@ -97,13 +100,15 @@ export class AdminController {
 
   @Get("realtime")
   @Header("Cache-Control", NO_STORE)
-  realtime() {
+  realtime(@Query() query: Record<string, unknown>) {
+    assertKnownQuery(query, []);
     return this.admin.realtime();
   }
 
   @Get("system")
   @Header("Cache-Control", NO_STORE)
-  system() {
+  system(@Query() query: Record<string, unknown>) {
+    assertKnownQuery(query, []);
     return this.admin.system();
   }
 
@@ -156,5 +161,10 @@ export class AdminController {
   @Get("export/stacks")
   async exportStacks(@Query() query: Record<string, unknown>, @Res() res: Response) {
     await this.sendCsv(res, await this.exports.stacksCsv(query));
+  }
+
+  @Get("export/overview")
+  async exportOverview(@Query() query: Record<string, unknown>, @Res() res: Response) {
+    await this.sendCsv(res, await this.exports.overviewCsv(query));
   }
 }

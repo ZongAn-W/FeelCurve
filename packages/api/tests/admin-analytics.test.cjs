@@ -300,6 +300,13 @@ test('admin analytics: permissions, events, totals, history, exports', async (t)
   assert.equal(usageList.summary.effective, 2);
   const usageEffective = await (await adminGet('/admin/usage?range=all&slug=magnetic-button&source=mcp&effective=true&authenticated=false')).json();
   assert.equal(usageEffective.total, 2);
+  assert.deepEqual(usageEffective.summary, { raw: 2, effective: 2, duplicates: 0 });
+  const excluded = await (await adminGet('/admin/usage?source=web&effective=false&pageSize=1')).json();
+  assert.deepEqual(excluded.summary, { raw: 10, effective: 0, duplicates: 10 });
+  assert.equal(excluded.rows.length, 1);
+  assert.equal(excluded.rows[0].effective, false);
+  const noExcluded = await (await adminGet('/admin/usage?slug=elastic-slider&effective=false')).json();
+  assert.deepEqual(noExcluded.summary, { raw: 0, effective: 0, duplicates: 0 });
   const usageBadCountry = await adminGet('/admin/usage?country=usa');
   assert.equal(usageBadCountry.status, 400);
   const pages = await (await adminGet('/admin/pages?range=today')).json();
@@ -340,13 +347,24 @@ test('admin analytics: permissions, events, totals, history, exports', async (t)
   assert.equal(users.totals.totalUsers, 3);
   assert.equal(users.totals.newToday, 3);
   const stackPrefs = await (await adminGet('/admin/stacks?range=all&source=web')).json();
-  assert.ok(stackPrefs.stacks.some((row) => row.stack === 'react' && row.raw === 11));
+  assert.equal(stackPrefs.stacks.find((row) => row.stack === 'react').raw, 16);
+  const currentStacks = await (await adminGet('/admin/stacks?range=today&source=web')).json();
+  assert.equal(currentStacks.stacks.find((row) => row.stack === 'react').raw, 11);
+  const onlySearch = await (await adminGet('/admin/mcp/calls?tool=search_effects&success=false')).json();
+  assert.equal(onlySearch.total, 1);
+  assert.equal(onlySearch.rows[0].tool, 'search_effects');
+  assert.equal((await fetch(base + '/admin/mcp/calls')).status, 401);
+  assert.equal((await adminGet('/admin/mcp/calls', userCookie)).status, 403);
   const realtime = await (await adminGet('/admin/realtime')).json();
   assert.ok(typeof realtime.activeVisitors5m === 'number');
   const system = await (await adminGet('/admin/system')).json();
   assert.equal(system.counts.usageEvents, 16);
   assert.equal(system.retention.usageDetailDays, 90);
   assert.equal(system.retention.automaticPrune, false);
+  assert.equal(system.retention.lastRun, null);
+  assert.equal(Object.keys(system.retention.pendingPrune).length, 8);
+  assert.equal((await adminGet('/admin/system?invalid=yes')).status, 400);
+  assert.equal((await adminGet('/admin/realtime?invalid=yes')).status, 400);
   process.env.ANALYTICS_MAINTENANCE_SCHEDULED = 'true';
   const scheduledSystem = await (await adminGet('/admin/system')).json();
   delete process.env.ANALYTICS_MAINTENANCE_SCHEDULED;
@@ -419,4 +437,62 @@ test('admin analytics: permissions, events, totals, history, exports', async (t)
   assert.equal(ua.classifyOs(UA), 'windows');
   assert.equal(ua.classifyDevice(UA, 1280), 'desktop');
   assert.equal(ua.isAutomated('Mozilla/5.0 (compatible; Googlebot/2.1)'), true);
+
+  // 13. Keep the time of registration and distinguish a partial hour from future hours.
+  const today = time.beijingDay();
+  const yesterday = today - 1;
+  const instant = (day, hour) => new Date(time.dayStartUtc(day).getTime() + hour * 3600000 + 500);
+  for (const hour of [2, 13, 20]) {
+    await db.user.create({ data: { email: 'hour' + hour + '@example.invalid', createdAt: instant(yesterday, hour) } });
+  }
+  const { AdminService } = require('../dist/admin/admin.service');
+  const service = new AdminService(db);
+  const registered = await service.trends({ range: 'yesterday' });
+  assert.deepEqual(registered.buckets.flatMap((b, i) => b.newUsers ? [i, b.newUsers] : []), [2, 1, 13, 1, 20, 1]);
+  const now = instant(today, 17).getTime();
+  t.mock.method(Date, 'now', () => now);
+  const { resolveRange } = require('../dist/admin/range');
+  const clamped = resolveRange({ from: time.dayString(yesterday), to: time.dayString(today + 3) });
+  assert.equal(clamped.days, 2);
+  assert.equal(clamped.prevToDay - clamped.prevFromDay + 1, 2);
+  await db.pageViewEvent.updateMany({ data: { occurredAt: instant(today, 9) } });
+  const hourly = await service.trends({ range: 'today' });
+  assert.equal(hourly.buckets[17].status, 'partial');
+  assert.ok(hourly.buckets.slice(18).every((b) => b.status === 'uncollected'));
+  await db.visitSession.updateMany({ data: { lastActivityAt: new Date(now - 1000) } });
+  assert.equal((await service.realtime()).activeVisitors5m, 1);
+
+  // 14. A full archived period contributes additive counts once, even before
+  // deletion finishes. Never compare daily UV sums with a range-wide UV.
+  const lastOldDay = today - 90;
+  const summaries = Array.from({ length: 90 }, (_, i) => lastOldDay - i).flatMap((day) => [
+    { day, scope: 'rollup', metric: 'done', value: 1 },
+    { day, scope: 'overview', metric: 'complete', value: 1 },
+    { day, scope: 'overview', metric: 'mcpRaw', value: 2 },
+    { day, scope: 'overview', metric: 'mcpEffective', value: 1 },
+    { day, scope: 'traffic', metric: 'pv', value: 1 },
+    { day, scope: 'usage', metric: 'rawCopies', value: 3 },
+    { day, scope: 'usage', metric: 'effectiveCopies', value: 1 },
+  ]);
+  await db.dailyMetric.createMany({ data: summaries });
+  const previousPeriod = async () => (await service.overview({ range: '90d' })).previous;
+  const before = await previousPeriod();
+  assert.deepEqual([before.pv, before.uv, before.mcpRaw, before.rawUsage, before.effectiveUsage], [90, null, 180, 450, 180]);
+  await db.pageViewEvent.create({ data: {
+    day: lastOldDay, occurredAt: instant(lastOldDay, 2), visitorMarker: 'older', sessionId: 'older',
+    pagePath: '/', pageType: 'home', sourceChannel: 'direct', eventId: randomUUID(),
+  } });
+  await db.usageEvent.create({ data: {
+    day: lastOldDay, occurredAt: instant(lastOldDay, 3), source: 'mcp', slug: 'nav-indicator', stack: 'vue',
+    lang: 'zh', variant: 'compact', effective: true, dedupReason: 'first_use', eventId: randomUUID(),
+  } });
+  assert.deepEqual(await previousPeriod(), before);
+  const day = time.dayString(lastOldDay);
+  const saved = await service.trends({ from: day, to: day, granularity: 'day' });
+  assert.deepEqual([saved.buckets[0].pv, saved.buckets[0].rawUsage, saved.buckets[0].effectiveUsage], [1, 5, 2]);
+  await db.dailyMetric.deleteMany({ where: { day: lastOldDay - 1, scope: 'overview' } });
+  assert.equal((await previousPeriod()).effectiveUsage, null);
+  assert.equal((await previousPeriod()).pv, 90);
+  await db.dailyMetric.deleteMany({ where: { day: lastOldDay - 1, scope: 'rollup' } });
+  assert.equal((await previousPeriod()).pv, null);
 });

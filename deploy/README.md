@@ -43,7 +43,7 @@ PromptCopyWindow 按动效、身份和来源生成临时标记，记录最近计
 2. 在独立的 API 发布目录安装依赖、执行 `npx prisma generate` 与 `npm run build`。对生产库在事务中执行 `packages/api/prisma/changes/20261228_admin_analytics.sql`；该迁移只新增列、表和索引，不修改 `PromptCopy`、`PromptCopyDay`、`McpPromptUse` 的已有行。回退 API 目录时保留新表和新列。
 3. 重启 `feelcurve-api`。在 Nginx 的 HTTPS server 中为 `/api/admin/` 与 `/api/analytics/` 增加转发到 `127.0.0.1:3001` 的 location，保留 `X-Real-IP $remote_addr`；`/api/internal/` 不对外转发。修改后执行 `nginx -t` 再 reload，并保留配置备份。
 4. 更新 Web 并确认 `feelcurve-web` 的环境变量 `FEELCURVE_USAGE_PORT=3001`。MCP 协议调用、工具调用和页面访问分别上报到本机 API；上报失败不会影响页面、复制和 MCP 响应。
-5. 在 API 目录运行 `node scripts/admin-account.cjs create --email <独立登录邮箱> --out <仅当前用户可读的凭据文件>` 创建独立管理员。脚本生成 32 位随机密码，用 bcrypt 12 轮保存；凭据文件权限为 0600，目录为 0700。`reset-password --email <邮箱> --out <文件>` 重置密码并撤销旧会话，`disable`/`enable` 撤销或恢复管理员权限，`list` 只列出管理员账号。不要把凭据文件放进 Web 目录、发布包或 Git。
+5. 在 API 目录运行 `node scripts/admin-account.cjs create --email <独立登录邮箱> --out <仅当前用户可读的新文件>` 创建独立管理员。脚本生成 32 位随机密码，用 bcrypt 12 轮保存。凭据文件权限为 0600，新建目录为 0700。`reset-password --email <邮箱> --out <新文件>` 重置密码并撤销旧会话。脚本不会覆盖已有文件。`disable` 和 `enable` 撤销或恢复管理员权限，`list` 只列出管理员账号。不要把凭据文件放进 Web 目录、发布包或 Git。
 6. 管理员可在后台“系统设置”修改密码；修改后会话版本加一，其他浏览器里的旧会话立即失效。
 
 明细统计从迁移执行后收到的第一条事件开始，开始时间显示在后台概览与系统设置。更早的总量仍从 `PromptCopy` 与 `McpPromptUse` 读取，按总量减明细得到历史汇总；后台不会为历史总量生成事件，也不会把它们平摊到日期或地区。
@@ -52,7 +52,7 @@ PromptCopyWindow 按动效、身份和来源生成临时标记，记录最近计
 
 地区由 `ip2region` 离线库在 API 进程内换算，只使用 Nginx 传入的可信 `X-Real-IP`；私网、回环、保留地址和无法识别的前缀记为未知。统计表不保存原始 IP、完整 User-Agent 或带查询参数的来源地址。ip2region 数据随 npm 包发布，商用前需按项目方当前许可条款确认授权范围；离线库只适合近似省级和主要城市判断。
 
-明细保留策略为 90 天。`node scripts/analytics-maintenance.cjs` 只做只读统计；加 `--prune --yes` 才会在补齐并核对每日汇总后，分批清理超过 90 天的明细，不会删除 `PromptCopy`、`PromptCopyDay`、`PromptCopyWindow`、`McpPromptUse` 和每日汇总。后台的自动清理状态只读取 API 环境变量，安装定时维护的步骤见下节。
+明细按北京时间保留今天和此前 89 个自然日。`node scripts/analytics-maintenance.cjs` 只输出报告。加 `--prune --yes` 才会在补齐每日汇总、核对日期覆盖和到期注册分组人数后分批清理过期明细。清理保留 `PromptCopy`、`PromptCopyDay`、`PromptCopyWindow`、`McpPromptUse` 和每日汇总。后台分别显示定时任务配置与最近一次清理成功的时间。
 
 ### 统计维护与上线预检
 
@@ -63,7 +63,7 @@ cd /opt/feelcurve-api-full-20261229-152154
 node scripts/analytics-preflight.cjs
 ```
 
-只核对备份或跳过每日汇总覆盖时，可以指定数据库文件：`node scripts/analytics-preflight.cjs --db /opt/feelcurve-data/backup.db --skip-rollup-coverage`。执行 `git` 更新前仍按[数据库维护](../docs/database.md)完成在线备份和完整性检查。
+仅核对备份时可运行 `node scripts/analytics-preflight.cjs --db=/opt/feelcurve-data/backup.db --skip-rollup-coverage`。预检和维护报告都包含实际数据库路径 `databaseFile`，执行写操作前先核对该字段。新版脚本也接受 `--db <文件>`。旧版统计脚本会忽略空格写法，混合版本环境中请使用等号写法。更新时应同步上传 `scripts/` 整个目录（含共享的 `database-cli.cjs`）并重新构建同一版本的 API。执行 `git` 更新前仍按[数据库维护](../docs/database.md)完成在线备份和完整性检查。
 
 推荐用 systemd timer 每天北京时间约 03:30 自动补齐汇总并清理过期明细。单元文件随 `deploy/` 目录发布到 `/opt/feelcurve/deploy/`；仓库里的 service 已将 `WorkingDirectory` 指向当前 API 目录 `/opt/feelcurve-api-full-20261229-152154`。首次安装或 API 目录变化后，按 `pm2 show feelcurve-api` 的 `exec cwd` 核对并修改 `WorkingDirectory`；再确认 `command -v node` 指向的路径在 systemd 的默认 PATH 内，如果不在（例如通过 nvm 安装），把 service 文件 `ExecStart` 改成该 Node 可执行文件的绝对路径。
 
@@ -76,7 +76,7 @@ sudo systemctl start feelcurve-analytics-maintenance.service
 journalctl -u feelcurve-analytics-maintenance.service -n 80
 ```
 
-立即运行一次并确认日志中的 `rollupVerification`、`deleted` 和 `finishedAt` 正常。timer 使用 `Persistent=true`，停机错过的时间会在启动后补跑；service 一次性运行 `node scripts/analytics-maintenance.cjs --prune --yes`，超时上限 1 小时。脚本用数据库旁的 `.analytics-maintenance.lock` 锁住写模式，定时任务和手工维护同时运行会直接以退出码 3 结束；为汇总覆盖失败时会保留明细并以退出码 1 结束。手动检查命令：
+立即运行一次并确认日志中的 `databaseFile`、`rollupVerification`、`removedTotal` 和 `finishedAt` 正常。timer 使用 `Persistent=true`，停机错过的任务会在启动后补跑。service 每次运行 `node scripts/analytics-maintenance.cjs --prune --yes`，超时上限 1 小时。脚本用数据库旁的 `.analytics-maintenance.lock` 锁住写模式，定时任务和手工维护冲突时退出码为 3。汇总核对失败时保留明细并以退出码 1 结束。也可手动运行以下命令。
 
 ```sh
 cd /opt/feelcurve-api-full-20261229-152154
@@ -112,7 +112,7 @@ node scripts/analytics-maintenance.cjs --prune --yes
 
 ### 从零重建 API（备查）
 
-1. 把 `packages/api` 的 `package.json`、`nest-cli.json`、`tsconfig.json`、`prisma/schema.prisma`、`src` 上传到 API 目录（这里以 `/opt/feelcurve-api` 为例，生产以 PM2 实际工作目录为准）；执行 `npm install`、`npm run build`、`npx prisma generate`。
+1. 把 `packages/api` 的 `package.json`、`nest-cli.json`、`tsconfig.json`、`prisma/schema.prisma`、`src/` 和完整 `scripts/` 上传到 API 目录（这里以 `/opt/feelcurve-api` 为例，生产以 PM2 实际工作目录为准）。依次执行 `npm install`、`npx prisma generate`、`npm run build`。
 2. 参考 `packages/api/.env.example` 写入生产 `.env`，权限设为 600；`JWT_SECRET` 用 `openssl rand -hex 32` 生成，GitHub Secret 用上面的脚本写入。
 3. 执行 `npx prisma db push`；长期使用前补 migration 流程，避免长期依赖 `db push`。
 4. 执行 `pm2 start dist/main.js --name feelcurve-api --cwd /opt/feelcurve-api --time --max-memory-restart 300M`（`--cwd` 使用上一步的 API 目录），再执行 `pm2 save`。

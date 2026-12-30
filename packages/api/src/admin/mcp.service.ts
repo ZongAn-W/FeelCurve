@@ -1,12 +1,46 @@
 import { Injectable } from "@nestjs/common";
+import { Prisma } from "@prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
 import { liveSlugs } from "../copies/catalog";
-import { dayString } from "../analytics/time";
+import { beijingDay, dayString } from "../analytics/time";
 import { assertKnownQuery, resolveRange } from "./range";
-import { MCP_CLIENTS, toNum, ratio, type Numeric } from "./shared";
+import { MCP_CLIENTS, toNum, ratio, parseOptionalBoolean, parseOptionalEnum, parsePaging, type Numeric } from "./shared";
 import { AdminService } from "./admin.service";
 
 export const MCP_TOOLS = ["search_effects", "get_effect", "get_effect_prompt"] as const;
+const CALL_KINDS = [...MCP_TOOLS, "protocol:initialize", "protocol:tools_list", "protocol:other"];
+const CALL_ERRORS = ["invalid_input", "not_found", "unknown_tool", "internal"];
+const CALL_FIELDS = {
+  id: true, occurredAt: true, tool: true, client: true, success: true, errorCategory: true,
+  durationMs: true, slug: true, resultCount: true, clientVersion: true,
+} as const;
+type PromptGroup = { key: string; raw: Numeric; eff: Numeric };
+
+// The telemetry writer rounds durations to 0–60,000 ms. Counting each distinct
+// duration keeps the full distribution without loading one row per call.
+function latencyStats(rows: { durationMs: Numeric; frequency: Numeric }[]) {
+  let samples = 0;
+  let sum = 0;
+  for (const row of rows) {
+    const frequency = toNum(row.frequency);
+    samples += frequency;
+    sum += toNum(row.durationMs) * frequency;
+  }
+  const rank = Math.ceil(samples * 0.95);
+  let seen = 0;
+  let p95DurationMs: number | null = null;
+  for (const row of rows) {
+    seen += toNum(row.frequency);
+    if (seen >= rank) {
+      p95DurationMs = toNum(row.durationMs);
+      break;
+    }
+  }
+  return {
+    avgDurationMs: samples ? Math.round(sum / samples) : null,
+    p95DurationMs, samples, scope: "Completed and failed tool calls with a recorded duration. Protocol calls excluded.",
+  };
+}
 
 @Injectable()
 export class McpService {
@@ -16,10 +50,39 @@ export class McpService {
     return this.prisma.$queryRawUnsafe<T[]>(query, ...params);
   }
 
+  async calls(query: Record<string, unknown>) {
+    assertKnownQuery(query, ["range", "from", "to", "tool", "client", "success", "errorCategory", "page", "pageSize"]);
+    const range = resolveRange(query);
+    const { page, pageSize, skip, take } = parsePaging(query, 30);
+    const where: Prisma.McpCallEventWhereInput = {
+      day: { gte: range.fromDay, lte: range.toDay },
+      tool: parseOptionalEnum(query.tool, CALL_KINDS, "tool"),
+      client: parseOptionalEnum(query.client, MCP_CLIENTS, "client"),
+      success: parseOptionalBoolean(query.success, "success"),
+      errorCategory: parseOptionalEnum(query.errorCategory, CALL_ERRORS, "error_category"),
+    };
+    const [total, rows] = await this.prisma.$transaction([
+      this.prisma.mcpCallEvent.count({ where }),
+      this.prisma.mcpCallEvent.findMany({
+        where, select: CALL_FIELDS, orderBy: [{ occurredAt: "desc" }, { id: "desc" }], skip, take,
+      }),
+    ]);
+    return { range, rows, page, pageSize, total, totalPages: Math.ceil(total / pageSize) };
+  }
+
   async report(query: Record<string, unknown>) {
     assertKnownQuery(query, ["range", "from", "to"]);
     const range = resolveRange(query);
-    const [toolRows, clientRows, promptClientRows, durationRows, usage, stackRows, variantRows, langRows, effectRows, regionRows, setupRows, seriesRows, usageSeriesRows, recent, starts, searchRows, versionRows] = await Promise.all([
+    // The cumulative table already includes every retained event. Dates,
+    // locations and duplicate reasons are known only for detail rows.
+    const prompts = range.isAll
+      ? Prisma.sql`SELECT slug, client, stack, variant, lang, count AS raw, effectiveCount AS eff FROM McpPromptUse`
+      : Prisma.sql`SELECT slug, client, stack, variant, lang, 1 AS raw, effective AS eff FROM UsageEvent
+          WHERE source = 'mcp' AND day BETWEEN ${range.fromDay} AND ${range.toDay}`;
+    const byDimension = (dimension: Prisma.Sql, limit = Prisma.empty) => this.prisma.$queryRaw<PromptGroup[]>`
+      SELECT ${dimension} AS key, SUM(raw) AS raw, SUM(eff) AS eff FROM (${prompts})
+      GROUP BY 1 ORDER BY raw DESC, key ASC ${limit}`;
+    const [toolRows, clientRows, promptClientRows, durationRows, repeats, stackRows, variantRows, langRows, effectRows, regionRows, setupRows, seriesRows, usageSeriesRows, recent, starts, searchRows, versionRows, firstPrompt] = await Promise.all([
       this.sql<{ tool: string; success: Numeric; calls: Numeric }>(
         "SELECT tool, COUNT(*) AS calls, COALESCE(SUM(CASE WHEN success = 1 THEN 1 ELSE 0 END), 0) AS success FROM McpCallEvent WHERE day BETWEEN ? AND ? GROUP BY tool",
         range.fromDay, range.toDay,
@@ -29,32 +92,19 @@ export class McpService {
           "WHERE day BETWEEN ? AND ? AND tool IN ('search_effects', 'get_effect', 'get_effect_prompt') GROUP BY client",
         range.fromDay, range.toDay,
       ),
-      this.sql<{ client: string; raw: Numeric; eff: Numeric }>(
-        "SELECT COALESCE(client, 'unknown') AS client, COUNT(*) AS raw, COALESCE(SUM(CASE WHEN effective = 1 THEN 1 ELSE 0 END), 0) AS eff " +
-          "FROM UsageEvent WHERE source = 'mcp' AND day BETWEEN ? AND ? GROUP BY COALESCE(client, 'unknown')",
+      byDimension(Prisma.sql`COALESCE(client, 'unknown')`),
+      this.sql<{ durationMs: Numeric; frequency: Numeric }>(
+        "SELECT durationMs, COUNT(*) AS frequency FROM McpCallEvent WHERE day BETWEEN ? AND ? " +
+          "AND tool IN ('search_effects', 'get_effect', 'get_effect_prompt') AND durationMs IS NOT NULL GROUP BY durationMs ORDER BY durationMs",
         range.fromDay, range.toDay,
       ),
-      this.sql<{ durationMs: Numeric | null }>(
-        "SELECT durationMs FROM McpCallEvent WHERE day BETWEEN ? AND ? AND tool IN ('search_effects', 'get_effect', 'get_effect_prompt') AND durationMs IS NOT NULL ORDER BY durationMs ASC LIMIT 100000",
-        range.fromDay, range.toDay,
-      ),
-      this.admin.usageTotals(range.fromDay, range.toDay),
-      this.sql<{ key: string; raw: Numeric; eff: Numeric }>(
-        "SELECT stack AS key, COUNT(*) AS raw, COALESCE(SUM(CASE WHEN effective = 1 THEN 1 ELSE 0 END), 0) AS eff FROM UsageEvent WHERE source = 'mcp' AND day BETWEEN ? AND ? GROUP BY stack ORDER BY raw DESC",
-        range.fromDay, range.toDay,
-      ),
-      this.sql<{ key: string; raw: Numeric; eff: Numeric }>(
-        "SELECT variant AS key, COUNT(*) AS raw, COALESCE(SUM(CASE WHEN effective = 1 THEN 1 ELSE 0 END), 0) AS eff FROM UsageEvent WHERE source = 'mcp' AND day BETWEEN ? AND ? GROUP BY variant ORDER BY raw DESC",
-        range.fromDay, range.toDay,
-      ),
-      this.sql<{ key: string; raw: Numeric; eff: Numeric }>(
-        "SELECT lang AS key, COUNT(*) AS raw, COALESCE(SUM(CASE WHEN effective = 1 THEN 1 ELSE 0 END), 0) AS eff FROM UsageEvent WHERE source = 'mcp' AND day BETWEEN ? AND ? GROUP BY lang ORDER BY raw DESC",
-        range.fromDay, range.toDay,
-      ),
-      this.sql<{ slug: string; raw: Numeric; eff: Numeric }>(
-        "SELECT slug, COUNT(*) AS raw, COALESCE(SUM(CASE WHEN effective = 1 THEN 1 ELSE 0 END), 0) AS eff FROM UsageEvent WHERE source = 'mcp' AND day BETWEEN ? AND ? GROUP BY slug ORDER BY raw DESC LIMIT 20",
-        range.fromDay, range.toDay,
-      ),
+      this.prisma.usageEvent.count({
+        where: { source: "mcp", day: { gte: range.fromDay, lte: range.toDay }, dedupReason: { in: ["same_day_duplicate", "window_duplicate"] } },
+      }),
+      byDimension(Prisma.sql`stack`),
+      byDimension(Prisma.sql`variant`),
+      byDimension(Prisma.sql`lang`),
+      byDimension(Prisma.sql`slug`, Prisma.sql`LIMIT 20`),
       this.sql<{ country: string; region: string; raw: Numeric; eff: Numeric }>(
         "SELECT COALESCE(country, 'unknown') AS country, COALESCE(region, 'unknown') AS region, COUNT(*) AS raw, COALESCE(SUM(CASE WHEN effective = 1 THEN 1 ELSE 0 END), 0) AS eff " +
           "FROM UsageEvent WHERE source = 'mcp' AND day BETWEEN ? AND ? GROUP BY COALESCE(country, 'unknown'), COALESCE(region, 'unknown') ORDER BY raw DESC LIMIT 30",
@@ -77,7 +127,7 @@ export class McpService {
           "WHERE source = 'mcp' AND day BETWEEN ? AND ? GROUP BY day",
         range.fromDay, range.toDay,
       ),
-      this.prisma.mcpCallEvent.findMany({ where: { day: { gte: range.fromDay, lte: range.toDay } }, orderBy: { occurredAt: "desc" }, take: 30 }),
+      this.prisma.mcpCallEvent.findMany({ where: { day: { gte: range.fromDay, lte: range.toDay } }, select: CALL_FIELDS, orderBy: [{ occurredAt: "desc" }, { id: "desc" }], take: 30 }),
       this.admin.trackingStarts(),
       this.sql<{ tracked: Numeric; withResults: Numeric; zeroResults: Numeric; totalResults: Numeric; maxResults: Numeric | null }>(
         "SELECT COUNT(*) AS tracked, " +
@@ -93,9 +143,10 @@ export class McpService {
           "COALESCE(SUM(CASE WHEN tool IN ('search_effects', 'get_effect', 'get_effect_prompt') AND success = 1 THEN 1 ELSE 0 END), 0) AS success, " +
           "COALESCE(SUM(CASE WHEN tool = 'protocol:initialize' THEN 1 ELSE 0 END), 0) AS handshakes " +
           "FROM McpCallEvent WHERE day BETWEEN ? AND ? AND clientVersion IS NOT NULL " +
-          "GROUP BY client, clientVersion ORDER BY calls DESC, handshakes DESC, client ASC, version ASC LIMIT 100",
+          "GROUP BY client, clientVersion ORDER BY calls DESC, handshakes DESC, client ASC, version ASC",
         range.fromDay, range.toDay,
       ),
+      this.prisma.usageEvent.findFirst({ where: { source: "mcp" }, orderBy: { occurredAt: "asc" }, select: { occurredAt: true } }),
     ]);
 
     const tools: Record<string, { calls: number; success: number; failure: number; successRate: number | null }> = {};
@@ -115,9 +166,6 @@ export class McpService {
     const totalToolCalls = MCP_TOOLS.reduce((sum, name) => sum + tools[name].calls, 0);
     const successCalls = MCP_TOOLS.reduce((sum, name) => sum + tools[name].success, 0);
     const failureCalls = totalToolCalls - successCalls;
-    const durations = durationRows.map((row) => toNum(row.durationMs));
-    const avgDurationMs = durations.length ? Math.round(durations.reduce((a, b) => a + b, 0) / durations.length) : null;
-    const p95DurationMs = durations.length ? durations[Math.min(durations.length - 1, Math.ceil(durations.length * 0.95) - 1)] : null;
     const searchTracked = toNum(searchRows[0]?.tracked);
     const searchWithResults = toNum(searchRows[0]?.withResults);
     const searchZeroResults = toNum(searchRows[0]?.zeroResults);
@@ -136,10 +184,9 @@ export class McpService {
       searchToDetailRate: ratio(tools.get_effect.calls, tools.search_effects.success),
     };
 
-    const promptClientMap = new Map(promptClientRows.map((row) => [row.client, { raw: toNum(row.raw), effective: toNum(row.eff) }]));
+    const promptClientMap = new Map(promptClientRows.map((row) => [row.key, { raw: toNum(row.raw), effective: toNum(row.eff) }]));
     const clientMap = new Map(clientRows.map((row) => [row.client, row]));
-    const clients = [...MCP_CLIENTS, ...clientRows.map((row) => row.client).filter((c) => !(MCP_CLIENTS as readonly string[]).includes(c))]
-      .filter((client, index, arr) => arr.indexOf(client) === index)
+    const clients = Array.from(new Set([...MCP_CLIENTS, ...clientMap.keys(), ...promptClientMap.keys()]))
       .map((client) => {
         const row = clientMap.get(client);
         const calls = toNum(row?.calls); const success = toNum(row?.success);
@@ -168,7 +215,10 @@ export class McpService {
     }
     const usageSeriesMap = new Map(usageSeriesRows.map((row) => [toNum(row.day), { raw: toNum(row.raw), effective: toNum(row.eff) }]));
     const series: { day: string; toolCalls: number; toolSuccess: number; toolFailure: number; protocolCalls: number; searchCalls: number; searchTracked: number; zeroResultSearches: number; getEffectCalls: number; getPromptCalls: number; promptRaw: number; promptEffective: number }[] = [];
-    for (let day = range.fromDay; day <= range.toDay; day++) {
+    const firstCallDay = starts.mcpCallDetailStartAt ? beijingDay(Date.parse(starts.mcpCallDetailStartAt)) : range.toDay + 1;
+    const firstPromptDay = firstPrompt ? beijingDay(firstPrompt.occurredAt.getTime()) : range.toDay + 1;
+    const seriesStart = range.isAll ? Math.min(firstCallDay, firstPromptDay) : range.fromDay;
+    for (let day = seriesStart; day <= range.toDay; day++) {
       const item = seriesMap.get(day) ?? { toolCalls: 0, toolSuccess: 0, protocolCalls: 0, searchCalls: 0, searchTracked: 0, zeroResultSearches: 0, getEffectCalls: 0, getPromptCalls: 0 };
       const prompt = usageSeriesMap.get(day) ?? { raw: 0, effective: 0 };
       series.push({ day: dayString(day), ...item, toolFailure: Math.max(0, item.toolCalls - item.toolSuccess), promptRaw: prompt.raw, promptEffective: prompt.effective });
@@ -185,8 +235,12 @@ export class McpService {
         totalIncludingProtocol: totalToolCalls + protocol.total,
       },
       search: searchStats,
-      prompts: { raw: usage.mcp.raw, effective: usage.mcp.effective, repeats: usage.mcp.repeats },
-      latency: { avgDurationMs, p95DurationMs, samples: durations.length, scope: "Completed and failed tool calls with a recorded duration. Protocol calls excluded." },
+      prompts: {
+        raw: clients.reduce((sum, row) => sum + row.promptGets, 0),
+        effective: clients.reduce((sum, row) => sum + row.promptEffective, 0),
+        repeats,
+      },
+      latency: latencyStats(durationRows),
       clients,
       clientVersions: versionRows.map((row) => {
         const calls = toNum(row.calls); const success = toNum(row.success);
@@ -196,7 +250,7 @@ export class McpService {
       stacks: stackRows.map((row) => ({ key: row.key, raw: toNum(row.raw), effective: toNum(row.eff) })),
       variants: variantRows.map((row) => ({ key: row.key, raw: toNum(row.raw), effective: toNum(row.eff) })),
       langs: langRows.map((row) => ({ key: row.key, raw: toNum(row.raw), effective: toNum(row.eff) })),
-      topEffects: effectRows.map((row) => ({ slug: row.slug, raw: toNum(row.raw), effective: toNum(row.eff) })).filter((row) => liveSlugs.has(row.slug)),
+      topEffects: effectRows.map((row) => ({ slug: row.key, raw: toNum(row.raw), effective: toNum(row.eff) })).filter((row) => liveSlugs.has(row.slug)),
       regions: regionRows.map((row) => ({ country: row.country, region: row.region, raw: toNum(row.raw), effective: toNum(row.eff) })),
       series,
       recent: recent.map((row) => ({
@@ -205,7 +259,7 @@ export class McpService {
         resultCount: row.resultCount, clientVersion: row.clientVersion,
       })),
       trackingStartAt: starts.mcpCallDetailStartAt,
-      usageTrackingStartAt: starts.usageDetailStartAt,
+      usageTrackingStartAt: firstPrompt?.occurredAt.toISOString() ?? null,
       updatedAt: new Date().toISOString(),
     };
   }

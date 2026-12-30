@@ -100,7 +100,7 @@ export function OverviewView() {
       key: metric.key,
       label: labelFor(METRIC_LABELS, metric.key, locale),
       color: metric.color,
-      values: buckets.map((bucket) => bucket[metric.key]),
+      values: buckets.map((bucket) => bucket.status === "uncollected" && metric.key !== "newUsers" ? null : bucket[metric.key]),
     }));
   }, [trends.data, selectedMetrics, bySource, locale]);
 
@@ -137,7 +137,10 @@ export function OverviewView() {
   const bucketValues = (key: MetricKey) => trends.data ? trends.data.buckets.map((bucket) => bucket.status === "uncollected" ? null : bucket[key]) : undefined;
   const hasUncollected = trends.data?.buckets.some((bucket) => bucket.status === "uncollected") ?? false;
   const rangeLabel = data.range.from + " – " + data.range.to;
-  const duplicateRate = m.rawUsage > 0 ? (m.rawUsage - m.effectiveUsage) / m.rawUsage : null;
+  const excludedRate =
+    m.rawUsage !== null && m.effectiveUsage !== null && m.rawUsage > 0
+      ? (m.rawUsage - m.effectiveUsage) / m.rawUsage
+      : null;
   const mostUsed = effects.data?.rankings.most_used.slice(0, 8) ?? [];
   const topCountries = regions.data?.countries.slice(0, 7) ?? [];
   const topStacks = stacks.data ? [...stacks.data.stacks].sort((a, b) => b.raw - a.raw).slice(0, 8) : [];
@@ -159,11 +162,14 @@ export function OverviewView() {
         <Link className="fc-btn" href={filter.href("/admin/usage")}><Icon name="usage" />{L(locale, "使用记录", "Usage log")}</Link>
       </PageHeader>
 
+      {(m.completeness !== "complete" || m.pv === null || m.uv === null || !m.usageComplete) && (
+        <Note>{L(locale, m.messages.zh, m.messages.en)}</Note>
+      )}
       <div className="fc-grid-kpi fc-overview-kpis">
         <KpiCard
           label={L(locale, "浏览量", "Page views")}
           value={fmtNum(m.pv)}
-          current={m.pv}
+          current={m.pv ?? undefined}
           previous={prev?.pv}
           locale={locale}
           series={bucketValues("pv")}
@@ -173,7 +179,7 @@ export function OverviewView() {
         <KpiCard
           label={L(locale, "独立访客", "Unique visitors")}
           value={fmtNum(m.uv)}
-          current={m.uv}
+          current={m.uv ?? undefined}
           previous={prev?.uv}
           locale={locale}
           series={bucketValues("uv")}
@@ -183,7 +189,7 @@ export function OverviewView() {
         <KpiCard
           label={L(locale, "有效使用次数", "Effective usage")}
           value={fmtNum(m.effectiveUsage)}
-          current={m.effectiveUsage}
+          current={m.effectiveUsage ?? undefined}
           previous={prev?.effectiveUsage}
           locale={locale}
           hint={L(locale, "原始 " + fmtNum(m.rawUsage), "Raw " + fmtNum(m.rawUsage))}
@@ -194,7 +200,7 @@ export function OverviewView() {
         <KpiCard
           label={L(locale, "MCP 获取", "MCP fetches")}
           value={fmtNum(m.mcpRaw)}
-          current={m.mcpRaw}
+          current={m.mcpRaw ?? undefined}
           previous={prev?.mcpRaw}
           locale={locale}
           hint={L(locale, "有效 " + fmtNum(m.mcpEffective), "Effective " + fmtNum(m.mcpEffective))}
@@ -257,7 +263,9 @@ export function OverviewView() {
                 stackedColumns={bySource ? { totalLabel: L(locale, "有效合计", "Effective total") } : undefined}
                 labels={trends.data.buckets.map((bucket) => bucket.label)}
                 series={series}
-                statuses={trends.data.buckets.map((bucket) => bucket.status)}
+                statuses={trends.data.buckets.map((bucket) =>
+                  !bySource && selectedMetrics.includes("newUsers") && bucket.newUsers > 0 && bucket.status === "uncollected"
+                    ? "partial" : bucket.status)}
                 selectedIndex={selectedIndex}
                 onSelect={(index) => setSelectedIndex(selectedIndex === index ? null : index)}
                 emptyLabel={!bySource && selectedMetrics.length === 0 ? L(locale, "请至少选择一个指标", "Select at least one metric") : L(locale, "所选范围内暂无趋势数据", "No trend data in this range")}
@@ -268,8 +276,11 @@ export function OverviewView() {
                 hideLegend={!bySource}
                 height={246}
               />
+              {(trends.data.reasons.length > 0 || trends.data.completeness !== "complete") ? (
+                <Note>{L(locale, trends.data.messages.zh, trends.data.messages.en)}</Note>
+              ) : null}
               {hasUncollected ? (
-                <Note>{L(locale, "灰色区间表示该时段尚未开始采集明细，按未采集处理，不计作真实零值。", "Gray bands mark periods before detail tracking started. They are treated as not collected instead of real zero.")}</Note>
+                <Note>{L(locale, "灰色区间尚未采集，或没有对应时段的明细。", "Gray bands mark periods without data at this time interval.")}</Note>
               ) : null}
               {selectedBucket ? (
                 <div className="fc-selected-panel" role="status">
@@ -277,6 +288,9 @@ export function OverviewView() {
                   <Badge tone={selectedBucket.status === "collected" ? "success" : selectedBucket.status === "partial" ? "warn" : "muted"}>
                     {selectedBucket.status === "collected" ? L(locale, "已采集", "Collected") : selectedBucket.status === "partial" ? L(locale, "部分采集", "Partially collected") : L(locale, "未采集", "Not collected")}
                   </Badge>
+                  {(selectedBucket.reasons.length > 0 || selectedBucket.completeness !== "complete") ? (
+                    <span>{L(locale, selectedBucket.messages.zh, selectedBucket.messages.en)}</span>
+                  ) : null}
                   {selectedBucket.status !== "uncollected" ? (
                     <>
                       <span>{labelFor(METRIC_LABELS, "pv", locale)} <strong>{fmtNum(selectedBucket.pv)}</strong></span>
@@ -288,7 +302,7 @@ export function OverviewView() {
                       <span>{L(locale, "新增用户", "New users")} <strong>{fmtNum(selectedBucket.newUsers)}</strong></span>
                     </>
                   ) : (
-                    <span>{L(locale, "该时段明细未采集", "Details were not collected in this period")}</span>
+                    <span>{L(locale, "该时段没有访问或使用明细", "No traffic or usage details for this period")}{selectedBucket.newUsers > 0 ? " · " + L(locale, "新增用户 ", "New users ") + fmtNum(selectedBucket.newUsers) : ""}</span>
                   )}
                 </div>
               ) : (
@@ -361,9 +375,9 @@ export function OverviewView() {
             <div className="fc-metrics-line">
               <span>{L(locale, "原始合计", "Raw total")} <strong>{fmtNum(m.rawUsage)}</strong></span>
               <span>{L(locale, "有效合计", "Effective total")} <strong>{fmtNum(m.effectiveUsage)}</strong></span>
-              <span>{L(locale, "重复率", "Repeat rate")} <strong>{fmtRatio(duplicateRate)}</strong></span>
+              <span>{L(locale, "未计入比例", "Excluded share")} <strong>{fmtRatio(excludedRate)}</strong></span>
             </div>
-            <Note>{L(locale, "重复率 =（原始次数 - 有效次数）/ 原始次数。缺少可靠身份的事件只计入原始次数。", "Repeat rate = (raw - effective) / raw. Events without a reliable identity count toward raw only.")}</Note>
+            <Note>{L(locale, "未计入比例 =（原始次数 - 有效次数）/ 原始次数。包括重复操作和缺少身份信息的记录。", "Excluded share = (raw - effective) / raw. This includes repeats and records without a reliable identity.")}</Note>
           </div>
         </UsageSplitCard>
 
@@ -489,19 +503,29 @@ export function OverviewView() {
 
       <Card
         title={L(locale, "统计口径与历史数据", "Definitions and historical data")}
-        subtitle={L(locale, "旧汇总完整保留，明细只从上线后开始记录，两者不会重复累计", "Legacy totals are kept, while details start at launch and never double count")}
+        subtitle={L(locale, "累计次数包含现存明细和没有明细的使用次数", "Cumulative usage includes events with and without retained details")}
       >
         <div className="fc-info-grid">
           <div className="fc-info-cell">
-            <div className="label">{L(locale, "明细统计开始时间", "Detail tracking since")}</div>
+            <div className="label">{L(locale, "最早可查明细", "Earliest available detail")}</div>
             <div className="value" style={{ fontSize: 13 }}>{data.starts.trackingStartAt ? fmtDateTime(data.starts.trackingStartAt) : L(locale, "尚未开始采集", "Not collected yet")}</div>
+          </div>
+          <div className="fc-info-cell">
+            <div className="label">{L(locale, "可信采集起点", "Trusted collection start")}</div>
+            <div className="value" style={{ fontSize: 13 }}>
+              {data.collectionStart
+                ? data.collectionStart.day + " · " + (data.collectionStart.source === "marker"
+                  ? L(locale, "首次写入时记录", "Recorded on first write")
+                  : L(locale, "由已归档汇总确认", "Confirmed by archived summaries"))
+                : L(locale, "尚未确认", "Not confirmed")}
+            </div>
           </div>
           <div className="fc-info-cell">
             <div className="label">{L(locale, "累计网页复制", "Total web copies")}</div>
             <div className="value">{fmtNum(cum.webRaw)}</div>
           </div>
           <div className="fc-info-cell">
-            <div className="label">{L(locale, "历史汇总网页复制", "Legacy web copies")}</div>
+            <div className="label">{L(locale, "无明细网页复制", "Web copies without details")}</div>
             <div className="value">{fmtNum(legacy.webRaw)}</div>
           </div>
           <div className="fc-info-cell">
@@ -513,7 +537,7 @@ export function OverviewView() {
             <div className="value">{fmtNum(cum.mcpRaw)}</div>
           </div>
           <div className="fc-info-cell">
-            <div className="label">{L(locale, "历史汇总 MCP 获取", "Legacy MCP fetches")}</div>
+            <div className="label">{L(locale, "无明细 MCP 获取", "MCP fetches without details")}</div>
             <div className="value">{fmtNum(legacy.mcpRaw)}</div>
           </div>
           <div className="fc-info-cell">
@@ -529,8 +553,8 @@ export function OverviewView() {
           <Note>
             {L(
               locale,
-              "历史汇总来自原有 PromptCopy 与 McpPromptUse 计数器，只包含总量与已有的技术栈、版本、语言、客户端汇总，没有逐次发生时间与地区。明细来自上线后的 UsageEvent 记录。未选择全部时间时，上方指标只统计所选日期内已采集的明细；累计指标展示原有总量。",
-              "Legacy totals come from the original PromptCopy and McpPromptUse counters. They hold totals and existing stack, variant, language, and client aggregates without per-event time or region. Details come from UsageEvent rows recorded after launch. Unless All time is selected, the metrics above count only collected details in the range, while cumulative cards show the original totals.",
+              "无明细次数包括开始采集前的计数、已清理的记录和未成功写入明细的操作。按日期查询时用已有日汇总补齐浏览量和使用次数。无法确定日期的次数只计入累计值，无法确定地区的次数不参与地域分析。",
+              "Counts without details include earlier totals, expired records, and events whose details could not be saved. Date filters use available daily summaries to fill gaps in views and usage. Undated counts appear only in cumulative totals. Regional reports use retained details.",
             )}
           </Note>
         </div>

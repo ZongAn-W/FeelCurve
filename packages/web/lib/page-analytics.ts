@@ -79,6 +79,7 @@ function storage(kind: "local" | "session"): Storage | undefined {
 let lastTracked: { path: string; at: number } | null = null;
 let previousPath: string | null = null;
 let activePath: string | null = null;
+let flushPageTime: (() => void) | undefined;
 let pendingNotFound: string | null = null;
 let firstLoad = true;
 
@@ -100,13 +101,16 @@ export function trackPageview(rawPath: string, options: { notFound?: boolean; no
   const notFound = options.notFound === true || pendingMatch;
   if (pendingMatch) pendingNotFound = null;
   const path = normalizeTrackedPath(rawPath, notFound);
-  if (!path) { activePath = null; previousPath = null; return; }
   const now = options.now ?? Date.now();
   // React Strict Mode and repeated mount effects within a moment describe the same visit.
-  if (lastTracked && lastTracked.path === path && now - lastTracked.at < 1500) return;
+  if (path && activePath === path && lastTracked?.path === path && now - lastTracked.at < 1500) return;
+  // The heartbeat timer survives client-side navigation. Settle its pending
+  // interval against the old path before replacing it, including excluded routes.
+  flushPageTime?.();
+  if (!path) { activePath = null; previousPath = null; return; }
   const visitorId = readId(storage("local"), VISITOR_STORAGE_KEY);
   const sessionId = readId(storage("session"), SESSION_STORAGE_KEY);
-  if (!visitorId || !sessionId) { activePath = path; return; }
+  if (!visitorId || !sessionId) { activePath = null; previousPath = null; return; }
   const prev = previousPath && previousPath !== path ? previousPath : undefined;
   let referrerHost: string | undefined;
   if (firstLoad && !prev) referrerHost = referrerHostname(document.referrer);
@@ -139,7 +143,7 @@ export function trackPageview(rawPath: string, options: { notFound?: boolean; no
 
 function sendHeartbeat(path: string, deltaMs: number) {
   const sessionId = readId(storage("session"), SESSION_STORAGE_KEY);
-  if (!sessionId || deltaMs < 1000) return;
+  if (!sessionId || deltaMs < 1) return;
   void fetch(API_ORIGIN + "/api/analytics/heartbeat", {
     method: "POST", credentials: "omit", cache: "no-store", referrerPolicy: "no-referrer",
     headers: { "Content-Type": "application/json" },
@@ -148,33 +152,45 @@ function sendHeartbeat(path: string, deltaMs: number) {
   }).catch(() => { /* Ignore heartbeat failures. */ });
 }
 
-/** Counts visible time only. Hidden tabs and minimized windows stop the clock. */
+/**
+ * Counts visible time only. Hidden tabs and minimized windows stop the clock.
+ * The server owns the 30 minute idle threshold and decides whether a resumed
+ * heartbeat continues or renews the visit; the tab keeps its session marker.
+ */
 export function startHeartbeatTracking(): () => void {
   if (typeof window === "undefined" || typeof document === "undefined") return () => undefined;
-  let visibleSince: number | null = document.visibilityState === "visible" ? performance.now() : null;
+  let visibleSince: number | null = null;
   const flush = () => {
-    if (visibleSince === null || document.visibilityState !== "visible") return;
+    // visibilitychange runs after visibilityState has already changed.
+    if (visibleSince === null) return;
     const now = performance.now();
     const delta = now - visibleSince;
     visibleSince = now;
-    if (activePath && delta >= 1000) sendHeartbeat(activePath, delta);
+    if (activePath && delta >= 1) sendHeartbeat(activePath, delta);
+  };
+  const pause = () => {
+    flush();
+    visibleSince = null;
   };
   const onVisibility = () => {
     if (document.visibilityState === "visible") {
-      visibleSince = performance.now();
+      visibleSince ??= performance.now();
     } else {
-      flush();
-      visibleSince = null;
+      pause();
     }
   };
-  const onPageHide = () => flush();
+  onVisibility();
+  flushPageTime = flush;
   const timer = window.setInterval(flush, 15000);
   document.addEventListener("visibilitychange", onVisibility);
-  window.addEventListener("pagehide", onPageHide);
+  window.addEventListener("pagehide", pause);
+  window.addEventListener("pageshow", onVisibility);
   return () => {
-    flush();
+    pause();
+    if (flushPageTime === flush) flushPageTime = undefined;
     window.clearInterval(timer);
     document.removeEventListener("visibilitychange", onVisibility);
-    window.removeEventListener("pagehide", onPageHide);
+    window.removeEventListener("pagehide", pause);
+    window.removeEventListener("pageshow", onVisibility);
   };
 }

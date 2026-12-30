@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useLocale, useTheme } from "@/components/providers/Providers";
 import { GuideNotes, RelatedEffects } from "./EffectGuide";
 import type { PageGuide } from "@/lib/effect-guide";
@@ -11,6 +11,7 @@ import { CopyButton } from "@/components/ui/CopyButton";
 import { ReactionButtons } from "@/components/detail/ReactionButtons";
 import styles from "./EffectView.module.css";
 import { TopBar } from "@/components/site/TopBar";
+import { WorkbenchDirectory } from "@/components/site/WorkbenchDirectory";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { getEffectModule } from "@/content/effects/registry";
 import {
@@ -54,6 +55,15 @@ export function EffectView({ slug, ...source }: EffectViewProps) {
   const module = getEffectModule(slug);
   if (!module) return null;
   return <EffectWorkbench key={slug} module={module} {...source} />;
+}
+
+function WorkbenchLayout({ slug, children }: { slug: string; children: ReactNode }) {
+  return (
+    <div className={styles.layout}>
+      <WorkbenchDirectory slug={slug} />
+      <main className={styles.main}>{children}</main>
+    </div>
+  );
 }
 
 function EffectWorkbench({
@@ -265,7 +275,7 @@ function EffectWorkbench({
   return (
     <div className={`min-h-screen ${styles.page}`}>
       <TopBar compact homeAction />
-      <main className={styles.main}>
+      <WorkbenchLayout slug={spec.slug}>
         <nav
           className={styles.crumbs}
           aria-label={locale === "zh" ? "面包屑" : "Breadcrumb"}
@@ -507,7 +517,7 @@ function EffectWorkbench({
         </section>
 
         {guide && <RelatedEffects guide={guide} />}
-      </main>
+      </WorkbenchLayout>
 
       <SiteFooter />
 

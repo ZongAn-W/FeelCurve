@@ -5,22 +5,21 @@ const os = require('node:os');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
 
-function loadEnv() {
-  if (process.env.DATABASE_URL) return;
-  const envPath = path.join(process.cwd(), '.env');
-  if (!fs.existsSync(envPath)) return;
-  for (const line of fs.readFileSync(envPath, 'utf8').split(/\r?\n/)) {
-    const m = /^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/.exec(line);
-    if (!m || process.env[m[1]] !== undefined) continue;
-    process.env[m[1]] = m[2].replace(/^['\"]|['\"]$/g, '');
+const { parseScriptArgs, configureDatabase } = require('./database-cli.cjs');
+let args, databaseFile;
+try {
+  args = parseScriptArgs(process.argv.slice(2), { flags: ['prune', 'yes', 'rollup'] });
+  if (args.rollup && args.prune) throw new Error('Choose either --rollup or --prune.');
+  if (args.yes && !args.prune) throw new Error('--yes requires --prune.');
+  if (args.prune && !args.yes) {
+    process.stderr.write('Pass --prune --yes to delete detail rows older than the retention window.\n');
+    process.exit(2);
   }
+  databaseFile = configureDatabase(args.db);
+} catch (err) {
+  process.stderr.write(err.message + '\n');
+  process.exit(1);
 }
-const args = new Set(process.argv.slice(2));
-for (const arg of process.argv.slice(2)) {
-  if (arg.startsWith('--db=')) process.env.DATABASE_URL = 'file:' + path.resolve(arg.slice(5));
-}
-loadEnv();
-if (!process.env.DATABASE_URL) { process.stderr.write('DATABASE_URL is not set.\n'); process.exit(1); }
 const { PrismaClient } = require('@prisma/client');
 const prisma = new PrismaClient();
 const DAY_MS = 86400000;
@@ -30,20 +29,8 @@ const BATCH = 5000;
 const STARTED_MS = Date.now();
 let releaseLock = () => {};
 
-function databaseFilePath() {
-  const raw = process.env.DATABASE_URL ?? '';
-  const withoutScheme = raw.startsWith('file:') ? raw.slice(5) : raw;
-  const file = withoutScheme.split('?')[0];
-  if (!file) return null;
-  // Prisma resolves relative SQLite paths against prisma/schema.prisma, not
-  // against the process working directory. Keep the lock next to that file.
-  return path.isAbsolute(file) ? file : path.resolve(__dirname, '..', 'prisma', file);
-}
-
 function acquireLock(mode) {
-  const dbFile = databaseFilePath();
-  if (!dbFile) return () => {};
-  const lockFile = process.env.ANALYTICS_MAINTENANCE_LOCK || dbFile + '.analytics-maintenance.lock';
+  const lockFile = process.env.ANALYTICS_MAINTENANCE_LOCK || databaseFile + '.analytics-maintenance.lock';
   const token = randomUUID();
   const payload = JSON.stringify({ pid: process.pid, hostname: os.hostname(), startedAt: new Date().toISOString(), token, mode });
   for (let attempt = 0; attempt < 2; attempt++) {
@@ -101,13 +88,23 @@ async function rollupCoverage(today) {
 }
 
 async function verifyCoverage(fromDay, toDay, label) {
-  const done = await prisma.dailyMetric.findMany({
-    where: { scope: 'rollup', metric: 'done', day: { gte: fromDay, lte: toDay } },
-    select: { day: true },
+  // Refuse to prune with a stale API build that only wrote completion markers.
+  const markers = await prisma.dailyMetric.findMany({
+    where: { scope: 'rollup', metric: { in: ['done', 'observedThrough'] }, day: { gte: fromDay, lte: toDay } },
+    select: { day: true, metric: true, value: true },
   });
-  const have = new Set(done.map((row) => row.day));
+  const today = Math.floor((Date.now() + BEIJING_OFFSET_MS) / DAY_MS);
+  const have = new Set(markers.filter((row) => row.metric === 'done' && row.value === 1).map((row) => row.day));
+  const observed = new Map(markers.filter((row) => row.metric === 'observedThrough').map((row) => [row.day, row.value]));
   const missing = [];
-  for (let day = fromDay; day <= toDay; day++) if (!have.has(day)) missing.push(day);
+  for (let day = fromDay; day <= toDay; day++) {
+    const age = today - day;
+    // Days whose 30-day signup observation window has closed keep their finalized
+    // horizon; active days still have to be observed through the requested end.
+    const required = age > 30 ? day + 30 : today;
+    const threshold = Math.min(toDay, required);
+    if (!have.has(day) || (observed.get(day) ?? -Infinity) < threshold) missing.push(day);
+  }
   if (missing.length) {
     const sample = missing.slice(0, 5).join(', ');
     throw new Error(`Rollup verification failed for ${label}: ${missing.length} day(s) missing (${sample}${missing.length > 5 ? ', ...' : ''}). Detail rows were not deleted.`);
@@ -115,15 +112,33 @@ async function verifyCoverage(fromDay, toDay, label) {
   return { fromDay, toDay, days: toDay - fromDay + 1, complete: true };
 }
 
+async function verifyExpiringSignups(earliest, cutoffDay) {
+  // The next run cannot recover these cohorts from the raw rows. Verify each
+  // signup date and channel independently before deleting the attribution.
+  const missing = await prisma.$queryRaw`
+    SELECT signupDay, sourceChannel, registerMethod, COUNT(*) AS n
+    FROM UserAttribution WHERE signupDay < ${cutoffDay}
+    GROUP BY signupDay, sourceChannel, registerMethod
+    EXCEPT
+    SELECT day, dim1, dim2, SUM(value) AS n
+    FROM DailyMetric WHERE scope = 'signup' AND metric = 'signups'
+      AND day >= ${earliest} AND day < ${cutoffDay}
+    GROUP BY day, dim1, dim2
+    LIMIT 1`;
+  if (missing.length) {
+    throw new Error('Signup rollup verification failed for day ' + missing[0].signupDay + '. Detail rows were not deleted.');
+  }
+}
+
 function finish(report) {
-  report.finishedAt = new Date().toISOString();
+  report.finishedAt ??= new Date().toISOString();
   report.durationMs = Date.now() - STARTED_MS;
   process.stdout.write(JSON.stringify(report, null, 2) + '\n');
 }
 
 async function main() {
   const today = Math.floor((Date.now() + BEIJING_OFFSET_MS) / DAY_MS);
-  const cutoffDay = today - RETENTION_DAYS;
+  const cutoffDay = today - (RETENTION_DAYS - 1);
   const cutoffDate = new Date(cutoffDay * DAY_MS - BEIJING_OFFSET_MS);
   const [usage, pageViews, mcpCalls, sessions, growthEvents, accountEvents, visitorAttribution, userAttribution, totals] = await Promise.all([
     prisma.usageEvent.count({ where: { day: { lt: cutoffDay } } }),
@@ -142,7 +157,8 @@ async function main() {
   ]);
   const coverage = await rollupCoverage(today);
   const report = {
-    mode: args.has('--prune') ? 'prune' : args.has('--rollup') ? 'rollup' : 'dry-run',
+    mode: args.prune ? 'prune' : args.rollup ? 'rollup' : 'dry-run',
+    databaseFile,
     startedAt: new Date(STARTED_MS).toISOString(),
     beijingDayCutoff: cutoffDay,
     retentionDays: RETENTION_DAYS,
@@ -158,17 +174,16 @@ async function main() {
     },
     aggregatesPreserved: ['PromptCopy', 'PromptCopyDay', 'PromptCopyWindow', 'McpPromptUse', 'DailyMetric'],
   };
-  if (!args.has('--prune') && !args.has('--rollup')) { finish(report); return; }
+  if (!args.prune && !args.rollup) { finish(report); return; }
   releaseLock = acquireLock(report.mode);
   const growth = growthService();
-  if (args.has('--rollup') && !args.has('--prune')) {
-    report.rollupsWritten = await growth.rollupRange(today - (RETENTION_DAYS - 1), today);
-    report.rollupVerification = await verifyCoverage(today - (RETENTION_DAYS - 1), today, 'last 90 days');
+  if (args.rollup) {
+    report.rollupsWritten = await growth.rollupRange(cutoffDay, today);
+    report.rollupVerification = await verifyCoverage(cutoffDay, today, 'last 90 days');
     report.rollups = await rollupCoverage(today);
     finish(report);
     return;
   }
-  if (!args.has('--yes')) { process.stderr.write('Pass --prune --yes to delete detail rows older than the retention window. Aggregates are never deleted.\n'); process.exitCode = 2; return; }
   // Materialize every day that still has detail rows before pruning, plus today's snapshot.
   const earliestCandidates = await Promise.all([
     prisma.usageEvent.aggregate({ _min: { day: true } }),
@@ -184,11 +199,29 @@ async function main() {
     earliestCandidates[3]._min.day, earliestCandidates[4]._min.day, earliestCandidates[5]._min.firstDay,
     earliestCandidates[6]._min.signupDay,
   ].filter((value) => typeof value === 'number');
-  const earliest = earliestDays.length ? Math.min(...earliestDays) : today;
-  report.rollupsWritten = await growth.rollupRange(earliest, today);
+  const earliest = Math.min(cutoffDay, ...earliestDays);
+  report.rollupsWritten = await growth.rollupRange(earliest, today, { tolerateIncomplete: true });
+  const incompleteRollup = report.rollupsWritten.incompleteDays[0];
+  if (incompleteRollup) {
+    report.aborted = {
+      code: 'incomplete-rollup',
+      reason: incompleteRollup.reason,
+      day: incompleteRollup.day,
+      date: incompleteRollup.date,
+      completedDays: report.rollupsWritten.completedDays,
+      completedThroughDay: report.rollupsWritten.completedThroughDay,
+      detailRowsDeleted: 0,
+    };
+    finish(report);
+    const error = new Error(`Rollup incomplete for ${incompleteRollup.date}: ${incompleteRollup.reason}. Detail rows were not deleted.`);
+    error.exitCode = 1;
+    throw error;
+  }
   // Never delete a detail row unless every day up to today has a completed summary.
   report.rollupVerification = await verifyCoverage(earliest, today, `detail history ${earliest}..${today}`);
+  await verifyExpiringSignups(earliest, cutoffDay);
   report.rollups = await rollupCoverage(today);
+  let totalRemoved = 0;
   async function drain(name, run) {
     let removed = 0;
     for (;;) {
@@ -198,6 +231,7 @@ async function main() {
       if (count < BATCH) break;
     }
     report['removed' + name] = removed;
+    totalRemoved += removed;
   }
   // Delete in bounded batches so SQLite write locks stay short on the production server.
   async function deleteOldUsage() {
@@ -248,6 +282,16 @@ async function main() {
   await drain('AccountEvents', deleteOldAccountEvents);
   await drain('VisitorAttribution', deleteOldVisitorAttribution);
   await drain('UserAttribution', deleteOldUserAttribution);
+  // Only a completed cleanup should advance the status shown in Settings.
+  const key = { day: today, scope: 'maintenance', dim1: '', dim2: '', dim3: '', dim4: '', metric: 'pruned' };
+  const result = { value: totalRemoved, updatedAt: new Date() };
+  await prisma.dailyMetric.upsert({
+    where: { day_scope_dim1_dim2_dim3_dim4_metric: key },
+    create: { ...key, ...result },
+    update: result,
+  });
+  report.removedTotal = totalRemoved;
+  report.finishedAt = result.updatedAt.toISOString();
   finish(report);
 }
 main()

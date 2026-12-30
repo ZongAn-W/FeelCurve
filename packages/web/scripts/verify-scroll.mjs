@@ -66,7 +66,9 @@ async function verify(lang, mobile) {
   await visit(page, "/effects?category=scroll", lang, scene);
   await page.waitForSelector("[data-stage=scroll-text-reveal] [data-scroll-scene][tabindex='0']");
   const cards = await page.$$eval("[data-effect-card]", (nodes) => nodes.map((node) => node.dataset.effectCard));
-  assert.deepEqual(cards.sort(), [...slugs, "pull-to-refresh"].sort());
+  const total = await page.$eval('[aria-controls=effect-results][aria-pressed=true]', (el) => Number(el.lastElementChild.textContent));
+  assert.equal(cards.length, total);
+  for (const slug of [...slugs, "pull-to-refresh"]) assert.ok(cards.includes(slug), slug);
 
   // This list scrolls normally below the top, without driving a ScrollScene.
   const list = await page.waitForSelector("[data-demo=pull-to-refresh] [role=region]");

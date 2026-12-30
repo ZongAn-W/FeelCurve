@@ -1,10 +1,11 @@
 import { BadRequestException, HttpException, HttpStatus, Injectable, Logger } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import type { Prisma } from "@prisma/client";
+import type { PageViewEvent, Prisma } from "@prisma/client";
 import { isUUID } from "class-validator";
 import { randomUUID } from "node:crypto";
 import { PrismaService } from "../prisma/prisma.service";
-import { resolveRange, dayIso, type ResolvedRange } from "../admin/range";
+import { assertKnownQuery, resolveRange, dayIso, type ResolvedRange } from "../admin/range";
+import { overviewHistory, sortOverviewReasons } from "../admin/overview-history";
 import {
   analyticsMarker,
   analyticsSalt,
@@ -18,16 +19,27 @@ import {
   weekStart,
 } from "./growth-fields";
 import { beijingDay, DAY_MS, dayEndUtc, dayStartUtc } from "./time";
+import { collectionStart as resolveCollectionStart, markCollectionStart } from "./tracking-start";
 import { isAutomated } from "./ua";
 
 const MAX_PENDING = 128;
 const EVENT_RATE_PER_MINUTE = 240;
 const CORE_EVENTS = ["export", "copy_link"];
-const RETENTION_OFFSETS = [1, 7, 30];
-const ROLLUP_SCOPES = ["traffic", "landing", "usage", "signup", "event", "account", "retention", "activation", "rollup"];
+const RETENTION_OFFSETS = [1, 7, 30] as const;
+const ROLLUP_SCOPES = ["traffic", "landing", "usage", "signup", "event", "account", "rollup", "campaign", "copyVisitors", "signupVisitors", "overview"];
 const AUTH_PROMPT_TARGETS = ["favorite", "like", "login", "register"];
 const EXPORT_METHODS = ["markdown", "json", "code", "link"];
 const SEARCH_METHODS = ["query", "category", "filter", "sort"];
+
+// Old events identify the browser tab. Resolve those to the visit active at
+// the event time, just as the page report does. New events store the visit ID.
+const VISITS = `SELECT p.visitorMarker, p.occurredAt, p.isNewVisitor, p.sourceChannel, p.firstChannel,
+         p.utmSource, p.utmMedium, p.utmCampaign, p.pagePath, p.firstLandingPath,
+         p.deviceType, p.locale, p.engagedMs, COALESCE(v.id, p.sessionId) AS visitId
+  FROM PageViewEvent p
+  LEFT JOIN VisitSession v ON v.sessionMarker = p.sessionId AND v.visitorMarker = p.visitorMarker
+    AND p.occurredAt BETWEEN v.startedAt AND v.lastActivityAt
+  WHERE p.day BETWEEN ? AND ?`;
 
 const GROWTH_EVENT_KEYS = new Set([
   "eventId", "name", "visitorId", "sessionId", "pagePath", "slug", "target", "surface", "method",
@@ -231,6 +243,7 @@ export class GrowthService {
       return await this.enqueue(async (tx) => {
         const duplicate = await tx.growthEvent.findUnique({ where: { eventId }, select: { id: true } });
         if (duplicate) return { ok: true as const, duplicate: true };
+        await markCollectionStart(tx, day);
         await tx.growthEvent.create({ data });
         return { ok: true as const };
       });
@@ -256,6 +269,7 @@ export class GrowthService {
         ? sanitizeEventToken(String(input.failureReason).toLowerCase()) ?? "unknown"
         : null;
       await this.prisma.$transaction(async (tx) => {
+        await markCollectionStart(tx, day);
         const attribution = visitorMarker
           ? await tx.visitorAttribution.findUnique({ where: { visitorMarker } })
           : null;
@@ -329,6 +343,7 @@ export class GrowthService {
       const now = new Date();
       const visitorId = uuidOrNull(input.visitorId);
       const sessionId = uuidOrNull(input.sessionId);
+      await markCollectionStart(this.prisma, beijingDay(now.getTime()));
       await this.prisma.growthEvent.create({
         data: {
           occurredAt: now,
@@ -347,29 +362,25 @@ export class GrowthService {
     }
   }
 
-  private async visitorNames(markers: string[]): Promise<Map<string, { sourceChannel: string; utmCampaign: string | null }>> {
-    const map = new Map<string, { sourceChannel: string; utmCampaign: string | null }>();
+  private async visitorNames(markers: string[]) {
+    const map = new Map<string, { sourceChannel: string; utmCampaign: string | null; utmSource: string | null; utmMedium: string | null }>();
     const unique = Array.from(new Set(markers.filter(Boolean)));
     for (const part of chunk(unique)) {
       const rows = await this.prisma.visitorAttribution.findMany({
         where: { visitorMarker: { in: part } },
-        select: { visitorMarker: true, sourceChannel: true, utmCampaign: true },
+        select: { visitorMarker: true, sourceChannel: true, utmCampaign: true, utmSource: true, utmMedium: true },
       });
-      for (const row of rows) map.set(row.visitorMarker, { sourceChannel: row.sourceChannel, utmCampaign: row.utmCampaign });
+      for (const row of rows) map.set(row.visitorMarker, row);
     }
     return map;
   }
 
   private async metricsForDay(day: number): Promise<DailyMetricRow[]> {
-    const [pageViews, usageRows, signups, growthEvents, accountEvents] = await Promise.all([
-      this.prisma.pageViewEvent.findMany({
-        where: { day },
-        select: {
-          pagePath: true, pageType: true, visitorMarker: true, sessionId: true, sourceChannel: true,
-          firstChannel: true, utmSource: true, utmMedium: true, utmCampaign: true, firstLandingPath: true,
-          deviceType: true, locale: true, isNewVisitor: true, engagedMs: true,
-        },
-      }),
+    const [pageViews, usageRows, signups, growthEvents, accountEvents, mcp] = await Promise.all([
+      this.sql<Pick<PageViewEvent,
+        "pagePath" | "occurredAt" | "visitorMarker" | "sourceChannel" | "firstChannel" | "utmSource" | "utmMedium" |
+        "utmCampaign" | "firstLandingPath" | "deviceType" | "locale" | "isNewVisitor" | "engagedMs"
+      > & { visitId: string }>(VISITS, day, day),
       this.prisma.usageEvent.findMany({
         where: { day, source: "web" },
         select: { slug: true, surface: true, visitorMarker: true, userMarker: true, effective: true, locale: true },
@@ -377,7 +388,7 @@ export class GrowthService {
       this.prisma.userAttribution.findMany({
         where: { signupDay: day },
         select: {
-          userMarker: true, sourceChannel: true, registerMethod: true, utmCampaign: true, landingPath: true,
+          userMarker: true, visitorMarker: true, createdAt: true, sourceChannel: true, registerMethod: true, utmCampaign: true, utmSource: true, utmMedium: true, landingPath: true,
         },
       }),
       this.prisma.growthEvent.findMany({
@@ -388,6 +399,7 @@ export class GrowthService {
         where: { day },
         select: { action: true, method: true, success: true, failureReason: true },
       }),
+      this.prisma.usageEvent.groupBy({ by: ["effective"], where: { day, source: "mcp" }, _count: { _all: true } }),
     ]);
     const visitorMarkers = [
       ...usageRows.map((row) => row.visitorMarker),
@@ -395,7 +407,15 @@ export class GrowthService {
     ].filter((value): value is string => Boolean(value));
     const names = await this.visitorNames(visitorMarkers);
     const acc: MetricAccumulator = new Map();
+    // Distinguish zero MCP fetches from archives created before MCP totals were retained.
+    addMetric(acc, "overview", ["", "", "", ""], "complete", 1);
+    for (const row of mcp) {
+      addMetric(acc, "overview", ["", "", "", ""], "mcpRaw", row._count._all);
+      if (row.effective) addMetric(acc, "overview", ["", "", "", ""], "mcpEffective", row._count._all);
+    }
 
+    const firstSeen = new Map<string, { time: number; channel: string }>();
+    const visitorsByChannel = new Map<string, Set<string>>();
     const traffic = new Map<string, {
       dims: [string, string, string, string]; pv: number; engagedMs: number; visitors: Set<string>;
       newVisitors: Set<string>; sessions: Set<string>;
@@ -408,6 +428,17 @@ export class GrowthService {
       const source = row.utmSource || "";
       const medium = row.utmMedium || "";
       const campaign = row.utmCampaign || "";
+      // Page views retain first-touch metadata when the original attribution expires.
+      const time = row.occurredAt.getTime();
+      if (time < (firstSeen.get(row.visitorMarker)?.time ?? Infinity)) {
+        firstSeen.set(row.visitorMarker, { time, channel });
+      }
+      const channelVisitors = visitorsByChannel.get(channel) ?? new Set<string>();
+      channelVisitors.add(row.visitorMarker);
+      visitorsByChannel.set(channel, channelVisitors);
+      names.set(row.visitorMarker, {
+        sourceChannel: channel, utmSource: row.utmSource, utmMedium: row.utmMedium, utmCampaign: row.utmCampaign,
+      });
       const key = `${channel}\u0001${source}\u0001${medium}\u0001${campaign}`;
       let item = traffic.get(key);
       if (!item) {
@@ -415,16 +446,19 @@ export class GrowthService {
         traffic.set(key, item);
       }
       item.pv += 1;
-      item.engagedMs += row.engagedMs;
+      item.engagedMs += asNumber(row.engagedMs);
       item.visitors.add(row.visitorMarker);
       if (row.isNewVisitor) item.newVisitors.add(row.visitorMarker);
-      item.sessions.add(row.sessionId);
+      item.sessions.add(row.visitId);
 
       const landingPath = row.firstLandingPath || row.pagePath;
-      const landingKey = `${channel}\u0001${landingPath}\u0001${row.deviceType || "unknown"}\u0001${row.locale || ""}`;
+      // Landing visitors are defined by first-touch channel and landing page.
+      // Device and locale may change between visits and must not split a
+      // visitor into several groups; they remain available on traffic rows.
+      const landingKey = `${channel}\u0001${landingPath}`;
       let landingItem = landing.get(landingKey);
       if (!landingItem) {
-        landingItem = { dims: [channel, landingPath, row.deviceType || "unknown", row.locale || ""], pv: 0, visitors: new Set(), newVisitors: new Set() };
+        landingItem = { dims: [channel, landingPath, "", ""], pv: 0, visitors: new Set(), newVisitors: new Set() };
         landing.set(landingKey, landingItem);
       }
       landingItem.pv += 1;
@@ -445,12 +479,28 @@ export class GrowthService {
       addMetric(acc, "landing", item.dims, "newVisitors", item.newVisitors.size);
     }
 
+    // Component- and surface-level counts overlap. Count each visitor at the
+    // same level as the denominator, independently of the component breakdown.
+    const copied = new Set<string>();
+    const copiedByChannel = new Map<string, Set<string>>();
     const usage = new Map<string, {
       dims: [string, string, string, string]; raw: number; effective: number; visitors: Set<string>; effectiveVisitors: Set<string>;
     }>();
     for (const row of usageRows) {
-      const channel = row.visitorMarker ? names.get(row.visitorMarker)?.sourceChannel || "unknown" : "unknown";
-      const campaign = row.visitorMarker ? names.get(row.visitorMarker)?.utmCampaign || "" : "";
+      const attribution = row.visitorMarker ? names.get(row.visitorMarker) : undefined;
+      const channel = attribution?.sourceChannel || "unknown";
+      const campaign = attribution?.utmCampaign || "";
+      if (row.visitorMarker && firstSeen.has(row.visitorMarker)) {
+        copied.add(row.visitorMarker);
+        if (visitorsByChannel.get(channel)?.has(row.visitorMarker)) {
+          const channelCopies = copiedByChannel.get(channel) ?? new Set<string>();
+          channelCopies.add(row.visitorMarker);
+          copiedByChannel.set(channel, channelCopies);
+        }
+      }
+      if (row.effective) {
+        addMetric(acc, "campaign", [channel, attribution?.utmSource || "", attribution?.utmMedium || "", campaign], "effectiveCopies", 1);
+      }
       const dims: [string, string, string, string] = [channel, campaign, row.slug, row.surface || "other"];
       const key = dims.join("\u0001");
       let item = usage.get(key);
@@ -472,8 +522,26 @@ export class GrowthService {
       addMetric(acc, "usage", item.dims, "effectiveCopyVisitors", item.effectiveVisitors.size);
     }
 
+    addMetric(acc, "copyVisitors", ["", "", "", ""], "visitors", copied.size);
+    for (const [channel, markers] of copiedByChannel) {
+      addMetric(acc, "copyVisitors", [channel, "", "", ""], "visitors", markers.size);
+    }
+    const signupVisitors = new Set<string>();
+    const signupVisitorsByChannel = new Map<string, Set<string>>();
     for (const row of signups) {
+      const view = row.visitorMarker && firstSeen.get(row.visitorMarker);
+      if (row.visitorMarker && view && view.time <= row.createdAt.getTime()) {
+        signupVisitors.add(row.visitorMarker);
+        const group = signupVisitorsByChannel.get(view.channel) ?? new Set<string>();
+        group.add(row.visitorMarker);
+        signupVisitorsByChannel.set(view.channel, group);
+      }
+      addMetric(acc, "campaign", [row.sourceChannel, row.utmSource || "", row.utmMedium || "", row.utmCampaign || ""], "signups", 1);
       addMetric(acc, "signup", [row.sourceChannel, row.registerMethod, row.utmCampaign || "", row.landingPath || ""], "signups", 1);
+    }
+    addMetric(acc, "signupVisitors", ["", "", "", ""], "visitors", signupVisitors.size);
+    for (const [channel, markers] of signupVisitorsByChannel) {
+      addMetric(acc, "signupVisitors", [channel, "", "", ""], "visitors", markers.size);
     }
     for (const row of growthEvents) {
       const channel = row.visitorMarker ? names.get(row.visitorMarker)?.sourceChannel || "unknown" : "unknown";
@@ -483,104 +551,42 @@ export class GrowthService {
       addMetric(acc, "account", [row.action, row.method, row.success ? "1" : "0", row.failureReason || ""], "count", 1);
     }
 
-    // Retention counts active users on this day for cohorts signed up 1, 7, or 30 days earlier.
-    for (const offset of RETENTION_OFFSETS) {
-      const cohortRows = await this.prisma.userAttribution.findMany({
-        where: { signupDay: day - offset },
-        select: { userMarker: true, cohortWeek: true, sourceChannel: true, registerMethod: true },
-      });
-      if (!cohortRows.length) continue;
-      const markers = cohortRows.map((row) => row.userMarker);
-      const groupKey = new Map<string, string>();
-      const groups = new Map<string, { dims: [string, string, string, string]; users: Set<string> }>();
-      for (const row of cohortRows) {
-        const key = `${row.cohortWeek}\u0001${row.sourceChannel}\u0001${row.registerMethod}`;
-        groupKey.set(row.userMarker, key);
-        if (!groups.has(key)) groups.set(key, { dims: [String(row.cohortWeek), row.sourceChannel, row.registerMethod, String(offset)], users: new Set() });
-        groups.get(key)!.users.add(row.userMarker);
+    // Own these results on the signup day. All observations can then be finalized
+    // before the signup expires, even when the activity day is still retained.
+    const observedDays = RETENTION_OFFSETS.map((offset) => day + offset);
+    const byMarker = new Map(signups.map((user) => [user.userMarker, user]));
+    for (const markers of chunk([...byMarker.keys()])) {
+      const [views, actions] = await Promise.all([
+        this.prisma.pageViewEvent.findMany({
+          where: { userMarker: { in: markers }, day: { in: observedDays } },
+          select: { userMarker: true, day: true },
+        }),
+        this.coreEventsForUsers(markers, dayStartUtc(day), dayEndUtc(day + 30)),
+      ]);
+      const active = new Set<string>();
+      const core = new Set<string>();
+      const activated = new Set<string>();
+      for (const view of views) {
+        if (view.userMarker) active.add(view.userMarker + ":" + view.day);
       }
-      const activeMarkers = new Set<string>();
-      const coreMarkers = new Set<string>();
-      for (const part of chunk(markers)) {
-        const [pageviews, usageEvents, growth] = await Promise.all([
-          this.prisma.pageViewEvent.findMany({ where: { day, userMarker: { in: part } }, select: { userMarker: true } }),
-          this.prisma.usageEvent.findMany({
-            where: { day, source: "web", effective: true, userMarker: { in: part } },
-            select: { userMarker: true },
-          }),
-          this.prisma.growthEvent.findMany({
-            where: { day, name: { in: CORE_EVENTS }, userMarker: { in: part } },
-            select: { userMarker: true },
-          }),
-        ]);
-        for (const row of pageviews) if (row.userMarker) activeMarkers.add(row.userMarker);
-        for (const row of usageEvents) if (row.userMarker) coreMarkers.add(row.userMarker);
-        for (const row of growth) if (row.userMarker) coreMarkers.add(row.userMarker);
+      for (const action of actions) {
+        const user = byMarker.get(action.userMarker);
+        if (!user) continue;
+        const time = action.occurredAt.getTime();
+        const elapsed = time - user.createdAt.getTime();
+        if (elapsed >= 0 && elapsed <= 7 * DAY_MS) activated.add(action.userMarker);
+        core.add(action.userMarker + ":" + beijingDay(time));
       }
-      const activeByGroup = new Map<string, number>();
-      const coreByGroup = new Map<string, number>();
-      for (const marker of activeMarkers) {
-        const key = groupKey.get(marker);
-        if (key) activeByGroup.set(key, (activeByGroup.get(key) || 0) + 1);
-      }
-      for (const marker of coreMarkers) {
-        const key = groupKey.get(marker);
-        if (key) coreByGroup.set(key, (coreByGroup.get(key) || 0) + 1);
-      }
-      for (const [key, group] of groups) {
-        addMetric(acc, "retention", group.dims, "activeUsers", activeByGroup.get(key) || 0);
-        addMetric(acc, "retention", group.dims, "coreUsers", coreByGroup.get(key) || 0);
-      }
-    }
-
-    // Activation is the first effective copy/export within 7 days after signup.
-    const candidates = await this.prisma.userAttribution.findMany({
-      where: { signupDay: { gte: day - 7, lte: day } },
-      select: { userMarker: true, createdAt: true, cohortWeek: true, sourceChannel: true, registerMethod: true },
-    });
-    if (candidates.length) {
-      const markers = candidates.map((row) => row.userMarker);
-      const start = dayStartUtc(day);
-      const end = dayEndUtc(day);
-      const eventsByUser = new Map<string, number[]>();
-      for (const part of chunk(markers)) {
-        const [usageEvents, growth] = await Promise.all([
-          this.prisma.usageEvent.findMany({
-            where: { source: "web", effective: true, userMarker: { in: part }, occurredAt: { gte: dayStartUtc(day - 7), lte: end } },
-            select: { userMarker: true, occurredAt: true },
-          }),
-          this.prisma.growthEvent.findMany({
-            where: { name: { in: CORE_EVENTS }, userMarker: { in: part }, occurredAt: { gte: dayStartUtc(day - 7), lte: end } },
-            select: { userMarker: true, occurredAt: true },
-          }),
-        ]);
-        for (const row of [...usageEvents, ...growth]) {
-          if (!row.userMarker) continue;
-          const list = eventsByUser.get(row.userMarker) || [];
-          list.push(row.occurredAt.getTime());
-          eventsByUser.set(row.userMarker, list);
+      for (const marker of markers) {
+        const user = byMarker.get(marker)!;
+        const dims: [string, string, string] = [String(weekStart(day)), user.sourceChannel, user.registerMethod];
+        if (activated.has(marker)) addMetric(acc, "activation", [...dims, "signup"], "activatedUsers", 1);
+        for (const offset of RETENTION_OFFSETS) {
+          const key = marker + ":" + (day + offset);
+          if (active.has(key)) addMetric(acc, "retention", [...dims, "D" + offset], "activeUsers", 1);
+          if (core.has(key)) addMetric(acc, "retention", [...dims, "D" + offset], "coreUsers", 1);
         }
       }
-      const activated = new Map<string, { dims: [string, string, string, string]; count: number }>();
-      for (const user of candidates) {
-        const signupAt = user.createdAt.getTime();
-        const activationEnd = signupAt + 7 * DAY_MS;
-        const times = (eventsByUser.get(user.userMarker) || [])
-          .filter((time) => time >= signupAt && time <= activationEnd)
-          .sort((a, b) => a - b);
-        if (!times.length) continue;
-        const first = times[0];
-        // Count each user once, on the day their first activation happened.
-        if (first < start.getTime() || first > end.getTime()) continue;
-        const key = `${user.cohortWeek}\u0001${user.sourceChannel}\u0001${user.registerMethod}`;
-        const existing = activated.get(key);
-        if (existing) existing.count += 1;
-        else activated.set(key, {
-          dims: [String(user.cohortWeek), user.sourceChannel, user.registerMethod, ""],
-          count: 1,
-        });
-      }
-      for (const item of activated.values()) addMetric(acc, "activation", item.dims, "activatedUsers", item.count);
     }
 
     const rows: DailyMetricRow[] = [];
@@ -593,27 +599,158 @@ export class GrowthService {
     return rows;
   }
 
-  async rollupDay(day: number): Promise<void> {
+  async rollupDay(day: number): Promise<number> {
+    const now = new Date(Date.now());
+    const observedThrough = beijingDay(now.getTime());
     const rows = await this.metricsForDay(day);
-    const now = new Date();
     const data = [
       ...rows.map((row) => ({ ...row, updatedAt: now })),
-      {
-        day, scope: "rollup", dim1: "", dim2: "", dim3: "", dim4: "", metric: "done", value: 1, updatedAt: now,
-      },
+      { day, scope: "rollup", dim1: "", dim2: "", dim3: "", dim4: "", metric: "done", value: 1, updatedAt: now },
+      { day, scope: "rollup", dim1: "", dim2: "", dim3: "", dim4: "", metric: "observedThrough", value: observedThrough, updatedAt: now },
     ];
-    await this.prisma.$transaction(async (tx) => {
-      await tx.dailyMetric.deleteMany({ where: { day, scope: { in: ROLLUP_SCOPES } } });
-      await tx.dailyMetric.createMany({ data });
+    return this.prisma.$transaction(async (tx) => {
+      // Old event-day activation and retention rows are still needed by expired
+      // signup cohorts. Only replace rows belonging to this signup day.
+      const owned: Prisma.DailyMetricWhereInput = {
+        day, OR: [
+          { scope: { in: ROLLUP_SCOPES } },
+          { scope: "activation", dim4: "signup" },
+          { scope: "retention", dim4: { in: RETENTION_OFFSETS.map((offset) => "D" + offset) } },
+        ],
+      };
+      // Never let a partially pruned day overwrite an existing summary. Counts
+      // for traffic and actions are append-only, but attribution can change,
+      // so compare those totals across dimensions and cohorts by signup group.
+      const protectedMetrics = ["signups", "activatedUsers", "activeUsers", "coreUsers", "pv", "rawCopies", "effectiveCopies", "mcpRaw", "mcpEffective", "count"];
+      const previous = await tx.dailyMetric.findMany({
+        where: { ...owned, metric: { in: protectedMetrics } },
+      });
+      const protectedCounts = (metrics: DailyMetricRow[]) => {
+        const totals = new Map<string, number>();
+        for (const row of metrics) {
+          const cohort = ["signup", "retention", "activation"].includes(row.scope);
+          const key = cohort
+            ? metricKey(row.scope, [row.dim1, row.dim2, row.dim3, row.dim4], row.metric)
+            : row.scope + ":" + row.metric;
+          totals.set(key, (totals.get(key) ?? 0) + row.value);
+        }
+        return totals;
+      };
+      const next = protectedCounts(rows.filter((row) => protectedMetrics.includes(row.metric)));
+      const previousCounts = protectedCounts(previous);
+      let sourceIncreased = false;
+      const increasedKeys: string[] = [];
+      for (const [key, count] of next) {
+        if (count > (previousCounts.get(key) ?? 0)) {
+          sourceIncreased = true;
+          increasedKeys.push(key);
+        }
+      }
+      for (const [key, count] of previousCounts) {
+        if ((next.get(key) ?? 0) < count) {
+          const error = new Error("Incomplete source data for " + dayIso(day) + ". Existing summary preserved.") as Error & {
+            code?: string;
+            day?: number;
+            sourceIncreased?: boolean;
+            increasedKeys?: string[];
+          };
+          error.code = "INCOMPLETE_SOURCE_DATA";
+          error.day = day;
+          error.sourceIncreased = sourceIncreased;
+          error.increasedKeys = increasedKeys;
+          throw error;
+        }
+      }
+      await tx.dailyMetric.deleteMany({ where: owned });
+      const written = await tx.dailyMetric.createMany({ data });
+      if (written.count !== data.length) throw new Error("Incomplete summary for " + dayIso(day));
+      return written.count;
     }, { timeout: 30_000 });
   }
 
-  async rollupRange(fromDay: number, toDay: number): Promise<{ fromDay: number; toDay: number; days: number }> {
+  /**
+   * Why an existing summary for a day with partial source detail cannot be
+   * reused for pruning. Returns null only for a finalized summary whose
+   * observation window is closed and whose remaining source does not exceed it.
+   */
+  private async incompleteDayReason(day: number, sourceIncreased: boolean, increasedKeys: string[]): Promise<string | null> {
+    const today = beijingDay(Date.now());
+    const age = today - day;
+    if (age <= 30) {
+      return `existing summary is not final for signup age ${age} (observations are still open)`;
+    }
+    const requiredObservedThrough = day + 30;
+    const markers = await this.prisma.dailyMetric.findMany({
+      where: { day, scope: "rollup", metric: { in: ["done", "observedThrough"] } },
+      select: { metric: true, value: true },
+    });
+    const done = markers.find((row) => row.metric === "done")?.value === 1;
+    if (!done) {
+      return "no completed rollup marker (done=1); existing summary cannot be trusted";
+    }
+    const observed = markers.find((row) => row.metric === "observedThrough")?.value;
+    if (typeof observed !== "number" || observed < requiredObservedThrough) {
+      return `rollup observation horizon observedThrough=${observed ?? "missing"} requires ${requiredObservedThrough} (${dayIso(requiredObservedThrough)}); existing summary cannot be trusted`;
+    }
+    if (sourceIncreased) {
+      return "remaining source detail exceeds the existing summary (" + increasedKeys.slice(0, 3).join(", ") + "); refusing to overwrite it";
+    }
+    const complete = await this.prisma.dailyMetric.findFirst({
+      where: { day, scope: "overview", metric: "complete", value: 1 },
+      select: { day: true },
+    });
+    if (!complete) {
+      return "existing summary is missing the overview completeness marker (scope=overview, metric=complete)";
+    }
+    return null;
+  }
+
+  async rollupRange(fromDay: number, toDay: number, options: { tolerateIncomplete?: boolean } = {}) {
     const today = beijingDay(Date.now());
     const from = Math.max(fromDay, 0);
     const to = Math.min(toDay, today);
-    for (let day = from; day <= to; day++) await this.rollupDay(day);
-    return { fromDay: from, toDay: to, days: Math.max(0, to - from + 1) };
+    const skippedDays: { day: number; date: string; reason: string }[] = [];
+    const incompleteDays: { day: number; date: string; reason: string }[] = [];
+    let rowsWritten = 0;
+    let rolledUpDays = 0;
+    let completedDays = 0;
+    let completedThroughDay: number | null = null;
+    for (let day = from; day <= to; day++) {
+      try {
+        rowsWritten += await this.rollupDay(day);
+        rolledUpDays += 1;
+        completedDays += 1;
+        completedThroughDay = day;
+      } catch (error) {
+        const incomplete = error as Error & { code?: string; day?: number; sourceIncreased?: boolean; increasedKeys?: string[] };
+        if (!options.tolerateIncomplete || incomplete?.code !== "INCOMPLETE_SOURCE_DATA" || incomplete.day !== day) {
+          throw error;
+        }
+        const reason = await this.incompleteDayReason(day, incomplete.sourceIncreased === true, incomplete.increasedKeys ?? []);
+        if (reason !== null) {
+          incompleteDays.push({ day, date: dayIso(day), reason });
+          break;
+        }
+        skippedDays.push({
+          day,
+          date: dayIso(day),
+          reason: "existing finalized summary preserved because partial source detail is incomplete",
+        });
+        completedDays += 1;
+        completedThroughDay = day;
+      }
+    }
+    return {
+      fromDay: from,
+      toDay: to,
+      days: Math.max(0, to - from + 1),
+      rowsWritten,
+      rolledUpDays,
+      completedDays,
+      completedThroughDay,
+      skippedDays,
+      incompleteDays,
+    };
   }
 
   private async ensureRollups(fromDay: number, toDay: number): Promise<void> {
@@ -622,16 +759,57 @@ export class GrowthService {
     const to = Math.min(toDay, today);
     if (from > to) return;
     const existing = await this.prisma.dailyMetric.findMany({
-      where: { scope: "rollup", metric: "done", day: { gte: from, lte: to } },
-      select: { day: true },
+      where: { scope: "rollup", metric: { in: ["done", "observedThrough"] }, day: { gte: from, lte: to } },
+      select: { day: true, metric: true, value: true },
     });
-    const have = new Set(existing.map((row) => row.day));
+    const complete = new Set(existing.filter((row) => row.metric === "done").map((row) => row.day));
+    const observed = new Map(existing.filter((row) => row.metric === "observedThrough").map((row) => [row.day, row.value]));
     for (let day = from; day <= to; day++) {
-      if (day === today || !have.has(day)) await this.rollupDay(day);
+      // Today's visits, signup + 7 days and D30 observations may still change.
+      // Always finalize each window once after its last calendar day.
+      const age = today - day;
+      const lastRequired = day + (age > 30 ? 31 : 8);
+      if (age <= 7 || age === 30 || !complete.has(day) || (observed.get(day) ?? 0) < lastRequired) {
+        await this.rollupDay(day);
+      }
     }
   }
 
+  /**
+   * Days outside the 90-day detail window normally only have summaries. If an
+   * imported or interrupted historical day still has complete detail but no
+   * summary, rebuild it before reporting instead of silently showing zero.
+   */
+  private async ensureRequestedRollups(fromDay: number, toDay: number) {
+    const cutoffDay = beijingDay(Date.now()) - 89;
+    const history = await overviewHistory(this.prisma, fromDay, Math.min(toDay, cutoffDay - 1));
+    for (const day of history.days) {
+      if (!day.detail.rows || day.hasTrustedRollup) continue;
+      try {
+        await this.rollupDay(day.day);
+      } catch {
+        // The coverage check below reports an incomplete source as unavailable
+        // and preserves any trusted archived summary that already exists.
+      }
+    }
+  }
+
+  private async summaryOnlyActivity(days: number[]): Promise<boolean> {
+    if (!days.length) return false;
+    const row = await this.prisma.dailyMetric.findFirst({
+      where: {
+        day: { in: days },
+        scope: { in: ["traffic", "landing", "usage", "signup", "activation", "campaign", "copyVisitors", "signupVisitors"] },
+        metric: { notIn: ["observedThrough"] },
+        value: { gt: 0 },
+      },
+      select: { day: true },
+    });
+    return Boolean(row);
+  }
+
   async rebuild(query: Record<string, unknown>) {
+    assertKnownQuery(query, ["range", "from", "to"]);
     const range = resolveRange(query);
     const today = beijingDay(Date.now());
     const fromDay = Math.max(range.fromDay, today - 89);
@@ -640,23 +818,14 @@ export class GrowthService {
     return { ok: true, ...result };
   }
 
-  private async trackingStart(): Promise<string | null> {
-    const [pageview, usage, visitor, attribution] = await Promise.all([
-      this.prisma.pageViewEvent.aggregate({ _min: { day: true } }),
-      this.prisma.usageEvent.aggregate({ _min: { day: true } }),
-      this.prisma.visitorAttribution.aggregate({ _min: { firstDay: true } }),
-      this.prisma.userAttribution.aggregate({ _min: { signupDay: true } }),
-    ]);
-    const days = [
-      pageview._min.day, usage._min.day, visitor._min.firstDay, attribution._min.signupDay,
-    ].filter((value): value is number => typeof value === "number");
-    return days.length ? dayIso(Math.min(...days)) : null;
+  private async trackingStart() {
+    return resolveCollectionStart(this.prisma, beijingDay());
   }
 
   private async series(fromDay: number, toDay: number) {
     const rows = await this.prisma.dailyMetric.findMany({
-      where: { day: { gte: fromDay, lte: toDay }, scope: { in: ["traffic", "usage", "signup", "activation"] } },
-      select: { day: true, scope: true, metric: true, value: true },
+      where: { day: { gte: fromDay, lte: toDay }, scope: { in: ["traffic", "usage", "signup", "activation", "rollup"] } },
+      select: { day: true, scope: true, dim4: true, metric: true, value: true },
     });
     const map = new Map<number, {
       day: number; date: string; visitors: number; newVisitors: number; pv: number; sessions: number;
@@ -681,11 +850,14 @@ export class GrowthService {
         else if (row.metric === "effectiveCopies") item.effectiveCopies += row.value;
       } else if (row.scope === "signup" && row.metric === "signups") {
         item.signups += row.value;
-      } else if (row.scope === "activation" && row.metric === "activatedUsers") {
+      } else if (row.scope === "activation" && row.dim4 === "signup" && row.metric === "activatedUsers") {
         item.activatedUsers += row.value;
       }
     }
-    return Array.from(map.values());
+    const signupDays = new Set(rows.filter((row) => row.scope === "rollup" && row.metric === "observedThrough").map((row) => row.day));
+    return Array.from(map.values()).map((point) => ({
+      ...point, activatedUsers: point.signups && !signupDays.has(point.day) ? null : point.activatedUsers,
+    }));
   }
 
   private async keyEvents(fromDay: number, toDay: number) {
@@ -712,76 +884,73 @@ export class GrowthService {
   }
 
   private async cohorts(range: ResolvedRange) {
-    const weeks: number[] = [];
-    for (let week = weekStart(range.fromDay); week <= weekStart(range.toDay); week += 7) weeks.push(week);
-    const weekSet = new Set(weeks);
-    const weekStrings = weeks.map(String);
-    const [signupRows, retentionRows, activationRows] = await Promise.all([
-      this.prisma.dailyMetric.findMany({
-        where: { scope: "signup", metric: "signups", day: { gte: weeks[0], lte: weeks[weeks.length - 1] + 6 } },
-        select: { day: true, dim1: true, dim2: true, value: true },
-      }),
-      this.prisma.dailyMetric.findMany({
-        where: { scope: "retention", dim1: { in: weekStrings }, metric: { in: ["activeUsers", "coreUsers"] } },
-        select: { dim1: true, dim2: true, dim3: true, dim4: true, metric: true, value: true },
-      }),
-      this.prisma.dailyMetric.findMany({
-        where: { scope: "activation", dim1: { in: weekStrings }, metric: "activatedUsers" },
-        select: { dim1: true, dim2: true, dim3: true, value: true },
-      }),
-    ]);
-    const map = new Map<string, {
+    const today = beijingDay(Date.now());
+    const day = { gte: range.fromDay, lte: range.toDay };
+    // Read the signup dates requested, including a partial first/last week.
+    // Old retention rows are keyed by action day, so D30 can fall after "to".
+    const rows = await this.prisma.dailyMetric.findMany({
+      where: { OR: [
+        { day, scope: "signup", metric: "signups" },
+        { day, scope: "activation", metric: "activatedUsers", dim4: "signup" },
+        { day, scope: "rollup", metric: "observedThrough" },
+        { day: { gte: range.fromDay, lte: range.toDay + 30 }, scope: "retention" },
+      ] },
+    });
+    const signupDays = new Set(rows.filter((row) => row.scope === "rollup").map((row) => row.day));
+    const groups = new Map<string, {
       cohortWeek: number; cohortLabel: string; channel: string; method: string; size: number;
-      activated: number; d1Users: number; d7Users: number; d30Users: number;
-      d1Core: number; d7Core: number; d30Core: number;
+      activated: number; activationKnown: boolean; d1Users: number; d7Users: number; d30Users: number;
+      d1Core: number; d7Core: number; d30Core: number; d1Eligible: number; d7Eligible: number; d30Eligible: number;
     }>();
-    for (const row of signupRows) {
+    const groupKey = (signupDay: number, channel: string, method: string) =>
+      [weekStart(signupDay), channel, method].join("\u0001");
+    for (const row of rows) {
+      if (row.scope !== "signup") continue;
       const week = weekStart(row.day);
-      if (!weekSet.has(week)) continue;
-      const key = `${week}\u0001${row.dim1}\u0001${row.dim2}`;
-      let item = map.get(key);
-      if (!item) {
-        item = {
-          cohortWeek: week, cohortLabel: dayIso(week), channel: row.dim1, method: row.dim2, size: 0,
-          activated: 0, d1Users: 0, d7Users: 0, d30Users: 0, d1Core: 0, d7Core: 0, d30Core: 0,
-        };
-        map.set(key, item);
-      }
+      const key = groupKey(row.day, row.dim1, row.dim2);
+      const item = groups.get(key) ?? {
+        cohortWeek: week, cohortLabel: dayIso(week), channel: row.dim1, method: row.dim2, size: 0,
+        activated: 0, activationKnown: true, d1Users: 0, d7Users: 0, d30Users: 0,
+        d1Core: 0, d7Core: 0, d30Core: 0, d1Eligible: 0, d7Eligible: 0, d30Eligible: 0,
+      };
       item.size += row.value;
+      // The legacy activation rows stored only an action day and signup week.
+      // Never invent the signup date of an already expired account.
+      if (!signupDays.has(row.day)) item.activationKnown = false;
+      for (const offset of RETENTION_OFFSETS) {
+        if (row.day + offset <= today) item[`d${offset}Eligible`] += row.value;
+      }
+      groups.set(key, item);
     }
-    for (const row of retentionRows) {
-      const week = Number(row.dim1);
-      const item = map.get(`${week}\u0001${row.dim2}\u0001${row.dim3}`);
-      if (!item) continue;
-      const offset = Number(row.dim4);
-      if (row.metric === "activeUsers") {
-        if (offset === 1) item.d1Users += row.value;
-        else if (offset === 7) item.d7Users += row.value;
-        else if (offset === 30) item.d30Users += row.value;
-      } else if (row.metric === "coreUsers") {
-        if (offset === 1) item.d1Core += row.value;
-        else if (offset === 7) item.d7Core += row.value;
-        else if (offset === 30) item.d30Core += row.value;
+    for (const row of rows) {
+      if (row.scope === "activation") {
+        const item = groups.get(groupKey(row.day, row.dim2, row.dim3));
+        if (item) item.activated += row.value;
+      } else if (row.scope === "retention") {
+        const current = row.dim4.startsWith("D");
+        const offset = RETENTION_OFFSETS.find((n) => row.dim4 === (current ? "D" : "") + n);
+        if (!offset) continue;
+        const signupDay = current ? row.day : row.day - offset;
+        if (signupDay < range.fromDay || signupDay > range.toDay || signupDay + offset > today) continue;
+        if (current !== signupDays.has(signupDay)) continue;
+        const item = groups.get(groupKey(signupDay, row.dim2, row.dim3));
+        if (!item) continue;
+        if (row.metric === "activeUsers") item[`d${offset}Users`] += row.value;
+        else if (row.metric === "coreUsers") item[`d${offset}Core`] += row.value;
       }
     }
-    for (const row of activationRows) {
-      const week = Number(row.dim1);
-      const item = map.get(`${week}\u0001${row.dim2}\u0001${row.dim3}`);
-      if (item) item.activated += row.value;
-    }
-    return Array.from(map.values())
-      .map((item) => ({
-        ...item,
-        activationRate: percent(item.activated, item.size),
-        d1Rate: percent(item.d1Users, item.size),
-        d7Rate: percent(item.d7Users, item.size),
-        d30Rate: percent(item.d30Users, item.size),
-        d1CoreRate: percent(item.d1Core, item.size),
-        d7CoreRate: percent(item.d7Core, item.size),
-        d30CoreRate: percent(item.d30Core, item.size),
-      }))
-      .sort((a, b) => b.cohortWeek - a.cohortWeek || b.size - a.size)
-      .slice(0, 200);
+    const observedRate = (count: number, eligible: number) => eligible > 0 ? percent(count, eligible) : null;
+    return Array.from(groups.values()).map((item) => ({
+      ...item,
+      activated: item.activationKnown ? item.activated : null,
+      activationRate: item.activationKnown ? percent(item.activated, item.size) : null,
+      d1Rate: observedRate(item.d1Users, item.d1Eligible),
+      d7Rate: observedRate(item.d7Users, item.d7Eligible),
+      d30Rate: observedRate(item.d30Users, item.d30Eligible),
+      d1CoreRate: observedRate(item.d1Core, item.d1Eligible),
+      d7CoreRate: observedRate(item.d7Core, item.d7Eligible),
+      d30CoreRate: observedRate(item.d30Core, item.d30Eligible),
+    })).sort((a, b) => b.cohortWeek - a.cohortWeek || b.size - a.size).slice(0, 200);
   }
 
   private async coreEventsForUsers(markers: string[], from: Date, to: Date) {
@@ -802,30 +971,12 @@ export class GrowthService {
     return result;
   }
 
-  private async coreEventsForVisitors(markers: string[], from: Date, to: Date) {
-    const result: { visitorMarker: string; occurredAt: Date }[] = [];
-    for (const part of chunk(markers)) {
-      const [usage, growth] = await Promise.all([
-        this.prisma.usageEvent.findMany({
-          where: { source: "web", visitorMarker: { in: part }, occurredAt: { gte: from, lte: to } },
-          select: { visitorMarker: true, occurredAt: true },
-        }),
-        this.prisma.growthEvent.findMany({
-          where: { name: { in: CORE_EVENTS }, visitorMarker: { in: part }, occurredAt: { gte: from, lte: to } },
-          select: { visitorMarker: true, occurredAt: true },
-        }),
-      ]);
-      for (const row of [...usage, ...growth]) if (row.visitorMarker) result.push({ visitorMarker: row.visitorMarker, occurredAt: row.occurredAt });
-    }
-    return result;
-  }
-
   private async liveSummary(fromDay: number, toDay: number) {
     const [traffic] = await this.sql<Record<string, unknown>>(
       `SELECT COUNT(*) AS pv, COUNT(DISTINCT "visitorMarker") AS visitors,
        COUNT(DISTINCT CASE WHEN "isNewVisitor" = 1 THEN "visitorMarker" END) AS newVisitors,
-       COUNT(DISTINCT "sessionId") AS sessions, COALESCE(SUM("engagedMs"), 0) AS engagedMs
-       FROM "PageViewEvent" WHERE "day" BETWEEN ? AND ?`,
+       COUNT(DISTINCT "visitId") AS sessions, COALESCE(SUM("engagedMs"), 0) AS engagedMs
+       FROM (${VISITS})`,
       fromDay, toDay,
     );
     const [usage] = await this.sql<Record<string, unknown>>(
@@ -854,7 +1005,8 @@ export class GrowthService {
     };
   }
 
-  private channelSummary(rows: DailyMetricRow[]) {
+  private channelSummary(rows: DailyMetricRow[], copyCountsKnown: boolean, signupCountsKnown: boolean) {
+    const signupVisitors = new Map<string, number>();
     const map = new Map<string, {
       channel: string; visitors: number; newVisitors: number; returningVisitors: number; sessions: number;
       pageViews: number; engagedMs: number; rawCopies: number; effectiveCopies: number; copyVisitors: number; signups: number;
@@ -883,21 +1035,25 @@ export class GrowthService {
         const item = get(row.dim1);
         if (row.metric === "rawCopies") item.rawCopies += row.value;
         else if (row.metric === "effectiveCopies") item.effectiveCopies += row.value;
-        else if (row.metric === "copyVisitors") item.copyVisitors += row.value;
+      } else if (row.scope === "copyVisitors" && row.dim1) {
+        get(row.dim1).copyVisitors += row.value;
+      } else if (row.scope === "signupVisitors" && row.dim1) {
+        signupVisitors.set(row.dim1, (signupVisitors.get(row.dim1) ?? 0) + row.value);
       } else if (row.scope === "signup" && row.metric === "signups") {
         get(row.dim1).signups += row.value;
       }
     }
     return Array.from(map.values()).map((item) => ({
       ...item,
-      copyRate: percent(item.copyVisitors, item.visitors),
-      signupRate: percent(item.signups, item.visitors),
+      copyVisitors: copyCountsKnown ? item.copyVisitors : null,
+      copyRate: copyCountsKnown && item.visitors ? percent(item.copyVisitors, item.visitors) : null,
+      signupRate: signupCountsKnown && item.visitors ? percent(signupVisitors.get(item.channel) ?? 0, item.visitors) : null,
     })).sort((a, b) => b.visitors - a.visitors || b.signups - a.signups);
   }
 
   private async aggregateReport(range: ResolvedRange) {
     const rows = await this.prisma.dailyMetric.findMany({
-      where: { day: { gte: range.fromDay, lte: range.toDay }, scope: { in: ["traffic", "landing", "usage", "signup", "activation"] } },
+      where: { day: { gte: range.fromDay, lte: range.toDay }, scope: { in: ["traffic", "landing", "usage", "signup", "activation", "campaign", "copyVisitors", "signupVisitors", "rollup"] } },
       select: { day: true, scope: true, dim1: true, dim2: true, dim3: true, dim4: true, metric: true, value: true },
     });
     const total = {
@@ -915,20 +1071,25 @@ export class GrowthService {
       } else if (row.scope === "usage") {
         if (row.metric === "rawCopies") total.webCopies += row.value;
         else if (row.metric === "effectiveCopies") total.effectiveWebCopies += row.value;
-        else if (row.metric === "copyVisitors") total.copyVisitors += row.value;
+      } else if (row.scope === "copyVisitors" && !row.dim1) {
+        total.copyVisitors += row.value;
       } else if (row.scope === "signup" && row.metric === "signups") {
         total.signups += row.value;
-      } else if (row.scope === "activation" && row.metric === "activatedUsers") {
+      } else if (row.scope === "activation" && row.dim4 === "signup" && row.metric === "activatedUsers") {
         total.activatedUsers += row.value;
       }
     }
-    const channels = this.channelSummary(rows);
+    const versionedDays = new Set(rows.filter((row) => row.scope === "rollup" && row.metric === "observedThrough").map((row) => row.day));
+    const copyCountsKnown = !rows.some((row) => row.scope === "usage" && row.metric === "rawCopies" && !versionedDays.has(row.day));
+    const activationKnown = !rows.some((row) => row.scope === "signup" && !versionedDays.has(row.day));
+    const signupVisitors = rows.reduce((n, row) => n + (row.scope === "signupVisitors" && !row.dim1 ? row.value : 0), 0);
+    const channels = this.channelSummary(rows, copyCountsKnown, activationKnown);
     const campaignsMap = new Map<string, {
       channel: string; source: string; medium: string; campaign: string; visitors: number; sessions: number;
       pageViews: number; effectiveCopies: number; signups: number;
     }>();
     const getCampaign = (channel: string, source: string, medium: string, campaign: string) => {
-      const key = `${channel}\u0001${campaign}`;
+      const key = [channel, source, medium, campaign].join("\u0001");
       let item = campaignsMap.get(key);
       if (!item) {
         item = { channel, source, medium, campaign, visitors: 0, sessions: 0, pageViews: 0, effectiveCopies: 0, signups: 0 };
@@ -936,12 +1097,15 @@ export class GrowthService {
       }
       return item;
     };
-    const landingMap = new Map<string, { channel: string; landing: string; deviceType: string; locale: string; visitors: number; newVisitors: number; pageViews: number }>();
-    const getLanding = (channel: string, landing: string, deviceType: string, locale: string) => {
-      const key = [channel, landing, deviceType, locale].join("\u0001");
+    const landingMap = new Map<string, {
+      channel: string; landing: string; visitors: number; newVisitors: number; pageViews: number;
+      visitorsKnown: boolean; legacySplit: boolean;
+    }>();
+    const getLanding = (channel: string, landing: string) => {
+      const key = [channel, landing].join("\u0001");
       let item = landingMap.get(key);
       if (!item) {
-        item = { channel, landing, deviceType, locale, visitors: 0, newVisitors: 0, pageViews: 0 };
+        item = { channel, landing, visitors: 0, newVisitors: 0, pageViews: 0, visitorsKnown: true, legacySplit: false };
         landingMap.set(key, item);
       }
       return item;
@@ -952,13 +1116,24 @@ export class GrowthService {
         if (row.metric === "visitors") item.visitors += row.value;
         else if (row.metric === "sessions") item.sessions += row.value;
         else if (row.metric === "pv") item.pageViews += row.value;
-      } else if (row.scope === "usage") {
-        const item = getCampaign(row.dim1, "", "", row.dim2);
+      } else if (row.scope === "campaign") {
+        const item = getCampaign(row.dim1, row.dim2, row.dim3, row.dim4);
         if (row.metric === "effectiveCopies") item.effectiveCopies += row.value;
-      } else if (row.scope === "signup" && row.metric === "signups") {
+        if (row.metric === "signups") item.signups += row.value;
+      } else if (row.scope === "usage" && row.metric === "effectiveCopies" && !versionedDays.has(row.day)) {
+        // Legacy counts lack source/medium. Keep a separate unattributed row.
+        getCampaign(row.dim1, "", "", row.dim2).effectiveCopies += row.value;
+      } else if (row.scope === "signup" && row.metric === "signups" && !versionedDays.has(row.day)) {
         getCampaign(row.dim1, "", "", row.dim3).signups += row.value;
       } else if (row.scope === "landing") {
-        const item = getLanding(row.dim1, row.dim2, row.dim3, row.dim4);
+        const item = getLanding(row.dim1, row.dim2);
+        // Older summaries stored device and locale in dim3/dim4. Those rows
+        // cannot be merged into distinct visitors without double counting.
+        const splitByDeviceOrLocale = Boolean(row.dim3 || row.dim4);
+        if (splitByDeviceOrLocale) {
+          item.legacySplit = true;
+          item.visitorsKnown = false;
+        }
         if (row.metric === "visitors") item.visitors += row.value;
         else if (row.metric === "newVisitors") item.newVisitors += row.value;
         else if (row.metric === "pv") item.pageViews += row.value;
@@ -968,40 +1143,60 @@ export class GrowthService {
       .filter((item) => item.source || item.medium || item.campaign)
       .sort((a, b) => b.visitors - a.visitors || b.sessions - a.sessions)
       .slice(0, 60);
+    const landingHistoryComplete = !Array.from(landingMap.values()).some((item) => item.legacySplit);
+    // Sort on the final channel + landing dimensions, after merging every
+    // archived split, and only then take the display limit.
     const landings = Array.from(landingMap.values())
-      .sort((a, b) => b.visitors - a.visitors || b.pageViews - a.pageViews)
+      .map((item) => ({
+        channel: item.channel,
+        landing: item.landing,
+        pageViews: item.pageViews,
+        visitors: item.visitorsKnown ? item.visitors : null,
+        newVisitors: item.visitorsKnown ? item.newVisitors : null,
+      }))
+      .sort((a, b) => (b.visitors ?? -1) - (a.visitors ?? -1) || b.pageViews - a.pageViews
+        || a.channel.localeCompare(b.channel) || a.landing.localeCompare(b.landing))
       .slice(0, 60);
-    const cohortRows = await this.cohorts(range);
-    const activatedUsers = cohortRows.reduce((sum, row) => sum + row.activated, 0);
     return {
       metrics: {
         ...total,
-        activatedUsers,
-        copyRate: percent(total.copyVisitors, total.visitors),
-        signupRate: percent(total.signups, total.visitors),
+        activatedUsers: activationKnown ? total.activatedUsers : null,
+        copyVisitors: copyCountsKnown ? total.copyVisitors : null,
+        copyRate: copyCountsKnown && total.visitors ? percent(total.copyVisitors, total.visitors) : null,
+        signupRate: activationKnown && total.visitors ? percent(signupVisitors, total.visitors) : null,
       },
       previous: await this.previousAggregate(range),
       funnel: null,
       channels,
       campaigns,
       landings,
+      landingHistoryComplete,
     };
   }
 
-  private async previousAggregate(range: ResolvedRange) {
+  private async previousAggregate(range: ResolvedRange, compareDailyCounts = true) {
     if (range.prevFromDay === null || range.prevToDay === null) return null;
+    const coverage = await overviewHistory(this.prisma, range.prevFromDay, range.prevToDay);
+    const expectedDays = range.prevToDay - range.prevFromDay + 1;
+    if (
+      coverage.days.length !== expectedDays ||
+      coverage.days.some((day) => !day.hasTrustedRollup && !day.hasDetail)
+    ) return null;
     const rows = await this.prisma.dailyMetric.findMany({
-      where: { day: { gte: range.prevFromDay, lte: range.prevToDay }, scope: { in: ["traffic", "usage", "signup"] } },
+      where: { day: { gte: range.prevFromDay, lte: range.prevToDay }, scope: { in: ["traffic", "usage", "signup", "rollup"] } },
       select: { scope: true, metric: true, value: true },
     });
-    const result = { visitors: 0, sessions: 0, effectiveWebCopies: 0, signups: 0 };
+    if (rows.filter((row) => row.scope === "rollup" && row.metric === "done").length !== expectedDays) return null;
+    const result = { visitors: 0, sessions: 0, effectiveWebCopies: 0, signups: 0, pageViews: 0 };
     for (const row of rows) {
       if (row.scope === "traffic" && row.metric === "visitors") result.visitors += row.value;
       else if (row.scope === "traffic" && row.metric === "sessions") result.sessions += row.value;
+      else if (row.scope === "traffic" && row.metric === "pv") result.pageViews += row.value;
       else if (row.scope === "usage" && row.metric === "effectiveCopies") result.effectiveWebCopies += row.value;
       else if (row.scope === "signup" && row.metric === "signups") result.signups += row.value;
     }
-    return result;
+    // Daily distinct counts cannot be compared to a range-wide distinct count.
+    return compareDailyCounts ? result : { ...result, visitors: null, sessions: null };
   }
 
   private async liveReport(range: ResolvedRange, cutoffDay: number) {
@@ -1010,23 +1205,23 @@ export class GrowthService {
     const [trafficTotal] = await this.sql<Record<string, unknown>>(
       `SELECT COUNT(*) AS pv, COUNT(DISTINCT "visitorMarker") AS visitors,
        COUNT(DISTINCT CASE WHEN "isNewVisitor" = 1 THEN "visitorMarker" END) AS newVisitors,
-       COUNT(DISTINCT "sessionId") AS sessions, COALESCE(SUM("engagedMs"), 0) AS engagedMs
-       FROM "PageViewEvent" WHERE "day" BETWEEN ? AND ?`,
+       COUNT(DISTINCT "visitId") AS sessions, COALESCE(SUM("engagedMs"), 0) AS engagedMs
+       FROM (${VISITS})`,
       from, to,
     );
     const channelTraffic = await this.sql<Record<string, unknown>>(
       `SELECT COALESCE(NULLIF("firstChannel", ''), "sourceChannel", 'unknown') AS channel,
        COUNT(*) AS pv, COUNT(DISTINCT "visitorMarker") AS visitors,
        COUNT(DISTINCT CASE WHEN "isNewVisitor" = 1 THEN "visitorMarker" END) AS newVisitors,
-       COUNT(DISTINCT "sessionId") AS sessions, COALESCE(SUM("engagedMs"), 0) AS engagedMs
-       FROM "PageViewEvent" WHERE "day" BETWEEN ? AND ? GROUP BY 1`,
+       COUNT(DISTINCT "visitId") AS sessions, COALESCE(SUM("engagedMs"), 0) AS engagedMs
+       FROM (${VISITS}) GROUP BY 1`,
       from, to,
     );
     const campaignTraffic = await this.sql<Record<string, unknown>>(
       `SELECT COALESCE(NULLIF("firstChannel", ''), "sourceChannel", 'unknown') AS channel,
        COALESCE("utmSource", '') AS source, COALESCE("utmMedium", '') AS medium, COALESCE("utmCampaign", '') AS campaign,
-       COUNT(*) AS pv, COUNT(DISTINCT "visitorMarker") AS visitors, COUNT(DISTINCT "sessionId") AS sessions
-       FROM "PageViewEvent" WHERE "day" BETWEEN ? AND ? GROUP BY 1, 2, 3, 4`,
+       COUNT(*) AS pv, COUNT(DISTINCT "visitorMarker") AS visitors, COUNT(DISTINCT "visitId") AS sessions
+       FROM (${VISITS}) GROUP BY 1, 2, 3, 4`,
       from, to,
     );
     const landingTraffic = await this.sql<Record<string, unknown>>(
@@ -1034,94 +1229,93 @@ export class GrowthService {
        COALESCE(NULLIF("firstLandingPath", ''), "pagePath") AS landing,
        COUNT(*) AS pv, COUNT(DISTINCT "visitorMarker") AS visitors,
        COUNT(DISTINCT CASE WHEN "isNewVisitor" = 1 THEN "visitorMarker" END) AS newVisitors
-       FROM "PageViewEvent" WHERE "day" BETWEEN ? AND ? GROUP BY 1, 2`,
+       FROM (${VISITS}) GROUP BY 1, 2`,
       from, to,
     );
+    // Use the first-touch snapshot on page views even if VisitorAttribution
+    // has aged out. Aggregate at full UTM granularity before splitting by channel.
     const usageRows = await this.sql<Record<string, unknown>>(
-      `SELECT COALESCE(va."sourceChannel", 'unknown') AS channel, COALESCE(va."utmCampaign", '') AS campaign,
-       u."slug" AS slug, COALESCE(u."surface", 'other') AS surface,
-       COUNT(*) AS rawCopies, COALESCE(SUM(CASE WHEN u."effective" = 1 THEN 1 ELSE 0 END), 0) AS effectiveCopies,
-       COUNT(DISTINCT u."visitorMarker") AS copyVisitors
-       FROM "UsageEvent" u LEFT JOIN "VisitorAttribution" va ON va."visitorMarker" = u."visitorMarker"
-       WHERE u."day" BETWEEN ? AND ? AND u."source" = 'web' GROUP BY 1, 2, 3, 4`,
-      from, to,
-    );
-    const usageTotalRows = await this.sql<Record<string, unknown>>(
-      `SELECT COUNT(*) AS rawCopies, COALESCE(SUM(CASE WHEN "effective" = 1 THEN 1 ELSE 0 END), 0) AS effectiveCopies,
-       COUNT(DISTINCT "visitorMarker") AS copyVisitors
-       FROM "UsageEvent" WHERE "day" BETWEEN ? AND ? AND "source" = 'web'`,
-      from, to,
-    );
-    const usageByChannel = await this.sql<Record<string, unknown>>(
-      `SELECT COALESCE(va."sourceChannel", 'unknown') AS channel, COUNT(DISTINCT u."visitorMarker") AS copyVisitors
-       FROM "UsageEvent" u LEFT JOIN "VisitorAttribution" va ON va."visitorMarker" = u."visitorMarker"
-       WHERE u."day" BETWEEN ? AND ? AND u."source" = 'web' GROUP BY 1`,
-      from, to,
+      `WITH firstView AS (
+         SELECT visitorMarker, MIN(occurredAt) AS firstTime,
+                COALESCE(NULLIF(firstChannel, ''), sourceChannel, 'unknown') AS channel,
+                utmSource, utmMedium, utmCampaign
+         FROM PageViewEvent WHERE day BETWEEN ? AND ? GROUP BY visitorMarker
+       )
+       SELECT COALESCE(v.channel, va.sourceChannel, 'unknown') AS channel,
+         COALESCE(v.utmSource, va.utmSource, '') AS source,
+         COALESCE(v.utmMedium, va.utmMedium, '') AS medium,
+         COALESCE(v.utmCampaign, va.utmCampaign, '') AS campaign,
+         COUNT(*) AS rawCopies, SUM(u.effective) AS effectiveCopies,
+         COUNT(DISTINCT v.visitorMarker) AS copyVisitors
+       FROM UsageEvent u LEFT JOIN firstView v ON v.visitorMarker = u.visitorMarker
+       LEFT JOIN VisitorAttribution va ON va.visitorMarker = u.visitorMarker AND v.visitorMarker IS NULL
+       WHERE u.day BETWEEN ? AND ? AND u.source = 'web' GROUP BY 1, 2, 3, 4`,
+      from, to, from, to,
     );
     const signupRows = await this.sql<Record<string, unknown>>(
-      `SELECT "sourceChannel" AS channel, "registerMethod" AS method, COALESCE("utmCampaign", '') AS campaign,
-       COALESCE("landingPath", '') AS landing, COUNT(*) AS signups
-       FROM "UserAttribution" WHERE "signupDay" BETWEEN ? AND ? GROUP BY 1, 2, 3, 4`,
+      `SELECT sourceChannel AS channel, COALESCE(utmSource, '') AS source,
+         COALESCE(utmMedium, '') AS medium, COALESCE(utmCampaign, '') AS campaign, COUNT(*) AS signups
+       FROM UserAttribution WHERE signupDay BETWEEN ? AND ? GROUP BY 1, 2, 3, 4`,
       from, to,
     );
     const signups = await this.prisma.userAttribution.findMany({
       where: { signupDay: { gte: from, lte: to } },
       select: { userMarker: true, visitorMarker: true, createdAt: true },
     });
-    const coreVisitorRows = await this.sql<{ visitorMarker: string | null }>(
-      `SELECT DISTINCT "visitorMarker" FROM "UsageEvent"
-       WHERE "day" BETWEEN ? AND ? AND "source" = 'web' AND "visitorMarker" IS NOT NULL
-       UNION SELECT DISTINCT "visitorMarker" FROM "GrowthEvent"
-       WHERE "day" BETWEEN ? AND ? AND "name" IN ('export', 'copy_link') AND "visitorMarker" IS NOT NULL`,
-      from, to, from, to,
+    // A funnel is a sequence of people, not a sum of independent event counts.
+    // Keep only visitors with an observed page before their first qualifying action.
+    const coreVisitorRows = await this.sql<{ visitorMarker: string; firstCore: number | bigint }>(
+      `WITH views AS (
+         SELECT visitorMarker, MIN(occurredAt) AS firstView FROM PageViewEvent
+         WHERE day BETWEEN ? AND ? GROUP BY visitorMarker
+       ), actions AS (
+         SELECT visitorMarker, occurredAt FROM UsageEvent
+         WHERE day BETWEEN ? AND ? AND source = 'web' AND effective = 1
+         UNION ALL SELECT visitorMarker, occurredAt FROM GrowthEvent
+         WHERE day BETWEEN ? AND ? AND name IN ('export', 'copy_link')
+       )
+       SELECT v.visitorMarker, MIN(CAST(a.occurredAt AS INTEGER)) AS firstCore
+       FROM views v JOIN actions a ON a.visitorMarker = v.visitorMarker AND a.occurredAt >= v.firstView
+       GROUP BY v.visitorMarker`, from, to, from, to, from, to,
     );
-    const coreVisitors = new Set(coreVisitorRows.map((row) => row.visitorMarker).filter((value): value is string => Boolean(value)));
+    const coreVisitors = new Map(coreVisitorRows.map((row) => [row.visitorMarker, asNumber(row.firstCore)]));
 
     const activated = new Set<string>();
     if (signups.length) {
-      const minSignup = new Date(Math.min(...signups.map((row) => row.createdAt.getTime())));
-      const maxSignup = new Date(Math.max(...signups.map((row) => row.createdAt.getTime())) + 7 * DAY_MS);
-      const events = await this.coreEventsForUsers(signups.map((row) => row.userMarker), minSignup, maxSignup);
-      const timesByUser = new Map<string, number[]>();
+      const signupTimes = new Map(signups.map((row) => [row.userMarker, row.createdAt.getTime()]));
+      const events = await this.coreEventsForUsers([...signupTimes.keys()], dayStartUtc(from), dayEndUtc(to + 7));
       for (const event of events) {
-        const list = timesByUser.get(event.userMarker) || [];
-        list.push(event.occurredAt.getTime());
-        timesByUser.set(event.userMarker, list);
-      }
-      for (const signup of signups) {
-        const signupAt = signup.createdAt.getTime();
-        const endAt = signupAt + 7 * DAY_MS;
-        const first = (timesByUser.get(signup.userMarker) || [])
-          .filter((time) => time >= signupAt && time <= endAt)
-          .sort((a, b) => a - b)[0];
-        if (first !== undefined) activated.add(signup.userMarker);
+        const signupAt = signupTimes.get(event.userMarker);
+        if (signupAt === undefined) continue;
+        const elapsed = event.occurredAt.getTime() - signupAt;
+        if (elapsed >= 0 && elapsed <= 7 * DAY_MS) activated.add(event.userMarker);
       }
     }
-    let coreToRegisterSignups = signups.filter(() => false);
-    const visitorMarkers = signups
-      .map((row) => row.visitorMarker)
-      .filter((value): value is string => Boolean(value));
-    if (visitorMarkers.length) {
-      const rangeStart = dayStartUtc(from);
-      const rangeEnd = dayEndUtc(to);
-      const events = await this.coreEventsForVisitors(visitorMarkers, rangeStart, rangeEnd);
-      const timesByVisitor = new Map<string, number[]>();
-      for (const event of events) {
-        const list = timesByVisitor.get(event.visitorMarker) || [];
-        list.push(event.occurredAt.getTime());
-        timesByVisitor.set(event.visitorMarker, list);
-      }
-      coreToRegisterSignups = signups.filter((row) => {
-        if (!row.visitorMarker) return false;
-        const signupAt = row.createdAt.getTime();
-        return (timesByVisitor.get(row.visitorMarker) || []).some(
-          (time) => time >= rangeStart.getTime() && time < signupAt,
-        );
-      });
+    const registeredAfterCore = new Set<string>();
+    const reactivated = new Set<string>();
+    const converted = await this.sql<{ channel: string; visitors: number | bigint }>(
+      `WITH firstVisits AS (
+         SELECT visitorMarker, MIN(occurredAt) AS seen,
+                COALESCE(NULLIF(firstChannel,''), sourceChannel, 'unknown') AS channel
+         FROM PageViewEvent WHERE day BETWEEN ? AND ? GROUP BY visitorMarker
+       )
+       SELECT v.channel, COUNT(DISTINCT v.visitorMarker) AS visitors FROM firstVisits v
+       JOIN UserAttribution s ON s.visitorMarker = v.visitorMarker AND s.createdAt >= v.seen
+       WHERE s.signupDay BETWEEN ? AND ? GROUP BY v.channel`, from, to, from, to,
+    );
+    const registeredByChannel = new Map(converted.map((row) => [row.channel, asNumber(row.visitors)]));
+    const registeredVisitors = converted.reduce((n, row) => n + asNumber(row.visitors), 0);
+    for (const row of signups) {
+      if (!row.visitorMarker) continue;
+      const firstCore = coreVisitors.get(row.visitorMarker);
+      if (firstCore === undefined || firstCore >= row.createdAt.getTime()) continue;
+      registeredAfterCore.add(row.visitorMarker);
+      if (activated.has(row.userMarker)) reactivated.add(row.visitorMarker);
     }
-    const activatedAfterCore = coreToRegisterSignups.filter((row) => activated.has(row.userMarker)).length;
+    const activatedAfterCore = reactivated.size;
 
-    const totalUsage = usageTotalRows[0] ?? {};
+    const sumUsage = (key: string) => usageRows.reduce((sum, row) => sum + asNumber(row[key]), 0);
+    const copyVisitors = sumUsage("copyVisitors");
     const visitors = asNumber(trafficTotal?.visitors);
     const newVisitors = asNumber(trafficTotal?.newVisitors);
     const metrics = {
@@ -1131,22 +1325,22 @@ export class GrowthService {
       sessions: asNumber(trafficTotal?.sessions),
       pageViews: asNumber(trafficTotal?.pv),
       engagedMs: asNumber(trafficTotal?.engagedMs),
-      webCopies: asNumber(totalUsage.rawCopies),
-      effectiveWebCopies: asNumber(totalUsage.effectiveCopies),
-      copyVisitors: asNumber(totalUsage.copyVisitors),
+      webCopies: sumUsage("rawCopies"),
+      effectiveWebCopies: sumUsage("effectiveCopies"),
+      copyVisitors,
       signups: signups.length,
-      registeredAfterCore: coreToRegisterSignups.length,
+      registeredAfterCore: registeredAfterCore.size,
       activatedUsers: activated.size,
       activatedAfterCore,
-      copyRate: percent(asNumber(totalUsage.copyVisitors), visitors),
-      signupRate: percent(signups.length, visitors),
+      copyRate: visitors ? percent(copyVisitors, visitors) : null,
+      signupRate: visitors ? percent(registeredVisitors, visitors) : null,
     };
     const funnel = {
       exact: true,
       steps: [
         { key: "visitors", value: visitors },
         { key: "core_action", value: coreVisitors.size },
-        { key: "register", value: coreToRegisterSignups.length },
+        { key: "register", value: registeredAfterCore.size },
         { key: "activated", value: activatedAfterCore },
       ],
     };
@@ -1181,17 +1375,15 @@ export class GrowthService {
       const item = getChannel(String(row.channel ?? "unknown"));
       item.rawCopies += asNumber(row.rawCopies);
       item.effectiveCopies += asNumber(row.effectiveCopies);
-    }
-    for (const row of usageByChannel) {
-      getChannel(String(row.channel ?? "unknown")).copyVisitors += asNumber(row.copyVisitors);
+      item.copyVisitors += asNumber(row.copyVisitors);
     }
     for (const row of signupRows) {
       getChannel(String(row.channel ?? "unknown")).signups += asNumber(row.signups);
     }
     const channelList = Array.from(channels.values()).map((item) => ({
       ...item,
-      copyRate: percent(item.copyVisitors, item.visitors),
-      signupRate: percent(item.signups, item.visitors),
+      copyRate: item.visitors ? percent(item.copyVisitors, item.visitors) : null,
+      signupRate: item.visitors ? percent(registeredByChannel.get(item.channel) ?? 0, item.visitors) : null,
     })).sort((a, b) => b.visitors - a.visitors || b.signups - a.signups);
 
     const campaignMap = new Map<string, {
@@ -1199,7 +1391,7 @@ export class GrowthService {
       pageViews: number; effectiveCopies: number; signups: number;
     }>();
     const getCampaign = (channel: string, source: string, medium: string, campaign: string) => {
-      const key = `${channel}\u0001${campaign}`;
+      const key = [channel, source, medium, campaign].join("\u0001");
       let item = campaignMap.get(key);
       if (!item) {
         item = { channel, source, medium, campaign, visitors: 0, sessions: 0, pageViews: 0, effectiveCopies: 0, signups: 0 };
@@ -1214,10 +1406,10 @@ export class GrowthService {
       item.pageViews += asNumber(row.pv);
     }
     for (const row of usageRows) {
-      getCampaign(String(row.channel ?? "unknown"), "", "", String(row.campaign ?? "")).effectiveCopies += asNumber(row.effectiveCopies);
+      getCampaign(String(row.channel ?? "unknown"), String(row.source ?? ""), String(row.medium ?? ""), String(row.campaign ?? "")).effectiveCopies += asNumber(row.effectiveCopies);
     }
     for (const row of signupRows) {
-      getCampaign(String(row.channel ?? "unknown"), "", "", String(row.campaign ?? "")).signups += asNumber(row.signups);
+      getCampaign(String(row.channel ?? "unknown"), String(row.source ?? ""), String(row.medium ?? ""), String(row.campaign ?? "")).signups += asNumber(row.signups);
     }
     const campaigns = Array.from(campaignMap.values())
       .filter((item) => item.source || item.medium || item.campaign)
@@ -1242,34 +1434,107 @@ export class GrowthService {
       .sort((a, b) => b.visitors - a.visitors || b.pageViews - a.pageViews)
       .slice(0, 60);
 
-    const previous = range.prevFromDay !== null && range.prevToDay !== null && range.prevFromDay >= cutoffDay
-      ? await this.liveSummary(range.prevFromDay, range.prevToDay)
-      : await this.previousAggregate(range);
-    return { metrics, previous, funnel, channels: channelList, campaigns, landings };
+    let previous = null;
+    if (range.prevFromDay !== null && range.prevToDay !== null) {
+      if (range.prevFromDay >= cutoffDay) {
+        const previousCoverage = await overviewHistory(this.prisma, range.prevFromDay, range.prevToDay);
+        const previousDays = range.prevToDay - range.prevFromDay + 1;
+        if (
+          previousCoverage.days.length === previousDays &&
+          previousCoverage.days.every((day) => day.hasDetail || day.hasTrustedRollup ||
+            (day.day >= cutoffDay && day.detail.rows > 0)) &&
+          !(await this.summaryOnlyActivity(
+            previousCoverage.days.filter((day) => !day.hasDetail && day.detail.rows === 0).map((day) => day.day),
+          ))
+        ) previous = await this.liveSummary(range.prevFromDay, range.prevToDay);
+      } else {
+        previous = await this.previousAggregate(range, false);
+      }
+    }
+    return { metrics, previous, funnel, channels: channelList, campaigns, landings, landingHistoryComplete: true };
   }
 
   async report(query: Record<string, unknown>) {
+    assertKnownQuery(query, ["range", "from", "to"]);
     const range = resolveRange(query);
     const today = beijingDay(Date.now());
     const cutoffDay = today - 89;
     await this.ensureRollups(cutoffDay, today);
-    const live = range.fromDay >= cutoffDay;
-    const body = live ? await this.liveReport(range, cutoffDay) : await this.aggregateReport(range);
-    const [series, keyEvents, cohorts, trackingStart] = await Promise.all([
-      this.series(range.fromDay, range.toDay),
-      this.keyEvents(range.fromDay, range.toDay),
-      this.cohorts(range),
-      this.trackingStart(),
-    ]);
+    const collected = await this.trackingStart();
+    const startDay = collected?.day ?? null;
+    const trackingStart = startDay === null ? null : dayIso(startDay);
+    const uncollected = startDay !== null && range.toDay < startDay;
+    // Without a marker or trusted archived evidence an "all time" total cannot
+    // claim that days before the oldest retained detail had no visits.
+    const unknownAllTime = range.isAll && startDay === null;
+    const dataAvailable = !uncollected && !unknownAllTime;
+    const fromDay = startDay !== null ? Math.max(range.fromDay, startDay) : range.fromDay;
+    const effective = dataAvailable && fromDay <= range.toDay && fromDay !== range.fromDay
+      ? {
+          ...range, fromDay, from: dayIso(fromDay), days: range.toDay - fromDay + 1,
+          prevFromDay: range.prevFromDay !== null && startDay !== null && range.prevFromDay < startDay ? null : range.prevFromDay,
+          prevToDay: range.prevFromDay !== null && startDay !== null && range.prevFromDay < startDay ? null : range.prevToDay,
+        }
+      : range;
+    if (dataAvailable) {
+      await this.ensureRequestedRollups(effective.fromDay, effective.toDay);
+      if (effective.prevFromDay !== null && effective.prevToDay !== null) {
+        await this.ensureRequestedRollups(effective.prevFromDay, effective.prevToDay);
+      }
+    }
+    const history = dataAvailable
+      ? await overviewHistory(this.prisma, effective.fromDay, effective.toDay, startDay, collected?.source ?? null)
+      : null;
+    // A retained day with real event rows is still usable live detail even if
+    // an unrelated metric (for example page views) has no rows yet. Only days
+    // with neither detail nor a trusted summary are unprovable.
+    const isCoveredDay = (day: { day: number; hasDetail: boolean; hasTrustedRollup: boolean; detail: { rows: number } }) =>
+      day.hasDetail || day.hasTrustedRollup || (day.day >= cutoffDay && day.detail.rows > 0);
+    const unavailableDays = history
+      ? history.days.filter((day) => !isCoveredDay(day)).map((day) => day.dayString)
+      : [];
+    const unavailableReasons = !dataAvailable
+      ? ["collection_start_unavailable"]
+      : unavailableDays.length
+        ? sortOverviewReasons(history!.days
+          .filter((day) => !isCoveredDay(day))
+          .flatMap((day) => day.reasons.length ? day.reasons : ["missing_detail"]))
+        : [];
+    const covered = dataAvailable && unavailableDays.length === 0 && history!.days.length === effective.days;
+    const live = covered && effective.fromDay >= cutoffDay &&
+      !(await this.summaryOnlyActivity(
+        history!.days.filter((day) => !day.hasDetail && day.detail.rows === 0).map((day) => day.day),
+      ));
+    const body = !covered
+      ? {
+          metrics: {
+            visitors: 0, newVisitors: 0, returningVisitors: 0, sessions: 0, pageViews: 0, engagedMs: 0,
+            webCopies: 0, effectiveWebCopies: 0, copyVisitors: null, signups: 0, activatedUsers: null,
+            copyRate: null, signupRate: null,
+          },
+          previous: null, funnel: null, channels: [], campaigns: [], landings: [], landingHistoryComplete: false,
+        }
+      : live ? await this.liveReport(effective, cutoffDay) : await this.aggregateReport(effective);
+    const [series, keyEvents, cohorts] = covered
+      ? await Promise.all([
+          this.series(effective.fromDay, effective.toDay),
+          this.keyEvents(effective.fromDay, effective.toDay),
+          this.cohorts(effective),
+        ])
+      : [[], [], []];
     return {
       range: {
-        preset: range.preset, from: range.from, to: range.to, fromDay: range.fromDay, toDay: range.toDay,
-        days: range.days, isAll: range.isAll,
+        preset: range.preset, from: effective.from, to: effective.to, fromDay: effective.fromDay, toDay: effective.toDay,
+        days: effective.days, isAll: range.isAll,
       },
       liveDetail: live,
       visitorBasis: live ? "unique" : "daily-sum",
       detailRetentionDays: 90,
       trackingStart,
+      trackingStartSource: collected?.source ?? null,
+      dataAvailable: covered,
+      unavailableDays,
+      unavailableReasons,
       generatedAt: new Date().toISOString(),
       ...body,
       series,

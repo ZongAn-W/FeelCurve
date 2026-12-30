@@ -284,24 +284,22 @@ function results(search: string) {
   return getCatalogResults(liveModules, readCatalogParams(new URLSearchParams(search)), "en");
 }
 
-test("catalog links keep three initial rows and add five rows per load more", () => {
-  assert.deepEqual(results("").visible, liveModules.slice(0, 12));
-  for (const batches of [2, 3, 4, 5]) {
-    const count = Math.min(liveModules.length, 12 + (batches - 1) * 20);
-    assert.deepEqual(results(`batches=${batches}`).visible, liveModules.slice(0, count));
+test("catalog links return all matches and ignore legacy pagination", () => {
+  assert.deepEqual(results(""), liveModules);
+  for (const { id } of effectGroups) {
+    const expected = filterEffectModules(liveModules, "", id);
+    assert.deepEqual(results(`category=${id}`), expected);
+    assert.deepEqual(results(`category=${id}&batches=1`), expected);
   }
-  assert.equal(results("").total, liveModules.length);
-  assert.deepEqual(slugs(results("category=scroll&q=parallax").visible), ["scroll-parallax"]);
-  assert.equal(results("category=text&q=parallax").total, 0);
-  for (const invalid of ["-1", "0", "1.5", "Infinity", "NaN"]) {
-    assert.deepEqual(results(`category=missing&sort=unknown&batches=${invalid}`), results(""));
-  }
+  assert.deepEqual(slugs(results("category=scroll&q=parallax")), ["scroll-parallax"]);
+  assert.equal(results("category=text&q=parallax").length, 0);
+  assert.deepEqual(results("category=missing&sort=unknown&batches=NaN"), liveModules);
 });
 
 test("sort applies to all matches without reordering the registry", () => {
   const original = [...liveModules];
-  assert.deepEqual(results("sort=recent").visible, [...original].reverse().slice(0, 12));
-  const sorted = results("category=scroll&sort=name").visible.map(({ spec }) => spec.name.en);
+  assert.deepEqual(results("sort=recent"), [...original].reverse());
+  const sorted = results("category=scroll&sort=name").map(({ spec }) => spec.name.en);
   assert.deepEqual(
     sorted,
     [...sorted].sort((a, b) => a.localeCompare(b, "en")),
@@ -322,12 +320,11 @@ test("scenario aliases give the same full recommended results in both search sur
   for (const [slug, queries] of Object.entries(cases)) {
     for (const query of queries) {
       const library = getCatalogResults(liveModules, {
-        query, sort: "recommended", group: "all", batches: liveModules.length,
+        query, sort: "recommended", group: "all",
       }, "zh");
       const palette = filterEffectModules(livePromptModules, query, "all");
-      assert.ok(slugs(library.visible).includes(slug), query);
-      assert.deepEqual(palette.map(m => m.spec.slug), slugs(library.visible), query);
-      assert.equal(palette.length, library.total);
+      assert.ok(slugs(library).includes(slug), query);
+      assert.deepEqual(palette.map(m => m.spec.slug), slugs(library), query);
     }
   }
 });

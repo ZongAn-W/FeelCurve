@@ -60,26 +60,20 @@ export function filterEffectModules<T extends { spec: EffectSpec }>(
   });
 }
 
-/** Four-column desktop grid: 3 rows initially, then 5 more rows per click. */
-export const initialBatchSize = 12;
-export const loadMoreBatchSize = 20;
-
 export function readCatalogParams(params: Pick<URLSearchParams, "get">) {
   const category = params.get("category");
   const requested = params.get("sort");
   const sort = requested === "copies" ? "uses" : requested;
-  const batches = Number(params.get("batches"));
   return {
     query: params.get("q") ?? "",
     group: effectGroups.find(({ id }) => id === category)?.id ?? "all",
     sort: sort === "name" || sort === "recent" || sort === "uses" ? sort : "recommended",
-    batches: Number.isSafeInteger(batches) && batches > 0 ? batches : 1,
   } as const;
 }
 
 export function getCatalogResults(
   modules: readonly EffectModule[],
-  { query, group, sort, batches }: ReturnType<typeof readCatalogParams>,
+  { query, group, sort }: ReturnType<typeof readCatalogParams>,
   locale: "zh" | "en",
   uses: Readonly<Record<string, number>> = {},
 ) {
@@ -94,9 +88,5 @@ export function getCatalogResults(
     const collator = new Intl.Collator(locale, { numeric: true });
     matches.sort((a, b) => collator.compare(a.spec.name[locale], b.spec.name[locale]));
   }
-  const visibleCount =
-    batches === 1
-      ? initialBatchSize
-      : initialBatchSize + (batches - 1) * loadMoreBatchSize;
-  return { visible: matches.slice(0, visibleCount), total: matches.length };
+  return matches;
 }

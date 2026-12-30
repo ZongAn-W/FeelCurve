@@ -4,7 +4,8 @@ import { useMemo } from "react";
 import Link from "next/link";
 import { useLocale } from "@/components/providers/Providers";
 import { adminEffectBySlug, adminGroupLabel } from "@/lib/admin-effects";
-import { fmtDateTime, fmtNum, fmtRatio } from "@/lib/admin-format";
+import { effectReportHref } from "@/lib/admin-effect-search";
+import { fmtDateTime, fmtNum } from "@/lib/admin-format";
 import { CLIENT_LABELS, L, labelFor, LANG_LABELS, pick, SOURCE_LABELS, STACK_LABELS, SURFACE_LABELS, VARIANT_LABELS, countryDisplay, type AdminLocale } from "@/lib/admin-i18n";
 import type { EffectDetailResponse } from "@/lib/admin-types";
 import { BarList, ColumnChart, LineChart, type ChartSeries } from "../Charts";
@@ -21,7 +22,12 @@ function beijingDayOf(iso: string | null): string | null {
 export function EffectDetailView({ slug }: { slug: string }) {
   const { locale } = useLocale();
   const filter = useRangeFilter();
-  const detail = useAdminQuery<EffectDetailResponse>("effects/" + slug, filter.params);
+  const requestedSource = filter.searchParams.get("source");
+  const source = requestedSource === "web" || requestedSource === "mcp" ? requestedSource : "all";
+  const showWeb = source !== "mcp";
+  const showMcp = source !== "web";
+  const params = { ...filter.params, source };
+  const detail = useAdminQuery<EffectDetailResponse>("effects/" + slug, params);
   const exporter = useCsvExport("effects");
   const meta = adminEffectBySlug[slug];
 
@@ -32,8 +38,8 @@ export function EffectDetailView({ slug }: { slug: string }) {
       { key: "webEffective", label: L(locale, "网页复制有效", "Web effective"), color: "var(--ad-green)", values: detail.data.series.map((row) => row.webEffective) },
       { key: "mcpRaw", label: L(locale, "MCP 获取原始", "MCP raw"), color: "var(--ad-pink)", values: detail.data.series.map((row) => row.mcpRaw) },
       { key: "mcpEffective", label: L(locale, "MCP 获取有效", "MCP effective"), color: "var(--ad-purple)", values: detail.data.series.map((row) => row.mcpEffective) },
-    ];
-  }, [detail.data, locale]);
+    ].filter((item) => source === "all" || item.key.startsWith(source));
+  }, [detail.data, locale, source]);
 
   if (detail.error && !detail.data) {
     return (
@@ -61,7 +67,7 @@ export function EffectDetailView({ slug }: { slug: string }) {
   if (filter.params.from) usageParams.set("from", String(filter.params.from));
   if (filter.params.to) usageParams.set("to", String(filter.params.to));
   usageParams.set("slug", slug);
-  const usageHref = "/admin/usage?" + usageParams.toString();
+  const usageHref = effectReportHref("/admin/usage?" + usageParams.toString(), source);
 
   const statuses = data.series.map((item) => {
     if (!startDay) return "uncollected" as const;
@@ -70,7 +76,7 @@ export function EffectDetailView({ slug }: { slug: string }) {
 
   function exportCsv() {
     void exporter.run(
-      { ...filter.params, slugs: slug, locale },
+      { ...params, slugs: slug, locale },
       (result) => L(locale, "已导出 " + fmtNum(result.count) + " 条组件统计", "Exported " + fmtNum(result.count) + " effect rows"),
       L(locale, "导出失败", "Export failed"),
     );
@@ -119,8 +125,8 @@ export function EffectDetailView({ slug }: { slug: string }) {
         title={name}
         description={
           <span className="fc-detail-slug">
-            <Link className="fc-link" href={filter.href("/admin/effects")}>{L(locale, "组件分析", "Effects")}</Link>
-            {" / "}{slug} · {meta ? adminGroupLabel(meta.group, locale) : ""} · {data.range.from} ~ {data.range.to}
+            <Link className="fc-link" href={effectReportHref(filter.href("/admin/effects"), source)}>{L(locale, "组件分析", "Effects")}</Link>
+            {" / "}{slug} · {pick(locale, SOURCE_LABELS[source])} · {data.range.from} ~ {data.range.to}
           </span>
         }
       >
@@ -149,25 +155,26 @@ export function EffectDetailView({ slug }: { slug: string }) {
       <div className="fc-grid-kpi">
         <KpiCard label={L(locale, "详情页浏览量", "Detail page views")} value={fmtNum(row.detailPv)} locale={locale} color="var(--ad-blue)" />
         <KpiCard label={L(locale, "详情页独立访客", "Detail page visitors")} value={fmtNum(row.detailUv)} locale={locale} color="var(--ad-purple)" />
-        <KpiCard label={L(locale, "网页复制有效", "Effective web copies")} value={fmtNum(row.webEffective)} locale={locale} hint={L(locale, "原始 " + fmtNum(row.webRaw) + " · 重复 " + fmtNum(row.webRepeats), "Raw " + fmtNum(row.webRaw) + " · Repeats " + fmtNum(row.webRepeats))} color="var(--ad-green)" />
-        <KpiCard label={L(locale, "MCP 获取有效", "Effective MCP fetches")} value={fmtNum(row.mcpEffective)} locale={locale} hint={L(locale, "原始 " + fmtNum(row.mcpRaw) + " · 重复 " + fmtNum(row.mcpRepeats), "Raw " + fmtNum(row.mcpRaw) + " · Repeats " + fmtNum(row.mcpRepeats))} color="var(--ad-pink)" />
+        {showWeb && <KpiCard label={L(locale, "网页复制有效", "Effective web copies")} value={fmtNum(row.webEffective)} locale={locale} hint={L(locale, "原始 " + fmtNum(row.webRaw) + " · 重复 " + fmtNum(row.webRepeats), "Raw " + fmtNum(row.webRaw) + " · Repeats " + fmtNum(row.webRepeats))} color="var(--ad-green)" />}
+        {showMcp && <KpiCard label={L(locale, "MCP 获取有效", "Effective MCP fetches")} value={fmtNum(row.mcpEffective)} locale={locale} hint={L(locale, "原始 " + fmtNum(row.mcpRaw) + " · 重复 " + fmtNum(row.mcpRepeats), "Raw " + fmtNum(row.mcpRaw) + " · Repeats " + fmtNum(row.mcpRepeats))} color="var(--ad-pink)" />}
       </div>
 
-      <Card title={L(locale, "使用概览", "Usage summary")}>
+      <Card title={L(locale, "使用概览", "Usage summary")} subtitle={L(locale, "增长比较最近 7 天与前 7 天。详情页流量、收藏和点赞不按使用来源拆分。", "Growth compares the latest 7 days with the prior 7 days. Detail page traffic, favorites, and likes cover all sources.")}>
         <div className="fc-info-grid">
           <div className="fc-info-cell"><div className="label">{L(locale, "总原始使用次数", "Total raw usage")}</div><div className="value">{fmtNum(row.totalRaw)}</div></div>
           <div className="fc-info-cell"><div className="label">{L(locale, "总有效使用次数", "Total effective usage")}</div><div className="value">{fmtNum(row.totalEffective)}</div></div>
-          <div className="fc-info-cell"><div className="label">{L(locale, "网页使用转化率", "Web conversion")}</div><div className="value">{fmtRatio(row.webConversion)}</div></div>
-          <div className="fc-info-cell"><div className="label">{L(locale, "收藏 / 点赞", "Favorites / likes")}</div><div className="value">{fmtNum(row.favorites)} / {fmtNum(row.likes)}</div></div>
+          {showWeb && <div className="fc-info-cell"><div className="label">{L(locale, "人均有效复制", "Effective copies per visitor")}</div><div className="value">{row.webConversion?.toFixed(2) ?? "–"}</div></div>}
+          <div className="fc-info-cell"><div className="label">{L(locale, "当前收藏 / 点赞", "Current favorites / likes")}</div><div className="value">{fmtNum(row.favorites)} / {fmtNum(row.likes)}</div></div>
           <div className="fc-info-cell"><div className="label">{L(locale, "最近使用时间", "Last used")}</div><div className="value" style={{ fontSize: 13 }}>{row.lastUsedAt ? fmtDateTime(row.lastUsedAt) : L(locale, "暂无", "None")}</div></div>
           <div className="fc-info-cell"><div className="label">{L(locale, "重复次数", "Repeats")}</div><div className="value">{fmtNum(row.repeats)}</div></div>
           <div className="fc-info-cell"><div className="label">{L(locale, "近 7 天有效增长", "Effective growth, 7 days")}</div><div className="value">{row.growth > 0 ? "+" : ""}{fmtNum(row.growth)}</div></div>
-          <div className="fc-info-cell"><div className="label">{L(locale, "明细统计开始", "Details since")}</div><div className="value" style={{ fontSize: 13 }}>{data.trackingStartAt ? fmtDateTime(data.trackingStartAt) : L(locale, "尚未开始采集", "Not collected yet")}</div></div>
+          <div className="fc-info-cell"><div className="label">{L(locale, "最早可查使用明细", "Earliest available usage")}</div><div className="value" style={{ fontSize: 13 }}>{data.trackingStartAt ? fmtDateTime(data.trackingStartAt) : L(locale, "暂无明细", "No records")}</div></div>
         </div>
+        {showWeb && <Note>{L(locale, "人均有效复制用各网页入口的有效复制明细数除以详情页独立访客数，访客少于 10 人时不显示。", "Effective copies per visitor uses available web copies from all entry points divided by unique detail page visitors. Hidden for fewer than 10 visitors.")}</Note>}
         {row.legacy ? (
           <div className="fc-details">
             <Note>
-              {L(locale, "全部时间范围包含历史汇总：历史汇总网页原始 " + fmtNum(row.legacy.webRaw) + "、有效 " + fmtNum(row.legacy.webEffective) + "；MCP 原始 " + fmtNum(row.legacy.mcpRaw) + "、有效 " + fmtNum(row.legacy.mcpEffective) + "。历史汇总没有逐次发生时间与地区，不会伪造成明细事件。", "The all-time range includes legacy aggregates: web raw " + fmtNum(row.legacy.webRaw) + ", effective " + fmtNum(row.legacy.webEffective) + "; MCP raw " + fmtNum(row.legacy.mcpRaw) + ", effective " + fmtNum(row.legacy.mcpEffective) + ". Legacy totals have no per-event time or region and are not turned into fake events.")}
+              {L(locale, "全部时间包含没有对应明细的历史使用 " + fmtNum(row.legacy.webRaw + row.legacy.mcpRaw) + " 次，其中有效 " + fmtNum(row.legacy.webEffective + row.legacy.mcpEffective) + " 次。浏览量、访客、重复次数、入口、地区和时间分布只统计现存明细。", "All-time usage includes " + fmtNum(row.legacy.webRaw + row.legacy.mcpRaw) + " events without retained details, including " + fmtNum(row.legacy.webEffective + row.legacy.mcpEffective) + " effective uses. Views, visitors, repeats, entry points, regions, and time breakdowns use available records only.")}
             </Note>
           </div>
         ) : null}
@@ -175,7 +182,7 @@ export function EffectDetailView({ slug }: { slug: string }) {
 
       <Card title={L(locale, "使用趋势", "Usage trend")} subtitle={L(locale, "按北京时间的自然日", "Beijing calendar days")}>
         <LineChart
-          labels={data.series.map((item) => item.day.slice(5))}
+          labels={data.series.map((item) => item.day)}
           series={series}
           statuses={statuses}
           emptyLabel={L(locale, "所选范围内暂无使用明细", "No usage details in this range")}
@@ -184,12 +191,12 @@ export function EffectDetailView({ slug }: { slug: string }) {
           height={260}
         />
         {statuses.some((status) => status === "uncollected") ? (
-          <Note>{L(locale, "灰色区间表示明细统计尚未开始，按未采集处理。", "Gray bands mark periods before detail tracking started.")}</Note>
+          <Note>{L(locale, "灰色区间没有可查的明细。", "Gray bands mark periods without available detail records.")}</Note>
         ) : null}
       </Card>
 
       <div className="fc-two-col">
-        <Card title={L(locale, "使用来源分布", "Usage by source")} subtitle={L(locale, "网页入口与 MCP 客户端", "Web entry surfaces and MCP clients")}>
+        <Card title={L(locale, "使用来源分布", "Usage by source")} subtitle={source === "all" ? L(locale, "网页入口与 MCP 客户端", "Web entry points and MCP clients") : pick(locale, SOURCE_LABELS[source])}>
           <BarList items={sourceItems} color="var(--ad-blue)" emptyLabel={L(locale, "暂无来源明细", "No source details")} />
         </Card>
         <Card title={L(locale, "来源地区", "Regions")} subtitle={L(locale, "离线 IP 库近似识别，未知表示无法识别", "Approximate offline IP lookup; Unknown means unrecognized")}>
@@ -208,20 +215,20 @@ export function EffectDetailView({ slug }: { slug: string }) {
               <thead>
                 <tr>
                   <th>{L(locale, "技术栈", "Stack")}</th>
-                  <th className="fc-num">{L(locale, "网页原始", "Web raw")}</th>
-                  <th className="fc-num">{L(locale, "网页有效", "Web eff.")}</th>
-                  <th className="fc-num">{L(locale, "MCP 原始", "MCP raw")}</th>
-                  <th className="fc-num">{L(locale, "MCP 有效", "MCP eff.")}</th>
+                  {showWeb && <th className="fc-num">{L(locale, "网页原始", "Web raw")}</th>}
+                  {showWeb && <th className="fc-num">{L(locale, "网页有效", "Web eff.")}</th>}
+                  {showMcp && <th className="fc-num">{L(locale, "MCP 原始", "MCP raw")}</th>}
+                  {showMcp && <th className="fc-num">{L(locale, "MCP 有效", "MCP eff.")}</th>}
                 </tr>
               </thead>
               <tbody>
                 {stacked.map((item) => (
                   <tr key={item.stack}>
                     <td>{labelFor(STACK_LABELS, item.stack, locale)}</td>
-                    <td className="fc-num">{fmtNum(item.webRaw)}</td>
-                    <td className="fc-num">{fmtNum(item.webEffective)}</td>
-                    <td className="fc-num">{fmtNum(item.mcpRaw)}</td>
-                    <td className="fc-num">{fmtNum(item.mcpEffective)}</td>
+                    {showWeb && <td className="fc-num">{fmtNum(item.webRaw)}</td>}
+                    {showWeb && <td className="fc-num">{fmtNum(item.webEffective)}</td>}
+                    {showMcp && <td className="fc-num">{fmtNum(item.mcpRaw)}</td>}
+                    {showMcp && <td className="fc-num">{fmtNum(item.mcpEffective)}</td>}
                   </tr>
                 ))}
               </tbody>
@@ -253,7 +260,7 @@ export function EffectDetailView({ slug }: { slug: string }) {
       </Card>
 
       {data.legacyBreakdown.length > 0 ? (
-        <Card title={L(locale, "历史汇总构成", "Legacy aggregate breakdown")} subtitle={L(locale, "来自原有 PromptCopy 与 McpPromptUse 汇总，仅全部时间范围展示", "From the original PromptCopy and McpPromptUse aggregates; shown for All time only")}>
+        <Card title={L(locale, "历史汇总构成", "Historical usage")} subtitle={L(locale, "累计使用中没有对应明细的部分，仅在全部时间范围展示", "Counts without retained details, shown only for All time")}>
           <div className="fc-table-wrap">
             <table className="fc-table">
               <thead>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useLocale } from "@/components/providers/Providers";
 import { adminEffectName, adminEffects } from "@/lib/admin-effects";
+import { effectReportHref } from "@/lib/admin-effect-search";
 import { fmtDateTime, fmtNum, shortId } from "@/lib/admin-format";
 import {
   BROWSER_LABELS, CLIENT_LABELS, DEVICE_LABELS, L, labelFor, LANG_LABELS, OS_LABELS, SOURCE_LABELS,
@@ -268,7 +269,7 @@ export function UsageView() {
                       <td className="fc-mono fc-nowrap">{fmtDateTime(row.occurredAt)}</td>
                       <td>
                         <div className="fc-cell-main">
-                          <Link className="fc-link" href={filter.href("/admin/effects/" + row.slug)}>{adminEffectName(row.slug, locale)}</Link>
+                          <Link className="fc-link" href={effectReportHref(filter.href("/admin/effects/" + row.slug), source)}>{adminEffectName(row.slug, locale)}</Link>
                           <span className="fc-mono">{row.slug}</span>
                         </div>
                       </td>
@@ -299,7 +300,7 @@ export function UsageView() {
               </div>
             </div>
             <div className="fc-details">
-              <Note>{L(locale, "原始次数为所有成功操作的记录；有效次数按 5 分钟去重；重复次数只表示有可靠身份的重复事件，缺少身份的记录仅计入原始次数。", "Raw counts every successful operation. Effective applies 5-minute deduplication. Repeats only represent duplicate events with a reliable identity; events missing an identity count toward raw usage only.")}</Note>
+              <Note>{L(locale, "以上次数按当前筛选统计。有效次数按 5 分钟去重，未计入的记录包括重复操作和缺少身份信息的操作。", "Totals reflect the current filters. Effective uses are deduplicated over five minutes. Excluded events include repeats and records without a reliable identity.")}</Note>
             </div>
           </>
         )}

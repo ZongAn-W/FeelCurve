@@ -266,14 +266,19 @@ export function TrendChart({
 
 export const LineChart = TrendChart;
 
-type Slice = { label: string; value: number; color: string };
+type Slice = { label: string; value: number | null; color: string };
 
-export function SplitChart({ items, totalLabel, emptyLabel }: {
+export function SplitChart({ items, totalLabel, emptyLabel, unavailableLabel, unavailable }: {
   items: [Slice, Slice];
   totalLabel: string;
   emptyLabel: string;
+  unavailableLabel?: string;
+  unavailable?: boolean;
 }) {
   const [first, second] = items;
+  if (unavailable || first.value === null || second.value === null) {
+    return <div className="fc-empty">{unavailableLabel ?? emptyLabel}</div>;
+  }
   const total = first.value + second.value;
   if (!total) return <div className="fc-empty">{emptyLabel}</div>;
   const split = (first.value / total) * 100;
@@ -292,7 +297,7 @@ export function SplitChart({ items, totalLabel, emptyLabel }: {
               <span className="fc-legend-swatch" style={{ background: item.color }} aria-hidden="true" />
               {item.label}
             </dt>
-            <dd><strong>{fmtNum(item.value)}</strong> {fmtRatio(item.value / total)}</dd>
+            <dd><strong>{fmtNum(item.value)}</strong> {fmtRatio((item.value ?? 0) / total)}</dd>
           </div>
         ))}
       </dl>

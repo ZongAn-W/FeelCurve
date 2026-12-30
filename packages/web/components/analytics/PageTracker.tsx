@@ -19,7 +19,9 @@ export function NotFoundTracker() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     const path = normalizeTrackedPath(window.location.pathname, true);
-    if (path) trackPageview(window.location.pathname, { notFound: true });
+    if (!path) return;
+    trackPageview(window.location.pathname, { notFound: true });
+    return startHeartbeatTracking();
   }, []);
   return null;
 }

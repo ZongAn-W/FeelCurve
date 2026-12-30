@@ -7,6 +7,7 @@ import { createHmac, randomUUID } from "node:crypto";
 import { PrismaService } from "../prisma/prisma.service";
 import { GeoService } from "../analytics/geo";
 import { beijingDay } from "../analytics/time";
+import { markCollectionStart } from "../analytics/tracking-start";
 import { classifyBrowser, classifyDevice, classifyOs } from "../analytics/ua";
 import { analyticsMarker, sanitizeGrowthPath, sanitizeLocale } from "../analytics/growth-fields";
 import { liveSlugs, stacks, variants } from "./catalog";
@@ -159,6 +160,7 @@ export class CopiesService {
           locale: data.locale ?? null,
         },
       });
+      await markCollectionStart(tx, beijingDay(data.occurredAt.getTime()));
     } catch (error) {
       this.logger.warn(`Usage detail write skipped: ${error instanceof Error ? error.message : "unknown error"}`);
     }

@@ -3,8 +3,8 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useLocale } from "@/components/providers/Providers";
 import { adminEffects, adminEffectName } from "@/lib/admin-effects";
-import { fmtDateTime, fmtNum } from "@/lib/admin-format";
-import { CLIENT_LABELS, L, LANG_LABELS, SOURCE_LABELS, STACK_LABELS, VARIANT_LABELS, labelFor } from "@/lib/admin-i18n";
+import { fmtDate, fmtDateTime, fmtNum } from "@/lib/admin-format";
+import { L, LANG_LABELS, SOURCE_LABELS, STACK_LABELS, VARIANT_LABELS, labelFor } from "@/lib/admin-i18n";
 import type { StacksResponse, UsersResponse } from "@/lib/admin-types";
 import { BarList, LineChart, SplitChart } from "../Charts";
 import { UsageSplitCard } from "../UsageSplitCard";
@@ -27,7 +27,13 @@ export function UsersView() {
   const stackFilter = searchParams.get("stack") ?? "";
   const stack = STACKS.includes(stackFilter) ? stackFilter : "";
   const { data, loading, error, reload } = useAdminQuery<UsersResponse>("users/summary", filter.params);
-  const stacks = useAdminQuery<StacksResponse>("stacks", { ...filter.params, source: stackSource === "all" ? undefined : stackSource, slug: stackSlug || undefined });
+  const stackParams = {
+    ...filter.params,
+    source: stackSource === "all" ? undefined : stackSource,
+    slug: stackSlug || undefined,
+    stack: stack || undefined,
+  };
+  const stacks = useAdminQuery<StacksResponse>("stacks", stackParams);
   const stacksCsv = useCsvExport("stacks");
 
   function setParam(key: string, value: string | null) {
@@ -40,7 +46,7 @@ export function UsersView() {
 
   function exportStacks() {
     void stacksCsv.run(
-      { ...filter.params, locale },
+      { ...stackParams, locale },
       (result) => L(locale, "已导出 " + result.count + " 行技术栈组合。", "Exported " + result.count + " stack combinations."),
       L(locale, "导出失败", "Export failed"),
     );
@@ -48,12 +54,9 @@ export function UsersView() {
 
   const totals = data?.totals;
   const series = data?.series ?? [];
-  const combos = (stacks.data?.combos ?? []).filter((row) => {
-    if (stackSource !== "all" && row.source !== stackSource) return false;
-    if (stack && row.stack !== stack) return false;
-    return true;
-  });
-  const stackRows = (stacks.data?.stacks ?? []).filter((row) => !stack || row.stack === stack);
+  const usageStart = data?.trackingStartAt ? fmtDate(data.trackingStartAt) : null;
+  const combos = stacks.data?.combos ?? [];
+  const stackRows = stacks.data?.stacks ?? [];
 
   return (
     <>
@@ -62,12 +65,20 @@ export function UsersView() {
         description={L(locale, "注册、收藏、点赞与登录/游客使用的匿名汇总。不展示任何个人资料、密码、原始 IP 或完整访问轨迹。", "Anonymous summaries of registrations, favorites, likes, and signed-in versus guest usage. No personal profiles, passwords, raw IPs, or full visit trails are shown.")}
       />
       <div className="fc-content">
-        {loading && !data ? <LoadingGrid cards={4} rows={4} locale={locale} /> : error && !data ? (
+        {loading && !data ? <LoadingGrid cards={5} rows={4} locale={locale} /> : error && !data ? (
           <AdminErrorState error={error} onRetry={reload} locale={locale} />
         ) : data && totals ? (
           <>
-            <div className={"fc-grid-kpi" + (loading ? " fc-refreshing" : "")}>
-              <KpiCard label={L(locale, "注册用户总数", "Total registered users")} value={fmtNum(totals.totalUsers)} hint={L(locale, "注册自 ", "Registered since ") + fmtDateTime(data.registeredSince)} current={totals.rangeNewUsers} previous={totals.prevRangeNewUsers} locale={locale} title={L(locale, "新增用户（所选时间范围）对比上一等长时间段", "New users in the selected range compared with the previous equal period")} />
+            <div className="fc-grid-kpi fc-grid-kpi-5">
+              <KpiCard label={L(locale, "注册用户总数", "Total registered users")} value={fmtNum(totals.totalUsers)} hint={L(locale, "最早注册于 ", "First registration on ") + fmtDate(data.registeredSince)} locale={locale} />
+              <KpiCard
+                label={L(locale, "所选期间新增用户", "New users in range")}
+                value={fmtNum(totals.rangeNewUsers)}
+                current={totals.prevRangeNewUsers === null ? undefined : totals.rangeNewUsers}
+                previous={totals.prevRangeNewUsers}
+                hint={totals.prevRangeNewUsers === null ? L(locale, "全部时间", "All time") : L(locale, "上期 ", "Previous period ") + fmtNum(totals.prevRangeNewUsers)}
+                locale={locale}
+              />
               <KpiCard label={L(locale, "今日新增用户", "New users today")} value={fmtNum(totals.newToday)} hint={L(locale, "北京时间自然日", "Beijing calendar day")} locale={locale} />
               <KpiCard label={L(locale, "近 7 天新增", "New in last 7 days")} value={fmtNum(totals.new7d)} hint={L(locale, "含今日，按北京时间", "Including today, Asia/Shanghai")} locale={locale} />
               <KpiCard label={L(locale, "近 30 天新增", "New in last 30 days")} value={fmtNum(totals.new30d)} hint={L(locale, "含今日，按北京时间", "Including today, Asia/Shanghai")} locale={locale} />
@@ -89,14 +100,18 @@ export function UsersView() {
                   { label: L(locale, "已登录", "Signed in"), color: "var(--ad-teal)", ...data.usageByAuth.authenticated },
                   { label: L(locale, "游客和 MCP", "Guests and MCP"), color: "var(--ad-amber)", ...data.usageByAuth.guest },
                 ]}
-              />
+              >
+                <Note>{usageStart
+                  ? L(locale, "仅统计保留的使用明细，最早记录于 ", "Based on retained usage records since ") + usageStart
+                  : L(locale, "暂无使用明细", "No usage records yet")}</Note>
+              </UsageSplitCard>
             </div>
-            <Card title={L(locale, "用户与互动趋势", "User and engagement trends")} subtitle={L(locale, "活跃用户指当日发生网页提示词复制的登录账号；MCP 调用无法关联到账号。", "Active users are signed-in accounts with a web prompt copy on that Beijing day; MCP calls are not linked to accounts.")}>
+            <Card title={L(locale, "用户与互动趋势", "User and engagement trends")} subtitle={L(locale, "活跃用户指当天至少复制过一次网页提示词的登录账号。MCP 调用无法关联到账号。", "Active users are signed-in accounts with a web prompt copy on that Beijing day. MCP calls are not linked to accounts.")}>
               <LineChart
                 labels={series.map((item) => item.day)}
                 series={[
                   { key: "newUsers", label: L(locale, "新增用户", "New users"), color: "var(--ad-blue)", values: series.map((item) => item.newUsers) },
-                  { key: "activeUsers", label: L(locale, "活跃用户", "Active users"), color: "var(--ad-purple)", values: series.map((item) => item.activeUsers) },
+                  { key: "activeUsers", label: L(locale, "活跃用户", "Active users"), color: "var(--ad-purple)", values: series.map((item) => usageStart && item.day >= usageStart ? item.activeUsers : null) },
                   { key: "favoritesAdded", label: L(locale, "新增收藏", "Favorites added"), color: "var(--ad-green)", values: series.map((item) => item.favoritesAdded) },
                   { key: "likesAdded", label: L(locale, "新增点赞", "Likes added"), color: "var(--ad-amber)", values: series.map((item) => item.likesAdded) },
                 ]}
@@ -104,11 +119,13 @@ export function UsersView() {
                 uncollectedLabel={L(locale, "未采集", "Not collected")}
                 ariaLabel={L(locale, "用户与互动趋势", "User and engagement trends")}
               />
-              <Note>{L(locale, "活跃用户与收藏/点赞按日趋势从明细统计上线开始采集；更早日期只保留当前存量（收藏 " + fmtNum(totals.favorites) + " · 点赞 " + fmtNum(totals.likes) + "）。" , "Active-user and daily favorite/like trends are collected from the detail tracking start date; earlier dates only have current totals (" + fmtNum(totals.favorites) + " favorites, " + fmtNum(totals.likes) + " likes).")}</Note>
+              <Note>{L(locale, "收藏和点赞趋势只包含当前保留的记录。现有 " + fmtNum(totals.favorites) + " 条收藏、" + fmtNum(totals.likes) + " 条点赞。", "Trends reflect the " + fmtNum(totals.favorites) + " favorites and " + fmtNum(totals.likes) + " likes that are still active.")}</Note>
             </Card>
             <Card
               title={L(locale, "技术栈与提示词偏好", "Stack and prompt preferences")}
-              subtitle={L(locale, "按原始与有效使用次数交叉分析技术栈、提示词版本与语言。", "Cross-analyze stacks, prompt versions, and languages by raw and effective usage.")}
+              subtitle={data.range.isAll
+                ? L(locale, "全部时间包含历史汇总。筛选条件同时应用于图表、表格和导出文件。", "All time includes historical totals. Filters apply to the charts, table, and CSV.")
+                : L(locale, "按所选日期内的使用明细统计。筛选条件同时应用于图表、表格和导出文件。", "Based on usage records in the selected range. Filters apply to the charts, table, and CSV.")}
               action={
                 <div className="fc-toolbar">
                   <select className="fc-select" value={stackSource} aria-label={L(locale, "来源", "Source")} onChange={(event) => setParam("stackSource", event.target.value)}>
@@ -122,14 +139,14 @@ export function UsersView() {
                     <option value="">{L(locale, "全部技术栈", "All stacks")}</option>
                     {STACKS.map((item) => <option key={item} value={item}>{labelFor(STACK_LABELS, item, locale)}</option>)}
                   </select>
-                  <button type="button" className="fc-btn fc-btn-ghost" onClick={exportStacks} disabled={stacksCsv.exporting}>
+                  <button type="button" className="fc-btn fc-btn-ghost" onClick={exportStacks} disabled={stacksCsv.exporting || stacks.loading}>
                     {stacksCsv.exporting ? L(locale, "导出中", "Exporting") : L(locale, "导出组合 CSV", "Export combos CSV")}
                   </button>
                 </div>
               }
             >
               <ExportMessage message={stacksCsv.message} />
-              {stacks.error && !stacks.data ? <AdminErrorState error={stacks.error} onRetry={stacks.reload} locale={locale} /> : (
+              {stacks.loading ? <LoadingGrid cards={2} rows={2} locale={locale} /> : stacks.error && !stacks.data ? <AdminErrorState error={stacks.error} onRetry={stacks.reload} locale={locale} /> : (
                 <>
                   <div className="fc-two-col">
                     <div>
@@ -168,11 +185,10 @@ export function UsersView() {
                     </table>
                     {combos.length === 0 ? <p className="fc-muted fc-empty-inline">{L(locale, "当前筛选下没有技术栈组合数据。", "No stack combinations for the current filters.")}{stackSlug ? " · " + adminEffectName(stackSlug, locale) : ""}</p> : null}
                   </div>
-                  <Note>{L(locale, "明细统计开始时间：", "Detail tracking start: ")}{fmtDateTime(stacks.data?.trackingStartAt)} · {L(locale, "更新于", "updated")} {fmtDateTime(stacks.data?.updatedAt)}</Note>
+                  <Note>{L(locale, "最早保留的明细 ", "Earliest retained record ")}{fmtDateTime(stacks.data?.trackingStartAt)} · {L(locale, "更新于", "Updated")} {fmtDateTime(stacks.data?.updatedAt)}</Note>
                 </>
               )}
             </Card>
-            <Note>{L(locale, "统计起始说明：活跃用户是指当日至少成功复制过一次网页提示词的登录账号。MCP 使用无法关联到账号。所有账号的注册时间均可统计。收藏与点赞趋势只反映当前仍保存在数据库中的记录。", "Collection notes: Active users are signed-in accounts with at least one web prompt copy on that Beijing day. MCP usage cannot be linked to accounts. Account creation timestamps are available for all accounts. Favorites and likes trends only cover records still stored in the database.")} {L(locale, "更新时间：", "Updated: ")}{fmtDateTime(data.updatedAt)}</Note>
           </>
         ) : null}
       </div>

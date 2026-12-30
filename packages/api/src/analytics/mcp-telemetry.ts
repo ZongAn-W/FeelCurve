@@ -6,6 +6,7 @@ import { PrismaService } from "../prisma/prisma.service";
 import { liveSlugs, stacks, variants } from "../copies/catalog";
 import { GeoService } from "./geo";
 import { beijingDay } from "./time";
+import { markCollectionStart } from "./tracking-start";
 
 const TOOLS = ["search_effects", "get_effect", "get_effect_prompt"];
 const PROTOCOL = ["initialize", "tools_list", "other"];
@@ -77,6 +78,7 @@ export class McpTelemetryService {
     const task = this.writeTail.then(async () => {
       try {
         await this.prisma.$transaction(async (tx: Prisma.TransactionClient) => {
+          await markCollectionStart(tx, day);
           for (const event of events) {
             await tx.mcpCallEvent.create({
               data: { occurredAt, day, ...event, ...geo },

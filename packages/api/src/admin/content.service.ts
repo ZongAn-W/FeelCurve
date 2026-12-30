@@ -1,11 +1,39 @@
 import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
 import { isExcludedPath, validPagePath } from "../analytics/analytics.service";
-import { beijingDay, dayStartUtc, dayString } from "../analytics/time";
+import { dayStartUtc, dayString } from "../analytics/time";
 import { assertKnownQuery, queryString, resolveRange, type ResolvedRange } from "./range";
 import { PAGE_TYPES, parseOptionalEnum, parseOptionalText, parsePaging, parseSort, toNum, isoDate, ratio, type Numeric } from "./shared";
 import { AdminService } from "./admin.service";
+import { MIN_CONVERSION_VISITORS } from "./effects.service";
 import { liveSlugs } from "../copies/catalog";
+
+// Old page views contain the tab marker instead of the visit ID. Recover
+// the actual visit where its time bounds are still available, without
+// rewriting old events or changing the identifiers on other event types.
+const PAGE_VISITS = `
+  SELECT e.id, e.occurredAt, e.pagePath, e.visitorMarker, e.engagedMs, COALESCE(v.id, e.sessionId) AS visitId
+  FROM PageViewEvent e
+  LEFT JOIN VisitSession v ON v.sessionMarker = e.sessionId AND v.visitorMarker = e.visitorMarker
+    AND e.occurredAt BETWEEN v.startedAt AND v.lastActivityAt
+  WHERE e.day BETWEEN ? AND ?`;
+
+// A visit can cross midnight, and later heartbeats extend lastActivityAt
+// without adding a page view. Attribute each exit to the session's last page
+// view so its page and day follow the last browse, not the session start.
+const SESSION_EXITS = `
+  SELECT latest.pagePath AS path, COUNT(*) AS exits
+  FROM VisitSession v
+  JOIN PageViewEvent latest ON latest.id = (
+    SELECT e.id FROM PageViewEvent e
+    WHERE e.visitorMarker = v.visitorMarker
+      AND (e.sessionId = v.id OR e.sessionId = v.sessionMarker)
+      AND e.occurredAt BETWEEN v.startedAt AND v.lastActivityAt
+    ORDER BY e.occurredAt DESC, e.id DESC
+    LIMIT 1
+  )
+  WHERE latest.day BETWEEN ? AND ?
+  GROUP BY latest.pagePath`;
 
 export const PAGE_SORTS = ["path", "pv", "uv", "sessions", "viewsPerVisitor", "avgEngagedMs", "bounceRate", "entries", "exits", "webCopies", "conversion", "lastVisitAt"] as const;
 export type PageRow = {
@@ -35,10 +63,10 @@ export class ContentService {
   }
 
   async computePageRows(range: ResolvedRange): Promise<PageRow[]> {
-    const [stats, entriesRows, exitsRows, typeRows, lastRows, webBySlug, heroRows] = await Promise.all([
+    const [stats, entriesRows, exitsRows, lastRows, webBySlug, heroRows] = await Promise.all([
       this.sql<{ pagePath: string; pv: Numeric; uv: Numeric; sessions: Numeric; engaged: Numeric }>(
-        "SELECT pagePath, COUNT(*) AS pv, COUNT(DISTINCT visitorMarker) AS uv, COUNT(DISTINCT sessionId) AS sessions, " +
-          "COALESCE(SUM(engagedMs), 0) AS engaged FROM PageViewEvent WHERE day BETWEEN ? AND ? GROUP BY pagePath",
+        `SELECT pagePath, COUNT(*) AS pv, COUNT(DISTINCT visitorMarker) AS uv, COUNT(DISTINCT visitId) AS sessions,
+          COALESCE(SUM(engagedMs), 0) AS engaged FROM (${PAGE_VISITS}) GROUP BY pagePath`,
         range.fromDay, range.toDay,
       ),
       this.sql<{ path: string; entries: Numeric; bounces: Numeric }>(
@@ -47,14 +75,14 @@ export class ContentService {
         range.fromDay, range.toDay,
       ),
       this.sql<{ path: string; exits: Numeric }>(
-        "SELECT exitPath AS path, COUNT(*) AS exits FROM VisitSession WHERE day BETWEEN ? AND ? GROUP BY exitPath",
+        SESSION_EXITS,
         range.fromDay, range.toDay,
       ),
-      this.prisma.pageViewEvent.groupBy({ by: ["pagePath", "pageType"], _max: { occurredAt: true } }),
       this.prisma.pageViewEvent.groupBy({
-        by: ["pagePath"],
+        by: ["pagePath", "pageType"],
         where: { day: { gte: range.fromDay, lte: range.toDay } },
         _max: { occurredAt: true },
+        orderBy: [{ _max: { occurredAt: "asc" } }, { pageType: "asc" }],
       }),
       this.sql<{ slug: string; c: Numeric }>(
         "SELECT slug, COUNT(*) AS c FROM UsageEvent WHERE source = 'web' AND day BETWEEN ? AND ? GROUP BY slug",
@@ -67,23 +95,23 @@ export class ContentService {
     ]);
     const entryMap = new Map(entriesRows.map((row) => [row.path, { entries: toNum(row.entries), bounces: toNum(row.bounces) }]));
     const exitMap = new Map(exitsRows.map((row) => [row.path, toNum(row.exits)]));
-    const lastMap = new Map(lastRows.map((row) => [row.pagePath, row._max.occurredAt]));
-    const typeMap = new Map(typeRows.map((row) => [row.pagePath, row.pageType]));
+    // A path can change from a 404 to a published page. Keep its latest type in the selected period.
+    const lastMap = new Map(lastRows.map((row) => [row.pagePath, row]));
     const slugMap = new Map(webBySlug.map((row) => [row.slug, toNum(row.c)]));
     const heroCopies = toNum(heroRows[0]?.c);
     const rows: PageRow[] = stats.map((row) => {
       const path = row.pagePath;
-      const pageType = typeMap.get(path) ?? "page";
+      const last = lastMap.get(path);
+      const pageType = last?.pageType ?? "page";
       const effectSlug = pageType === "effect" && /^\/effects\/[^/]+$/.test(path) ? path.slice("/effects/".length) : null;
       const pv = toNum(row.pv); const uv = toNum(row.uv);
       const entries = entryMap.get(path)?.entries ?? 0;
       const bounces = entryMap.get(path)?.bounces ?? 0;
       const engagedMs = toNum(row.engaged);
-      const last = lastMap.get(path);
       let webCopies: number | null = null;
       if (effectSlug) webCopies = slugMap.get(effectSlug) ?? 0;
       else if (path === "/") webCopies = heroCopies;
-      const conversion = webCopies !== null && uv > 0 ? ratio(webCopies, uv) : null;
+      const conversion = webCopies !== null && uv >= MIN_CONVERSION_VISITORS ? ratio(webCopies, uv) : null;
       return {
         path, pageType, effectSlug, pv, uv, sessions: toNum(row.sessions),
         viewsPerVisitor: ratio(pv, uv),
@@ -92,7 +120,7 @@ export class ContentService {
         bounceRate: entries > 0 ? ratio(bounces, entries) : null,
         entries, exits: exitMap.get(path) ?? 0,
         webCopies, conversion,
-        lastVisitAt: last ? isoDate(last) : null,
+        lastVisitAt: isoDate(last?._max.occurredAt),
       };
     });
     return rows;
@@ -100,32 +128,8 @@ export class ContentService {
 
   async pages(query: Record<string, unknown>) {
     assertKnownQuery(query, ["range", "from", "to", "q", "pageType", "sort", "order", "page", "pageSize"]);
-    const range = resolveRange(query);
-    const q = parseOptionalText(query.q, "q", 180)?.toLowerCase();
-    const pageType = parseOptionalEnum(query.pageType, PAGE_TYPES, "pageType");
-    const { sort, order } = parseSort(query, PAGE_SORTS, "pv");
     const paging = parsePaging(query, 25, 100);
-    let rows = await this.computePageRows(range);
-    if (q) rows = rows.filter((row) => row.path.toLowerCase().includes(q));
-    if (pageType) rows = rows.filter((row) => row.pageType === pageType);
-    const compare = (a: PageRow, b: PageRow): number => {
-      if (sort === "path") return a.path.localeCompare(b.path) * (order === "asc" ? 1 : -1);
-      if (sort === "lastVisitAt") {
-        if (!a.lastVisitAt && !b.lastVisitAt) return 0;
-        if (!a.lastVisitAt) return 1;
-        if (!b.lastVisitAt) return -1;
-        return (a.lastVisitAt < b.lastVisitAt ? -1 : 1) * (order === "asc" ? 1 : -1);
-      }
-      const av = a[sort as keyof PageRow];
-      const bv = b[sort as keyof PageRow];
-      const an = av === null || av === undefined ? null : Number(av);
-      const bn = bv === null || bv === undefined ? null : Number(bv);
-      if (an === null && bn === null) return 0;
-      if (an === null) return 1;
-      if (bn === null) return -1;
-      return (an - bn) * (order === "asc" ? 1 : -1);
-    };
-    const sorted = [...rows].sort(compare);
+    const { range, rows: sorted } = await this.filteredPageRows(query);
     const starts = await this.admin.trackingStarts();
     return {
       range,
@@ -138,7 +142,7 @@ export class ContentService {
         bounceRate: "Sessions that entered on this page with exactly one page view divided by sessions that entered on this page.",
         avgEngagedMs: "Foreground time reported by heartbeat and visibility events, averaged per page view. Capped per heartbeat.",
         webCopies: "Web prompt copy events attributed to the page. Effect pages use all web copies of that effect; the home page uses workbench (hero) copies. Other pages show no data.",
-        conversion: "Attributed web prompt copies divided by page UV. Only available for effect detail pages and the home page.",
+        conversion: `Raw web prompt copies per visitor. Available on effect detail pages and the home page with at least ${MIN_CONVERSION_VISITORS} visitors.`,
       },
       trackingStartAt: starts.trackingStartAt,
       pageViewDetailStartAt: starts.pageViewDetailStartAt,
@@ -148,6 +152,10 @@ export class ContentService {
 
   async exportPageRows(query: Record<string, unknown>) {
     assertKnownQuery(query, ["range", "from", "to", "q", "pageType", "sort", "order"]);
+    return this.filteredPageRows(query);
+  }
+
+  private async filteredPageRows(query: Record<string, unknown>) {
     const range = resolveRange(query);
     const q = parseOptionalText(query.q, "q", 180)?.toLowerCase();
     const pageType = parseOptionalEnum(query.pageType, PAGE_TYPES, "pageType");
@@ -158,7 +166,7 @@ export class ContentService {
     const sorted = [...rows].sort((a, b) => {
       if (sort === "path") return a.path.localeCompare(b.path) * (order === "asc" ? 1 : -1);
       if (sort === "lastVisitAt") {
-        if (!a.lastVisitAt && !b.lastVisitAt) return 0;
+        if (a.lastVisitAt === b.lastVisitAt) return a.path.localeCompare(b.path);
         if (!a.lastVisitAt) return 1;
         if (!b.lastVisitAt) return -1;
         return (a.lastVisitAt < b.lastVisitAt ? -1 : 1) * (order === "asc" ? 1 : -1);
@@ -185,7 +193,7 @@ export class ContentService {
     if (!row) throw new NotFoundException("PAGE_NOT_FOUND");
     const starts = await this.admin.trackingStarts();
     const trackingMs = starts.pageViewDetailStartAt ? new Date(starts.pageViewDetailStartAt).getTime() : null;
-    const [seriesRows, sourceRows, countryRows, regionRows, deviceRows, browserRows, prevRows, sessionRows] = await Promise.all([
+    const [seriesRows, sourceRows, countryRows, regionRows, deviceRows, browserRows, prevRows, nextRows] = await Promise.all([
       this.sql<{ day: Numeric; pv: Numeric; uv: Numeric }>(
         "SELECT day, COUNT(*) AS pv, COUNT(DISTINCT visitorMarker) AS uv FROM PageViewEvent WHERE pagePath = ? AND day BETWEEN ? AND ? GROUP BY day ORDER BY day",
         path, range.fromDay, range.toDay,
@@ -219,9 +227,13 @@ export class ContentService {
         "SELECT COALESCE(prevPath, '') AS key, COUNT(*) AS pv FROM PageViewEvent WHERE pagePath = ? AND day BETWEEN ? AND ? GROUP BY COALESCE(prevPath, '') ORDER BY pv DESC LIMIT 10",
         path, range.fromDay, range.toDay,
       ),
-      this.sql<{ sessionId: string }>(
-        "SELECT DISTINCT sessionId FROM PageViewEvent WHERE pagePath = ? AND day BETWEEN ? AND ? LIMIT 500",
-        path, range.fromDay, range.toDay,
+      this.sql<{ key: string; pv: Numeric }>(
+        `SELECT following AS key, COUNT(*) AS pv FROM (
+          SELECT pagePath, LEAD(pagePath) OVER (PARTITION BY visitId, visitorMarker ORDER BY occurredAt, id) AS following
+          FROM (${PAGE_VISITS})
+        ) WHERE pagePath = ? AND following <> pagePath
+        GROUP BY following ORDER BY pv DESC, following LIMIT 10`,
+        range.fromDay, range.toDay, path,
       ),
     ]);
     const seriesMap = new Map(seriesRows.map((r) => [toNum(r.day), { pv: toNum(r.pv), uv: toNum(r.uv) }]));
@@ -235,36 +247,6 @@ export class ContentService {
         status: trackingMs !== null && endMs > trackingMs ? "collected" : "uncollected",
       });
     }
-    // Common next pages: inspect transitions within sessions that viewed this page.
-    const nextMap = new Map<string, number>();
-    const sessionIds = sessionRows.map((r) => r.sessionId).filter(Boolean);
-    const events: { sessionId: string; pagePath: string; occurredAt: Date }[] = [];
-    for (let i = 0; i < sessionIds.length; i += 300) {
-      const chunk = sessionIds.slice(i, i + 300);
-      const part = await this.prisma.pageViewEvent.findMany({
-        where: { sessionId: { in: chunk } },
-        select: { sessionId: true, pagePath: true, occurredAt: true },
-        orderBy: [{ sessionId: "asc" }, { occurredAt: "asc" }],
-        take: 20000,
-      });
-      events.push(...part);
-      if (events.length >= 20000) break;
-    }
-    const bySession = new Map<string, { pagePath: string; occurredAt: Date }[]>();
-    for (const event of events) {
-      const list = bySession.get(event.sessionId) ?? [];
-      list.push({ pagePath: event.pagePath, occurredAt: event.occurredAt });
-      bySession.set(event.sessionId, list);
-    }
-    for (const list of bySession.values()) {
-      for (let i = 0; i < list.length - 1; i++) {
-        if (list[i].pagePath !== path) continue;
-        const next = list[i + 1].pagePath;
-        if (next === path) continue;
-        nextMap.set(next, (nextMap.get(next) ?? 0) + 1);
-      }
-    }
-    const nextPages = Array.from(nextMap.entries()).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([key, pv]) => ({ key, pv }));
     const relatedUsage = await this.pageUsage(path, row, range);
     return {
       path, range, row, series,
@@ -274,7 +256,7 @@ export class ContentService {
       devices: deviceRows.map((r) => ({ key: r.key, pv: toNum(r.pv), uv: toNum(r.uv) })),
       browsers: browserRows.map((r) => ({ key: r.key, pv: toNum(r.pv), uv: toNum(r.uv) })),
       entryPages: prevRows.map((r) => ({ key: r.key || "direct", pv: toNum(r.pv) })),
-      nextPages: nextPages.map((r) => ({ key: r.key || "unknown", pv: r.pv })),
+      nextPages: nextRows.map((r) => ({ key: r.key, pv: toNum(r.pv) })),
       relatedUsage,
       trackingStartAt: starts.trackingStartAt,
       pageViewDetailStartAt: starts.pageViewDetailStartAt,
@@ -315,29 +297,33 @@ export class ContentService {
   async regions(query: Record<string, unknown>) {
     assertKnownQuery(query, ["range", "from", "to", "source"]);
     const range = resolveRange(query);
-    const source = parseOptionalEnum(query.source, ["all", "web", "mcp"], "source") ?? "all";
-    const usageSource = source === "all" ? "" : " AND source = ?";
-    const params = source === "all" ? [range.fromDay, range.toDay] : [range.fromDay, range.toDay, source];
+    const source = parseOptionalEnum(query.source, ["all", "web", "mcp", "pageview"], "source") ?? "all";
+    const onlyUsageSource = source === "web" || source === "mcp";
+    const usageSource = onlyUsageSource ? " AND source = ?" : source === "pageview" ? " AND 0" : "";
+    const params = onlyUsageSource ? [range.fromDay, range.toDay, source] : [range.fromDay, range.toDay];
+    const usageCounts = `COUNT(*) AS raw, COUNT(*) FILTER (WHERE effective = 1) AS eff,
+      COUNT(*) FILTER (WHERE source = 'web') AS webRaw,
+      COUNT(*) FILTER (WHERE source = 'web' AND effective = 1) AS webEff,
+      COUNT(*) FILTER (WHERE source = 'mcp') AS mcpRaw,
+      COUNT(*) FILTER (WHERE source = 'mcp' AND effective = 1) AS mcpEff`;
+    type UsageCounts = { raw: Numeric; eff: Numeric; webRaw: Numeric; webEff: Numeric; mcpRaw: Numeric; mcpEff: Numeric };
     const [pageCountryRows, usageCountryRows, pageProvinceRows, usageProvinceRows, pageCityRows, usageCityRows, countryEffects, provinceEffects] = await Promise.all([
       this.sql<{ country: string; pv: Numeric; uv: Numeric }>(
         "SELECT COALESCE(country, 'unknown') AS country, COUNT(*) AS pv, COUNT(DISTINCT visitorMarker) AS uv FROM PageViewEvent WHERE day BETWEEN ? AND ? GROUP BY COALESCE(country, 'unknown')",
         range.fromDay, range.toDay,
       ),
-      this.sql<{ country: string; raw: Numeric; eff: Numeric; webRaw: Numeric; webEff: Numeric; mcpRaw: Numeric; mcpEff: Numeric }>(
-        "SELECT COALESCE(country, 'unknown') AS country, COUNT(*) AS raw, COALESCE(SUM(CASE WHEN effective = 1 THEN 1 ELSE 0 END), 0) AS eff, " +
-          "COALESCE(SUM(CASE WHEN source = 'web' THEN 1 ELSE 0 END), 0) AS webRaw, COALESCE(SUM(CASE WHEN source = 'web' AND effective = 1 THEN 1 ELSE 0 END), 0) AS webEff, " +
-          "COALESCE(SUM(CASE WHEN source = 'mcp' THEN 1 ELSE 0 END), 0) AS mcpRaw, COALESCE(SUM(CASE WHEN source = 'mcp' AND effective = 1 THEN 1 ELSE 0 END), 0) AS mcpEff " +
-          "FROM UsageEvent WHERE day BETWEEN ? AND ?" + usageSource + " GROUP BY COALESCE(country, 'unknown')",
+      this.sql<UsageCounts & { country: string }>(
+        `SELECT COALESCE(country, 'unknown') AS country, ${usageCounts}
+         FROM UsageEvent WHERE day BETWEEN ? AND ?${usageSource} GROUP BY COALESCE(country, 'unknown')`,
         ...params,
       ),
       this.sql<{ region: string; pv: Numeric; uv: Numeric }>(
         "SELECT COALESCE(region, 'unknown') AS region, COUNT(*) AS pv, COUNT(DISTINCT visitorMarker) AS uv FROM PageViewEvent WHERE country = 'CN' AND day BETWEEN ? AND ? GROUP BY COALESCE(region, 'unknown')",
         range.fromDay, range.toDay,
       ),
-      this.sql<{ region: string; raw: Numeric; eff: Numeric; webRaw: Numeric; mcpRaw: Numeric }>(
-        "SELECT COALESCE(region, 'unknown') AS region, COUNT(*) AS raw, COALESCE(SUM(CASE WHEN effective = 1 THEN 1 ELSE 0 END), 0) AS eff, " +
-          "COALESCE(SUM(CASE WHEN source = 'web' THEN 1 ELSE 0 END), 0) AS webRaw, COALESCE(SUM(CASE WHEN source = 'mcp' THEN 1 ELSE 0 END), 0) AS mcpRaw " +
-          "FROM UsageEvent WHERE country = 'CN' AND day BETWEEN ? AND ?" + usageSource + " GROUP BY COALESCE(region, 'unknown')",
+      this.sql<UsageCounts & { region: string }>(
+        `SELECT COALESCE(region, 'unknown') AS region, ${usageCounts}
+         FROM UsageEvent WHERE country = 'CN' AND day BETWEEN ? AND ?${usageSource} GROUP BY COALESCE(region, 'unknown')`,
         ...params,
       ),
       this.sql<{ country: string; region: string; city: string; pv: Numeric; uv: Numeric }>(
@@ -361,9 +347,7 @@ export class ContentService {
         ...params,
       ),
     ]);
-    const topBy = (rows: { slug: string; raw: Numeric; eff: Numeric }[]) =>
-      rows.filter((r) => liveSlugs.has(r.slug)).slice(0, 3).map((r) => ({ slug: r.slug, raw: toNum(r.raw), effective: toNum(r.eff) }));
-    const grouped = <K extends string>(rows: { slug: string; raw: Numeric; eff: Numeric }[], keyOf: (row: typeof rows[number]) => K) => {
+    const grouped = <T extends { slug: string; raw: Numeric; eff: Numeric }>(rows: T[], keyOf: (row: T) => string) => {
       const map = new Map<string, { slug: string; raw: Numeric; eff: Numeric }[]>();
       for (const row of rows) {
         if (!liveSlugs.has(row.slug)) continue;
@@ -374,8 +358,8 @@ export class ContentService {
       }
       return map;
     };
-    const countryEffectsMap = grouped(countryEffects, (r) => (r as unknown as { country: string }).country);
-    const provinceEffectsMap = grouped(provinceEffects, (r) => (r as unknown as { region: string }).region);
+    const countryEffectsMap = grouped(countryEffects, (r) => r.country);
+    const provinceEffectsMap = grouped(provinceEffects, (r) => r.region);
     const countryMap = new Map<string, { country: string; pv: number; uv: number; rawUsage: number; effectiveUsage: number; webRaw: number; webEffective: number; mcpRaw: number; mcpEffective: number; webShare: number | null; topEffects: { slug: string; raw: number; effective: number }[] }>();
     for (const row of pageCountryRows) {
       countryMap.set(row.country, { country: row.country, pv: toNum(row.pv), uv: toNum(row.uv), rawUsage: 0, effectiveUsage: 0, webRaw: 0, webEffective: 0, mcpRaw: 0, mcpEffective: 0, webShare: null, topEffects: [] });
@@ -389,13 +373,14 @@ export class ContentService {
       item.topEffects = (countryEffectsMap.get(row.country) ?? []).map((r) => ({ slug: r.slug, raw: toNum(r.raw), effective: toNum(r.eff) }));
       countryMap.set(row.country, item);
     }
-    const provinceMap = new Map<string, { region: string; pv: number; uv: number; rawUsage: number; effectiveUsage: number; webRaw: number; mcpRaw: number; topEffects: { slug: string; raw: number; effective: number }[] }>();
+    const provinceMap = new Map<string, { region: string; pv: number; uv: number; rawUsage: number; effectiveUsage: number; webRaw: number; webEffective: number; mcpRaw: number; mcpEffective: number; topEffects: { slug: string; raw: number; effective: number }[] }>();
     for (const row of pageProvinceRows) {
-      provinceMap.set(row.region, { region: row.region, pv: toNum(row.pv), uv: toNum(row.uv), rawUsage: 0, effectiveUsage: 0, webRaw: 0, mcpRaw: 0, topEffects: [] });
+      provinceMap.set(row.region, { region: row.region, pv: toNum(row.pv), uv: toNum(row.uv), rawUsage: 0, effectiveUsage: 0, webRaw: 0, webEffective: 0, mcpRaw: 0, mcpEffective: 0, topEffects: [] });
     }
     for (const row of usageProvinceRows) {
-      const item = provinceMap.get(row.region) ?? { region: row.region, pv: 0, uv: 0, rawUsage: 0, effectiveUsage: 0, webRaw: 0, mcpRaw: 0, topEffects: [] };
+      const item = provinceMap.get(row.region) ?? { region: row.region, pv: 0, uv: 0, rawUsage: 0, effectiveUsage: 0, webRaw: 0, webEffective: 0, mcpRaw: 0, mcpEffective: 0, topEffects: [] };
       item.rawUsage = toNum(row.raw); item.effectiveUsage = toNum(row.eff); item.webRaw = toNum(row.webRaw); item.mcpRaw = toNum(row.mcpRaw);
+      item.webEffective = toNum(row.webEff); item.mcpEffective = toNum(row.mcpEff);
       item.topEffects = (provinceEffectsMap.get(row.region) ?? []).map((r) => ({ slug: r.slug, raw: toNum(r.raw), effective: toNum(r.eff) }));
       provinceMap.set(row.region, item);
     }

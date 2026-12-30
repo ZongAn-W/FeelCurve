@@ -341,7 +341,16 @@ test('growth analytics: registeredAfterCore excludes copies after signup', async
   assert.equal(report.metrics.registeredAfterCore, 0);
   assert.equal(report.metrics.activatedUsers, 1);
   assert.equal(report.metrics.activatedAfterCore, 0);
-  assert.deepEqual(report.funnel.steps.map((step) => step.value), [0, 1, 0, 0]);
+  // Missing page telemetry must not create a funnel with more actions than visits.
+  assert.deepEqual(report.funnel.steps.map((step) => step.value), [0, 0, 0, 0]);
+  assert.equal(report.metrics.signupRate, null);
+  await db.pageViewEvent.create({ data: {
+    visitorMarker, day: today, occurredAt: new Date(now.getTime() - 90_000), sessionId: randomUUID(),
+    eventId: randomUUID(), pagePath: '/effects', pageType: 'effects_list', sourceChannel: 'direct',
+  } });
+  const withVisit = await service.report({ range: 'today' });
+  assert.deepEqual(withVisit.funnel.steps.map((step) => step.value), [1, 1, 0, 0]);
+  assert.equal(withVisit.metrics.signupRate, 100);
   // The two reports come from the same service; this assertion guards against a silent regression in the test setup.
   assert.equal(typeof base, 'string');
 });

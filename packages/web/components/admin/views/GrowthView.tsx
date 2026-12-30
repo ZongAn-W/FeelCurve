@@ -1,6 +1,5 @@
 "use client";
 
-import { useMemo } from "react";
 import { useLocale } from "@/components/providers/Providers";
 import { fmtDateTime, fmtDuration, fmtNum, fmtRatio } from "@/lib/admin-format";
 import { CHANNEL_LABELS, L, labelFor, type AdminLocale, type LText } from "@/lib/admin-i18n";
@@ -17,16 +16,19 @@ type GrowthMetrics = {
   engagedMs: number;
   webCopies: number;
   effectiveWebCopies: number;
-  copyVisitors: number;
+  copyVisitors: number | null;
   signups: number;
-  activatedUsers: number;
+  activatedUsers: number | null;
   registeredAfterCore?: number;
   activatedAfterCore?: number;
-  copyRate: number;
-  signupRate: number;
+  copyRate: number | null;
+  signupRate: number | null;
 };
 
-type GrowthPrevious = Partial<Pick<GrowthMetrics, "visitors" | "sessions" | "pageViews" | "webCopies" | "effectiveWebCopies" | "signups">>;
+type GrowthPrevious = Partial<Pick<GrowthMetrics, "pageViews" | "webCopies" | "effectiveWebCopies" | "signups">> & {
+  visitors: number | null;
+  sessions: number | null;
+};
 
 type GrowthChannel = {
   channel: string;
@@ -38,10 +40,10 @@ type GrowthChannel = {
   engagedMs: number;
   rawCopies: number;
   effectiveCopies: number;
-  copyVisitors: number;
+  copyVisitors: number | null;
   signups: number;
-  copyRate: number;
-  signupRate: number;
+  copyRate: number | null;
+  signupRate: number | null;
 };
 
 type GrowthCampaign = {
@@ -59,8 +61,8 @@ type GrowthCampaign = {
 type GrowthLanding = {
   channel: string;
   landing: string;
-  visitors: number;
-  newVisitors: number;
+  visitors: number | null;
+  newVisitors: number | null;
   pageViews: number;
 };
 
@@ -74,7 +76,7 @@ type GrowthSeriesPoint = {
   rawCopies: number;
   effectiveCopies: number;
   signups: number;
-  activatedUsers: number;
+  activatedUsers: number | null;
 };
 
 type GrowthFunnel = {
@@ -93,20 +95,23 @@ type GrowthCohort = {
   channel: string;
   method: string;
   size: number;
-  activated: number;
+  activated: number | null;
   d1Users: number;
   d7Users: number;
   d30Users: number;
   d1Core: number;
   d7Core: number;
   d30Core: number;
-  activationRate: number;
-  d1Rate: number;
-  d7Rate: number;
-  d30Rate: number;
-  d1CoreRate: number;
-  d7CoreRate: number;
-  d30CoreRate: number;
+  d1Eligible: number;
+  d7Eligible: number;
+  d30Eligible: number;
+  activationRate: number | null;
+  d1Rate: number | null;
+  d7Rate: number | null;
+  d30Rate: number | null;
+  d1CoreRate: number | null;
+  d7CoreRate: number | null;
+  d30CoreRate: number | null;
 };
 
 type GrowthReport = {
@@ -123,6 +128,10 @@ type GrowthReport = {
   visitorBasis: "unique" | "daily-sum";
   detailRetentionDays: number;
   trackingStart: string | null;
+  trackingStartSource: "marker" | "archive" | null;
+  dataAvailable: boolean;
+  unavailableDays?: string[];
+  unavailableReasons?: string[];
   generatedAt: string;
   metrics: GrowthMetrics;
   previous: GrowthPrevious | null;
@@ -130,6 +139,7 @@ type GrowthReport = {
   channels: GrowthChannel[];
   campaigns: GrowthCampaign[];
   landings: GrowthLanding[];
+  landingHistoryComplete: boolean;
   series: GrowthSeriesPoint[];
   keyEvents: GrowthKeyEvents;
   cohorts: GrowthCohort[];
@@ -142,7 +152,7 @@ const EVENT_LABELS: Record<string, LText> = {
   login_start: { zh: "开始登录", en: "Sign-in started" },
   register_start: { zh: "开始注册", en: "Sign-up started" },
   export: { zh: "导出提示词文件", en: "Prompt file exported" },
-  copy_link: { zh: "复制预览链接", en: "Preview link copied" },
+  copy_link: { zh: "复制链接", en: "Link copied" },
   favorite_added: { zh: "收藏组件", en: "Favorited a component" },
   favorite_removed: { zh: "取消收藏", en: "Removed a favorite" },
   like_added: { zh: "点赞组件", en: "Liked a component" },
@@ -195,14 +205,15 @@ function methodName(method: string, locale: AdminLocale): string {
 
 function funnelLabel(key: string, locale: AdminLocale): string {
   if (key === "visitors") return L(locale, "访问访客", "Visitors");
-  if (key === "core_action") return L(locale, "使用或导出提示词", "Used or exported a prompt");
+  if (key === "core_action") return L(locale, "完成核心动作", "Completed a core action");
   if (key === "register") return L(locale, "先使用后注册", "Used first, then signed up");
   if (key === "activated") return L(locale, "注册后 7 日内再次使用", "Used again within 7 days of sign-up");
   return key;
 }
 
-function retentionText(count: number, rate: number): string {
-  return fmtNum(count) + " · " + fmtPercent(rate);
+function retentionText(count: number, rate: number | null, eligible: number, locale: AdminLocale): string {
+  if (rate === null) return L(locale, "尚未到期", "Not due yet");
+  return fmtNum(count) + " / " + fmtNum(eligible) + " · " + fmtPercent(rate);
 }
 
 // Growth API rates are already expressed as percentages (0–100), unlike
@@ -216,22 +227,7 @@ export function GrowthView() {
   const { locale } = useLocale();
   const filter = useRangeFilter();
   const { data, loading, error, reload } = useAdminQuery<GrowthReport>("growth", filter.params);
-
-  const landingRows = useMemo(() => {
-    const map = new Map<string, GrowthLanding>();
-    for (const row of data?.landings ?? []) {
-      const key = row.channel + "\u0001" + row.landing;
-      const existing = map.get(key);
-      if (existing) {
-        existing.visitors += row.visitors;
-        existing.newVisitors += row.newVisitors;
-        existing.pageViews += row.pageViews;
-      } else {
-        map.set(key, { ...row });
-      }
-    }
-    return Array.from(map.values()).sort((a, b) => b.visitors - a.visitors || b.pageViews - a.pageViews);
-  }, [data]);
+  const landingRows = data?.landings ?? [];
 
   const series = data?.series ?? [];
   const metrics = data?.metrics;
@@ -260,22 +256,35 @@ export function GrowthView() {
         ) : data && metrics ? (
           <>
             <Note>
-              {L(locale, "统计明细开始于 ", "Detail tracking started ")}{formatStart(data.trackingStart, locale)}
+              {L(locale, "可查统计始于 ", "Available data since ")}{formatStart(data.trackingStart, locale)}
               {" · "}{L(locale, "数据更新于 ", "Updated ")}{fmtDateTime(data.generatedAt)}
               {" · "}{L(locale, "原始明细保留 " + data.detailRetentionDays + " 天", "Raw detail is retained for " + data.detailRetentionDays + " days")}
             </Note>
+            {!data.dataAvailable ? (
+              <EmptyState>
+                {data.unavailableReasons?.some((reason) => /missing|partial|detail|legacy/.test(reason)) ? (
+                  L(locale, "所选时间范围中有日期缺少完整明细或可信的每日汇总，无法确认统计，因此不展示数据。请选择数据完整的日期范围，或先恢复数据并重新汇总。", "Some days in this range have no complete detail or trusted daily summary, so the statistics cannot be confirmed and are hidden. Choose a fully covered range, or restore the data and run the rollup again.")
+                ) : (
+                  L(locale, "所选时间范围早于可信的采集起点，或无法确认全部时间的采集起点，因此不展示统计数据。请选择采集开始后的日期范围。", "This range starts before a trustworthy collection start, or the all-time start cannot be confirmed, so statistics are hidden. Choose a range that begins after collection started.")
+                )}
+              </EmptyState>
+            ) : (
+            <>
             {!data.liveDetail ? (
               <Note>
                 {L(
                   locale,
-                  "所选区间超出近 90 天明细范围，以下指标来自长期日汇总。访客按日去重后累加，漏斗与“先使用后注册”只在近 90 天实时明细区间提供。",
-                  "This range extends past the 90-day detail window, so the metrics below come from long-term daily rollups. Visitors are summed after daily deduplication; the funnel and first-use-then-sign-up step are available only within the live 90-day detail window.",
+                  "所选区间超出近 90 天，访客和会话按日去重后累加。选择近 90 天内的日期可查看增长漏斗。",
+                  "This range includes older daily summaries. Visitor and session totals add up daily counts. Choose dates within the last 90 days to see the funnel.",
                 )}
               </Note>
             ) : null}
+            {metrics.copyVisitors === null || metrics.activatedUsers === null ? (
+              <Note>{L(locale, "部分旧汇总缺少每日复制访客数或注册日激活数据，无法计算的指标留空。", "Some older summaries lack daily copy visitors or activation by sign-up date. Unavailable metrics are left blank.")}</Note>
+            ) : null}
             <div className={kpiClass}>
               <KpiCard
-                label={L(locale, "独立访客", "Unique visitors")}
+                label={data.liveDetail ? L(locale, "独立访客", "Unique visitors") : L(locale, "每日访客合计", "Sum of daily visitors")}
                 value={fmtNum(metrics.visitors)}
                 hint={L(locale, "新访客 " + fmtNum(metrics.newVisitors) + " · 回访 " + fmtNum(metrics.returningVisitors), "New " + fmtNum(metrics.newVisitors) + " · returning " + fmtNum(metrics.returningVisitors))}
                 title={data.visitorBasis === "unique" ? L(locale, "区间内整体去重", "Distinct across the range") : L(locale, "按日去重后累加", "Sum of daily distinct counts")}
@@ -318,7 +327,9 @@ export function GrowthView() {
               <KpiCard
                 label={L(locale, "复制转化率", "Copy conversion")}
                 value={fmtPercent(metrics.copyRate)}
-                hint={L(locale, fmtNum(metrics.copyVisitors) + " 人复制 / " + fmtNum(metrics.visitors) + " 访客", fmtNum(metrics.copyVisitors) + " copy visitors / " + fmtNum(metrics.visitors) + " visitors")}
+                hint={data.liveDetail
+                  ? L(locale, "有网页复制的访客占比，按区间去重", "Share of unique visitors who copied a prompt on the web")
+                  : L(locale, "每日复制访客合计 / 每日访客合计", "Sum of daily copy visitors / sum of daily visitors")}
                 locale={locale}
               />
               <KpiCard
@@ -338,7 +349,7 @@ export function GrowthView() {
               <KpiCard
                 label={L(locale, "7 日内激活", "Activated in 7 days")}
                 value={fmtNum(metrics.activatedUsers)}
-                hint={L(locale, "占注册 " + fmtRatio(metrics.signups > 0 ? metrics.activatedUsers / metrics.signups : 0) + " · 注册后首次有效复制或导出", fmtRatio(metrics.signups > 0 ? metrics.activatedUsers / metrics.signups : 0) + " of sign-ups · first effective copy or export after sign-up")}
+                hint={L(locale, "占所选期间注册人数的 ", "Share of sign-ups in this period ") + fmtRatio(metrics.signups && metrics.activatedUsers !== null ? metrics.activatedUsers / metrics.signups : null)}
                 locale={locale}
                 series={series.map((point) => point.activatedUsers)}
                 color="var(--ad-pink)"
@@ -357,6 +368,7 @@ export function GrowthView() {
             >
               <LineChart
                 labels={series.map((point) => point.date)}
+                statuses={series.map((point) => !data.trackingStart || point.date < data.trackingStart ? "uncollected" : "collected")}
                 series={[
                   { key: "visitors", label: L(locale, "独立访客", "Visitors"), color: "var(--ad-blue)", values: series.map((point) => point.visitors) },
                   { key: "effective", label: L(locale, "有效使用", "Effective uses"), color: "var(--ad-green)", values: series.map((point) => point.effectiveCopies) },
@@ -372,7 +384,7 @@ export function GrowthView() {
               <Card
                 title={L(locale, "增长漏斗", "Growth funnel")}
                 subtitle={data.funnel?.exact
-                  ? L(locale, "核心动作包含有效网页复制、导出与复制预览链接", "Core actions include effective web copies, exports, and copied preview links")
+                  ? L(locale, "按访客去重，依次统计访问、核心动作、注册和激活。核心动作包括有效网页复制、导出提示词和复制链接。", "Each visitor counts once per step, in order. Core actions include effective web copies, prompt exports, and copied links.")
                   : L(locale, "仅近 90 天实时明细可计算精确漏斗", "The exact funnel is available only within the live 90-day detail window")}
               >
                 {data.funnel ? (
@@ -404,7 +416,9 @@ export function GrowthView() {
 
             <Card
               title={L(locale, "渠道分析", "Channel analysis")}
-              subtitle={L(locale, "按访客首次触达渠道归属；访客与复制按所在区间去重", "Attributed to each visitor's first-touch channel; visitors and copies are deduplicated within the range")}
+              subtitle={data.liveDetail
+                ? L(locale, "按首访渠道分组，访客和复制访客在所选区间内去重。", "Grouped by first-touch channel. Visitors and copy visitors are counted once per period.")
+                : L(locale, "按首访渠道分组，访客和复制访客按日去重后累加。", "Grouped by first-touch channel. Visitor counts are sums of daily unique counts.")}
             >
               {data.channels.length === 0 ? <EmptyState>{L(locale, "所选时间范围暂无渠道数据", "No channel data in this range")}</EmptyState> : (
                 <Table>
@@ -455,9 +469,9 @@ export function GrowthView() {
                       <thead>
                         <tr>
                           <th scope="col">{L(locale, "渠道", "Channel")}</th>
-                          <th scope="col">source</th>
-                          <th scope="col">medium</th>
-                          <th scope="col">campaign</th>
+                          <th scope="col">{L(locale, "来源", "Source")}</th>
+                          <th scope="col">{L(locale, "媒介", "Medium")}</th>
+                          <th scope="col">{L(locale, "活动", "Campaign")}</th>
                           <th scope="col" className="fc-num">{L(locale, "访客", "Visitors")}</th>
                           <th scope="col" className="fc-num">{L(locale, "有效复制", "Effective copies")}</th>
                           <th scope="col" className="fc-num">{L(locale, "注册", "Sign-ups")}</th>
@@ -484,6 +498,9 @@ export function GrowthView() {
                 title={L(locale, "落地页", "Landing pages")}
                 subtitle={L(locale, "访客首次进入的页面与首访渠道", "The first page a visitor entered and their first-touch channel")}
               >
+                {!data.landingHistoryComplete ? (
+                  <Note>{L(locale, "部分旧汇总按设备和语言拆分，无法可靠合并访客数；页面浏览仍按汇总合计，访客数留空。", "Some older summaries split visitors by device and language, so visitors cannot be merged reliably. Page views still add up from the summaries; visitors are left blank.")}</Note>
+                ) : null}
                 {landingRows.length === 0 ? <EmptyState>{L(locale, "所选时间范围暂无落地页数据", "No landing page data in this range")}</EmptyState> : (
                   <div className="fc-table-wrap">
                     <table className="fc-table">
@@ -545,7 +562,7 @@ export function GrowthView() {
 
             <Card
               title={L(locale, "注册周留存", "Weekly sign-up cohorts")}
-              subtitle={L(locale, "按注册周、首访渠道与注册方式拆分；激活指注册后 7 日内首次有效复制或导出", "Broken down by sign-up week, first-touch channel, and sign-up method; activation is the first effective copy or export within 7 days of sign-up")}
+              subtitle={L(locale, "按所选日期内的注册用户分组。注册后 7 天内首次有效复制、导出提示词或复制链接计为激活。回访和核心使用只统计已到观察日的用户，表中显示人数、到期人数和比例。", "Includes users who signed up in the selected range. An effective web copy, prompt export, or copied link within 7 days counts as activation. Return and core usage show the count, eligible users, and rate for each observation day.")}
             >
               {data.cohorts.length === 0 ? <EmptyState>{L(locale, "所选时间范围暂无注册人群数据", "No sign-up cohort data in this range")}</EmptyState> : (
                 <div className="fc-table-wrap">
@@ -573,12 +590,12 @@ export function GrowthView() {
                           <td>{methodName(row.method, locale)}</td>
                           <td className="fc-num">{fmtNum(row.size)}</td>
                           <td className="fc-num">{fmtPercent(row.activationRate)}</td>
-                          <td className="fc-num">{retentionText(row.d1Users, row.d1Rate)}</td>
-                          <td className="fc-num">{retentionText(row.d7Users, row.d7Rate)}</td>
-                          <td className="fc-num">{retentionText(row.d30Users, row.d30Rate)}</td>
-                          <td className="fc-num">{retentionText(row.d1Core, row.d1CoreRate)}</td>
-                          <td className="fc-num">{retentionText(row.d7Core, row.d7CoreRate)}</td>
-                          <td className="fc-num">{retentionText(row.d30Core, row.d30CoreRate)}</td>
+                          <td className="fc-num">{retentionText(row.d1Users, row.d1Rate, row.d1Eligible, locale)}</td>
+                          <td className="fc-num">{retentionText(row.d7Users, row.d7Rate, row.d7Eligible, locale)}</td>
+                          <td className="fc-num">{retentionText(row.d30Users, row.d30Rate, row.d30Eligible, locale)}</td>
+                          <td className="fc-num">{retentionText(row.d1Core, row.d1CoreRate, row.d1Eligible, locale)}</td>
+                          <td className="fc-num">{retentionText(row.d7Core, row.d7CoreRate, row.d7Eligible, locale)}</td>
+                          <td className="fc-num">{retentionText(row.d30Core, row.d30CoreRate, row.d30Eligible, locale)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -586,6 +603,8 @@ export function GrowthView() {
                 </div>
               )}
             </Card>
+            </>
+            )}
           </>
         ) : null}
       </div>

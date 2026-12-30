@@ -24,15 +24,17 @@ Web 测试由 `tsx --test tests/*.test.ts` 执行，覆盖面包括：
 - `prompt-copies.test.ts`、`prompt-retrofit.test.ts`、`effect-source.test.ts`：提示词生成、改造模式、依赖与源码清单；
 - `analytics.test.ts`、`admin-analytics.test.ts`、`health-route.test.ts`：页面统计脚本、后台页面元数据和健康检查。
 
-API 测试在 `packages/api/tests/` 下，当前有六个文件：
+API 测试在 `packages/api/tests/` 下，按功能分组。
 
 - `auth.test.cjs`、`email-code.test.cjs`：邮箱验证码、登录注册、会话和 GitHub 绑定边界；
 - `copies.test.cjs`：网页复制和 MCP 获取的五分钟窗口去重、原始与有效计数、登录与游客身份切换、旧数据保留、跨来源边界；
 - `growth-analytics.test.cjs`：页面访问、首次归因、增长交互、账号事件、增长报表、长期日汇总、cohort 留存和维护脚本；
 - `admin-analytics.test.cjs`：管理员权限、普通账号拒绝、会话版本、使用与页面事件、MCP 调用与搜索漏斗、概览与趋势口径、历史总量计算、账号与互动汇总、系统状态、明细清理和全部 CSV 导出。
 - `analytics-ops.test.cjs`：上线预检的通过、失败和警告分支，维护脚本的锁冲突、过期锁恢复、汇总覆盖失败时不删除明细、正常清理和退出码，以及后台自动清理状态开关。
+- `admin-account.test.cjs` 覆盖凭据文件冲突、写入失败回滚、账号启停和会话撤销。`analytics-ops.test.cjs` 还会用两个临时库核对目标选择，并连续执行两次清理，检查激活、回访与核心使用人数。
+- `admin-effects.test.cjs`、`admin-users-stacks.test.cjs`、`admin-pages.test.cjs`、`admin-mcp.test.cjs` 和 `growth-reports.test.cjs` 覆盖组件筛选、导出、会话、归因、留存和大样本响应时间。
 
-这些测试各自在系统临时目录创建一次性 SQLite 数据库，读取 `prisma/changes/*.sql` 建表，使用随机端口监听回环地址，退出时关闭应用和连接。它们不读写 `packages/api/.env` 指向的库，也不需要先执行 `prisma db push`；需要 Prisma Client 与上述 SQL 文件保持同步。
+测试使用一次性 SQLite 数据库，通过增量 SQL 或最小表结构建表。需要 HTTP 的用例在回环地址上使用随机端口。测试不读写 `packages/api/.env` 指向的库，也不需要先执行 `prisma db push`。请确保 Prisma Client 与 SQL 文件保持同步。
 
 修改 API 后还应执行：
 
@@ -122,6 +124,17 @@ VERIFY_BASE=http://localhost:3000 VERIFY_API_LOG=<临时库 API 日志路径> VE
 脚本先以游客身份从带 `utm_source`、`utm_medium`、`utm_campaign` 和广告点击编号的地址进入组件库，打开磁吸按钮详情并复制提示词，再注册账号、登录、再次复制并访问后台增长分析页。成功时输出活动渠道、注册、7 日内激活和 cohort（注册人群分组）数据，核对一次性管理员能看到对应渠道和落地页、未保存搜索词等原始内容，并等待页面显示格式化后的转化率百分比。脚本按本地主机检查地址，浏览器用户代理会去掉无头标记；需要设置 `CHROME_PATH` 时指定本机 Edge、Chrome 或 Chromium。`VERIFY_ADMIN_EMAIL`、`VERIFY_ADMIN_PASSWORD` 与 `VERIFY_API_LOG` 必填，`VERIFY_OUT` 用于保存截图。
 
 其他浏览器验收脚本都在 `packages/web/scripts/` 下，按改动范围选用：`verify.mjs` 是最大的一套站点流程检查，`verify-interactive.mjs` 检查可交互动效，`verify-existing-effects.mjs` 覆盖早期动效，`verify-p0.mjs`、`verify-p1.mjs`、`verify-p1-http.mjs`、`verify-scroll.mjs`、`verify-xiaxia.mjs` 分别对应升级计划里的不同批次。它们不属于 `npm test` 的一部分，通常会启动本地构建并写入截图到 `output/` 或 `VERIFY_OUT`，运行前阅读脚本顶部的默认地址和变量。
+
+## 管理后台浏览器回归
+
+先在空的临时库上跑通上面的增长分析流程，再保留同一个本地 Web、API 和测试账号。用相同的 `VERIFY_BASE`、`VERIFY_ADMIN_EMAIL`、`VERIFY_ADMIN_PASSWORD` 运行以下脚本。如果构建时的 API 地址与临时 API 不同，还要设置 `VERIFY_API` 指向本机临时服务。
+
+```sh
+cd packages/web
+node scripts/verify-admin.mjs
+```
+
+脚本在 1440px 和 390px 宽度下检查 10 个后台入口，验证登录后保留日期和筛选条件、未计入使用次数、组件搜索及导出、清空页面搜索、技术栈组合表格与 CSV 对账、设置页中英文切换。只允许访问回环地址，除了登录不发送写入请求。测试账号必须属于一次性数据库。
 
 ## 手动验收清单
 

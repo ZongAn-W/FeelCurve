@@ -1,8 +1,8 @@
 import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
 import { liveSlugs } from "../copies/catalog";
-import { beijingDay, dayStartUtc, dayString } from "../analytics/time";
-import { assertKnownQuery, queryString, resolveRange, type ResolvedRange } from "./range";
+import { beijingDay, dayString } from "../analytics/time";
+import { assertKnownQuery, resolveRange, type ResolvedRange } from "./range";
 import { parseOptionalEnum, parseOptionalText, parsePaging, parseSort, toNum, isoDate, ratio, type Numeric } from "./shared";
 
 export const MIN_CONVERSION_VISITORS = 10;
@@ -10,7 +10,6 @@ export const MIN_CONVERSION_VISITORS = 10;
 type UsageSlugRow = { slug: string; source: string; raw: Numeric; eff: Numeric; repeats: Numeric };
 type PageSlugRow = { slug: string; pv: Numeric; uv: Numeric };
 type CountRow = { slug: string; c: Numeric };
-type LastUsedRow = { slug: string; last: unknown };
 type GrowthRow = { slug: string; recent: Numeric; prior: Numeric };
 
 export type EffectRow = {
@@ -38,6 +37,14 @@ export type EffectRow = {
 type LegacyCombo = { slug: string; source: string; stack: string; variant: string; lang: string; client: string; raw: number; effective: number };
 
 const EFFECT_SORTS = ["slug", "detailPv", "detailUv", "webRaw", "webEffective", "mcpRaw", "mcpEffective", "totalRaw", "totalEffective", "repeats", "favorites", "likes", "webConversion", "lastUsedAt", "growth"] as const;
+const MAX_SLUG_LIST_LENGTH = Array.from(liveSlugs).join(",").length;
+const REPORT_KEYS = ["range", "from", "to", "q", "slugs", "source", "sort", "order"];
+
+function sourceFilter(source: string) {
+  return source === "all"
+    ? { sql: "", params: [], where: {} }
+    : { sql: " AND source = ?", params: [source], where: { source } };
+}
 
 @Injectable()
 export class EffectsService {
@@ -91,14 +98,15 @@ export class EffectsService {
     return result;
   }
 
-  async computeRows(range: ResolvedRange): Promise<EffectRow[]> {
+  async computeRows(range: ResolvedRange, source = "all"): Promise<EffectRow[]> {
     const today = beijingDay(Date.now());
+    const filter = sourceFilter(source);
     const [usageRows, pageRows, favRows, likeRows, lastRows, growthRows] = await Promise.all([
       this.sql<UsageSlugRow>(
         "SELECT slug, source, COUNT(*) AS raw, COALESCE(SUM(CASE WHEN effective = 1 THEN 1 ELSE 0 END), 0) AS eff, " +
           "COALESCE(SUM(CASE WHEN dedupReason IN ('same_day_duplicate', 'window_duplicate') THEN 1 ELSE 0 END), 0) AS repeats " +
-          "FROM UsageEvent WHERE day BETWEEN ? AND ? GROUP BY slug, source",
-        range.fromDay, range.toDay,
+          "FROM UsageEvent WHERE day BETWEEN ? AND ?" + filter.sql + " GROUP BY slug, source",
+        range.fromDay, range.toDay, ...filter.params,
       ),
       this.sql<PageSlugRow>(
         "SELECT effectSlug AS slug, COUNT(*) AS pv, COUNT(DISTINCT visitorMarker) AS uv FROM PageViewEvent " +
@@ -107,12 +115,16 @@ export class EffectsService {
       ),
       this.sql<CountRow>("SELECT slug, COUNT(*) AS c FROM EffectFavorite GROUP BY slug"),
       this.sql<CountRow>("SELECT slug, COUNT(*) AS c FROM EffectLike GROUP BY slug"),
-      this.prisma.usageEvent.groupBy({ by: ["slug"], _max: { occurredAt: true } }),
+      this.prisma.usageEvent.groupBy({
+        by: ["slug"],
+        where: { day: { gte: range.fromDay, lte: range.toDay }, ...filter.where },
+        _max: { occurredAt: true },
+      }),
       this.sql<GrowthRow>(
         "SELECT slug, COALESCE(SUM(CASE WHEN day >= ? THEN 1 ELSE 0 END), 0) AS recent, " +
           "COALESCE(SUM(CASE WHEN day < ? THEN 1 ELSE 0 END), 0) AS prior FROM UsageEvent " +
-          "WHERE effective = 1 AND day BETWEEN ? AND ? GROUP BY slug",
-        today - 6, today - 6, today - 13, today,
+          "WHERE effective = 1 AND day BETWEEN ? AND ?" + filter.sql + " GROUP BY slug",
+        today - 6, today - 6, today - 13, today, ...filter.params,
       ),
     ]);
     const map = new Map<string, EffectRow>();
@@ -145,6 +157,7 @@ export class EffectsService {
       const [legacy, detailAll] = await Promise.all([this.legacyCombos(), this.detailCombos()]);
       const legacyRows = this.subtractLegacy(legacy, detailAll);
       for (const row of legacyRows) {
+        if (source !== "all" && source !== row.source) continue;
         const item = map.get(row.slug);
         if (!item) continue;
         item.legacy = item.legacy ?? { webRaw: 0, webEffective: 0, mcpRaw: 0, mcpEffective: 0 };
@@ -156,33 +169,16 @@ export class EffectsService {
       item.totalRaw = item.webRaw + item.mcpRaw;
       item.totalEffective = item.webEffective + item.mcpEffective;
       item.repeats = item.webRepeats + item.mcpRepeats;
-      item.webConversion = item.detailUv > 0 ? ratio(item.webEffective, item.detailUv) : null;
+      // Only retained events have matching visitor detail. Cumulative counts can predate tracking.
+      const detailedWebCopies = item.webEffective - (item.legacy?.webEffective ?? 0);
+      item.webConversion = source !== "mcp" && item.detailUv >= MIN_CONVERSION_VISITORS
+        ? ratio(detailedWebCopies, item.detailUv) : null;
       const g = growthMap.get(item.slug);
       item.growth = g ? g.recent - g.prior : 0;
       item.growthPct = g && g.prior > 0 ? (g.recent - g.prior) / g.prior : null;
       return item;
     });
     return rows;
-  }
-
-  private applySource(rows: EffectRow[], source: string): EffectRow[] {
-    if (source === "all") return rows;
-    return rows
-      .filter((row) => (source === "web" ? row.webRaw > 0 || row.webEffective > 0 : row.mcpRaw > 0 || row.mcpEffective > 0))
-      .map((row) => {
-        const copy: EffectRow = { ...row };
-        if (source === "web") {
-          copy.mcpRaw = 0; copy.mcpEffective = 0; copy.mcpRepeats = 0;
-          if (copy.legacy) copy.legacy = { ...copy.legacy, mcpRaw: 0, mcpEffective: 0 };
-        } else {
-          copy.webRaw = 0; copy.webEffective = 0; copy.webRepeats = 0;
-          if (copy.legacy) copy.legacy = { ...copy.legacy, webRaw: 0, webEffective: 0 };
-        }
-        copy.totalRaw = copy.webRaw + copy.mcpRaw;
-        copy.totalEffective = copy.webEffective + copy.mcpEffective;
-        copy.repeats = copy.webRepeats + copy.mcpRepeats;
-        return copy;
-      });
   }
 
   private rankings(rows: EffectRow[]) {
@@ -192,7 +188,7 @@ export class EffectsService {
         .filter((entry) => entry.value !== null && (entry.value as number) > 0)
         .sort((a, b) => (b.value as number) - (a.value as number))
         .slice(0, limit);
-    const sampled = rows.filter((row) => row.detailUv >= MIN_CONVERSION_VISITORS && row.webConversion !== null && row.webRaw > 0);
+    const sampled = rows.filter((row) => row.webConversion !== null);
     const unused = [...rows].sort((a, b) => {
       if (!a.lastUsedAt && !b.lastUsedAt) return 0;
       if (!a.lastUsedAt) return -1;
@@ -217,28 +213,26 @@ export class EffectsService {
     };
   }
 
-  async list(query: Record<string, unknown>) {
-    assertKnownQuery(query, ["range", "from", "to", "q", "slugs", "source", "sort", "order", "page", "pageSize"]);
+  private async reportRows(query: Record<string, unknown>) {
     const range = resolveRange(query);
     const source = parseOptionalEnum(query.source, ["all", "web", "mcp"], "source") ?? "all";
     const search = parseOptionalText(query.q, "q", 80)?.toLowerCase();
-    const rawSlugs = parseOptionalText(query.slugs, "slugs", 2000);
-    if (rawSlugs && !/^[a-z0-9-]+(,[a-z0-9-]+)*$/.test(rawSlugs)) throw new BadRequestException("INVALID_SLUGS");
-    const slugFilter = rawSlugs ? new Set(rawSlugs.split(",").filter((slug) => liveSlugs.has(slug))) : null;
+    const rawSlugs = parseOptionalText(query.slugs, "slugs", MAX_SLUG_LIST_LENGTH);
+    const requested = rawSlugs?.split(",");
+    if (requested && (requested.length > liveSlugs.size || requested.some((slug) => !/^[a-z0-9-]{1,80}$/.test(slug)))) {
+      throw new BadRequestException("INVALID_SLUGS");
+    }
+    const slugFilter = requested ? new Set(requested) : null;
     const { sort, order } = parseSort(query, EFFECT_SORTS, "totalEffective");
-    const paging = parsePaging(query, 20, 100);
-    const rows = this.applySource(await this.computeRows(range), source);
-    const rankings = this.rankings(rows);
-    let filtered = rows;
-    if (search) filtered = filtered.filter((row) => row.slug.includes(search) || Boolean(slugFilter && slugFilter.has(row.slug)));
-    if (slugFilter) filtered = filtered.filter((row) => slugFilter.has(row.slug));
+    const rows = (await this.computeRows(range, source)).filter((row) => source === "all" || row.totalRaw > 0);
+    const filtered = rows.filter((row) => (!search || row.slug.includes(search)) && (!slugFilter || slugFilter.has(row.slug)));
     const compare = (a: EffectRow, b: EffectRow): number => {
       if (sort === "slug") return a.slug.localeCompare(b.slug) * (order === "asc" ? 1 : -1);
       if (sort === "lastUsedAt") {
         if (!a.lastUsedAt && !b.lastUsedAt) return 0;
         if (!a.lastUsedAt) return 1;
         if (!b.lastUsedAt) return -1;
-        return (a.lastUsedAt < b.lastUsedAt ? -1 : 1) * (order === "asc" ? 1 : -1);
+        return a.lastUsedAt.localeCompare(b.lastUsedAt) * (order === "asc" ? 1 : -1);
       }
       const av = a[sort as keyof EffectRow];
       const bv = b[sort as keyof EffectRow];
@@ -249,68 +243,74 @@ export class EffectsService {
       if (bn === null) return -1;
       return (an - bn) * (order === "asc" ? 1 : -1);
     };
-    const sorted = [...filtered].sort(compare);
+    return { range, source, rows, sorted: filtered.sort(compare) };
+  }
+
+  async list(query: Record<string, unknown>) {
+    assertKnownQuery(query, [...REPORT_KEYS, "page", "pageSize"]);
+    const paging = parsePaging(query, 20, 100);
+    const { range, source, rows, sorted } = await this.reportRows(query);
+    const rankings = this.rankings(rows);
     const total = sorted.length;
     const pageRows = sorted.slice(paging.skip, paging.skip + paging.take);
-    const starts = await this.usageTrackingStart();
+    const starts = await this.usageTrackingStart(source);
     return {
       range, rows: pageRows, total, page: paging.page, pageSize: paging.pageSize,
       rankings, source, minima: { conversionVisitors: MIN_CONVERSION_VISITORS },
-      legacyNote: range.isAll ? "All-time rows add historical PromptCopy and McpPromptUse aggregates that predate event detail." : null,
+      legacyNote: range.isAll ? "All-time usage includes counts without retained event details." : null,
       trackingStartAt: starts,
       updatedAt: new Date().toISOString(),
     };
   }
 
-  private async usageTrackingStart() {
-    const row = await this.prisma.usageEvent.findFirst({ orderBy: { occurredAt: "asc" }, select: { occurredAt: true } });
+  private async usageTrackingStart(source: string) {
+    const row = await this.prisma.usageEvent.findFirst({ where: sourceFilter(source).where, orderBy: { occurredAt: "asc" }, select: { occurredAt: true } });
     return row?.occurredAt?.toISOString() ?? null;
   }
 
   async detail(slug: string, query: Record<string, unknown>) {
     if (!liveSlugs.has(slug)) throw new NotFoundException("EFFECT_NOT_FOUND");
-    assertKnownQuery(query, ["range", "from", "to"]);
+    assertKnownQuery(query, ["range", "from", "to", "source"]);
     const range = resolveRange(query);
-    const allRows = await this.computeRows(range);
+    const source = parseOptionalEnum(query.source, ["all", "web", "mcp"], "source") ?? "all";
+    const filter = sourceFilter(source);
+    const where = { slug, day: { gte: range.fromDay, lte: range.toDay }, ...filter.where };
+    const params = [slug, range.fromDay, range.toDay, ...filter.params];
+    const allRows = await this.computeRows(range, source);
     const row = allRows.find((item) => item.slug === slug);
     if (!row) throw new NotFoundException("EFFECT_NOT_FOUND");
-    const trackingStartAt = await this.usageTrackingStart();
-    const [comboRows, countryRows, regionRows, sourceRows, recent, hourlyEvents, usageByDay] = await Promise.all([
+    const trackingStartAt = await this.usageTrackingStart(source);
+    const [combos, countryRows, regionRows, sourceRows, recent, hourlyEvents, usageByDay] = await Promise.all([
       range.isAll ? this.rangeCombos(slug) : this.rangeCombos(slug, range.fromDay, range.toDay),
       this.sql<{ country: string; raw: Numeric; eff: Numeric }>(
         "SELECT COALESCE(country, 'unknown') AS country, COUNT(*) AS raw, COALESCE(SUM(CASE WHEN effective = 1 THEN 1 ELSE 0 END), 0) AS eff " +
-          "FROM UsageEvent WHERE slug = ? AND day BETWEEN ? AND ? GROUP BY COALESCE(country, 'unknown') ORDER BY raw DESC",
-        slug, range.fromDay, range.toDay,
+          "FROM UsageEvent WHERE slug = ? AND day BETWEEN ? AND ?" + filter.sql + " GROUP BY COALESCE(country, 'unknown') ORDER BY raw DESC",
+        ...params,
       ),
       this.sql<{ country: string; region: string; raw: Numeric; eff: Numeric }>(
         "SELECT COALESCE(country, 'unknown') AS country, COALESCE(region, 'unknown') AS region, COUNT(*) AS raw, COALESCE(SUM(CASE WHEN effective = 1 THEN 1 ELSE 0 END), 0) AS eff " +
-          "FROM UsageEvent WHERE slug = ? AND day BETWEEN ? AND ? GROUP BY COALESCE(country, 'unknown'), COALESCE(region, 'unknown') ORDER BY raw DESC",
-        slug, range.fromDay, range.toDay,
+          "FROM UsageEvent WHERE slug = ? AND day BETWEEN ? AND ?" + filter.sql + " GROUP BY COALESCE(country, 'unknown'), COALESCE(region, 'unknown') ORDER BY raw DESC",
+        ...params,
       ),
       this.sql<{ source: string; surface: string | null; client: string | null; raw: Numeric; eff: Numeric }>(
         "SELECT source, surface, client, COUNT(*) AS raw, COALESCE(SUM(CASE WHEN effective = 1 THEN 1 ELSE 0 END), 0) AS eff " +
-          "FROM UsageEvent WHERE slug = ? AND day BETWEEN ? AND ? GROUP BY source, surface, client",
-        slug, range.fromDay, range.toDay,
+          "FROM UsageEvent WHERE slug = ? AND day BETWEEN ? AND ?" + filter.sql + " GROUP BY source, surface, client",
+        ...params,
       ),
-      this.prisma.usageEvent.findMany({ where: { slug, day: { gte: range.fromDay, lte: range.toDay } }, orderBy: { occurredAt: "desc" }, take: 20 }),
-      this.prisma.usageEvent.findMany({ where: { slug, day: { gte: range.fromDay, lte: range.toDay } }, select: { occurredAt: true } }),
+      this.prisma.usageEvent.findMany({ where, orderBy: { occurredAt: "desc" }, take: 20 }),
+      this.prisma.usageEvent.findMany({ where, select: { occurredAt: true, effective: true } }),
       this.sql<{ day: Numeric; source: string; raw: Numeric; eff: Numeric }>(
         "SELECT day, source, COUNT(*) AS raw, COALESCE(SUM(CASE WHEN effective = 1 THEN 1 ELSE 0 END), 0) AS eff " +
-          "FROM UsageEvent WHERE slug = ? AND day BETWEEN ? AND ? GROUP BY day, source ORDER BY day",
-        slug, range.fromDay, range.toDay,
+          "FROM UsageEvent WHERE slug = ? AND day BETWEEN ? AND ?" + filter.sql + " GROUP BY day, source ORDER BY day",
+        ...params,
       ),
     ]);
+    const comboRows = combos.filter((item) => source === "all" || item.source === source);
     const hourly = Array.from({ length: 24 }, (_, hour) => ({ hour, raw: 0, effective: 0 }));
     for (const event of hourlyEvents) {
       const hour = Math.floor((event.occurredAt.getTime() + 8 * 3600000) / 3600000) % 24;
       hourly[hour].raw += 1;
-    }
-    if (comboRows.some((item) => item.effective > 0)) {
-      const effectiveIds = await this.prisma.usageEvent.findMany({ where: { slug, day: { gte: range.fromDay, lte: range.toDay }, effective: true }, select: { occurredAt: true } });
-      for (const event of effectiveIds) {
-        const hour = Math.floor((event.occurredAt.getTime() + 8 * 3600000) / 3600000) % 24;
-        hourly[hour].effective += 1;
-      }
+      if (event.effective) hourly[hour].effective += 1;
     }
     const stackMap = new Map<string, { stack: string; webRaw: number; webEffective: number; mcpRaw: number; mcpEffective: number }>();
     const variantMap = new Map<string, { variant: string; raw: number; effective: number }>();
@@ -339,12 +339,13 @@ export class EffectsService {
       seriesMap.set(day, entry);
     }
     const series: { day: string; webRaw: number; webEffective: number; mcpRaw: number; mcpEffective: number }[] = [];
-    for (let day = range.fromDay; day <= range.toDay; day++) {
+    const firstDay = range.isAll ? (trackingStartAt ? beijingDay(Date.parse(trackingStartAt)) : range.toDay + 1) : range.fromDay;
+    for (let day = firstDay; day <= range.toDay; day++) {
       const date = dayString(day);
       series.push(seriesMap.get(day) ?? { day: date, webRaw: 0, webEffective: 0, mcpRaw: 0, mcpEffective: 0 });
     }
     return {
-      slug, range, row,
+      slug, range, row, source,
       series,
       sources: Array.from(surfaceMap.values()),
       stacks: Array.from(stackMap.values()),
@@ -358,7 +359,7 @@ export class EffectsService {
         stack: event.stack, variant: event.variant, lang: event.lang, country: event.country, region: event.region,
         city: event.city, effective: event.effective, dedupReason: event.dedupReason, authenticated: event.authenticated,
       })),
-      legacyBreakdown: range.isAll ? await this.legacyBreakdown(slug) : [],
+      legacyBreakdown: range.isAll ? (await this.legacyBreakdown(slug)).filter((item) => source === "all" || item.source === source) : [],
       trackingStartAt,
       legacyNote: range.isAll ? "Stack, variant and language totals include historical aggregates for this effect." : null,
       updatedAt: new Date().toISOString(),
@@ -378,35 +379,8 @@ export class EffectsService {
   }
 
   async exportRows(query: Record<string, unknown>) {
-    assertKnownQuery(query, ["range", "from", "to", "q", "slugs", "source", "sort", "order"]);
-    const range = resolveRange(query);
-    const source = parseOptionalEnum(query.source, ["all", "web", "mcp"], "source") ?? "all";
-    const search = parseOptionalText(query.q, "q", 80)?.toLowerCase();
-    const rawSlugs = parseOptionalText(query.slugs, "slugs", 2000);
-    if (rawSlugs && !/^[a-z0-9-]+(,[a-z0-9-]+)*$/.test(rawSlugs)) throw new BadRequestException("INVALID_SLUGS");
-    const slugFilter = rawSlugs ? new Set(rawSlugs.split(",").filter((slug) => liveSlugs.has(slug))) : null;
-    const { sort, order } = parseSort(query, EFFECT_SORTS, "totalEffective");
-    const rows = this.applySource(await this.computeRows(range), source);
-    let filtered = rows;
-    if (search) filtered = filtered.filter((row) => row.slug.includes(search) || Boolean(slugFilter && slugFilter.has(row.slug)));
-    if (slugFilter) filtered = filtered.filter((row) => slugFilter.has(row.slug));
-    const sorted = [...filtered].sort((a, b) => {
-      if (sort === "slug") return a.slug.localeCompare(b.slug) * (order === "asc" ? 1 : -1);
-      if (sort === "lastUsedAt") {
-        if (!a.lastUsedAt && !b.lastUsedAt) return 0;
-        if (!a.lastUsedAt) return 1;
-        if (!b.lastUsedAt) return -1;
-        return (a.lastUsedAt < b.lastUsedAt ? -1 : 1) * (order === "asc" ? 1 : -1);
-      }
-      const av = a[sort as keyof EffectRow];
-      const bv = b[sort as keyof EffectRow];
-      const an = av === null || av === undefined ? null : Number(av);
-      const bn = bv === null || bv === undefined ? null : Number(bv);
-      if (an === null && bn === null) return 0;
-      if (an === null) return 1;
-      if (bn === null) return -1;
-      return (an - bn) * (order === "asc" ? 1 : -1);
-    });
+    assertKnownQuery(query, REPORT_KEYS);
+    const { sorted, range, source } = await this.reportRows(query);
     return { rows: sorted, range, source };
   }
 

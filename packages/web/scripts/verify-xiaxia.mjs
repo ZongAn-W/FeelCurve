@@ -293,8 +293,12 @@ try {
     });
   });
   await page.goto(base + "/effects", { waitUntil: "domcontentloaded" });
-  await page.goto(base + "/effects?q=夏夏第三批&batches=2", { waitUntil: "domcontentloaded" });
-  await page.waitForSelector("[data-demo=expanding-search]");
+  await page.goto(base + "/effects?q=夏夏第三批", { waitUntil: "domcontentloaded" });
+  for (const slug of slugs) {
+    await center(`[data-effect-card=${slug}]`);
+    await page.waitForSelector(`[data-demo=${slug}]`);
+  }
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   assert.deepEqual(
     await page.$$eval("[data-effect-card]", (els) => els.map((el) => el.dataset.effectCard)),
     slugs,

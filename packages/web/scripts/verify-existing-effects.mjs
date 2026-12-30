@@ -165,7 +165,8 @@ try {
     });
     for (const mode of ["dark", "light"]) {
       await setLocale("en", mode);
-      await visit("/effects?batches=3", "[data-effect-card] [data-stage-theme=" + mode + "]");
+      await visit("/effects", "[data-effect-card] [data-stage-theme=" + mode + "]");
+      await center("[data-effect-card=theme-reveal]");
       await page.waitForSelector("[data-demo=theme-reveal] [data-theme=" + mode + "]");
       for (const selector of panels) {
         assert.equal(await isLight(selector), mode === "light", mode + " " + selector);
@@ -191,8 +192,9 @@ try {
   for (const locale of ["en", "zh"]) {
     await test(`${locale}: 15 detail pages and prompts`, async () => {
       await setLocale(locale);
-      await visit("/effects?batches=5", "[data-effect-card]", locale);
-      assert.equal(await page.$$eval("[data-effect-card]", (nodes) => nodes.length), 50);
+      await visit("/effects", "[data-effect-card]", locale);
+      const total = await page.$eval('[aria-controls=effect-results][aria-pressed=true]', (el) => Number(el.lastElementChild.textContent));
+      assert.equal(await page.$$eval("[data-effect-card]", (nodes) => nodes.length), total);
       for (const slug of slugs) {
         const path = `/effects/${slug}`;
         await visit(path, `[data-demo=${slug}]`, locale);
