@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createMcpHandler } from "@modelcontextprotocol/server";
+import { Client } from "@modelcontextprotocol/client";
+import { InMemoryTransport, createMcpHandler } from "@modelcontextprotocol/server";
 import { createServer, type McpTelemetryEvent, type PromptUse } from "../lib/mcp/server";
-import { clientFallback, telemetryReporter, type McpTelemetryBatch } from "../lib/mcp/usage";
+import { searchEffects } from "../lib/mcp/tools";
+import { buildTelemetryEvents, clientFallback, reportedClientVersion, telemetryReporter, type McpTelemetryBatch } from "../lib/mcp/usage";
 import { isTrackablePath, normalizeTrackedPath, referrerHostname } from "../lib/page-analytics";
 import { deltaOf, fmtCompact, fmtDateTime, fmtDuration, fmtNum, fmtRatio } from "../lib/admin-format";
 import { adminEffectBySlug, adminEffects, adminGroupOptions, adminGroupLabel } from "../lib/admin-effects";
@@ -92,8 +94,8 @@ test("admin dictionary covers every required range, dedup state, surface and pag
 
 test("MCP tool calls emit whitelisted telemetry for success and failure without free text", async () => {
   const uses: PromptUse[] = [];
-  const events: { event: McpTelemetryEvent; client?: string }[] = [];
-  const handler = createMcpHandler(() => createServer((use) => uses.push(use), (event, client) => events.push({ event, client })), { legacy: "stateless" });
+  const events: { event: McpTelemetryEvent; client?: string; clientVersion?: string }[] = [];
+  const handler = createMcpHandler(() => createServer((use) => uses.push(use), (event, client, clientVersion) => events.push({ event, client, clientVersion })), { legacy: "stateless" });
   async function invoke(name: string, args: object) {
     const response = await handler.fetch(new Request("http://localhost/mcp", {
       method: "POST",
@@ -120,14 +122,76 @@ test("MCP tool calls emit whitelisted telemetry for success and failure without 
   assert.equal(events[3].event.slug, undefined, "unknown slugs are not retained");
   assert.equal(events[4].event.errorCategory, "invalid_input");
   assert.equal(events[5].event.errorCategory, "invalid_input");
+  assert.equal(typeof events[0].event.resultCount, "number");
+  assert.equal(events[0].event.resultCount, searchEffects({ query: "private project codename", limit: 5 }).total);
+  assert.equal(events[0].event.tool, "search_effects");
+  for (const entry of events.slice(1)) assert.equal(entry.event.resultCount, undefined, "only successful searches record a result count");
   for (const { event } of events) {
     const text = JSON.stringify(event);
     assert.ok(!text.includes("private"), "tool telemetry leaked argument text: " + text);
     assert.ok(!text.includes("secret"));
-    assert.ok(Object.keys(event).every((key) => ["tool", "success", "errorCategory", "durationMs", "slug", "stack", "variant", "lang"].includes(key)));
+    assert.ok(Object.keys(event).every((key) => ["tool", "success", "errorCategory", "durationMs", "slug", "stack", "variant", "lang", "resultCount"].includes(key)));
   }
   assert.equal(uses.length, 1);
   assert.deepEqual(Array.from(Object.keys(uses[0])).sort(), ["lang", "slug", "stack", "variant"]);
+});
+
+test("MCP client version and search result count are captured for a connected client", async (t) => {
+  const calls: { event: McpTelemetryEvent; client?: string; clientVersion?: string }[] = [];
+  const server = createServer(undefined, (event, client, clientVersion) => calls.push({ event, client, clientVersion }));
+  const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+  const client = new Client({ name: "Cursor", version: "0.46.0-beta" });
+  t.after(async () => { await client.close(); await server.close(); });
+  await server.connect(serverTransport);
+  await client.connect(clientTransport);
+  await client.callTool({ name: "search_effects", arguments: { query: "magnetic", limit: 5 } });
+  await client.callTool({ name: "get_effect", arguments: { slug: "magnetic-button" } });
+  const search = calls.find((entry) => entry.event.tool === "search_effects");
+  const detail = calls.find((entry) => entry.event.tool === "get_effect");
+  assert.ok(search && detail);
+  assert.equal(search.client, "Cursor");
+  assert.equal(search.clientVersion, "0.46.0-beta");
+  assert.equal(typeof search.event.resultCount, "number");
+  assert.ok((search.event.resultCount ?? 0) > 0);
+  assert.equal(detail.event.resultCount, undefined);
+  assert.equal(detail.clientVersion, "0.46.0-beta");
+  assert.equal(JSON.stringify(search).includes("magnetic"), false);
+});
+
+test("stateless MCP telemetry keeps initialize and per-request metadata versions", () => {
+  const initialize = {
+    jsonrpc: "2.0", id: 0, method: "initialize",
+    params: { protocolVersion: "2025-11-25", clientInfo: { name: "Cursor", version: "0.46.0-test" } },
+  };
+  const toolCall = { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "search_effects", arguments: { query: "secret query" } } };
+  assert.equal(reportedClientVersion(initialize), "0.46.0-test");
+  assert.equal(reportedClientVersion(toolCall), undefined);
+  assert.deepEqual(buildTelemetryEvents([], initialize, "other", true, 4), [
+    { kind: "protocol", method: "initialize", client: "other", success: true, durationMs: 4, clientVersion: "0.46.0-test" },
+  ]);
+  const failedHandshake = buildTelemetryEvents([], { ...initialize, error: { code: -32600 } }, "cursor", false, 2)[0];
+  assert.equal(failedHandshake.success, false);
+  assert.equal(failedHandshake.clientVersion, "0.46.0-test");
+  const modern = {
+    jsonrpc: "2.0", id: 2, method: "tools/call",
+    params: {
+      name: "search_effects", arguments: { query: "secret query" },
+      _meta: { "io.modelcontextprotocol/clientInfo": { name: "Cursor", version: "1.0.0" } },
+    },
+  };
+  const toolEvent: McpTelemetryEvent = { tool: "search_effects", success: true, durationMs: 5, resultCount: 2 };
+  const events = buildTelemetryEvents([{ event: toolEvent }], modern, "cursor", true, 7);
+  assert.deepEqual(events, [
+    { kind: "tool", tool: "search_effects", success: true, durationMs: 5, resultCount: 2, client: "cursor", clientVersion: "1.0.0" },
+  ]);
+  assert.equal(JSON.stringify(events).includes("secret"), false);
+  assert.equal(reportedClientVersion({
+    ...toolCall, params: { ...toolCall.params, _meta: { "io.modelcontextprotocol/clientInfo": { version: "bad version!" } } },
+  }), undefined);
+  assert.equal(reportedClientVersion([initialize, modern]), "0.46.0-test");
+  assert.deepEqual(buildTelemetryEvents([], { jsonrpc: "2.0", method: "tools/list" }, "cursor", true, 1), [
+    { kind: "protocol", method: "tools_list", client: "cursor", success: true, durationMs: 1 },
+  ]);
 });
 
 test("MCP telemetry reporter stays on loopback, requires a verified address, and never throws on outage", async (t) => {
@@ -137,7 +201,10 @@ test("MCP telemetry reporter stays on loopback, requires a verified address, and
   assert.equal(telemetryReporter(new Headers({ "x-real-ip": "not-an-ip" }), "3001"), undefined);
   assert.equal(telemetryReporter(headers, "invalid"), undefined);
   assert.equal(clientFallback(headers), "cursor");
-  const batches: McpTelemetryBatch[] = [{ kind: "tool", tool: "get_effect_prompt", client: "cursor", success: true, durationMs: 12, slug: "magnetic-button", stack: "react", variant: "full", lang: "zh" }];
+  const batches: McpTelemetryBatch[] = [
+    { kind: "tool", tool: "get_effect_prompt", client: "cursor", success: true, durationMs: 12, slug: "magnetic-button", stack: "react", variant: "full", lang: "zh" },
+    { kind: "tool", tool: "search_effects", client: "cursor", success: true, durationMs: 8, resultCount: 12, clientVersion: "0.46.0-beta" },
+  ];
   const spy = t.mock.method(globalThis, "fetch", async () => new Response("{}"));
   await telemetryReporter(headers, "3001")!(batches);
   const [url, init] = spy.mock.calls[0].arguments;

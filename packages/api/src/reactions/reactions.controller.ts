@@ -4,6 +4,7 @@ import {
   Get,
   Param,
   Put,
+  Query,
   Req,
   UseGuards,
 } from "@nestjs/common";
@@ -29,26 +30,50 @@ export class ReactionsController {
 
   @Put("effects/:slug/favorite")
   @UseGuards(AuthGuard)
-  favorite(@Param("slug") slug: string, @CurrentUserId() userId: string) {
-    return this.reactions.setFavorite(userId, slug, true);
+  favorite(
+    @Param("slug") slug: string,
+    @CurrentUserId() userId: string,
+    @Query("visitorId") visitorId?: string,
+    @Query("sessionId") sessionId?: string,
+    @Query("locale") locale?: string,
+  ) {
+    return this.reactions.setFavorite(userId, slug, true, { visitorId, sessionId, locale });
   }
 
   @Delete("effects/:slug/favorite")
   @UseGuards(AuthGuard)
-  unfavorite(@Param("slug") slug: string, @CurrentUserId() userId: string) {
-    return this.reactions.setFavorite(userId, slug, false);
+  unfavorite(
+    @Param("slug") slug: string,
+    @CurrentUserId() userId: string,
+    @Query("visitorId") visitorId?: string,
+    @Query("sessionId") sessionId?: string,
+    @Query("locale") locale?: string,
+  ) {
+    return this.reactions.setFavorite(userId, slug, false, { visitorId, sessionId, locale });
   }
 
   @Put("effects/:slug/like")
   @UseGuards(AuthGuard)
-  like(@Param("slug") slug: string, @CurrentUserId() userId: string) {
-    return this.reactions.setLike(userId, slug, true);
+  like(
+    @Param("slug") slug: string,
+    @CurrentUserId() userId: string,
+    @Query("visitorId") visitorId?: string,
+    @Query("sessionId") sessionId?: string,
+    @Query("locale") locale?: string,
+  ) {
+    return this.reactions.setLike(userId, slug, true, { visitorId, sessionId, locale });
   }
 
   @Delete("effects/:slug/like")
   @UseGuards(AuthGuard)
-  unlike(@Param("slug") slug: string, @CurrentUserId() userId: string) {
-    return this.reactions.setLike(userId, slug, false);
+  unlike(
+    @Param("slug") slug: string,
+    @CurrentUserId() userId: string,
+    @Query("visitorId") visitorId?: string,
+    @Query("sessionId") sessionId?: string,
+    @Query("locale") locale?: string,
+  ) {
+    return this.reactions.setLike(userId, slug, false, { visitorId, sessionId, locale });
   }
 
   @Get("me/favorites")

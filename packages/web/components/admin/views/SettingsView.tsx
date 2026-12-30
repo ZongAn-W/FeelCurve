@@ -121,12 +121,12 @@ export function SettingsView() {
           ) : data ? (
             <>
               <div className="fc-info-grid">
-                <div><span className="fc-muted">{L(locale, "明细统计正式起始（最早事件）", "Detail tracking start (first event)")}</span><strong>{fmtDateTime(data.starts.trackingStartAt)}</strong></div>
-                <div><span className="fc-muted">{L(locale, "使用事件起始", "Usage events since")}</span><strong>{fmtDateTime(data.starts.usageDetailStartAt)}</strong></div>
-                <div><span className="fc-muted">{L(locale, "页面访问起始", "Page views since")}</span><strong>{fmtDateTime(data.starts.pageViewDetailStartAt)}</strong></div>
-                <div><span className="fc-muted">{L(locale, "MCP 调用起始", "MCP calls since")}</span><strong>{fmtDateTime(data.starts.mcpCallDetailStartAt)}</strong></div>
-                <div><span className="fc-muted">{L(locale, "最早账号注册时间", "First account registered")}</span><strong>{fmtDateTime(data.starts.registeredSince)}</strong></div>
-                <div><span className="fc-muted">{L(locale, "数据库大小（SQLite）", "Database size (SQLite)")}</span><strong>{fmtBytes(data.database.sizeBytes)}</strong></div>
+                <div className="fc-info-cell"><div className="label">{L(locale, "明细统计正式起始（最早事件）", "Detail tracking start (first event)")}</div><div className="value" style={{ fontSize: 13, whiteSpace: "nowrap" }}>{fmtDateTime(data.starts.trackingStartAt)}</div></div>
+                <div className="fc-info-cell"><div className="label">{L(locale, "使用事件起始", "Usage events since")}</div><div className="value" style={{ fontSize: 13, whiteSpace: "nowrap" }}>{fmtDateTime(data.starts.usageDetailStartAt)}</div></div>
+                <div className="fc-info-cell"><div className="label">{L(locale, "页面访问起始", "Page views since")}</div><div className="value" style={{ fontSize: 13, whiteSpace: "nowrap" }}>{fmtDateTime(data.starts.pageViewDetailStartAt)}</div></div>
+                <div className="fc-info-cell"><div className="label">{L(locale, "MCP 调用起始", "MCP calls since")}</div><div className="value" style={{ fontSize: 13, whiteSpace: "nowrap" }}>{fmtDateTime(data.starts.mcpCallDetailStartAt)}</div></div>
+                <div className="fc-info-cell"><div className="label">{L(locale, "最早账号注册时间", "First account registered")}</div><div className="value" style={{ fontSize: 13, whiteSpace: "nowrap" }}>{fmtDateTime(data.starts.registeredSince)}</div></div>
+                <div className="fc-info-cell"><div className="label">{L(locale, "数据库大小（SQLite）", "Database size (SQLite)")}</div><div className="value" style={{ fontSize: 13, whiteSpace: "nowrap" }}>{fmtBytes(data.database.sizeBytes)}</div></div>
               </div>
               <div className="fc-table-wrap fc-mt">
                 <table className="fc-table fc-mini-table">
@@ -148,11 +148,11 @@ export function SettingsView() {
               <dt>{L(locale, "使用事件明细", "Usage event details")}</dt><dd>{L(locale, "保留 90 天，之后进入待清理统计", "Keep 90 days; older rows are counted as pending prune")}</dd>
               <dt>{L(locale, "页面访问明细", "Page view details")}</dt><dd>{L(locale, "保留 90 天", "Keep 90 days")}</dd>
               <dt>{L(locale, "MCP 调用明细", "MCP call details")}</dt><dd>{L(locale, "保留 90 天", "Keep 90 days")}</dd>
-              <dt>{L(locale, "每日匿名汇总", "Daily anonymous aggregates")}</dt><dd>{L(locale, "保留在 PromptCopy 与 McpPromptUse 长期计数中，不随明细清理丢失", "Kept long-term in the PromptCopy and McpPromptUse counters and never lost when details are pruned")}</dd>
-              <dt>{L(locale, "自动清理", "Automatic pruning")}</dt><dd>{data.retention.automaticPrune ? L(locale, "已开启", "Enabled") : L(locale, "未开启。后台不会自动或一键清空数据。", "Off. The dashboard never wipes data automatically or with one click.")}</dd>
+              <dt>{L(locale, "每日匿名汇总", "Daily anonymous aggregates")}</dt><dd>{L(locale, "保留在 PromptCopy、McpPromptUse 与每日汇总中，不随明细清理丢失", "Kept in the PromptCopy and McpPromptUse counters and daily aggregates, never lost when details are pruned")}</dd>
+              <dt>{L(locale, "自动清理", "Automatic pruning")}</dt><dd>{data.retention.automaticPrune ? L(locale, "已开启，按服务器定时任务执行", "Enabled by the server timer") : L(locale, "未开启。可由服务器定时任务执行，后台不会自动或一键清空数据。", "Off. The server timer can run maintenance; the dashboard never wipes data automatically or with one click.")}</dd>
               <dt>{L(locale, "待清理行数", "Rows pending prune")}</dt><dd>{L(locale, "使用 " + fmtNum(data.retention.pendingPrune.usageEvents) + " · 页面 " + fmtNum(data.retention.pendingPrune.pageViewEvents) + " · MCP " + fmtNum(data.retention.pendingPrune.mcpCallEvents), "Usage " + fmtNum(data.retention.pendingPrune.usageEvents) + " · page " + fmtNum(data.retention.pendingPrune.pageViewEvents) + " · MCP " + fmtNum(data.retention.pendingPrune.mcpCallEvents))}</dd>
             </dl>
-            <Note>{L(locale, "维护方式：在服务器上运行 node packages/api/scripts/analytics-maintenance.cjs 做只读检查；只有显式传入 --prune 才会按 90 天策略清理明细，并在清理时保留汇总与历史总量。清理前请先做 SQLite 在线备份。", "Maintenance: run node packages/api/scripts/analytics-maintenance.cjs on the server for a read-only report. Details are pruned only with an explicit --prune flag under the 90-day policy, keeping aggregates and historical totals. Take an online SQLite backup before pruning.")}</Note>
+            <Note>{L(locale, "维护方式：服务器可用 deploy/feelcurve-analytics-maintenance.timer 每日运行，脚本会先补齐并校验汇总，再清理超过 90 天的明细。也可运行 node packages/api/scripts/analytics-maintenance.cjs 做只读检查，清理前请先做 SQLite 在线备份。", "Maintenance: deploy/feelcurve-analytics-maintenance.timer runs daily on the server. The script verifies rollup coverage first, then removes detail rows older than 90 days. For a read-only report, run node packages/api/scripts/analytics-maintenance.cjs. Take an online SQLite backup before pruning.")}</Note>
             <p className="fc-muted">{L(locale, "数据更新于 ", "Data updated ")}{fmtDateTime(data.updatedAt)} · {L(locale, "北京时间 UTC+8，数据库保存 UTC", "Beijing time UTC+8; timestamps stored in UTC")}</p>
           </Card>
         ) : null}

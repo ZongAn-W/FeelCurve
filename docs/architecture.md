@@ -121,7 +121,7 @@ JSON 的 `schemaVersion` 为 1。`fileScope.mode` 为 `create` 时，`files` 列
 ## 5. 可观测性与健康检查
 
 - **健康检查**：`GET /api/health` 返回 `200` 及 `{ status: "ok", timestamp, uptime }`，响应头为 `Cache-Control: no-store`。
-- **第一方统计**：Web 的 `lib/analytics.ts` 与 API 的 `analytics`、`usage`、`mcp-telemetry` 模块记录页面访问、有效停留、MCP 调用和提示词使用次数。生产环境要求把 `/api/analytics/` 和 `/api/effects/` 按上面的路由转发到 API，并设置 `FEELCURVE_USAGE_PORT=3001`。事件表只保留匿名标记、经离线库换算的地区、来源路径和公开参数，不保存原始 IP、完整 User-Agent、查询词、提示词正文或用户粘贴的源码；明细保留 90 天，由 `packages/api/scripts/analytics-maintenance.cjs` 手工清理。口径和隐私边界见[管理员与统计](admin.md)。
+- **第一方统计**：Web 的 `lib/analytics.ts` 与 API 的 `analytics`、`usage`、`mcp-telemetry` 模块记录页面访问、有效停留、MCP 调用和提示词使用次数。生产环境要求把 `/api/analytics/` 和 `/api/effects/` 按上面的路由转发到 API，并设置 `FEELCURVE_USAGE_PORT=3001`。事件表只保留匿名标记、经离线库换算的地区、来源路径、公开参数、MCP 搜索结果数量和客户端声明的版本号，不保存原始 IP、完整 User-Agent、查询词、提示词正文或用户粘贴的源码；明细保留 90 天，由 `packages/api/scripts/analytics-maintenance.cjs` 清理，推荐安装 systemd timer 每天运行，并用 `packages/api/scripts/analytics-preflight.cjs` 做只读上线预检。口径和隐私边界见[管理员与统计](admin.md)。
 - **管理员后台**：`/admin` 只在 API 数据库的 `User.isAdmin` 为真时可用，所有 `/api/admin/*` 请求由 `AdminGuard` 在服务端校验会话版本和权限。管理员账号用 `packages/api/scripts/admin-account.cjs` 在服务器上创建和重置，不经过公开注册。后台报表读取第一方事件表和历史汇总表，CSV 导出分页面、动效、地区、MCP 等维度。
 - **访问统计（Umami）**：配置在 `packages/web/lib/analytics-config.ts`，默认关闭；仅记录页面访问和 `copy_prompt` 公开元数据（`slug`、`surface`、`stack`、`variant`、`lang`），不采集提示词正文或用户粘贴的源码。它与第一方统计相互独立，可以只启用其中一种。
 - **错误上报（Sentry）**：配置在 `packages/web/lib/telemetry.ts`，默认关闭；构建期关闭 source map 上传，无 token 时构建不报错。

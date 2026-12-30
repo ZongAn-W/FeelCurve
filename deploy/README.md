@@ -52,19 +52,52 @@ PromptCopyWindow 按动效、身份和来源生成临时标记，记录最近计
 
 地区由 `ip2region` 离线库在 API 进程内换算，只使用 Nginx 传入的可信 `X-Real-IP`；私网、回环、保留地址和无法识别的前缀记为未知。统计表不保存原始 IP、完整 User-Agent 或带查询参数的来源地址。ip2region 数据随 npm 包发布，商用前需按项目方当前许可条款确认授权范围；离线库只适合近似省级和主要城市判断。
 
-明细保留策略为 90 天。`node scripts/analytics-maintenance.cjs` 只做只读统计；加 `--prune --yes` 才分批清理超过 90 天的 `UsageEvent`、`PageViewEvent`、`McpCallEvent` 与旧 `VisitSession`，不会删除 `PromptCopy`、`PromptCopyDay`、`PromptCopyWindow`、`McpPromptUse` 和每日汇总。后台不会自动清理，执行前先做 SQLite 在线备份。
+明细保留策略为 90 天。`node scripts/analytics-maintenance.cjs` 只做只读统计；加 `--prune --yes` 才会在补齐并核对每日汇总后，分批清理超过 90 天的明细，不会删除 `PromptCopy`、`PromptCopyDay`、`PromptCopyWindow`、`McpPromptUse` 和每日汇总。后台的自动清理状态只读取 API 环境变量，安装定时维护的步骤见下节。
+
+### 统计维护与上线预检
+
+发布 API、执行统计迁移、恢复数据库后，先在 `feelcurve-api` 的 PM2 实际工作目录运行只读预检。当前生产目录为 `/opt/feelcurve-api-full-20261229-152154`；以后切换 API 目录时，以 `pm2 show feelcurve-api` 的 `exec cwd` 为准。它不会修改数据库，检查 SQLite 完整性、必需的表和字段、最近 90 天 `DailyMetric` 覆盖、待清理数量，以及 `ANALYTICS_SALT`、`FEELCURVE_USAGE_PORT` 两个环境变量提示；任一项失败时退出码为 1。
+
+```sh
+cd /opt/feelcurve-api-full-20261229-152154
+node scripts/analytics-preflight.cjs
+```
+
+只核对备份或跳过每日汇总覆盖时，可以指定数据库文件：`node scripts/analytics-preflight.cjs --db /opt/feelcurve-data/backup.db --skip-rollup-coverage`。执行 `git` 更新前仍按[数据库维护](../docs/database.md)完成在线备份和完整性检查。
+
+推荐用 systemd timer 每天北京时间约 03:30 自动补齐汇总并清理过期明细。单元文件随 `deploy/` 目录发布到 `/opt/feelcurve/deploy/`；仓库里的 service 已将 `WorkingDirectory` 指向当前 API 目录 `/opt/feelcurve-api-full-20261229-152154`。首次安装或 API 目录变化后，按 `pm2 show feelcurve-api` 的 `exec cwd` 核对并修改 `WorkingDirectory`；再确认 `command -v node` 指向的路径在 systemd 的默认 PATH 内，如果不在（例如通过 nvm 安装），把 service 文件 `ExecStart` 改成该 Node 可执行文件的绝对路径。
+
+```sh
+sudo cp /opt/feelcurve/deploy/feelcurve-analytics-maintenance.service /opt/feelcurve/deploy/feelcurve-analytics-maintenance.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now feelcurve-analytics-maintenance.timer
+systemctl list-timers feelcurve-analytics-maintenance.timer
+sudo systemctl start feelcurve-analytics-maintenance.service
+journalctl -u feelcurve-analytics-maintenance.service -n 80
+```
+
+立即运行一次并确认日志中的 `rollupVerification`、`deleted` 和 `finishedAt` 正常。timer 使用 `Persistent=true`，停机错过的时间会在启动后补跑；service 一次性运行 `node scripts/analytics-maintenance.cjs --prune --yes`，超时上限 1 小时。脚本用数据库旁的 `.analytics-maintenance.lock` 锁住写模式，定时任务和手工维护同时运行会直接以退出码 3 结束；为汇总覆盖失败时会保留明细并以退出码 1 结束。手动检查命令：
+
+```sh
+cd /opt/feelcurve-api-full-20261229-152154
+node scripts/analytics-maintenance.cjs
+node scripts/analytics-maintenance.cjs --rollup
+node scripts/analytics-maintenance.cjs --prune --yes
+```
+
+安装并启用 timer 后，在当前 API 目录的 `.env` 设置 `ANALYTICS_MAINTENANCE_SCHEDULED=true` 并重启 `feelcurve-api`，后台“系统设置”才会标记自动清理已配置。这个开关只控制显示，不会启动脚本；未安装 timer 时保持未设置或 `false`。仍建议保留每日数据库备份和监控，不要把自动清理当作备份手段。
 
 可选环境变量 `ANALYTICS_SALT` 用于匿名访客标记的 HMAC，未设置时回退到 `JWT_SECRET`。更换后旧的匿名标记不再匹配。
 
 ## 登录后端上线记录（2026-11-11 已执行）
 
-- API 独立目录 `/opt/feelcurve-api`，不随 Web 发布目录切换。PM2 进程 `feelcurve-api`：`cwd=/opt/feelcurve-api`、`node dist/main.js`、端口 3001、`--max-memory-restart 300M`；`pm2 save` 已包含该进程。
+- API 独立目录（2026-11-11 首次部署时为 `/opt/feelcurve-api`，当前实际目录见上文维护章节）。PM2 进程 `feelcurve-api`：`node dist/main.js`、端口 3001、`--max-memory-restart 300M`；`pm2 save` 已包含该进程。
 - SQLite：`/opt/feelcurve-data/feelcurve.db`，目录 700、文件 600；已执行 `npx prisma db push`。长期使用前应补 migration 流程。
-- 生产环境文件 `/opt/feelcurve-api/.env`（600）：`NODE_ENV=production`、`PORT=3001`、`DATABASE_URL=file:/opt/feelcurve-data/feelcurve.db`、随机 `JWT_SECRET`、`WEB_APP_URL`/`API_PUBLIC_URL`/`CORS_ORIGIN=https://feelcurve.com`、GitHub `GITHUB_CLIENT_ID`。`GITHUB_CLIENT_SECRET` 需通过安全输入写入；为空时 GitHub 登录显示“暂未配置”。不要把 `.env` 提交到 Git 或打进发布包。
+- 2026-11-11 时的生产环境文件 `/opt/feelcurve-api/.env`（600）：`NODE_ENV=production`、`PORT=3001`、`DATABASE_URL=file:/opt/feelcurve-data/feelcurve.db`、随机 `JWT_SECRET`、`WEB_APP_URL`/`API_PUBLIC_URL`/`CORS_ORIGIN=https://feelcurve.com`、GitHub `GITHUB_CLIENT_ID`。当前环境文件在 API 的 PM2 实际工作目录中。`GITHUB_CLIENT_SECRET` 需通过安全输入写入；为空时 GitHub 登录显示“暂未配置”。不要把 `.env` 提交到 Git 或打进发布包。
 - Nginx 在 HTTPS server 的 `location /` 前增加 `location /api/auth/` 转发到 `127.0.0.1:3001`，`/api/health` 仍由 Next 处理；配置备份为 `/etc/nginx/conf.d/feelcurve.conf.bak-20261111-1706`。
 - GitHub OAuth App 的 callback URL 为 `https://feelcurve.com/api/auth/github/callback`。
 - Web 构建时设置 `NEXT_PUBLIC_API_URL=https://feelcurve.com`（构建时变量）。2026-11-11 已发布并验证注册、自动登录、刷新保持、退出、重新登录、重复注册和错误密码。
-- 服务器内存有限：`deploy/update-server.sh` 的依赖安装使用 `systemd-run --scope` 限制 900MB 内存/1GB swap，并默认使用 npmmirror；安装失败只退出，不切换线上。该脚本只负责 Web，不负责 API。
+- 服务器内存有限：2026-11-11 当时的 `deploy/update-server.sh` 使用 `systemd-run --scope` 限制依赖安装的内存；该步骤已于 2026-12-30 移除，当前发布改为本机构建自包含产物，服务器只解包与切换。脚本只负责 Web，不负责 API。
 - 尚未完成：GitHub Client Secret 写入与真实 GitHub 授权验证、邮箱验证、找回密码、账号自助删除。登录接口已有单进程内存限流；JWT 有效期为 7 天，退出只清除 Cookie，已签发的 token 在有效期内仍可用，改密码或停用账号会递增会话版本使其失效。
 
 ### 写入 GitHub Client Secret
@@ -79,10 +112,10 @@ PromptCopyWindow 按动效、身份和来源生成临时标记，记录最近计
 
 ### 从零重建 API（备查）
 
-1. 把 `packages/api` 的 `package.json`、`nest-cli.json`、`tsconfig.json`、`prisma/schema.prisma`、`src` 上传到 `/opt/feelcurve-api`；执行 `npm install`、`npm run build`、`npx prisma generate`。
+1. 把 `packages/api` 的 `package.json`、`nest-cli.json`、`tsconfig.json`、`prisma/schema.prisma`、`src` 上传到 API 目录（这里以 `/opt/feelcurve-api` 为例，生产以 PM2 实际工作目录为准）；执行 `npm install`、`npm run build`、`npx prisma generate`。
 2. 参考 `packages/api/.env.example` 写入生产 `.env`，权限设为 600；`JWT_SECRET` 用 `openssl rand -hex 32` 生成，GitHub Secret 用上面的脚本写入。
 3. 执行 `npx prisma db push`；长期使用前补 migration 流程，避免长期依赖 `db push`。
-4. 执行 `pm2 start dist/main.js --name feelcurve-api --cwd /opt/feelcurve-api --time --max-memory-restart 300M`，再执行 `pm2 save`。
+4. 执行 `pm2 start dist/main.js --name feelcurve-api --cwd /opt/feelcurve-api --time --max-memory-restart 300M`（`--cwd` 使用上一步的 API 目录），再执行 `pm2 save`。
 5. 在 Nginx 的 HTTPS server 中保留 `location /` 给 Next，只增加 `/api/auth/` 到 3001 的转发；执行 `nginx -t` 后 reload。不要把整个 `/api/` 转发到 Nest。
 6. GitHub OAuth App 填 callback `https://feelcurve.com/api/auth/github/callback`；构建 Web 时设置 `NEXT_PUBLIC_API_URL=https://feelcurve.com`，发布后验证注册、刷新、退出、重新登录和 GitHub 授权。
 
@@ -95,9 +128,11 @@ cd D:\_projects\aiprompt
 .\update.cmd
 ```
 
-脚本会先在本机执行 `npm run build:web`，再把源码和 `packages/web/.next` 生产产物打包，包含未提交到 Git 的修改；无需先执行提交或推送。服务器只在新目录安装运行时依赖，成功后短暂停止旧进程、切换目录，再启动和检查新版本。这样构建不再占用服务器内存。关闭本机开发服务不会影响这个过程。
+脚本会先在本机 WSL 的 Ubuntu-24.04 中安装依赖并执行 `npm run build:web`，再把生产 `.next`、生产 `node_modules` 和发布元数据打成自包含 Linux 产物。发布内容包含未提交到 Git 的修改，无需先执行提交或推送。服务器只校验、解包、短暂停止旧进程、切换目录、启动和检查新版本，不执行 `npm install` 或构建，构建不再占用服务器内存。关闭本机开发服务不会影响这个过程。
 
-本地构建失败时不会上传；服务器安装、切换、启动、健康检查或保存 PM2 配置失败时会尝试恢复旧版本。成功后自动保留当前 Web 版本和最近 3 份 Web 回滚备份、最近 2 个失败发布目录，以及最近 3 个自动上传包。只有名称与发布脚本版本号 `YYYYMMDD-HHMMSS-xxxxxxxx`（8 位小写十六进制）完全一致的 `/opt/feelcurve-backup-*`、`/opt/feelcurve-failed-*`、`/opt/feelcurve-release-*` 和上传目录会参与计数与清理，本次发布刚生成的备份和上传包始终保留。手工命名目录（包括按手动步骤生成的 `feelcurve-release-<时间戳>`）、符号链接、API 目录和数据目录不会由清理逻辑处理。清理只在健康检查和 `pm2 save` 成功后运行；清理失败会记录警告，不会撤销已健康的新版本。成功后，窗口显示 `Deployment complete`，然后打开 https://feelcurve.com 检查页面。
+本机需要 WSL 发行版（默认 `Ubuntu-24.04`，可用 `-WslDistro` 指定）和 Node.js 22。Node 会从 `~/.local/toolchains/node-v22*`、nvm 或 PATH 中查找；如果安装位置不同，先设置环境变量 `FEELCURVE_WSL_NODE_BIN` 指向 Node 可执行文件。WSL 中还需要 npm、curl、rsync 和 GNU tar。首次构建会下载 npm 依赖，耗时数分钟。
+
+本地构建或产物校验失败时不会上传；服务器仅校验、解包、切换、启动、健康检查或保存 PM2 配置，失败时会尝试恢复旧版本。成功后自动保留当前 Web 版本和最近 3 份 Web 回滚备份、最近 2 个失败发布目录，以及最近 3 个自动上传包。只有名称与发布脚本版本号 `YYYYMMDD-HHMMSS-xxxxxxxx`（8 位小写十六进制）完全一致的 `/opt/feelcurve-backup-*`、`/opt/feelcurve-failed-*`、`/opt/feelcurve-release-*` 和上传目录会参与计数与清理，本次发布刚生成的备份和上传包始终保留。手工命名目录（包括按手动步骤生成的 `feelcurve-release-<时间戳>`）、符号链接、API 目录和数据目录不会由清理逻辑处理。清理只在健康检查和 `pm2 save` 成功后运行；清理失败会记录警告，不会撤销已健康的新版本。成功后，窗口显示 `Deployment complete`，然后打开 https://feelcurve.com 检查页面。
 
 - 本地私钥：`.secrets/_feelcurve-ecs.pem`，仅用于 SSH 认证。
 - 本地发布包和记录：`output/deploy/<版本号>/`。
@@ -106,9 +141,9 @@ cd D:\_projects\aiprompt
 - 最近 3 份自动回滚备份、最近 2 个失败目录和最近 3 个自动上传包由服务器脚本保留，本次发布的回滚备份和上传包优先保留。只有版本号符合自动格式的目录参与计数和清理，旧目录和遗留的发布准备目录在一次成功发布后删除。
 - 手工命名的备份、上传和准备目录（包括手动更新步骤生成的 `feelcurve-release-<时间戳>`）、符号链接、API 备份和 `/opt/feelcurve-data/` 数据库不会由 Web 发布脚本清理。
 
-服务器磁盘预检要求可用空间至少达到发布包解压后大小再加 6 GiB。空间不足时会在安装依赖前停止发布，不触碰线上版本。查看根分区空间可运行 `df -h /`。
+服务器磁盘预检要求可用空间至少达到产物解压后大小再加 6 GiB。空间不足时会在解包前停止发布，不触碰线上版本。查看根分区空间可运行 `df -h /`。
 
-打包范围固定为项目的包配置、`packages/`、`deploy/` 和几个根目录文档/入口文件。本地构建模式会额外包含 `packages/web/.next` 的生产产物，并排除 `.next/cache`、`.next/dev`、`.next/trace` 等开发文件；私钥、`.secrets`、`.env*`、`node_modules`、`dist` 和本地数据库仍会被排除。源码模式（`-SourceBuild`）仍排除 `.next`，由服务器构建。归档中存在链接时会拒绝上传。服务器再次验证包的 SHA-256、成员路径和文件类型，并使用文件锁阻止同时更新。
+打包范围固定为项目的包配置、`packages/`、`deploy/`、`packages/web/.next` 的生产产物和 `node_modules` 中的生产运行时。开发缓存 `.next/cache`、`.next/dev`、`.next/diagnostics`、`.next/types`、`.next/trace*`，以及私钥、`.secrets`、`.env*`、本地数据库和源码映射会被排除。`packages/web/.next/node_modules` 中 Next 运行时需要的虚拟模块可以保留，但其中也不能包含私有文件。归档中存在软链接或硬链接时会拒绝上传。服务器再次验证包的 SHA-256、成员路径、文件类型、预构建标记和 Next 运行时，并使用文件锁阻止同时更新。
 
 仅在本机构建并检查包，不连接服务器：
 
@@ -116,13 +151,14 @@ cd D:\_projects\aiprompt
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\deploy\update.ps1 -PackageOnly
 ```
 
-默认使用本地构建。如需临时回到服务器构建（应急/旧流程）：
+已有构建好的自包含产物时，可以先只校验，或直接发布：
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\deploy\update.ps1 -SourceBuild
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\deploy\update.ps1 -ArtifactPath .\output\deploy\<版本号>\source.tar.gz -PackageOnly
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\deploy\update.ps1 -ArtifactPath .\output\deploy\<版本号>\source.tar.gz
 ```
 
-服务器只有 2 vCPU / 1.7GiB 内存，不建议在服务器构建；本地构建失败不会上传，也不会影响线上。
+服务器只有 2 vCPU / 1.7GiB 内存，不能再在服务器执行 `npm ci` 或构建。旧的 `-SourceBuild` 参数会直接报错退出；`update-server.sh` 里保留的源码模式和预构建模式只用于兼容历史测试，不用于生产发布。
 
 更换服务器或私钥路径时：
 
@@ -130,7 +166,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\deploy\update.ps1 -Sou
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\deploy\update.ps1 -Server 47.116.63.161 -KeyPath "D:\_projects\aiprompt\.secrets\_feelcurve-ecs.pem"
 ```
 
-脚本沿用电脑已验证的 SSH 主机记录，不自动信任新主机。服务器需要现有的 FeelCurve、Node.js、npm、PM2、Python 3、curl 和 flock；当前 Ubuntu 服务器已具备这些条件。
+脚本沿用电脑已验证的 SSH 主机记录，不自动信任新主机。服务器需要 FeelCurve、Node.js 22（只用于运行 Next）、PM2、Python 3、curl、tar 和 flock，不再需要 npm 或编译工具链；当前 Ubuntu 服务器已具备这些条件。
 
 ## 目录与服务
 
@@ -142,22 +178,15 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\deploy\update.ps1 -Ser
 
 ## 安装和构建
 
-正常发布由 `update.cmd` 在本机构建，服务器只安装运行时依赖：
+正常发布由 `update.cmd` 在本机 WSL 中构建，服务器只解包产物并运行。服务器上的 `/opt/feelcurve` 已经带有生产 `node_modules` 和 `.next`，发布完成后不要手工执行 `npm ci`。
+
+如需验证本机构建的产物，可在 WSL 中直接运行：
 
 ```bash
-cd /opt/feelcurve
-npm ci --omit=dev --workspace @feelcurve/web --include-workspace-root
+bash deploy/build-web-artifact.sh output/deploy/package.tar.gz https://feelcurve.com
 ```
 
-只有在使用 `-SourceBuild` 或手工源码部署时，才在服务器完整构建：
-
-```bash
-cd /opt/feelcurve
-npm ci --workspace @feelcurve/web --include-workspace-root
-npm run build:web
-```
-
-不要上传本机的 `node_modules`、`.env` 或 `.secrets`。本地构建模式会自动上传 `.next` 的生产产物（不含 `cache`/`dev`）；本地私钥仅用于 SSH 连接，保存在 Git 忽略的 `.secrets/` 目录内。
+不要手工上传本机的普通 `node_modules`、`.env` 或 `.secrets`；发布脚本只打包 WSL 中重新安装并筛选过的 Linux 生产产物。本地私钥仅用于 SSH 连接，保存在 Git 忽略的 `.secrets/` 目录内。
 
 ## 后台运行
 
@@ -450,7 +479,9 @@ curl -I https://feelcurve.com
 
 需要停止网站时执行 `pm2 stop feelcurve-web`；停止后再执行 `pm2 save` 可保存停止状态。
 
-## 手动更新代码
+## 手动更新代码（旧流程，仅备查）
+
+以下流程会在服务器安装依赖并构建，仅适用于内存充足的历史环境，不要再在当前的 1.7GiB 生产机执行。现在使用上文的 `update.cmd` 或 `-ArtifactPath`；服务器已不接受 `npm ci` / `npm run build:web` 作为发布步骤。
 
 更新时在新目录构建，构建成功后再切换。切换期间会短暂重启网站。旧版本目录保留用于回退，Nginx 无需重新配置。
 

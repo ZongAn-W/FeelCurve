@@ -129,7 +129,12 @@ export type RegionsResponse = {
 
 export type ToolStats = { calls: number; success: number; failure: number; successRate: number | null };
 export type McpClientRow = { client: string; calls: number; success: number; failure: number; successRate: number | null; promptGets: number; promptEffective: number };
-export type McpRecent = { id: string; occurredAt: string; tool: string; client: string; success: boolean; errorCategory: string | null; durationMs: number | null; slug: string | null };
+export type McpVersionRow = { client: string; version: string; calls: number; success: number; failure: number; successRate: number | null; handshakes: number };
+export type McpSearchStats = {
+  successCalls: number; tracked: number; untracked: number; withResults: number; zeroResults: number; zeroResultRate: number | null;
+  totalResults: number; avgResults: number | null; maxResults: number | null; detailCalls: number; searchToDetailRate: number | null;
+};
+export type McpRecent = { id: string; occurredAt: string; tool: string; client: string; success: boolean; errorCategory: string | null; durationMs: number | null; slug: string | null; resultCount: number | null; clientVersion: string | null };
 export type McpResponse = {
   range: RangeInfo;
   calls: {
@@ -137,18 +142,20 @@ export type McpResponse = {
     searchEffects: ToolStats; getEffect: ToolStats; getEffectPrompt: ToolStats;
     protocol: { initialize: number; toolsList: number; other: number; total: number }; totalIncludingProtocol: number;
   };
+  search: McpSearchStats;
   prompts: { raw: number; effective: number; repeats: number };
   latency: { avgDurationMs: number | null; p95DurationMs: number | null; samples: number; scope: string };
   clients: McpClientRow[];
+  clientVersions: McpVersionRow[];
   setupPage: { path: string; pv: number; uv: number };
   stacks: { key: string; raw: number; effective: number }[];
   variants: { key: string; raw: number; effective: number }[];
   langs: { key: string; raw: number; effective: number }[];
   topEffects: { slug: string; raw: number; effective: number }[];
   regions: { country: string | null; region: string | null; raw: number; effective: number }[];
-  series: { day: string; toolCalls: number; toolSuccess: number; toolFailure: number; protocolCalls: number; searchCalls: number; getEffectCalls: number; getPromptCalls: number; promptRaw: number; promptEffective: number }[];
+  series: { day: string; toolCalls: number; toolSuccess: number; toolFailure: number; protocolCalls: number; searchCalls: number; searchTracked: number; zeroResultSearches: number; getEffectCalls: number; getPromptCalls: number; promptRaw: number; promptEffective: number }[];
   recent: McpRecent[];
-  trackingStartAt: string | null; usageTrackingStartAt: string | null; privacy: string; updatedAt: string;
+  trackingStartAt: string | null; usageTrackingStartAt: string | null; updatedAt: string;
 };
 
 export type AuthSplit = { raw: number; effective: number };
@@ -163,7 +170,7 @@ export type UsersResponse = {
   webUsageByAuth: { authenticated: AuthSplit; guest: AuthSplit; authenticatedRatio: number | null; guestRatio: number | null };
   series: { day: string; dayNumber: number; newUsers: number; activeUsers: number; favoritesAdded: number; likesAdded: number }[];
   registeredSince: string | null; trackingStartAt: string | null;
-  notes: { activeUsers: string; registeredSince: string }; updatedAt: string;
+  updatedAt: string;
 };
 
 export type RealtimeResponse = {

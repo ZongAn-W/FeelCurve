@@ -1,4 +1,5 @@
 import { API_ORIGIN, readError } from "./auth";
+import { growthQueryString } from "./growth";
 
 export type EffectReactions = {
   slug: string;
@@ -28,7 +29,7 @@ export async function setEffectReaction(
   active: boolean,
 ): Promise<EffectReactions> {
   const response = await fetch(
-    `${REACTIONS_BASE}/${encodeURIComponent(slug)}/${kind}`,
+    `${REACTIONS_BASE}/${encodeURIComponent(slug)}/${kind}?${growthQueryString()}`,
     {
       method: active ? "PUT" : "DELETE",
       credentials: "include",

@@ -3,6 +3,7 @@ import {
   ConflictException,
   Injectable,
   Logger,
+  Optional,
   UnauthorizedException,
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
@@ -11,6 +12,7 @@ import type { User } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import type { Request } from "express";
 import { PrismaService } from "../prisma/prisma.service";
+import { GrowthService } from "../analytics/growth.service";
 import type { PublicUser, SessionResult } from "./auth.types";
 import type { LoginDto } from "./dto/login.dto";
 import type { RegisterDto } from "./dto/register.dto";
@@ -66,6 +68,7 @@ export class AuthService {
     private readonly jwt: JwtService,
     private readonly config: ConfigService,
     private readonly emailCodes: EmailCodeService,
+    @Optional() private readonly growth?: GrowthService,
   ) {}
 
   async sendRegisterCode(emailInput: string): Promise<void> {
@@ -86,28 +89,43 @@ export class AuthService {
 
   async register(dto: RegisterDto): Promise<SessionResult> {
     const email = dto.email.trim().toLowerCase();
-    const existing = await this.prisma.user.findUnique({ where: { email } });
-    if (existing) {
-      throw new ConflictException("EMAIL_TAKEN");
-    }
-    await this.emailCodes.verify(email, "register", dto.code);
-
-    const password = await bcrypt.hash(dto.password, BCRYPT_ROUNDS);
     try {
-      // Public registration never accepts role fields.
-      const user = await this.prisma.user.create({
-        data: {
-          email,
-          password,
-          name: dto.name?.trim() || null,
-          isAdmin: false,
-        },
-      });
-      return this.issueSession(user);
-    } catch (error) {
-      if (isUniqueConstraintError(error)) {
+      const existing = await this.prisma.user.findUnique({ where: { email } });
+      if (existing) {
         throw new ConflictException("EMAIL_TAKEN");
       }
+      await this.emailCodes.verify(email, "register", dto.code);
+
+      const password = await bcrypt.hash(dto.password, BCRYPT_ROUNDS);
+      let user: User;
+      try {
+        // Public registration never accepts role fields.
+        user = await this.prisma.user.create({
+          data: {
+            email,
+            password,
+            name: dto.name?.trim() || null,
+            isAdmin: false,
+          },
+        });
+      } catch (error) {
+        if (isUniqueConstraintError(error)) {
+          throw new ConflictException("EMAIL_TAKEN");
+        }
+        throw error;
+      }
+      const session = await this.issueSession(user);
+      await this.growth?.recordAccountEvent({
+        userId: user.id, action: "register", method: "email", success: true,
+        visitorId: dto.visitorId, sessionId: dto.sessionId, locale: dto.locale,
+      });
+      return session;
+    } catch (error) {
+      await this.growth?.recordAccountEvent({
+        action: "register", method: "email", success: false,
+        failureReason: error instanceof Error ? error.message : "unknown",
+        visitorId: dto.visitorId, sessionId: dto.sessionId, locale: dto.locale,
+      });
       throw error;
     }
   }
@@ -131,22 +149,36 @@ export class AuthService {
   }
 
   async login(dto: LoginDto): Promise<SessionResult> {
-    const email = dto.email.trim().toLowerCase();
-    const user = await this.prisma.user.findUnique({ where: { email } });
-    const passwordMatches = await bcrypt.compare(
-      dto.password,
-      user?.password ?? DUMMY_PASSWORD_HASH,
-    );
+    try {
+      const email = dto.email.trim().toLowerCase();
+      const user = await this.prisma.user.findUnique({ where: { email } });
+      const passwordMatches = await bcrypt.compare(
+        dto.password,
+        user?.password ?? DUMMY_PASSWORD_HASH,
+      );
 
-    if (!user?.password || !passwordMatches) {
-      throw new UnauthorizedException("INVALID_CREDENTIALS");
+      if (!user?.password || !passwordMatches) {
+        throw new UnauthorizedException("INVALID_CREDENTIALS");
+      }
+
+      const signedIn = await this.prisma.user.update({
+        where: { id: user.id },
+        data: { lastLoginAt: new Date() },
+      });
+      const session = await this.issueSession(signedIn);
+      await this.growth?.recordAccountEvent({
+        userId: user.id, action: "login", method: "email", success: true,
+        visitorId: dto.visitorId, sessionId: dto.sessionId, locale: dto.locale,
+      });
+      return session;
+    } catch (error) {
+      await this.growth?.recordAccountEvent({
+        action: "login", method: "email", success: false,
+        failureReason: error instanceof Error ? error.message : "unknown",
+        visitorId: dto.visitorId, sessionId: dto.sessionId, locale: dto.locale,
+      });
+      throw error;
     }
-
-    const signedIn = await this.prisma.user.update({
-      where: { id: user.id },
-      data: { lastLoginAt: new Date() },
-    });
-    return this.issueSession(signedIn);
   }
 
   async me(userId: string): Promise<PublicUser> {
@@ -157,7 +189,10 @@ export class AuthService {
     return this.toPublicUser(user);
   }
 
-  async loginWithGithub(code: string): Promise<SessionResult> {
+  async loginWithGithub(
+    code: string,
+    tracking?: { visitorId?: string; sessionId?: string; locale?: string },
+  ): Promise<SessionResult> {
     const profile = await this.fetchGithubProfile(code);
     if (!profile.email) {
       throw new BadRequestException("GITHUB_EMAIL_UNAVAILABLE");
@@ -175,7 +210,12 @@ export class AuthService {
           avatarUrl: profile.avatarUrl,
         },
       });
-      return this.issueSession(user);
+      const session = await this.issueSession(user);
+      await this.growth?.recordAccountEvent({
+        userId: user.id, action: "login", method: "github", success: true,
+        visitorId: tracking?.visitorId, sessionId: tracking?.sessionId, locale: tracking?.locale,
+      });
+      return session;
     }
 
     const byEmail = await this.prisma.user.findUnique({
@@ -191,6 +231,7 @@ export class AuthService {
       throw new ConflictException("GITHUB_LINK_REQUIRED");
     }
 
+    let created = false;
     try {
       user = await this.prisma.user.create({
         data: {
@@ -200,6 +241,7 @@ export class AuthService {
           avatarUrl: profile.avatarUrl,
         },
       });
+      created = true;
     } catch (error) {
       if (!isUniqueConstraintError(error)) {
         throw error;
@@ -223,7 +265,12 @@ export class AuthService {
       }
     }
 
-    return this.issueSession(user);
+    const session = await this.issueSession(user);
+    await this.growth?.recordAccountEvent({
+      userId: user.id, action: created ? "register" : "login", method: "github", success: true,
+      visitorId: tracking?.visitorId, sessionId: tracking?.sessionId, locale: tracking?.locale,
+    });
+    return session;
   }
 
   async linkGithub(userId: string, code: string): Promise<PublicUser> {

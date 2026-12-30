@@ -28,6 +28,7 @@ import {
 } from "@/content/effects/types";
 import type { SourceDependencies } from "@/lib/source-dependencies";
 import { writeTextToClipboard } from "@/lib/clipboard";
+import { recordGrowth } from "@/lib/growth";
 import { useMergedPreviewParams } from "@/lib/use-merged-preview-params";
 import {
   buildEffectPath,
@@ -196,6 +197,7 @@ function EffectWorkbench({
     });
     window.history.replaceState(null, "", localUrl);
     const ok = await writeTextToClipboard(shareUrl);
+    if (ok) recordGrowth("copy_link", { method: "link", slug: spec.slug });
     setShareStatus(ok ? "shared" : "failed");
   }, [params, promptLang, spec, stack, variant]);
 

@@ -11,7 +11,13 @@ param(
 
     [switch]$PackageOnly,
 
-    [switch]$SourceBuild
+    # Legacy server-side build mode is intentionally retired: it could exhaust
+    # the small production ECS host's memory and take down the whole machine.
+    [switch]$SourceBuild,
+
+    [string]$WslDistro = 'Ubuntu-24.04',
+
+    [string]$ArtifactPath
 )
 
 $ErrorActionPreference = 'Stop'
@@ -26,14 +32,30 @@ function Invoke-Native {
     }
 }
 
+function ConvertTo-WslPath {
+    param([string]$Distro, [string]$WindowsPath)
+    # WSL command-line interop strips backslashes from raw Windows paths; a
+    # drive-letter path with forward slashes is accepted by wslpath on both sides.
+    $portablePath = $WindowsPath.Replace('\', '/')
+    $result = @(& wsl.exe -d $Distro -- wslpath -u $portablePath)
+    if ($LASTEXITCODE -ne 0) {
+        throw "WSL distribution '$Distro' is not available or wslpath failed."
+    }
+    $value = ($result | Select-Object -Last 1)
+    if (-not $value -or -not $value.Trim().StartsWith('/')) {
+        throw "Could not convert path to WSL: $WindowsPath"
+    }
+    return $value.Trim()
+}
+
 function Assert-Archive {
     param(
         [string]$ArchivePath,
-        [switch]$Prebuilt
+        [switch]$Artifact
     )
 
     $entries = @(& tar -tzf $ArchivePath)
-    if ($LASTEXITCODE -ne 0) { throw 'Cannot read the source archive.' }
+    if ($LASTEXITCODE -ne 0) { throw 'Cannot read the release archive.' }
 
     $required = @(
         'package.json',
@@ -42,10 +64,12 @@ function Assert-Archive {
         'deploy/ecosystem.config.cjs',
         'deploy/update-server.sh'
     )
-    if ($Prebuilt) {
+    if ($Artifact) {
         $required += @(
             'packages/web/.next/BUILD_ID',
-            'packages/web/.next/required-server-files.json'
+            'packages/web/.next/required-server-files.json',
+            'node_modules/next/dist/bin/next',
+            'node_modules/next/package.json'
         )
     }
     $normalized = @()
@@ -54,11 +78,36 @@ function Assert-Archive {
         if ($name -match '(^/|\\|^[A-Za-z]:|(^|/)\.\.(/|$))') {
             throw "Unsafe archive path: $name"
         }
-        if ($name -notmatch '^((package\.json|package-lock\.json|README\.md|\.gitignore|update\.cmd)$|packages(/|$)|deploy(/|$))') {
+        $allowedRoot = '^((package\.json|package-lock\.json|README\.md|\.gitignore|update\.cmd)$|packages(/|$)|deploy(/|$))'
+        if ($Artifact) {
+            $allowedRoot = '^((package\.json|package-lock\.json|README\.md|\.gitignore|update\.cmd)$|packages(/|$)|deploy(/|$)|node_modules(/|$))'
+        }
+        if ($name -notmatch $allowedRoot) {
             throw "Unexpected archive entry: $name"
         }
+        $isRootNodeModules = $name -match '^node_modules(/|$)'
+        $isWebNodeModules = $name -match '^packages/web/node_modules(/|$)'
+        $isVirtualNextModules = $name -match '^packages/web/\.next/node_modules(/|$)'
+        if ($Artifact) {
+            if (-not ($isRootNodeModules -or $isWebNodeModules -or $isVirtualNextModules) -and $name -match '(^|/)node_modules(/|$)') {
+                throw "Unexpected node_modules entry: $name"
+            }
+        }
+        elseif ($name -match '(^|/)node_modules(/|$)') {
+            throw "Excluded node_modules entry found in archive: $name"
+        }
+        if ($Artifact -and ($isRootNodeModules -or $isWebNodeModules -or $isVirtualNextModules)) {
+            # Runtime dependencies live under node_modules (including Next's virtual modules);
+            # their internal dist folders are expected.
+        }
+        elseif ($name -match '(^|/)dist(/|$)') {
+            throw "Excluded dist entry found in archive: $name"
+        }
+        if ($name -match '(^|/)\.git(/|$)|(^|/)\.secrets(/|$)|(^|/)\.env|\.(pem|key|pfx|p12|db)(/|$)|\.db-(journal|wal|shm)(/|$)') {
+            throw "Excluded private file found in archive: $name"
+        }
         if ($name -match '(^|/)\.next(/|$)') {
-            if (-not $Prebuilt) {
+            if (-not $Artifact) {
                 throw "Excluded .next entry found in archive: $name"
             }
             if ($name -notmatch '^packages/web/\.next(/|$)') {
@@ -68,14 +117,10 @@ function Assert-Archive {
                 throw "Development .next entry found in archive: $name"
             }
         }
-        $isNextVirtualModules = $name -match '^packages/web/\.next/node_modules(/|$)'
-        if (-not $isNextVirtualModules -and $name -match '(^|/)(node_modules|\.git|\.secrets|dist)(/|$)|(^|/)\.env|\.(pem|key|pfx|p12|db)(/|$)|\.db-(journal|wal|shm)(/|$)') {
-            throw "Excluded file found in archive: $name"
-        }
         $normalized += $name.TrimEnd('/')
     }
     foreach ($name in $required) {
-        if ($normalized -notcontains $name) { throw "Required source file missing: $name" }
+        if ($normalized -notcontains $name) { throw "Required release file missing: $name" }
     }
 
     $details = @(& tar -tvzf $ArchivePath)
@@ -88,9 +133,22 @@ function Assert-Archive {
 }
 
 try {
+    if ($SourceBuild) {
+        throw 'Server-side builds were removed. Use the default WSL artifact build; the production server must not run npm install or Next.js builds.'
+    }
+    if ($ArtifactPath -and $WslDistro -and $PSBoundParameters.ContainsKey('WslDistro')) {
+        Write-Warning '-WslDistro is ignored when -ArtifactPath is supplied.'
+    }
+    if ($ArtifactPath) {
+        if (-not (Test-Path -LiteralPath $ArtifactPath -PathType Leaf)) {
+            throw "Release artifact not found: $ArtifactPath"
+        }
+        $ArtifactPath = (Resolve-Path -LiteralPath $ArtifactPath).Path
+    }
+
     Set-Location -LiteralPath $projectRoot
     $programs = @('tar')
-    if (-not $SourceBuild) { $programs += 'npm' }
+    if (-not $ArtifactPath) { $programs += 'wsl.exe' }
     if (-not $PackageOnly) { $programs += @('ssh', 'scp') }
     foreach ($program in $programs) {
         if (-not (Get-Command $program -ErrorAction SilentlyContinue)) {
@@ -114,59 +172,37 @@ try {
     if (-not (Test-Path -LiteralPath $serverScript -PathType Leaf)) {
         throw 'deploy/update-server.sh is missing.'
     }
+    $buildScript = Join-Path $projectRoot 'deploy\build-web-artifact.sh'
+    if (-not $ArtifactPath -and -not (Test-Path -LiteralPath $buildScript -PathType Leaf)) {
+        throw 'deploy/build-web-artifact.sh is missing.'
+    }
 
-    $buildMode = if ($SourceBuild) { 'source' } else { 'prebuilt' }
-    if (-not $SourceBuild) {
-        Write-Host '[1/4] Building the web app locally...'
+    $buildMode = 'artifact'
+    if ($ArtifactPath) {
+        Write-Host '[1/4] Using the supplied release artifact...'
+        Copy-Item -LiteralPath $ArtifactPath -Destination $archivePath -Force
+        $artifactSource = 'supplied'
+        $apiUrl = 'supplied'
+    }
+    else {
+        Write-Host '[1/4] Building the Linux Web artifact inside WSL...'
         $env:NEXT_TELEMETRY_DISABLED = '1'
-        # The API origin is inlined into the browser bundle. A missing value
-        # falls back to localhost in lib/auth.ts, which breaks sign-in on the
-        # deployed HTTPS site even though the server-side API is healthy.
-        if (-not $env:NEXT_PUBLIC_API_URL) {
-            $env:NEXT_PUBLIC_API_URL = 'https://feelcurve.com'
-        }
-        Write-Host "NEXT_PUBLIC_API_URL=$env:NEXT_PUBLIC_API_URL"
-        Invoke-Native -Program 'npm' -Arguments @('run', 'build:web')
-        $buildIdPath = Join-Path $projectRoot 'packages\web\.next\BUILD_ID'
-        if (-not (Test-Path -LiteralPath $buildIdPath -PathType Leaf)) {
-            throw 'Local build did not produce packages/web/.next/BUILD_ID.'
-        }
-        Write-Host 'Local build complete.'
+        $apiUrl = if ($env:NEXT_PUBLIC_API_URL) { $env:NEXT_PUBLIC_API_URL } else { 'https://feelcurve.com' }
+        Write-Host "NEXT_PUBLIC_API_URL=$apiUrl"
+        $wslProject = ConvertTo-WslPath -Distro $WslDistro -WindowsPath $projectRoot
+        $wslOutputDir = ConvertTo-WslPath -Distro $WslDistro -WindowsPath $outputDir
+        Invoke-Native -Program 'wsl.exe' -Arguments @(
+            '-d', $WslDistro, '--', 'bash', "$wslProject/deploy/build-web-artifact.sh",
+            "$wslOutputDir/source.tar.gz", $apiUrl
+        )
+        $artifactSource = "wsl:$WslDistro"
     }
-    else {
-        Write-Host '[1/4] Packaging source for server-side build...'
+    if (-not (Test-Path -LiteralPath $archivePath -PathType Leaf)) {
+        throw 'The Web artifact was not produced.'
     }
 
-    Write-Host '[2/4] Packaging the release...'
-    $tarArguments = @(
-        '-czf', $archivePath,
-        '--exclude=packages/web/node_modules', '--exclude=packages/api/node_modules',
-        '--exclude=.git',
-        '--exclude=.secrets', '--exclude=.env*',
-        '--exclude=packages/api/dist', '--exclude=packages/web/dist',
-        '--exclude=*.tsbuildinfo', '--exclude=*.log',
-        '--exclude=*.db', '--exclude=*.db-journal', '--exclude=*.db-wal', '--exclude=*.db-shm',
-        '--exclude=*.pem', '--exclude=*.key', '--exclude=*.pfx', '--exclude=*.p12'
-    )
-    if ($SourceBuild) {
-        $tarArguments += '--exclude=.next'
-    }
-    else {
-        $tarArguments += @(
-            '--exclude=packages/web/.next/cache',
-            '--exclude=packages/web/.next/dev',
-            '--exclude=packages/web/.next/diagnostics',
-            '--exclude=packages/web/.next/types',
-            '--exclude=packages/web/.next/trace',
-            '--exclude=packages/web/.next/trace-build'
-        )
-    }
-    $tarArguments += @('package.json', 'package-lock.json', 'packages', 'deploy')
-    foreach ($optional in @('README.md', '.gitignore', 'update.cmd')) {
-        if (Test-Path -LiteralPath $optional -PathType Leaf) { $tarArguments += $optional }
-    }
-    Invoke-Native -Program 'tar' -Arguments $tarArguments
-    Assert-Archive -ArchivePath $archivePath -Prebuilt:(-not $SourceBuild)
+    Write-Host '[2/4] Verifying the self-contained release artifact...'
+    Assert-Archive -ArchivePath $archivePath -Artifact
     $hashStream = [System.IO.File]::OpenRead($archivePath)
     $hashAlgorithm = [System.Security.Cryptography.SHA256]::Create()
     try {
@@ -184,8 +220,11 @@ try {
         archiveBytes = (Get-Item -LiteralPath $archivePath).Length
         server = $Server
         buildMode = $buildMode
+        builtInWsl = $WslDistro
+        artifactSource = $artifactSource
+        apiUrl = $apiUrl
         includesUncommittedSavedFiles = $true
-        includesBuildOutput = (-not $SourceBuild)
+        includesBuildOutput = $true
     }
     $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
     [System.IO.File]::WriteAllText((Join-Path $outputDir 'release.json'), ($metadata | ConvertTo-Json), $utf8NoBom)
@@ -219,7 +258,7 @@ try {
     Invoke-Native -Program 'ssh' -Arguments ($sshOptions + @('-p', "$Port", $remote, $remoteCommand))
 
     Write-Host '[4/4] Deployment complete.'
-    Write-Host "Website: http://$Server/"
+    Write-Host "Website: https://feelcurve.com/"
     Write-Host "Release: $releaseId"
 }
 catch {

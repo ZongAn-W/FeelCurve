@@ -188,7 +188,7 @@ class ServerUpdateTests(unittest.TestCase):
                 pass
         self.old_process.wait(timeout=5)
 
-    def make_archive(self, extra=None):
+    def make_archive(self, extra=None, artifact=False):
         files = {
             "package.json": b"{}", "package-lock.json": b"{}",
             "packages/web/package.json": b"{}",
@@ -196,16 +196,26 @@ class ServerUpdateTests(unittest.TestCase):
             "deploy/ecosystem.config.cjs": self.config_bytes,
             "deploy/update-server.sh": self.script.read_bytes(),
         }
+        if artifact:
+            files.update({
+                "packages/web/.next/BUILD_ID": b"new-build",
+                "packages/web/.next/required-server-files.json": b"{}",
+                "packages/web/.next/server/app.js": b"// server",
+                "packages/web/.next/static/chunk.js": b"// static",
+                "node_modules/next/dist/bin/next": b"#!/usr/bin/env node\n",
+                "node_modules/next/package.json": b'{"name":"next"}',
+                "node_modules/runtime-package/dist/index.js": b"// dist",
+            })
         with tarfile.open(self.archive, "w:gz") as archive:
             for name, contents in files.items():
                 member = tarfile.TarInfo(name)
                 member.size = len(contents)
-                member.mode = 0o644
+                member.mode = 0o755 if name == "node_modules/next/dist/bin/next" else 0o644
                 archive.addfile(member, io.BytesIO(contents))
             if extra is not None:
                 archive.addfile(extra, io.BytesIO(b"x") if extra.isfile() else None)
 
-    def run_update(self, mode="success", wrong_sha=False):
+    def run_update(self, mode="success", wrong_sha=False, build_mode=None):
         env = os.environ.copy()
         env.update({
             "PATH": str(self.bin) + os.pathsep + env["PATH"],
@@ -215,7 +225,10 @@ class ServerUpdateTests(unittest.TestCase):
             "FEELCURVE_UPLOAD_ROOT": str(self.upload_root),
         })
         digest = "0" * 64 if wrong_sha else hashlib.sha256(self.archive.read_bytes()).hexdigest()
-        result = subprocess.run(["bash", str(self.script), str(self.archive), self.release_id, digest],
+        command = ["bash", str(self.script), str(self.archive), self.release_id, digest]
+        if build_mode is not None:
+            command.append(build_mode)
+        result = subprocess.run(command,
             env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=45)
         (self.case / "result.log").write_text(result.stdout)
         return result
@@ -236,6 +249,43 @@ class ServerUpdateTests(unittest.TestCase):
         backup = self.deploy_root / ("feelcurve-backup-" + self.release_id)
         self.assertEqual((backup / "packages/web/source.ts").read_text(), "old source")
         self.assertEqual(json.loads((self.case / "state.json").read_text())["saved_build"], "new-build")
+
+    def test_artifact_success_skips_server_install_and_build(self):
+        self.make_archive(artifact=True)
+        result = self.run_update(build_mode="artifact")
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertEqual((self.current / "packages/web/.next/BUILD_ID").read_text(), "new-build")
+        self.assertTrue((self.current / "node_modules/runtime-package/dist/index.js").is_file())
+        self.assertIn("No npm install or build is run on the server", result.stdout)
+        self.assertNotIn("npm ", self.events())
+        self.assertNotIn("systemd-run", self.events())
+        self.assertEqual(json.loads((self.case / "state.json").read_text())["saved_build"], "new-build")
+
+    def test_artifact_missing_runtime_keeps_old_site(self):
+        self.make_archive(artifact=True)
+        # Remove the bundled Next runtime from the archive.
+        with tarfile.open(self.archive, "r:gz") as source:
+            members = [(m, source.extractfile(m).read() if m.isfile() else None) for m in source.getmembers()]
+        with tarfile.open(self.archive, "w:gz") as archive:
+            for member, contents in members:
+                if member.name == "node_modules/next/dist/bin/next":
+                    continue
+                archive.addfile(member, io.BytesIO(contents) if contents is not None else None)
+        result = self.run_update(build_mode="artifact")
+        self.assertNotEqual(result.returncode, 0)
+        self.assert_old_preserved()
+        self.assertNotIn("npm ", self.events())
+        self.assertNotIn("pm2 stop", self.events())
+
+    def test_artifact_rejects_development_next_cache(self):
+        member = tarfile.TarInfo("packages/web/.next/cache/cache.js")
+        member.size = 1
+        self.make_archive(extra=member, artifact=True)
+        result = self.run_update(build_mode="artifact")
+        self.assertNotEqual(result.returncode, 0)
+        self.assert_old_preserved()
+        self.assertNotIn("npm ", self.events())
+        self.assertNotIn("pm2 stop", self.events())
 
     def test_success_retains_only_recent_web_artifacts(self):
         old_backup_names = [

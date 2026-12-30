@@ -1,3 +1,5 @@
+import { growthQueryString, growthTracking } from "./growth";
+
 export type AuthUser = {
   id: string;
   email: string;
@@ -84,9 +86,10 @@ export async function loginUser(
   email: string,
   password: string,
 ): Promise<AuthUser> {
+  const { visitorId, sessionId, locale } = growthTracking();
   return requestUser("/login", {
     method: "POST",
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify({ email, password, visitorId, sessionId, locale }),
   });
 }
 
@@ -96,9 +99,10 @@ export async function registerUser(input: {
   name?: string;
   code: string;
 }): Promise<AuthUser> {
+  const { visitorId, sessionId, locale } = growthTracking();
   return requestUser("/register", {
     method: "POST",
-    body: JSON.stringify(input),
+    body: JSON.stringify({ ...input, visitorId, sessionId, locale }),
   });
 }
 
@@ -152,7 +156,7 @@ export async function logoutUser(): Promise<void> {
 
 export function githubLoginUrl(nextPath: string): string {
   const next = nextPath.startsWith("/") ? nextPath : "/";
-  return AUTH_BASE + "/github?next=" + encodeURIComponent(next);
+  return AUTH_BASE + "/github?next=" + encodeURIComponent(next) + "&" + growthQueryString();
 }
 
 export function githubLinkUrl(nextPath: string): string {

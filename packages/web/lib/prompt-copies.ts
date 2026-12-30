@@ -1,6 +1,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { trackEvent, type CopyAnalytics } from "./analytics";
 import { API_ORIGIN } from "./auth";
+import { growthTracking } from "./growth";
 
 const base = API_ORIGIN + "/api/effects";
 type Counts = Record<string, number>;
@@ -107,5 +108,10 @@ async function sendCopy(slug: string, stack: string, variant: string, lang: stri
   const browserId = navigator.locks
     ? await navigator.locks.request(browserKey, browserIdForCopy)
     : browserIdForCopy();
-  await request(slug, JSON.stringify({ stack, variant, lang, requestId, browserId, surface }));
+  const tracking = growthTracking();
+  await request(slug, JSON.stringify({
+    stack, variant, lang, requestId, browserId, surface,
+    visitorId: tracking.visitorId, sessionId: tracking.sessionId,
+    pagePath: tracking.pagePath, locale: tracking.locale,
+  }));
 }

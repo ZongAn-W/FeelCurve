@@ -29,6 +29,8 @@ const T = {
     failure: "失败", successRate: "成功率", promptGets: "提示词原始获取", promptEffective: "提示词有效获取",
     avgDuration: "平均响应（毫秒）", p95: "P95 响应（毫秒）", protocolInit: "协议 initialize", protocolList: "协议 tools/list",
     protocolOther: "协议其他", toolSearch: "search_effects", toolDetail: "get_effect", toolPrompt: "get_effect_prompt", total: "合计",
+    searchSamples: "有结果数样本", searchUntracked: "无结果数样本的成功搜索", zeroResults: "零结果搜索", zeroResultRate: "零结果率",
+    avgResults: "平均结果数", searchToDetail: "详情调用 / 成功搜索", clientVersion: "客户端版本", handshakes: "握手次数",
     yes: "是", no: "否", unknown: "未知", direct: "直接访问", history: "历史未采集", tracked: "上线后明细",
   },
   en: {
@@ -47,6 +49,8 @@ const T = {
     failure: "Failure", successRate: "Success rate", promptGets: "Prompt raw fetches", promptEffective: "Prompt effective fetches",
     avgDuration: "Avg response (ms)", p95: "P95 response (ms)", protocolInit: "Protocol initialize", protocolList: "Protocol tools/list",
     protocolOther: "Protocol other", toolSearch: "search_effects", toolDetail: "get_effect", toolPrompt: "get_effect_prompt", total: "Total",
+    searchSamples: "Searches with result count", searchUntracked: "Successful searches without result count", zeroResults: "Zero-result searches", zeroResultRate: "Zero-result rate",
+    avgResults: "Average results", searchToDetail: "Detail calls / successful searches", clientVersion: "Client version", handshakes: "Handshakes",
     yes: "Yes", no: "No", unknown: "Unknown", direct: "Direct", history: "Not collected before tracking", tracked: "Tracked detail",
   },
 } as const;
@@ -186,19 +190,23 @@ export class ExportsService {
     const lang = this.lang(query);
     const t = T[lang];
     const report = await this.mcp.report(this.withoutLocale(query));
-    const headers = [t.category, t.name, t.calls, t.success, t.failure, t.successRate, t.promptGets, t.promptEffective, t.avgDuration, t.p95];
+    const headers = [t.category, t.name, t.calls, t.success, t.failure, t.successRate, t.promptGets, t.promptEffective, t.avgDuration, t.p95, t.searchSamples, t.searchUntracked, t.zeroResults, t.zeroResultRate, t.avgResults, t.searchToDetail, t.clientVersion, t.handshakes];
     const rows: Row[] = [];
     const cat = (key: string) => (lang === "zh" ? key : key);
-    rows.push([cat(lang === "zh" ? "汇总" : "Summary"), t.total, report.calls.totalToolCalls, report.calls.successCalls, report.calls.failureCalls, percent(report.calls.successRate), report.prompts.raw, report.prompts.effective, report.latency.avgDurationMs ?? "", report.latency.p95DurationMs ?? ""]);
-    rows.push([lang === "zh" ? "工具" : "Tool", t.toolSearch, report.calls.searchEffects.calls, report.calls.searchEffects.success, report.calls.searchEffects.failure, percent(report.calls.searchEffects.successRate), "", "", "", ""]);
-    rows.push([lang === "zh" ? "工具" : "Tool", t.toolDetail, report.calls.getEffect.calls, report.calls.getEffect.success, report.calls.getEffect.failure, percent(report.calls.getEffect.successRate), "", "", "", ""]);
-    rows.push([lang === "zh" ? "工具" : "Tool", t.toolPrompt, report.calls.getEffectPrompt.calls, report.calls.getEffectPrompt.success, report.calls.getEffectPrompt.failure, percent(report.calls.getEffectPrompt.successRate), report.prompts.raw, report.prompts.effective, "", ""]);
-    rows.push([lang === "zh" ? "协议" : "Protocol", t.protocolInit, report.calls.protocol.initialize, "", "", "", "", "", "", ""]);
-    rows.push([lang === "zh" ? "协议" : "Protocol", t.protocolList, report.calls.protocol.toolsList, "", "", "", "", "", "", ""]);
-    rows.push([lang === "zh" ? "协议" : "Protocol", t.protocolOther, report.calls.protocol.other, "", "", "", "", "", "", ""]);
-    rows.push([lang === "zh" ? "页面" : "Page", "/mcp/setup", report.setupPage.pv, "", "", "", "", "", "", ""]);
+    const tail: Row = ["", "", "", "", "", "", "", ""];
+    rows.push([cat(lang === "zh" ? "汇总" : "Summary"), t.total, report.calls.totalToolCalls, report.calls.successCalls, report.calls.failureCalls, percent(report.calls.successRate), report.prompts.raw, report.prompts.effective, report.latency.avgDurationMs ?? "", report.latency.p95DurationMs ?? "", ...tail]);
+    rows.push([lang === "zh" ? "工具" : "Tool", t.toolSearch, report.calls.searchEffects.calls, report.calls.searchEffects.success, report.calls.searchEffects.failure, percent(report.calls.searchEffects.successRate), "", "", "", "", report.search.tracked, report.search.untracked, report.search.zeroResults, percent(report.search.zeroResultRate), report.search.avgResults ?? "", percent(report.search.searchToDetailRate), "", ""]);
+    rows.push([lang === "zh" ? "工具" : "Tool", t.toolDetail, report.calls.getEffect.calls, report.calls.getEffect.success, report.calls.getEffect.failure, percent(report.calls.getEffect.successRate), "", "", "", "", ...tail]);
+    rows.push([lang === "zh" ? "工具" : "Tool", t.toolPrompt, report.calls.getEffectPrompt.calls, report.calls.getEffectPrompt.success, report.calls.getEffectPrompt.failure, percent(report.calls.getEffectPrompt.successRate), report.prompts.raw, report.prompts.effective, "", "", ...tail]);
+    rows.push([lang === "zh" ? "协议" : "Protocol", t.protocolInit, report.calls.protocol.initialize, "", "", "", "", "", "", "", ...tail]);
+    rows.push([lang === "zh" ? "协议" : "Protocol", t.protocolList, report.calls.protocol.toolsList, "", "", "", "", "", "", "", ...tail]);
+    rows.push([lang === "zh" ? "协议" : "Protocol", t.protocolOther, report.calls.protocol.other, "", "", "", "", "", "", "", ...tail]);
+    rows.push([lang === "zh" ? "页面" : "Page", "/mcp/setup", report.setupPage.pv, "", "", "", "", "", "", "", ...tail]);
     for (const client of report.clients) {
-      rows.push([lang === "zh" ? "客户端" : "Client", pick(client.client, lang, CLIENT), client.calls, client.success, client.failure, percent(client.successRate), client.promptGets, client.promptEffective, "", ""]);
+      rows.push([lang === "zh" ? "客户端" : "Client", pick(client.client, lang, CLIENT), client.calls, client.success, client.failure, percent(client.successRate), client.promptGets, client.promptEffective, "", "", ...tail]);
+    }
+    for (const version of report.clientVersions) {
+      rows.push([lang === "zh" ? "客户端版本" : "Client version", pick(version.client, lang, CLIENT), version.calls, version.success, version.failure, percent(version.successRate), "", "", "", "", "", "", "", "", "", "", version.version, version.handshakes]);
     }
     return { csv: UTF8_BOM + csvLine(headers) + rows.map((r) => csvLine(r)).join(""), filename: fileName("mcp", report.range, formatBeijing(Date.now()).slice(0, 10)), truncated: false, count: rows.length, total: rows.length, range: report.range };
   }

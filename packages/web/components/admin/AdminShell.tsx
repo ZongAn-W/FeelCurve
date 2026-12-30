@@ -11,6 +11,7 @@ type NavItem = { href: string; icon: IconName; zh: string; en: string };
 
 const NAV_ITEMS: NavItem[] = [
   { href: "/admin", icon: "overview", zh: "数据概览", en: "Overview" },
+  { href: "/admin/growth", icon: "growth", zh: "增长分析", en: "Growth" },
   { href: "/admin/effects", icon: "effects", zh: "组件分析", en: "Effects" },
   { href: "/admin/usage", icon: "usage", zh: "使用记录", en: "Usage records" },
   { href: "/admin/pages", icon: "pages", zh: "页面分析", en: "Pages" },
@@ -21,12 +22,13 @@ const NAV_ITEMS: NavItem[] = [
 ];
 
 type IconName =
-  | "overview" | "effects" | "usage" | "pages" | "regions" | "mcp" | "users" | "settings"
+  | "overview" | "growth" | "effects" | "usage" | "pages" | "regions" | "mcp" | "users" | "settings"
   | "external" | "menu" | "collapse" | "expand" | "sun" | "moon" | "refresh" | "logout" | "lock" | "calendar" | "download";
 
 export function Icon({ name, size = 16 }: { name: IconName; size?: number }) {
   const paths: Record<IconName, ReactNode> = {
     overview: <><rect x="3.5" y="3.5" width="7" height="7" rx="1.2" /><rect x="13.5" y="3.5" width="7" height="7" rx="1.2" /><rect x="3.5" y="13.5" width="7" height="7" rx="1.2" /><rect x="13.5" y="13.5" width="7" height="7" rx="1.2" /></>,
+    growth: <><path d="M4 19V5M4 19h16" /><path d="M7.5 15l3.5-4 3 2.5 4.5-6" /><path d="M15.5 7.5H18.5V10.5" /></>,
     effects: <><path d="M4 7h10M4 12h16M4 17h7" /><circle cx="18" cy="7" r="2" /><circle cx="14" cy="17" r="2" /></>,
     usage: <><path d="M4 6h16M4 12h16M4 18h16" /><path d="M8 4v4M15 10v4M10 16v4" /></>,
     pages: <><path d="M6 3.5h8l4 4v13H6z" /><path d="M14 3.5v4h4M9 12h6M9 16h6" /></>,

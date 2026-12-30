@@ -23,6 +23,10 @@ test('public totals count one copy per five-minute window while raw counts keep 
   const analyticsMigration = readFileSync(join(__dirname, '../prisma/changes/20261228_admin_analytics.sql'), 'utf8');
   await db.$executeRawUnsafe('CREATE TABLE IF NOT EXISTS "User" ("id" TEXT NOT NULL PRIMARY KEY, "email" TEXT NOT NULL UNIQUE, "password" TEXT, "name" TEXT, "avatarUrl" TEXT, "githubId" TEXT UNIQUE, "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP)');
   for (const sql of analyticsMigration.split(';').map((s) => s.split('\n').filter((l) => !l.trim().startsWith('--')).join('\n').trim()).filter(Boolean)) await db.$executeRawUnsafe(sql);
+  const growthMigration = readFileSync(join(__dirname, '../prisma/changes/20261230_growth_analytics.sql'), 'utf8');
+  for (const sql of growthMigration.split(';').map((s) => s.split('\n').filter((l) => !l.trim().startsWith('--')).join('\n').trim()).filter(Boolean)) await db.$executeRawUnsafe(sql);
+  const mcpTelemetryMigration = readFileSync(join(__dirname, '../prisma/changes/20261230_mcp_search_telemetry.sql'), 'utf8');
+  for (const sql of mcpTelemetryMigration.split(';').map((s) => s.split('\n').filter((l) => !l.trim().startsWith('--')).join('\n').trim()).filter(Boolean)) await db.$executeRawUnsafe(sql);
   const legacy = await db.promptCopy.findFirstOrThrow();
   assert.equal(legacy.count, 5);
   assert.equal(legacy.effectiveCount, 0);

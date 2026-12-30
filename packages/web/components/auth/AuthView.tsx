@@ -13,6 +13,7 @@ import {
   sendRegisterCode,
 } from "@/lib/auth";
 import { translateAuthError } from "@/lib/auth-errors";
+import { recordGrowth } from "@/lib/growth";
 import styles from "./AuthView.module.css";
 
 type AuthMode = "login" | "register";
@@ -120,6 +121,7 @@ export function AuthView({
       }
     }
 
+    recordGrowth(mode === "login" ? "login_start" : "register_start", { method: "email" });
     setPending(true);
     setError(null);
 
@@ -426,7 +428,11 @@ export function AuthView({
 
               <div className={styles.or}>{t.auth.or}</div>
 
-              <a href={githubLoginUrl(next)} className={styles.github}>
+              <a
+                href={githubLoginUrl(next)}
+                className={styles.github}
+                onClick={() => recordGrowth(mode === "login" ? "login_start" : "register_start", { method: "github" })}
+              >
                 <svg
                   width="15"
                   height="15"

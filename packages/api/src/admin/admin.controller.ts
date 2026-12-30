@@ -8,6 +8,7 @@ import { ContentService } from "./content.service";
 import { McpService } from "./mcp.service";
 import { ExportsService } from "./exports.service";
 import { csvResponseHeaders } from "./csv";
+import { GrowthService } from "../analytics/growth.service";
 
 const NO_STORE = "private, no-store";
 
@@ -21,6 +22,7 @@ export class AdminController {
     private readonly content: ContentService,
     private readonly mcp: McpService,
     private readonly exports: ExportsService,
+    private readonly growth: GrowthService,
   ) {}
 
   @Get("overview")
@@ -103,6 +105,18 @@ export class AdminController {
   @Header("Cache-Control", NO_STORE)
   system() {
     return this.admin.system();
+  }
+
+  @Get("growth")
+  @Header("Cache-Control", NO_STORE)
+  growthReport(@Query() query: Record<string, unknown>) {
+    return this.growth.report(query);
+  }
+
+  @Post("growth/rollup")
+  @Header("Cache-Control", NO_STORE)
+  growthRollup(@Query() query: Record<string, unknown>) {
+    return this.growth.rebuild(query);
   }
 
   private async sendCsv(res: Response, result: { csv: string; filename: string; truncated: boolean; count: number; total: number }) {

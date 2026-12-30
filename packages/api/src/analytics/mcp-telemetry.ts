@@ -11,13 +11,16 @@ const TOOLS = ["search_effects", "get_effect", "get_effect_prompt"];
 const PROTOCOL = ["initialize", "tools_list", "other"];
 const CLIENTS = ["codex", "cursor", "claude", "other", "unknown"];
 const ERRORS = ["invalid_input", "not_found", "unknown_tool", "internal"];
-const TOOL_KEYS = new Set(["kind", "tool", "client", "success", "errorCategory", "durationMs", "slug", "stack", "variant", "lang"]);
-const PROTOCOL_KEYS = new Set(["kind", "method", "client", "durationMs", "success"]);
+const TOOL_KEYS = new Set(["kind", "tool", "client", "success", "errorCategory", "durationMs", "slug", "stack", "variant", "lang", "resultCount", "clientVersion"]);
+const PROTOCOL_KEYS = new Set(["kind", "method", "client", "durationMs", "success", "clientVersion"]);
 const LOOPBACK = ["::1", "127.0.0.1", "::ffff:127.0.0.1"];
+const CLIENT_VERSION = /^[0-9A-Za-z][0-9A-Za-z._+-]{0,31}$/;
+const MAX_RESULT_COUNT = 1000000;
 
 interface NormalizedEvent {
   tool: string; client: string; success: boolean; errorCategory: string | null; durationMs: number | null;
   slug: string | null; stack: string | null; variant: string | null; lang: string | null;
+  resultCount: number | null; clientVersion: string | null;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -33,7 +36,8 @@ export function normalizeMcpEvent(raw: unknown): NormalizedEvent {
     if (typeof raw.client !== "string" || !CLIENTS.includes(raw.client)) throw new BadRequestException("INVALID_MCP_EVENT");
     if (raw.success !== undefined && typeof raw.success !== "boolean") throw new BadRequestException("INVALID_MCP_EVENT");
     const duration = typeof raw.durationMs === "number" && Number.isFinite(raw.durationMs) && raw.durationMs >= 0 && raw.durationMs <= 60000 ? Math.round(raw.durationMs) : null;
-    return { tool: "protocol:" + raw.method, client: raw.client, success: raw.success !== false, errorCategory: null, durationMs: duration, slug: null, stack: null, variant: null, lang: null };
+    const clientVersion = raw.method === "initialize" && typeof raw.clientVersion === "string" && CLIENT_VERSION.test(raw.clientVersion) ? raw.clientVersion : null;
+    return { tool: "protocol:" + raw.method, client: raw.client, success: raw.success !== false, errorCategory: null, durationMs: duration, slug: null, stack: null, variant: null, lang: null, resultCount: null, clientVersion };
   }
   if (kind !== "tool") throw new BadRequestException("INVALID_MCP_EVENT");
   for (const key of Object.keys(raw)) if (!TOOL_KEYS.has(key)) throw new BadRequestException("INVALID_MCP_EVENT");
@@ -46,7 +50,11 @@ export function normalizeMcpEvent(raw: unknown): NormalizedEvent {
   const stack = typeof raw.stack === "string" && stacks.includes(raw.stack) ? raw.stack : null;
   const variant = typeof raw.variant === "string" && variants.includes(raw.variant) ? raw.variant : null;
   const lang = raw.lang === "zh" || raw.lang === "en" ? raw.lang : null;
-  return { tool: raw.tool, client: raw.client, success: raw.success, errorCategory, durationMs, slug, stack, variant, lang };
+  const resultCount = raw.tool === "search_effects" && raw.success === true &&
+    typeof raw.resultCount === "number" && Number.isInteger(raw.resultCount) && raw.resultCount >= 0 && raw.resultCount <= MAX_RESULT_COUNT
+    ? raw.resultCount : null;
+  const clientVersion = typeof raw.clientVersion === "string" && CLIENT_VERSION.test(raw.clientVersion) ? raw.clientVersion : null;
+  return { tool: raw.tool, client: raw.client, success: raw.success, errorCategory, durationMs, slug, stack, variant, lang, resultCount, clientVersion };
 }
 
 @Injectable()

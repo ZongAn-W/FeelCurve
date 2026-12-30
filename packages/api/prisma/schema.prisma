@@ -145,6 +145,13 @@ model UsageEvent {
   dedupReason  String
   eventId      String   @unique
   actorMarker  String?
+  visitorMarker String?
+  sessionMarker String?
+  userMarker    String?
+  pagePath      String?
+  pageType      String?
+  locale        String?
+  viewportClass String?
 
   @@index([occurredAt])
   @@index([slug, occurredAt])
@@ -153,6 +160,10 @@ model UsageEvent {
   @@index([country, day])
   @@index([region, day])
   @@index([client, day])
+  @@index([visitorMarker, day])
+  @@index([sessionMarker, day])
+  @@index([userMarker, day])
+  @@index([pagePath, day])
 }
 
 model PageViewEvent {
@@ -175,6 +186,16 @@ model PageViewEvent {
   deviceType     String?
   eventId        String   @unique
   engagedMs      Int      @default(0)
+  isNewVisitor   Boolean  @default(false)
+  locale         String?
+  viewportClass  String?
+  userMarker     String?
+  firstChannel   String?
+  utmSource      String?
+  utmMedium      String?
+  utmCampaign    String?
+  clickIdType    String?
+  firstLandingPath String?
 
   @@index([occurredAt])
   @@index([pagePath, occurredAt])
@@ -185,6 +206,9 @@ model PageViewEvent {
   @@index([effectSlug, day])
   @@index([country, day])
   @@index([region, day])
+  @@index([firstChannel, day])
+  @@index([utmCampaign, day])
+  @@index([userMarker, day])
 }
 
 model VisitSession {
@@ -206,6 +230,16 @@ model VisitSession {
   browser        String?
   os             String?
   deviceType     String?
+  isNewVisitor   Boolean  @default(false)
+  locale         String?
+  viewportClass  String?
+  userMarker     String?
+  firstChannel   String?
+  utmSource      String?
+  utmMedium      String?
+  utmCampaign    String?
+  clickIdType    String?
+  firstLandingPath String?
 
   @@index([lastActivityAt])
   @@index([visitorMarker])
@@ -214,6 +248,7 @@ model VisitSession {
   @@index([entryPath, startedAt])
   @@index([exitPath, startedAt])
   @@index([day])
+  @@index([firstChannel, day])
 }
 
 model McpCallEvent {
@@ -225,6 +260,8 @@ model McpCallEvent {
   success       Boolean
   errorCategory String?
   durationMs    Int?
+  resultCount   Int?
+  clientVersion String?
   slug          String?
   stack         String?
   variant       String?
@@ -237,4 +274,134 @@ model McpCallEvent {
   @@index([tool, day])
   @@index([client, day])
   @@index([success, day])
+}
+
+// First-touch anonymous attribution. One row per visitor marker. No raw browser ID or IP is stored.
+model VisitorAttribution {
+  visitorMarker  String   @id
+  firstSeenAt    DateTime @default(now())
+  firstDay       Int
+  firstPath      String
+  landingPageType String?
+  effectSlug     String?
+  sourceChannel  String
+  referrerDomain String?
+  utmSource      String?
+  utmMedium      String?
+  utmCampaign    String?
+  clickIdType    String?
+  locale         String?
+  viewportClass  String?
+  deviceType     String?
+  browser        String?
+  os             String?
+  country        String?
+  region         String?
+  city           String?
+
+  @@index([firstDay])
+  @@index([sourceChannel, firstDay])
+  @@index([utmCampaign, firstDay])
+}
+
+// Signup attribution and cohort membership. Kept only while raw detail is retained.
+model UserAttribution {
+  id              String   @id @default(cuid())
+  userMarker      String   @unique
+  createdAt       DateTime @default(now())
+  signupDay       Int
+  cohortWeek      Int
+  registerMethod  String
+  visitorMarker   String?
+  sessionMarker   String?
+  sourceChannel   String
+  referrerDomain  String?
+  utmSource       String?
+  utmMedium       String?
+  utmCampaign     String?
+  clickIdType     String?
+  landingPath     String?
+  firstSeenAt     DateTime?
+  locale          String?
+  viewportClass   String?
+  deviceType      String?
+  browser         String?
+  os              String?
+  country         String?
+  region          String?
+  city            String?
+
+  @@index([signupDay])
+  @@index([cohortWeek])
+  @@index([sourceChannel, signupDay])
+  @@index([registerMethod, signupDay])
+}
+
+// Login, registration, and failure category timeline. No email, password, or code is stored.
+model AccountEvent {
+  id             String   @id @default(cuid())
+  occurredAt     DateTime @default(now())
+  day            Int
+  action         String
+  method         String
+  success        Boolean  @default(true)
+  failureReason  String?
+  userMarker     String?
+  visitorMarker  String?
+  sessionMarker  String?
+  sourceChannel  String?
+  utmSource      String?
+  utmMedium      String?
+  utmCampaign    String?
+  locale         String?
+
+  @@index([occurredAt])
+  @@index([action, day])
+  @@index([userMarker, day])
+  @@index([day])
+}
+
+// Growth interactions with whitelisted fields only. Search text and parameter values are never stored.
+model GrowthEvent {
+  id             String   @id @default(cuid())
+  occurredAt     DateTime @default(now())
+  day            Int
+  name           String
+  visitorMarker  String?
+  sessionMarker  String?
+  userMarker     String?
+  pagePath       String?
+  slug           String?
+  target         String?
+  surface        String?
+  method         String?
+  resultCount    Int?
+  position       Int?
+  locale         String?
+  eventId        String   @unique
+
+  @@index([occurredAt])
+  @@index([name, day])
+  @@index([visitorMarker, day])
+  @@index([sessionMarker, day])
+  @@index([userMarker, day])
+  @@index([slug, day])
+  @@index([day])
+}
+
+// Long-lived daily aggregates. Raw identity rows can expire without losing trend or cohort totals.
+model DailyMetric {
+  day       Int
+  scope     String
+  dim1      String   @default("")
+  dim2      String   @default("")
+  dim3      String   @default("")
+  dim4      String   @default("")
+  metric    String
+  value     Float
+  updatedAt DateTime @updatedAt
+
+  @@id([day, scope, dim1, dim2, dim3, dim4, metric])
+  @@index([scope, day])
+  @@index([day])
 }

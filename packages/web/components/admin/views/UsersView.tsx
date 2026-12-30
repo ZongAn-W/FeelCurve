@@ -156,7 +156,7 @@ export function UsersView() {
                 </>
               )}
             </Card>
-            <Note>{L(locale, "统计起始说明：", "Collection notes: ")}{data.notes.activeUsers} {data.notes.registeredSince} {L(locale, "更新时间：", "Updated: ")}{fmtDateTime(data.updatedAt)}</Note>
+            <Note>{L(locale, "统计起始说明：活跃用户是指当日至少成功复制过一次网页提示词的登录账号。MCP 使用无法关联到账号。所有账号的注册时间均可统计。收藏与点赞趋势只反映当前仍保存在数据库中的记录。", "Collection notes: Active users are signed-in accounts with at least one web prompt copy on that Beijing day. MCP usage cannot be linked to accounts. Account creation timestamps are available for all accounts. Favorites and likes trends only cover records still stored in the database.")} {L(locale, "更新时间：", "Updated: ")}{fmtDateTime(data.updatedAt)}</Note>
           </>
         ) : null}
       </div>

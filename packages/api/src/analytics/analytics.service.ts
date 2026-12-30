@@ -2,23 +2,35 @@ import { BadRequestException, HttpException, HttpStatus, Injectable } from "@nes
 import { ConfigService } from "@nestjs/config";
 import type { Prisma } from "@prisma/client";
 import { isUUID } from "class-validator";
-import { createHmac, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { PrismaService } from "../prisma/prisma.service";
 import { GeoService } from "./geo";
 import { beijingDay, DAY_MS } from "./time";
 import { classifyClient, classifyOs, classifyBrowser, classifyDevice, cleanHostname, channelForHost, isAutomated } from "./ua";
+import {
+  analyticsMarker,
+  analyticsSalt,
+  sanitizeClickIdType,
+  sanitizeLocale,
+  sanitizeToken,
+  sanitizeViewportClass,
+  viewportClassForWidth,
+} from "./growth-fields";
 
 const SESSION_TIMEOUT_MS = 30 * 60 * 1000;
 const MAX_PENDING = 128;
 const PAGE_RATE_PER_MINUTE = 180;
 const HEARTBEAT_RATE_PER_MINUTE = 150;
 const MAX_ENGAGED_DELTA_MS = 30_000;
-const PAGEVIEW_KEYS = new Set(["eventId", "path", "prevPath", "referrerHost", "visitorId", "sessionId", "width", "notFound"]);
+const PAGEVIEW_KEYS = new Set([
+  "eventId", "path", "prevPath", "referrerHost", "visitorId", "sessionId", "width", "notFound",
+  "locale", "viewportClass", "utmSource", "utmMedium", "utmCampaign", "clickIdType",
+]);
 const HEARTBEAT_KEYS = new Set(["sessionId", "eventId", "path", "deltaMs"]);
 const STATIC_FILE_RE = /\.(?:js|mjs|css|png|jpe?g|gif|svg|ico|webp|avif|woff2?|ttf|map|txt|xml|json|webp|mp4|webm|pdf)$/i;
 const PATH_RE = /^\/[A-Za-z0-9\-_.\/]*$/;
 
-export interface PageviewContext { address: string; userAgent?: string; acceptLanguage?: string }
+export interface PageviewContext { address: string; userAgent?: string; acceptLanguage?: string; userId?: string | null }
 
 export function isExcludedPath(path: string): boolean {
   if (path.startsWith("/admin") || path.startsWith("/api") || path.startsWith("/_next")) return true;
@@ -65,11 +77,11 @@ export class AnalyticsService {
     private readonly config: ConfigService,
     private readonly geo: GeoService,
   ) {
-    this.visitorSalt = this.config.get<string>("ANALYTICS_SALT") || this.config.get<string>("JWT_SECRET") || "local-analytics-salt";
+    this.visitorSalt = analyticsSalt(this.config);
   }
 
   private marker(kind: string, id: string): string {
-    return createHmac("sha256", this.visitorSalt).update(kind + ":" + id).digest("hex");
+    return analyticsMarker(this.visitorSalt, kind, id);
   }
 
   private limit(key: string, max: number): void {
@@ -140,12 +152,31 @@ export class AnalyticsService {
     const os = classifyOs(context.userAgent);
     const deviceType = width !== undefined && width <= 767 && classifyDevice(context.userAgent, width) === "desktop"
       ? "mobile" : classifyDevice(context.userAgent, width);
+    const locale = sanitizeLocale(record.locale);
+    const viewportClass = sanitizeViewportClass(record.viewportClass) ?? (width !== undefined ? viewportClassForWidth(width) : null);
+    const utmSource = sanitizeToken(record.utmSource);
+    const utmMedium = sanitizeToken(record.utmMedium);
+    const utmCampaign = sanitizeToken(record.utmCampaign);
+    const clickIdType = sanitizeClickIdType(record.clickIdType);
+    const userMarker = context.userId ? this.marker("user", context.userId) : null;
 
     let result: { ok: true; duplicate?: boolean } = { ok: true };
     try {
       result = await this.enqueue(async (tx) => {
         const duplicate = await tx.pageViewEvent.findUnique({ where: { eventId }, select: { id: true } });
         if (duplicate) return { ok: true as const, duplicate: true };
+        let attribution = await tx.visitorAttribution.findUnique({ where: { visitorMarker } });
+        const isNewVisitor = !attribution;
+        if (!attribution) {
+          attribution = await tx.visitorAttribution.create({
+            data: {
+              visitorMarker, firstSeenAt: now, firstDay: day, firstPath: path,
+              landingPageType: page.pageType, effectSlug: page.effectSlug,
+              sourceChannel, referrerDomain, utmSource, utmMedium, utmCampaign, clickIdType,
+              locale, viewportClass, deviceType, browser, os, ...geo,
+            },
+          });
+        }
         const cutoff = new Date(nowMs - SESSION_TIMEOUT_MS);
         const session = await tx.visitSession.findFirst({
           where: { sessionMarker, lastActivityAt: { gte: cutoff } },
@@ -154,13 +185,19 @@ export class AnalyticsService {
         if (session) {
           await tx.visitSession.update({
             where: { id: session.id },
-            data: { exitPath: path, lastActivityAt: now, pageViews: { increment: 1 } },
+            data: {
+              exitPath: path, lastActivityAt: now, pageViews: { increment: 1 },
+              ...(userMarker && !session.userMarker ? { userMarker } : {}),
+            },
           });
         } else {
           await tx.visitSession.create({
             data: {
               startedAt: now, lastActivityAt: now, day, visitorMarker, sessionMarker, entryPath: path, exitPath: path,
               pageViews: 1, engagedMs: 0, referrerDomain, sourceChannel, ...geo, browser, os, deviceType,
+              isNewVisitor, locale, viewportClass, userMarker, firstChannel: attribution.sourceChannel,
+              utmSource: attribution.utmSource, utmMedium: attribution.utmMedium, utmCampaign: attribution.utmCampaign,
+              clickIdType: attribution.clickIdType, firstLandingPath: attribution.firstPath,
             },
           });
         }
@@ -168,6 +205,9 @@ export class AnalyticsService {
           data: {
             occurredAt: now, day, pagePath: path, pageType: page.pageType, effectSlug: page.effectSlug,
             visitorMarker, sessionId: sessionMarker, prevPath, referrerDomain, sourceChannel, ...geo, browser, os, deviceType, eventId,
+            isNewVisitor, locale, viewportClass, userMarker, firstChannel: attribution.sourceChannel,
+            utmSource: attribution.utmSource, utmMedium: attribution.utmMedium, utmCampaign: attribution.utmCampaign,
+            clickIdType: attribution.clickIdType, firstLandingPath: attribution.firstPath,
           },
         });
         return { ok: true as const };

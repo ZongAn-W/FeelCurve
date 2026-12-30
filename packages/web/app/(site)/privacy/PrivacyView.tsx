@@ -31,7 +31,7 @@ export function PrivacyView() {
             </h1>
             <p className={styles.updated}>
               {zh ? "最近更新：" : "Last updated: "}
-              <time dateTime="2026-12-28">2026-12-28</time>
+              <time dateTime="2026-12-30">2026-12-30</time>
             </p>
             <div className={styles.backlinks}>
               <Link href="/">{zh ? "回首页" : "Home"}</Link>
@@ -70,7 +70,7 @@ export function PrivacyView() {
                         账号数据用于识别账号和保持登录状态；除法律要求或保障服务安全外，不会出售或分享给第三方。
                       </li>
                       <li>
-                        账号数据保留至你要求删除账号。可发送邮件至下方联系邮箱申请删除，删除后无法恢复。目前暂未提供邮箱验证、找回密码或账号自助删除功能。
+                        账号数据保留至你要求删除账号。可发送邮件至下方联系邮箱申请删除，删除后无法恢复。目前暂未提供账号自助删除功能。
                       </li>
                     </ul>
                   </div>
@@ -116,13 +116,16 @@ export function PrivacyView() {
                       事件。该事件只包含效果标识、复制入口、技术栈、版本和提示词语言，不包含提示词正文、源码、邮箱或账号信息。
                     </p>
                     <p>
-                      本站同时运行第一方访问统计。页面访问会记录页面路径和类型、发生时间、由随机匿名访客编号与会话编号经服务器密钥计算得到的不可逆标记、来源渠道、浏览器和操作系统类别、设备类型、近似地区、有效停留时长，以及会话的入口和退出页面。来源渠道只保存清洗后的来源域名或受控渠道标识，不保存完整来源链接或查询参数。统计只记录公开页面首次加载、刷新和站内路由切换，不读取你输入的源码、滑块数值或技术栈参数，调整动效参数不会计为新的页面访问。管理员后台不加载 Umami，后台页面的访问也不计入公开访问量。
+                      本站同时运行第一方访问统计。页面访问会记录页面路径和类型、发生时间、界面语言、视口档位、由随机匿名访客编号与会话编号经服务器密钥计算得到的不可逆标记、来源渠道、浏览器和操作系统类别、设备类型、近似地区、有效停留时长，以及会话的入口和退出页面。首次访问还会记录首次落地页、清洗后的来源域名、来源渠道、清洗后的广告活动参数（utm_source、utm_medium、utm_campaign）和广告点击编号类型（例如 gclid、fbclid，只保存类型，不保存编号原值）；之后同一浏览器的访问会复用首次归因。登录后，页面访问和提示词复制会附带由账号编号生成的不可逆标记，用于把匿名访问与账号关联起来分析注册、激活和回访。来源渠道只保存清洗后的来源域名或受控渠道标识，不保存完整来源链接或查询参数。统计只记录公开页面首次加载、刷新和站内路由切换，不读取你输入的源码、滑块数值或技术栈参数，调整动效参数不会计为新的页面访问。管理员后台不加载 Umami，后台页面的访问也不计入公开访问量。
                     </p>
                     <p>
-                      使用事件明细会记录每次成功复制或通过 MCP 获取提示词的时间、动效标识、来源渠道与网页入口、技术栈、提示词版本和语言、客户端类别、登录状态和去重状态。地区由服务器内置的离线 IP 数据库估算到国家、省份和城市级别，仅用于大致了解用户分布，不用于精准定位，也不会把访问地址发送给第三方 IP 查询服务。MCP 调用统计只记录工具名称、客户端类别、成功状态、标准化错误类别和响应时间，不保存请求正文、完整搜索词或 Agent 对话。
+                      使用事件明细会记录每次成功复制或通过 MCP 获取提示词的时间、动效标识、来源渠道与网页入口、页面路径和页面类型、界面语言、匿名访客与会话标记、已登录账号的不可逆标记、技术栈、提示词版本和语言、客户端类别、登录状态和去重状态。地区由服务器内置的离线 IP 数据库估算到国家、省份和城市级别，仅用于大致了解用户分布，不用于精准定位，也不会把访问地址发送给第三方 IP 查询服务。MCP 调用统计会记录工具名称、客户端类别、客户端上报的版本号、成功状态、标准化错误类别、响应时间，以及成功搜索的结果数量。版本号只保留符合格式且不超过 32 个字符的值；调用统计不保存请求正文、完整搜索词或 Agent 对话。
                     </p>
                     <p>
-                      IP 地址仅在服务器内存中用于限流和离线地区估算，不写入业务统计表。我们不会保存原始 IP、完整 User-Agent、含查询参数的来源链接、设备指纹、提示词正文、你输入的代码或剪贴板内容。页面访问和使用事件明细保留 90 天，MCP 调用明细保留 90 天，过期会话一并清理；每日匿名汇总和原有使用次数汇总长期保留。超过 90 天的明细不再可查询，因此历史总量中较早的部分只保留汇总数字，不包含逐条明细。
+                      增长统计还会记录以下交互：行动按钮点击（目标保存为受控枚举）、搜索结果点击（只保存结果数量和点击位置，不保存搜索词）、复制参数链接、按格式导出、登录或注册引导提示、登录或注册方式选择。邮箱或 GitHub 注册、登录成功或失败会记录时间、方式、成功状态和标准化的失败类别，不保存邮箱、密码、验证码或第三方令牌。收藏与点赞的添加和取消各自记一条事件，取消后历史仍可统计。注册成功后，会把当时浏览器的首次归因（落地页、来源渠道、清洗后的广告活动参数和广告点击编号类型）关联到账号，用于按注册来源统计激活、留存和回访。
+                    </p>
+                    <p>
+                      IP 地址仅在服务器内存中用于限流和离线地区估算，不写入业务统计表。我们不会保存原始 IP、完整 User-Agent、含查询参数的来源链接、广告点击编号原值、设备指纹、提示词正文、你输入的代码或剪贴板内容。页面访问、使用事件、增长交互、账号事件、首次访问归因和注册归因等明细保留 90 天，MCP 调用明细保留 90 天，过期会话一并清理；每日匿名汇总（含渠道、活动、落地页、设备、语言、新老访客、注册、激活和留存计数）和原有使用次数汇总长期保留。超过 90 天的明细不再可查询，因此历史总量中较早的部分只保留汇总数字，不包含逐条明细。
                     </p>
                     <p>
                       用途是了解哪些效果和页面被使用，以改进内容与交互。Umami
@@ -239,7 +242,7 @@ export function PrivacyView() {
                         Account data is used only to identify your account and maintain sessions. It is never sold or shared with third parties except as required by law or to protect service security.
                       </li>
                       <li>
-                        Account data is kept until you ask us to delete it. Email the contact address below to request permanent deletion. Email verification, password reset, and self-serve deletion are not available yet.
+                        Account data is kept until you ask us to delete it. Email the contact address below to request permanent deletion. Self-serve account deletion is not available yet.
                       </li>
                     </ul>
                   </div>
@@ -280,13 +283,16 @@ export function PrivacyView() {
                       <code className={styles.code}>copy_prompt</code> events when you copy a prompt. That event only includes the effect slug, copy location, stack, prompt variant, and prompt language. It never contains prompt text, source code, email addresses, or account data.
                     </p>
                     <p>
-                      We also run first-party analytics on feelcurve.com. Page views record the page path and type, time, irreversible server-keyed markers derived from a random anonymous visitor ID and a session ID, source channel, browser and operating system categories, device type, approximate region, engaged time, and the entry and exit pages of each visit. The source channel stores only a cleaned referrer domain or controlled channel label, never the full referrer URL or query string. Counting covers initial loads, refreshes, and route changes on public pages. We do not read what you type, slider values, or stack settings, and changing effect parameters does not count as a new page view. Admin pages do not load Umami and their visits are excluded from public traffic counts.
+                      We also run first-party analytics on feelcurve.com. Page views record the page path and type, time, interface language, viewport class, irreversible server-keyed markers derived from a random anonymous visitor ID and a session ID, source channel, browser and operating system categories, device type, approximate region, engaged time, and the entry and exit pages of each visit. On the first visit, we also record the first landing page, cleaned referrer domain, source channel, cleaned campaign parameters (utm_source, utm_medium, and utm_campaign), and the ad click ID type (for example gclid or fbclid; only the type is stored, never the ID value). Later visits from the same browser reuse that first-touch attribution. When you&apos;re signed in, page views and prompt copies include an irreversible marker derived from your account ID so anonymous visits can be linked to an account for signup, activation, and return-visit analysis. Source and campaign fields store only cleaned domains, controlled channel labels, or cleaned values, never full referrer URLs, other query parameters, or raw ad click IDs. Counting covers initial loads, refreshes, and route changes on public pages. We do not read what you type, slider values, or stack settings, and changing effect parameters does not count as a new page view. Admin pages do not load Umami and their visits are excluded from public traffic counts.
                     </p>
                     <p>
-                      Usage events record the time of each successful prompt copy or MCP prompt retrieval, effect ID, source and web surface, stack, prompt variant and language, client category, sign-in status, and deduplication status. Region is estimated on the server from a local offline IP database to country, province, and city level. It is approximate, never used for precise location, and the address is not sent to third-party IP lookup services. MCP call records keep only the tool name, client category, success status, normalized error category, and response time. Request bodies, full search terms, and agent conversations are never stored.
+                      Usage events record the time of each successful prompt copy or MCP prompt retrieval, effect ID, source and web surface, page path and type, interface language, anonymous visitor and session markers, an irreversible account marker when signed in, stack, prompt variant and language, client category, sign-in status, and deduplication status. Region is estimated on the server from a local offline IP database to country, province, and city level. It is approximate, never used for precise location, and the address is not sent to third-party IP lookup services. MCP call records keep the tool name, client category, the client version reported during initialization, success status, normalized error category, response time, and the result count of successful searches. Version strings are kept only when they match the allowed format and stay within 32 characters. Request bodies, full search terms, and agent conversations are never stored.
                     </p>
                     <p>
-                      IP addresses are used only in server memory for rate limiting and offline region lookup, and are not written to analytics tables. We do not store raw IP addresses, full user agents, referrer URLs with query strings, device fingerprints, prompt text, code you enter, or clipboard contents. Page view and usage event details are kept for 90 days, MCP call details for 90 days, and expired sessions are cleaned up alongside them. Daily anonymous aggregates and the original usage totals are kept long term. Details older than 90 days are no longer queryable, so older parts of historical totals remain as aggregate numbers only.
+                      Growth analytics also record call-to-action clicks (stored as a controlled target label), search result clicks (result count and position only, never the search text), preset link copies, exports by format, sign-in or sign-up prompts, and sign-in or sign-up method choices. Email or GitHub registration and login attempts record the time, method, success status, and a normalized failure category; we never store the email, password, verification code, or third-party token. Adding or removing a favorite or like is recorded as a separate event, so the full history stays countable after removal. After you register, we link the first-touch attribution from that browser (landing page, source channel, cleaned campaign parameters, and ad click ID type) to the account to measure activation, retention, and return visits by signup source.
+                    </p>
+                    <p>
+                      IP addresses are used only in server memory for rate limiting and offline region lookup, and are not written to analytics tables. We do not store raw IP addresses, full user agents, referrer URLs with query strings, raw ad click IDs, device fingerprints, prompt text, code you enter, or clipboard contents. Page view, usage, growth interaction, account event, first-touch attribution, and signup attribution details are kept for 90 days; MCP call details for 90 days; expired sessions are cleaned up alongside them. Daily anonymous aggregates (by channel, campaign, landing page, device, language, new vs. returning visitors, signups, activation, and retention counts) and the original usage totals are kept long term. Details older than 90 days are no longer queryable, so older parts of historical totals remain as aggregate numbers only.
                     </p>
                     <p>
                       Analytics help us see which effects and pages are useful. Umami does not use cross-site tracking cookies, and Umami Cloud&apos;s Hobby plan retains data for 6 months.

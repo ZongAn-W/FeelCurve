@@ -8,6 +8,7 @@ import { PrismaService } from "../prisma/prisma.service";
 import { GeoService } from "../analytics/geo";
 import { beijingDay } from "../analytics/time";
 import { classifyBrowser, classifyDevice, classifyOs } from "../analytics/ua";
+import { analyticsMarker, sanitizeGrowthPath, sanitizeLocale } from "../analytics/growth-fields";
 import { liveSlugs, stacks, variants } from "./catalog";
 
 const SURFACES = ["hero", "library_card", "effect_desktop", "effect_mobile", "prompt_panel", "other"];
@@ -20,20 +21,32 @@ function validateSlug(slug: string) {
 function parseCopy(body: unknown) {
   if (!body || typeof body !== "object" || Array.isArray(body)) throw new BadRequestException("INVALID_PROMPT_COPY");
   const record = body as Record<string, unknown>;
-  const allowed = new Set(["stack", "variant", "lang", "requestId", "browserId", "surface"]);
+  const allowed = new Set(["stack", "variant", "lang", "requestId", "browserId", "surface", "visitorId", "sessionId", "pagePath", "locale"]);
   for (const key of Object.keys(record)) {
     if (!allowed.has(key)) throw new BadRequestException("INVALID_PROMPT_COPY");
   }
-  const { stack, variant, lang, requestId, browserId, surface } = record;
+  const { stack, variant, lang, requestId, browserId, surface, visitorId, sessionId, pagePath, locale } = record;
   if (
     (browserId !== undefined && (typeof browserId !== "string" || !isUUID(browserId, "4"))) ||
+    (visitorId !== undefined && (typeof visitorId !== "string" || !isUUID(visitorId, "4"))) ||
+    (sessionId !== undefined && (typeof sessionId !== "string" || !isUUID(sessionId, "4"))) ||
+    (pagePath !== undefined && !sanitizeGrowthPath(pagePath)) ||
+    (locale !== undefined && !sanitizeLocale(locale)) ||
     typeof stack !== "string" || !stacks.includes(stack) ||
     typeof variant !== "string" || !variants.includes(variant) ||
     (lang !== "zh" && lang !== "en") ||
     typeof requestId !== "string" || !isUUID(requestId, "4") ||
     (surface !== undefined && (typeof surface !== "string" || !SURFACES.includes(surface)))
   ) throw new BadRequestException("INVALID_PROMPT_COPY");
-  return { stack, variant, lang, requestId, browserId: browserId ? browserId.toLowerCase() : undefined, surface: surface as string | undefined };
+  return {
+    stack, variant, lang, requestId,
+    browserId: browserId ? browserId.toLowerCase() : undefined,
+    surface: surface as string | undefined,
+    visitorId: visitorId ? visitorId.toLowerCase() : undefined,
+    sessionId: sessionId ? sessionId.toLowerCase() : undefined,
+    pagePath: pagePath === undefined ? undefined : (sanitizeGrowthPath(pagePath) as string),
+    locale: locale === undefined ? undefined : sanitizeLocale(locale),
+  };
 }
 
 type Total = { slug: string; count: number };
@@ -41,6 +54,17 @@ type CopyWindow = { attempts: number; writes: Map<string, Promise<Total>> };
 type DedupeOutcome = { effective: number; reason: string };
 type CopyMeta = { userAgent?: string };
 const COPY_DEDUP_WINDOW_MS = 5 * 60 * 1000;
+
+function pageTypeForPath(path: string): string {
+  if (path === "/") return "homepage";
+  if (path === "/effects") return "listing";
+  if (/^\/effects\/[a-z0-9-]+$/.test(path)) return "effect_detail";
+  if (path === "/mcp/setup") return "mcp_setup";
+  if (path === "/login") return "login";
+  if (path === "/register") return "register";
+  if (path === "/favorites") return "favorites";
+  return "other";
+}
 
 @Injectable()
 export class CopiesService {
@@ -96,8 +120,8 @@ export class CopiesService {
   }
 
   private actor(kind: string, id: string) {
-    const key = this.config.get<string>("ANALYTICS_SALT") || this.config.get<string>("JWT_SECRET") || "local-copy-markers";
-    return createHmac("sha256", key).update(JSON.stringify(["usage-actor", kind, id])).digest("hex");
+    const key = this.config.get<string>("ANALYTICS_SALT") || this.config.get<string>("JWT_SECRET") || "local-analytics-salt";
+    return analyticsMarker(key, kind, id);
   }
 
   private enqueue<T>(fn: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> {
@@ -111,6 +135,8 @@ export class CopiesService {
     occurredAt: Date; slug: string; source: string; surface?: string | null; client?: string | null;
     stack: string; variant: string; lang: string; authenticated: boolean; effective: boolean;
     dedupReason: string; eventId: string; actorMarker?: string | null; address?: string; userAgent?: string;
+    visitorMarker?: string | null; sessionMarker?: string | null; userMarker?: string | null;
+    pagePath?: string | null; locale?: string | null;
   }) {
     try {
       const events = (tx as unknown as { usageEvent?: Prisma.TransactionClient["usageEvent"] }).usageEvent;
@@ -127,6 +153,10 @@ export class CopiesService {
           deviceType: ua ? classifyDevice(ua) : null, browser: ua ? classifyBrowser(ua) : null, os: ua ? classifyOs(ua) : null,
           authenticated: data.authenticated, effective: data.effective, dedupReason: data.dedupReason,
           eventId: data.eventId, actorMarker: data.actorMarker ?? null,
+          visitorMarker: data.visitorMarker ?? null, sessionMarker: data.sessionMarker ?? null,
+          userMarker: data.userMarker ?? null, pagePath: data.pagePath ?? null,
+          pageType: data.pagePath ? pageTypeForPath(data.pagePath) : null,
+          locale: data.locale ?? null,
         },
       });
     } catch (error) {
@@ -222,7 +252,7 @@ export class CopiesService {
       throw new HttpException("COPY_RATE_LIMIT", HttpStatus.TOO_MANY_REQUESTS);
     }
     validateSlug(slug);
-    const { requestId, browserId, surface, ...dimensions } = parseCopy(body);
+    const { requestId, browserId, surface, visitorId, sessionId, pagePath, locale, ...dimensions } = parseCopy(body);
     const key = slug + ":" + requestId;
     const pending = entry.writes.get(key);
     if (pending) return pending.then(() => this.get(slug));
@@ -238,10 +268,14 @@ export class CopiesService {
         create: { ...where, count: 1, effectiveCount: outcome.effective },
         update: { count: { increment: 1 }, effectiveCount: { increment: outcome.effective } },
       });
-      const actorMarker = userId ? this.actor("user", userId) : browserId ? this.actor("browser", browserId) : null;
+      const userMarker = userId ? this.actor("user", userId) : null;
+      const visitorMarker = visitorId ? this.actor("visitor", visitorId) : null;
+      const sessionMarker = sessionId ? this.actor("session", sessionId) : null;
+      const actorMarker = userMarker ?? (browserId ? this.actor("browser", browserId) : visitorMarker);
       await this.saveUsage(tx, {
         occurredAt, slug, source: "web", surface: surface ?? "other", ...dimensions, authenticated: Boolean(userId),
         effective: outcome.effective === 1, dedupReason: outcome.reason, eventId: requestId, actorMarker,
+        visitorMarker, sessionMarker, userMarker, pagePath: pagePath ?? null, locale: locale ?? null,
         address, userAgent: meta?.userAgent,
       });
     });

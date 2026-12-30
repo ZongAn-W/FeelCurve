@@ -1,0 +1,14 @@
+[Unit]
+Description=FeelCurve analytics rollup and retention maintenance
+After=local-fs.target
+
+[Service]
+Type=oneshot
+# 与 PM2 中 feelcurve-api 的实际工作目录保持一致；API 切换目录后同步修改。
+WorkingDirectory=/opt/feelcurve-api-full-20261229-152154
+ExecStart=/usr/bin/env node scripts/analytics-maintenance.cjs --prune --yes
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=feelcurve-analytics-maintenance
+TimeoutStartSec=1h
+Nice=10

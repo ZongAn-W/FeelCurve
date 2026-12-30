@@ -1,0 +1,12 @@
+[Unit]
+Description=Daily FeelCurve analytics maintenance
+
+[Timer]
+OnCalendar=*-*-* 03:30:00
+RandomizedDelaySec=15m
+AccuracySec=1m
+Persistent=true
+Unit=feelcurve-analytics-maintenance.service
+
+[Install]
+WantedBy=timers.target
