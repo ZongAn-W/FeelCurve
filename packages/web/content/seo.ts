@@ -601,6 +601,206 @@ export const effectCopy: Record<string, SearchCopy> = {
     zh: { title: "伸展图文面板 动效演示与源码 | FeelCurve", description: "悬停或点按另一块面板时，它平滑变宽并在底部露出说明，其他面板收窄。调节面板数量和展开时长，查看可交互演示、组件源码与 AI 提示词。" },
     en: { title: "Expanding Image Panels Demo and Source Code | FeelCurve", description: "Hover or press a panel to widen it and reveal its caption along the bottom while the others narrow. Adjust panel count and expand duration, then inspect the live demo, source code, and AI prompt." },
   },
+  "card-fan": {
+    zh: { title: "扇形扑克牌 动效演示与源码 | FeelCurve", description: "点按牌堆，五张牌绕底部支点展开或收拢。调节展开角度和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Card Fan Demo and Source Code | FeelCurve", description: "Tap the deck to fan out five cards or close the hand. Adjust fan angle and duration, then explore the source code and AI prompt." },
+  },
+  "infinite-marquee": {
+    zh: { title: "无限文字跑马灯 动效演示与源码 | FeelCurve", description: "文字循环向左移动，点按暂停或继续。调节词间距和单圈时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Infinite Marquee Demo and Source Code | FeelCurve", description: "Text moves left in a loop, and a tap pauses or resumes it. Adjust word gap and cycle duration, then explore the source code and AI prompt." },
+  },
+  "image-trail": {
+    zh: { title: "鼠标图片拖尾 动效演示与源码 | FeelCurve", description: "划过画面时，沿途留下的照片依次缩小消失。调节采样间距和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Image Trail Demo and Source Code | FeelCurve", description: "Move across the frame to leave a trail of shrinking photos. Adjust sample spacing and duration, then explore the source code and AI prompt." },
+  },
+  "pixel-dissolve": {
+    zh: { title: "图片像素消散 动效演示与源码 | FeelCurve", description: "点按图片让像素块散开，再点一次拼回原图。调节扩散距离和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Pixel Dissolve Demo and Source Code | FeelCurve", description: "Tap to scatter the image into tiles and tap again to rebuild it. Adjust scatter distance and duration, then explore the source code and AI prompt." },
+  },
+  "ring-gallery": {
+    zh: { title: "3D 环形画廊 动效演示与源码 | FeelCurve", description: "横拖图片环，松手后最近的图片转到正面。调节环绕半径和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "3D Ring Gallery Demo and Source Code | FeelCurve", description: "Drag the ring sideways and release to center the nearest picture. Adjust ring radius and duration, then explore the source code and AI prompt." },
+  },
+  "hanging-badge": {
+    zh: { title: "悬挂工牌 动效演示与源码 | FeelCurve", description: "横拖工牌再松手，工牌绕挂点来回摆动。调节摆角上限和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Hanging Badge Demo and Source Code | FeelCurve", description: "Drag the badge sideways and release it to swing from the pin. Adjust maximum swing and duration, then explore the source code and AI prompt." },
+  },
+  "spring-rope": {
+    zh: { title: "弹性绳索 动效演示与源码 | FeelCurve", description: "上下拉动绳结，松手后绳索往复振荡。调节拉伸上限和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Spring Rope Demo and Source Code | FeelCurve", description: "Pull the knot vertically and release it to set the string vibrating. Adjust stretch limit and duration, then explore the source code and AI prompt." },
+  },
+  "bubble-collisions": {
+    zh: { title: "物理碰撞气泡 动效演示与源码 | FeelCurve", description: "拖动中央气泡，周围气泡被挤开后再归位。调节气泡半径和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Bubble Collisions Demo and Source Code | FeelCurve", description: "Drag the center bubble to push nearby bubbles aside before they return. Adjust bubble radius and duration, then explore the source code and AI prompt." },
+  },
+  "jelly-block": {
+    zh: { title: "弹性果冻方块 动效演示与源码 | FeelCurve", description: "点按方块，横向撑开后回弹到原来的形状。调节压缩幅度和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Jelly Block Demo and Source Code | FeelCurve", description: "Tap the block to squash it sideways and watch it spring back. Adjust compression and duration, then explore the source code and AI prompt." },
+  },
+  "expandable-bento-grid": {
+    zh: { title: "Bento 网格展开 动效演示与源码 | FeelCurve", description: "点按区块放大所在行列，再点一次还原。调节展开权重和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Expandable Bento Grid Demo and Source Code | FeelCurve", description: "Tap a tile to enlarge its row and column, then tap again to reset. Adjust expansion ratio and duration, then explore the source code and AI prompt." },
+  },
+  "horizontal-scroll-gallery": {
+    zh: { title: "纵向滚动转横向画廊 动效演示与源码 | FeelCurve", description: "纵向滚动时，三张风景图依次从右侧移入。调节画面间距和滚动行程，查看组件源码与 AI 提示词。" },
+    en: { title: "Horizontal Scroll Gallery Demo and Source Code | FeelCurve", description: "Scroll down to pull three landscapes into view from the right. Adjust frame gap and scroll distance, then explore the source code and AI prompt." },
+  },
+  "scroll-path-drawing": {
+    zh: { title: "滚动路径绘制 动效演示与源码 | FeelCurve", description: "滚动时沿曲线描线，回滚时逐段擦除。调节线宽和滚动行程，查看组件源码与 AI 提示词。" },
+    en: { title: "Scroll Path Drawing Demo and Source Code | FeelCurve", description: "Scroll to trace the curve and reverse to erase it. Adjust stroke width and scroll distance, then explore the source code and AI prompt." },
+  },
+  "page-wipe": {
+    zh: { title: "遮罩页面转场 动效演示与源码 | FeelCurve", description: "点按换页，色块遮住画面后向另一侧退场。调节遮罩停留和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Page Wipe Demo and Source Code | FeelCurve", description: "Tap to switch pages behind a color panel that exits on the opposite side. Adjust cover hold and duration, then explore the source code and AI prompt." },
+  },
+  "kanban-drag-drop": {
+    zh: { title: "看板跨列拖拽 动效演示与源码 | FeelCurve", description: "拖动任务跨过中线，松手后任务落入另一列。调节抬升距离和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Kanban Drag and Drop Demo and Source Code | FeelCurve", description: "Drag a task past the midpoint and release to move it to the other column. Adjust lift distance and duration, then explore the source code and AI prompt." },
+  },
+  "icon-morph": {
+    zh: { title: "图标形态切换 动效演示与源码 | FeelCurve", description: "点按菜单图标，三条横线合成关闭符号。调节交叉角度和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Icon Morph Demo and Source Code | FeelCurve", description: "Tap the menu icon to fold three lines into a close symbol. Adjust cross angle and duration, then explore the source code and AI prompt." },
+  },
+  "notification-bell": {
+    zh: { title: "订阅铃铛 动效演示与源码 | FeelCurve", description: "开启提醒时铃铛左右摇动，关闭后提示点消失。调节摇摆角度和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Notification Bell Demo and Source Code | FeelCurve", description: "Turn alerts on to ring the bell and off to remove the dot. Adjust swing angle and duration, then explore the source code and AI prompt." },
+  },
+  "paper-plane-send": {
+    zh: { title: "发送纸飞机 动效演示与源码 | FeelCurve", description: "点按发送，纸飞机向右上方飞出后归位。调节飞行距离和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Paper Plane Send Demo and Source Code | FeelCurve", description: "Press Send to launch a paper plane up and to the right before it returns. Adjust flight distance and duration, then explore the source code and AI prompt." },
+  },
+  "wave-fill-button": {
+    zh: { title: "液体填充按钮 动效演示与源码 | FeelCurve", description: "点按按钮，波浪从底部升起，再点一次退下。调节波峰高度和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Wave Fill Button Demo and Source Code | FeelCurve", description: "Tap the button to raise a wave from below and tap again to drain it. Adjust wave height and duration, then explore the source code and AI prompt." },
+  },
+  "click-ripple": {
+    zh: { title: "点击水波纹 动效演示与源码 | FeelCurve", description: "点按按钮，圆形波纹从落点向外扩散。调节波纹直径和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Click Ripple Demo and Source Code | FeelCurve", description: "Tap to spread a circular ripple from the contact point. Adjust ripple diameter and duration, then explore the source code and AI prompt." },
+  },
+  "bookmark-toggle": {
+    zh: { title: "收藏书签 动效演示与源码 | FeelCurve", description: "点按书签，图标向上弹起并切换填色。调节弹起距离和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Bookmark Toggle Demo and Source Code | FeelCurve", description: "Tap the bookmark to pop it upward and toggle the fill. Adjust pop height and duration, then explore the source code and AI prompt." },
+  },
+  "exploded-card": {
+    zh: { title: "卡片拆解 动效演示与源码 | FeelCurve", description: "点按卡片，底色、图案和边框沿斜轴分离。调节分层距离和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Exploded Card Demo and Source Code | FeelCurve", description: "Tap the card to separate its base, artwork, and frame along a diagonal. Adjust layer spacing and duration, then explore the source code and AI prompt." },
+  },
+  "floating-drag-card": {
+    zh: { title: "卡片悬浮跟随 动效演示与源码 | FeelCurve", description: "拖动便签时卡片随方向倾斜，松手后回到中心。调节倾斜上限和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Floating Drag Card Demo and Source Code | FeelCurve", description: "Drag the note to tilt it in the direction of travel and release to recenter. Adjust tilt limit and duration, then explore the source code and AI prompt." },
+  },
+  "card-shuffle": {
+    zh: { title: "卡片洗牌 动效演示与源码 | FeelCurve", description: "点按牌堆，顶牌滑到侧面再插入底部。调节抽出距离和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Card Shuffle Demo and Source Code | FeelCurve", description: "Tap the deck to slide the top card out and tuck it underneath. Adjust slide distance and duration, then explore the source code and AI prompt." },
+  },
+  "shared-element-transition": {
+    zh: { title: "共享元素切换 动效演示与源码 | FeelCurve", description: "点按缩略图，同一张图移动并放大为封面。调节缩略图宽度和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Shared Element Transition Demo and Source Code | FeelCurve", description: "Tap a thumbnail to move and enlarge it into the cover. Adjust thumbnail width and duration, then explore the source code and AI prompt." },
+  },
+  "liquid-text-morph": {
+    zh: { title: "文字液态变形 动效演示与源码 | FeelCurve", description: "点按文字，前后两个词模糊交融再变清晰。调节模糊半径和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Liquid Text Morph Demo and Source Code | FeelCurve", description: "Tap to blend two words through a soft blur and bring the new one into focus. Adjust blur radius and duration, then explore the source code and AI prompt." },
+  },
+  "text-on-path": {
+    zh: { title: "文字路径环绕 动效演示与源码 | FeelCurve", description: "文字沿圆周旋转，点按可暂停或继续。调节文字半径和单圈时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Text on a Path Demo and Source Code | FeelCurve", description: "Letters rotate around a circle until you tap to pause or resume. Adjust text radius and cycle duration, then explore the source code and AI prompt." },
+  },
+  "falling-letters": {
+    zh: { title: "文字重力掉落 动效演示与源码 | FeelCurve", description: "点按单词，字母依次掉落并在底部弹起。调节下落距离和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Falling Letters Demo and Source Code | FeelCurve", description: "Tap a word to drop its letters in sequence and bounce them off the baseline. Adjust drop distance and duration, then explore the source code and AI prompt." },
+  },
+  "text-repulsion": {
+    zh: { title: "鼠标文字排斥 动效演示与源码 | FeelCurve", description: "划过文字，靠近指针的字符向两侧让开。调节排斥距离和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Text Repulsion Demo and Source Code | FeelCurve", description: "Move across the word to push nearby characters aside. Adjust repulsion distance and duration, then explore the source code and AI prompt." },
+  },
+  "text-wave": {
+    zh: { title: "文字波浪 动效演示与源码 | FeelCurve", description: "字符上下起伏形成行波，点按可暂停。调节波幅和单圈时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Text Wave Demo and Source Code | FeelCurve", description: "Letters rise and fall in a traveling wave that pauses on tap. Adjust wave height and cycle duration, then explore the source code and AI prompt." },
+  },
+  "starfield-warp": {
+    zh: { title: "星轨穿梭 动效演示与源码 | FeelCurve", description: "星轨从中心向外加速，点按暂停或继续。调节星点数量和单圈时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Starfield Warp Demo and Source Code | FeelCurve", description: "Star trails accelerate outward until you tap to pause or resume. Adjust star count and cycle duration, then explore the source code and AI prompt." },
+  },
+  "floating-bokeh": {
+    zh: { title: "漂浮光斑 动效演示与源码 | FeelCurve", description: "光斑沿不同轨迹漂移，点按可定格。调节柔焦半径和单圈时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Floating Bokeh Demo and Source Code | FeelCurve", description: "Soft lights drift along distinct paths and freeze on tap. Adjust soft focus and cycle duration, then explore the source code and AI prompt." },
+  },
+  "animated-contours": {
+    zh: { title: "流动等高线 动效演示与源码 | FeelCurve", description: "多条等高线连续起伏，点按可停住画面。调节起伏高度和单圈时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Animated Contours Demo and Source Code | FeelCurve", description: "Contour lines undulate together and stop on tap. Adjust wave height and cycle duration, then explore the source code and AI prompt." },
+  },
+  "particle-vortex": {
+    zh: { title: "交互粒子漩涡 动效演示与源码 | FeelCurve", description: "移动指针改变漩涡中心，点按暂停旋转。调节粒子数量和单圈时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Particle Vortex Demo and Source Code | FeelCurve", description: "Move the pointer to steer the vortex and tap to pause rotation. Adjust particle count and cycle duration, then explore the source code and AI prompt." },
+  },
+  "collapsible-sidebar": {
+    zh: { title: "折叠侧边栏 动效演示与源码 | FeelCurve", description: "点按侧栏开关，文字收起后只保留图标。调节展开宽度和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Collapsible Sidebar Demo and Source Code | FeelCurve", description: "Press the sidebar control to hide labels and leave the icons in place. Adjust open width and duration, then explore the source code and AI prompt." },
+  },
+  "raised-tab-bar": {
+    zh: { title: "底部导航凸起 动效演示与源码 | FeelCurve", description: "点按底部导航，选中的图标抬起并带动底色移动。调节抬升距离和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Raised Tab Bar Demo and Source Code | FeelCurve", description: "Select a tab to lift its icon and move the highlight underneath. Adjust lift distance and duration, then explore the source code and AI prompt." },
+  },
+  "floating-toolbar": {
+    zh: { title: "悬浮操作栏 动效演示与源码 | FeelCurve", description: "点按选中图片，悬浮工具栏从下方升起。调节工具间距和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Floating Toolbar Demo and Source Code | FeelCurve", description: "Select the picture to bring up a floating toolbar. Adjust tool gap and duration, then explore the source code and AI prompt." },
+  },
+  "number-stepper": {
+    zh: { title: "数字步进器 动效演示与源码 | FeelCurve", description: "点按加减号，数字按增减方向滚入。调节数值步长和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Number Stepper Demo and Source Code | FeelCurve", description: "Press plus or minus to roll the next number in from the matching direction. Adjust step size and duration, then explore the source code and AI prompt." },
+  },
+  "password-visibility": {
+    zh: { title: "密码显示切换 动效演示与源码 | FeelCurve", description: "点按眼睛图标，在圆点与示例文字间切换。调节图标转角和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Password Visibility Toggle Demo and Source Code | FeelCurve", description: "Press the eye to switch between dots and sample text. Adjust icon rotation and duration, then explore the source code and AI prompt." },
+  },
+  "star-rating": {
+    zh: { title: "星级评分 动效演示与源码 | FeelCurve", description: "划过星星预览分数，点按后星星逐颗亮起。调节错落间隔和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Star Rating Demo and Source Code | FeelCurve", description: "Hover to preview a rating and press to light up the stars in order. Adjust star delay and duration, then explore the source code and AI prompt." },
+  },
+  "image-blinds": {
+    zh: { title: "图片百叶窗切换 动效演示与源码 | FeelCurve", description: "点按图片，竖条依次翻到下一张风景。调节条带数量和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Image Blinds Demo and Source Code | FeelCurve", description: "Tap the image to flip vertical strips to the next scene. Adjust strip count and duration, then explore the source code and AI prompt." },
+  },
+  "vinyl-player": {
+    zh: { title: "黑胶唱片播放器 动效演示与源码 | FeelCurve", description: "点按唱片，唱臂落下，唱片加速旋转，再点一次停转。调节唱臂转角和单圈时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Vinyl Player Demo and Source Code | FeelCurve", description: "Tap to lower the arm and spin up the record, then tap again to brake. Adjust arm rotation and cycle duration, then explore the source code and AI prompt." },
+  },
+  "hover-zoom": {
+    zh: { title: "图片悬停变焦 动效演示与源码 | FeelCurve", description: "移入图片放大整幅画面，焦点跟随指针。调节放大比例和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Hover Zoom Demo and Source Code | FeelCurve", description: "Hover to enlarge the full picture around the pointer. Adjust zoom scale and duration, then explore the source code and AI prompt." },
+  },
+  "scroll-story": {
+    zh: { title: "滚动分镜切换 动效演示与源码 | FeelCurve", description: "滚动到下一段时，配图和章节名称同步更换。调节淡化区间和滚动行程，查看组件源码与 AI 提示词。" },
+    en: { title: "Scroll Story Demo and Source Code | FeelCurve", description: "Scroll to change the landscape and chapter title together. Adjust fade window and scroll distance, then explore the source code and AI prompt." },
+  },
+  "page-slide": {
+    zh: { title: "双向推入转场 动效演示与源码 | FeelCurve", description: "点按进入下一页，当前页缩小滑出，返回时反向播放。调节退场比例和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Page Slide Demo and Source Code | FeelCurve", description: "Tap to slide in a new page as the old one shrinks and reverse on return. Adjust exit scale and duration, then explore the source code and AI prompt." },
+  },
+  "scroll-focus": {
+    zh: { title: "滚动景深模糊 动效演示与源码 | FeelCurve", description: "滚动时中间的画面变清晰，远处的画面逐渐模糊。调节模糊上限和滚动行程，查看组件源码与 AI 提示词。" },
+    en: { title: "Scroll Focus Demo and Source Code | FeelCurve", description: "Scroll to focus the center image while distant images blur. Adjust maximum blur and scroll distance, then explore the source code and AI prompt." },
+  },
+  "collapsing-header": {
+    zh: { title: "滚动缩小标题栏 动效演示与源码 | FeelCurve", description: "向下滚动时，大标题缩进顶栏，回滚时展开。调节标题字号和滚动行程，查看组件源码与 AI 提示词。" },
+    en: { title: "Collapsing Header Demo and Source Code | FeelCurve", description: "Scroll down to shrink a large heading into the top bar and back up to expand it. Adjust heading size and scroll distance, then explore the source code and AI prompt." },
+  },
+  "reading-progress-ring": {
+    zh: { title: "滚动进度环 动效演示与源码 | FeelCurve", description: "滚动时圆环逐渐闭合，中心显示阅读百分比。调节环形线宽和滚动行程，查看组件源码与 AI 提示词。" },
+    en: { title: "Reading Progress Ring Demo and Source Code | FeelCurve", description: "Scroll to fill a ring around the reading percentage. Adjust ring width and scroll distance, then explore the source code and AI prompt." },
+  },
+  "skeleton-to-content": {
+    zh: { title: "加载完成过渡 动效演示与源码 | FeelCurve", description: "点按加载占位，头像和文字依次浮现。调节行间延迟和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Skeleton to Content Demo and Source Code | FeelCurve", description: "Tap the placeholders to reveal the portrait and text in sequence. Adjust row delay and duration, then explore the source code and AI prompt." },
+  },
+  "undo-delete": {
+    zh: { title: "可撤销删除 动效演示与源码 | FeelCurve", description: "删除时条目滑出收起，点按撤销后在原位恢复。调节滑出距离和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Undo Delete Demo and Source Code | FeelCurve", description: "Delete to slide out a row and collapse it, then undo to restore it in place. Adjust exit distance and duration, then explore the source code and AI prompt." },
+  },
+  "bulk-action-bar": {
+    zh: { title: "多选批量操作栏 动效演示与源码 | FeelCurve", description: "选中条目后操作栏升起，清空选择后落下。调节上浮距离和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Bulk Action Bar Demo and Source Code | FeelCurve", description: "Select rows to raise an action bar and clear the selection to lower it. Adjust rise distance and duration, then explore the source code and AI prompt." },
+  },
   "floating-label-input": {
     zh: { title: "浮动标签输入框 动效演示与源码 | FeelCurve", description: "聚焦输入框时标签向上浮起并缩小，输入内容后保持浮动，清空失焦后落回原位。调节上浮距离和浮动时长，查看可交互演示、组件源码与 AI 提示词。" },
     en: { title: "Floating Label Input Demo and Source Code | FeelCurve", description: "Focusing lifts and shrinks the label, typing keeps it up, and clearing then blurring drops it back. Adjust lift distance and float duration, then inspect the live demo, source code, and AI prompt." },

@@ -10,6 +10,206 @@ const transitionPresets: Pair = [
 
 // Only the two sets of overrides live here. Card previews have their own settings.
 export const presetOverrides: Record<string, Pair> = {
+  "card-fan": [
+    { id: "short", label: { zh: "快速", en: "Quick" }, params: { duration: 160 } },
+    { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { duration: 960 } },
+  ],
+  "infinite-marquee": [
+    { id: "short", label: { zh: "快速", en: "Quick" }, params: { period: 1200 } },
+    { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { period: 12000 } },
+  ],
+  "image-trail": [
+    { id: "short", label: { zh: "快速", en: "Quick" }, params: { duration: 160 } },
+    { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { duration: 960 } },
+  ],
+  "pixel-dissolve": [
+    { id: "short", label: { zh: "快速", en: "Quick" }, params: { duration: 160 } },
+    { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { duration: 960 } },
+  ],
+  "ring-gallery": [
+    { id: "short", label: { zh: "快速", en: "Quick" }, params: { duration: 160 } },
+    { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { duration: 960 } },
+  ],
+  "hanging-badge": [
+    { id: "short", label: { zh: "快速", en: "Quick" }, params: { duration: 160 } },
+    { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { duration: 960 } },
+  ],
+  "spring-rope": [
+    { id: "short", label: { zh: "快速", en: "Quick" }, params: { duration: 160 } },
+    { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { duration: 960 } },
+  ],
+  "bubble-collisions": [
+    { id: "short", label: { zh: "快速", en: "Quick" }, params: { duration: 160 } },
+    { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { duration: 960 } },
+  ],
+  "jelly-block": [
+    { id: "short", label: { zh: "快速", en: "Quick" }, params: { duration: 160 } },
+    { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { duration: 960 } },
+  ],
+  "expandable-bento-grid": [
+    { id: "short", label: { zh: "快速", en: "Quick" }, params: { duration: 160 } },
+    { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { duration: 960 } },
+  ],
+  "horizontal-scroll-gallery": [
+    { id: "short", label: { zh: "短程", en: "Short" }, params: { distance: 200 } },
+    { id: "long", label: { zh: "长程", en: "Long" }, params: { distance: 800 } },
+  ],
+  "scroll-path-drawing": [
+    { id: "short", label: { zh: "短程", en: "Short" }, params: { distance: 200 } },
+    { id: "long", label: { zh: "长程", en: "Long" }, params: { distance: 800 } },
+  ],
+  "page-wipe": [
+    { id: "short", label: { zh: "快速", en: "Quick" }, params: { duration: 160 } },
+    { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { duration: 960 } },
+  ],
+  "kanban-drag-drop": [
+    { id: "short", label: { zh: "快速", en: "Quick" }, params: { duration: 160 } },
+    { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { duration: 960 } },
+  ],
+  "icon-morph": [
+    { id: "short", label: { zh: "快速", en: "Quick" }, params: { duration: 160 } },
+    { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { duration: 960 } },
+  ],
+  "notification-bell": [
+    { id: "short", label: { zh: "快速", en: "Quick" }, params: { duration: 160 } },
+    { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { duration: 960 } },
+  ],
+  "paper-plane-send": [
+    { id: "short", label: { zh: "快速", en: "Quick" }, params: { duration: 160 } },
+    { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { duration: 960 } },
+  ],
+  "wave-fill-button": [
+    { id: "short", label: { zh: "快速", en: "Quick" }, params: { duration: 160 } },
+    { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { duration: 960 } },
+  ],
+  "click-ripple": [
+    { id: "short", label: { zh: "快速", en: "Quick" }, params: { duration: 160 } },
+    { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { duration: 960 } },
+  ],
+  "bookmark-toggle": [
+    { id: "short", label: { zh: "快速", en: "Quick" }, params: { duration: 160 } },
+    { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { duration: 960 } },
+  ],
+  "exploded-card": [
+    { id: "short", label: { zh: "快速", en: "Quick" }, params: { duration: 160 } },
+    { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { duration: 960 } },
+  ],
+  "floating-drag-card": [
+    { id: "short", label: { zh: "快速", en: "Quick" }, params: { duration: 160 } },
+    { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { duration: 960 } },
+  ],
+  "card-shuffle": [
+    { id: "short", label: { zh: "快速", en: "Quick" }, params: { duration: 160 } },
+    { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { duration: 960 } },
+  ],
+  "shared-element-transition": [
+    { id: "short", label: { zh: "快速", en: "Quick" }, params: { duration: 160 } },
+    { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { duration: 960 } },
+  ],
+  "liquid-text-morph": [
+    { id: "short", label: { zh: "快速", en: "Quick" }, params: { duration: 160 } },
+    { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { duration: 960 } },
+  ],
+  "text-on-path": [
+    { id: "short", label: { zh: "快速", en: "Quick" }, params: { period: 1200 } },
+    { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { period: 12000 } },
+  ],
+  "falling-letters": [
+    { id: "short", label: { zh: "快速", en: "Quick" }, params: { duration: 160 } },
+    { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { duration: 960 } },
+  ],
+  "text-repulsion": [
+    { id: "short", label: { zh: "快速", en: "Quick" }, params: { duration: 160 } },
+    { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { duration: 960 } },
+  ],
+  "text-wave": [
+    { id: "short", label: { zh: "快速", en: "Quick" }, params: { period: 1200 } },
+    { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { period: 12000 } },
+  ],
+  "starfield-warp": [
+    { id: "short", label: { zh: "快速", en: "Quick" }, params: { period: 1200 } },
+    { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { period: 12000 } },
+  ],
+  "floating-bokeh": [
+    { id: "short", label: { zh: "快速", en: "Quick" }, params: { period: 1200 } },
+    { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { period: 12000 } },
+  ],
+  "animated-contours": [
+    { id: "short", label: { zh: "快速", en: "Quick" }, params: { period: 1200 } },
+    { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { period: 12000 } },
+  ],
+  "particle-vortex": [
+    { id: "short", label: { zh: "快速", en: "Quick" }, params: { period: 1200 } },
+    { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { period: 12000 } },
+  ],
+  "collapsible-sidebar": [
+    { id: "short", label: { zh: "快速", en: "Quick" }, params: { duration: 160 } },
+    { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { duration: 960 } },
+  ],
+  "raised-tab-bar": [
+    { id: "short", label: { zh: "快速", en: "Quick" }, params: { duration: 160 } },
+    { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { duration: 960 } },
+  ],
+  "floating-toolbar": [
+    { id: "short", label: { zh: "快速", en: "Quick" }, params: { duration: 160 } },
+    { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { duration: 960 } },
+  ],
+  "number-stepper": [
+    { id: "short", label: { zh: "快速", en: "Quick" }, params: { duration: 160 } },
+    { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { duration: 960 } },
+  ],
+  "password-visibility": [
+    { id: "short", label: { zh: "快速", en: "Quick" }, params: { duration: 160 } },
+    { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { duration: 960 } },
+  ],
+  "star-rating": [
+    { id: "short", label: { zh: "快速", en: "Quick" }, params: { duration: 160 } },
+    { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { duration: 960 } },
+  ],
+  "image-blinds": [
+    { id: "short", label: { zh: "快速", en: "Quick" }, params: { duration: 160 } },
+    { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { duration: 960 } },
+  ],
+  "vinyl-player": [
+    { id: "short", label: { zh: "快速", en: "Quick" }, params: { period: 1200 } },
+    { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { period: 12000 } },
+  ],
+  "hover-zoom": [
+    { id: "short", label: { zh: "快速", en: "Quick" }, params: { duration: 160 } },
+    { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { duration: 960 } },
+  ],
+  "scroll-story": [
+    { id: "short", label: { zh: "短程", en: "Short" }, params: { distance: 200 } },
+    { id: "long", label: { zh: "长程", en: "Long" }, params: { distance: 800 } },
+  ],
+  "page-slide": [
+    { id: "short", label: { zh: "快速", en: "Quick" }, params: { duration: 160 } },
+    { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { duration: 960 } },
+  ],
+  "scroll-focus": [
+    { id: "short", label: { zh: "短程", en: "Short" }, params: { distance: 200 } },
+    { id: "long", label: { zh: "长程", en: "Long" }, params: { distance: 800 } },
+  ],
+  "collapsing-header": [
+    { id: "short", label: { zh: "短程", en: "Short" }, params: { distance: 200 } },
+    { id: "long", label: { zh: "长程", en: "Long" }, params: { distance: 800 } },
+  ],
+  "reading-progress-ring": [
+    { id: "short", label: { zh: "短程", en: "Short" }, params: { distance: 200 } },
+    { id: "long", label: { zh: "长程", en: "Long" }, params: { distance: 800 } },
+  ],
+  "skeleton-to-content": [
+    { id: "short", label: { zh: "快速", en: "Quick" }, params: { duration: 160 } },
+    { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { duration: 960 } },
+  ],
+  "undo-delete": [
+    { id: "short", label: { zh: "快速", en: "Quick" }, params: { duration: 160 } },
+    { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { duration: 960 } },
+  ],
+  "bulk-action-bar": [
+    { id: "short", label: { zh: "快速", en: "Quick" }, params: { duration: 160 } },
+    { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { duration: 960 } },
+  ],
   "magnetic-button": [
     { id: "subtle", label: { zh: "轻微", en: "Subtle" }, params: { pull: 8, stiffness: 300, damping: 26 } },
     { id: "bold", label: { zh: "强烈", en: "Bold" }, params: { pull: 32, stiffness: 240, damping: 19 } },

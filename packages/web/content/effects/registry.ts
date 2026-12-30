@@ -100,6 +100,56 @@ import { animatedPlanCards } from "./animated-plan-cards";
 import { progressiveImageBlur } from "./progressive-image-blur";
 import { expandingPanels } from "./expanding-panels";
 import { floatingLabelInput } from "./floating-label-input";
+import { cardFan } from "./card-fan";
+import { infiniteMarquee } from "./infinite-marquee";
+import { imageTrail } from "./image-trail";
+import { pixelDissolve } from "./pixel-dissolve";
+import { ringGallery } from "./ring-gallery";
+import { hangingBadge } from "./hanging-badge";
+import { springRope } from "./spring-rope";
+import { bubbleCollisions } from "./bubble-collisions";
+import { jellyBlock } from "./jelly-block";
+import { expandableBentoGrid } from "./expandable-bento-grid";
+import { horizontalScrollGallery } from "./horizontal-scroll-gallery";
+import { scrollPathDrawing } from "./scroll-path-drawing";
+import { pageWipe } from "./page-wipe";
+import { kanbanDragDrop } from "./kanban-drag-drop";
+import { iconMorph } from "./icon-morph";
+import { notificationBell } from "./notification-bell";
+import { paperPlaneSend } from "./paper-plane-send";
+import { waveFillButton } from "./wave-fill-button";
+import { clickRipple } from "./click-ripple";
+import { bookmarkToggle } from "./bookmark-toggle";
+import { explodedCard } from "./exploded-card";
+import { floatingDragCard } from "./floating-drag-card";
+import { cardShuffle } from "./card-shuffle";
+import { sharedElementTransition } from "./shared-element-transition";
+import { liquidTextMorph } from "./liquid-text-morph";
+import { textOnPath } from "./text-on-path";
+import { fallingLetters } from "./falling-letters";
+import { textRepulsion } from "./text-repulsion";
+import { textWave } from "./text-wave";
+import { starfieldWarp } from "./starfield-warp";
+import { floatingBokeh } from "./floating-bokeh";
+import { animatedContours } from "./animated-contours";
+import { particleVortex } from "./particle-vortex";
+import { collapsibleSidebar } from "./collapsible-sidebar";
+import { raisedTabBar } from "./raised-tab-bar";
+import { floatingToolbar } from "./floating-toolbar";
+import { numberStepper } from "./number-stepper";
+import { passwordVisibility } from "./password-visibility";
+import { starRating } from "./star-rating";
+import { imageBlinds } from "./image-blinds";
+import { vinylPlayer } from "./vinyl-player";
+import { hoverZoom } from "./hover-zoom";
+import { scrollStory } from "./scroll-story";
+import { pageSlide } from "./page-slide";
+import { scrollFocus } from "./scroll-focus";
+import { collapsingHeader } from "./collapsing-header";
+import { readingProgressRing } from "./reading-progress-ring";
+import { skeletonToContent } from "./skeleton-to-content";
+import { undoDelete } from "./undo-delete";
+import { bulkActionBar } from "./bulk-action-bar";
 import type { EffectModule } from "./types";
 
 export const effectModules: EffectModule[] = [
@@ -203,6 +253,56 @@ export const effectModules: EffectModule[] = [
   progressiveImageBlur,
   expandingPanels,
   floatingLabelInput,
+  cardFan,
+  infiniteMarquee,
+  imageTrail,
+  pixelDissolve,
+  ringGallery,
+  hangingBadge,
+  springRope,
+  bubbleCollisions,
+  jellyBlock,
+  expandableBentoGrid,
+  horizontalScrollGallery,
+  scrollPathDrawing,
+  pageWipe,
+  kanbanDragDrop,
+  iconMorph,
+  notificationBell,
+  paperPlaneSend,
+  waveFillButton,
+  clickRipple,
+  bookmarkToggle,
+  explodedCard,
+  floatingDragCard,
+  cardShuffle,
+  sharedElementTransition,
+  liquidTextMorph,
+  textOnPath,
+  fallingLetters,
+  textRepulsion,
+  textWave,
+  starfieldWarp,
+  floatingBokeh,
+  animatedContours,
+  particleVortex,
+  collapsibleSidebar,
+  raisedTabBar,
+  floatingToolbar,
+  numberStepper,
+  passwordVisibility,
+  starRating,
+  imageBlinds,
+  vinylPlayer,
+  hoverZoom,
+  scrollStory,
+  pageSlide,
+  scrollFocus,
+  collapsingHeader,
+  readingProgressRing,
+  skeletonToContent,
+  undoDelete,
+  bulkActionBar,
 ];
 
 // Fail at import time (dev and production build) if the two lists drift.

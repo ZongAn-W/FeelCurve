@@ -26,6 +26,19 @@ export const liveSlugs = new Set([
   "scroll-progress-line", "scroll-velocity-skew", "scroll-gallery-drift", "scroll-curtain-reveal",
   "scroll-number-steps", "scroll-squiggle-progress", "animated-plan-cards", "progressive-image-blur",
   "expanding-panels", "floating-label-input",
+  "card-fan", "infinite-marquee", "image-trail", "pixel-dissolve",
+  "ring-gallery", "hanging-badge", "spring-rope", "bubble-collisions",
+  "jelly-block", "expandable-bento-grid", "horizontal-scroll-gallery", "scroll-path-drawing",
+  "page-wipe", "kanban-drag-drop", "icon-morph", "notification-bell",
+  "paper-plane-send", "wave-fill-button", "click-ripple", "bookmark-toggle",
+  "exploded-card", "floating-drag-card", "card-shuffle", "shared-element-transition",
+  "liquid-text-morph", "text-on-path", "falling-letters", "text-repulsion",
+  "text-wave", "starfield-warp", "floating-bokeh", "animated-contours",
+  "particle-vortex", "collapsible-sidebar", "raised-tab-bar", "floating-toolbar",
+  "number-stepper", "password-visibility", "star-rating", "image-blinds",
+  "vinyl-player", "hover-zoom", "scroll-story", "page-slide",
+  "scroll-focus", "collapsing-header", "reading-progress-ring", "skeleton-to-content",
+  "undo-delete", "bulk-action-bar",
 ]);
 
 export const stacks = ["auto", "react", "vanilla", "gsap", "vue"];
