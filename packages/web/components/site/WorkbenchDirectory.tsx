@@ -56,7 +56,7 @@ export const WorkbenchDirectory = memo(function WorkbenchDirectory({ slug }: { s
   return (
     <div
       ref={listRef}
-      className={`${styles.list} ${styles.workbenchDirectory}`}
+      className={`${styles.list} ${styles.sidebarList} ${styles.workbenchDirectory}`}
       data-library-layout="sidebar"
       data-workbench-directory=""
     >
@@ -66,6 +66,7 @@ export const WorkbenchDirectory = memo(function WorkbenchDirectory({ slug }: { s
         searchRef={searchRef}
         update={update}
         currentSlug={slug}
+        className={styles.sidebarControls}
       />
     </div>
   );

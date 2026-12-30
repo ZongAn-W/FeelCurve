@@ -492,6 +492,8 @@
 }
 .allLink:hover { color: var(--accent); }
 .list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   margin-top: 20px;
   scroll-margin-top: 57px;
 }
@@ -605,7 +607,7 @@
 .search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .results { margin-top: 24px; }
 .directorySlot { display: none; }
-.list.workbenchDirectory[data-library-layout="sidebar"] {
+.list.workbenchDirectory.sidebarList {
   display: none;
   margin-top: 0;
 }
@@ -617,8 +619,6 @@
 .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 16px; row-gap: clamp(44px, 4vw, 64px); }
 
 @media (width > 1200px) and (height >= 480px) {
-  /* A wrapping card can travel past the right edge as it fades out. */
-  .library:has(.controls[data-moving]) { overflow-x: clip; }
   .list {
     overflow-anchor: none;
     scroll-margin-top: 73px;
@@ -630,17 +630,16 @@
     transition: border-color 240ms ease;
   }
   .categories { overflow: visible; }
-  .list[data-library-layout="row"] .categories {
+  .controls:not(.sidebarControls) .categories {
     min-width: max-content;
   }
 
-  .list[data-library-layout="sidebar"] {
-    display: grid;
+  .sidebarList {
     grid-template-columns: 200px minmax(0, 1fr);
     column-gap: 24px;
     align-items: start;
   }
-  .list[data-library-layout="sidebar"] .controls {
+  .controls.sidebarControls {
     top: 73px;
     max-height: calc(100dvh - 73px - 16px);
     flex-flow: column nowrap;
@@ -650,22 +649,22 @@
     /* Keep the divider color when the 1px line returns to the toolbar. */
     border-bottom-width: 0;
   }
-  .list[data-library-layout="sidebar"] .tools {
+  .sidebarControls .tools {
     order: -1;
     flex-direction: column;
     align-items: stretch;
     z-index: 1;
   }
-  .list[data-library-layout="sidebar"] .search { width: 100%; }
-  .list[data-library-layout="sidebar"] .categories {
+  .sidebarControls .search { width: 100%; }
+  .sidebarControls .categories {
     flex-direction: column;
     align-items: stretch;
     min-height: 0;
     flex: 0 1 auto;
     padding: 0;
   }
-  .list[data-library-layout="sidebar"] .results { margin-top: 0; }
-  .list[data-library-layout="sidebar"] .grid {
+  .sidebarResults { margin-top: 0; }
+  .sidebarGrid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
@@ -690,13 +689,13 @@
 
 /* Reserve room for the tools, six pills and gaps, then at least three names. */
 @media (width > 1200px) and (height >= 529px) {
-  .list.workbenchDirectory[data-library-layout="sidebar"] {
+  .list.workbenchDirectory.sidebarList {
     display: block;
   }
   .workbenchDirectory .directory {
     overscroll-behavior-y: contain;
   }
-  .list[data-library-layout="sidebar"]:not([data-folded]) .controls:not([data-moving]) .directorySlot {
+  .controls.sidebarControls:not([data-moving]):not([data-folded]) .directorySlot {
     display: block;
     flex: none;
     overflow: clip;
@@ -715,13 +714,15 @@
     padding: 5px;
     background: var(--surface);
   }
-  .list[data-library-layout="sidebar"] .controls:not([data-moving]) .directory[data-fits] {
+  .sidebarControls:not([data-moving]) .directory[data-fits] {
     overflow-y: hidden;
   }
   .directory a {
     display: block;
     height: 34px;
     overflow: hidden;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 34px;
     padding-inline: 10px;
     color: var(--ink-secondary);
     font-size: 13px;

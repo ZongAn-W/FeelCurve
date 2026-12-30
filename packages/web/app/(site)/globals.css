@@ -168,6 +168,82 @@ body::before {
   content: "";
 }
 
+/* The selected preview travels above both pages as one shared surface.
+   Position, size, and corner radius are animated by the route helper; the
+   halo and light sweep give the handoff a physical, lifted feel. */
+.fc-preview-flight {
+  position: fixed;
+  z-index: 300;
+  overflow: hidden;
+  isolation: isolate;
+  pointer-events: none;
+  will-change: transform, filter, border-radius;
+  transform-origin: 0 0;
+  animation: fc-preview-flight-halo var(--fc-flight-ms, 520ms)
+    cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* On the way back the lifted stage settles into the solid tone of the
+   destination card, instead of carrying the detail page's dotted surface
+   all the way down to the grid. */
+.fc-preview-flight[data-direction="back"] .demoStage[data-stage-theme="light"] {
+  background: #e8e9eb;
+}
+
+.fc-preview-flight[data-direction="back"] .demoStage[data-stage-theme="dark"] {
+  background: #18191c;
+}
+
+.fc-preview-flight::before {
+  position: absolute;
+  inset: -20%;
+  z-index: 6;
+  content: "";
+  pointer-events: none;
+  background: linear-gradient(
+    104deg,
+    transparent 32%,
+    rgb(255 255 255 / 0.2) 48%,
+    rgb(157 162 255 / 0.2) 55%,
+    transparent 70%
+  );
+  mix-blend-mode: screen;
+  transform: translate3d(-85%, 0, 0);
+  animation: fc-preview-flight-sheen var(--fc-flight-ms, 520ms)
+    cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+@keyframes fc-preview-flight-halo {
+  0% {
+    box-shadow: 0 0 0 0 rgb(126 138 255 / 0);
+  }
+  32% {
+    box-shadow:
+      0 26px 64px -20px rgb(91 108 255 / 0.5),
+      0 10px 26px -12px rgb(0 0 0 / 0.35);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgb(126 138 255 / 0);
+  }
+}
+
+@keyframes fc-preview-flight-sheen {
+  0% {
+    transform: translate3d(-85%, 0, 0);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  72% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(85%, 0, 0);
+    opacity: 0;
+  }
+}
+
 h1,
 h2,
 h3,

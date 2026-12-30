@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { ThemeReveal } from "@/components/effects/ThemeReveal";
 import { useAuth } from "@/components/providers/AuthProvider";
 import {
@@ -15,6 +15,8 @@ import { GithubIcon } from "@/components/ui/GithubIcon";
 import { livePromptModules } from "@/content/effects/prompt-modules";
 import { REPO_URL } from "@/lib/site-info";
 import { recordGrowth } from "@/lib/growth";
+import { beginSharedPreview } from "@/lib/shared-preview-transition";
+import { SCROLL_POSITION_SYNC } from "@/lib/scroll-state";
 import { setupPath } from "@/lib/mcp/setup";
 import { AccountMenu } from "./AccountMenu";
 import { CommandPalette } from "./CommandPalette";
@@ -53,10 +55,12 @@ function MoonIcon() {
 export function TopBar({
   compact = false,
   homeAction: returnToLibrary = false,
+  transitionSlug,
 }: {
   compact?: boolean;
   /** Workbench navigation. Keep the existing prop name for callers. */
   homeAction?: boolean;
+  transitionSlug?: string;
 }) {
   const { locale, toggleLocale, t } = useLocale();
   const { theme, setTheme } = useTheme();
@@ -64,7 +68,14 @@ export function TopBar({
   const pathname = usePathname();
   const SectionLink = pathname === "/" ? "a" : Link;
   const [scrolled, setScrolled] = useState(false);
-  const libraryReturn = returnToLibrary ? { scroll: false, onNavigate: prepareLibraryReturn } : {};
+  const libraryReturn = returnToLibrary
+    ? {
+        scroll: false,
+        onNavigate: () => {
+          prepareLibraryReturn();
+        },
+      }
+    : {};
   const actionHref = returnToLibrary ? "/effects" : `/effects/${FIRST_EFFECT}`;
   const actionLabel = returnToLibrary ? t.detail.back : t.nav.cta;
   const actionShortLabel = returnToLibrary ? t.nav.effects : t.effects.tune;
@@ -85,11 +96,18 @@ export function TopBar({
         ? "浅色模式"
         : "Light mode";
 
-  useEffect(() => {
-    const updateScrolled = () => setScrolled(window.scrollY > 4);
+  useLayoutEffect(() => {
+    const updateScrolled = () => {
+      const next = window.scrollY > 4;
+      setScrolled((current) => (current === next ? current : next));
+    };
     updateScrolled();
     window.addEventListener("scroll", updateScrolled, { passive: true });
-    return () => window.removeEventListener("scroll", updateScrolled);
+    window.addEventListener(SCROLL_POSITION_SYNC, updateScrolled);
+    return () => {
+      window.removeEventListener("scroll", updateScrolled);
+      window.removeEventListener(SCROLL_POSITION_SYNC, updateScrolled);
+    };
   }, [pathname]);
 
   return (
@@ -130,7 +148,12 @@ export function TopBar({
             <Link
               href="/effects"
               {...libraryReturn}
-              onClick={() => recordGrowth("cta_click", { target: "nav_effects" })}
+              onClick={() => {
+                if (returnToLibrary && transitionSlug) {
+                  beginSharedPreview(transitionSlug, undefined, "back");
+                }
+                recordGrowth("cta_click", { target: "nav_effects" });
+              }}
             >{t.nav.effects}</Link>
             <Link href={setupPath} className={styles.mcp} aria-label={t.nav.mcp}
               aria-current={pathname === setupPath ? "page" : undefined}
@@ -201,9 +224,14 @@ export function TopBar({
               {...libraryReturn}
               aria-label={returnToLibrary ? actionLabel : undefined}
               className={styles.cta}
-              onClick={() => recordGrowth("cta_click", returnToLibrary
-                ? { target: "browse_effects" }
-                : { target: "effect_card", slug: FIRST_EFFECT })}
+              onClick={() => {
+                if (returnToLibrary && transitionSlug) {
+                  beginSharedPreview(transitionSlug, undefined, "back");
+                }
+                recordGrowth("cta_click", returnToLibrary
+                  ? { target: "browse_effects" }
+                  : { target: "effect_card", slug: FIRST_EFFECT });
+              }}
             >
               <span className={styles.ctaText}>{actionLabel}</span>
               <span className={styles.ctaShort}>{actionShortLabel}</span>

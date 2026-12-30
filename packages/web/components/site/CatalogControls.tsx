@@ -161,13 +161,14 @@ function SortPicker({ value, labels, onChange }: {
 
 export type CatalogChanges = Partial<Record<"q" | "category" | "sort", string>>;
 
-export function CatalogControls({ results, searchContext, searchRef, gridRef, update, currentSlug }: {
+export function CatalogControls({ results, searchContext, searchRef, gridRef, update, currentSlug, className }: {
   results: typeof liveModules;
   searchContext: SearchContext;
   searchRef: RefObject<HTMLInputElement | null>;
   gridRef?: RefObject<HTMLDivElement | null>;
   update: (changes: CatalogChanges) => void;
   currentSlug?: string;
+  className?: string;
 }) {
   const { locale, t } = useLocale();
   const content = catalogCopy[locale];
@@ -193,7 +194,7 @@ export function CatalogControls({ results, searchContext, searchRef, gridRef, up
   }, [group, locale]);
 
   return (
-    <div className={styles.controls}>
+    <div className={className ? `${styles.controls} ${className}` : styles.controls}>
       <div
         id={currentSlug ? target : undefined}
         ref={categoriesRef}
