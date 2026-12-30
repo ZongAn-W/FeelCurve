@@ -89,7 +89,7 @@ export function SiteFooter() {
               <ul>
                 {effectGroups.map(({ id, label }) => (
                   <li key={id}>
-                    <Link href={id === "all" ? "/effects" : `/effects?category=${id}`}>
+                    <Link href={`/effects?category=${id}`}>
                       {label[locale]}
                     </Link>
                   </li>

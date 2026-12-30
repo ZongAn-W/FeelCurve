@@ -32,14 +32,10 @@
 
 .bar {
   display: flex;
-  height: 58px;
+  height: 56px;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-}
-
-.compact .bar {
-  height: 54px;
 }
 
 .left {
@@ -154,21 +150,36 @@
   background: var(--surface-subtle);
 }
 
-.cta {
-  display: inline-flex;
-  height: 32px;
-  align-items: center;
-  gap: 6px;
+.ctaSlot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
   margin-left: 4px;
-  border-radius: var(--radius-sm);
-  padding: 0 12px;
-  background: var(--primary);
-  color: var(--primary-fg);
   font-size: 12.5px;
   font-weight: 500;
   line-height: 1;
   white-space: nowrap;
-  box-shadow: var(--shadow-xs);
+}
+
+/* Reserve space outside the link so the other controls stay put. */
+.ctaSlot::before {
+  content: attr(data-alternate);
+  height: 0;
+  visibility: hidden;
+}
+
+.ctaSlot::before,
+.cta {
+  padding-inline: 8px;
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  border-radius: 6px;
+  background: var(--primary);
+  color: var(--primary-fg);
   transition: background-color 150ms ease;
 }
 
@@ -212,11 +223,13 @@
   .ctaShort {
     display: inline;
   }
+
+  .ctaSlot::before {
+    content: attr(data-alternate-short);
+  }
 }
 
 /* 21st-inspired compact navigation */
-.bar { height: 56px; }
-.compact .bar { height: 52px; }
 .left { gap: 26px; }
 .brand { gap: 8px; }
 .wordmark { font-size: 15px; font-weight: 650; }
@@ -229,12 +242,6 @@
   border-radius: 6px;
 }
 .iconBtn { width: 30px; }
-.cta {
-  height: 30px;
-  border-radius: 6px;
-  padding-inline: 12px;
-  box-shadow: none;
-}
 
 /* GitHub keeps its label but shares the quiet utility-button treatment. */
 .github {
@@ -268,8 +275,6 @@
   outline-offset: 2px;
 }
 
-@media (max-width: 640px) { .bar { height: 54px; } }
-
 @media (max-width: 640px) {
   .github {
     width: 30px;
@@ -289,7 +294,6 @@
   .bar { gap: 6px; }
   .actions { gap: 2px; }
   .login, .locale { padding-inline: 6px; }
-  .cta { padding-inline: 8px; }
 }
 
 .nav .mcp {

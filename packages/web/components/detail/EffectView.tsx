@@ -12,6 +12,7 @@ import { ReactionButtons } from "@/components/detail/ReactionButtons";
 import styles from "./EffectView.module.css";
 import { TopBar } from "@/components/site/TopBar";
 import { WorkbenchDirectory } from "@/components/site/WorkbenchDirectory";
+import { prepareLibraryReturn } from "@/components/site/catalogNavigation";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { getEffectModule } from "@/content/effects/registry";
 import {
@@ -280,7 +281,7 @@ function EffectWorkbench({
           className={styles.crumbs}
           aria-label={locale === "zh" ? "面包屑" : "Breadcrumb"}
         >
-          <Link href="/effects">{t.effects.label}</Link>
+          <Link href="/effects" scroll={false} onNavigate={prepareLibraryReturn}>{t.effects.label}</Link>
           <span aria-hidden>/</span>
           <span>{categoryLabel}</span>
           <span aria-hidden>/</span>

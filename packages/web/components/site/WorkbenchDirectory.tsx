@@ -6,7 +6,7 @@ import { liveModules } from "@/content/effects/registry";
 import { getCatalogResults, readCatalogParams } from "@/lib/effect-catalog";
 import { useUsageCounts } from "@/lib/prompt-copies";
 import { CatalogControls, type CatalogChanges } from "./CatalogControls";
-import { getSearchContext, takeCatalog, type CatalogFilters } from "./catalogNavigation";
+import { getSearchContext, registerWorkbench, takeCatalog, type CatalogFilters } from "./catalogNavigation";
 import { useLibraryLayout } from "./useLibraryLayout";
 import styles from "./EffectLibrary.module.css";
 
@@ -23,6 +23,25 @@ export const WorkbenchDirectory = memo(function WorkbenchDirectory({ slug }: { s
     const previous = takeCatalog(slug);
     if (previous) setFilters(previous);
   }, [slug]);
+
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    return registerWorkbench(() => {
+      const directory = list?.querySelector<HTMLElement>("[data-effect-directory]");
+      if (!directory?.clientHeight) return { slug, filters };
+      const current = directory.querySelector<HTMLElement>('[aria-current="page"]');
+      const top = directory.scrollTop;
+      if (current && current.offsetTop + current.offsetHeight > top &&
+          current.offsetTop < top + directory.clientHeight) return { slug, filters };
+
+      // Browsing another section need not change the demo. Follow the
+      // middle name if the current component has scrolled out of view.
+      const first = directory.firstElementChild as HTMLElement;
+      const index = Math.floor((top + directory.clientHeight / 2 - first.offsetTop) / first.offsetHeight);
+      const target = directory.children[index] as HTMLElement | undefined;
+      return { slug: target?.dataset.directoryLink ?? slug, filters };
+    });
+  }, [slug, filters, listRef]);
 
   function update(changes: CatalogChanges) {
     const next = readCatalogParams(new URLSearchParams({
