@@ -68,7 +68,8 @@ export function formatAnimatedNumber(
   if (!Number.isFinite(value)) return String(value);
 
   const safePrecision = Math.min(2, Math.max(0, Math.round(precision)));
-  const fixed = value.toFixed(safePrecision);
+  const rounded = value.toFixed(safePrecision);
+  const fixed = Number(rounded) === 0 ? rounded.replace(/^-/, "") : rounded;
   if (!separators) return fixed;
 
   const sign = fixed.startsWith("-") ? "-" : "";
@@ -81,12 +82,6 @@ export function formatAnimatedNumber(
   return `${sign}${grouped}${
     fraction ? `${C.formatting.decimalSeparator}${fraction}` : ""
   }`;
-}
-
-function prefersReducedMotion(): boolean {
-  if (typeof window === "undefined") return false;
-  if (typeof window.matchMedia !== "function") return false;
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 /* ------------------------------------------------------------------ */
@@ -194,15 +189,6 @@ export function useAnimatedNumber(
       const active = tweenRef.current;
       if (!active) return;
 
-      // A preference change mid-tween must settle on the next drawn frame.
-      if (prefersReducedMotion()) {
-        tweenRef.current = null;
-        frameRef.current = null;
-        displayedRef.current = active.to;
-        setDisplayed(active.to);
-        return;
-      }
-
       const elapsed = now - active.start;
       const progress =
         active.duration <= 0
@@ -212,7 +198,7 @@ export function useAnimatedNumber(
       const next =
         progress >= 1
           ? active.to
-          : active.from + (active.to - active.from) * eased;
+          : active.from * (1 - eased) + active.to * eased;
 
       displayedRef.current = next;
       setDisplayed(next);

@@ -797,6 +797,206 @@ export const effectCopy: Record<string, SearchCopy> = {
     zh: { title: "可撤销删除 动效演示与源码 | FeelCurve", description: "删除时条目滑出收起，点按撤销后在原位恢复。调节滑出距离和动画时长，查看组件源码与 AI 提示词。" },
     en: { title: "Undo Delete Demo and Source Code | FeelCurve", description: "Delete to slide out a row and collapse it, then undo to restore it in place. Adjust exit distance and duration, then explore the source code and AI prompt." },
   },
+  "folding-breadcrumb": {
+    zh: { title: "折叠面包屑 动效演示与源码 | FeelCurve", description: "点开省略号，选择上级目录让路径缩短。调节移动距离和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Folding Breadcrumb Demo and Source Code | FeelCurve", description: "Expand the hidden path and choose a parent to shorten it. Adjust travel and duration, then explore the source code and AI prompt." },
+  },
+  "date-range-picker": {
+    zh: { title: "日期区间选择 动效演示与源码 | FeelCurve", description: "依次点两个日期，色带连起首尾。调节圆角半径和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Date Range Picker Demo and Source Code | FeelCurve", description: "Pick two dates to connect them with a band. Adjust corner radius and duration, then explore the source code and AI prompt." },
+  },
+  "time-adjuster": {
+    zh: { title: "时分微调器 动效演示与源码 | FeelCurve", description: "点按箭头，时分数字分别滚动。调节移动距离和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Time Adjuster Demo and Source Code | FeelCurve", description: "Tap an arrow to roll hours or minutes independently. Adjust travel and duration, then explore the source code and AI prompt." },
+  },
+  "file-dropzone": {
+    zh: { title: "文件拖放区 动效演示与源码 | FeelCurve", description: "拖入文件或点按添加示例，文件名浮入列表。调节上浮距离和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "File Drop Zone Demo and Source Code | FeelCurve", description: "Drop a file or tap to add a sample and reveal its name. Adjust lift and duration, then explore the source code and AI prompt." },
+  },
+  "status-badges": {
+    zh: { title: "状态徽标切换 动效演示与源码 | FeelCurve", description: "点选徽标，状态点和下一步提示一起切换。调节标记直径和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Status Badges Demo and Source Code | FeelCurve", description: "Choose a badge to change the dot and next action. Adjust marker diameter and duration, then explore the source code and AI prompt." },
+  },
+  "sortable-table": {
+    zh: { title: "表格排序换位 动效演示与源码 | FeelCurve", description: "点列表头，整行滑到新的排名。调节圆角半径和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Sortable Table Demo and Source Code | FeelCurve", description: "Press a column heading to slide rows into rank order. Adjust corner radius and duration, then explore the source code and AI prompt." },
+  },
+  "folder-tree": {
+    zh: { title: "文件目录树 动效演示与源码 | FeelCurve", description: "展开目录，点选文件让高亮移到对应行。调节移动距离和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Folder Tree Demo and Source Code | FeelCurve", description: "Open a folder and select a file to move the highlight. Adjust travel and duration, then explore the source code and AI prompt." },
+  },
+  "split-resizer": {
+    zh: { title: "双栏宽度调节 动效演示与源码 | FeelCurve", description: "拖动分隔线，左右两栏同步伸缩。调节线条粗细和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Split Resizer Demo and Source Code | FeelCurve", description: "Drag the divider to resize both panes. Adjust line width and duration, then explore the source code and AI prompt." },
+  },
+  "shortcut-recorder": {
+    zh: { title: "快捷键录制 动效演示与源码 | FeelCurve", description: "聚焦录制框，按下组合键让键帽依次出现。调节移动距离和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Shortcut Recorder Demo and Source Code | FeelCurve", description: "Focus the recorder and press a chord to reveal keycaps. Adjust travel and duration, then explore the source code and AI prompt." },
+  },
+  "split-save": {
+    zh: { title: "分区保存按钮 动效演示与源码 | FeelCurve", description: "点主键保存，展开箭头选择另存方式。调节移动距离和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Split Save Button Demo and Source Code | FeelCurve", description: "Save directly or open the arrow menu for other options. Adjust travel and duration, then explore the source code and AI prompt." },
+  },
+  "period-bars": {
+    zh: { title: "周期柱状图 动效演示与源码 | FeelCurve", description: "切换周期，柱高和合计一起更新。调节柱高上限和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Period Bars Demo and Source Code | FeelCurve", description: "Switch periods to resize the bars and update the total. Adjust maximum height and duration, then explore the source code and AI prompt." },
+  },
+  "command-palette": {
+    zh: { title: "多状态命令面板 动效演示与源码 | FeelCurve", description: "输入关键词筛选命令，用方向键移动高亮并回车执行。调节移动距离和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Command Palette Demo and Source Code | FeelCurve", description: "Filter commands and use arrow keys and Enter to run one. Adjust travel and duration, then explore the source code and AI prompt." },
+  },
+  "light-pad": {
+    zh: { title: "色温亮度盘 动效演示与源码 | FeelCurve", description: "在色盘上拖动，横向调色温，纵向调亮度。调节标记直径和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Light Pad Demo and Source Code | FeelCurve", description: "Drag across the pad for warmth and vertically for brightness. Adjust marker diameter and duration, then explore the source code and AI prompt." },
+  },
+  "revision-diff": {
+    zh: { title: "修订对比 动效演示与源码 | FeelCurve", description: "切换对比方式，删改文字从行内排到两侧。调节栏间距和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Revision Diff Demo and Source Code | FeelCurve", description: "Switch views to move inline edits into separate columns. Adjust column gap and duration, then explore the source code and AI prompt." },
+  },
+  "gantt-schedule": {
+    zh: { title: "甘特排期图 动效演示与源码 | FeelCurve", description: "选择任务条，条形展开并显示起止日期。调节圆角半径和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Gantt Schedule Demo and Source Code | FeelCurve", description: "Pick a task bar to emphasize it and read its dates. Adjust corner radius and duration, then explore the source code and AI prompt." },
+  },
+  "comment-feed": {
+    zh: { title: "批注跟进 动效演示与源码 | FeelCurve", description: "输入批注并回车，新消息从下方浮入。调节上浮距离和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Comment Feed Demo and Source Code | FeelCurve", description: "Type a comment and press Enter to bring it in from below. Adjust lift and duration, then explore the source code and AI prompt." },
+  },
+  "radar-profile": {
+    zh: { title: "四维雷达图 动效演示与源码 | FeelCurve", description: "切换样本，四个顶点沿各自的轴移动。调节线条粗细和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Radar Profile Demo and Source Code | FeelCurve", description: "Change samples to move four vertices along their axes. Adjust line width and duration, then explore the source code and AI prompt." },
+  },
+  "waveform-seek": {
+    zh: { title: "波形定位播放 动效演示与源码 | FeelCurve", description: "点播放让波形逐段亮起，拖动可跳转。调节柱高上限和循环时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Waveform Seek Demo and Source Code | FeelCurve", description: "Play to light the waveform in sequence or drag to seek. Adjust maximum height and cycle duration, then explore the source code and AI prompt." },
+  },
+  "multi-select-menu": {
+    zh: { title: "多选下拉框 动效演示与源码 | FeelCurve", description: "展开选单，勾选多项让汇总数字更新。调节上浮距离和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Multi-Select Menu Demo and Source Code | FeelCurve", description: "Open the list and check several items to update the count. Adjust lift and duration, then explore the source code and AI prompt." },
+  },
+  "event-timeline": {
+    zh: { title: "日程时间线 动效演示与源码 | FeelCurve", description: "点时间节点，进度线延伸到对应记录。调节标记直径和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Event Timeline Demo and Source Code | FeelCurve", description: "Pick a time to extend the line to that event. Adjust marker diameter and duration, then explore the source code and AI prompt." },
+  },
+  "uptime-history": {
+    zh: { title: "设备运行记录 动效演示与源码 | FeelCurve", description: "切换设备，再点日期柱查看在线率。调节柱高上限和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Uptime History Demo and Source Code | FeelCurve", description: "Switch devices and select a daily bar to inspect uptime. Adjust maximum height and duration, then explore the source code and AI prompt." },
+  },
+  "page-jump": {
+    zh: { title: "快速跳页 动效演示与源码 | FeelCurve", description: "输入页码并确认，页标滑到新位置。调节标记直径和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Page Jump Demo and Source Code | FeelCurve", description: "Enter a page number to slide the marker into place. Adjust marker diameter and duration, then explore the source code and AI prompt." },
+  },
+  "transfer-list": {
+    zh: { title: "双栏移选器 动效演示与源码 | FeelCurve", description: "选中条目并点箭头，条目移到另一栏。调节栏间距和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Transfer List Demo and Source Code | FeelCurve", description: "Select rows and use the arrow to move them across. Adjust column gap and duration, then explore the source code and AI prompt." },
+  },
+  "gallery-lightbox": {
+    zh: { title: "相册灯箱 动效演示与源码 | FeelCurve", description: "点缩略图打开灯箱，切换照片后再点图放大。调节放大比例和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Gallery Lightbox Demo and Source Code | FeelCurve", description: "Open a thumbnail, browse the gallery, and tap to zoom. Adjust zoom and duration, then explore the source code and AI prompt." },
+  },
+  "rating-distribution": {
+    zh: { title: "星级分布 动效演示与源码 | FeelCurve", description: "点一档星级突出对应条形，再点恢复总览。调节线条粗细和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Rating Distribution Demo and Source Code | FeelCurve", description: "Select a rating to emphasize its bar and tap again for totals. Adjust line width and duration, then explore the source code and AI prompt." },
+  },
+  "avatar-group": {
+    zh: { title: "协作头像组 动效演示与源码 | FeelCurve", description: "点头像或按方向键，当前成员浮起并显示分工。调节重叠宽度和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Avatar Group Demo and Source Code | FeelCurve", description: "Choose an avatar or use arrow keys to raise it and reveal the role. Adjust overlap and duration, then explore the source code and AI prompt." },
+  },
+  "reply-thread": {
+    zh: { title: "嵌套回复树 动效演示与源码 | FeelCurve", description: "展开子回复，再输入文字把回复挂到原文下。调节移动距离和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Reply Thread Demo and Source Code | FeelCurve", description: "Expand a thread and add a reply beneath its parent. Adjust travel and duration, then explore the source code and AI prompt." },
+  },
+  "unit-converter": {
+    zh: { title: "双向单位换算 动效演示与源码 | FeelCurve", description: "编辑任一侧长度，另一侧的结果随之跳动。调节上浮距离和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Unit Converter Demo and Source Code | FeelCurve", description: "Edit either length to animate the converted result. Adjust lift and duration, then explore the source code and AI prompt." },
+  },
+  "multi-step-form": {
+    zh: { title: "多步骤表单 动效演示与源码 | FeelCurve", description: "逐步选择偏好，前进和返回时内容反向滑动。调节移动距离和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Multi-Step Form Demo and Source Code | FeelCurve", description: "Choose preferences and slide in opposite directions on forward and back. Adjust travel and duration, then explore the source code and AI prompt." },
+  },
+  "permission-matrix": {
+    zh: { title: "权限矩阵 动效演示与源码 | FeelCurve", description: "逐格勾选或整列切换，统计数字同步变化。调节标记直径和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Permission Matrix Demo and Source Code | FeelCurve", description: "Toggle a cell or an entire column to update the total. Adjust marker diameter and duration, then explore the source code and AI prompt." },
+  },
+  "storage-quota": {
+    zh: { title: "分段存储配额 动效演示与源码 | FeelCurve", description: "点容量图例，对应色段抬起并显示占用。调节上浮距离和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Storage Quota Demo and Source Code | FeelCurve", description: "Pick a legend item to lift its segment and show usage. Adjust lift and duration, then explore the source code and AI prompt." },
+  },
+  "highlight-search": {
+    zh: { title: "文内高亮检索 动效演示与源码 | FeelCurve", description: "输入关键词，匹配文字逐处亮起。调节上浮距离和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Highlight Search Demo and Source Code | FeelCurve", description: "Type a query to illuminate matching phrases. Adjust lift and duration, then explore the source code and AI prompt." },
+  },
+  "empty-library": {
+    zh: { title: "空档案引导 动效演示与源码 | FeelCurve", description: "载入示例，空文件夹展开成两份档案。调节移动距离和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Empty Library Demo and Source Code | FeelCurve", description: "Load samples to unfold an empty folder into two records. Adjust travel and duration, then explore the source code and AI prompt." },
+  },
+  "scene-presets": {
+    zh: { title: "场景联动开关 动效演示与源码 | FeelCurve", description: "选择场景联动开关，手动修改后显示自定义。调节移动距离和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Scene Presets Demo and Source Code | FeelCurve", description: "Choose a scene to change switches together and edit one to customize. Adjust travel and duration, then explore the source code and AI prompt." },
+  },
+  "composition-grid": {
+    zh: { title: "画幅构图参考板 动效演示与源码 | FeelCurve", description: "切换画幅和网格，辅助线滑到新的构图位置。调节线条粗细和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Composition Grid Demo and Source Code | FeelCurve", description: "Switch ratios and grids to slide guides into place. Adjust line width and duration, then explore the source code and AI prompt." },
+  },
+  "edge-dock": {
+    zh: { title: "靠边悬浮键 动效演示与源码 | FeelCurve", description: "横拖悬浮键，松手后滑到最近一侧。调节边缘留白和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Edge Dock Demo and Source Code | FeelCurve", description: "Drag sideways and release to dock at the nearer edge. Adjust edge inset and duration, then explore the source code and AI prompt." },
+  },
+  "extend-create": {
+    zh: { title: "伸展新建键 动效演示与源码 | FeelCurve", description: "先点加号展开文字，再点一次新增条目。调节展开宽度和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Extend to Create Demo and Source Code | FeelCurve", description: "Expand the plus label and press again to add an item. Adjust expanded width and duration, then explore the source code and AI prompt." },
+  },
+  "view-flip": {
+    zh: { title: "视图翻面键 动效演示与源码 | FeelCurve", description: "点翻面键，内容在列表和网格之间换位。调节圆角半径和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "View Flip Demo and Source Code | FeelCurve", description: "Flip the control to rearrange a list into a grid. Adjust corner radius and duration, then explore the source code and AI prompt." },
+  },
+  "hold-to-like": {
+    zh: { title: "长按连赞 动效演示与源码 | FeelCurve", description: "按住爱心连续加赞，松手停在当前数。调节连赞间隔和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Hold to Like Demo and Source Code | FeelCurve", description: "Hold the heart to add likes and release to stop. Adjust repeat interval and duration, then explore the source code and AI prompt." },
+  },
+  "aperture-control": {
+    zh: { title: "镜头光圈 动效演示与源码 | FeelCurve", description: "拖动光圈刻度，叶片转动并改变进光孔径。调节旋转角度和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Lens Aperture Demo and Source Code | FeelCurve", description: "Slide the aperture scale to rotate blades and resize the opening. Adjust rotation and duration, then explore the source code and AI prompt." },
+  },
+  "capsule-dispenser": {
+    zh: { title: "扭蛋出球 动效演示与源码 | FeelCurve", description: "转动手柄，彩球从出口落下。调节移动距离和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Capsule Dispenser Demo and Source Code | FeelCurve", description: "Turn the handle to drop a capsule from the chute. Adjust travel and duration, then explore the source code and AI prompt." },
+  },
+  "sunrise-clock": {
+    zh: { title: "日出时钟 动效演示与源码 | FeelCurve", description: "向上拖动升起太阳，让时钟走到正午。调节移动距离和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Sunrise Clock Demo and Source Code | FeelCurve", description: "Drag upward to raise the sun and advance to noon. Adjust travel and duration, then explore the source code and AI prompt." },
+  },
+  "hourglass-flip": {
+    zh: { title: "翻转沙漏 动效演示与源码 | FeelCurve", description: "点按翻转沙漏，沙粒从上半部流到下半部。调节线条粗细和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Hourglass Flip Demo and Source Code | FeelCurve", description: "Flip the glass to pour sand from top to bottom. Adjust line width and duration, then explore the source code and AI prompt." },
+  },
+  "radar-sweep": {
+    zh: { title: "雷达扫描 动效演示与源码 | FeelCurve", description: "点按暂停扫描，光束经过目标时亮点增强。调节光束角度和循环时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Radar Sweep Demo and Source Code | FeelCurve", description: "Tap to pause the sweep that lights each target as it passes. Adjust beam angle and cycle duration, then explore the source code and AI prompt." },
+  },
+  "paper-shredder": {
+    zh: { title: "碎纸机删除 动效演示与源码 | FeelCurve", description: "点删除让纸页滑入槽口，纸条从下方落下。调节纸条数量和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Paper Shredder Demo and Source Code | FeelCurve", description: "Press delete to feed the sheet in and drop strips below. Adjust strip count and duration, then explore the source code and AI prompt." },
+  },
+  "balloon-combo": {
+    zh: { title: "气球连击 动效演示与源码 | FeelCurve", description: "连点充气，第 3 下气球爆开彩带。调节散开半径和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Balloon Combo Demo and Source Code | FeelCurve", description: "Inflate with each tap and burst into ribbons on the third. Adjust burst radius and duration, then explore the source code and AI prompt." },
+  },
+  "mute-memory": {
+    zh: { title: "静音记忆滑杆 动效演示与源码 | FeelCurve", description: "调节音量后静音，再点恢复上次音量。调节线条粗细和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Volume Memory Demo and Source Code | FeelCurve", description: "Set the volume, mute it, and tap again to restore it. Adjust line width and duration, then explore the source code and AI prompt." },
+  },
+  "decibel-meter": {
+    zh: { title: "分贝指针表 动效演示与源码 | FeelCurve", description: "拖动增益，指针摆入红区后亮起峰值灯。调节表盘角度和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Decibel Meter Demo and Source Code | FeelCurve", description: "Slide the gain to swing the needle and light the peak warning. Adjust dial arc and duration, then explore the source code and AI prompt." },
+  },
+  "gaze-tracking": {
+    zh: { title: "目光追踪 动效演示与源码 | FeelCurve", description: "移动指针，两只眼睛跟随目标，移出后回正。调节追踪半径和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Gaze Tracking Demo and Source Code | FeelCurve", description: "Move the pointer to direct both eyes and leave to recenter. Adjust tracking radius and duration, then explore the source code and AI prompt." },
+  },
+  "type-pressure": {
+    zh: { title: "字面受压 动效演示与源码 | FeelCurve", description: "沿文字移动，靠近指针的字被压扁。调节压缩幅度和动画时长，查看组件源码与 AI 提示词。" },
+    en: { title: "Type Pressure Demo and Source Code | FeelCurve", description: "Move along the line to compress letters near the pointer. Adjust compression and duration, then explore the source code and AI prompt." },
+  },
   "bulk-action-bar": {
     zh: { title: "多选批量操作栏 动效演示与源码 | FeelCurve", description: "选中条目后操作栏升起，清空选择后落下。调节上浮距离和动画时长，查看组件源码与 AI 提示词。" },
     en: { title: "Bulk Action Bar Demo and Source Code | FeelCurve", description: "Select rows to raise an action bar and clear the selection to lower it. Adjust rise distance and duration, then explore the source code and AI prompt." },

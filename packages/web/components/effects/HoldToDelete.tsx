@@ -207,14 +207,19 @@ export function HoldToDelete({
       setStatus("idle");
       setRingOffset(FULL, null);
     }
-  }, [deleted, resetMs, clearRetreatTimer, setRingOffset, stopRaf]);
+  }, [deleted, holdMs, clearRetreatTimer, setRingOffset, stopRaf]);
 
   useEffect(() => {
     const onVisibility = () => {
       if (document.visibilityState === "hidden") cancelRef.current();
     };
     document.addEventListener("visibilitychange", onVisibility);
-    return () => document.removeEventListener("visibilitychange", onVisibility);
+    const onWindowBlur = () => cancelRef.current();
+    window.addEventListener("blur", onWindowBlur);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("blur", onWindowBlur);
+    };
   }, []);
 
   useEffect(
@@ -316,7 +321,8 @@ export function HoldToDelete({
       data-state={state}
       data-demo="hold-to-delete"
       aria-label={accessibleName}
-      className={`relative inline-flex select-none items-center justify-center gap-[10px] rounded-[14px] border bg-transparent px-4 text-[13px] font-medium outline-none transition-[background-color,border-color,color] duration-200 focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[#c9f45a] ${className}`}
+      aria-disabled={deleted}
+      className={`relative inline-flex select-none items-center justify-center gap-[10px] rounded-[14px] border bg-transparent px-4 text-[13px] font-medium outline-none transition-[background-color,border-color,color] duration-200 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[#c9f45a] ${className}`}
       style={{
         width: HOLD.button.width,
         height: HOLD.button.height,
@@ -338,15 +344,14 @@ export function HoldToDelete({
     >
       <svg
         aria-hidden="true"
-        className="pointer-events-none absolute"
+        className="pointer-events-none absolute transition-opacity duration-[160ms] ease-linear motion-reduce:transition-none"
         style={{
-          left: -HOLD.ring.outset,
-          top: -HOLD.ring.outset,
+          left: -HOLD.ring.outset - 1,
+          top: -HOLD.ring.outset - 1,
           width: ringBox.width,
           maxWidth: "none",
           height: ringBox.height,
           opacity: deleted ? 0 : 1,
-          transition: "opacity 160ms linear",
         }}
         viewBox={`0 0 ${ringBox.width} ${ringBox.height}`}
       >

@@ -21,7 +21,10 @@ test("distinguishes transitive files, aliases, external packages and local type 
     return sourceDependencies(livePromptModules.find(m => m.spec.slug === slug)!.spec);
   }
   const magnetic = get("magnetic-button");
-  assert.deepEqual(magnetic.direct, ["content/effects/magnetic-button/constants.ts"]);
+  assert.deepEqual(magnetic.direct, [
+    "content/effects/magnetic-button/constants.ts",
+    "lib/use-reduced-motion.ts",
+  ]);
   assert.deepEqual(magnetic.packages, ["motion", "react"]);
   assert.ok(magnetic.alias);
   const scroll = get("scroll-card-stack");
@@ -37,7 +40,10 @@ test("distinguishes transitive files, aliases, external packages and local type 
   assert.deepEqual(drag.packages, ["react"]);
   assert.equal(drag.alias, false);
   assert.deepEqual(get("theme-reveal").packages, ["react", "react-dom"]);
-  assert.deepEqual(get("submit-button").direct, ["content/effects/submit-button/constants.ts"]);
+  assert.deepEqual(get("submit-button").direct, [
+    "content/effects/submit-button/constants.ts",
+    "lib/use-reduced-motion.ts",
+  ]);
   assert.equal(get("submit-button").localeType, true);
   assert.equal(get("toast-exit").stageLight, true);
   assert.deepEqual(runtimeImports(`

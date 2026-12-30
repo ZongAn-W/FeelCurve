@@ -44,6 +44,20 @@ test("the catalog groups every live effect once under a useful browsing category
       "click-ripple",
       "bookmark-toggle",
       "password-visibility",
+      "split-save",
+      "light-pad",
+      "waveform-seek",
+      "permission-matrix",
+      "scene-presets",
+      "edge-dock",
+      "extend-create",
+      "view-flip",
+      "aperture-control",
+      "capsule-dispenser",
+      "sunrise-clock",
+      "paper-shredder",
+      "mute-memory",
+      "decibel-meter",
     ],
     text: [
       "staggered-text", "animated-number", "digit-roller", "text-scramble", "drag-stepper",
@@ -70,6 +84,14 @@ test("the catalog groups every live effect once under a useful browsing category
       "text-repulsion",
       "text-wave",
       "number-stepper",
+      "time-adjuster",
+      "shortcut-recorder",
+      "command-palette",
+      "revision-diff",
+      "page-jump",
+      "unit-converter",
+      "highlight-search",
+      "type-pressure",
     ],
     feedback: [
       "skeleton-shimmer", "stagger-list", "toast-exit", "like-burst",
@@ -83,6 +105,22 @@ test("the catalog groups every live effect once under a useful browsing category
       "skeleton-to-content",
       "undo-delete",
       "bulk-action-bar",
+      "file-dropzone",
+      "status-badges",
+      "sortable-table",
+      "period-bars",
+      "gantt-schedule",
+      "comment-feed",
+      "radar-profile",
+      "event-timeline",
+      "uptime-history",
+      "rating-distribution",
+      "reply-thread",
+      "storage-quota",
+      "hold-to-like",
+      "hourglass-flip",
+      "radar-sweep",
+      "balloon-combo",
     ],
     layout: [
       "spotlight-card",
@@ -149,6 +187,18 @@ test("the catalog groups every live effect once under a useful browsing category
       "vinyl-player",
       "hover-zoom",
       "page-slide",
+      "folding-breadcrumb",
+      "date-range-picker",
+      "folder-tree",
+      "split-resizer",
+      "multi-select-menu",
+      "transfer-list",
+      "gallery-lightbox",
+      "avatar-group",
+      "multi-step-form",
+      "empty-library",
+      "composition-grid",
+      "gaze-tracking",
     ],
     scroll: [
       "scroll-text-reveal",
@@ -172,7 +222,7 @@ test("the catalog groups every live effect once under a useful browsing category
     ],
   };
 
-  assert.equal(liveModules.length, 150);
+  assert.equal(liveModules.length, 200);
   assert.deepEqual(
     effectGroups.map(({ id }) => id),
     ["all", "buttons", "text", "feedback", "layout", "scroll"],
@@ -338,4 +388,10 @@ test("every published effect has searchable Chinese and English scenarios", () =
       assert.ok(filterEffectModules([{ spec }], term, "all").length, term);
     }
   }
+});
+
+test("the fourth Xiaxia collection is searchable in both languages", () => {
+  const batch = slugs(filterEffectModules(liveModules, "夏夏第四批", "all"));
+  assert.equal(batch.length, 50);
+  assert.deepEqual(slugs(filterEffectModules(liveModules, "Xiaxia 4", "all")), batch);
 });

@@ -10,10 +10,22 @@ type Interaction = Pick<
   params: [NumberParam, NumberParam];
   geometry: Localized;
   boundary: Localized;
-  input: "scroll" | "drag" | "playback" | "button";
+  input: keyof typeof access;
 };
 
 const access = {
+  repeat: {
+    zh: "按住空格或回车连续累加，松开、失焦或按 Escape 都停止计时，卸载后清除定时器。",
+    en: "Hold Space or Enter to repeat. Stop on release, blur, or Escape and clear the timer on unmount.",
+  },
+  field: {
+    zh: "控件有可访问名称和清晰的焦点环，Tab 可进入和离开，键盘输入后结果同步更新。",
+    en: "Name each control, show its focus ring, allow Tab to enter and leave, and update results after keyboard input.",
+  },
+  range: {
+    zh: "滑杆有可访问名称，Tab 聚焦后用方向键微调，读屏可获取当前值。",
+    en: "Name the slider, support arrow keys after Tab focus, and expose the current value to screen readers.",
+  },
   scroll: {
     zh: "滚动区可用 Tab 聚焦，方向键能滚动，到达边界时允许页面继续滚动。",
     en: "Give the scroll region a name and a tab stop. Allow arrow keys to scroll and let the page scroll at either boundary.",

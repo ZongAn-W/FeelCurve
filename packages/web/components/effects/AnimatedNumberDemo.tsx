@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { AnimatedNumber } from "@/components/effects/AnimatedNumber";
 import { ANIMATED_NUMBER } from "@/content/effects/animated-number/constants";
 import {
@@ -43,7 +44,9 @@ export function AnimatedNumberDemo({
   const [nonFinite, setNonFinite] = useState(false);
 
   const previewRun = preview ? preview.play + preview.replay : 0;
-  const lastPreviewRunRef = useRef(0);
+  const reduced = useReducedMotion();
+  const previewPaused = preview && (!preview.visible || reduced);
+  const [priming, setPriming] = useState(false);
 
   // Without preview the first paint is static and the counter counts up on mount.
   // With preview it keeps the readable final value until the first visible play.
@@ -52,17 +55,20 @@ export function AnimatedNumberDemo({
       setValue(C.demo.base);
       return;
     }
-    if (previewRun === 0 || !preview.visible) {
+    if (previewRun === 0 || previewPaused) {
+      setPriming(false);
       setValue(C.demo.base);
       return;
     }
-    if (lastPreviewRunRef.current === previewRun) return;
-    lastPreviewRunRef.current = previewRun;
+    setPriming(true);
     setValue(0);
-    const timer = window.setTimeout(() => setValue(C.demo.base), 40);
+    const timer = window.setTimeout(() => {
+      setPriming(false);
+      setValue(C.demo.base);
+    }, 40);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [previewRun, preview?.visible]);
+  }, [previewRun, previewPaused]);
 
   const zh = locale === "zh";
   const nextDelta = C.demo.deltas[deltaIndex];
@@ -148,7 +154,7 @@ export function AnimatedNumberDemo({
           </span>
           <AnimatedNumber
             value={value}
-            duration={duration}
+            duration={priming || previewPaused ? 0 : duration}
             precision={precision}
             separators={separators}
             adaptiveDuration={adaptiveDuration}

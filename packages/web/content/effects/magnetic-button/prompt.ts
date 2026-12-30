@@ -43,10 +43,10 @@ function readValues(params: Params): MagneticValues {
 
 function specLines(p: MagneticValues, lang: Locale): string[] {
   const peak = formatNumber(B.peakScale, 3);
-  const glowEn = p.glow
+  const glowEn = p.glow && p.pull > 0
     ? `- Glow: a fixed ${B.glow.diameter}px radial gradient \`${B.glow.color}\` moved inside the button via \`transform\` (never repainting \`background\` per frame); opacity springs to ${B.glow.fieldOpacity} × (1 − t) while approaching inside the field, 1 while hovering the button, and 0 on pointerleave.`
     : "- Glow: none. Do not add a glow layer.";
-  const glowZh = p.glow
+  const glowZh = p.glow && p.pull > 0
     ? `- 光晕：按钮内放一个固定 ${B.glow.diameter}px 径向渐变 \`${B.glow.color}\` 图层，仅用 \`transform\` 跟随指针移动（不逐帧改写 \`background\`）；指针在磁场靠近时 opacity 平滑升至 ${B.glow.fieldOpacity} × (1 − t)，悬停按钮本体时升至 1，离开磁场弹回 0。`
     : "- 光晕：不要做。";
 

@@ -1,7 +1,8 @@
 "use client";
 
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import type { Locale } from "@/lib/i18n";
 import { SUBMIT } from "@/content/effects/submit-button/constants";
 
@@ -13,6 +14,7 @@ type SubmitRound = {
   bounceMs: number;
   successMs: number;
   simulateError: boolean;
+  breathe: boolean;
 };
 
 export type SubmitButtonProps = {
@@ -65,18 +67,22 @@ export function SubmitButton({
     bounceMs,
     successMs,
     simulateError,
+    breathe,
   });
-  const propsRef = useRef<SubmitRound>({
-    shrinkMs,
-    checkMs,
-    bounceMs,
-    successMs,
-    simulateError,
-  });
-  propsRef.current = { shrinkMs, checkMs, bounceMs, successMs, simulateError };
+  const settle = useCallback(() => {
+    const result = round.current.simulateError ? "error" : "success";
+    phaseRef.current = result;
+    setPhase(result);
+    settled.current?.(result);
+  }, []);
 
+  const skipLoading = instant && (phase === "shrinking" || phase === "loading");
   useEffect(() => {
     if (phase === "idle") return;
+    if (skipLoading) {
+      if (phaseRef.current === phase) settle();
+      return;
+    }
     let delay = 0;
     if (phase === "shrinking") {
       delay = round.current.shrinkMs;
@@ -93,10 +99,7 @@ export function SubmitButton({
         phaseRef.current = "loading";
         setPhase("loading");
       } else if (phase === "loading") {
-        const result = round.current.simulateError ? "error" : "success";
-        phaseRef.current = result;
-        setPhase(result);
-        settled.current?.(result);
+        settle();
       } else {
         phaseRef.current = "idle";
         setPhase("idle");
@@ -109,22 +112,18 @@ export function SubmitButton({
         timer.current = null;
       }
     };
-  }, [phase]);
+  }, [phase, skipLoading, settle]);
 
   const run = useCallback(() => {
     if (phaseRef.current !== "idle") return;
-    round.current = { ...propsRef.current };
-    const next: SubmitRound = round.current;
+    round.current = { shrinkMs, checkMs, bounceMs, successMs, simulateError, breathe };
     if (instant) {
-      const result = next.simulateError ? "error" : "success";
-      phaseRef.current = result;
-      setPhase(result);
-      settled.current?.(result);
+      settle();
       return;
     }
     phaseRef.current = "shrinking";
     setPhase("shrinking");
-  }, [instant]);
+  }, [instant, shrinkMs, checkMs, bounceMs, successMs, simulateError, breathe, settle]);
 
   const frozen = round.current;
 
@@ -168,7 +167,8 @@ export function SubmitButton({
       type="button"
       tabIndex={0}
       onClick={run}
-      aria-busy={phase === "loading"}
+      aria-busy={phase === "shrinking" || phase === "loading"}
+      aria-disabled={phase !== "idle"}
       aria-label={locale === "en" ? "Submit form" : "提交表单"}
       data-phase={phase}
       className={`relative inline-flex select-none items-center justify-center overflow-hidden border outline-none focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[#C9F45A] ${className}`}
@@ -184,7 +184,7 @@ export function SubmitButton({
       }}
       animate={{
         ...colors,
-        scale: phase === "success" ? [...SUBMIT.success.scale] : 1,
+        scale: phase === "success" && !instant ? [...SUBMIT.success.scale] : 1,
       }}
       transition={
         instant
@@ -224,18 +224,18 @@ export function SubmitButton({
         {label}
       </motion.span>
 
-      {phase === "loading" ? (
+      {phase === "loading" && !instant ? (
         <motion.span
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 flex items-center justify-center"
           initial={{ opacity: 0 }}
           animate={
-            breathe
+            frozen.breathe
               ? { opacity: [1, SUBMIT.breathe.opacityLow, 1], scale: [1, SUBMIT.breathe.scale, 1] }
               : { opacity: 1, scale: 1 }
           }
           transition={
-            breathe
+            frozen.breathe
               ? { duration: SUBMIT.breathe.ms / 1000, repeat: Infinity, ease: "easeInOut" }
               : { duration: 0.12 }
           }

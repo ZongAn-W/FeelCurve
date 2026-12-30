@@ -1,10 +1,9 @@
 "use client";
 
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 import {
   motion,
   useMotionTemplate,
-  useMotionValue,
-  useReducedMotion,
   useSpring,
 } from "motion/react";
 import { useEffect, useRef, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
@@ -15,7 +14,7 @@ export type SpotlightCardProps = {
   title: ReactNode;
   description?: string;
   footer?: ReactNode;
-  /** diameter of the spotlight, in px */
+  /** radius of the spotlight, in px */
   spotlightSize?: number;
   /** alpha of the spotlight color, 0–1 */
   intensity?: number;
@@ -64,22 +63,22 @@ export function SpotlightCard({
   const hoveredRef = useRef(false);
   const reduced = useReducedMotion();
 
-  const mx = useMotionValue<string>("50%");
-  const my = useMotionValue<string>("50%");
+  const mx = useSpring(50, CARD.glowSpring);
+  const my = useSpring(50, CARD.glowSpring);
   const glowOpacity = useSpring(0, CARD.glowSpring);
   const rotateX = useSpring(0, CARD.spring);
   const rotateY = useSpring(0, CARD.spring);
   const cardScale = useSpring(1, CARD.spring);
 
   const glowColor = `rgba(var(--demo-spot-rgb, ${CARD.spotlightRgb}), ${intensity})`;
-  const glowBackground = useMotionTemplate`radial-gradient(${spotlightSize}px circle at ${mx} ${my}, ${glowColor}, transparent 65%)`;
-  const borderBackground = useMotionTemplate`radial-gradient(${spotlightSize}px circle at ${mx} ${my}, var(--demo-green-line, ${CARD.borderGlow}), transparent 70%)`;
+  const glowBackground = useMotionTemplate`radial-gradient(${spotlightSize}px circle at ${mx}% ${my}%, ${glowColor}, transparent 65%)`;
+  const borderBackground = useMotionTemplate`radial-gradient(${spotlightSize}px circle at ${mx}% ${my}%, var(--demo-green-line, ${CARD.borderGlow}), transparent 70%)`;
 
   useEffect(() => {
     if (reduced) {
       // Reduced motion keeps a static, centered glow and no tilt / scale.
-      mx.jump("50%");
-      my.jump("50%");
+      mx.jump(50);
+      my.jump(50);
       glowOpacity.jump(1);
       rotateX.jump(0);
       rotateY.jump(0);
@@ -92,14 +91,19 @@ export function SpotlightCard({
     glowOpacity.jump(hoveredRef.current ? 1 : 0);
   }, [cardScale, glowOpacity, mx, my, reduced, rotateX, rotateY]);
 
-  function track(event: ReactPointerEvent<HTMLDivElement>) {
+  function track(event: ReactPointerEvent<HTMLDivElement>, immediate = false) {
     if (reduced) return;
     const rect = hostRef.current?.getBoundingClientRect();
     if (!rect) return;
     const point = spotlightPosition(event.clientX, event.clientY, rect);
     if (!point) return;
-    mx.set(`${point.x}%`);
-    my.set(`${point.y}%`);
+    if (immediate) {
+      mx.jump(point.x);
+      my.jump(point.y);
+    } else {
+      mx.set(point.x);
+      my.set(point.y);
+    }
     if (event.pointerType !== "touch") {
       rotateY.set(((point.x - 50) / 50) * tilt);
       rotateX.set(((50 - point.y) / 50) * tilt);
@@ -110,7 +114,7 @@ export function SpotlightCard({
     hoveredRef.current = true;
     if (reduced) return;
     glowOpacity.set(1);
-    track(event);
+    track(event, true);
     if (event.pointerType !== "touch") cardScale.set(scale);
   };
 
@@ -118,7 +122,7 @@ export function SpotlightCard({
     hoveredRef.current = true;
     if (reduced) return;
     // Position on the very first press frame, before any movement arrives.
-    track(event);
+    track(event, true);
     glowOpacity.set(1);
     if (event.pointerType !== "touch") cardScale.set(scale);
   };
@@ -207,7 +211,7 @@ export function SpotlightCard({
 
         <div
           className="relative z-10 flex h-full flex-col justify-between"
-          style={{ transform: `translateZ(${contentDepth}px)` }}
+          style={{ transform: `translateZ(${contentDepth}px)`, transformStyle: "preserve-3d" }}
         >
           {eyebrow && (
             <div className="relative z-10 flex items-center justify-between">

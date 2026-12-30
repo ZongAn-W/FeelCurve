@@ -568,6 +568,43 @@ test('all-time range starts at the recorded collection day for a brand-new datab
   assert.deepEqual(allTrends.reasons, []);
 });
 
+test('fixed ranges start at the recorded collection day instead of hiding collected days', async (t) => {
+  const today = beijingDay(Date.now());
+  const { db, admin } = await fixture(t);
+  const startDay = today - 2;
+  await markCollectionStart(db, startDay);
+  await addPage(db, startDay, 'first-visitor');
+  await addPage(db, today, 'first-visitor');
+
+  const week = await admin.overview({ range: '7d' });
+  assert.equal(week.range.fromDay, startDay);
+  assert.equal(week.range.days, 3);
+  assert.equal(week.metrics.pv, 2);
+  assert.equal(week.metrics.uv, 1);
+  assert.equal(week.metrics.completeness, 'complete');
+  assert.deepEqual(week.metrics.reasons, []);
+  assert.equal(week.previous, null);
+
+  const trends = await admin.trends({ range: '7d' });
+  assert.equal(trends.range.fromDay, today - 6);
+  assert.equal(trends.buckets.length, 7);
+  assert.deepEqual(trends.buckets.slice(0, 4).map((bucket) => bucket.status), ['uncollected', 'uncollected', 'uncollected', 'uncollected']);
+  assert.deepEqual(trends.buckets.slice(4).map((bucket) => bucket.status), ['collected', 'collected', 'partial']);
+  assert.deepEqual(trends.buckets.slice(4).map((bucket) => bucket.pv), [1, 0, 1]);
+  assert.deepEqual(trends.buckets.slice(4).map((bucket) => bucket.uv), [1, 0, 1]);
+
+  const before = await admin.overview({ from: dayString(startDay - 2), to: dayString(startDay - 1) });
+  assert.equal(before.metrics.pv, null);
+  assert.equal(before.metrics.uv, null);
+  assert.ok(before.metrics.reasons.includes('uncollected'));
+
+  const trendsBefore = await admin.trends({ from: dayString(startDay - 2), to: dayString(startDay - 1), granularity: 'day' });
+  assert.equal(trendsBefore.buckets.length, 2);
+  assert.ok(trendsBefore.buckets.every((bucket) => bucket.status === 'uncollected' && bucket.pv === null));
+  assert.equal(trendsBefore.totals.pv, null);
+  assert.ok(trendsBefore.reasons.includes('uncollected'));
+});
+
 test('all-time range is unavailable when no trusted collection start exists', async (t) => {
   const today = beijingDay(Date.now());
   const { db, admin } = await fixture(t);
