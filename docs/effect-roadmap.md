@@ -1,6 +1,6 @@
 # FeelCurve 动效候选清单
 
-效果库已收录 **100 个动效**。夏夏的三批引入共新增 25 个独立动效，含原排期的 6 项。第三至第十批原排期 34 个候选，本轮完成 21 个，还剩 **13 个**；另引入 29 个同主题扩展，全部完成后预计有 **113 个**。另有 **62 个备选**，暂未排期。实际收录情况见[动效注册表](../packages/web/content/effects/registry.ts)。
+效果库已收录 **150 个动效**。第三至第十批表格中的候选均已收录。[第 101 至 150 个动效](effects-101-150.md)包括原排期的 14 项和备选池的 36 项。备选池还剩 **26 项**。实际收录情况见[动效注册表](../packages/web/content/effects/registry.ts)。
 
 优先选调一个参数就能看出差异、能在效果库卡片里操作、也能用到真实产品里的动效。各批次按交互主题组织，网站上的浏览分组可以单独调整。
 
@@ -12,12 +12,12 @@
 | --- | --- | --- |
 | [第三批](#batch-3) | 触摸手势与布局变化 | 弹性底部抽屉（已收录）、列表拖拽排序（已收录）、卡片展开详情（已收录）、手风琴展开（已收录）、弹性轮播（已收录） |
 | [第四批](#batch-4) | 业务操作反馈 | 复制成功变形（已收录）、文件上传进度（已收录）、输入错误抖动（已收录）、购物车飞入（已收录）、图片对比滑块（已收录） |
-| [第五批](#batch-5) | 创意视觉组件 | 液态融合菜单（已收录）、全息镭射卡片（已收录）、流光边框按钮（已收录）、扇形扑克牌、展开式通知胶囊（已收录） |
+| [第五批](#batch-5) | 创意视觉组件 | 液态融合菜单（已收录）、全息镭射卡片（已收录）、流光边框按钮（已收录）、扇形扑克牌（已收录）、展开式通知胶囊（已收录） |
 | [第六批](#batch-6) | 动态背景 | 流体渐变背景（已收录）、极光背景（已收录）、粒子连线背景（已收录）、鼠标聚光网格（已收录）、水波扰动背景（已收录） |
 | [第七批](#batch-7) | 产品交互组件 | 弹性滑块（已收录）、滑动确认按钮（已收录）、自适应导航下拉菜单（已收录）、验证码输入框（已收录）、标签输入与删除（已收录） |
-| [第八批](#batch-8) | 文字与图片特效 | 文字粒子聚散（已收录）、可变字体跟随（已收录）、无限文字跑马灯、鼠标图片拖尾、图片像素消散 |
-| [第九批](#batch-9) | 空间与物理交互 | 3D 环形画廊、悬挂工牌、弹性绳索、物理碰撞气泡、弹性果冻方块 |
-| [第十批](#batch-10) | 高级布局与转场 | Bento 网格展开、纵向滚动转横向画廊、滚动路径绘制、遮罩页面转场、看板跨列拖拽 |
+| [第八批](#batch-8) | 文字与图片特效 | 文字粒子聚散（已收录）、可变字体跟随（已收录）、无限文字跑马灯（已收录）、鼠标图片拖尾（已收录）、图片像素消散（已收录） |
+| [第九批](#batch-9) | 空间与物理交互 | 3D 环形画廊（已收录）、悬挂工牌（已收录）、弹性绳索（已收录）、物理碰撞气泡（已收录）、弹性果冻方块（已收录） |
+| [第十批](#batch-10) | 高级布局与转场 | Bento 网格展开（已收录）、纵向滚动转横向画廊（已收录）、滚动路径绘制（已收录）、遮罩页面转场（已收录）、看板跨列拖拽（已收录） |
 
 **优先试做的 7 个组件**可以按用途分成三组。
 
@@ -83,7 +83,7 @@
 
 <a id="batch-3"></a>
 
-## 第三批 · 触摸手势与布局变化（累计目标 54 个）
+## 第三批 · 触摸手势与布局变化（已收录）
 
 | 动效与建议路径名 | 触发方式与效果 | 建议调节项 | 实现思路与难度 | 重点验收 |
 | --- | --- | --- | --- | --- |
@@ -95,7 +95,7 @@
 
 <a id="batch-4"></a>
 
-## 第四批 · 业务操作反馈（累计目标 58 个）
+## 第四批 · 业务操作反馈（已收录）
 
 | 动效与建议路径名 | 触发方式与效果 | 建议调节项 | 实现思路与难度 | 重点验收 |
 | --- | --- | --- | --- | --- |
@@ -107,19 +107,19 @@
 
 <a id="batch-5"></a>
 
-## 第五批 · 创意视觉组件（累计目标 61 个）
+## 第五批 · 创意视觉组件（已收录）
 
 | 动效与建议路径名 | 触发方式与效果 | 建议调节项 | 实现思路与难度 | 重点验收 |
 | --- | --- | --- | --- | --- |
 | 液态融合菜单（已收录）<br>Gooey Menu<br>`gooey-menu` | 点按主按钮，子按钮向外分离，连接处先拉伸再断开 | 粘连强度、展开距离、弹性、延迟 | SVG 模糊与颜色矩阵（中） | 滤镜只影响底形，图标保持清晰，收起后子项不可聚焦 |
 | 全息镭射卡片（已收录）<br>Holographic Card<br>`holographic-card` | 横移指针，彩色反光扫过卡面，圆章反向转动 | 反光强度、过渡时长 | React 与 CSS | 从左侧移到右侧，彩色反光越过圆章，离开后回到 50% 中点。 |
 | 流光边框按钮（已收录）<br>Moving Border Button<br>`moving-border-button` | 悬停、聚焦或点按时，一束光沿边框绕行 | 流动速度、光带长度、发光强度 | 锥形渐变、CSS 遮罩（低） | 不同宽高下光带不越过边框，完整绕行一周没有接缝 |
-| 扇形扑克牌<br>Card Fan<br>`card-fan` | 悬停或点按牌堆，多张牌绕共同支点展开 | 展开角度、间距、旋转中心、弹性 | 旋转原点、错落过渡（中） | 两端卡牌在窄屏仍可点按，收起后牌序不变 |
+| 扇形扑克牌（已收录）<br>Card Fan<br>`card-fan` | 点按牌堆，五张牌绕底部支点展开或收拢 | 展开角度、动画时长 | [组件源码](../packages/web/components/effects/CardFan.tsx) | 保持中间的牌竖直，收起后不改变牌序 |
 | 展开式通知胶囊（已收录）<br>Expandable Status Pill<br>`expandable-status-pill` | 点开未读胶囊，逐条查看消息，已读后数量递减 | 展开宽度、过渡时长 | React 与 CSS | 展开后读完第 1 条，未读数从 3 变 2，收起再展开仍为 2。 |
 
 <a id="batch-6"></a>
 
-## 第六批 · 动态背景（累计目标 66 个）
+## 第六批 · 动态背景（已收录）
 
 | 动效与建议路径名 | 触发方式与效果 | 建议调节项 | 实现思路与难度 | 重点验收 |
 | --- | --- | --- | --- | --- |
@@ -131,7 +131,7 @@
 
 <a id="batch-7"></a>
 
-## 第七批 · 产品交互组件（累计目标 69 个）
+## 第七批 · 产品交互组件（已收录）
 
 | 动效与建议路径名 | 触发方式与效果 | 建议调节项 | 实现思路与难度 | 重点验收 |
 | --- | --- | --- | --- | --- |
@@ -143,39 +143,39 @@
 
 <a id="batch-8"></a>
 
-## 第八批 · 文字与图片特效（累计目标 74 个）
+## 第八批 · 文字与图片特效（已收录）
 
 | 动效与建议路径名 | 触发方式与效果 | 建议调节项 | 实现思路与难度 | 重点验收 |
 | --- | --- | --- | --- | --- |
 | 文字粒子聚散（已收录）<br>Particle Text<br>`particle-text` | 粒子聚成字形，指针或触点掠过时散开再归位 | 粒子密度、排斥力、回归速度 | Canvas 字形采样、粒子插值（高） | 字体加载后重新采样，读屏只读一遍原文 |
 | 可变字体跟随（已收录）<br>Variable Font Hover<br>`variable-font-hover` | 移动指针或拖动触点，邻近字符逐渐变粗或变宽 | 影响半径、字重、字宽、过渡速度 | 可变字体轴、距离插值（中） | 先检查字体支持的轴与取值范围，字形变化不挤动相邻行 |
-| 无限文字跑马灯<br>Infinite Marquee<br>`infinite-marquee` | 文字无缝循环，滚动时加速，悬停减速，点按可暂停 | 速度、方向、间距、减速比例 | 重复轨道、宽度测量（中） | 切换语言后接缝不跳动，重复文本不被读屏重复朗读 |
-| 鼠标图片拖尾<br>Image Trail<br>`image-trail` | 移动指针或拖动触点，图片沿路径依次出现再缩小消失 | 图片间距、旋转、存活时间 | 距离采样、复用图片节点（中） | 快速移动时限制同时显示的图片数，停止后全部退场 |
-| 图片像素消散<br>Pixel Dissolve<br>`pixel-dissolve` | 点按图片将其打散为像素块，再次点按重新聚合 | 像素大小、扩散方向、随机度 | Canvas 图像采样、固定随机种子（高） | 中途反向不重排像素，聚合后恢复清晰原图 |
+| 无限文字跑马灯（已收录）<br>Infinite Marquee<br>`infinite-marquee` | 文字循环向左移动，点按暂停或继续 | 词间距、单圈时长 | [组件源码](../packages/web/components/effects/InfiniteMarquee.tsx) | 只向读屏软件提供一组文字，暂停后保留当前位置 |
+| 鼠标图片拖尾（已收录）<br>Image Trail<br>`image-trail` | 划过画面时，沿途留下的照片依次缩小消失 | 采样间距、动画时长 | [组件源码](../packages/web/components/effects/ImageTrail.tsx) | 指针停下后清除尾迹，保留静止的封面 |
+| 图片像素消散（已收录）<br>Pixel Dissolve<br>`pixel-dissolve` | 点按图片让像素块散开，再点一次拼回原图 | 扩散距离、动画时长 | [组件源码](../packages/web/components/effects/PixelDissolve.tsx) | 中途反向沿原路径返回，拼合后不留缝隙 |
 
 <a id="batch-9"></a>
 
-## 第九批 · 空间与物理交互（累计目标 79 个）
+## 第九批 · 空间与物理交互（已收录）
 
 | 动效与建议路径名 | 触发方式与效果 | 建议调节项 | 实现思路与难度 | 重点验收 |
 | --- | --- | --- | --- | --- |
-| 3D 环形画廊<br>3D Ring Gallery<br>`ring-gallery` | 横向拖动图片环，松手后旋转减速并对齐正面图片 | 半径、透视距离、惯性、间距 | CSS 3D 变换、角速度积分（高） | 跨过一整圈不跳帧，方向键可选中每张图片 |
-| 悬挂工牌<br>Hanging Badge<br>`hanging-badge` | 拖动工牌后松手，挂绳牵引工牌摆动并旋转 | 绳长、重力、质量、阻力 | 绳段约束、固定时间步长（高） | 固定端不漂移，绳长有上限，松手后摆幅逐渐减小 |
-| 弹性绳索<br>Spring Rope<br>`spring-rope` | 拖动两端固定的绳索，松手后往复振荡 | 刚度、阻尼、质量、张力 | 弹簧质点、SVG 曲线（中） | 两端保持固定，连续拖动可打断回弹 |
-| 物理碰撞气泡<br>Bubble Collisions<br>`bubble-collisions` | 拖动一个气泡挤开周围气泡，松手后重新排列 | 重力、碰撞弹性、摩擦力 | 圆形碰撞检测、边界约束（高） | 调整容器尺寸后气泡仍在边界内，重叠时能分离 |
-| 弹性果冻方块<br>Jelly Block<br>`jelly-block` | 点按或拖动方块，受力时挤压拉伸，松手后恢复 | 形变程度、刚度、阻尼 | 弹簧插值、双轴缩放（中） | 连续点按不中断跟手反馈，静止后回到初始尺寸 |
+| 3D 环形画廊（已收录）<br>3D Ring Gallery<br>`ring-gallery` | 横拖图片环，松手后最近的图片转到正面 | 环绕半径、动画时长 | [组件源码](../packages/web/components/effects/RingGallery.tsx) | 左右键每次转一格，跨过首尾时保持旋转方向 |
+| 悬挂工牌（已收录）<br>Hanging Badge<br>`hanging-badge` | 横拖工牌再松手，工牌绕挂点来回摆动 | 摆角上限、动画时长 | [组件源码](../packages/web/components/effects/HangingBadge.tsx) | 挂点固定，摆动过程中绳长不变 |
+| 弹性绳索（已收录）<br>Spring Rope<br>`spring-rope` | 上下拉动绳结，松手后绳索往复振荡 | 拉伸上限、动画时长 | [组件源码](../packages/web/components/effects/SpringRope.tsx) | 再次拖动立即中止上次回弹，最终绳结回到中线 |
+| 物理碰撞气泡（已收录）<br>Bubble Collisions<br>`bubble-collisions` | 拖动中央气泡，周围气泡被挤开后再归位 | 气泡半径、动画时长 | [组件源码](../packages/web/components/effects/BubbleCollisions.tsx) | 限制圆心的移动范围，所有气泡都留在边框内 |
+| 弹性果冻方块（已收录）<br>Jelly Block<br>`jelly-block` | 点按方块，横向撑开后回弹到原来的形状 | 压缩幅度、动画时长 | [组件源码](../packages/web/components/effects/JellyBlock.tsx) | 连续触发时重播一次，静止时两轴缩放均为 1 |
 
 <a id="batch-10"></a>
 
-## 第十批 · 高级布局与转场（累计目标 84 个）
+## 第十批 · 高级布局与转场（已收录）
 
 | 动效与建议路径名 | 触发方式与效果 | 建议调节项 | 实现思路与难度 | 重点验收 |
 | --- | --- | --- | --- | --- |
-| Bento 网格展开<br>Expandable Bento Grid<br>`expandable-bento-grid` | 点按放大一个区块，周围区块同步重新排列 | 展开比例、布局速度、间距、弹性 | CSS Grid、FLIP 布局动画（高） | 窄屏切为单列仍能收起，快速切换无重叠 |
-| 纵向滚动转横向画廊<br>Horizontal Scroll Gallery<br>`horizontal-scroll-gallery` | 纵向滚动进入画廊时固定画面，继续滚动横向浏览 | 横向行程、滚动倍率、间距 | sticky 定位、滚动进度映射（中） | 首尾完整可见，反向可还原，到边界后页面继续滚动 |
-| 滚动路径绘制<br>Scroll Path Drawing<br>`scroll-path-drawing` | 滚动时沿 SVG 路径逐步描线，回滚时擦除 | 线宽、行程、起始位置 | 路径长度、描边偏移（低） | 任意路径长度下都能准确画到终点，反向滚动可复现 |
-| 遮罩页面转场<br>Page Wipe<br>`page-wipe` | 点按切换演示页面，遮罩覆盖后换页再揭开 | 方向、覆盖时间、停留时间 | 裁切路径、过渡状态管理（中） | 加载慢时不露空白，返回后可聚焦目标内容 |
-| 看板跨列拖拽<br>Kanban Drag and Drop<br>`kanban-drag-drop` | 拖动任务跨列，目标列预留落点，松手后补位 | 抬升高度、让位速度、边缘滚动速度、回弹 | 指针捕获、碰撞检测、布局动画（高） | 空列可接收任务，取消时恢复原位，触屏和键盘均可跨列 |
+| Bento 网格展开（已收录）<br>Expandable Bento Grid<br>`expandable-bento-grid` | 点按区块放大所在行列，再点一次还原 | 展开权重、动画时长 | [组件源码](../packages/web/components/effects/ExpandableBentoGrid.tsx) | 只允许一个区块展开，其他区块仍可直接选择 |
+| 纵向滚动转横向画廊（已收录）<br>Horizontal Scroll Gallery<br>`horizontal-scroll-gallery` | 纵向滚动时，三张风景图依次从右侧移入 | 画面间距、滚动行程 | [组件源码](../packages/web/components/effects/HorizontalScrollGallery.tsx) | 在两端完整显示首图和尾图，回滚时按原路返回 |
+| 滚动路径绘制（已收录）<br>Scroll Path Drawing<br>`scroll-path-drawing` | 滚动时沿曲线描线，回滚时逐段擦除 | 线宽、滚动行程 | [组件源码](../packages/web/components/effects/ScrollPathDrawing.tsx) | 滚到一半时恰好描出半条路径 |
+| 遮罩页面转场（已收录）<br>Page Wipe<br>`page-wipe` | 点按换页，色块遮住画面后向另一侧退场 | 遮罩停留、动画时长 | [组件源码](../packages/web/components/effects/PageWipe.tsx) | 只在完全遮住画面时换页，过渡中忽略重复点击 |
+| 看板跨列拖拽（已收录）<br>Kanban Drag and Drop<br>`kanban-drag-drop` | 拖动任务跨过中线，松手后任务落入另一列 | 抬升距离、动画时长 | [组件源码](../packages/web/components/effects/KanbanDragDrop.tsx) | 按 Escape 或取消指针时回原列，键盘可直接切换列 |
 
 <a id="expansion"></a>
 
@@ -193,102 +193,63 @@
 | 布局与空间 | 弹性底部抽屉 `spring-bottom-sheet`、手风琴展开 `accordion`、弹性轮播 `spring-carousel`、购物车飞入 `fly-to-cart`、流体渐变背景 `mesh-gradient`、极光背景 `aurora-background`、粒子连线背景 `particle-network`、鼠标聚光网格 `spotlight-grid`、水波扰动背景 `ripple-distortion`、自适应导航下拉菜单 `adaptive-dropdown`、弹性标签指示条 `elastic-tabs`、环形进度 `radial-progress`、贴纸卷角 `corner-peel`、左滑删除行 `swipe-to-delete`、指针粒子拖尾 `cursor-trail`、点击翻面卡片 `flip-card-reveal`、彩纸爆发 `confetti-burst`、步骤条推进 `progress-steps`、弹性跟随提示 `spring-tooltip`、筛选重排卡片墙 `masonry-filter`、套餐单选卡片 `animated-plan-cards`、渐进清晰图片 `progressive-image-blur`、伸展图文面板 `expanding-panels`、浮动标签输入框 `floating-label-input` |
 | 滚动叙事 | 滚动进度线 `scroll-progress-line`、滚动速度倾斜 `scroll-velocity-skew`、滚动驱动横向画廊 `scroll-gallery-drift`、滚动开幕帘 `scroll-curtain-reveal`、滚动数字步骤 `scroll-number-steps`、波浪路径进度 `scroll-squiggle-progress` |
 
+## 第二轮扩展（已收录，共 50 个）
+
+[完整清单、组件规格与验收记录](effects-101-150.md)覆盖原排期的 14 项和备选池的 36 项。
+
 <a id="reserve"></a>
 
-## 备选池（62 个）
+## 备选池（26 个）
 
 按用途归类，选入批次后把对应条目移到上方，并补充技术方案、移动端操作和验收重点。
 
-### 按钮与微交互（6 个）
+### 卡片与空间交互（2 个）
 
 | 动效与建议路径名 | 操作和反馈 | 建议调节项 |
 | --- | --- | --- |
-| 图标形态切换<br>Icon Morph<br>`icon-morph` | 点按后菜单线条连续变形成关闭图标 | 旋转角度、线条间距、变形时长 |
-| 订阅铃铛<br>Notification Bell<br>`notification-bell` | 订阅后铃铛摇动，声波扩散并出现通知圆点 | 摇摆角度、次数、衰减 |
-| 发送纸飞机<br>Paper Plane Send<br>`paper-plane-send` | 点按发送，纸飞机沿曲线飞出后复位 | 飞行距离、路径弧度、旋转、速度 |
-| 液体填充按钮<br>Wave Fill Button<br>`wave-fill-button` | 悬停或聚焦时波浪从底部上升并填满按钮 | 波幅、波长、上升速度 |
-| 点击水波纹<br>Click Ripple<br>`click-ripple` | 从实际点击位置扩散圆形波纹 | 半径、透明度、时长 |
-| 收藏书签<br>Bookmark Toggle<br>`bookmark-toggle` | 书签下压、填色并弹回 | 下压距离、填色时长、弹性 |
-
-### 卡片与空间交互（6 个）
-
-| 动效与建议路径名 | 操作和反馈 | 建议调节项 |
-| --- | --- | --- |
-| 卡片拆解<br>Exploded Card<br>`exploded-card` | 悬停或点按后，卡片内各层向不同方向分离 | 层间距、角度、深度、延迟 |
 | 卡片折角<br>Page Curl<br>`page-curl` | 指针或触点靠近角落时，卡片像纸张一样卷起 | 卷曲范围、阴影、折叠角度 |
-| 卡片悬浮跟随<br>Floating Drag Card<br>`floating-drag-card` | 拖动整张卡片时产生倾斜，停止后仍会短暂摆动 | 跟随强度、倾斜角度、阻尼 |
-| 卡片洗牌<br>Card Shuffle<br>`card-shuffle` | 点按牌堆，多张卡片交叉移动后改变顺序 | 洗牌范围、旋转、时长、随机程度 |
 | 3D 翻转卡片<br>3D Flip Card<br>`flip-card` | 点按后绕轴翻转到背面 | 转轴、透视距离、时长 |
-| 共享元素切换<br>Shared Element Transition<br>`shared-element-transition` | 同一元素在两个布局位置之间移动 | 路径弧度、弹性、淡入时间 |
 
-### 文字与排版（12 个）
+### 文字与排版（7 个）
 
 | 动效与建议路径名 | 操作和反馈 | 建议调节项 |
 | --- | --- | --- |
-| 文字液态变形<br>Liquid Text Morph<br>`liquid-text-morph` | 两组文字通过模糊与融合连续切换 | 融合程度、模糊、停留时间 |
-| 文字路径环绕<br>Text on a Path<br>`text-on-path` | 文字沿圆形或曲线路径持续运动 | 路径半径、速度、方向、字距 |
-| 文字重力掉落<br>Falling Letters<br>`falling-letters` | 点按后字符依次掉落、碰撞并堆积 | 重力、弹力、摩擦力、初速度 |
 | 荧光笔划线<br>Marker Highlight<br>`marker-highlight` | 手绘感色块从左向右划过文字 | 笔触粗细、角度、速度、颜色 |
 | 字符翻牌器<br>Split-Flap Display<br>`split-flap-display` | 字符像机械站牌一样上下翻动切换 | 翻动速度、随机次数、间隔 |
 | 链接下划线跟随<br>Directional Underline<br>`directional-underline` | 下划线从指针进入链接的一侧展开 | 方向、粗细、时长、缓动 |
 | 打字机循环<br>Typewriter Loop<br>`typewriter-loop` | 输入、停顿、删除，再切到下一句 | 打字速度、删除速度、停顿时间 |
 | 文字纵向翻转<br>Vertical Text Flip<br>`vertical-text-flip` | 整组关键词沿竖直方向翻页替换 | 翻转角度、间隔、透视距离 |
-| 鼠标文字排斥<br>Text Repulsion<br>`text-repulsion` | 字符避开指针，随后回到原位 | 影响半径、位移、阻尼 |
 | 遮罩文字揭示<br>Masked Text Reveal<br>`masked-text-reveal` | 文字从裁切区域下方升起 | 位移、时长、分行延迟 |
-| 文字波浪<br>Text Wave<br>`text-wave` | 指针经过时相邻字符依次起伏 | 波幅、波长、速度 |
 | 渐变流光文字<br>Text Shimmer<br>`text-shimmer` | 一束高光沿字形扫过 | 亮带宽度、速度、间隔 |
 
-### 背景与指针特效（7 个）
+### 背景与指针特效（3 个）
 
 | 动效与建议路径名 | 操作和反馈 | 建议调节项 |
 | --- | --- | --- |
-| 星轨穿梭<br>Starfield Warp<br>`starfield-warp` | 星点从画面中心向外飞出并拉长 | 速度、数量、拖尾、景深 |
-| 漂浮光斑<br>Floating Bokeh<br>`floating-bokeh` | 不同景深的柔和光点缓慢漂浮 | 数量、模糊、速度、尺寸 |
 | 动态噪点纹理<br>Animated Grain<br>`animated-grain` | 胶片颗粒随时间轻微变化 | 颗粒大小、密度、刷新频率 |
-| 流动等高线<br>Animated Contours<br>`animated-contours` | 多条曲线像地形等高线一样连续变化 | 线条密度、振幅、变化速度 |
-| 交互粒子漩涡<br>Particle Vortex<br>`particle-vortex` | 粒子围绕触点旋转、聚拢、扩散 | 吸引力、旋转速度、半径、阻尼 |
 | 鼠标拖尾<br>Pointer Trail<br>`pointer-trail` | 多个圆点以不同延迟跟随指针 | 数量、间距、衰减 |
 | 弹性自定义光标<br>Spring Cursor<br>`spring-cursor` | 指针进入可操作区域时改变尺寸和形状 | 尺寸、形变幅度、阻尼 |
 
-### 导航与菜单（5 个）
+### 导航与菜单（2 个）
 
 | 动效与建议路径名 | 操作和反馈 | 建议调节项 |
 | --- | --- | --- |
-| 折叠侧边栏<br>Collapsible Sidebar<br>`collapsible-sidebar` | 收起为图标模式，内容区域同步扩展 | 展开宽度、收起速度、文字延迟 |
-| 底部导航凸起<br>Raised Tab Bar<br>`raised-tab-bar` | 选中图标上抬，底部曲线跟随移动 | 抬升高度、凹槽宽度、弹性 |
 | 全屏菜单展开<br>Fullscreen Menu<br>`fullscreen-menu` | 点按展开整屏菜单，链接依次出现 | 展开方向、遮罩路径、错落时间 |
-| 悬浮操作栏<br>Floating Toolbar<br>`floating-toolbar` | 选中文字或内容后在附近浮现工具栏 | 偏移、出现速度、缩放、延迟 |
 | 返回顶部按钮<br>Back to Top<br>`back-to-top` | 滚过指定距离后出现，点按回到顶部 | 触发距离、回滚速度、出现方式 |
 
-### 表单与输入（3 个）
+### 图片与媒体（3 个）
 
 | 动效与建议路径名 | 操作和反馈 | 建议调节项 |
 | --- | --- | --- |
-| 数字步进器<br>Number Stepper<br>`number-stepper` | 点按加减时数字滚动，按钮同步反馈 | 滚动距离、回弹、连按速度 |
-| 密码显示切换<br>Password Visibility Toggle<br>`password-visibility` | 点按眼睛图标，示例内容在明文与圆点间切换 | 图标变形、切换速度、延迟 |
-| 星级评分<br>Star Rating<br>`star-rating` | 指针划过时星星依次填色、放大并回弹 | 错落间隔、放大倍率、回弹 |
-
-### 图片与媒体（6 个）
-
-| 动效与建议路径名 | 操作和反馈 | 建议调节项 |
-| --- | --- | --- |
-| 图片百叶窗切换<br>Image Blinds<br>`image-blinds` | 图片拆成条带，依次翻转到下一张 | 分片数量、方向、错落间隔 |
 | 图片形变转场<br>Image Warp<br>`image-warp` | 两张图片通过局部扭曲和位移连续切换 | 扭曲强度、速度、方向 |
 | 图片加载揭幕<br>Image Curtain<br>`image-curtain` | 色块先覆盖图片，加载完成后向另一侧退场 | 方向、覆盖速度、延迟 |
 | 图片磁性网格<br>Magnetic Image Grid<br>`magnetic-image-grid` | 指针靠近时图片放大，挤开相邻图片 | 影响范围、放大比例、间隙 |
-| 黑胶唱片播放器<br>Vinyl Player<br>`vinyl-player` | 切换播放状态时唱片逐渐加速或停下，唱臂同步移动 | 转速、加速度、减速度、唱臂角度 |
-| 图片悬停变焦<br>Hover Zoom<br>`hover-zoom` | 整张图片在固定容器内放大，焦点跟随指针 | 倍率、跟随速度、复位时长 |
 
-### 页面转场与滚动叙事（6 个）
+### 页面转场与滚动叙事（1 个）
 
 | 动效与建议路径名 | 操作和反馈 | 建议调节项 |
 | --- | --- | --- |
-| 滚动分镜切换<br>Scroll Story<br>`scroll-story` | 文字分段变化，配图同步切换 | 固定距离、切换阈值、过渡速度 |
 | 像素页面转场<br>Pixel Page Transition<br>`pixel-page-transition` | 页面按小方块随机消失并重组 | 网格密度、随机程度、延迟 |
-| 双向推入转场<br>Page Slide<br>`page-slide` | 当前页面滑出，下一页面从另一侧进入 | 位移、时长、缩放、方向 |
-| 滚动景深模糊<br>Scroll Focus<br>`scroll-focus` | 靠近视口中心的内容变清晰，远离时逐渐模糊 | 模糊程度、焦点范围、缩放 |
-| 滚动缩小标题栏<br>Collapsing Header<br>`collapsing-header` | 大标题随滚动缩小并移动到顶部导航栏 | 标题字号、位置、触发距离 |
-| 滚动进度环<br>Reading Progress Ring<br>`reading-progress-ring` | 沿圆形路径显示阅读进度 | 线宽、起始角度、跟随速度 |
 
 ### 物理模拟与趣味交互（4 个）
 
@@ -299,7 +260,7 @@
 | 天平摆动<br>Balance Scale<br>`balance-scale` | 增减物体后，天平两侧倾斜并逐渐稳定 | 重量、支点、阻尼 |
 | 橡皮筋拉伸<br>Rubber Band<br>`rubber-band` | 拖动控制点改变轮廓，松手后恢复 | 拉伸上限、弹性、恢复速度 |
 
-### 复杂业务组件（7 个）
+### 复杂业务组件（4 个）
 
 | 动效与建议路径名 | 操作和反馈 | 建议调节项 |
 | --- | --- | --- |
@@ -307,9 +268,6 @@
 | 聊天消息流<br>Chat Stream<br>`chat-stream` | 消息气泡依次入场，输入状态切换，新消息平滑滚入 | 入场距离、气泡间隔、滚动时长 |
 | 多状态命令面板<br>Command Palette<br>`command-palette` | 搜索、选择、进入子菜单和返回时连续过渡 | 面板高度、切换方向、过渡时长 |
 | 邮件侧滑操作<br>Swipe Actions<br>`swipe-actions` | 侧滑露出归档和删除选项，继续拖动触发确认 | 操作区宽度、触发距离、回弹 |
-| 加载完成过渡<br>Skeleton to Content<br>`skeleton-to-content` | 骨架屏与真实内容平滑交接并保持原布局 | 淡入时长、重叠时间、错落延迟 |
-| 可撤销删除<br>Undo Delete<br>`undo-delete` | 删除后条目收起，撤销时从原位置恢复 | 收起时长、撤销时限、恢复弹性 |
-| 多选批量操作栏<br>Bulk Action Bar<br>`bulk-action-bar` | 选中内容后底部工具栏浮现，数量变化同步反馈 | 抬升距离、出现时长、数量回弹 |
 
 ## 相近组件怎么选
 

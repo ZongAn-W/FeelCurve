@@ -198,6 +198,106 @@ import { buildExpandingPanelsPrompt } from "./expanding-panels/prompt";
 import { expandingPanelsSpec } from "./expanding-panels/spec";
 import { buildFloatingLabelInputPrompt } from "./floating-label-input/prompt";
 import { floatingLabelInputSpec } from "./floating-label-input/spec";
+import { buildCardFanPrompt } from "./card-fan/prompt";
+import { cardFanSpec } from "./card-fan/spec";
+import { buildInfiniteMarqueePrompt } from "./infinite-marquee/prompt";
+import { infiniteMarqueeSpec } from "./infinite-marquee/spec";
+import { buildImageTrailPrompt } from "./image-trail/prompt";
+import { imageTrailSpec } from "./image-trail/spec";
+import { buildPixelDissolvePrompt } from "./pixel-dissolve/prompt";
+import { pixelDissolveSpec } from "./pixel-dissolve/spec";
+import { buildRingGalleryPrompt } from "./ring-gallery/prompt";
+import { ringGallerySpec } from "./ring-gallery/spec";
+import { buildHangingBadgePrompt } from "./hanging-badge/prompt";
+import { hangingBadgeSpec } from "./hanging-badge/spec";
+import { buildSpringRopePrompt } from "./spring-rope/prompt";
+import { springRopeSpec } from "./spring-rope/spec";
+import { buildBubbleCollisionsPrompt } from "./bubble-collisions/prompt";
+import { bubbleCollisionsSpec } from "./bubble-collisions/spec";
+import { buildJellyBlockPrompt } from "./jelly-block/prompt";
+import { jellyBlockSpec } from "./jelly-block/spec";
+import { buildExpandableBentoGridPrompt } from "./expandable-bento-grid/prompt";
+import { expandableBentoGridSpec } from "./expandable-bento-grid/spec";
+import { buildHorizontalScrollGalleryPrompt } from "./horizontal-scroll-gallery/prompt";
+import { horizontalScrollGallerySpec } from "./horizontal-scroll-gallery/spec";
+import { buildScrollPathDrawingPrompt } from "./scroll-path-drawing/prompt";
+import { scrollPathDrawingSpec } from "./scroll-path-drawing/spec";
+import { buildPageWipePrompt } from "./page-wipe/prompt";
+import { pageWipeSpec } from "./page-wipe/spec";
+import { buildKanbanDragDropPrompt } from "./kanban-drag-drop/prompt";
+import { kanbanDragDropSpec } from "./kanban-drag-drop/spec";
+import { buildIconMorphPrompt } from "./icon-morph/prompt";
+import { iconMorphSpec } from "./icon-morph/spec";
+import { buildNotificationBellPrompt } from "./notification-bell/prompt";
+import { notificationBellSpec } from "./notification-bell/spec";
+import { buildPaperPlaneSendPrompt } from "./paper-plane-send/prompt";
+import { paperPlaneSendSpec } from "./paper-plane-send/spec";
+import { buildWaveFillButtonPrompt } from "./wave-fill-button/prompt";
+import { waveFillButtonSpec } from "./wave-fill-button/spec";
+import { buildClickRipplePrompt } from "./click-ripple/prompt";
+import { clickRippleSpec } from "./click-ripple/spec";
+import { buildBookmarkTogglePrompt } from "./bookmark-toggle/prompt";
+import { bookmarkToggleSpec } from "./bookmark-toggle/spec";
+import { buildExplodedCardPrompt } from "./exploded-card/prompt";
+import { explodedCardSpec } from "./exploded-card/spec";
+import { buildFloatingDragCardPrompt } from "./floating-drag-card/prompt";
+import { floatingDragCardSpec } from "./floating-drag-card/spec";
+import { buildCardShufflePrompt } from "./card-shuffle/prompt";
+import { cardShuffleSpec } from "./card-shuffle/spec";
+import { buildSharedElementTransitionPrompt } from "./shared-element-transition/prompt";
+import { sharedElementTransitionSpec } from "./shared-element-transition/spec";
+import { buildLiquidTextMorphPrompt } from "./liquid-text-morph/prompt";
+import { liquidTextMorphSpec } from "./liquid-text-morph/spec";
+import { buildTextOnPathPrompt } from "./text-on-path/prompt";
+import { textOnPathSpec } from "./text-on-path/spec";
+import { buildFallingLettersPrompt } from "./falling-letters/prompt";
+import { fallingLettersSpec } from "./falling-letters/spec";
+import { buildTextRepulsionPrompt } from "./text-repulsion/prompt";
+import { textRepulsionSpec } from "./text-repulsion/spec";
+import { buildTextWavePrompt } from "./text-wave/prompt";
+import { textWaveSpec } from "./text-wave/spec";
+import { buildStarfieldWarpPrompt } from "./starfield-warp/prompt";
+import { starfieldWarpSpec } from "./starfield-warp/spec";
+import { buildFloatingBokehPrompt } from "./floating-bokeh/prompt";
+import { floatingBokehSpec } from "./floating-bokeh/spec";
+import { buildAnimatedContoursPrompt } from "./animated-contours/prompt";
+import { animatedContoursSpec } from "./animated-contours/spec";
+import { buildParticleVortexPrompt } from "./particle-vortex/prompt";
+import { particleVortexSpec } from "./particle-vortex/spec";
+import { buildCollapsibleSidebarPrompt } from "./collapsible-sidebar/prompt";
+import { collapsibleSidebarSpec } from "./collapsible-sidebar/spec";
+import { buildRaisedTabBarPrompt } from "./raised-tab-bar/prompt";
+import { raisedTabBarSpec } from "./raised-tab-bar/spec";
+import { buildFloatingToolbarPrompt } from "./floating-toolbar/prompt";
+import { floatingToolbarSpec } from "./floating-toolbar/spec";
+import { buildNumberStepperPrompt } from "./number-stepper/prompt";
+import { numberStepperSpec } from "./number-stepper/spec";
+import { buildPasswordVisibilityPrompt } from "./password-visibility/prompt";
+import { passwordVisibilitySpec } from "./password-visibility/spec";
+import { buildStarRatingPrompt } from "./star-rating/prompt";
+import { starRatingSpec } from "./star-rating/spec";
+import { buildImageBlindsPrompt } from "./image-blinds/prompt";
+import { imageBlindsSpec } from "./image-blinds/spec";
+import { buildVinylPlayerPrompt } from "./vinyl-player/prompt";
+import { vinylPlayerSpec } from "./vinyl-player/spec";
+import { buildHoverZoomPrompt } from "./hover-zoom/prompt";
+import { hoverZoomSpec } from "./hover-zoom/spec";
+import { buildScrollStoryPrompt } from "./scroll-story/prompt";
+import { scrollStorySpec } from "./scroll-story/spec";
+import { buildPageSlidePrompt } from "./page-slide/prompt";
+import { pageSlideSpec } from "./page-slide/spec";
+import { buildScrollFocusPrompt } from "./scroll-focus/prompt";
+import { scrollFocusSpec } from "./scroll-focus/spec";
+import { buildCollapsingHeaderPrompt } from "./collapsing-header/prompt";
+import { collapsingHeaderSpec } from "./collapsing-header/spec";
+import { buildReadingProgressRingPrompt } from "./reading-progress-ring/prompt";
+import { readingProgressRingSpec } from "./reading-progress-ring/spec";
+import { buildSkeletonToContentPrompt } from "./skeleton-to-content/prompt";
+import { skeletonToContentSpec } from "./skeleton-to-content/spec";
+import { buildUndoDeletePrompt } from "./undo-delete/prompt";
+import { undoDeleteSpec } from "./undo-delete/spec";
+import { buildBulkActionBarPrompt } from "./bulk-action-bar/prompt";
+import { bulkActionBarSpec } from "./bulk-action-bar/spec";
 import type { EffectSpec, PromptArgs } from "./types";
 
 export type PromptModule = {
@@ -311,6 +411,56 @@ export const promptModules: PromptModule[] = [
   { spec: progressiveImageBlurSpec, buildPrompt: buildProgressiveImageBlurPrompt },
   { spec: expandingPanelsSpec, buildPrompt: buildExpandingPanelsPrompt },
   { spec: floatingLabelInputSpec, buildPrompt: buildFloatingLabelInputPrompt },
+  { spec: cardFanSpec, buildPrompt: buildCardFanPrompt },
+  { spec: infiniteMarqueeSpec, buildPrompt: buildInfiniteMarqueePrompt },
+  { spec: imageTrailSpec, buildPrompt: buildImageTrailPrompt },
+  { spec: pixelDissolveSpec, buildPrompt: buildPixelDissolvePrompt },
+  { spec: ringGallerySpec, buildPrompt: buildRingGalleryPrompt },
+  { spec: hangingBadgeSpec, buildPrompt: buildHangingBadgePrompt },
+  { spec: springRopeSpec, buildPrompt: buildSpringRopePrompt },
+  { spec: bubbleCollisionsSpec, buildPrompt: buildBubbleCollisionsPrompt },
+  { spec: jellyBlockSpec, buildPrompt: buildJellyBlockPrompt },
+  { spec: expandableBentoGridSpec, buildPrompt: buildExpandableBentoGridPrompt },
+  { spec: horizontalScrollGallerySpec, buildPrompt: buildHorizontalScrollGalleryPrompt },
+  { spec: scrollPathDrawingSpec, buildPrompt: buildScrollPathDrawingPrompt },
+  { spec: pageWipeSpec, buildPrompt: buildPageWipePrompt },
+  { spec: kanbanDragDropSpec, buildPrompt: buildKanbanDragDropPrompt },
+  { spec: iconMorphSpec, buildPrompt: buildIconMorphPrompt },
+  { spec: notificationBellSpec, buildPrompt: buildNotificationBellPrompt },
+  { spec: paperPlaneSendSpec, buildPrompt: buildPaperPlaneSendPrompt },
+  { spec: waveFillButtonSpec, buildPrompt: buildWaveFillButtonPrompt },
+  { spec: clickRippleSpec, buildPrompt: buildClickRipplePrompt },
+  { spec: bookmarkToggleSpec, buildPrompt: buildBookmarkTogglePrompt },
+  { spec: explodedCardSpec, buildPrompt: buildExplodedCardPrompt },
+  { spec: floatingDragCardSpec, buildPrompt: buildFloatingDragCardPrompt },
+  { spec: cardShuffleSpec, buildPrompt: buildCardShufflePrompt },
+  { spec: sharedElementTransitionSpec, buildPrompt: buildSharedElementTransitionPrompt },
+  { spec: liquidTextMorphSpec, buildPrompt: buildLiquidTextMorphPrompt },
+  { spec: textOnPathSpec, buildPrompt: buildTextOnPathPrompt },
+  { spec: fallingLettersSpec, buildPrompt: buildFallingLettersPrompt },
+  { spec: textRepulsionSpec, buildPrompt: buildTextRepulsionPrompt },
+  { spec: textWaveSpec, buildPrompt: buildTextWavePrompt },
+  { spec: starfieldWarpSpec, buildPrompt: buildStarfieldWarpPrompt },
+  { spec: floatingBokehSpec, buildPrompt: buildFloatingBokehPrompt },
+  { spec: animatedContoursSpec, buildPrompt: buildAnimatedContoursPrompt },
+  { spec: particleVortexSpec, buildPrompt: buildParticleVortexPrompt },
+  { spec: collapsibleSidebarSpec, buildPrompt: buildCollapsibleSidebarPrompt },
+  { spec: raisedTabBarSpec, buildPrompt: buildRaisedTabBarPrompt },
+  { spec: floatingToolbarSpec, buildPrompt: buildFloatingToolbarPrompt },
+  { spec: numberStepperSpec, buildPrompt: buildNumberStepperPrompt },
+  { spec: passwordVisibilitySpec, buildPrompt: buildPasswordVisibilityPrompt },
+  { spec: starRatingSpec, buildPrompt: buildStarRatingPrompt },
+  { spec: imageBlindsSpec, buildPrompt: buildImageBlindsPrompt },
+  { spec: vinylPlayerSpec, buildPrompt: buildVinylPlayerPrompt },
+  { spec: hoverZoomSpec, buildPrompt: buildHoverZoomPrompt },
+  { spec: scrollStorySpec, buildPrompt: buildScrollStoryPrompt },
+  { spec: pageSlideSpec, buildPrompt: buildPageSlidePrompt },
+  { spec: scrollFocusSpec, buildPrompt: buildScrollFocusPrompt },
+  { spec: collapsingHeaderSpec, buildPrompt: buildCollapsingHeaderPrompt },
+  { spec: readingProgressRingSpec, buildPrompt: buildReadingProgressRingPrompt },
+  { spec: skeletonToContentSpec, buildPrompt: buildSkeletonToContentPrompt },
+  { spec: undoDeleteSpec, buildPrompt: buildUndoDeletePrompt },
+  { spec: bulkActionBarSpec, buildPrompt: buildBulkActionBarPrompt },
 ];
 
 // Navigation and search do not need to import the interactive demos.

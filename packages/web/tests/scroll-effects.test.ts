@@ -10,7 +10,7 @@ import { filterEffectModules } from "../lib/effect-catalog";
 
 test("the scroll effects are searchable in both languages", () => {
   const scroll = liveModules.filter(({ spec }) => spec.category === "scroll");
-  assert.equal(scroll.length, 12);
+  assert.equal(scroll.length, 18);
   for (const term of ["滚动", "scroll"]) {
     const results = filterEffectModules(liveModules, term, "all");
     for (const effect of scroll) assert.ok(results.includes(effect));
