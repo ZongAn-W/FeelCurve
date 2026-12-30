@@ -1,0 +1,7 @@
+# Keep the attributes file itself LF as well.
+.gitattributes text eol=lf
+
+# Linux shell scripts and systemd units must stay LF even on Windows checkouts.
+*.sh text eol=lf
+deploy/*.service text eol=lf
+deploy/*.timer text eol=lf
