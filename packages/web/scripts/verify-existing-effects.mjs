@@ -229,6 +229,22 @@ try {
     assert.ok(await page.$eval("[data-demo=spotlight-card] [data-spotlight-glow]", (node) => Number(getComputedStyle(node).opacity)) < 0.03);
   });
 
+  await test("spotlight depth follows the URL and reduced motion centers the glow", async () => {
+    await visit("/effects/spotlight-card?contentDepth=6", "[data-spotlight-glow]");
+    await page.waitForFunction(() =>
+      document.querySelector("[data-demo=spotlight-card] h3")?.parentElement.parentElement.style.transform === "translateZ(6px)",
+    );
+    const [x, y] = await center("[data-demo=spotlight-card]");
+    await page.mouse.move(x + 70, y - 40);
+    await delay(150);
+    await setReducedMotion(true);
+    await page.waitForFunction(() => {
+      const glow = document.querySelector("[data-spotlight-glow]");
+      return getComputedStyle(glow).opacity === "1" && glow.style.background.includes("50% 50%");
+    }, { timeout: 2500 });
+    await setReducedMotion(false);
+  });
+
   for (const [locale, query] of [
     ["zh", ""],
     ["zh", "?wordMode=1&maxDelayMs=200"],
@@ -291,6 +307,25 @@ try {
     assert.notEqual(transform, "none", "button did not compress on press");
   });
 
+  await test("keyboard pressure lights the glass and releases cleanly", async () => {
+    const button = "[data-demo=liquid-glass-button]";
+    await visit("/effects/liquid-glass-button", button);
+    await page.mouse.move(5, 5);
+    await page.focus(button);
+    await page.keyboard.down("Space");
+    try {
+      await page.waitForFunction((selector) => {
+        const node = document.querySelector(selector);
+        const sheen = node.querySelector('[style*="mix-blend-mode: screen"]');
+        return node.style.getPropertyValue("--mx") === "50%" && Number(sheen?.style.opacity) > 0.1;
+      }, { timeout: 2500 }, button);
+    } finally {
+      await page.keyboard.up("Space");
+    }
+    await page.waitForFunction((selector) =>
+      getComputedStyle(document.querySelector(selector)).transform === "none", { timeout: 3000 }, button);
+  });
+
   await test("submit button settles success and failure", async () => {
     await visit("/effects/submit-button", "[data-demo=submit-button]");
     await page.click('button[aria-label="Submit form"]');
@@ -301,12 +336,38 @@ try {
     await page.waitForFunction(() => document.body.innerText.toLowerCase().includes("last result: failure"), { timeout: 8000 });
   });
 
+  await test("submission keeps its original result when preferences change", async () => {
+    const submit = "[data-demo=submit-button] button[data-phase]";
+    await visit("/effects/submit-button", submit);
+    await page.click(submit);
+    await page.waitForSelector(submit + '[aria-busy="true"]');
+    await page.$eval("[data-demo=submit-button] input[role=switch]", (node) => node.click());
+    await setReducedMotion(true);
+    await page.waitForSelector(submit + '[data-phase=success][aria-busy="false"]', { timeout: 600 });
+    await setReducedMotion(false);
+  });
+
   await test("jelly toggle switches and updates aria state", async () => {
     await visit("/effects/jelly-toggle", "[data-demo=jelly-toggle]");
     const toggle = await page.waitForSelector('[data-demo=jelly-toggle] [role=switch]');
     assert.equal(await toggle.evaluate((node) => node.getAttribute("aria-checked")), "false");
     await toggle.click();
     await page.waitForFunction(() => document.querySelector("[data-demo=jelly-toggle] [role=switch]")?.getAttribute("aria-checked") === "true");
+  });
+
+  await test("a scaled jelly toggle uses local travel, including a slow release", async () => {
+    const toggle = "[data-demo=jelly-toggle] [role=switch]";
+    await visit("/effects/jelly-toggle", toggle);
+    await page.$eval(toggle, (node) => { node.style.transform = "scale(0.6)"; });
+    const [x, y] = await center(toggle);
+    await page.mouse.move(x - 16, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 6, y, { steps: 4 });
+    await delay(150);
+    await page.mouse.up();
+    await page.waitForSelector(toggle + '[aria-checked=true]', { timeout: 2000 });
+    await page.keyboard.press("Space");
+    await page.waitForSelector(toggle + '[aria-checked=false]', { timeout: 2000 });
   });
 
   await test("hold to delete cancels at the edge and completes", async () => {
@@ -322,6 +383,12 @@ try {
     await delay(120);
     const afterCancel = await page.$eval(button, (node) => node.dataset.state);
     assert.ok(["cancelled", "idle"].includes(afterCancel), `edge cancel left state ${afterCancel}`);
+    await page.focus(button);
+    await page.keyboard.down("Space");
+    await delay(120);
+    await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+    assert.equal(await page.$eval(button, (node) => node.dataset.state), "idle");
+    await page.keyboard.up("Space");
     await delay(500);
     await page.mouse.move(x, y);
     await page.mouse.down();
@@ -357,6 +424,44 @@ try {
     await clickText("[data-demo=digit-roller]", "Next number");
     await page.waitForFunction((previous) => document.querySelector(".fc-digit-roller-sr")?.textContent?.trim() !== previous, { timeout: 3000 }, before);
     await page.waitForFunction(() => document.querySelector("[data-demo=digit-roller] [role=status]")?.textContent?.includes("settled"), { timeout: 5000 });
+  });
+
+  await test("carry mode fades visible digits before removing their slots", async () => {
+    await visit("/effects/digit-roller?carry=1", "[data-demo=digit-roller]");
+    await delay(1700);
+    await clickText("[data-demo=digit-roller]", "Reset");
+    await delay(1000);
+    await clickText("[data-demo=digit-roller]", "Next number");
+    const slot = ".fc-digit-roller-digit--exit";
+    await page.waitForSelector(slot, { timeout: 1000 });
+    await delay(125);
+    const exiting = await page.$$eval(slot, (nodes) => nodes.map((node) => {
+      const row = node.querySelector(".fc-digit-roller-row").getBoundingClientRect();
+      const box = node.getBoundingClientRect();
+      return row.top >= box.top - 1 && row.bottom <= box.bottom + 1 ? node.textContent : null;
+    }));
+    assert.deepEqual(exiting, ["2", "8"]);
+    await page.waitForSelector(slot, { hidden: true });
+    assert.equal(await page.$eval(".fc-digit-roller-sr", (node) => node.textContent), "1,299");
+  });
+
+  await test("unified shimmer follows each block in scaled previews", async () => {
+    await visit("/effects/skeleton-shimmer?unifiedSweep=1", "[data-skeleton-unified]");
+    const aligned = await page.$eval("[data-skeleton-card]", async (card) => {
+      card.style.transform = "scale(0.75)";
+      card.style.width = "90%";
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const mask = decodeURIComponent(card.querySelector("[data-skeleton-unified]").style.maskImage);
+      const svg = new DOMParser().parseFromString(mask.slice(mask.indexOf("<svg"), mask.indexOf("</svg>") + 6), "image/svg+xml");
+      const rects = svg.querySelectorAll("rect");
+      return Array.from(card.querySelectorAll("[data-skeleton-block]")).every((block, i) => {
+        const rect = rects[i];
+        return rect && Number(rect.getAttribute("x")) === block.offsetLeft &&
+          Number(rect.getAttribute("width")) === block.offsetWidth &&
+          Number(rect.getAttribute("rx")) === parseFloat(block.style.borderRadius);
+      });
+    });
+    assert.ok(aligned);
   });
 
   await test("skeleton swaps to loaded content with the same box", async () => {
