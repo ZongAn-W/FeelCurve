@@ -128,7 +128,9 @@ export function UsageView() {
     );
   }
 
-  const hasFilters = Boolean(slug || source || client || surface || stack || variant || lang || effective || authenticated || country || regionParam);
+  const extraCount = [client, surface, stack, variant, lang, authenticated, country, regionParam].filter(Boolean).length;
+  const [expanded, setExpanded] = useState(extraCount > 0);
+  const hasFilters = Boolean(slug || source || effective || extraCount);
   const filters = [
     { key: "source", label: L(locale, "来源", "Source"), value: source, options: SOURCES, labels: SOURCE_LABELS as Record<string, { zh: string; en: string }> },
     { key: "client", label: L(locale, "MCP 客户端", "MCP client"), value: client, options: CLIENTS, labels: CLIENT_LABELS as Record<string, { zh: string; en: string }> },
@@ -137,12 +139,23 @@ export function UsageView() {
     { key: "variant", label: L(locale, "提示词版本", "Prompt variant"), value: variant, options: VARIANTS, labels: VARIANT_LABELS as Record<string, { zh: string; en: string }> },
     { key: "lang", label: L(locale, "提示词语言", "Prompt language"), value: lang, options: LANGS, labels: LANG_LABELS as Record<string, { zh: string; en: string }> },
   ];
+  function filterSelect(item: (typeof filters)[number]) {
+    return (
+      <label key={item.key} className="fc-field fc-filter-w-md">
+        <span>{item.label}</span>
+        <select className="fc-select" value={item.value} onChange={(event) => setParams({ [item.key]: event.target.value || null, page: null })}>
+          <option value="">{L(locale, "全部", "All")}</option>
+          {item.options.map((option) => <option key={option} value={option}>{labelFor(item.labels, option, locale)}</option>)}
+        </select>
+      </label>
+    );
+  }
 
   return (
     <>
       <PageHeader
         title={L(locale, "使用记录", "Usage log")}
-        description={L(locale, "每一次成功的网页复制与 MCP 获取都会留下明细，包含未计入有效次数的重复事件。", "Every successful web copy and MCP fetch leaves a detail row, including repeats excluded from effective usage.") + (data ? " " + data.range.from + " ~ " + data.range.to : "")}
+        description={L(locale, "查看网页复制和 MCP 获取记录，包括重复使用。", "Review web copies and MCP fetches, including repeats.")}
       >
         <ExportMessage message={exporter.message} />
         <button type="button" className="fc-btn fc-btn-primary" onClick={exportCsv} disabled={exporter.exporting}>
@@ -152,59 +165,60 @@ export function UsageView() {
 
       <Card
         title={L(locale, "使用事件明细", "Usage events")}
-        subtitle={L(locale, data ? data.range.from + " ~ " + data.range.to + " · 默认按最新时间倒序" : "按北京时间筛选日期范围", data ? data.range.from + " ~ " + data.range.to + " · newest first" : "Dates use Beijing time")}
+        subtitle={data ? data.range.from + " – " + data.range.to + " · " + L(locale, "北京时间", "Beijing time") : undefined}
       >
-        <div className="fc-filters">
-          <label className="fc-field fc-filter-w-lg">
-            <span>{L(locale, "组件", "Effect")}</span>
-            <select className="fc-select" value={slug} onChange={(event) => setParams({ slug: event.target.value || null, page: null })}>
-              <option value="">{L(locale, "全部组件", "All effects")}</option>
-              {adminEffects.map((item) => <option key={item.slug} value={item.slug}>{item.name[locale]}</option>)}
-            </select>
-          </label>
-          {filters.map((item) => (
-            <label key={item.key} className="fc-field fc-filter-w-md">
-              <span>{item.label}</span>
-              <select className="fc-select" value={item.value} onChange={(event) => setParams({ [item.key]: event.target.value || null, page: null })}>
-                <option value="">{L(locale, "全部", "All")}</option>
-                {item.options.map((option) => <option key={option} value={option}>{labelFor(item.labels, option, locale)}</option>)}
+        <div className="fc-usage-filters">
+          <div className="fc-filters">
+            <label className="fc-field fc-filter-w-lg">
+              <span>{L(locale, "组件", "Effect")}</span>
+              <select className="fc-select" value={slug} onChange={(event) => setParams({ slug: event.target.value || null, page: null })}>
+                <option value="">{L(locale, "全部组件", "All effects")}</option>
+                {adminEffects.map((item) => <option key={item.slug} value={item.slug}>{item.name[locale]}</option>)}
               </select>
             </label>
-          ))}
-          <label className="fc-field fc-filter-w-md">
-            <span>{L(locale, "去重状态", "Dedup status")}</span>
-            <select className="fc-select" value={effective} onChange={(event) => setParams({ effective: event.target.value || null, page: null })}>
-              <option value="">{L(locale, "全部", "All")}</option>
-              <option value="true">{L(locale, "已计入有效次数", "Counted as effective")}</option>
-              <option value="false">{L(locale, "未计入有效次数", "Not effective")}</option>
-            </select>
-          </label>
-          <label className="fc-field fc-filter-w-md">
-            <span>{L(locale, "登录状态", "Session")}</span>
-            <select className="fc-select" value={authenticated} onChange={(event) => setParams({ authenticated: event.target.value || null, page: null })}>
-              <option value="">{L(locale, "全部", "All")}</option>
-              <option value="true">{L(locale, "已登录用户", "Signed in")}</option>
-              <option value="false">{L(locale, "游客 / 匿名", "Guest / anonymous")}</option>
-            </select>
-          </label>
-          <label className="fc-field fc-filter-w-sm">
-            <span>{L(locale, "国家代码", "Country code")}</span>
-            <input className="fc-input" value={countryInput} maxLength={7} placeholder={L(locale, "如 CN", "e.g. CN")} onChange={(event) => setCountryInput(event.target.value)} title={L(locale, "两位 ISO 国家代码，或输入 unknown 筛选未知地区", "Two-letter ISO country code, or unknown for unrecognized regions")} />
-          </label>
-          <label className="fc-field fc-filter-w-md">
-            <span>{L(locale, "省份 / 州", "Region")}</span>
-            <input className="fc-input" value={regionInput} maxLength={80} placeholder={L(locale, "如 上海市", "e.g. Shanghai")} onChange={(event) => setRegionInput(event.target.value)} />
-          </label>
-          <label className="fc-field fc-filter-w-sm">
-            <span>{L(locale, "每页", "Per page")}</span>
-            <select className="fc-select" value={pageSize} onChange={(event) => setParams({ pageSize: Number(event.target.value) === 25 ? null : event.target.value, page: null })}>
-              {PAGE_SIZES.map((size) => <option key={size} value={size}>{size}</option>)}
-            </select>
-          </label>
-          <button type="button" className="fc-btn" onClick={resetFilters} disabled={!hasFilters && order === "desc"}>{L(locale, "清空筛选", "Clear filters")}</button>
-        </div>
-        <div className="fc-details">
-          <Note>{L(locale, "国家代码使用 ISO 两位字母，例如 CN、US、JP；无法识别的地区保存为未知，可输入 unknown 筛选。筛选条件会同步到地址栏，可复制链接复查。", "Country codes use two letters such as CN, US, or JP. Unrecognized regions are stored as unknown; enter unknown to filter them. Filters stay in the URL so a link can be revisited.")}</Note>
+            {filterSelect(filters[0])}
+            <label className="fc-field fc-filter-w-md">
+              <span>{L(locale, "去重状态", "Dedup status")}</span>
+              <select className="fc-select" value={effective} onChange={(event) => setParams({ effective: event.target.value || null, page: null })}>
+                <option value="">{L(locale, "全部", "All")}</option>
+                <option value="true">{L(locale, "已计入有效次数", "Counted as effective")}</option>
+                <option value="false">{L(locale, "未计入有效次数", "Not effective")}</option>
+              </select>
+            </label>
+            <label className="fc-field fc-filter-w-sm">
+              <span>{L(locale, "每页", "Per page")}</span>
+              <select className="fc-select" value={pageSize} onChange={(event) => setParams({ pageSize: Number(event.target.value) === 25 ? null : event.target.value, page: null })}>
+                {PAGE_SIZES.map((size) => <option key={size} value={size}>{size}</option>)}
+              </select>
+            </label>
+            <button type="button" className="fc-btn" aria-expanded={expanded} aria-controls="usage-more" onClick={() => setExpanded(!expanded)}>
+              {expanded ? L(locale, "收起筛选", "Fewer filters") : L(locale, "更多筛选", "More filters")}
+              {extraCount > 0 ? " (" + extraCount + ")" : ""}
+            </button>
+            <button type="button" className="fc-btn" onClick={resetFilters} disabled={!hasFilters && order === "desc" && pageSize === 25 && page === 1 && !countryInput && !regionInput}>{L(locale, "清空筛选", "Clear filters")}</button>
+          </div>
+          <div id="usage-more" className="fc-usage-more" hidden={!expanded}>
+            <div className="fc-filters">
+              {filters.slice(1).map(filterSelect)}
+              <label className="fc-field fc-filter-w-md">
+                <span>{L(locale, "登录状态", "Session")}</span>
+                <select className="fc-select" value={authenticated} onChange={(event) => setParams({ authenticated: event.target.value || null, page: null })}>
+                  <option value="">{L(locale, "全部", "All")}</option>
+                  <option value="true">{L(locale, "已登录用户", "Signed in")}</option>
+                  <option value="false">{L(locale, "游客 / 匿名", "Guest / anonymous")}</option>
+                </select>
+              </label>
+              <label className="fc-field fc-filter-w-sm">
+                <span>{L(locale, "国家代码", "Country code")}</span>
+                <input className="fc-input" value={countryInput} maxLength={7} placeholder={L(locale, "如 CN", "e.g. CN")} onChange={(event) => setCountryInput(event.target.value)} title={L(locale, "两位 ISO 国家代码，或输入 unknown 筛选未知地区", "Two-letter ISO country code, or unknown for unrecognized regions")} />
+              </label>
+              <label className="fc-field fc-filter-w-md">
+                <span>{L(locale, "省份 / 州", "Region")}</span>
+                <input className="fc-input" value={regionInput} maxLength={80} placeholder={L(locale, "如 上海市", "e.g. Shanghai")} onChange={(event) => setRegionInput(event.target.value)} />
+              </label>
+            </div>
+            <Note>{L(locale, "国家代码用两位字母，如 CN、US。输入 unknown 可筛选未知地区。", "Use two-letter country codes such as CN or US. Enter unknown for unrecognized regions.")}</Note>
+          </div>
         </div>
 
         {usage.error && !data ? (
@@ -219,7 +233,7 @@ export function UsageView() {
               <div className="fc-info-cell"><div className="label">{L(locale, "未计入有效次数", "Not effective")}</div><div className="value">{fmtNum(data.summary.duplicates)}</div></div>
               <div className="fc-info-cell"><div className="label">{L(locale, "数据更新于", "Updated")}</div><div className="value" style={{ fontSize: 13 }}>{fmtDateTime(data.updatedAt)}</div></div>
             </div>
-            <div className="fc-table-wrap">
+            <div className="fc-table-wrap fc-table-tall">
               <table className="fc-table">
                 <thead>
                   <tr>
@@ -254,7 +268,7 @@ export function UsageView() {
                       <td className="fc-mono fc-nowrap">{fmtDateTime(row.occurredAt)}</td>
                       <td>
                         <div className="fc-cell-main">
-                          <Link className="fc-link" href={"/admin/effects/" + row.slug}>{adminEffectName(row.slug, locale)}</Link>
+                          <Link className="fc-link" href={filter.href("/admin/effects/" + row.slug)}>{adminEffectName(row.slug, locale)}</Link>
                           <span className="fc-mono">{row.slug}</span>
                         </div>
                       </td>

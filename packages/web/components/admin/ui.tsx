@@ -11,7 +11,7 @@ export function PageHeader({ title, description, children }: { title: string; de
   return (
     <div className="fc-page-head">
       <div className="fc-page-head-text">
-        <h2 className="fc-page-title">{title}</h2>
+        <h1 className="fc-page-title">{title}</h1>
         {description ? <div className="fc-page-desc">{description}</div> : null}
       </div>
       {children ? <div className="fc-page-actions">{children}</div> : null}
@@ -25,7 +25,7 @@ export function Card({ title, subtitle, action, children, className, id }: { tit
       {title || action ? (
         <div className="fc-card-head">
           <div className="fc-card-head-text">
-            {title ? <h3 className="fc-card-title">{title}</h3> : null}
+            {title ? <h2 className="fc-card-title">{title}</h2> : null}
             {subtitle ? <div className="fc-card-sub">{subtitle}</div> : null}
           </div>
           {action ? <div className="fc-card-action">{action}</div> : null}

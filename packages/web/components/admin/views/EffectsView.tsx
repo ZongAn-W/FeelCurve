@@ -220,7 +220,7 @@ export function EffectsView() {
           <ol className="fc-rank-list">
             {rankingItems.map((item, index) => (
               <li key={item.slug}>
-                <Link href={"/admin/effects/" + item.slug} className="fc-rank-item">
+                <Link href={filter.href("/admin/effects/" + item.slug)} className="fc-rank-item">
                   <span className="fc-rank-no">{String(index + 1).padStart(2, "0")}</span>
                   <span className="fc-rank-name">{adminEffectName(item.slug, locale)}</span>
                   <span className="fc-rank-value">{fmtRankingValue(rankingTab, item.value, locale)}</span>
@@ -229,11 +229,12 @@ export function EffectsView() {
             ))}
           </ol>
         )}
-        <div className="fc-details">
+        <details className="fc-details">
+          <summary>{L(locale, "排行计算方法", "How rankings work")}</summary>
           <Note>
             {L(locale, "有效使用 = 网页复制有效次数 + MCP 获取有效次数。转化率 = 详情页有效网页复制 / 详情页独立访客，至少 " + (data?.minima.conversionVisitors ?? 10) + " 位访客才参与排行。高浏览低使用只统计有复制行为的组件，且转化率低于 50%。长时间无人使用按最近使用时间从早到晚排列。", "Effective usage = effective web copies + effective MCP fetches. Conversion = effective web copies on the detail page / detail-page unique visitors, with a minimum of " + (data?.minima.conversionVisitors ?? 10) + " visitors. High views, low usage only includes effects with copies and conversion below 50%. Longest unused sorts by oldest last-use time first.")}
           </Note>
-        </div>
+        </details>
       </Card>
 
       <Card
@@ -318,7 +319,7 @@ export function EffectsView() {
                         <EmptyState>{hasActiveFilter ? L(locale, "没有符合筛选条件的组件，试试清空筛选。", "No effects match these filters. Try clearing them.") : L(locale, "暂无组件数据", "No effect data")}</EmptyState>
                       </td>
                     </tr>
-                  ) : data.rows.map((row) => <EffectRowView key={row.slug} row={row} columns={columns} locale={locale} />)}
+                  ) : data.rows.map((row) => <EffectRowView href={filter.href("/admin/effects/" + row.slug)} key={row.slug} row={row} columns={columns} locale={locale} />)}
                 </tbody>
               </table>
               <div className="fc-table-foot">
@@ -337,7 +338,7 @@ export function EffectsView() {
   );
 }
 
-function EffectRowView({ row, columns, locale }: { row: EffectRow; columns: ColumnDef[]; locale: "zh" | "en" }) {
+function EffectRowView({ row, columns, locale, href }: { href: string; row: EffectRow; columns: ColumnDef[]; locale: "zh" | "en" }) {
   const meta = adminEffectBySlug[row.slug];
   const group = meta ? meta.group : "";
   const groupLabel = adminGroupOptions.find((item) => item.id === group);
@@ -349,7 +350,7 @@ function EffectRowView({ row, columns, locale }: { row: EffectRow; columns: Colu
             return (
               <td key={column.key} className="fc-col-sticky">
                 <div className="fc-cell-main">
-                  <Link className="fc-link" href={"/admin/effects/" + row.slug}>{adminEffectName(row.slug, locale)}</Link>
+                  <Link className="fc-link" href={href}>{adminEffectName(row.slug, locale)}</Link>
                   <span className="fc-mono">{row.slug}</span>
                 </div>
               </td>

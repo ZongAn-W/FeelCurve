@@ -6,6 +6,7 @@ import { createServer, type McpTelemetryEvent, type PromptUse } from "../lib/mcp
 import { searchEffects } from "../lib/mcp/tools";
 import { buildTelemetryEvents, clientFallback, reportedClientVersion, telemetryReporter, type McpTelemetryBatch } from "../lib/mcp/usage";
 import { isTrackablePath, normalizeTrackedPath, referrerHostname } from "../lib/page-analytics";
+import { adminRange, customRangeError, reportHref } from "../lib/admin-range";
 import { deltaOf, fmtCompact, fmtDateTime, fmtDuration, fmtNum, fmtRatio } from "../lib/admin-format";
 import { adminEffectBySlug, adminEffects, adminGroupOptions, adminGroupLabel } from "../lib/admin-effects";
 import { DEDUP_LABELS, PAGE_NAME_LABELS, RANGE_PRESETS, SURFACE_LABELS, pageDisplayName } from "../lib/admin-i18n";
@@ -214,4 +215,23 @@ test("MCP telemetry reporter stays on loopback, requires a verified address, and
   spy.mock.mockImplementation(() => { throw new Error("offline"); });
   await telemetryReporter(headers, "3001")!(batches);
   assert.equal(spy.mock.callCount(), 2);
+});
+
+test("admin navigation carries dates but leaves report filters and pagination behind", () => {
+  const link = (query: string) => reportHref("/admin/usage", adminRange(new URLSearchParams(query)));
+  assert.equal(link("range=30d&page=4&sort=pv&q=hello"), "/admin/usage?range=30d");
+  assert.equal(link("range=today&from=2026-01-01"), "/admin/usage?range=today");
+  assert.equal(link("from=2026-01-01&to=2026-01-07&source=mcp"), "/admin/usage?range=custom&from=2026-01-01&to=2026-01-07");
+  assert.equal(link("range=custom&from=2026-01-01"), "/admin/usage");
+  assert.equal(link("range=unknown"), "/admin/usage");
+});
+
+test("custom dates enforce the inclusive 732-day limit and Beijing today", () => {
+  const today = "2026-12-30";
+  assert.equal(customRangeError("", today, today), "missing");
+  assert.equal(customRangeError(today, "2026-12-29", today), "reversed");
+  assert.equal(customRangeError(today, "2026-12-31", today), "future");
+  assert.equal(customRangeError(today, today, today), null);
+  assert.equal(customRangeError("2024-01-01", "2026-01-01", today), null);
+  assert.equal(customRangeError("2024-01-01", "2026-01-02", today), "tooLong");
 });

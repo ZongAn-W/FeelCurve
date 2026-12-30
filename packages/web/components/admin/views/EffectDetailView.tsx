@@ -119,7 +119,7 @@ export function EffectDetailView({ slug }: { slug: string }) {
         title={name}
         description={
           <span className="fc-detail-slug">
-            <Link className="fc-link" href="/admin/effects">{L(locale, "组件分析", "Effects")}</Link>
+            <Link className="fc-link" href={filter.href("/admin/effects")}>{L(locale, "组件分析", "Effects")}</Link>
             {" / "}{slug} · {meta ? adminGroupLabel(meta.group, locale) : ""} · {data.range.from} ~ {data.range.to}
           </span>
         }

@@ -6,7 +6,7 @@ import { adminEffectName } from "@/lib/admin-effects";
 import { fmtDateTime, fmtDuration, fmtNum, fmtRatio } from "@/lib/admin-format";
 import { CLIENT_LABELS, ERROR_LABELS, L, LANG_LABELS, STACK_LABELS, TOOL_LABELS, VARIANT_LABELS, countryDisplay, labelFor } from "@/lib/admin-i18n";
 import type { McpResponse, ToolStats } from "@/lib/admin-types";
-import { BarList, LineChart } from "../Charts";
+import { BarList, LineChart, SplitChart } from "../Charts";
 import { useAdminQuery, useCsvExport, useRangeFilter } from "../hooks";
 import { AdminErrorState, Badge, Card, EmptyState, ExportMessage, KpiCard, LoadingGrid, Note, PageHeader } from "../ui";
 
@@ -68,9 +68,18 @@ export function McpView() {
             </div>
             <Card
               title={L(locale, "搜索到详情漏斗", "Search-to-detail funnel")}
-              subtitle={L(locale, "只统计成功的 search_effects 调用中上报了结果数量的样本。旧事件和未上报结果数的客户端不计入，搜索词不会保存。", "Counts only successful search_effects calls that reported a result count. Older events and clients without a result count are excluded, and search queries are never stored.")}
+              subtitle={L(locale, "环形图仅统计已上报结果数的成功搜索。搜索词不会保存。", "The chart includes only successful searches that reported a result count. Search queries are never stored.")}
             >
-              <div className="fc-info-grid">
+              <div className="fc-search-results">
+                <SplitChart
+                  items={[
+                    { label: L(locale, "有结果的搜索", "With results"), value: data.search.withResults, color: "var(--ad-teal)" },
+                    { label: L(locale, "零结果搜索", "No results"), value: data.search.zeroResults, color: "var(--ad-amber)" },
+                  ]}
+                  totalLabel={L(locale, "搜索样本", "Tracked")}
+                  emptyLabel={L(locale, "暂无结果数样本", "No result counts reported")}
+                />
+                <div className="fc-info-grid">
                 <div className="fc-info-cell">
                   <div className="label">{L(locale, "成功搜索", "Successful searches")}</div>
                   <div className="value">{fmtNum(data.search.successCalls)}</div>
@@ -81,24 +90,15 @@ export function McpView() {
                   <div className="fc-muted" style={{ fontSize: 11.5, marginTop: 2 }}>{L(locale, "未带结果数 " + fmtNum(data.search.untracked) + " 次", "No result count reported for " + fmtNum(data.search.untracked) + " calls")}</div>
                 </div>
                 <div className="fc-info-cell">
-                  <div className="label">{L(locale, "零结果搜索", "Zero-result searches")}</div>
-                  <div className="value">{fmtNum(data.search.zeroResults)}</div>
-                  <div className="fc-muted" style={{ fontSize: 11.5, marginTop: 2 }}>{data.search.zeroResultRate === null ? L(locale, "暂无结果数样本", "No result-count samples yet") : L(locale, "占已采样搜索 " + fmtRatio(data.search.zeroResultRate), fmtRatio(data.search.zeroResultRate) + " of sampled searches")}</div>
-                </div>
-                <div className="fc-info-cell">
                   <div className="label">{L(locale, "平均结果数", "Average results")}</div>
                   <div className="value">{fmtNum(data.search.avgResults)}</div>
                   <div className="fc-muted" style={{ fontSize: 11.5, marginTop: 2 }}>{data.search.maxResults === null ? L(locale, "暂无样本", "No samples yet") : L(locale, "单次最多 " + fmtNum(data.search.maxResults) + " 条", "Max " + fmtNum(data.search.maxResults) + " in one search")}</div>
                 </div>
                 <div className="fc-info-cell">
-                  <div className="label">{L(locale, "有结果的搜索", "Searches with results")}</div>
-                  <div className="value">{fmtNum(data.search.withResults)}</div>
-                  <div className="fc-muted" style={{ fontSize: 11.5, marginTop: 2 }}>{L(locale, "在已采样搜索中", "Among sampled searches")}</div>
-                </div>
-                <div className="fc-info-cell">
                   <div className="label">{L(locale, "搜索到详情", "Search to detail")}</div>
                   <div className="value">{fmtRatio(data.search.searchToDetailRate)}</div>
                   <div className="fc-muted" style={{ fontSize: 11.5, marginTop: 2 }}>{L(locale, "详情调用 " + fmtNum(data.search.detailCalls) + " 次 / 成功搜索 " + fmtNum(data.search.successCalls) + " 次", fmtNum(data.search.detailCalls) + " detail calls / " + fmtNum(data.search.successCalls) + " successful searches")}</div>
+                </div>
                 </div>
               </div>
             </Card>
@@ -224,7 +224,7 @@ export function McpView() {
             </Card>
             <div className="fc-two-col">
               <Card title={L(locale, "最常使用的组件", "Top effects")}>
-                <BarList ranked items={data.topEffects.map((item) => ({ key: item.slug, label: adminEffectName(item.slug, locale), value: item.raw, secondary: L(locale, "有效 ", "effective ") + fmtNum(item.effective), href: "/admin/effects/" + item.slug }))} emptyLabel={L(locale, "暂无数据", "No data")} />
+                <BarList ranked items={data.topEffects.map((item) => ({ key: item.slug, label: adminEffectName(item.slug, locale), value: item.raw, secondary: L(locale, "有效 ", "effective ") + fmtNum(item.effective), href: filter.href("/admin/effects/" + item.slug) }))} emptyLabel={L(locale, "暂无数据", "No data")} />
               </Card>
               <Card title={L(locale, "技术栈偏好", "Stack preferences")}>
                 <BarList items={data.stacks.map((item) => ({ key: item.key, label: labelFor(STACK_LABELS, item.key, locale), value: item.raw, secondary: L(locale, "有效 ", "effective ") + fmtNum(item.effective) }))} emptyLabel={L(locale, "暂无数据", "No data")} color="var(--ad-purple)" />
@@ -260,7 +260,7 @@ export function McpView() {
                           <td>{row.tool.startsWith("protocol:") ? L(locale, "协议", "Protocol") : L(locale, "工具", "Tool")}</td>
                           <td><code>{row.tool}</code></td>
                           <td>{labelFor(CLIENT_LABELS, row.client, locale)}{row.clientVersion ? <div className="fc-sub">v{row.clientVersion}</div> : null}</td>
-                          <td>{row.slug ? <Link className="fc-link" href={"/admin/effects/" + row.slug}>{adminEffectName(row.slug, locale)}</Link> : "–"}</td>
+                          <td>{row.slug ? <Link className="fc-link" href={filter.href("/admin/effects/" + row.slug)}>{adminEffectName(row.slug, locale)}</Link> : "–"}</td>
                           <td className="fc-num">{row.tool === "search_effects" && row.success ? (row.resultCount === null ? L(locale, "未上报", "Not reported") : fmtNum(row.resultCount)) : "–"}</td>
                           <td>{row.success ? <Badge tone="success">{L(locale, "成功", "Success")}</Badge> : <Badge tone="danger" title={row.errorCategory ?? undefined}>{L(locale, "失败", "Failed")}{row.errorCategory ? " · " + labelFor(ERROR_LABELS, row.errorCategory, locale) : ""}</Badge>}</td>
                           <td className="fc-num">{row.durationMs === null ? "–" : fmtDuration(row.durationMs, locale)}</td>

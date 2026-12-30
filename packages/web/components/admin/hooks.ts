@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { adminDownload, adminFetch, AdminApiError, toQueryString, type QueryValue } from "@/lib/admin-api";
-import { RANGE_PRESETS } from "@/lib/admin-i18n";
+import { adminRange, reportHref } from "@/lib/admin-range";
 
 export type AdminQueryState<T> = {
   data: T | null;
@@ -15,75 +15,65 @@ export type AdminQueryState<T> = {
 
 export function useAdminQuery<T>(path: string | null, params?: Record<string, QueryValue>): AdminQueryState<T> {
   const qs = toQueryString(params);
-  const key = path ? path + "?" + qs : "";
   const [data, setData] = useState<T | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
+  const [pending, setPending] = useState(Boolean(path));
   const [error, setError] = useState<AdminApiError | null>(null);
   const [tick, setTick] = useState(0);
-  const lastKey = useRef<string | null>(null);
-
   const reload = useCallback(() => setTick((value) => value + 1), []);
 
   useEffect(() => {
-    const onRefresh = () => setTick((value) => value + 1);
-    window.addEventListener("fc-admin-refresh", onRefresh);
-    return () => window.removeEventListener("fc-admin-refresh", onRefresh);
-  }, []);
+    setData(null);
+    setError(null);
+    setPending(Boolean(path));
+  }, [path, qs]);
 
   useEffect(() => {
-    if (!path) {
-      lastKey.current = null;
-      setData(null);
-      setLoading(false);
-      setRefreshing(false);
+    if (!path) return;
+    let controller: AbortController;
+    const load = async () => {
+      controller?.abort();
+      controller = new AbortController();
+      const { signal } = controller;
       setError(null);
-      return;
-    }
-    const controller = new AbortController();
-    const keyChanged = lastKey.current !== key;
-    lastKey.current = key;
-    if (keyChanged) {
-      setData(null);
-      setLoading(true);
-    } else {
-      setRefreshing(true);
-    }
-    setError(null);
-    adminFetch<T>(path, params, { signal: controller.signal })
-      .then((result) => {
-        setData(result);
-        setError(null);
-      })
-      .catch((err: unknown) => {
-        if (err instanceof DOMException && err.name === "AbortError") return;
-        if (err instanceof AdminApiError) setError(err);
-        else setError(new AdminApiError(0, "NETWORK_ERROR"));
-      })
-      .finally(() => {
-        if (controller.signal.aborted) return;
-        setLoading(false);
-        setRefreshing(false);
-      });
-    return () => controller.abort();
+      setPending(true);
+      try {
+        const result = await adminFetch<T>(path, params, { signal });
+        if (!signal.aborted) setData(result);
+      } catch (err) {
+        if (signal.aborted) return true;
+        setError(err instanceof AdminApiError ? err : new AdminApiError(0, "NETWORK_ERROR"));
+        return false;
+      } finally {
+        if (!signal.aborted) setPending(false);
+      }
+      return true;
+    };
+    const onRefresh = (event: Event) => {
+      const request = load();
+      (event as CustomEvent<Promise<boolean>[]>).detail?.push(request);
+    };
+    void load();
+    window.addEventListener("fc-admin-refresh", onRefresh);
+    return () => {
+      controller.abort();
+      window.removeEventListener("fc-admin-refresh", onRefresh);
+    };
+    // The serialized query represents the request parameters.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [path, qs, tick]);
 
-  return { data, loading, refreshing, error, reload };
+  return { data, loading: pending && data === null, refreshing: pending && data !== null, error, reload };
 }
 
 export function useRangeFilter() {
   const searchParams = useSearchParams();
-  const requested = searchParams.get("range") ?? "7d";
-  const preset = RANGE_PRESETS.some((item) => item.id === requested) ? requested : "7d";
-  const from = searchParams.get("from") ?? "";
-  const to = searchParams.get("to") ?? "";
-  const range = preset === "custom" && from && to ? "custom" : preset === "custom" ? "7d" : preset;
+  const { range, from, to } = adminRange(searchParams);
   const params = useMemo<Record<string, QueryValue>>(() => {
     if (range === "custom") return { range: "custom", from, to };
     return { range };
   }, [range, from, to]);
-  return { range, from, to, params, searchParams };
+  const href = (path: string) => reportHref(path, { range, from, to });
+  return { range, from, to, params, searchParams, href };
 }
 
 export function useDebouncedValue<T>(value: T, delay = 300): T {
