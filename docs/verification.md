@@ -145,3 +145,32 @@ node scripts/verify-admin.mjs
 - **MCP**：`/mcp/setup` 复制出的配置可用，客户端能列出三个工具，搜索结果和获取的提示词与详情页导出一致，错误输入返回安全提示。
 - **公开接口**：`GET /api/health`、`GET /api/effects/copies`、`GET /api/effects/usage` 返回正常；公开响应没有用户隐私或原始 IP、User-Agent。
 - **部署相关**：Nginx 路由和 `X-Real-IP` 生效，HTTPS 证书有效，`pm2` 中 Web 和 API 均在线，后台可访问，旧版本目录仍可用于回退。
+
+## 前 35 项与站点导航
+
+从仓库根目录启动本地 Web 服务。检查脚本使用 Edge 或 Chrome，非标准安装位置可通过环境变量 `CHROME_PATH` 指定。
+
+```powershell
+npm run dev:web -- -p 3100 -H 127.0.0.1
+```
+
+另开一个 PowerShell 窗口，在仓库根目录按需运行。每个脚本可能还覆盖其他关联动效。以下编号按 `packages/web/content/effects/registry.ts` 的注册顺序排列。
+
+```powershell
+$env:VERIFY_BASE = "http://127.0.0.1:3100"
+node packages/web/scripts/verify-existing-effects.mjs
+node packages/web/scripts/verify-interactive.mjs
+node packages/web/scripts/verify-scroll.mjs
+node packages/web/scripts/verify-xiaxia.mjs
+```
+
+| 范围 | 操作与预期结果 |
+| --- | --- |
+| 01–10 | 把磁吸距离调为 0，核对光晕关闭且仍有按压反馈。连续刷新数字、切换进位模式、在缩放预览中检查骨架遮罩。 |
+| 11–15 | 列表追加后重播仍保留新增行。通知在入场完成后开始计时。弹窗支持正反向 Tab 循环，关闭后焦点回到触发按钮。 |
+| 16–20 | 组合方向键控制倾斜，Dock 两端可以聚焦。文字解码可中断，长按 Enter 不会重复点赞。慢拖卡片后松手检查是否越过阈值。 |
+| 21–25 | 滚至一半后改变行程，进度保持在一半。滚回同一位置时画面一致，滚到边界后页面能继续滚动。减少动态效果下导航保持可见。 |
+| 26–30 | 在阈值前后各松手一次，确认每次最多提交一次。拖过圆心不跳档，双环价格始终满足按步长向上取整的最小间距。 |
+| 31–35 | 购物车归零后聚焦加号。色卡单选，色相从 359° 循环至 0°。RGB 通道独立变化。放大镜在四角都可见，按 Escape 恢复原采样点。 |
+
+顶栏使用 `SlidingNavIndicator`，沿用导航滑动指示条的时长、厚度和缓动。悬停、快速切换或按 Tab 后检查指示条是否对齐目标链接。移出并移开焦点后应回到当前页。动效详情归入效果库，首页根据滚动位置高亮方法论或关于。隐私页无对应链接时不显示选中条。宽度不超过 940px 时主导航只保留 MCP，不能给隐藏链接留下指示条。切换中英文和主题后复测，开启减少动态效果时应直接定位。
