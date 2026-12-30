@@ -15,6 +15,8 @@
 
 ### 变更
 
+- 部署：`update.cmd` 改为在本机 WSL 中重新安装并构建 Web，打包生产 `.next` 与 `node_modules` 为自包含 Linux 产物；服务器只校验、解包、切换、重启和健康检查，不再执行依赖安装或构建。新增 `deploy/build-web-artifact.sh`，`update-server.sh` 支持 `artifact` 模式并拒绝软硬链接、开发缓存与私有文件；`-SourceBuild` 会直接报错退出。WSL 侧 19 项发布脚本测试和本机打包验证通过。
+- 文档：发布流程与部署手册补充当前 API 实际工作目录、维护单元模板同步说明和发布脚本回归命令，修正健康检查归属与 Nginx 配置路径。
 - 文档：架构说明同步登录、改密码、收藏点赞、复制与 MCP 计数、第一方统计、管理后台、MCP 路由与 `/catalog.json` 等公开资源。
 - 文档：部署手册增加路由分流表，说明 `/api/auth/`、`/api/effects/`、`/api/admin/`、`/api/analytics/` 转发到 API，`/api/internal/` 只留本机；修正登录限流只作用于登录接口的描述。
 - 配置示例：`packages/web/.env.example` 补充 `FEELCURVE_USAGE_PORT`、`FEELCURVE_MCP_LOCAL_ORIGIN`、`PROMPT_EXPORT_DIR` 的注释说明。

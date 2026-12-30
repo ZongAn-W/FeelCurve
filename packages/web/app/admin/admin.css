@@ -221,6 +221,8 @@
 .fc-th-sort:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
 .fc-th-arrow { font-size: 9px; opacity: 0.9; }
 .fc-table td.fc-cell-wrap { white-space: normal; min-width: 180px; }
+.fc-table-wide { min-width: 980px; }
+.fc-table-xwide { min-width: 1180px; }
 .fc-table a.fc-link, a.fc-link { color: var(--accent); font-weight: 500; }
 a.fc-link:hover { text-decoration: underline; }
 .fc-cell-main { display: flex; flex-direction: column; line-height: 1.35; min-width: 0; }

@@ -33,7 +33,7 @@ Cursor 在 MCP 配置中使用：
 - **浏览器导航**：只有 `GET` 且 `Sec-Fetch-Mode: navigate`、`Accept` 包含 `text/html` 时才返回 `307`，跳到 `/mcp/setup`；SDK 发出的 `GET` 仍留在 `/mcp`。跳转响应带 `Vary: Accept, Sec-Fetch-Mode`。
 - **请求体上限**：64 KiB，超过由 SDK 拒绝，通常返回 `413`。
 - **响应头**：所有 `/mcp` 响应都带 `Cache-Control: no-store` 和 `X-Robots-Tag: noindex`。错误和限制响应沿用同样的头。
-- **不保留会话**：服务端不保存 `initialize` 与后续请求之间的状态，客户端可以在每次请求中携带 `MCP-Protocol-Version`，具体协议版本由 SDK 协商，以 `initialize` 的返回为准。
+- **不保留会话**：服务端不保存 `initialize` 与后续请求之间的状态，客户端可以在每次请求中携带 `MCP-Protocol-Version`，具体协议版本由 SDK 协商，以 `initialize` 的返回为准。因此 `initialize` 中的 `clientInfo` 也不会带到后续请求。统计用的客户端版本会从 `initialize` 请求体单独读取；新版客户端按协议在请求 `_meta` 里携带 `io.modelcontextprotocol/clientInfo` 时，该次调用的版本也能被记录。
 
 ### Host 和 Origin 检查
 
@@ -188,9 +188,9 @@ Cursor 在 MCP 配置中使用：
 
 MCP 路由只在请求来自站点接入页的调用或直接携带统计所需请求头时上报，并且永远不影响 MCP 响应：
 
-- 工具调用记录在成功或失败后异步上报，只包含工具名、成功与否、错误类别（`invalid_input`、`not_found`、`internal`）、响应耗时，以及白名单内的 `slug`、`stack`、`variant`、`lang`。不记录 `query`、`presetUrl`、`params` 或错误文本。
-- 协议事件记录 `initialize`、`tools/list` 和归类为 `other` 的方法，以及 `tools/call` 之外的方法结果。`ping` 和通知不计入。
-- `get_effect_prompt` 成功时上报一次提示词获取，五分钟内同一出口 IP、动效和客户端类别只计一次有效次数。客户端类别取自客户端声明或 User-Agent，仅作分布统计。
+- 工具调用记录在成功或失败后异步上报，只包含工具名、客户端类别、客户端上报的版本号、成功与否、错误类别（`invalid_input`、`not_found`、`internal`）、响应耗时，以及白名单内的 `slug`、`stack`、`variant`、`lang`。成功的 `search_effects` 还会上报结果数量（0 到 1000000），没有结果数量或超出范围时记为 `null`。版本号取 SDK 从请求元数据恢复的 `clientInfo.version`，缺失时取同次请求体里的 `initialize` 或 `_meta` 客户端信息，仅符合格式且长度不超过 32 个字符时保留。不记录 `query`、`presetUrl`、`params` 或错误文本。
+- 协议事件记录 `initialize`、`tools/list` 和归类为 `other` 的方法，以及 `tools/call` 之外的方法结果。`initialize` 会带上请求体声明的版本号；`ping` 和通知不计入。
+- `get_effect_prompt` 成功时上报一次提示词获取，五分钟内同一出口 IP、动效和客户端类别只计一次有效次数。客户端类别取自客户端声明或 User-Agent。版本号优先取请求元数据里的 `clientInfo.version`；旧版客户端只在 `initialize` 上报，无会话模式下不会关联到后续工具调用。两者都只用于分布统计，不能作为身份依据。
 - 上报的 `success`、`durationMs` 等字段最终进入后台的 MCP 报表，口径见[管理员手册](admin.md)。没有配置上报地址或缺少可信代理头时，调用仍正常返回，只是不产生明细。
 
 服务不保存对话内容、代码、MCP 查询词或客户端凭据；提示词在响应中返回给客户端，由用户和客户端自行处理。

@@ -175,6 +175,13 @@ export function EffectLibrary() {
   const { query, group, sort, batches } = filters;
   const { counts, mcp } = useUsageCounts();
   const { visible, total } = getCatalogResults(liveModules, filters, locale, counts);
+  const searchMethod = query.trim()
+    ? "query"
+    : group !== "all"
+      ? "category"
+      : sort !== "recommended"
+        ? "sort"
+        : undefined;
   const searchRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const categoriesRef = useRef<HTMLDivElement>(null);
@@ -322,7 +329,12 @@ export function EffectLibrary() {
 
           <div id="effect-results" className={styles.results}>
             {total > 0 ? (
-              <EffectGrid modules={visible} counts={counts} mcp={mcp} />
+              <EffectGrid
+                modules={visible}
+                counts={counts}
+                mcp={mcp}
+                searchContext={{ resultCount: visible.length, method: searchMethod }}
+              />
             ) : (
               <div className={styles.empty}>
                 <h2>{content.emptyTitle}</h2>

@@ -24,12 +24,15 @@ Web 测试由 `tsx --test tests/*.test.ts` 执行，覆盖面包括：
 - `prompt-copies.test.ts`、`prompt-retrofit.test.ts`、`effect-source.test.ts`：提示词生成、改造模式、依赖与源码清单；
 - `analytics.test.ts`、`admin-analytics.test.ts`、`health-route.test.ts`：页面统计脚本、后台页面元数据和健康检查。
 
-API 测试在 `packages/api/tests/` 下，当前有两个文件：
+API 测试在 `packages/api/tests/` 下，当前有六个文件：
 
+- `auth.test.cjs`、`email-code.test.cjs`：邮箱验证码、登录注册、会话和 GitHub 绑定边界；
 - `copies.test.cjs`：网页复制和 MCP 获取的五分钟窗口去重、原始与有效计数、登录与游客身份切换、旧数据保留、跨来源边界；
-- `admin-analytics.test.cjs`：管理员权限、普通账号拒绝、会话版本、使用与页面事件、概览与趋势口径、历史总量计算、账号与互动汇总、系统状态、明细清理和全部 CSV 导出。
+- `growth-analytics.test.cjs`：页面访问、首次归因、增长交互、账号事件、增长报表、长期日汇总、cohort 留存和维护脚本；
+- `admin-analytics.test.cjs`：管理员权限、普通账号拒绝、会话版本、使用与页面事件、MCP 调用与搜索漏斗、概览与趋势口径、历史总量计算、账号与互动汇总、系统状态、明细清理和全部 CSV 导出。
+- `analytics-ops.test.cjs`：上线预检的通过、失败和警告分支，维护脚本的锁冲突、过期锁恢复、汇总覆盖失败时不删除明细、正常清理和退出码，以及后台自动清理状态开关。
 
-这两个测试各自在系统临时目录创建一次性 SQLite 数据库，读取 `prisma/changes/*.sql` 建表，使用随机端口监听回环地址，退出时关闭应用和连接。它们不读写 `packages/api/.env` 指向的库，也不需要先执行 `prisma db push`；需要 Prisma Client 与上述 SQL 文件保持同步。
+这些测试各自在系统临时目录创建一次性 SQLite 数据库，读取 `prisma/changes/*.sql` 建表，使用随机端口监听回环地址，退出时关闭应用和连接。它们不读写 `packages/api/.env` 指向的库，也不需要先执行 `prisma db push`；需要 Prisma Client 与上述 SQL 文件保持同步。
 
 修改 API 后还应执行：
 
@@ -54,6 +57,20 @@ npm run record:hero-demo --workspace @feelcurve/web
 ```
 
 这两项属于发布前门禁的一部分，脚本本身不在普通单元测试里执行。
+
+## 发布脚本回归
+
+修改 Web 发布脚本后，先运行脚本测试，再进行正式发布。第一项使用 Windows PowerShell 和本机 WSL 验证产物校验器；第二项在 WSL Ubuntu 的仓库根目录执行，使用模拟 PM2 验证服务器切换、失败回滚、锁和清理行为，不会连接生产服务器。
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\deploy\tests\test-package.ps1
+```
+
+```sh
+python3 deploy/tests/test-update-server.py --script deploy/update-server.sh --root /tmp/feelcurve-update-test-$(date +%Y%m%d-%H%M%S)
+```
+
+`test-package.ps1` 检查自包含产物可以发布，并拒绝 `.next/cache` 和依赖目录里的私有环境文件。`test-update-server.py` 的 `--root` 需要是一个尚未存在的临时输出目录，测试保留该目录供排查。
 
 ## 提示词批量导出
 
@@ -93,7 +110,18 @@ VERIFY_BASE=http://127.0.0.1:3410 node scripts/verify-copies.mjs
 
 可选变量：`VERIFY_API` 指向本地 API，浏览器只把 `https://feelcurve.com/api` 重写到该地址；`VERIFY_OUT` 把布局截图保存到指定目录。脚本要求页面和 API 都是回环地址。需要用真实 API 验证写入时，只对一次性测试数据库启动 API，不要连生产库运行。
 
-其他浏览器验收脚本都在 `packages/web/scripts/` 下，按改动范围选用：`verify.mjs` 是最大的一套站点流程检查，`verify-interactive.mjs` 检查可交互动效，`verify-existing-effects.mjs` 覆盖早期动效，`verify-p0.mjs`、`verify-p1.mjs`、`verify-p1-http.mjs`、`verify-scroll.mjs`、`verify-xiaxia.mjs` 分别对应升级计划里的不同批次。它们不是 `npm test` 的一部分，通常会启动本地构建并写入截图到 `output/` 或 `VERIFY_OUT`，运行前阅读脚本顶部的默认地址和变量。
+## 增长分析端到端验收
+
+`packages/web/scripts/verify-e2e.mjs` 用无头浏览器跑一遍真实的匿名访问、活动参数、提示词复制、邮箱注册和后台报表，覆盖增长链路。它需要本地 Web 和连接一次性 SQLite 数据库的本地 API。脚本会注册真实测试账号并写入统计明细，只能连接临时数据库。先应用全部 `prisma/changes/*.sql`，让 API 使用 `MAIL_PROVIDER=log` 并把标准输出重定向到本地日志文件，再提供独立管理员账号与日志路径。默认 Web 地址为 `http://127.0.0.1:3410`：
+
+```sh
+cd packages/web
+VERIFY_BASE=http://localhost:3000 VERIFY_API_LOG=<临时库 API 日志路径> VERIFY_ADMIN_EMAIL=<管理员登录邮箱> VERIFY_ADMIN_PASSWORD=<管理员密码> VERIFY_OUT=<可选截图目录> node scripts/verify-e2e.mjs
+```
+
+脚本先以游客身份从带 `utm_source`、`utm_medium`、`utm_campaign` 和广告点击编号的地址进入组件库，打开磁吸按钮详情并复制提示词，再注册账号、登录、再次复制并访问后台增长分析页。成功时输出活动渠道、注册、7 日内激活和 cohort（注册人群分组）数据，核对一次性管理员能看到对应渠道和落地页、未保存搜索词等原始内容，并等待页面显示格式化后的转化率百分比。脚本按本地主机检查地址，浏览器用户代理会去掉无头标记；需要设置 `CHROME_PATH` 时指定本机 Edge、Chrome 或 Chromium。`VERIFY_ADMIN_EMAIL`、`VERIFY_ADMIN_PASSWORD` 与 `VERIFY_API_LOG` 必填，`VERIFY_OUT` 用于保存截图。
+
+其他浏览器验收脚本都在 `packages/web/scripts/` 下，按改动范围选用：`verify.mjs` 是最大的一套站点流程检查，`verify-interactive.mjs` 检查可交互动效，`verify-existing-effects.mjs` 覆盖早期动效，`verify-p0.mjs`、`verify-p1.mjs`、`verify-p1-http.mjs`、`verify-scroll.mjs`、`verify-xiaxia.mjs` 分别对应升级计划里的不同批次。它们不属于 `npm test` 的一部分，通常会启动本地构建并写入截图到 `output/` 或 `VERIFY_OUT`，运行前阅读脚本顶部的默认地址和变量。
 
 ## 手动验收清单
 

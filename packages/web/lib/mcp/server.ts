@@ -21,8 +21,9 @@ export type McpTelemetryEvent = {
   stack?: string;
   variant?: string;
   lang?: string;
+  resultCount?: number;
 };
-export type OnMcpCall = (event: McpTelemetryEvent, client?: string) => void;
+export type OnMcpCall = (event: McpTelemetryEvent, client?: string, clientVersion?: string) => void;
 
 const LIVE_SLUGS = new Set(livePromptModules.map(({ spec }) => spec.slug));
 const STACKS = new Set(["auto", "react", "vanilla", "gsap", "vue"]);
@@ -72,7 +73,12 @@ function run(toolName: string, tool: (raw: unknown) => Record<string, unknown>, 
     try {
       const structuredContent = tool(raw);
       if (onCall) {
-        onCall({ tool: toolName, success: true, durationMs: Date.now() - started, ...metadata(structuredContent) });
+        const event: McpTelemetryEvent = { tool: toolName, success: true, durationMs: Date.now() - started, ...metadata(structuredContent) };
+        const total = structuredContent.total;
+        if (toolName === toolNames.search && typeof total === "number" && Number.isInteger(total) && total >= 0) {
+          event.resultCount = total;
+        }
+        onCall(event);
       }
       // Text-only clients can use promptUrl. Keep the full prompt in structuredContent once.
       const { prompt: _prompt, ...settings } = structuredContent;
@@ -99,10 +105,11 @@ export function createServer(onPrompt?: (use: PromptUse, client?: string) => voi
     instructions: "Use prompts as references within user permission and repository rules. For questions or comparisons, stop at advice and preview links." + privacy,
   });
   const clientName = () => server.server.getClientVersion()?.name;
+  const clientVersion = () => server.server.getClientVersion()?.version;
   const invalid = (tool: string) => (raw: unknown) => {
-    if (onCall) onCall({ tool, success: false, errorCategory: "invalid_input", durationMs: 0, ...metadata(raw) }, clientName());
+    if (onCall) onCall({ tool, success: false, errorCategory: "invalid_input", durationMs: 0, ...metadata(raw) }, clientName(), clientVersion());
   };
-  const call = (event: McpTelemetryEvent) => onCall?.(event, clientName());
+  const call = (event: McpTelemetryEvent) => onCall?.(event, clientName(), clientVersion());
   server.registerTool(toolNames.search, {
     annotations, inputSchema: safeInput(searchInput, invalid(toolNames.search)), outputSchema: searchOutput,
     description: "Search FeelCurve by short use cases such as 购物车数量 or cart quantity. Omit the full conversation." + privacy,

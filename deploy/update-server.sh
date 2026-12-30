@@ -78,7 +78,7 @@ archive=$1
 release_id=$2
 expected_sha=${3,,}
 build_mode=${4:-source}
-[[ $build_mode == source || $build_mode == prebuilt ]] || fail 'Invalid build mode.'
+[[ $build_mode == source || $build_mode == prebuilt || $build_mode == artifact ]] || fail 'Invalid build mode.'
 [[ $release_id =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$ ]] || fail 'Invalid release ID.'
 [[ $release_id != . && $release_id != .. ]] || fail 'Invalid release ID.'
 [[ $expected_sha =~ ^[a-f0-9]{64}$ ]] || fail 'Invalid SHA-256.'
@@ -104,9 +104,12 @@ npm_registry=${NPM_CONFIG_REGISTRY:-https://registry.npmmirror.com}
 switch_started=0
 committed=0
 
-for tool in flock python3 sha256sum tar npm node pm2 curl mv; do
+for tool in flock python3 sha256sum tar node pm2 curl mv; do
   command -v "$tool" >/dev/null || fail "Required command not found: $tool"
 done
+if [[ $build_mode != artifact ]]; then
+  command -v npm >/dev/null || fail 'Required command not found: npm'
+fi
 
 exec 9>"$deploy_root/.feelcurve-update.lock"
 flock -n 9 || fail 'Another update is running. Wait for it to finish.'
@@ -218,15 +221,26 @@ if build_mode == "prebuilt":
         "packages/web/.next/BUILD_ID",
         "packages/web/.next/required-server-files.json",
     })
+if build_mode == "artifact":
+    required.update({
+        "packages/web/.next/BUILD_ID",
+        "packages/web/.next/required-server-files.json",
+        "node_modules/next/dist/bin/next",
+        "node_modules/next/package.json",
+    })
 allowed_roots = {"package.json", "package-lock.json", ".gitignore", "README.md", "update.cmd", "packages", "deploy"}
+if build_mode == "artifact":
+    allowed_roots.add("node_modules")
 forbidden_parts = {".git", ".secrets", "dist"}
 seen = set()
 regular_files = set()
 total = 0
+max_entries = 150000 if build_mode == "artifact" else 50000
+max_unpacked = 1536 * 1024 ** 2 if build_mode == "artifact" else 1024 ** 3
 try:
     with tarfile.open(archive, "r:gz") as source:
         members = source.getmembers()
-        if len(members) > 50000:
+        if len(members) > max_entries:
             raise ValueError("Too many archive entries")
         for member in members:
             name = member.name
@@ -236,15 +250,18 @@ try:
             parts = name.split("/")
             if not name or name.startswith("/") or "\\" in name or ":" in name or any(p in {"", ".", ".."} for p in parts):
                 raise ValueError("Unsafe archive path")
+            is_root_modules = parts[0] == "node_modules"
             is_virtual_next_modules = parts[:4] == ["packages", "web", ".next", "node_modules"]
+            is_web_modules = parts[:3] == ["packages", "web", "node_modules"]
+            is_runtime_modules = is_root_modules or is_virtual_next_modules or is_web_modules
             if parts[0] not in allowed_roots or any(p in {".git", ".secrets"} or p.startswith(".env") for p in parts):
                 raise ValueError("Unexpected or private archive entry")
-            if "dist" in parts and not is_virtual_next_modules:
+            if "dist" in parts and not is_runtime_modules:
                 raise ValueError("Unexpected dist content in archive")
-            if "node_modules" in parts and not is_virtual_next_modules:
+            if "node_modules" in parts and not (build_mode == "artifact" and is_runtime_modules):
                 raise ValueError("Unexpected node_modules content in archive")
             if ".next" in parts:
-                if build_mode != "prebuilt" or parts[:3] != ["packages", "web", ".next"]:
+                if build_mode not in {"prebuilt", "artifact"} or parts[:3] != ["packages", "web", ".next"]:
                     raise ValueError("Unexpected .next entry")
                 if len(parts) > 3 and parts[3] in {"cache", "dev", "diagnostics", "types", "trace", "trace-build"}:
                     raise ValueError("Development .next content is not allowed")
@@ -258,8 +275,8 @@ try:
             if member.isfile():
                 regular_files.add(name)
                 total += member.size
-            if total > 1024 ** 3:
-                raise ValueError("Source archive exceeds 1 GiB")
+            if total > max_unpacked:
+                raise ValueError("Archive exceeds the unpacked size limit")
     if not required.issubset(regular_files):
         raise ValueError("Required source files are missing")
     if shutil.disk_usage(root).free < total + 6 * 1024 ** 3:
@@ -291,7 +308,13 @@ install_dependencies() {
 log "Preparing new release: $release_id (mode: $build_mode)"
 mkdir -- "$release"
 tar --extract --gzip --file "$archive" --directory "$release" --no-same-owner --no-same-permissions
-if [[ $build_mode == prebuilt ]]; then
+if [[ $build_mode == artifact ]]; then
+  [[ -s $release/packages/web/.next/BUILD_ID ]] || fail 'Artifact BUILD_ID is missing.'
+  [[ -d $release/packages/web/.next/server ]] || fail 'Artifact server output is missing.'
+  [[ -d $release/packages/web/.next/static ]] || fail 'Artifact static output is missing.'
+  [[ -x $release/node_modules/next/dist/bin/next ]] || fail 'Artifact Next.js runtime is missing.'
+  log 'Using the self-contained artifact. No npm install or build is run on the server.'
+elif [[ $build_mode == prebuilt ]]; then
   [[ -s $release/packages/web/.next/BUILD_ID ]] || fail 'Prebuilt BUILD_ID is missing.'
   [[ -d $release/packages/web/.next/server ]] || fail 'Prebuilt server output is missing.'
   [[ -d $release/packages/web/.next/static ]] || fail 'Prebuilt static output is missing.'
@@ -327,7 +350,9 @@ if (!Array.isArray(apps) || apps.length !== 1 ||
 }
 NODE
 
-if [[ $build_mode == prebuilt ]]; then
+if [[ $build_mode == artifact ]]; then
+  log 'Self-contained artifact verified. Switching the website; a short restart follows.'
+elif [[ $build_mode == prebuilt ]]; then
   log 'Prebuilt release verified. Switching the website; a short restart follows.'
 else
   log 'Build succeeded. Switching the website; a short restart follows.'

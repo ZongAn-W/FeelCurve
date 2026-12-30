@@ -8,6 +8,7 @@ import {
   HttpException,
   HttpStatus,
   Logger,
+  Optional,
   Post,
   UnauthorizedException,
   Query,
@@ -19,6 +20,7 @@ import { ConfigService } from "@nestjs/config";
 import type { CookieOptions, Request, Response } from "express";
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { isIP } from "node:net";
+import { isUUID } from "class-validator";
 import {
   OAUTH_STATE_COOKIE,
   OAUTH_STATE_COOKIE_PATH,
@@ -35,6 +37,7 @@ import { PasswordDto } from "./dto/password.dto";
 import { RegisterDto } from "./dto/register.dto";
 import { ResetPasswordDto } from "./dto/reset-password.dto";
 import { LoginThrottleService } from "./login-throttle";
+import { GrowthService } from "../analytics/growth.service";
 
 function safeEqual(left: string, right: string): boolean {
   const leftBuffer = Buffer.from(left);
@@ -65,20 +68,40 @@ function sanitizeNext(next: unknown, fallback = "/"): string {
 function readOAuthState(state: string | undefined): {
   mode: OAuthMode;
   next: string;
+  visitorId?: string;
+  sessionId?: string;
+  locale?: string;
 } {
   if (!state) return { mode: "login", next: "/" };
   try {
     const parsed = JSON.parse(
       Buffer.from(state, "base64url").toString("utf8"),
-    ) as { next?: unknown; mode?: unknown };
+    ) as { next?: unknown; mode?: unknown; visitorId?: unknown; sessionId?: unknown; locale?: unknown };
     const mode: OAuthMode = parsed.mode === "link" ? "link" : "login";
+    const tracking = trackingOf(parsed);
     return {
       mode,
       next: sanitizeNext(parsed.next, mode === "link" ? "/account" : "/"),
+      ...tracking,
     };
   } catch {
     return { mode: "login", next: "/" };
   }
+}
+
+function trackingOf(source: { visitorId?: unknown; sessionId?: unknown; locale?: unknown }): {
+  visitorId?: string;
+  sessionId?: string;
+  locale?: string;
+} {
+  const visitorId = typeof source.visitorId === "string" && isUUID(source.visitorId, "4")
+    ? source.visitorId.toLowerCase()
+    : undefined;
+  const sessionId = typeof source.sessionId === "string" && isUUID(source.sessionId, "4")
+    ? source.sessionId.toLowerCase()
+    : undefined;
+  const locale = source.locale === "zh" || source.locale === "en" ? source.locale : undefined;
+  return { visitorId, sessionId, locale };
 }
 
 @Controller("auth")
@@ -89,6 +112,7 @@ export class AuthController {
     private readonly auth: AuthService,
     private readonly config: ConfigService,
     private readonly throttle: LoginThrottleService,
+    @Optional() private readonly growth?: GrowthService,
   ) {}
 
   @Post("register")
@@ -135,6 +159,10 @@ export class AuthController {
     const wait = this.throttle.retryAfterSeconds(keys);
     if (wait > 0) {
       response.setHeader("Retry-After", String(wait));
+      await this.growth?.recordAccountEvent({
+        action: "login", method: "email", success: false, failureReason: "too_many_attempts",
+        visitorId: dto.visitorId, sessionId: dto.sessionId, locale: dto.locale,
+      });
       throw new HttpException("TOO_MANY_ATTEMPTS", HttpStatus.TOO_MANY_REQUESTS);
     }
     let session;
@@ -164,7 +192,13 @@ export class AuthController {
 
   @Post("logout")
   @HttpCode(HttpStatus.OK)
-  logout(@Res({ passthrough: true }) response: Response) {
+  async logout(@Req() request: Request, @Res({ passthrough: true }) response: Response) {
+    const userId = await this.auth.sessionUserId(request);
+    if (userId) {
+      await this.growth?.recordAccountEvent({
+        userId, action: "logout", method: "session", success: true,
+      });
+    }
     response.clearCookie(SESSION_COOKIE, this.sessionCookieOptions());
     return { ok: true };
   }
@@ -176,8 +210,14 @@ export class AuthController {
   }
 
   @Get("github")
-  github(@Query("next") next: string | undefined, @Res() response: Response) {
-    this.startGithubFlow(response, "login", next);
+  github(
+    @Query("next") next: string | undefined,
+    @Query("visitorId") visitorId: string | undefined,
+    @Query("sessionId") sessionId: string | undefined,
+    @Query("locale") locale: string | undefined,
+    @Res() response: Response,
+  ) {
+    this.startGithubFlow(response, "login", next, trackingOf({ visitorId, sessionId, locale }));
   }
 
   @Get("github/link")
@@ -199,6 +239,7 @@ export class AuthController {
     response: Response,
     mode: OAuthMode,
     next: string | undefined,
+    tracking?: { visitorId?: string; sessionId?: string; locale?: string },
   ): void {
     const clientId = this.config.get<string>("GITHUB_CLIENT_ID");
     const clientSecret = this.config.get<string>("GITHUB_CLIENT_SECRET");
@@ -219,6 +260,7 @@ export class AuthController {
         nonce: randomBytes(16).toString("hex"),
         next: sanitizeNext(next, mode === "link" ? "/account" : "/"),
         mode,
+        ...tracking,
       }),
     ).toString("base64url");
 
@@ -319,7 +361,7 @@ export class AuthController {
     }
 
     try {
-      const session = await this.auth.loginWithGithub(code);
+      const session = await this.auth.loginWithGithub(code, stateInfo);
       this.setSessionCookie(response, session.token);
       response.redirect(this.webUrl(next));
     } catch (caught) {
@@ -341,6 +383,11 @@ export class AuthController {
             ? "github_link_required"
             : "github_linked";
       }
+
+      await this.growth?.recordAccountEvent({
+        action: "login", method: "github", success: false, failureReason: errorCode,
+        visitorId: stateInfo.visitorId, sessionId: stateInfo.sessionId, locale: stateInfo.locale,
+      });
 
       response.redirect(this.webUrl(`/login?error=${errorCode}`));
     }

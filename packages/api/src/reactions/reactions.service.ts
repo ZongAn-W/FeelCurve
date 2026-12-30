@@ -1,10 +1,14 @@
 import {
   BadRequestException,
   Injectable,
+  Optional,
   UnauthorizedException,
 } from "@nestjs/common";
 import { Prisma } from "@prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
+import { GrowthService } from "../analytics/growth.service";
+
+type ReactionTracking = { visitorId?: string; sessionId?: string; locale?: string };
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const MAX_SLUG_LENGTH = 80;
@@ -36,7 +40,10 @@ function rethrowMissingUser(caught: unknown): never {
 
 @Injectable()
 export class ReactionsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Optional() private readonly growth?: GrowthService,
+  ) {}
 
   async getForEffect(
     rawSlug: string,
@@ -73,20 +80,29 @@ export class ReactionsService {
     userId: string,
     rawSlug: string,
     active: boolean,
+    tracking?: ReactionTracking,
   ): Promise<EffectReactions> {
     const slug = assertSlug(rawSlug);
+    let changed = false;
     if (active) {
-      try {
-        await this.prisma.effectFavorite.upsert({
-          where: { userId_slug: { userId, slug } },
-          create: { userId, slug },
-          update: {},
-        });
-      } catch (caught) {
-        rethrowMissingUser(caught);
+      const existing = await this.prisma.effectFavorite.findUnique({
+        where: { userId_slug: { userId, slug } },
+        select: { id: true },
+      });
+      if (!existing) {
+        try {
+          await this.prisma.effectFavorite.create({ data: { userId, slug } });
+          changed = true;
+        } catch (caught) {
+          rethrowMissingUser(caught);
+        }
       }
     } else {
-      await this.prisma.effectFavorite.deleteMany({ where: { userId, slug } });
+      const result = await this.prisma.effectFavorite.deleteMany({ where: { userId, slug } });
+      changed = result.count > 0;
+    }
+    if (changed) {
+      await this.growth?.recordReactionEvent({ userId, ...tracking, slug, kind: "favorite", active });
     }
     return this.getForEffect(slug, userId);
   }
@@ -95,20 +111,29 @@ export class ReactionsService {
     userId: string,
     rawSlug: string,
     active: boolean,
+    tracking?: ReactionTracking,
   ): Promise<EffectReactions> {
     const slug = assertSlug(rawSlug);
+    let changed = false;
     if (active) {
-      try {
-        await this.prisma.effectLike.upsert({
-          where: { userId_slug: { userId, slug } },
-          create: { userId, slug },
-          update: {},
-        });
-      } catch (caught) {
-        rethrowMissingUser(caught);
+      const existing = await this.prisma.effectLike.findUnique({
+        where: { userId_slug: { userId, slug } },
+        select: { id: true },
+      });
+      if (!existing) {
+        try {
+          await this.prisma.effectLike.create({ data: { userId, slug } });
+          changed = true;
+        } catch (caught) {
+          rethrowMissingUser(caught);
+        }
       }
     } else {
-      await this.prisma.effectLike.deleteMany({ where: { userId, slug } });
+      const result = await this.prisma.effectLike.deleteMany({ where: { userId, slug } });
+      changed = result.count > 0;
+    }
+    if (changed) {
+      await this.growth?.recordReactionEvent({ userId, ...tracking, slug, kind: "like", active });
     }
     return this.getForEffect(slug, userId);
   }

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useLocale } from "@/components/providers/Providers";
 import { AuthApiError } from "@/lib/auth";
+import { recordGrowth } from "@/lib/growth";
 import { useUsageCounts } from "@/lib/prompt-copies";
 import { CopyCount } from "@/components/ui/CopyCount";
 import {
@@ -92,6 +93,7 @@ export function ReactionButtons({ slug }: { slug: string }) {
   async function handleAction(kind: ReactionKind) {
     if (pending) return;
     if (!user) {
+      recordGrowth("auth_prompt", { target: kind, slug });
       router.push(loginHref());
       return;
     }

@@ -7,6 +7,7 @@ import { CopyButton } from "@/components/ui/CopyButton";
 import { liveModules } from "@/content/effects/registry";
 import type { EffectModule, NumberParam } from "@/content/effects/types";
 import { defaultParams, readNumber } from "@/content/effects/types";
+import { recordGrowth } from "@/lib/growth";
 import styles from "./HomeHero.module.css";
 
 const FEATURED_MODULE = liveModules[0] as EffectModule | undefined;
@@ -98,7 +99,11 @@ export function HeroWorkbench() {
             <span className={styles.liveDot} aria-hidden />
             {content.stageBadge}
           </span>
-          <Link href={`/effects/${FEATURED}`} className={styles.openLink}>
+          <Link
+            href={`/effects/${FEATURED}`}
+            className={styles.openLink}
+            onClick={() => recordGrowth("cta_click", { target: "open_in_effects", slug: FEATURED })}
+          >
             {content.openFull}
           </Link>
         </div>

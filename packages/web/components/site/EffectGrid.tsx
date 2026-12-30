@@ -6,10 +6,16 @@ import type { EffectModule } from "@/content/effects/types";
 import { EffectCard } from "./EffectCard";
 import styles from "./EffectLibrary.module.css";
 
-export function EffectGrid({ modules, counts, mcp }: {
+export type SearchContext = {
+  resultCount: number;
+  method?: "query" | "category" | "filter" | "sort";
+};
+
+export function EffectGrid({ modules, counts, mcp, searchContext }: {
   modules: readonly EffectModule[];
   mcp?: Readonly<Record<string, number>>;
   counts?: Readonly<Record<string, number>>;
+  searchContext?: SearchContext;
 }) {
   const { locale, t } = useLocale();
   const playedRef = useRef(new Set<string>());
@@ -17,7 +23,7 @@ export function EffectGrid({ modules, counts, mcp }: {
 
   return (
     <div className={styles.grid}>
-      {modules.map((module) => (
+      {modules.map((module, index) => (
         <EffectCard
           key={module.spec.slug}
           module={module}
@@ -26,6 +32,8 @@ export function EffectGrid({ modules, counts, mcp }: {
           locale={locale}
           content={content}
           playedRef={playedRef}
+          position={index + 1}
+          searchContext={searchContext}
         />
       ))}
     </div>

@@ -39,6 +39,10 @@ test('admin analytics: permissions, events, totals, history, exports', async (t)
   await db.$executeRawUnsafe("INSERT INTO McpPromptUse (slug,stack,variant,lang,client,count,effectiveCount,createdAt,updatedAt) VALUES ('magnetic-button','react','full','zh','codex',4,2,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)");
   const adminMigration = readFileSync(join(__dirname, '../prisma/changes/20261228_admin_analytics.sql'), 'utf8');
   for (const statement of statements(adminMigration)) await db.$executeRawUnsafe(statement);
+  const growthMigration = readFileSync(join(__dirname, '../prisma/changes/20261230_growth_analytics.sql'), 'utf8');
+  for (const statement of statements(growthMigration)) await db.$executeRawUnsafe(statement);
+  const mcpTelemetryMigration = readFileSync(join(__dirname, '../prisma/changes/20261230_mcp_search_telemetry.sql'), 'utf8');
+  for (const statement of statements(mcpTelemetryMigration)) await db.$executeRawUnsafe(statement);
   assert.equal((await db.promptCopy.findFirstOrThrow({ where: { slug: 'nav-indicator' } })).count, 5);
   const adminHash = await bcrypt.hash('AdminPass-For-Test-Only', 4);
   const userHash = await bcrypt.hash('UserPass-For-Test-Only', 4);
@@ -172,22 +176,33 @@ test('admin analytics: permissions, events, totals, history, exports', async (t)
   assert.equal((await telemetry([{ kind: 'tool', tool: 'search_effects', client: 'codex', success: true, durationMs: 12, query: 'secret search text' }])).status, 400);
   assert.ok((await db.mcpCallEvent.count()) === 0);
   assert.equal((await telemetry([
-    { kind: 'tool', tool: 'search_effects', client: 'codex', success: true, durationMs: 12 },
-    { kind: 'tool', tool: 'search_effects', client: 'cursor', success: true, durationMs: 20 },
-    { kind: 'tool', tool: 'get_effect', client: 'cursor', success: true, durationMs: 30, slug: 'magnetic-button' },
-    { kind: 'tool', tool: 'get_effect_prompt', client: 'claude', success: true, durationMs: 50, slug: 'magnetic-button', stack: 'react', variant: 'full', lang: 'zh' },
-    { kind: 'tool', tool: 'get_effect_prompt', client: 'codex', success: false, errorCategory: 'not_found', durationMs: 5, slug: 'not-a-real-effect' },
-    { kind: 'tool', tool: 'search_effects', client: 'other', success: false, errorCategory: 'invalid_input', durationMs: 1 },
-    { kind: 'protocol', method: 'initialize', client: 'codex', durationMs: 3, success: true },
-    { kind: 'protocol', method: 'tools_list', client: 'cursor', durationMs: 2, success: false },
+    { kind: 'tool', tool: 'search_effects', client: 'codex', success: true, durationMs: 12, resultCount: 0, clientVersion: '1.2.3' },
+    { kind: 'tool', tool: 'search_effects', client: 'cursor', success: true, durationMs: 20, resultCount: 12, clientVersion: '0.46.0-beta' },
+    { kind: 'tool', tool: 'get_effect', client: 'cursor', success: true, durationMs: 30, slug: 'magnetic-button', resultCount: 999, clientVersion: '0.46.0-beta' },
+    { kind: 'tool', tool: 'get_effect_prompt', client: 'claude', success: true, durationMs: 50, slug: 'magnetic-button', stack: 'react', variant: 'full', lang: 'zh', clientVersion: 'bad version!' },
+    { kind: 'tool', tool: 'get_effect_prompt', client: 'codex', success: false, errorCategory: 'not_found', durationMs: 5, slug: 'not-a-real-effect', clientVersion: '2.0.0' },
+    { kind: 'tool', tool: 'search_effects', client: 'other', success: false, errorCategory: 'invalid_input', durationMs: 1, resultCount: 3 },
+    { kind: 'protocol', method: 'initialize', client: 'codex', durationMs: 3, success: true, clientVersion: '0.46.0-test' },
+    { kind: 'protocol', method: 'tools_list', client: 'cursor', durationMs: 2, success: false, clientVersion: '9.9.9' },
+    { kind: 'tool', tool: 'search_effects', client: 'codex', success: true, durationMs: 8, clientVersion: '1.2.3' },
+    { kind: 'tool', tool: 'search_effects', client: 'other', success: true, durationMs: 9, resultCount: 1000001, clientVersion: 'bad version!' },
   ])).status, 202);
-  assert.equal((await db.mcpCallEvent.count()), 8);
+  assert.equal((await db.mcpCallEvent.count()), 10);
+  const mcpRows = await db.mcpCallEvent.findMany({ orderBy: { occurredAt: 'asc' } });
+  const storedSearch = mcpRows.filter((row) => row.tool === 'search_effects');
+  assert.deepEqual(storedSearch.filter((row) => row.resultCount !== null).map((row) => row.resultCount).sort((a, b) => a - b), [0, 12]);
+  assert.equal(storedSearch.filter((row) => row.resultCount === null).length, 3);
+  assert.equal(mcpRows.find((row) => row.tool === 'get_effect').resultCount, null);
+  assert.equal(mcpRows.find((row) => row.tool === 'get_effect_prompt' && row.success).clientVersion, null);
+  assert.equal(mcpRows.find((row) => row.tool === 'get_effect_prompt' && !row.success).clientVersion, '2.0.0');
+  assert.equal(mcpRows.find((row) => row.tool === 'protocol:initialize').clientVersion, '0.46.0-test');
+  assert.equal(mcpRows.find((row) => row.tool === 'protocol:tools_list').clientVersion, null);
   const mcpReport = await (await adminGet('/admin/mcp?range=today')).json();
-  assert.equal(mcpReport.calls.totalToolCalls, 6);
-  assert.equal(mcpReport.calls.successCalls, 4);
+  assert.equal(mcpReport.calls.totalToolCalls, 8);
+  assert.equal(mcpReport.calls.successCalls, 6);
   assert.equal(mcpReport.calls.failureCalls, 2);
-  assert.equal(mcpReport.calls.searchEffects.calls, 3);
-  assert.equal(mcpReport.calls.searchEffects.success, 2);
+  assert.equal(mcpReport.calls.searchEffects.calls, 5);
+  assert.equal(mcpReport.calls.searchEffects.success, 4);
   assert.equal(mcpReport.calls.searchEffects.failure, 1);
   assert.equal(mcpReport.calls.getEffect.calls, 1);
   assert.equal(mcpReport.calls.getEffect.success, 1);
@@ -198,6 +213,30 @@ test('admin analytics: permissions, events, totals, history, exports', async (t)
   assert.equal(mcpReport.calls.protocol.toolsList, 1);
   assert.equal(mcpReport.latency.avgDurationMs > 0, true);
   assert.ok(mcpReport.clients.some((row) => row.client === 'cursor'));
+  assert.equal(mcpReport.search.successCalls, 4);
+  assert.equal(mcpReport.search.tracked, 2);
+  assert.equal(mcpReport.search.untracked, 2);
+  assert.equal(mcpReport.search.withResults, 1);
+  assert.equal(mcpReport.search.zeroResults, 1);
+  assert.equal(mcpReport.search.zeroResultRate, 0.5);
+  assert.equal(mcpReport.search.totalResults, 12);
+  assert.equal(mcpReport.search.avgResults, 6);
+  assert.equal(mcpReport.search.maxResults, 12);
+  assert.equal(mcpReport.search.detailCalls, 1);
+  assert.equal(mcpReport.search.searchToDetailRate, 0.25);
+  assert.deepEqual(mcpReport.clientVersions, [
+    { client: 'codex', version: '1.2.3', calls: 2, success: 2, failure: 0, successRate: 1, handshakes: 0 },
+    { client: 'cursor', version: '0.46.0-beta', calls: 2, success: 2, failure: 0, successRate: 1, handshakes: 0 },
+    { client: 'codex', version: '2.0.0', calls: 1, success: 0, failure: 1, successRate: 0, handshakes: 0 },
+    { client: 'codex', version: '0.46.0-test', calls: 0, success: 0, failure: 0, successRate: null, handshakes: 1 },
+  ]);
+  const todaySeries = mcpReport.series[mcpReport.series.length - 1];
+  assert.equal(todaySeries.searchTracked, 2);
+  assert.equal(todaySeries.zeroResultSearches, 1);
+  assert.equal(mcpReport.recent.some((row) => row.tool === 'search_effects' && row.resultCount === 0 && row.success), true);
+  assert.equal(mcpReport.recent.some((row) => row.clientVersion === '0.46.0-beta'), true);
+  assert.equal(mcpReport.privacy, undefined);
+  assert.equal(mcpReport.latency.scope, 'Completed and failed tool calls with a recorded duration. Protocol calls excluded.');
 
   // 8. Page views: dedupe eventId, ignore admin/api/mcp and unknown fields, session and heartbeat.
   const visitorId = randomUUID();
@@ -308,6 +347,11 @@ test('admin analytics: permissions, events, totals, history, exports', async (t)
   assert.equal(system.counts.usageEvents, 16);
   assert.equal(system.retention.usageDetailDays, 90);
   assert.equal(system.retention.automaticPrune, false);
+  process.env.ANALYTICS_MAINTENANCE_SCHEDULED = 'true';
+  const scheduledSystem = await (await adminGet('/admin/system')).json();
+  delete process.env.ANALYTICS_MAINTENANCE_SCHEDULED;
+  assert.equal(scheduledSystem.retention.automaticPrune, true);
+  assert.match(scheduledSystem.retention.maintenance, /feelcurve-analytics-maintenance\.timer/);
 
   // 10. CSV exports: UTF-8 BOM, localized headers, filename, no secrets, formula neutralized.
   const exportUsage = await adminGet('/admin/export/usage?range=all&slug=magnetic-button&source=mcp&locale=zh');
@@ -330,6 +374,15 @@ test('admin analytics: permissions, events, totals, history, exports', async (t)
     assert.deepEqual([...bytes.subarray(0, 3)], [0xef, 0xbb, 0xbf]);
     assert.ok(bytes.length > 3);
   }
+  const mcpCsvResponse = await adminGet('/admin/export/mcp?range=all&locale=zh');
+  assert.equal(mcpCsvResponse.status, 200);
+  const mcpCsv = Buffer.from(await mcpCsvResponse.arrayBuffer()).toString('utf8');
+  assert.ok(mcpCsv.includes('有结果数样本'));
+  assert.ok(mcpCsv.includes('客户端版本'));
+  assert.ok(mcpCsv.includes('握手次数'));
+  assert.ok(mcpCsv.includes('0.46.0-beta'));
+  assert.ok(mcpCsv.includes('0.46.0-test'));
+  assert.ok(mcpCsv.includes('零结果搜索'));
   assert.equal((await fetch(base + '/admin/export/usage?range=all')).status, 401);
   // Formula injection check on the CSV helper.
   const { csvCell, csvDocument } = require('../dist/admin/csv');

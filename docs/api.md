@@ -94,8 +94,9 @@
 
 | 请求 | 必填 | 可选 | 限制 |
 | --- | --- | --- | --- |
-| `POST /api/analytics/pageview` | `eventId, visitorId, sessionId, path` | `prevPath, referrerHost, width, notFound` | Content-Length 最多 2048 字节，每地址每分钟 180 次 |
+| `POST /api/analytics/pageview` | `eventId, visitorId, sessionId, path` | `prevPath, referrerHost, width, notFound, locale, viewportClass, utmSource, utmMedium, utmCampaign, clickIdType` | Content-Length 最多 2048 字节，每地址每分钟 180 次 |
 | `POST /api/analytics/heartbeat` | `eventId, sessionId, path, deltaMs` | 无 | Content-Length 最多 1024 字节，每地址每分钟 150 次 |
+| `POST /api/analytics/events` | `eventId, visitorId, sessionId, name` | `pagePath, slug, target, surface, method, resultCount, position, locale` | Content-Length 最多 2048 字节，每地址每分钟 240 次 |
 
 ```json
 {"eventId":"b345ef1a-f983-496f-848d-8313535287c6","visitorId":"3d218e6e-1d16-432c-9233-b7935f4acab4","sessionId":"80072f1d-8fb7-43fa-992d-b348d8fe21ea","path":"/effects","prevPath":"/","width":1280}
@@ -105,7 +106,9 @@
 {"eventId":"ec95357d-e2b5-4c39-a9b6-2a1578481c4a","sessionId":"80072f1d-8fb7-43fa-992d-b348d8fe21ea","path":"/effects","deltaMs":15000}
 ```
 
-`deltaMs` 允许 0–120000，单次最多计入 30000ms。正常返回 `202 {"ok":true}`，排除路径或自动化访问可能附带 `ignored:true`，重复访问事件可返回 `duplicate:true`。`202` 不保证新增明细。格式错误返回 `400 INVALID_ANALYTICS_EVENT` 或 `INVALID_ANALYTICS_HEARTBEAT`。限流或队列繁忙返回 `429 ANALYTICS_RATE_LIMIT` 或 `ANALYTICS_BUSY`。
+`deltaMs` 允许 0–120000，单次最多计入 30000ms。`locale` 取 `zh` 或 `en`，`viewportClass` 取 `mobile`、`tablet` 或 `desktop`，`clickIdType` 只接受 `gclid`、`fbclid`、`msclkid`、`ttclid` 或 `other`，不接受广告点击编号本身。首次提交的来源参数写入首访归因，同一访客后续访问复用首次归因。正常返回 `202 {"ok":true}`，排除路径或自动化访问可能附带 `ignored:true`，重复访问事件可返回 `duplicate:true`。`202` 不保证新增明细。格式错误返回 `400 INVALID_ANALYTICS_EVENT`、`INVALID_ANALYTICS_HEARTBEAT` 或 `INVALID_GROWTH_EVENT`。限流或队列繁忙返回 `429 ANALYTICS_RATE_LIMIT` 或 `ANALYTICS_BUSY`。
+
+`POST /api/analytics/events` 只接受白名单交互事件：`cta_click`、`search_result_click`、`copy_link`、`export`、`auth_prompt`、`login_start`、`register_start`。`search_result_click` 需要 `slug`、非负整数 `resultCount` 和正整数 `position`，不接收搜索词；`export` 的 `method` 取 `markdown`、`json`、`code` 或 `link`。请求可以带登录 Cookie，服务端会补充账号标记，但浏览器不能提交账号标记或任何未列出的字段。成功返回 `202 {"ok":true}`，同一 `eventId` 重放返回 `duplicate:true`。
 
 ## 内部统计上报
 
@@ -124,11 +127,11 @@
 
 `mcp-events` 的请求体只能包含 `events` 数组，单次 1 到 64 条。每条事件是一个对象，键不能有多余项。
 
-- `kind` 为 `protocol` 时，`method` 取 `initialize`、`tools_list` 或 `other`，`client` 同上，`success` 是可选布尔值，`durationMs` 是可选数字，超出 0 到 60000 的范围时按 `null` 记录。
-- `kind` 为 `tool` 时，`tool` 取 `search_effects`、`get_effect` 或 `get_effect_prompt`，`client` 同上，`success` 必填，`errorCategory` 在失败时取 `invalid_input`、`not_found`、`unknown_tool` 或 `internal`，其他值记为 `internal`。`durationMs` 超过 60000 时截为 60000。`slug`、`stack`、`variant`、`lang` 只有在取值合法时保留，否则记为 `null`。
+- `kind` 为 `protocol` 时，`method` 取 `initialize`、`tools_list` 或 `other`，`client` 同上，`success` 是可选布尔值，`durationMs` 是可选数字，超出 0 到 60000 的范围时按 `null` 记录。只有 `initialize` 允许带 `clientVersion`，格式同下；其他协议方法带该字段会被记为 `null`。
+- `kind` 为 `tool` 时，`tool` 取 `search_effects`、`get_effect` 或 `get_effect_prompt`，`client` 同上，`success` 必填，`errorCategory` 在失败时取 `invalid_input`、`not_found`、`unknown_tool` 或 `internal`，其他值记为 `internal`。`durationMs` 超过 60000 时截为 60000。`slug`、`stack`、`variant`、`lang` 只有在取值合法时保留，否则记为 `null`。`resultCount` 仅对成功的 `search_effects` 生效，取 0 到 1000000 的整数，其他情况记为 `null`；`clientVersion` 来自当次请求的客户端信息，只在字符串符合字母数字与 `._+-` 且不超过 32 个字符时保留，否则记为 `null`。
 
 ```json
-{"events":[{"kind":"tool","tool":"search_effects","client":"codex","success":true,"durationMs":840},{"kind":"protocol","method":"initialize","client":"cursor","success":true}]}
+{"events":[{"kind":"tool","tool":"search_effects","client":"codex","success":true,"durationMs":840,"clientVersion":"0.46.0"},{"kind":"protocol","method":"initialize","client":"cursor","success":true,"clientVersion":"0.46.0"}]}
 ```
 
-事件只记录工具名、客户端类别、耗时、成功状态、归一化错误类别、动效标识和参数枚举，不保存查询词、提示词、代码、会话、路径、令牌或原始 IP。`mcp-usage` 根据请求体中的 `address` 解析地区，`mcp-events` 根据可选的 `X-Real-IP` 解析地区；两者都只保存解析后的地区字段。写入队列已满或数据库写入失败时遥测会被跳过，不影响 MCP 协议响应。
+事件只记录工具名、客户端类别、客户端版本、搜索结果数量、耗时、成功状态、归一化错误类别、动效标识和参数枚举，不保存查询词、提示词、代码、会话、路径、令牌或原始 IP。`mcp-usage` 根据请求体中的 `address` 解析地区，`mcp-events` 根据可选的 `X-Real-IP` 解析地区；两者都只保存解析后的地区字段。写入队列已满或数据库写入失败时遥测会被跳过，不影响 MCP 协议响应。

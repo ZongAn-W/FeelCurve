@@ -131,6 +131,7 @@ export const CHANNEL_LABELS: Record<string, LText> = {
   social: { zh: "社交媒体", en: "Social media" },
   external: { zh: "外部网站", en: "External website" },
   other: { zh: "其他来源", en: "Other source" },
+  unknown: { zh: "未知来源", en: "Unknown source" },
 };
 
 export const DEVICE_LABELS: Record<string, LText> = {

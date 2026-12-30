@@ -18,7 +18,10 @@
 | `UsageEvent` | 提示词使用明细，含网页和 MCP | `eventId` 唯一；按时间、动效、日期来源、有效状态、地区、客户端建索引 |
 | `PageViewEvent` | 第一方页面访问明细 | `eventId` 唯一；保存匿名访客标记、会话、来源域名和聚合后的设备信息 |
 | `VisitSession` | 按 30 分钟无活动切分的访问会话 | 保存入口、退出、PV、有效停留和渠道、地区 |
-| `McpCallEvent` | MCP 工具调用和协议事件 | 保存工具、客户端、成功与否、错误类别、耗时和动效维度 |
+| `McpCallEvent` | MCP 工具调用和协议事件 | 保存工具、客户端、客户端版本、成功与否、错误类别、耗时、动效维度和成功搜索的结果数量 |
+| `VisitorAttribution`、`UserAttribution` | 首次访问与注册归因 | 保存匿名访客或账号标记、落地页、渠道、清洗后的活动参数和广告点击类型；明细保留 90 天 |
+| `GrowthEvent`、`AccountEvent` | 增长交互与账号事件明细 | 保存白名单事件、受控枚举、标准化失败类别和匿名标记；明细保留 90 天 |
+| `DailyMetric` | 长期匿名每日汇总 | 按日、维度组合去重，保存流量、渠道、活动、落地页、页面、动效、注册、激活和留存计数 |
 
 第一方统计不保存原始 IP、完整 User-Agent、完整客户端标识、MCP 查询文本、提示词内容或账号 ID。地区由受信任代理传入的 `X-Real-IP` 经离线库解析，库中只有解析后的地区。网页使用事件用 HMAC 后的匿名标记表示游客，登录用户用服务端派生的标记，二者都不能直接还原用户身份。
 
@@ -45,6 +48,9 @@ npx prisma db push
 | `20261228_mcp_usage.sql` | 新建 `McpPromptUse` | MCP 使用统计 |
 | `20261228_admin_analytics.sql` | 新建 `UsageEvent`、`PageViewEvent`、`VisitSession`、`McpCallEvent`，为 `User` 增加 `isAdmin`、`sessionVersion`、`lastLoginAt` | 后台与第一方统计 |
 | `20261229_copy_window.sql` | 新建 `PromptCopyWindow` | 五分钟去重 |
+| `20261229_email_codes.sql` | 新建 `EmailCode` | 邮箱验证码 |
+| `20261230_growth_analytics.sql` | 为 `UsageEvent`、`PageViewEvent`、`VisitSession` 增加归因与匿名标记字段，新建 `VisitorAttribution`、`UserAttribution`、`GrowthEvent`、`AccountEvent`、`DailyMetric` | 增长统计与长期汇总 |
+| `20261230_mcp_search_telemetry.sql` | 为 `McpCallEvent` 增加 `resultCount`、`clientVersion` | MCP 搜索漏斗与客户端版本 |
 
 只执行当前库缺少的步骤。例如已经按新版 schema 建库，或已经执行过 `20261228_admin_analytics.sql` 的库，直接跳过对应文件。不要在现有生产库上重新执行会报“表或列已存在”的加列语句。执行前先停写或按下一节在线备份；把需要执行的文件放在同一个事务里，失败则回滚：
 
@@ -74,21 +80,36 @@ sqlite3 /opt/feelcurve-data/backups/<备份文件>.db "PRAGMA integrity_check;"
 
 ## 清理 90 天前的明细
 
-`UsageEvent`、`PageViewEvent`、`McpCallEvent` 和 `VisitSession` 用于后台明细与趋势。数据保留 90 天；超过 90 天的明细不会自动删除，需要在维护窗口手动运行脚本：
+`UsageEvent`、`PageViewEvent`、`McpCallEvent`、`VisitSession`，以及增长统计使用的 `VisitorAttribution`、`UserAttribution`、`AccountEvent` 和 `GrowthEvent` 用于后台明细与短期趋势。数据保留 90 天。维护脚本可以手动执行，也可以按[部署手册](../deploy/README.md#统计维护与上线预检)安装 systemd timer 每天执行。以下命令在 `feelcurve-api` 的 PM2 实际工作目录运行（当前生产目录为 `/opt/feelcurve-api-full-20261229-152154`，切换 API 目录后以 `pm2 show feelcurve-api` 的 `exec cwd` 为准）。上线前后先运行只读预检：
 
 ```sh
-cd /opt/feelcurve-api
+cd /opt/feelcurve-api-full-20261229-152154
+node scripts/analytics-preflight.cjs
+```
+
+预检核对 SQLite 完整性、必需表与字段、最近 90 天每日汇总覆盖和待清理数量，并提示缺少 `ANALYTICS_SALT` 或 `FEELCURVE_USAGE_PORT`。它只读数据库，任一项检查失败时退出码为 1。演练备份或跳过每日汇总检查时使用 `--db=<sqlite 文件>` 与 `--skip-rollup-coverage`：
+
+```sh
+node scripts/analytics-preflight.cjs --db /opt/feelcurve-data/backup.db --skip-rollup-coverage
+```
+
+手动维护命令：
+
+```sh
+cd /opt/feelcurve-api-full-20261229-152154
 node scripts/analytics-maintenance.cjs
+node scripts/analytics-maintenance.cjs --rollup
 node scripts/analytics-maintenance.cjs --prune --yes
 ```
 
-- 不带 `--prune` 时只输出 JSON 报告，包含北京时间计算出的截止日 `beijingDayCutoff`、保留天数、各表超过保留期的数量、当前总量和会被保留的汇总表。
+- 不带参数时只输出 JSON 报告，包含北京时间计算出的截止日 `beijingDayCutoff`、保留天数、各表超过保留期的数量、当前总量、会被保留的汇总表以及最近 90 天每日汇总是否齐全。报告同时记录开始时间、结束时间、耗时和模式。
 - 只带 `--prune` 不带 `--yes` 会拒绝删除并以退出码 2 结束。
-- `--prune --yes` 按每批 5000 行删除 `UsageEvent`、`PageViewEvent`、`McpCallEvent` 中 `day < 截止日` 的行，以及 `VisitSession` 中最后活动时间早于截止日起点的行。要控制 SQLite 写锁时长，不会一次删完。
-- `PromptCopy`、`PromptCopyDay`、`PromptCopyWindow`、`McpPromptUse` 永远不会被这个脚本删除，原始和有效使用次数的累计值不受清理影响。
+- `--rollup` 只补齐最近 90 天的 `DailyMetric`，不删除明细；`--prune --yes` 在删除前会先补齐从最早明细日到今天的每日汇总并核对覆盖，再按每批 5000 行删除 `UsageEvent`、`PageViewEvent`、`McpCallEvent`、`AccountEvent`、`GrowthEvent` 中 `day < 截止日` 的行，`VisitSession` 中最后活动时间早于截止日起点的行，以及 `VisitorAttribution` 中首次访问早于截止日起点、`UserAttribution` 中注册日早于截止日的行。任何覆盖缺口都会让命令失败，且不会删除明细。要控制 SQLite 写锁时长，不会一次删完。
+- `--rollup` 与 `--prune --yes` 会在数据库旁的 `<库文件>.analytics-maintenance.lock`（或环境变量 `ANALYTICS_MAINTENANCE_LOCK` 指定的路径）加独占锁，同一时间只允许一个维护任务写入。已有任务运行时退出码为 3；异常中断留下的过期锁会在下次运行时自动清理。只读报告不获取写锁。
+- `PromptCopy`、`PromptCopyDay`、`PromptCopyWindow`、`McpPromptUse` 和 `DailyMetric` 永远不会被这个脚本删除，原始和有效使用次数的累计值、每日匿名汇总不受清理影响。
 - 清理会让后台的明细趋势只覆盖剩余区间；明细事件减少后，后台计算出的历史总量 `legacy` 会相应变大，这部分就是已过保留期、只能从汇总还原的使用量。清理前先备份，执行后再看后台“系统状态”中的待清理数量是否归零。
 
-脚本默认读取当前目录 `.env` 中的 `DATABASE_URL`，也可以用 `--db <sqlite 文件路径>` 指向其他库做演练。它需要 Prisma Client 已经生成。
+脚本默认读取当前目录 `.env` 中的 `DATABASE_URL`，也可以用 `--db <sqlite 文件路径>` 指向其他库做演练。它需要 Prisma Client 已经生成。失败时退出码为 1，锁定冲突为 3，缺少 `--yes` 为 2。systemd 单元在 `deploy/feelcurve-analytics-maintenance.service` 和 `deploy/feelcurve-analytics-maintenance.timer`，安装后把 API 的 `ANALYTICS_MAINTENANCE_SCHEDULED` 设为 `true`，后台才会显示已配置定时维护。这个变量只影响显示，不能代替实际安装定时器。
 
 ## 管理员账号
 

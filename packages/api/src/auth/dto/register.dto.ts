@@ -33,4 +33,20 @@ export class RegisterDto {
   @IsString({ message: "CODE_INVALID" })
   @Matches(/^\d{6}$/, { message: "CODE_INVALID" })
   code!: string;
+
+  // Analytics hints are optional and must never make registration fail when malformed.
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  visitorId?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  sessionId?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(16)
+  locale?: string;
 }

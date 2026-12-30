@@ -24,7 +24,7 @@ node scripts/admin-account.cjs revoke-sessions --email admin@example.com
 - `list` 只输出管理员账号的邮箱、名称、创建时间和最近登录时间，不输出密码。
 - 凭据文件不要放进 Web 发布目录、上传归档或 Git。保存到密码管理器后删除临时文件。管理员登录后可以在后台修改自己的密码，修改后当前浏览器换发新 Cookie，其他会话失效。
 
-生产环境执行前先按[数据库维护](database.md)完成在线备份。生产脚本位于 `/opt/feelcurve-api` 目录下的 `scripts/`。
+生产环境执行前先按[数据库维护](database.md)完成在线备份。生产脚本位于 `feelcurve-api` PM2 实际工作目录下的 `scripts/`（当前为 `/opt/feelcurve-api-full-20261229-152154`，可用 `pm2 show feelcurve-api` 查看）。
 
 ## 日期范围和时区
 
@@ -72,13 +72,30 @@ node scripts/admin-account.cjs revoke-sessions --email admin@example.com
 
 页面使用转化率的分子是归因到该页面的网页提示词复制次数：详情页使用该动效的全部网页复制，首页使用工作台（`hero`）入口的复制，其他页面不展示这一项。分母是该页面在所选范围内的 UV。样本不足时后台标明最低访客数，不显示容易误导的比率。
 
+## 增长、归因与长期汇总
+
+后台“增长”页面（`GET /api/admin/growth`）把匿名访问、关键交互、注册和后续使用串成一条链路，用于观察渠道、活动与留存。它不需要访客先注册。
+
+- **匿名标记**：访客编号、会话编号、账号编号和网页复制浏览器编号都只在服务端转换成带用途前缀的 HMAC 标记。`ANALYTICS_SALT` 优先，未设置时回退到 `JWT_SECRET`。原始编号不落库。
+- **首次归因**：首次公开页面访问写入 `VisitorAttribution`，保存首次落地页与类型、来源渠道、清洗后的来源域名、`utm_source`、`utm_medium`、`utm_campaign` 和广告点击编号类型（`gclid`、`fbclid`、`msclkid`、`ttclid`、`other`，不保存编号原值），以及界面语言、视口档位、设备与地区类别。同一浏览器之后的访问复用首次归因。
+- **注册归因**：邮箱或 GitHub 注册成功时写入 `UserAttribution`，把当时的匿名访客标记和首访归因关联到账号标记，并记录注册周、注册方式和注册前是否发生过核心动作。历史账号没有归因时不回溯猜测。
+- **增长交互**：`GrowthEvent` 只接受白名单事件和字段：`cta_click`、`search_result_click`（只存结果数量和点击位置）、`copy_link`、`export`（格式）、`auth_prompt`、`login_start`、`register_start`。`favorite_added`、`favorite_removed`、`like_added`、`like_removed` 由收藏和点赞接口在状态实际变化时写入。搜索词、筛选值、参数值、提示词正文、源码和剪贴板内容都不采集。
+- **账号事件**：`AccountEvent` 记录邮箱注册、登录、退出、邮箱验证、密码重置、注册或登录失败以及 GitHub 登录、注册、失败和退出。失败原因只存标准化类别，不保存邮箱、密码、验证码或第三方令牌。
+- **页面访问与复制关联**：`PageViewEvent` 和 `UsageEvent` 增加匿名访客、会话、登录账号标记，以及页面路径、页面类型和界面语言。登录后的页面访问和复制会带上账号标记，用于按账号统计首次核心动作、激活和回访。
+- **核心动作**：有效网页提示词复制、收藏、点赞和导出。复制会按原有的五分钟规则判断有效，重复复制只影响原始次数。
+- **长期汇总**：`DailyMetric` 保存每日匿名汇总，包括流量、渠道、活动、落地页、设备、语言、新老访客、页面、组件、注册、激活和按注册周拆分的留存计数。原始明细保留 90 天，长期趋势和 cohort 从每日汇总读取。
+- **保留与清理**：`VisitorAttribution`、`UserAttribution`、`AccountEvent`、`GrowthEvent`、`PageViewEvent`、`UsageEvent`、`McpCallEvent` 和 `VisitSession` 的明细最长保留 90 天；清理前必须先生成或补齐每日汇总并核对覆盖。`PromptCopy`、`PromptCopyDay`、`PromptCopyWindow` 与 `McpPromptUse` 的累计和去重语义不变。
+- **重新汇总**：`POST /api/admin/growth/rollup` 支持按日期范围重算 `DailyMetric`，重复执行会覆盖同一日同一维度，不会累加。
+
 ## MCP 统计
 
-后台的 MCP 部分分两层：`McpCallEvent` 记录协议调用和工具调用，`UsageEvent` 中 `source=mcp` 的行记录成功返回提示词的获取次数。
+后台的 MCP 部分分两层：`McpCallEvent` 记录协议调用和工具调用，`UsageEvent` 中 `source=mcp` 的行记录成功返回提示词的获取次数。`McpCallEvent` 还会保存成功搜索的结果数量和客户端上报的版本号，不保存查询词。
 
 - **调用次数**包括三个业务工具 `search_effects`、`get_effect`、`get_effect_prompt`，以及协议事件 `initialize`、`tools/list` 和归类为 `other` 的协议请求。成功率和平均响应、P95 只统计业务工具，P95 基于明细响应时间。
 - **获取次数**只在 `get_effect_prompt` 成功返回提示词后会计入，按动效、技术栈、版本、语言和地区汇总，五分钟内重复获取只计一次有效次数。`search_effects` 和 `get_effect` 不产生使用次数。
 - **客户端**来自请求声明或 User-Agent，取值为 `codex`、`cursor`、`claude`、`other`、`unknown`，不能作为身份依据。
+- **搜索漏斗**：`search_effects` 成功且结果数量为 0 到 1000000 的整数时记录结果数量，失败、缺失、非法或超出范围的值记为 `null`。报表展示有结果搜索数、零结果搜索数、零结果率、平均结果数、最大结果数和搜索结果到详情查询的转化率；缺少结果数量的成功搜索单独计入未追踪样本，不按零结果计算。
+- **客户端版本**：旧版客户端在 MCP `initialize` 的 `clientInfo.version` 上报，新版客户端会在每次请求的 `_meta["io.modelcontextprotocol/clientInfo"].version` 里携带相同信息。两种来源都只保留符合字母数字与 `._+-` 且不超过 32 个字符的值，其他值记为 `null`。协议事件只有 `initialize` 记录版本；后台版本表分开显示握手次数和工具调用，旧版客户端的工具调用没有版本，不会被归到握手时的版本下。
 - 调用和获取分别上报，失败不影响 MCP 响应。没有传入 `FEELCURVE_USAGE_PORT` 或没有可信 `X-Real-IP` 时不上报明细，此时后台只显示历史总量或为空。
 - `/mcp/setup` 的 PV 与 UV 来自页面访问统计，用于观察接入页效果。
 
@@ -103,10 +120,12 @@ MCP 协议细节和工具输入输出见 [MCP 协议参考](mcp-protocol.md)。
 | `GET /pages` | 页面排行。支持 `q`（路径子串）、`pageType`、`sort`、`order`、分页。返回 PV、UV、会话、平均停留、跳出率、入口、退出、归因复制和转化率 |
 | `GET /pages/detail` | 单个页面详情。必填 `path`，返回按日序列、来源渠道、地区、设备、浏览器和最近会话等分布 |
 | `GET /regions` | 地区分布。支持 `source=all\|web\|mcp\|pageview` 等取值，返回国家、地区、城市维度的访问或使用量 |
-| `GET /mcp` | MCP 报表。返回工具调用与成功率、响应时间、协议事件、客户端、地区、获取次数、注入页 UV 和近期调用 |
+| `GET /mcp` | MCP 报表。返回工具调用与成功率、搜索漏斗、客户端版本、响应时间、协议事件、客户端、地区、获取次数、注入页 UV 和近期调用 |
 | `GET /users/summary` | 账号与互动汇总。返回累计和范围内新增、GitHub 与邮箱账号占比、登录与游客使用占比、按日序列 |
 | `GET /realtime` | 最近 5 分钟的活跃访客、最近 30 分钟的 PV 与复制、MCP 获取，以及最近 10 条使用事件 |
-| `GET /system` | 系统状态。返回最早采集时间、四张明细表的行数、最早记录、90 天保留策略的待清理数量、数据库估算大小 |
+| `GET /growth` | 增长报表。返回指标与上一周期对比、注册漏斗、渠道、活动和落地页、日序列、关键事件、注册 cohort、失败类别和归因最近记录 |
+| `POST /growth/rollup` | 按 `range` 或 `from`/`to` 重算每日长期汇总，返回覆盖天数和写入行数 |
+| `GET /system` | 系统状态。返回最早采集时间、各明细表的行数、最早记录、90 天保留策略的待清理数量、数据库估算大小 |
 
 CSV 导出接口支持日期范围和页面的筛选参数，默认使用中文表头，`,` 和换行会被正确转义，响应以 UTF-8 BOM 开头。
 
@@ -116,7 +135,7 @@ CSV 导出接口支持日期范围和页面的筛选参数，默认使用中文�
 | `GET /export/effects` | 动效使用汇总 | `q`、`slugs`、`source`、`sort`、`order` |
 | `GET /export/pages` | 页面访问汇总 | `q`、`pageType`、`sort`、`order` |
 | `GET /export/regions` | 地区分布 | `source` |
-| `GET /export/mcp` | MCP 调用和获取统计 | 日期范围 |
+| `GET /export/mcp` | MCP 调用和获取统计，包含搜索漏斗指标和客户端版本分布 | 日期范围 |
 | `GET /export/stacks` | 技术栈、版本、语言组合 | `source`、`slug` |
 
 导出响应头包含 `Content-Disposition`（文件名带日期）、`X-Export-Count`（实际导出行数）、`X-Export-Total`（满足条件的总行数）和 `X-Export-Truncated`（`true` 表示达到 20000 行上限）。CSV 文件包含用户数据或地区明细，分享前先确认接收范围。
@@ -127,4 +146,4 @@ CSV 导出接口支持日期范围和页面的筛选参数，默认使用中文�
 - **使用次数没有增加**：确认 API 正在运行、页面复制请求成功、MCP 的 `FEELCURVE_USAGE_PORT` 已设置且请求带有可信 `X-Real-IP`。五分钟内重复操作只计一次有效次数，仍可看到原始次数增加。
 - **后台看不到页面访问**：确认 Nginx 已将 `/api/analytics/` 转发到 3001 并覆盖 `X-Real-IP`，生产 Web 进程设置了 `FEELCURVE_USAGE_PORT=3001`。直接打开本地静态页面不会上报到生产 API。
 - **数据看起来比页面少**：检查统计明细的最早时间 `starts`。报表范围早于该时间时只显示可用部分。
-- **如何清理过期明细**：按[数据库维护](database.md)运行 `scripts/analytics-maintenance.cjs`，先看 dry-run 结果，再按需执行 `--prune --yes`。后台不自动清理，清理前先做在线备份。
+- **如何清理过期明细**：先按[数据库维护](database.md)运行 `scripts/analytics-preflight.cjs` 核对表结构、汇总覆盖和待清理数量，再手动运行 `scripts/analytics-maintenance.cjs` 的 dry-run 或按部署手册安装 systemd timer 每天执行 `--prune --yes`。清理前会自动补齐每日汇总并核对覆盖，执行前先做在线备份。后台“系统设置”里的自动清理状态来自 API 环境变量 `ANALYTICS_MAINTENANCE_SCHEDULED`，只有部署时安装并启用了 timer 才应设为 `true`。

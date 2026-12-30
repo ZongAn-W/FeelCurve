@@ -14,6 +14,7 @@ import { BrandMark } from "@/components/ui/BrandMark";
 import { GithubIcon } from "@/components/ui/GithubIcon";
 import { livePromptModules } from "@/content/effects/prompt-modules";
 import { REPO_URL } from "@/lib/site-info";
+import { recordGrowth } from "@/lib/growth";
 import { setupPath } from "@/lib/mcp/setup";
 import { AccountMenu } from "./AccountMenu";
 import { CommandPalette } from "./CommandPalette";
@@ -125,9 +126,10 @@ export function TopBar({
             >
               {t.nav.home}
             </Link>
-            <Link href="/effects">{t.nav.effects}</Link>
+            <Link href="/effects" onClick={() => recordGrowth("cta_click", { target: "nav_effects" })}>{t.nav.effects}</Link>
             <Link href={setupPath} className={styles.mcp} aria-label={t.nav.mcp}
-              aria-current={pathname === setupPath ? "page" : undefined}>
+              aria-current={pathname === setupPath ? "page" : undefined}
+              onClick={() => recordGrowth("cta_click", { target: "nav_mcp" })}>
               <svg aria-hidden width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor"
                 strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
                 <path d="m10 4 1.5-1.5a4.24 4.24 0 0 1 6 6L14 12a4.24 4.24 0 0 1-6 0M10 16l-1.5 1.5a4.24 4.24 0 0 1-6-6L6 8a4.24 4.24 0 0 1 6 0" />
@@ -179,12 +181,16 @@ export function TopBar({
           ) : user ? (
             <AccountMenu user={user} />
           ) : (
-            <Link href="/login" className={styles.login}>
+            <Link href="/login" className={styles.login} onClick={() => recordGrowth("cta_click", { target: "nav_login" })}>
               {t.auth.login}
             </Link>
           )}
 
-          <Link href={actionHref} className={styles.cta}>
+          <Link
+            href={actionHref}
+            className={styles.cta}
+            onClick={() => recordGrowth("cta_click", { target: homeAction ? "browse_effects" : "effect_card", slug: FIRST_EFFECT })}
+          >
             <span className={styles.ctaText}>{actionLabel}</span>
             <span className={styles.ctaShort}>{actionShortLabel}</span>
           </Link>

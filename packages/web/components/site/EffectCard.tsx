@@ -10,6 +10,8 @@ import {
   type EffectModule,
 } from "@/content/effects/types";
 import type { Locale } from "@/lib/i18n";
+import { recordGrowth } from "@/lib/growth";
+import type { SearchContext } from "./EffectGrid";
 import {
   usePreviewPlayback,
   type PlayedPreviewSet,
@@ -28,6 +30,8 @@ export function EffectCard({
   playedRef,
   count,
   mcp,
+  position = 1,
+  searchContext,
 }: {
   count?: number;
   mcp?: number;
@@ -35,6 +39,8 @@ export function EffectCard({
   locale: Locale;
   content: EffectCardCopy;
   playedRef: PlayedPreviewSet;
+  position?: number;
+  searchContext?: SearchContext;
 }) {
   const { spec, Demo } = module;
   const { theme } = useTheme();
@@ -43,6 +49,19 @@ export function EffectCard({
     slug: spec.slug,
     playedRef,
   });
+
+  function trackOpen() {
+    if (searchContext) {
+      recordGrowth("search_result_click", {
+        slug: spec.slug,
+        resultCount: searchContext.resultCount,
+        position,
+        ...(searchContext.method ? { method: searchContext.method } : {}),
+      });
+    } else {
+      recordGrowth("cta_click", { target: "effect_card", slug: spec.slug });
+    }
+  }
 
   return (
     <article
@@ -97,12 +116,12 @@ export function EffectCard({
 
       <div className={styles.cardBody}>
         <h3 id={`effect-card-${spec.slug}`}>
-          <Link href={href} data-effect-link={spec.slug}>
+          <Link href={href} data-effect-link={spec.slug} onClick={trackOpen}>
             {spec.name[locale]}
           </Link>
         </h3>
         <CopyCount count={count} mcp={mcp} locale={locale} compact />
-        <Link href={href} className={styles.tuneLink}>
+        <Link href={href} className={styles.tuneLink} onClick={trackOpen}>
           {content.open}
         </Link>
       </div>

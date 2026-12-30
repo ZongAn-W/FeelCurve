@@ -14,6 +14,7 @@ import { livePromptModules } from "@/content/effects/prompt-modules";
 import type { Locale } from "@/lib/i18n";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { REPO_URL } from "@/lib/site-info";
+import { recordGrowth } from "@/lib/growth";
 import styles from "./HomeHero.module.css";
 
 const HeroWorkbench = dynamic(() => import("./HeroWorkbench").then((mod) => mod.HeroWorkbench));
@@ -114,6 +115,7 @@ export function HomeHero() {
               <Link
                 href="/effects"
                 className={`${styles.featureAction} ${rotationIndex === 0 ? styles.featureActionActive : ""}`}
+                onClick={() => recordGrowth("cta_click", { target: "browse_effects" })}
               >
                 {rotationIndex === 0 && (
                   <motion.span
@@ -128,6 +130,7 @@ export function HomeHero() {
               <Link
                 href={`/effects/${FEATURED}`}
                 className={`${styles.featureAction} ${rotationIndex === 1 ? styles.featureActionActive : ""}`}
+                onClick={() => recordGrowth("cta_click", { target: "open_in_effects", slug: FEATURED })}
               >
                 {rotationIndex === 1 && (
                   <motion.span
@@ -142,6 +145,7 @@ export function HomeHero() {
               <Link
                 href="/mcp/setup"
                 className={`${styles.featureAction} ${rotationIndex === 2 ? styles.featureActionActive : ""}`}
+                onClick={() => recordGrowth("cta_click", { target: "mcp_setup" })}
               >
                 {rotationIndex === 2 && (
                   <motion.span
@@ -211,6 +215,7 @@ export function WorkbenchDemo() {
             href={`/effects/${FEATURED}`}
             className={styles.demoLink}
             aria-label={content.openWorkbench}
+            onClick={() => recordGrowth("cta_click", { target: "open_in_effects", slug: FEATURED })}
           >
             <video
               key={`${theme}-${locale}`}

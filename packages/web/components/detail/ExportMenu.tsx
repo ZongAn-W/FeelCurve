@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useLocale } from "@/components/providers/Providers";
 import type { PromptModule } from "@/content/effects/prompt-modules";
 import { writeTextToClipboard } from "@/lib/clipboard";
+import { recordGrowth } from "@/lib/growth";
 import {
   exportAll, exportFile, publicEffectSpec, publicEffectUrl, type ExportFormat,
 } from "@/lib/effect-export";
@@ -54,12 +55,18 @@ export function ExportMenu({ module, state, hasSource }: {
     download(format === "all"
       ? exportAll(module, state.params)
       : exportFile(publicEffectSpec(module, state, window.location.origin), format));
+    recordGrowth("export", {
+      method: format === "md" ? "markdown" : format === "json" ? "json" : "code",
+      slug: module.spec.slug,
+    });
     close();
   }
 
   async function copyLink() {
     const url = publicEffectUrl(window.location.origin, module, state, "prompt.md");
-    setStatus(await writeTextToClipboard(url) ? detail.copied : toast.failed);
+    const copied = await writeTextToClipboard(url);
+    if (copied) recordGrowth("copy_link", { method: "link", slug: module.spec.slug });
+    setStatus(copied ? detail.copied : toast.failed);
   }
 
   return (

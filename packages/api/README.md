@@ -33,6 +33,7 @@ npm run dev:web
 ## 测试与排查
 
 - `npm test --workspace @feelcurve/api` 先执行 Nest 构建，再用临时 SQLite 库运行 `tests/*.test.cjs`，无需手动启动开发服务。单独编译用 `npm run build:api`。修改 schema 后先重新生成 Prisma Client。
+- 运维脚本在 `scripts/`：`analytics-preflight.cjs` 做只读预检，检查表结构、每日汇总覆盖和待清理数量；`analytics-maintenance.cjs` 默认输出报告，`--rollup` 补齐最近 90 天汇总，`--prune --yes` 在补齐并核对汇总后分批删除过期明细。运维脚本读取当前目录 `.env` 或 `--db=<file>`，需要已生成 Prisma Client。部署方式和 systemd timer 见[部署手册](../../deploy/README.md#统计维护与上线预检)。
 - 只打开 Web 时，预览和复制仍可用。若健康检查成功而统计失败，检查 API 进程实际连接的数据库及 `PromptCopyWindow` 等表，勿对已有库直接重置。
 - 浏览器请求失败时，统一使用 `localhost` 或 `127.0.0.1`。核对 `CORS_ORIGIN` 包含 Web 的协议、主机和端口，`NEXT_PUBLIC_API_URL` 指向 API 的站点根地址。更改后重启开发进程，生产 Web 需重建。
 - GitHub 回跳失败时，核对 OAuth App 的回调地址与 `GITHUB_CALLBACK_URL` 或 `API_PUBLIC_URL`，检查 `WEB_APP_URL`。本地回调默认 `http://localhost:3001/api/auth/github/callback`。

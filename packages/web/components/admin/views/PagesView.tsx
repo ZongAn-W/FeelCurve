@@ -30,6 +30,49 @@ const DEFINITION_LABELS: Record<string, { zh: string; en: string }> = {
   webCopies: { zh: "网页提示词复制", en: "Web prompt copies" },
   conversion: { zh: "使用转化率", en: "Usage conversion" },
 };
+const DEFINITION_TEXT: Record<string, { zh: string; en: string }> = {
+  pv: {
+    zh: "页面首次加载、刷新、客户端路由切换、前进或后退时各计一次。仅修改查询字符串或参数不计入。",
+    en: "Page views recorded on initial load, refresh, client-side navigation, back, and forward. Query string changes and parameter changes are not page views.",
+  },
+  uv: {
+    zh: "所选日期范围内浏览过该页面、至少有一次页面浏览的匿名访客标记数。范围 UV 在整段范围内去重，不将每日 UV 相加。",
+    en: "Distinct anonymous visitor markers with at least one page view of the page in the selected date range. Range UV is counted across the whole range, never summed from daily UV.",
+  },
+  sessions: {
+    zh: "所选范围内浏览过该页面的 30 分钟活跃会话数。",
+    en: "Distinct 30-minute activity sessions that viewed the page in the selected range.",
+  },
+  viewsPerVisitor: {
+    zh: "页面浏览量除以独立访客数，保留两位小数。",
+    en: "Page views divided by unique visitors, shown to two decimals.",
+  },
+  avgEngagedMs: {
+    zh: "通过心跳和页面可见性事件上报的前台停留时间，按页面浏览量取平均，单次心跳有时间上限。",
+    en: "Foreground time reported by heartbeat and visibility events, averaged per page view. Each heartbeat is capped.",
+  },
+  bounceRate: {
+    zh: "从该页面进入且只浏览了这一页的会话数，除以从该页面进入的会话数。",
+    en: "Sessions that entered on this page with exactly one page view divided by sessions that entered on this page.",
+  },
+  entries: {
+    zh: "访问会话的第一页落在该页面的会话次数。",
+    en: "Sessions whose first page view in the visit was this page.",
+  },
+  exits: {
+    zh: "该页面是访问会话中最后一次浏览的会话次数。",
+    en: "Sessions where this page was the last page viewed in the visit.",
+  },
+  webCopies: {
+    zh: "归属于该页面的网页提示词复制事件。组件详情页使用该组件的全部网页复制，首页使用工作台（hero）入口的复制，其他页面不显示数据。",
+    en: "Web prompt copies attributed to the page. Effect pages use all web copies of that effect, the home page uses workbench (hero) copies, and other pages show no data.",
+  },
+  conversion: {
+    zh: "归属于该页面的网页提示词复制次数除以页面独立访客数。仅组件详情页和首页提供。",
+    en: "Attributed web prompt copies divided by page UV. Available only for effect detail pages and the home page.",
+  },
+};
+const DEFINITION_ORDER = ["pv", "uv", "sessions", "viewsPerVisitor", "avgEngagedMs", "bounceRate", "entries", "exits", "webCopies", "conversion"];
 
 export function PagesView() {
   const { locale } = useLocale();
@@ -218,8 +261,8 @@ export function PagesView() {
         </Card>
         <Card title={L(locale, "统计口径", "Metric definitions")}>
           <dl className="fc-defs">
-            {list.data ? Object.entries(list.data.definitions).map(([key, value]) => (
-              <div key={key}><dt>{DEFINITION_LABELS[key] ? (locale === "zh" ? DEFINITION_LABELS[key].zh : DEFINITION_LABELS[key].en) : key}</dt><dd>{value}</dd></div>
+            {list.data ? DEFINITION_ORDER.map((key) => (
+              <div key={key}><dt>{DEFINITION_LABELS[key][locale]}</dt><dd>{DEFINITION_TEXT[key][locale]}</dd></div>
             )) : [
               { k: "pv", v: L(locale, "页面首次加载、刷新、客户端路由切换、前进与后退各计一次。仅修改参数、技术栈或查询字符串不计入。", "Counted on initial load, refresh, client-side navigation, back, and forward. Parameter, stack, or query string changes are not page views.") },
               { k: "uv", v: L(locale, "以匿名浏览器访客标记去重；所选日期范围内的 UV 在整段范围内去重，不由每日 UV 相加。", "Distinct anonymous browser visitor markers across the whole selected range, never summed from daily UV.") },

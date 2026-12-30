@@ -1,4 +1,5 @@
 import { API_ORIGIN } from "./auth";
+import { currentLocale } from "./growth";
 
 export const VISITOR_STORAGE_KEY = "fc-visitor-id";
 export const SESSION_STORAGE_KEY = "fc-visitor-session";
@@ -36,6 +37,22 @@ export function referrerHostname(referrer: string): string | undefined {
   } catch {
     return undefined;
   }
+}
+
+function trackingToken(value: string | null): string | undefined {
+  if (!value) return undefined;
+  const normalized = value.trim().toLowerCase();
+  return /^[a-z0-9][a-z0-9._~-]{0,63}$/.test(normalized) ? normalized : undefined;
+}
+
+function clickIdType(params: URLSearchParams): string | undefined {
+  for (const key of ["gclid", "fbclid", "msclkid", "ttclid"]) {
+    if (params.get(key)) return key;
+  }
+  for (const key of params.keys()) {
+    if (key !== "gclid" && key.endsWith("clid") && params.get(key)) return "other";
+  }
+  return undefined;
 }
 
 function readId(storage: Storage | undefined, key: string): string | undefined {
@@ -99,12 +116,23 @@ export function trackPageview(rawPath: string, options: { notFound?: boolean; no
   lastTracked = { path, at: now };
   const body: Record<string, unknown> = {
     eventId: crypto.randomUUID(), path, visitorId, sessionId, width: window.innerWidth,
+    locale: currentLocale(),
+    viewportClass: window.innerWidth <= 767 ? "mobile" : window.innerWidth <= 1023 ? "tablet" : "desktop",
   };
+  const params = new URLSearchParams(window.location.search);
+  const utmSource = trackingToken(params.get("utm_source"));
+  const utmMedium = trackingToken(params.get("utm_medium"));
+  const utmCampaign = trackingToken(params.get("utm_campaign"));
+  const clickId = clickIdType(params);
+  if (utmSource) body.utmSource = utmSource;
+  if (utmMedium) body.utmMedium = utmMedium;
+  if (utmCampaign) body.utmCampaign = utmCampaign;
+  if (clickId) body.clickIdType = clickId;
   if (prev) body.prevPath = prev;
   if (referrerHost) body.referrerHost = referrerHost;
   if (notFound) body.notFound = true;
   void fetch(API_ORIGIN + "/api/analytics/pageview", {
-    method: "POST", credentials: "omit", cache: "no-store", referrerPolicy: "no-referrer",
+    method: "POST", credentials: "include", cache: "no-store", referrerPolicy: "no-referrer",
     headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), keepalive: true,
   }).catch(() => { /* Page analytics is optional and never blocks the interface. */ });
 }
