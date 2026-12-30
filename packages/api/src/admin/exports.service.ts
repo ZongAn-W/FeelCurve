@@ -1,13 +1,15 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
-import { formatBeijing } from "../analytics/time";
-import { assertKnownQuery, queryString, resolveRange, type ResolvedRange } from "./range";
-import { USAGE_EXPORT_LIMIT } from "./shared";
-import { csvDocument, csvLine, UTF8_BOM } from "./csv";
-import { UsageService } from "./usage.service";
+import { dayString, formatBeijing } from "../analytics/time";
+import { queryString, resolveRange, type ResolvedRange } from "./range";
+import { loadStackCombos } from "./stack-combos";
+import { parseSort, USAGE_EXPORT_LIMIT } from "./shared";
+import { csvLine, UTF8_BOM } from "./csv";
+import { UsageService, USAGE_SORTS } from "./usage.service";
 import { EffectsService } from "./effects.service";
 import { ContentService } from "./content.service";
 import { McpService } from "./mcp.service";
+import { AdminService } from "./admin.service";
 
 type Lang = "zh" | "en";
 type Row = (string | number | boolean | null | undefined)[];
@@ -19,12 +21,12 @@ const T = {
     variant: "提示词版本", lang: "提示词语言", auth: "已登录", device: "设备类型", browser: "浏览器", os: "操作系统",
     effective: "计入有效使用", dedup: "去重状态", reason: "去重原因", raw: "原始次数", effectiveCount: "有效次数",
     repeats: "重复次数", favorites: "收藏数", likes: "点赞数", detailPv: "详情页浏览量", detailUv: "详情页访客数",
-    conversion: "网页使用转化率", lastUsed: "最近使用时间", growth: "近 7 天有效使用变化", legacyWebRaw: "历史网页原始",
+    conversion: "人均有效复制", lastUsed: "最近使用时间", growth: "近 7 天有效使用变化", legacyWebRaw: "历史网页原始",
     legacyWebEff: "历史网页有效", legacyMcpRaw: "历史 MCP 原始", legacyMcpEff: "历史 MCP 有效", webRaw: "网页原始",
     webEff: "网页有效", mcpRaw: "MCP 原始", mcpEff: "MCP 有效", totalRaw: "总原始", totalEff: "总有效",
     pagePath: "页面路径", pageName: "页面名称", pageType: "页面类型", pv: "浏览量 PV", uv: "独立访客 UV", sessions: "会话数",
     viewsPerVisitor: "人均浏览次数", avgEngaged: "平均有效停留（秒）", bounce: "跳出率", entries: "入口访问", exits: "退出访问",
-    webCopies: "网页提示词复制", pageConversion: "页面使用转化率", lastVisit: "最近访问时间", scope: "范围",
+    webCopies: "网页提示词复制", pageConversion: "人均网页复制次数", lastVisit: "最近访问时间", scope: "范围",
     topEffects: "热门组件", webShare: "网页来源占比", category: "类别", name: "名称", calls: "调用次数", success: "成功",
     failure: "失败", successRate: "成功率", promptGets: "提示词原始获取", promptEffective: "提示词有效获取",
     avgDuration: "平均响应（毫秒）", p95: "P95 响应（毫秒）", protocolInit: "协议 initialize", protocolList: "协议 tools/list",
@@ -39,12 +41,12 @@ const T = {
     variant: "Prompt variant", lang: "Prompt language", auth: "Signed in", device: "Device type", browser: "Browser", os: "Operating system",
     effective: "Counts as effective", dedup: "Dedupe state", reason: "Dedupe reason", raw: "Raw count", effectiveCount: "Effective count",
     repeats: "Duplicate events", favorites: "Favorites", likes: "Likes", detailPv: "Detail page views", detailUv: "Detail page visitors",
-    conversion: "Web usage conversion", lastUsed: "Last used", growth: "7-day effective usage change", legacyWebRaw: "Legacy web raw",
+    conversion: "Effective copies per visitor", lastUsed: "Last used", growth: "7-day effective usage change", legacyWebRaw: "Legacy web raw",
     legacyWebEff: "Legacy web effective", legacyMcpRaw: "Legacy MCP raw", legacyMcpEff: "Legacy MCP effective", webRaw: "Web raw",
     webEff: "Web effective", mcpRaw: "MCP raw", mcpEff: "MCP effective", totalRaw: "Total raw", totalEff: "Total effective",
     pagePath: "Page path", pageName: "Page name", pageType: "Page type", pv: "Page views", uv: "Unique visitors", sessions: "Sessions",
     viewsPerVisitor: "Views per visitor", avgEngaged: "Avg engaged time (seconds)", bounce: "Bounce rate", entries: "Entry visits", exits: "Exit visits",
-    webCopies: "Web prompt copies", pageConversion: "Page usage conversion", lastVisit: "Last visit", scope: "Scope",
+    webCopies: "Web prompt copies", pageConversion: "Web copies per visitor", lastVisit: "Last visit", scope: "Scope",
     topEffects: "Top effects", webShare: "Web source share", category: "Category", name: "Name", calls: "Calls", success: "Success",
     failure: "Failure", successRate: "Success rate", promptGets: "Prompt raw fetches", promptEffective: "Prompt effective fetches",
     avgDuration: "Avg response (ms)", p95: "P95 response (ms)", protocolInit: "Protocol initialize", protocolList: "Protocol tools/list",
@@ -99,6 +101,7 @@ export class ExportsService {
     private readonly effects: EffectsService,
     private readonly content: ContentService,
     private readonly mcp: McpService,
+    private readonly admin?: AdminService,
   ) {}
 
   lang(query: Record<string, unknown>): Lang {
@@ -119,9 +122,8 @@ export class ExportsService {
     const t = T[lang];
     const filterQuery = this.withoutLocale(query);
     const where = this.usage.buildWhere(filterQuery);
+    const { order } = parseSort(filterQuery, USAGE_SORTS, "occurredAt");
     const total = await this.prisma.usageEvent.count({ where });
-    const orderRaw = queryString(filterQuery.order);
-    const order = orderRaw === "asc" ? "asc" : "desc";
     const headers = [t.records, t.time, t.effect, t.slug, t.eventType, t.source, t.channel, t.country, t.region, t.city, t.stack, t.variant, t.lang, t.auth, t.device, t.browser, t.os, t.effective, t.dedup, t.reason];
     const lines: string[] = [];
     let count = 0;
@@ -151,7 +153,7 @@ export class ExportsService {
     const headers = [t.effect, t.slug, t.detailPv, t.detailUv, t.webRaw, t.webEff, t.mcpRaw, t.mcpEff, t.totalRaw, t.totalEff, t.repeats, t.favorites, t.likes, t.conversion, t.lastUsed, t.growth, t.legacyWebRaw, t.legacyWebEff, t.legacyMcpRaw, t.legacyMcpEff];
     const lines = result.rows.map((row) => csvLine([
       row.slug, row.slug, row.detailPv, row.detailUv, row.webRaw, row.webEffective, row.mcpRaw, row.mcpEffective,
-      row.totalRaw, row.totalEffective, row.repeats, row.favorites, row.likes, percent(row.webConversion),
+      row.totalRaw, row.totalEffective, row.repeats, row.favorites, row.likes, row.webConversion?.toFixed(2) ?? "",
       row.lastUsedAt ? formatBeijing(row.lastUsedAt) : "", row.growth, row.legacy?.webRaw ?? 0, row.legacy?.webEffective ?? 0,
       row.legacy?.mcpRaw ?? 0, row.legacy?.mcpEffective ?? 0,
     ]));
@@ -166,7 +168,7 @@ export class ExportsService {
     const lines = result.rows.map((row) => csvLine([
       row.path, row.pageType, row.pv, row.uv, row.sessions, row.viewsPerVisitor === null ? "" : row.viewsPerVisitor.toFixed(2),
       row.avgEngagedMs === null ? "" : (row.avgEngagedMs / 1000).toFixed(1), percent(row.bounceRate), row.entries, row.exits,
-      row.webCopies === null ? "" : row.webCopies, percent(row.conversion), row.lastVisitAt ? formatBeijing(row.lastVisitAt) : "",
+      row.webCopies === null ? "" : row.webCopies, row.conversion?.toFixed(2) ?? "", row.lastVisitAt ? formatBeijing(row.lastVisitAt) : "",
     ]));
     return { csv: UTF8_BOM + csvLine(headers) + lines.join(""), filename: fileName("pages", result.range, formatBeijing(Date.now()).slice(0, 10)), truncated: false, count: lines.length, total: lines.length, range: result.range };
   }
@@ -181,7 +183,8 @@ export class ExportsService {
       lines.push(csvLine([lang === "zh" ? "国家或地区" : "Country or region", row.country, "", row.pv, row.uv, row.rawUsage, row.effectiveUsage, row.webRaw, row.webEffective, row.mcpRaw, row.mcpEffective, percent(row.webShare), row.topEffects.map((e) => e.slug).join(" ")]));
     }
     for (const row of result.chinaProvinces) {
-      lines.push(csvLine([lang === "zh" ? "中国省份" : "China province", "CN", row.region, row.pv, row.uv, row.rawUsage, row.effectiveUsage, row.webRaw, 0, row.mcpRaw, 0, "", row.topEffects.map((e) => e.slug).join(" ")]));
+      lines.push(csvLine([lang === "zh" ? "中国省份" : "China province", "CN", row.region, row.pv, row.uv, row.rawUsage, row.effectiveUsage,
+        row.webRaw, row.webEffective, row.mcpRaw, row.mcpEffective, row.rawUsage ? percent(row.webRaw / row.rawUsage) : "", row.topEffects.map((e) => e.slug).join(" ")]));
     }
     return { csv: UTF8_BOM + csvLine(headers) + lines.join(""), filename: fileName("regions", result.range, formatBeijing(Date.now()).slice(0, 10)), truncated: false, count: lines.length, total: lines.length, range: result.range };
   }
@@ -192,10 +195,9 @@ export class ExportsService {
     const report = await this.mcp.report(this.withoutLocale(query));
     const headers = [t.category, t.name, t.calls, t.success, t.failure, t.successRate, t.promptGets, t.promptEffective, t.avgDuration, t.p95, t.searchSamples, t.searchUntracked, t.zeroResults, t.zeroResultRate, t.avgResults, t.searchToDetail, t.clientVersion, t.handshakes];
     const rows: Row[] = [];
-    const cat = (key: string) => (lang === "zh" ? key : key);
     const tail: Row = ["", "", "", "", "", "", "", ""];
-    rows.push([cat(lang === "zh" ? "汇总" : "Summary"), t.total, report.calls.totalToolCalls, report.calls.successCalls, report.calls.failureCalls, percent(report.calls.successRate), report.prompts.raw, report.prompts.effective, report.latency.avgDurationMs ?? "", report.latency.p95DurationMs ?? "", ...tail]);
-    rows.push([lang === "zh" ? "工具" : "Tool", t.toolSearch, report.calls.searchEffects.calls, report.calls.searchEffects.success, report.calls.searchEffects.failure, percent(report.calls.searchEffects.successRate), "", "", "", "", report.search.tracked, report.search.untracked, report.search.zeroResults, percent(report.search.zeroResultRate), report.search.avgResults ?? "", percent(report.search.searchToDetailRate), "", ""]);
+    rows.push([lang === "zh" ? "汇总" : "Summary", t.total, report.calls.totalToolCalls, report.calls.successCalls, report.calls.failureCalls, percent(report.calls.successRate), report.prompts.raw, report.prompts.effective, report.latency.avgDurationMs ?? "", report.latency.p95DurationMs ?? "", ...tail]);
+    rows.push([lang === "zh" ? "工具" : "Tool", t.toolSearch, report.calls.searchEffects.calls, report.calls.searchEffects.success, report.calls.searchEffects.failure, percent(report.calls.searchEffects.successRate), "", "", "", "", report.search.tracked, report.search.untracked, report.search.zeroResults, percent(report.search.zeroResultRate), report.search.avgResults ?? "", report.search.searchToDetailRate ?? "", "", ""]);
     rows.push([lang === "zh" ? "工具" : "Tool", t.toolDetail, report.calls.getEffect.calls, report.calls.getEffect.success, report.calls.getEffect.failure, percent(report.calls.getEffect.successRate), "", "", "", "", ...tail]);
     rows.push([lang === "zh" ? "工具" : "Tool", t.toolPrompt, report.calls.getEffectPrompt.calls, report.calls.getEffectPrompt.success, report.calls.getEffectPrompt.failure, percent(report.calls.getEffectPrompt.successRate), report.prompts.raw, report.prompts.effective, "", "", ...tail]);
     rows.push([lang === "zh" ? "协议" : "Protocol", t.protocolInit, report.calls.protocol.initialize, "", "", "", "", "", "", "", ...tail]);
@@ -214,22 +216,91 @@ export class ExportsService {
   async stacksCsv(query: Record<string, unknown>) {
     const lang = this.lang(query);
     const t = T[lang];
-    const filterQuery = this.withoutLocale(query);
-    assertKnownQuery(filterQuery, ["range", "from", "to"]);
-    const range = resolveRange(filterQuery);
-    const combos = range.isAll ? await this.effects.legacyCombos() : (await this.effects.detailCombosForExport(range.fromDay, range.toDay));
-    const map = new Map<string, { source: string; stack: string; variant: string; lang: string; raw: number; effective: number; legacy: boolean }>();
-    for (const row of combos) {
-      const key = [row.source, row.stack, row.variant, row.lang].join("|");
-      const item = map.get(key) ?? { source: row.source, stack: row.stack, variant: row.variant, lang: row.lang, raw: 0, effective: 0, legacy: range.isAll };
-      item.raw += row.raw; item.effective += row.effective;
-      map.set(key, item);
-    }
-    const rows = Array.from(map.values()).sort((a, b) => a.source.localeCompare(b.source) || b.raw - a.raw);
+    const { range, combos: rows } = await loadStackCombos(this.prisma, this.withoutLocale(query));
     const headers = [t.source, t.stack, t.variant, t.lang, t.raw, t.effectiveCount];
     return {
       csv: UTF8_BOM + csvLine(headers) + rows.map((row) => csvLine([row.source, row.stack, row.variant, row.lang, row.raw, row.effective])).join(""),
       filename: fileName("stacks", range, formatBeijing(Date.now()).slice(0, 10)), truncated: false, count: rows.length, total: rows.length, range,
+    };
+  }
+
+  /**
+   * Overview metrics use the same nullable values and completeness flags as the
+   * screen. A missing value stays an empty cell; it is never written as zero.
+   */
+  async overviewCsv(query: Record<string, unknown>) {
+    if (!this.admin) throw new BadRequestException("OVERVIEW_UNAVAILABLE");
+    const lang = this.lang(query);
+    const overview = await this.admin.overview(this.withoutLocale(query));
+    const t = lang === "zh"
+      ? {
+          period: "范围", start: "开始日期", end: "结束日期", pv: "PV", uv: "UV",
+          rawUsage: "使用原始", effectiveUsage: "使用有效", webRaw: "网页原始", webEffective: "网页有效",
+          mcpRaw: "MCP 原始", mcpEffective: "MCP 有效", pvComplete: "PV 完整", uvComplete: "UV 完整",
+          usageComplete: "使用完整", completeness: "完整性", sources: "来源", reasons: "原因代码", notes: "说明",
+          current: "所选范围", today: "今天", previous: "上期",
+          noPrevious: "没有可比较的上期。",
+          noPreviousSource: "没有可比较的上期。",
+          trueText: "是", falseText: "否",
+        }
+      : {
+          period: "Period", start: "Start date", end: "End date", pv: "PV", uv: "UV",
+          rawUsage: "Usage raw", effectiveUsage: "Usage effective", webRaw: "Web raw", webEffective: "Web effective",
+          mcpRaw: "MCP raw", mcpEffective: "MCP effective", pvComplete: "PV complete", uvComplete: "UV complete",
+          usageComplete: "Usage complete", completeness: "Completeness", sources: "Sources", reasons: "Reason codes", notes: "Notes",
+          current: "Selected range", today: "Today", previous: "Previous period",
+          noPrevious: "There is no previous period to compare.",
+          noPreviousSource: "There is no previous period to compare.",
+          trueText: "Yes", falseText: "No",
+        };
+    const headers = [
+      t.period, t.start, t.end, t.pv, t.uv, t.rawUsage, t.effectiveUsage,
+      t.webRaw, t.webEffective, t.mcpRaw, t.mcpEffective,
+      t.pvComplete, t.uvComplete, t.usageComplete, t.completeness, t.sources, t.reasons, t.notes,
+    ];
+    const value = (input: number | null): string => (input === null ? "" : String(input));
+    const flag = (input: boolean): string => (input ? t.trueText : t.falseText);
+    const sourcesText = (sources: Record<string, string>): string =>
+      Object.entries(sources).map(([key, source]) => `${key}=${source}`).join("; ");
+    const row = (
+      period: string,
+      start: string,
+      end: string,
+      metrics: {
+        pv: number | null; uv: number | null; rawUsage: number | null; effectiveUsage: number | null;
+        webRaw: number | null; webEffective: number | null; mcpRaw: number | null; mcpEffective: number | null;
+        pvComplete: boolean; uvComplete: boolean; usageComplete: boolean;
+        completeness: string; sources: Record<string, string>; reasons: string[]; messages: { zh: string; en: string };
+      },
+    ) => csvLine([
+      period, start, end,
+      value(metrics.pv), value(metrics.uv), value(metrics.rawUsage), value(metrics.effectiveUsage),
+      value(metrics.webRaw), value(metrics.webEffective), value(metrics.mcpRaw), value(metrics.mcpEffective),
+      flag(metrics.pvComplete), flag(metrics.uvComplete), flag(metrics.usageComplete),
+      metrics.completeness, sourcesText(metrics.sources), metrics.reasons.join(" "), metrics.messages[lang],
+    ]);
+    const lines: string[] = [];
+    lines.push(row(t.current, overview.range.from, overview.range.to, overview.metrics));
+    lines.push(row(t.today, overview.today.day, overview.today.day, overview.today));
+    if (overview.previous) {
+      const previous = overview.previous as typeof overview.today;
+      const prevStart = overview.range.prevFromDay === null ? "" : dayString(overview.range.prevFromDay);
+      const prevEnd = overview.range.prevToDay === null ? "" : dayString(overview.range.prevToDay);
+      lines.push(row(t.previous, prevStart, prevEnd, previous));
+    } else {
+      lines.push(csvLine([
+        t.previous, "", "", "", "", "", "", "", "", "", "",
+        t.falseText, t.falseText, t.falseText, "unavailable",
+        "pv=none; uv=none; usage=none; web=none; mcp=none", "comparison_unavailable", t.noPrevious,
+      ]));
+    }
+    return {
+      csv: UTF8_BOM + csvLine(headers) + lines.join(""),
+      filename: fileName("overview", overview.range, formatBeijing(Date.now()).slice(0, 10)),
+      truncated: false,
+      count: lines.length,
+      total: lines.length,
+      range: overview.range,
     };
   }
 }

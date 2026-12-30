@@ -1,26 +1,12 @@
 'use strict';
 // Read-only deployment preflight for FeelCurve analytics schema, rollups and retention.
-const fs = require('node:fs');
-const path = require('node:path');
-
-function loadEnv() {
-  if (process.env.DATABASE_URL) return;
-  const envPath = path.join(process.cwd(), '.env');
-  if (!fs.existsSync(envPath)) return;
-  for (const line of fs.readFileSync(envPath, 'utf8').split(/\r?\n/)) {
-    const m = /^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/.exec(line);
-    if (!m || process.env[m[1]] !== undefined) continue;
-    process.env[m[1]] = m[2].replace(/^['"]|['"]$/g, '');
-  }
-}
-
-const args = new Set(process.argv.slice(2));
-for (const arg of process.argv.slice(2)) {
-  if (arg.startsWith('--db=')) process.env.DATABASE_URL = 'file:' + path.resolve(arg.slice(5));
-}
-loadEnv();
-if (!process.env.DATABASE_URL) {
-  process.stderr.write('DATABASE_URL is not set. Pass --db=<file> or run inside the API directory with .env.\n');
+const { parseScriptArgs, configureDatabase } = require('./database-cli.cjs');
+let args, databaseFile;
+try {
+  args = parseScriptArgs(process.argv.slice(2), { flags: ['skip-rollup-coverage'] });
+  databaseFile = configureDatabase(args.db);
+} catch (err) {
+  process.stderr.write(err.message + '\n');
   process.exit(1);
 }
 
@@ -44,7 +30,7 @@ const REQUIRED_COLUMNS = {
 
 async function main() {
   const today = Math.floor((Date.now() + BEIJING_OFFSET_MS) / DAY_MS);
-  const cutoffDay = today - RETENTION_DAYS;
+  const cutoffDay = today - (RETENTION_DAYS - 1);
   const cutoffDate = new Date(cutoffDay * DAY_MS - BEIJING_OFFSET_MS);
   const checks = [];
   const check = (id, status, message) => checks.push({ id, status, message });
@@ -95,8 +81,8 @@ async function main() {
       : 'Analytics schema is incomplete. Missing ' + missingParts.join('; ') + '. Apply the incremental SQL files before starting traffic.',
   );
 
-  const skipRollupCoverage = args.has('--skip-rollup-coverage');
-  const fromDay = today - (RETENTION_DAYS - 1);
+  const skipRollupCoverage = Boolean(args['skip-rollup-coverage']);
+  const fromDay = cutoffDay;
   let latestRollupDay = null;
   let missingRollupDaysLast90 = null;
   let coverageComplete = null;
@@ -147,6 +133,7 @@ async function main() {
   const ok = !checks.some((item) => item.status === 'fail');
   process.stdout.write(JSON.stringify({
     ok,
+    databaseFile,
     generatedAt,
     database: { integrity, sqliteVersion, journalMode },
     schema: { ready: schemaReady, requiredTables: REQUIRED_TABLES.length, missingTables, missingColumns },

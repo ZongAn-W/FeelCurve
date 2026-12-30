@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useLocale, useTheme } from "@/components/providers/Providers";
 import { L, pick, RANGE_PRESETS } from "@/lib/admin-i18n";
@@ -210,13 +210,22 @@ function RangePicker({ locale }: { locale: "zh" | "en" }) {
   );
 }
 
-function Forbidden({ locale, onLogout, pending }: { locale: "zh" | "en"; onLogout: () => void; pending: boolean }) {
+const SignOutContext = createContext<{ signOut: () => void; pending: boolean } | null>(null);
+
+export function useAdminSignOut() {
+  const context = useContext(SignOutContext);
+  if (!context) throw new Error("useAdminSignOut must be used inside AdminShell");
+  return context;
+}
+
+function Forbidden({ locale, onLogout, pending, error }: { locale: "zh" | "en"; onLogout: () => void; pending: boolean; error: string | null }) {
   return (
     <div className="fc-admin-gate">
       <div className="fc-gate-card">
         <div className="fc-gate-icon"><Icon name="lock" size={22} /></div>
         <h1>{L(locale, "无访问权限", "Access denied")}</h1>
         <p>{L(locale, "当前账号不是管理员，无法查看后台数据。如需访问，请联系站点管理员。", "This account is not an administrator and cannot view dashboard data. Contact the site administrator if you need access.")}</p>
+        {error && <p role="alert">{error}</p>}
         <div className="fc-gate-actions">
           <Link href="/" className="fc-btn">{L(locale, "返回官网", "Back to site")}</Link>
           <button type="button" className="fc-btn fc-btn-primary" onClick={onLogout} disabled={pending}>
@@ -252,6 +261,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [logoutFailed, setLogoutFailed] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [refreshFailed, setRefreshFailed] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -286,12 +296,12 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const nextPath = pathname + (searchParams.toString() ? "?" + searchParams.toString() : "");
 
   useEffect(() => {
-    if (loading) return;
+    if (loading || loggingOut) return;
     if (!user) {
       const next = nextPath.startsWith("/admin") ? nextPath : "/admin";
       router.replace("/login?next=" + encodeURIComponent(next));
     }
-  }, [loading, user, nextPath, router]);
+  }, [loading, loggingOut, user, nextPath, router]);
 
   useEffect(() => {
     function onAuth(event: Event) {
@@ -311,13 +321,15 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const handleLogout = useCallback(async () => {
     if (loggingOut) return;
     setLoggingOut(true);
+    setLogoutFailed(false);
     try {
       await logout();
     } catch {
-      // Clear the local session view even if the network call failed.
-    } finally {
-      window.location.assign("/login");
+      setLoggingOut(false);
+      setLogoutFailed(true);
+      return;
     }
+    window.location.replace("/login");
   }, [logout, loggingOut]);
 
   function toggleCollapsed() {
@@ -340,7 +352,10 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
   if (loading) return <Splash locale={locale} />;
   if (!user) return <Splash locale={locale} text={L(locale, "未登录，正在前往登录页", "Not signed in. Redirecting to sign-in")} />;
-  if (!user.isAdmin || denied) return <Forbidden locale={locale} onLogout={handleLogout} pending={loggingOut} />;
+  const logoutError = logoutFailed
+    ? L(locale, "无法确认是否已退出登录。请检查网络后重试。", "We couldn’t confirm sign-out. Check your connection and try again.")
+    : null;
+  if (!user.isAdmin || denied) return <Forbidden locale={locale} onLogout={handleLogout} pending={loggingOut} error={logoutError} />;
 
   const initial = (user.name?.trim() || user.email).slice(0, 1).toUpperCase();
 
@@ -421,13 +436,21 @@ export function AdminShell({ children }: { children: ReactNode }) {
               </button>
             </div>
           </header>
+          {logoutError && (
+            <div role="alert" className="fc-refresh-error" style={{ position: "sticky", top: 62, zIndex: 29 }}>
+              {logoutError}
+              <button type="button" className="fc-btn fc-btn-sm" onClick={handleLogout}>{L(locale, "重新退出", "Retry sign-out")}</button>
+            </div>
+          )}
           {refreshFailed ? (
             <div role="alert" className="fc-refresh-error">
               {L(locale, "部分数据未能更新，请重新刷新。", "Some data could not be updated. Refresh to try again.")}
               <button type="button" className="fc-btn fc-btn-sm" onClick={handleRefresh}>{L(locale, "重试", "Retry")}</button>
             </div>
           ) : null}
-          <main className="fc-content" key={user.id}>{children}</main>
+          <SignOutContext.Provider value={{ signOut: handleLogout, pending: loggingOut }}>
+            <main className="fc-content" key={user.id}>{children}</main>
+          </SignOutContext.Provider>
         </div>
       </div>
     </div>

@@ -165,7 +165,7 @@ npm run start --workspace @feelcurve/web -- -H 127.0.0.1 -p 3158
 
 ### 试用和排错
 
-重连后，试问「用 search_effects 搜索购物车数量，调用 get_effect 查看 drag-stepper 的限制，给我试玩链接」。仅查询或比较时，给出建议和链接即可。用户同意改造后再用 get_effect_prompt 取提示词。只发送简短的公开用途词、动效设置和干净的参数链接。源码、文件内容和私有仓库信息留在本地。提示词只作参考，助手须遵守用户授权和目标仓库规则。
+重连后，试问「用 search_effects 搜索点赞动画，调用 get_effect 查看 like-burst 的参数，给我试玩链接」。仅查询或比较时，给出建议和链接即可。用户同意改造后再用 get_effect_prompt 取提示词。只发送简短的公开用途词、动效设置和干净的参数链接。源码、文件内容和私有仓库信息留在本地。提示词只作参考，助手须遵守用户授权和目标仓库规则。
 
 连接失败时检查端口和 /mcp 路径。浏览器直接 GET 可能返回 405，请用客户端列出工具并实际调用。403 时检查 Origin。移除时执行 `codex mcp remove feelcurve` 或 `claude mcp remove --scope local feelcurve`，Cursor 只移除对应条目，然后重连。
 

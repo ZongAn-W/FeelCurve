@@ -2,188 +2,188 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { DragStepperDemo } from "@/components/effects/DragStepperDemo";
+import { LikeBurstDemo } from "@/components/effects/LikeBurstDemo";
 import { useLocale } from "@/components/providers/Providers";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { TopBar } from "@/components/site/TopBar";
 import { BrandMark } from "@/components/ui/BrandMark";
-import { dragStepperSpec } from "@/content/effects/drag-stepper/spec";
-import { writeTextToClipboard } from "@/lib/clipboard";
+import { CopyButton } from "@/components/ui/CopyButton";
+import { BURST } from "@/content/effects/like-burst/constants";
+import { likeBurstSpec } from "@/content/effects/like-burst/spec";
 import { buildEffectPath } from "@/lib/effect-url";
 import { clients, clientSettings, installInstructions, setupOrigin, toolNames } from "@/lib/mcp/setup";
 import { SITE_URL } from "@/lib/site-info";
 import styles from "./McpSetup.module.css";
 
-function CopyButton({ value, label, primary = false }: { value: string; label: string; primary?: boolean }) {
-  const { t: { mcp } } = useLocale();
-  const [result, setResult] = useState<boolean | null>(null);
-
-  useEffect(() => {
-    if (result === null) return;
-    const timer = setTimeout(() => setResult(null), result ? 2000 : 4500);
-    return () => clearTimeout(timer);
-  }, [result]);
-
-  return (
-    <button type="button" className={primary ? styles.primary : styles.copy}
-      onClick={async () => setResult(await writeTextToClipboard(value))}>
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden>
-        {result ? <path d="m2 8 4 4 8-8" /> : <>
-          <rect x="5.5" y="5.5" width="9" height="9" rx="2" />
-          <path d="M10.5 3.5a2 2 0 0 0-2-2h-5a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2" />
-        </>}
-      </svg>
-      <span aria-live="polite">{result === null ? label : result ? mcp.copied : mcp.retry}</span>
-    </button>
-  );
-}
-
-function ConnectionGraphic() {
-  return (
-    <div aria-hidden className={styles.graphic}>
-      <BrandMark size={66} />
-      <svg className={styles.waves} viewBox="0 0 320 160" fill="none" preserveAspectRatio="none">
-        {Array.from({ length: 15 }, (_, i) => {
-          const height = i * 12 - 84;
-          return <path key={i} d={`M0 80 C80 80 88 ${80 + height} 160 80 S240 80 320 80`}
-            opacity={0.22 + (7 - Math.abs(i - 7)) * 0.09} stroke="currentColor" strokeWidth="1.5" />;
-        })}
-        <path className={styles.signal} d="M0 80 C80 80 88 8 160 80 S240 80 320 80" />
-      </svg>
-      <svg className={styles.terminal} viewBox="0 0 64 64" fill="none">
-        <path d="m16 20 12 12-12 12m16 0h16" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    </div>
-  );
-}
-
-function Connect() {
+function Copy({ text, label, primary = false }: { text: string; label: string; primary?: boolean }) {
   const { locale, t: { mcp } } = useLocale();
-  const [origin, setOrigin] = useState<string>(SITE_URL);
+  return (
+    <CopyButton
+      key={locale + text}
+      text={text}
+      label={label}
+      copiedLabel={mcp.copied}
+      failedLabel={mcp.retry}
+      variant={primary ? "primary" : "ghost"}
+      className={primary ? styles.primary : styles.copy}
+    />
+  );
+}
+
+function Arrow() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor"
+      strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M4 12 12 4M4 4h8v8" />
+    </svg>
+  );
+}
+
+function Connect({ origin, guide }: { origin: string; guide: string }) {
+  const { locale, t: { mcp, nav } } = useLocale();
   const [manual, setManual] = useState(false);
   const [client, setClient] = useState<typeof clients[number] | "other">("Codex");
-  useEffect(() => setOrigin(setupOrigin(window.location.origin)), []);
-
   const endpoint = origin + "/mcp";
-  const guide = origin + (locale === "en" ? "/mcp.md?lang=en" : "/mcp.md");
+  const addressLabel = origin === SITE_URL ? mcp.endpoint : mcp.local;
   const install = guide + (locale === "en" ? "&" : "?") + "setup=1";
-  const settings = clientSettings(endpoint);
   const prompt = mcp.setup.replace("{guide}", install).replace("{url}", endpoint);
-  const config = client === "other" ? endpoint : settings[client];
+  const config = client === "other" ? endpoint : clientSettings(endpoint)[client];
   const isCursor = client === "Cursor";
 
   return (
-    <section className={styles.connect} aria-labelledby="connect">
-      <div className={styles.heading}>
-        <h2 id="connect">{mcp.title}</h2>
-        <div className={styles.switch} role="group" aria-label={mcp.mode}>
-          <button type="button" aria-pressed={!manual} onClick={() => setManual(false)}>
-            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M3 3.5A2.5 2.5 0 0 1 5.5 1H13v11h-7.5A2.5 2.5 0 0 0 3 14.5v-11Z" /><path d="M5.5 12A2.5 2.5 0 0 0 3 14.5m3.5-10H10" />
-            </svg>
-            {mcp.agent}
-          </button>
-          <button type="button" aria-pressed={manual} onClick={() => setManual(true)}>
-            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
-              <path d="M2 4h4m4 0h4M2 12h7m4 0h1" /><circle cx="8" cy="4" r="2" /><circle cx="11" cy="12" r="2" />
-            </svg>
-            {mcp.manual}
-          </button>
-        </div>
+    <section className={styles.panel} aria-labelledby="connect">
+      <h2 id="connect">{nav.mcp}</h2>
+      <div className={styles.switch} role="group" aria-label={mcp.mode}>
+        <button type="button" aria-pressed={!manual} onClick={() => setManual(false)}>
+          <svg aria-hidden width="17" height="17" viewBox="0 0 18 18" fill="none"
+            stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round">
+            <path d="M7 2c.6 4.2 1.8 5.4 6 6-4.2.6-5.4 1.8-6 6-.6-4.2-1.8-5.4-6-6 4.2-.6 5.4-1.8 6-6Z" />
+            <path d="M14 11v6m-3-3h6" />
+          </svg>
+          {mcp.agent}
+        </button>
+        <button type="button" aria-pressed={manual} onClick={() => setManual(true)}>
+          <svg aria-hidden width="17" height="17" viewBox="0 0 18 18" fill="none"
+            stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="1.5" y="2.5" width="15" height="13" rx="2.5" />
+            <path d="m5 6 3 3-3 3m5 0h3" />
+          </svg>
+          {mcp.manual}
+        </button>
       </div>
-      <div className={styles.panel}>
-        <div className={styles.setup}>
-          <h3><span>1</span>{manual ? mcp.select : mcp.send}</h3>
-          {manual ? (
-            <>
-              <div role="group" className={styles.clients} aria-label={mcp.select}>
-                {[...clients, "other" as const].map(name => (
-                  <button type="button" key={name} aria-pressed={client === name} onClick={() => setClient(name)}>
-                    {name === "other" ? mcp.other : name}
-                  </button>
-                ))}
-              </div>
-              <p className={styles.hint}>{isCursor ? mcp.cursor : client === "other" ? mcp.http : mcp.terminal}</p>
-              <pre className={styles.snippet}><code>{config}</code></pre>
-              <CopyButton key={config} primary value={config}
-                label={isCursor ? mcp.copyConfig : client === "other" ? mcp.copyUrl : mcp.copyCommand} />
-            </>
-          ) : (
-            <>
-              <p className={styles.snippet}>{prompt}</p>
-              <div className={styles.actions}>
-                <CopyButton primary value={prompt} label={mcp.copySetup} />
-                <CopyButton value={installInstructions(locale, origin)} label={mcp.copyAll} />
-              </div>
-              <p className={styles.hint}>{mcp.fallback} <a href={install} target="_blank" rel="noopener noreferrer">Markdown ↗</a></p>
-            </>
-          )}
+
+      {manual ? (
+        <>
+          <div role="group" className={styles.clients} aria-label={mcp.select}>
+            {[...clients, "other" as const].map(name => (
+              <button type="button" key={name} aria-pressed={client === name} onClick={() => setClient(name)}>
+                {name === "other" ? mcp.other : name}
+              </button>
+            ))}
+          </div>
+          <p className={styles.hint}>{isCursor ? mcp.cursor : client === "other" ? mcp.http : mcp.terminal}</p>
+          <div className={styles.config}>
+            <div className={styles.toolbar}>
+              <code>{isCursor ? ".cursor/mcp.json" : client === "other" ? addressLabel : client}</code>
+              <Copy primary text={config} label={isCursor ? mcp.copyConfig : client === "other" ? mcp.copyUrl : mcp.copyCommand} />
+            </div>
+            <pre tabIndex={0}><code>{config}</code></pre>
+          </div>
+        </>
+      ) : (
+        <>
+          <p className={styles.hint}>{mcp.send}</p>
+          <p className={styles.prompt}>{prompt}</p>
+          <Copy primary text={prompt} label={mcp.copySetup} />
+          <div className={styles.fallback}>
+            <span>{mcp.fallback}</span>
+            <Copy text={installInstructions(locale, origin)} label={mcp.copyAll} />
+            <a href={install} target="_blank" rel="noopener noreferrer">Markdown <Arrow /></a>
+          </div>
+        </>
+      )}
+
+      {(!manual || client !== "other") && (
+        <div className={styles.footer}>
+          <div className={styles.address}>
+            <span>{addressLabel}</span>
+            <code>{endpoint}</code>
+          </div>
+          <Copy text={endpoint} label={mcp.copyUrl} />
         </div>
-        <div className={styles.example}>
-          <h3><span>2</span>{mcp.try}</h3>
-          <p>{mcp.example}</p>
-          <CopyButton value={mcp.example} label={mcp.copyExample} />
-          <details>
-            <summary>{mcp.trouble}</summary>
-            <p className={styles.hint}>{mcp.fix}</p>
-          </details>
-        </div>
-        <div className={styles.address}>
-          <span>{origin === SITE_URL ? mcp.endpoint : mcp.local}</span>
-          <code>{endpoint}</code>
-          <CopyButton label={mcp.copyUrl} value={endpoint} />
-          <a href={guide} target="_blank" rel="noopener noreferrer">{mcp.guide} ↗</a>
-        </div>
+      )}
+    </section>
+  );
+}
+
+const params = { ...BURST, radius: 64 };
+
+function Conversation() {
+  const { locale, t: { mcp } } = useLocale();
+  const href = buildEffectPath("/effects/" + likeBurstSpec.slug, likeBurstSpec, {
+    params, stack: "auto", variant: "retrofit", promptLang: locale,
+  });
+
+  return (
+    <section className={styles.panel} aria-labelledby="conversation">
+      <h2 id="conversation">{mcp.conversation}</h2>
+      <p className={styles.question}>
+        <span className="sr-only">{mcp.you} </span>{mcp.example}
+      </p>
+      <div className={styles.assistant}><BrandMark size={22} />{mcp.assistant}</div>
+      <p className={styles.answer}>{mcp.answer}</p>
+      <div className={styles.stage}>
+        <LikeBurstDemo params={params} locale={locale} />
+        <Link href={href}>{mcp.preview}<Arrow /></Link>
+      </div>
+      <div className={styles.footer}>
+        <span>{mcp.try}</span>
+        <Copy text={mcp.example} label={mcp.copyExample} />
       </div>
     </section>
   );
 }
 
-const params = { distance: 24, step: 2, returnMs: 300 };
-
-function Walkthrough() {
-  const { locale, t: { mcp } } = useLocale();
-  const href = buildEffectPath("/effects/" + dragStepperSpec.slug, dragStepperSpec, {
-    params, stack: "auto", variant: "retrofit", promptLang: locale,
-  });
+function Tools({ guide }: { guide: string }) {
+  const { t: { mcp } } = useLocale();
   return (
-    <section className={styles.walkthrough} aria-labelledby="walkthrough">
-      <div>
-        <h2 id="walkthrough">{mcp.flow}</h2>
-        <p className={styles.task}>{mcp.task}</p>
-        <ol className={styles.steps}>
-          <li><code>{toolNames.search}</code><p>{mcp.find}</p></li>
-          <li><code>{toolNames.detail}</code><p>{mcp.check}</p></li>
-          <li><code>{toolNames.prompt}</code><p>{mcp.result}</p></li>
-        </ol>
-      </div>
-      <div className={styles.stage}>
-        <p>{mcp.drag}</p>
-        <DragStepperDemo params={params} locale={locale} />
-        <Link href={href}>{mcp.preview} →</Link>
+    <section className={styles.tools} aria-labelledby="tools">
+      <h2 id="tools">{mcp.tools}</h2>
+      <dl>
+        <div><dt><code>{toolNames.search}</code></dt><dd>{mcp.find}</dd></div>
+        <div><dt><code>{toolNames.detail}</code></dt><dd>{mcp.check}</dd></div>
+        <div><dt><code>{toolNames.prompt}</code></dt><dd>{mcp.result}</dd></div>
+      </dl>
+      <div className={styles.help}>
+        <details>
+          <summary>{mcp.trouble}</summary>
+          <p>{mcp.fix}</p>
+        </details>
+        <a href={guide} target="_blank" rel="noopener noreferrer">{mcp.guide}<Arrow /></a>
       </div>
     </section>
   );
 }
 
 export function McpSetup() {
-  const { t: { mcp } } = useLocale();
+  const { locale, t: { mcp } } = useLocale();
+  const [origin, setOrigin] = useState<string>(SITE_URL);
+  useEffect(() => setOrigin(setupOrigin(window.location.origin)), []);
+  const guide = origin + (locale === "en" ? "/mcp.md?lang=en" : "/mcp.md");
+
   return (
     <>
       <TopBar />
       <main className={`shell ${styles.page}`}>
-        <div className={styles.hero}>
-          <div>
-            <h1>FeelCurve{" "}<span>MCP</span></h1>
-            <p>{mcp.intro}</p>
-            <ul className={styles.supported}>
-              {clients.map(name => <li key={name}>{name}</li>)}
-            </ul>
-          </div>
-          <ConnectionGraphic />
+        <header className={styles.intro}>
+          <h1>FeelCurve MCP</h1>
+          <p>{mcp.lead} <span>{mcp.privacy}</span></p>
+        </header>
+        <div className={styles.columns}>
+          <Connect origin={origin} guide={guide} />
+          <Conversation />
         </div>
-        <Connect />
-        <Walkthrough />
+        <Tools guide={guide} />
       </main>
       <SiteFooter />
     </>

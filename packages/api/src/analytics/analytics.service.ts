@@ -5,7 +5,8 @@ import { isUUID } from "class-validator";
 import { randomUUID } from "node:crypto";
 import { PrismaService } from "../prisma/prisma.service";
 import { GeoService } from "./geo";
-import { beijingDay, DAY_MS } from "./time";
+import { beijingDay } from "./time";
+import { markCollectionStart } from "./tracking-start";
 import { classifyClient, classifyOs, classifyBrowser, classifyDevice, cleanHostname, channelForHost, isAutomated } from "./ua";
 import {
   analyticsMarker,
@@ -133,7 +134,7 @@ export class AnalyticsService {
     if (!validPagePath(record.path) || isExcludedPath(record.path)) return { ok: true, ignored: true };
     if (record.notFound !== undefined && typeof record.notFound !== "boolean") throw new BadRequestException("INVALID_ANALYTICS_EVENT");
     const path = record.path as string;
-    const prevPath = validPagePath(record.prevPath) && record.prevPath !== path && !isExcludedPath(record.prevPath) ? (record.prevPath as string) : null;
+    const previous = validPagePath(record.prevPath) && record.prevPath !== path && !isExcludedPath(record.prevPath) ? record.prevPath : null;
     const width = typeof record.width === "number" && Number.isFinite(record.width) && record.width > 0 && record.width <= 10000 ? Math.round(record.width) : undefined;
     if (isAutomated(context.userAgent)) return { ok: true, ignored: true };
 
@@ -143,8 +144,6 @@ export class AnalyticsService {
     const visitorMarker = this.marker("visitor", visitorId);
     const sessionMarker = this.marker("session", sessionId);
     const referrerHost = cleanHostname(typeof record.referrerHost === "string" ? record.referrerHost : null);
-    const sourceChannel = prevPath ? "internal" : channelForHost(referrerHost);
-    const referrerDomain = sourceChannel === "internal" || sourceChannel === "direct" ? null : referrerHost;
     const page = classifyPage(path, record.notFound === true);
     const geo = this.geo.lookup(context.address);
     const client = classifyClient(context.userAgent);
@@ -165,6 +164,14 @@ export class AnalyticsService {
       result = await this.enqueue(async (tx) => {
         const duplicate = await tx.pageViewEvent.findUnique({ where: { eventId }, select: { id: true } });
         if (duplicate) return { ok: true as const, duplicate: true };
+        const session = await tx.visitSession.findFirst({
+          where: { sessionMarker, visitorMarker, lastActivityAt: { gt: new Date(nowMs - SESSION_TIMEOUT_MS) } },
+          orderBy: { lastActivityAt: "desc" },
+          select: { id: true, userMarker: true },
+        });
+        const prevPath = session ? previous : null;
+        const sourceChannel = prevPath ? "internal" : channelForHost(referrerHost);
+        const referrerDomain = sourceChannel === "internal" || sourceChannel === "direct" ? null : referrerHost;
         let attribution = await tx.visitorAttribution.findUnique({ where: { visitorMarker } });
         const isNewVisitor = !attribution;
         if (!attribution) {
@@ -177,21 +184,18 @@ export class AnalyticsService {
             },
           });
         }
-        const cutoff = new Date(nowMs - SESSION_TIMEOUT_MS);
-        const session = await tx.visitSession.findFirst({
-          where: { sessionMarker, lastActivityAt: { gte: cutoff } },
-          orderBy: { lastActivityAt: "desc" },
-        });
-        if (session) {
-          await tx.visitSession.update({
+        // A browser tab can outlive several visits. Count the server-side visit
+        // ID in reports and keep the tab marker only for matching new requests.
+        const visit = session
+          ? await tx.visitSession.update({
             where: { id: session.id },
             data: {
               exitPath: path, lastActivityAt: now, pageViews: { increment: 1 },
               ...(userMarker && !session.userMarker ? { userMarker } : {}),
             },
-          });
-        } else {
-          await tx.visitSession.create({
+            select: { id: true },
+          })
+          : await tx.visitSession.create({
             data: {
               startedAt: now, lastActivityAt: now, day, visitorMarker, sessionMarker, entryPath: path, exitPath: path,
               pageViews: 1, engagedMs: 0, referrerDomain, sourceChannel, ...geo, browser, os, deviceType,
@@ -199,17 +203,18 @@ export class AnalyticsService {
               utmSource: attribution.utmSource, utmMedium: attribution.utmMedium, utmCampaign: attribution.utmCampaign,
               clickIdType: attribution.clickIdType, firstLandingPath: attribution.firstPath,
             },
+            select: { id: true },
           });
-        }
         await tx.pageViewEvent.create({
           data: {
             occurredAt: now, day, pagePath: path, pageType: page.pageType, effectSlug: page.effectSlug,
-            visitorMarker, sessionId: sessionMarker, prevPath, referrerDomain, sourceChannel, ...geo, browser, os, deviceType, eventId,
+            visitorMarker, sessionId: visit.id, prevPath, referrerDomain, sourceChannel, ...geo, browser, os, deviceType, eventId,
             isNewVisitor, locale, viewportClass, userMarker, firstChannel: attribution.sourceChannel,
             utmSource: attribution.utmSource, utmMedium: attribution.utmMedium, utmCampaign: attribution.utmCampaign,
             clickIdType: attribution.clickIdType, firstLandingPath: attribution.firstPath,
           },
         });
+        await markCollectionStart(tx, day);
         return { ok: true as const };
       });
     } catch (error) {
@@ -242,24 +247,108 @@ export class AnalyticsService {
     if (delta <= 0) return { ok: true };
     const sessionMarker = this.marker("session", sessionId);
     const now = new Date(nowMs);
+    const day = beijingDay(nowMs);
     await this.enqueue(async (tx) => {
       const session = await tx.visitSession.findFirst({
-        where: { sessionMarker, lastActivityAt: { gte: new Date(nowMs - SESSION_TIMEOUT_MS) } },
+        where: { sessionMarker, lastActivityAt: { gt: new Date(nowMs - SESSION_TIMEOUT_MS) } },
         orderBy: { lastActivityAt: "desc" },
+        select: { id: true, startedAt: true, visitorMarker: true },
       });
-      if (!session) return;
+      if (!session) {
+        // The tab marker outlives the idle timeout. Recover its visitor on the
+        // first visible heartbeat after the gap and start a fresh visit here.
+        const previous = await tx.visitSession.findFirst({
+          where: { sessionMarker },
+          orderBy: [{ lastActivityAt: "desc" }, { startedAt: "desc" }],
+          select: {
+            visitorMarker: true, userMarker: true, referrerDomain: true, sourceChannel: true,
+            country: true, region: true, city: true, browser: true, os: true, deviceType: true,
+            locale: true, viewportClass: true, firstChannel: true, utmSource: true, utmMedium: true,
+            utmCampaign: true, clickIdType: true, firstLandingPath: true,
+          },
+        });
+        if (!previous) return;
+        const path = record.path as string;
+        const tabSessions = await tx.visitSession.findMany({ where: { sessionMarker }, select: { id: true } });
+        const previousPage = await tx.pageViewEvent.findFirst({
+          where: {
+            visitorMarker: previous.visitorMarker, pagePath: path,
+            sessionId: { in: [...tabSessions.map((item) => item.id), sessionMarker] },
+          },
+          orderBy: [{ occurredAt: "desc" }, { id: "desc" }],
+          select: {
+            pageType: true, effectSlug: true, sourceChannel: true, referrerDomain: true,
+            country: true, region: true, city: true, browser: true, os: true, deviceType: true,
+            locale: true, viewportClass: true, userMarker: true, firstChannel: true,
+            utmSource: true, utmMedium: true, utmCampaign: true, clickIdType: true, firstLandingPath: true,
+          },
+        });
+        const classified = classifyPage(path, false);
+        const sourceChannel = previousPage?.sourceChannel ?? previous.sourceChannel ?? "direct";
+        const referrerDomain = sourceChannel === "direct" || sourceChannel === "internal"
+          ? null
+          : previousPage?.referrerDomain ?? previous.referrerDomain;
+        const visit = await tx.visitSession.create({
+          data: {
+            startedAt: now, lastActivityAt: now, day, visitorMarker: previous.visitorMarker, sessionMarker,
+            entryPath: path, exitPath: path, pageViews: 1, engagedMs: delta,
+            referrerDomain, sourceChannel,
+            country: previousPage?.country ?? previous.country, region: previousPage?.region ?? previous.region,
+            city: previousPage?.city ?? previous.city, browser: previousPage?.browser ?? previous.browser,
+            os: previousPage?.os ?? previous.os, deviceType: previousPage?.deviceType ?? previous.deviceType,
+            isNewVisitor: false, locale: previousPage?.locale ?? previous.locale,
+            viewportClass: previousPage?.viewportClass ?? previous.viewportClass,
+            userMarker: previousPage?.userMarker ?? previous.userMarker,
+            firstChannel: previousPage?.firstChannel ?? previous.firstChannel,
+            utmSource: previousPage?.utmSource ?? previous.utmSource,
+            utmMedium: previousPage?.utmMedium ?? previous.utmMedium,
+            utmCampaign: previousPage?.utmCampaign ?? previous.utmCampaign,
+            clickIdType: previousPage?.clickIdType ?? previous.clickIdType,
+            firstLandingPath: previousPage?.firstLandingPath ?? previous.firstLandingPath,
+          },
+          select: { id: true },
+        });
+        await tx.pageViewEvent.create({
+          data: {
+            occurredAt: now, day, pagePath: path,
+            pageType: previousPage?.pageType ?? classified.pageType,
+            effectSlug: previousPage ? previousPage.effectSlug : classified.effectSlug,
+            visitorMarker: previous.visitorMarker, sessionId: visit.id, prevPath: null,
+            referrerDomain, sourceChannel,
+            country: previousPage?.country ?? previous.country, region: previousPage?.region ?? previous.region,
+            city: previousPage?.city ?? previous.city, browser: previousPage?.browser ?? previous.browser,
+            os: previousPage?.os ?? previous.os, deviceType: previousPage?.deviceType ?? previous.deviceType,
+            eventId: randomUUID(), engagedMs: delta, isNewVisitor: false,
+            locale: previousPage?.locale ?? previous.locale,
+            viewportClass: previousPage?.viewportClass ?? previous.viewportClass,
+            userMarker: previousPage?.userMarker ?? previous.userMarker,
+            firstChannel: previousPage?.firstChannel ?? previous.firstChannel,
+            utmSource: previousPage?.utmSource ?? previous.utmSource,
+            utmMedium: previousPage?.utmMedium ?? previous.utmMedium,
+            utmCampaign: previousPage?.utmCampaign ?? previous.utmCampaign,
+            clickIdType: previousPage?.clickIdType ?? previous.clickIdType,
+            firstLandingPath: previousPage?.firstLandingPath ?? previous.firstLandingPath,
+          },
+        });
+        await markCollectionStart(tx, day);
+        return;
+      }
+      const pageview = await tx.pageViewEvent.findFirst({
+        where: {
+          // A visit started before deployment can still have its tab marker here.
+          sessionId: { in: [session.id, sessionMarker] }, visitorMarker: session.visitorMarker,
+          pagePath: record.path as string, occurredAt: { gte: session.startedAt },
+        },
+        orderBy: [{ occurredAt: "desc" }, { id: "desc" }],
+        select: { id: true },
+      });
+      if (!pageview) return;
       await tx.visitSession.update({
         where: { id: session.id },
         data: { engagedMs: { increment: delta }, lastActivityAt: now },
       });
-      const pageview = await tx.pageViewEvent.findFirst({
-        where: { sessionId: sessionMarker, pagePath: record.path as string, occurredAt: { gte: session.startedAt } },
-        orderBy: { occurredAt: "desc" },
-        select: { id: true },
-      });
-      if (pageview) {
-        await tx.pageViewEvent.update({ where: { id: pageview.id }, data: { engagedMs: { increment: delta } } });
-      }
+      await tx.pageViewEvent.update({ where: { id: pageview.id }, data: { engagedMs: { increment: delta } } });
+      await markCollectionStart(tx, day);
     });
     return { ok: true };
   }

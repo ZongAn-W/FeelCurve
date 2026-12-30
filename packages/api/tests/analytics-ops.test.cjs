@@ -1,11 +1,14 @@
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const { randomUUID } = require('node:crypto');
-const { existsSync, mkdtempSync, readFileSync, unlinkSync, writeFileSync } = require('node:fs');
+const { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, unlinkSync, writeFileSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const { join } = require('node:path');
 const test = require('node:test');
 const { PrismaClient } = require('@prisma/client');
+const { parseScriptArgs } = require('../scripts/database-cli.cjs');
+const { weekStart } = require('../dist/analytics/growth-fields');
+const { dayString, dayStartUtc } = require('../dist/analytics/time');
 
 const API_DIR = join(__dirname, '..');
 const DAY_MS = 86400000;
@@ -21,6 +24,7 @@ function runScript(name, args, env) {
     env: {
       ...process.env,
       DATABASE_URL: env.databaseUrl,
+      ANALYTICS_MAINTENANCE_LOCK: '',
       ANALYTICS_SALT: env.analyticsSalt || 'ops-test-salt',
       FEELCURVE_USAGE_PORT: '3001',
     },
@@ -32,12 +36,26 @@ function runScript(name, args, env) {
   return { status: result.status, stdout: result.stdout, stderr: result.stderr, json };
 }
 
+test('database CLI rejects empty, ambiguous, and duplicate options before choosing a database', () => {
+  const parse = (args) => parseScriptArgs(args, { flags: ['prune', 'yes'] });
+  assert.equal(parse(['--db', 'backup with spaces.db']).db, 'backup with spaces.db');
+  assert.equal(parse(['--db=backup=2026.db']).db, 'backup=2026.db');
+  for (const args of [
+    ['--db'], ['--db='], ['--db', '   '], ['--db', '--prune', '--yes'],
+    ['--db=one', '--db', 'two'], ['--prune', '--prune'], ['--yes=false'],
+    ['--database', 'typo.db'], ['--db', 'backup', 'unquoted.db'], ['--', '--db=ignored'],
+  ]) assert.throws(() => parse(args), undefined, args.join(' '));
+});
+
 test('analytics operations: preflight, rollup verification, maintenance lock and safe pruning', async (t) => {
-  const dbFile = join(mkdtempSync(join(tmpdir(), 'fc-ops-')), 'test.db');
+  const dir = mkdtempSync(join(tmpdir(), 'fc-ops-'));
+  const dbFile = join(dir, 'target database.db');
   const databaseUrl = 'file:' + dbFile;
-  process.env.DATABASE_URL = databaseUrl;
-  const db = new PrismaClient();
-  t.after(async () => { await db.$disconnect(); });
+  const db = new PrismaClient({ datasourceUrl: databaseUrl });
+  t.after(async () => {
+    await db.$disconnect();
+    rmSync(dir, { recursive: true, force: true });
+  });
 
   await db.$executeRawUnsafe('CREATE TABLE "User" ("id" TEXT NOT NULL PRIMARY KEY, "email" TEXT NOT NULL UNIQUE, "password" TEXT, "name" TEXT, "avatarUrl" TEXT, "githubId" TEXT UNIQUE, "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP)');
   await db.$executeRawUnsafe('CREATE TABLE "EffectFavorite" ("id" TEXT NOT NULL PRIMARY KEY, "userId" TEXT NOT NULL, "slug" TEXT NOT NULL, "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, CONSTRAINT "EffectFavorite_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE);');
@@ -81,20 +99,39 @@ test('analytics operations: preflight, rollup verification, maintenance lock and
   assert.equal(skipped.json.rollups.skipped, true);
   assert.equal(skipped.json.checks.find((item) => item.id === 'rollups.coverage').status, 'warn');
 
-  // 3. Building the 90-day rollup surface makes the default preflight pass.
-  const rollup = runScript('analytics-maintenance.cjs', ['--db=' + dbFile, '--rollup'], { databaseUrl });
+  // 3. The environment points to a separate database without rollups.
+  // Passing a path must override it even in write mode, for both CLI syntaxes.
+  const otherFile = join(dir, 'configured.db');
+  await db.$executeRawUnsafe('VACUUM INTO ?', otherFile);
+  const configured = { databaseUrl: 'file:' + otherFile };
+  const otherBefore = readFileSync(otherFile);
+  const rollup = runScript('analytics-maintenance.cjs', ['--db', dbFile, '--rollup'], configured);
   assert.equal(rollup.status, 0, rollup.stderr);
+  assert.equal(rollup.json.databaseFile, realpathSync(dbFile));
+  assert.deepEqual(readFileSync(otherFile), otherBefore);
   assert.equal(rollup.json.mode, 'rollup');
   assert.equal(rollup.json.rollupsWritten.days, 90);
   assert.equal(rollup.json.rollupVerification.complete, true);
   assert.ok(rollup.json.durationMs >= 0);
   assert.equal(existsSync(dbFile + '.analytics-maintenance.lock'), false);
 
-  const ready = runScript('analytics-preflight.cjs', ['--db=' + dbFile], { databaseUrl });
+  const ready = runScript('analytics-preflight.cjs', ['--db', dbFile], configured);
   assert.equal(ready.status, 0, ready.stderr);
+  assert.equal(ready.json.databaseFile, realpathSync(dbFile));
   assert.equal(ready.json.ok, true);
   assert.equal(ready.json.rollups.coverageComplete, true);
   assert.equal(ready.json.rollups.missingRollupDaysLast90.length, 0);
+  const other = runScript('analytics-preflight.cjs', ['--db=' + otherFile], { databaseUrl });
+  assert.equal(other.status, 1, other.stderr);
+  assert.equal(other.json.rollups.missingRollupDaysLast90.length, 90);
+  const missing = join(dir, 'missing.db');
+  const unknown = runScript('analytics-preflight.cjs', ['--db=' + missing], { databaseUrl });
+  assert.equal(unknown.status, 1);
+  assert.equal(existsSync(missing), false);
+  const invalid = runScript('analytics-maintenance.cjs', ['--db', dbFile, '--db=' + otherFile, '--prune', '--yes'], configured);
+  assert.equal(invalid.status, 1);
+  assert.match(invalid.stderr, /Duplicate option --db/);
+  assert.deepEqual(readFileSync(otherFile), otherBefore);
 
   // 4. Seed old detail rows and long-lived aggregates, then confirm the lock prevents concurrent pruning.
   const today = Math.floor((Date.now() + BEIJING_OFFSET_MS) / DAY_MS);
@@ -131,7 +168,7 @@ test('analytics operations: preflight, rollup verification, maintenance lock and
     visitorMarker: 'ops-visitor-attribution-old', firstDay: oldDay, firstSeenAt: oldDate, firstPath: '/', sourceChannel: 'direct',
   } });
   await db.userAttribution.create({ data: {
-    userMarker: 'ops-user-attribution-old', signupDay: oldDay, cohortWeek: Math.floor(oldDay / 7),
+    userMarker: 'ops-user-attribution-old', signupDay: oldDay, cohortWeek: weekStart(oldDay),
     registerMethod: 'email', sourceChannel: 'direct', createdAt: oldDate,
   } });
   await db.promptCopy.create({ data: {
@@ -140,6 +177,36 @@ test('analytics operations: preflight, rollup verification, maintenance lock and
   await db.mcpPromptUse.create({ data: {
     slug: 'ops-preserved', stack: 'react', variant: 'full', lang: 'zh', client: 'other', count: 3, effectiveCount: 2,
   } });
+
+  // This signup expires today, but all three return days remain in the detail window.
+  const signupDay = today - 90;
+  const userMarker = 'ops-boundary-user';
+  await db.userAttribution.create({ data: {
+    userMarker, signupDay, cohortWeek: weekStart(signupDay), createdAt: dayStartUtc(signupDay),
+    registerMethod: 'email', sourceChannel: 'google',
+  } });
+  for (const offset of [1, 7, 30]) {
+    const day = signupDay + offset;
+    await db.pageViewEvent.create({ data: {
+      day, occurredAt: dayStartUtc(day), userMarker, pagePath: '/', pageType: 'home',
+      visitorMarker: 'ops-boundary-visitor', sessionId: randomUUID(), sourceChannel: 'direct', eventId: randomUUID(),
+    } });
+  }
+  await db.usageEvent.create({ data: {
+    day: signupDay + 1, occurredAt: dayStartUtc(signupDay + 1), userMarker, slug: 'magnetic-button',
+    source: 'web', stack: 'react', variant: 'full', lang: 'zh', effective: true, dedupReason: 'first_use', eventId: randomUUID(),
+  } });
+  const dry = runScript('analytics-maintenance.cjs', ['--db=' + dbFile], configured);
+  assert.equal(dry.status, 0, dry.stderr);
+  assert.equal(dry.json.beijingDayCutoff, today - 89);
+  assert.equal(dry.json.olderThanRetention.userAttribution, 2);
+  assert.equal(dry.json.olderThanRetention.pageViewEvents, 1);
+  assert.equal(ready.json.retention.cutoffDay, dry.json.beijingDayCutoff);
+  const { AdminService } = require('../dist/admin/admin.service');
+  const admin = new AdminService(db);
+  const settings = await admin.system();
+  assert.deepEqual(settings.retention.pendingPrune, dry.json.olderThanRetention);
+  assert.equal(settings.retention.lastRun, null);
 
   const lockFile = dbFile + '.analytics-maintenance.lock';
   writeFileSync(lockFile, JSON.stringify({ pid: process.pid, hostname: 'test', startedAt: new Date().toISOString(), token: 'held-by-test', mode: 'rollup' }));
@@ -150,8 +217,22 @@ test('analytics operations: preflight, rollup verification, maintenance lock and
   assert.equal(JSON.parse(readFileSync(lockFile, 'utf8')).token, 'held-by-test');
   unlinkSync(lockFile);
 
-  // 5. Prune verifies rollups first, removes expired detail, and keeps aggregates and recent detail.
-  const pruned = runScript('analytics-maintenance.cjs', ['--db=' + dbFile, '--prune', '--yes'], { databaseUrl });
+  // 5. A completion marker alone must never allow destructive cleanup. Simulate
+  // a missing signup summary even though rollup.done is present for every day.
+  await db.$executeRawUnsafe(`CREATE TRIGGER drop_signup_summary AFTER INSERT ON DailyMetric
+    WHEN NEW.scope = 'signup' AND NEW.day = ${signupDay}
+    BEGIN DELETE FROM DailyMetric WHERE day = NEW.day AND scope = 'signup'; END`);
+  const incomplete = runScript('analytics-maintenance.cjs', ['--db=' + dbFile, '--prune', '--yes'], configured);
+  assert.equal(incomplete.status, 1);
+  assert.match(incomplete.stderr, /Signup rollup verification failed/);
+  assert.equal(await db.userAttribution.count({ where: { userMarker } }), 1);
+  assert.equal(await db.usageEvent.count({ where: { day: oldDay } }), 1);
+  assert.equal(await db.dailyMetric.count({ where: { scope: 'maintenance', metric: 'pruned' } }), 0);
+  assert.equal(existsSync(lockFile), false);
+  await db.$executeRawUnsafe('DROP TRIGGER drop_signup_summary');
+
+  // 6. Prune verifies rollups first, removes expired detail, and keeps aggregates and recent detail.
+  const pruned = runScript('analytics-maintenance.cjs', ['--db=' + dbFile, '--prune', '--yes'], configured);
   assert.equal(pruned.status, 0, pruned.stderr);
   assert.equal(pruned.json.mode, 'prune');
   assert.equal(pruned.json.rollupVerification.complete, true);
@@ -162,7 +243,11 @@ test('analytics operations: preflight, rollup verification, maintenance lock and
   assert.equal(pruned.json.removedGrowthEvents, 1);
   assert.equal(pruned.json.removedAccountEvents, 1);
   assert.equal(pruned.json.removedVisitorAttribution, 1);
-  assert.equal(pruned.json.removedUserAttribution, 1);
+  assert.equal(pruned.json.removedUserAttribution, 2);
+  assert.equal(pruned.json.removedTotal, 9);
+  assert.deepEqual((await admin.system()).retention.lastRun, {
+    finishedAt: pruned.json.finishedAt, mode: 'prune', removed: 9,
+  });
   assert.equal(existsSync(lockFile), false);
   assert.equal(await db.usageEvent.count({ where: { day: oldDay } }), 0);
   assert.equal(await db.pageViewEvent.count({ where: { day: oldDay } }), 0);
@@ -183,4 +268,29 @@ test('analytics operations: preflight, rollup verification, maintenance lock and
   assert.equal(after.status, 0, after.stderr);
   assert.equal(after.json.ok, true);
   assert.equal(Object.values(after.json.retention.pendingPrune).reduce((sum, value) => sum + value, 0), 0);
+  assert.equal(await db.userAttribution.count({ where: { userMarker } }), 0);
+  assert.equal(await db.pageViewEvent.count({ where: { userMarker } }), 3);
+
+  // 7. Check the actual report, not just the rollup.done marker. Previously
+  // the second run replaced every return and activation with zero.
+  const { GrowthService } = require('../dist/analytics/growth.service');
+  const growth = new GrowthService(db, { get: () => 'ops-test-salt' });
+  const checkCohort = async () => {
+    const when = dayString(signupDay);
+    const report = await growth.report({ from: when, to: when });
+    const cohort = report.cohorts.find((row) => row.channel === 'google');
+    assert.ok(cohort);
+    assert.equal(report.metrics.activatedUsers, 1);
+    assert.deepEqual(
+      [cohort.size, cohort.activated, cohort.d1Core, cohort.d1Users, cohort.d7Users, cohort.d30Users],
+      [1, 1, 1, 1, 1, 1],
+    );
+  };
+  await checkCohort();
+  const repeated = runScript('analytics-maintenance.cjs', ['--db', dbFile, '--prune', '--yes'], configured);
+  assert.equal(repeated.status, 0, repeated.stderr);
+  assert.equal(repeated.json.removedUserAttribution, 0);
+  assert.equal(repeated.json.removedTotal, 0);
+  assert.deepEqual(readFileSync(otherFile), otherBefore);
+  await checkCohort();
 });

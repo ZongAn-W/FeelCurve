@@ -21,15 +21,16 @@ test("exact accessible labels accompany compact localized totals", () => {
   assert.equal(formatUses(12000, "en").label, "12K uses");
 });
 
-test("usage rank is stable across batches, filters, and unavailable totals", () => {
+test("usage rank is stable across the full catalog, filters, and unavailable totals", () => {
   const counts = { "range-slider": 8, "elastic-slider": 8, "nav-indicator": 10, "drag-stepper": 20 };
   function results(query: string) {
     const filters = readCatalogParams(new URLSearchParams("sort=copies&" + query));
     assert.equal(filters.sort, "uses");
-    return getCatalogResults(liveModules, filters, "en", counts).visible.map(({ spec }) => spec.slug);
+    return getCatalogResults(liveModules, filters, "en", counts).map(({ spec }) => spec.slug);
   }
   assert.deepEqual(results("").slice(0, 5), ["drag-stepper", "nav-indicator", "elastic-slider", "range-slider", "magnetic-button"]);
-  assert.deepEqual(results("batches=2").slice(0, 12), results(""));
+  assert.equal(results("").length, liveModules.length);
+  assert.deepEqual(results("batches=2"), results(""));
   assert.deepEqual(results("q=slider&category=buttons"), [
     "elastic-slider",
     "range-slider",
@@ -40,5 +41,5 @@ test("usage rank is stable across batches, filters, and unavailable totals", () 
     "segmented-slider",
   ]);
   const filters = readCatalogParams(new URLSearchParams("sort=uses"));
-  assert.deepEqual(getCatalogResults(liveModules, filters, "zh").visible, liveModules.slice(0, 12));
+  assert.deepEqual(getCatalogResults(liveModules, filters, "zh"), liveModules);
 });

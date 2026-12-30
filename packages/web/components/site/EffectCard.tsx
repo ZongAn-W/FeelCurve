@@ -1,5 +1,6 @@
 "use client";
 
+import { useInView } from "motion/react";
 import Link from "next/link";
 import { CopyCount } from "@/components/ui/CopyCount";
 import type { CSSProperties } from "react";
@@ -12,6 +13,7 @@ import {
 import type { Locale } from "@/lib/i18n";
 import { recordGrowth } from "@/lib/growth";
 import type { SearchContext } from "./EffectGrid";
+import { rememberCatalog } from "./catalogNavigation";
 import {
   usePreviewPlayback,
   type PlayedPreviewSet,
@@ -23,6 +25,15 @@ export type EffectCardCopy = {
   replay: string;
 };
 
+export function trackResultOpen(slug: string, position: number, context: SearchContext) {
+  recordGrowth("search_result_click", {
+    slug,
+    resultCount: context.resultCount,
+    position,
+    ...(context.method ? { method: context.method } : {}),
+  });
+}
+
 export function EffectCard({
   module,
   locale,
@@ -31,6 +42,7 @@ export function EffectCard({
   count,
   mcp,
   position = 1,
+  deferDemo = false,
   searchContext,
 }: {
   count?: number;
@@ -40,24 +52,24 @@ export function EffectCard({
   content: EffectCardCopy;
   playedRef: PlayedPreviewSet;
   position?: number;
+  deferDemo?: boolean;
   searchContext?: SearchContext;
 }) {
   const { spec, Demo } = module;
   const { theme } = useTheme();
   const href = cardPresetHref(`/effects/${spec.slug}`, spec);
+  const onNavigate = searchContext && (() => rememberCatalog(spec.slug, searchContext.filters));
   const { ref, preview, replay, canReplay } = usePreviewPlayback({
     slug: spec.slug,
     playedRef,
   });
+  // Keep the card and both links in the initial HTML. Prepare the interactive
+  // preview ahead of scrolling and keep its state once the user has seen it.
+  const ready = useInView(ref, { initial: !deferDemo, once: true, margin: "800px 0px" });
 
   function trackOpen() {
     if (searchContext) {
-      recordGrowth("search_result_click", {
-        slug: spec.slug,
-        resultCount: searchContext.resultCount,
-        position,
-        ...(searchContext.method ? { method: searchContext.method } : {}),
-      });
+      trackResultOpen(spec.slug, position, searchContext);
     } else {
       recordGrowth("cta_click", { target: "effect_card", slug: spec.slug });
     }
@@ -85,13 +97,15 @@ export function EffectCard({
             } as CSSProperties
           }
         >
-          <Demo
-            params={cardPreviewParams(spec)}
-            locale={locale}
-            compact
-            stageTheme={theme}
-            preview={preview}
-          />
+          {(ready || !deferDemo || preview.visible) && (
+            <Demo
+              params={cardPreviewParams(spec)}
+              locale={locale}
+              compact
+              stageTheme={theme}
+              preview={preview}
+            />
+          )}
         </div>
         {canReplay && (
           <button
@@ -116,12 +130,12 @@ export function EffectCard({
 
       <div className={styles.cardBody}>
         <h3 id={`effect-card-${spec.slug}`}>
-          <Link href={href} data-effect-link={spec.slug} onClick={trackOpen}>
+          <Link href={href} data-effect-link={spec.slug} onClick={trackOpen} onNavigate={onNavigate}>
             {spec.name[locale]}
           </Link>
         </h3>
         <CopyCount count={count} mcp={mcp} locale={locale} compact />
-        <Link href={href} className={styles.tuneLink} onClick={trackOpen}>
+        <Link href={href} className={styles.tuneLink} onClick={trackOpen} onNavigate={onNavigate}>
           {content.open}
         </Link>
       </div>

@@ -6,12 +6,12 @@ import { useLocale } from "@/components/providers/Providers";
 import { adminEffectName } from "@/lib/admin-effects";
 import { fmtDateTime, fmtDuration, fmtNum, fmtRatio } from "@/lib/admin-format";
 import {
-  BROWSER_LABELS, CHANNEL_LABELS, DEVICE_LABELS, L, labelFor, PAGE_NAME_LABELS, PAGE_TYPE_LABELS, SURFACE_LABELS, countryDisplay, pageDisplayName,
+  BROWSER_LABELS, CHANNEL_LABELS, DEVICE_LABELS, L, labelFor, LANG_LABELS, PAGE_NAME_LABELS, PAGE_TYPE_LABELS, STACK_LABELS, SURFACE_LABELS, VARIANT_LABELS, countryDisplay, pageDisplayName,
 } from "@/lib/admin-i18n";
 import type { PageDetailResponse, PageListResponse, PageRow, RecentUsage } from "@/lib/admin-types";
 import { BarList, LineChart } from "../Charts";
 import { useAdminQuery, useCsvExport, useRangeFilter } from "../hooks";
-import { AdminErrorState, Card, DedupBadge, EmptyState, ExportMessage, KpiCard, LoadingGrid, Note, PageHeader, Pagination, Table } from "../ui";
+import { AdminErrorState, Card, DedupBadge, EmptyState, ExportMessage, KpiCard, LoadingGrid, Note, PageHeader, Pagination } from "../ui";
 
 const PAGE_TYPES = ["home", "effects_list", "effect", "mcp_setup", "favorites", "login", "register", "privacy", "not_found", "page"];
 const PAGE_SIZES = [25, 50, 100];
@@ -28,7 +28,7 @@ const DEFINITION_LABELS: Record<string, { zh: string; en: string }> = {
   entries: { zh: "入口访问", en: "Entrances" },
   exits: { zh: "退出访问", en: "Exits" },
   webCopies: { zh: "网页提示词复制", en: "Web prompt copies" },
-  conversion: { zh: "使用转化率", en: "Usage conversion" },
+  conversion: { zh: "人均复制次数", en: "Copies per visitor" },
 };
 const DEFINITION_TEXT: Record<string, { zh: string; en: string }> = {
   pv: {
@@ -68,8 +68,8 @@ const DEFINITION_TEXT: Record<string, { zh: string; en: string }> = {
     en: "Web prompt copies attributed to the page. Effect pages use all web copies of that effect, the home page uses workbench (hero) copies, and other pages show no data.",
   },
   conversion: {
-    zh: "归属于该页面的网页提示词复制次数除以页面独立访客数。仅组件详情页和首页提供。",
-    en: "Attributed web prompt copies divided by page UV. Available only for effect detail pages and the home page.",
+    zh: "归属于该页面的网页原始复制次数除以页面独立访客数，包含重复复制。首页和组件详情页至少有 10 位访客时才显示。",
+    en: "Raw web copies attributed to this page, including repeats, divided by unique visitors. Shown for the home page and effect pages with at least 10 visitors.",
   },
 };
 const DEFINITION_ORDER = ["pv", "uv", "sessions", "viewsPerVisitor", "avgEngagedMs", "bounceRate", "entries", "exits", "webCopies", "conversion"];
@@ -146,7 +146,7 @@ export function PagesView() {
     { key: "entries", label: L(locale, "入口", "Entries"), num: true },
     { key: "exits", label: L(locale, "退出", "Exits"), num: true },
     { key: "webCopies", label: L(locale, "网页复制", "Web copies"), num: true },
-    { key: "conversion", label: L(locale, "转化率", "Conversion"), num: true },
+    { key: "conversion", label: L(locale, "人均复制", "Copies / visitor"), num: true },
     { key: "lastVisitAt", label: L(locale, "最近访问", "Last visit"), num: true },
   ];
 
@@ -160,7 +160,7 @@ export function PagesView() {
     <>
       <PageHeader
         title={L(locale, "页面分析", "Pages")}
-        description={L(locale, "第一方页面访问统计：PV、独立访客、会话、有效停留、跳出率与使用转化。", "First-party page analytics: page views, unique visitors, sessions, engaged time, bounce rate, and usage conversion.")}
+        description={L(locale, "查看浏览量、独立访客、会话、有效停留、跳出率与人均复制次数。", "Review page views, unique visitors, sessions, engaged time, bounce rate, and copies per visitor.")}
       >
         <button type="button" className="fc-btn" onClick={exportCsv} disabled={csv.exporting}>
           {csv.exporting ? L(locale, "导出中", "Exporting") : L(locale, "导出 CSV", "Export CSV")}
@@ -168,15 +168,31 @@ export function PagesView() {
       </PageHeader>
       <ExportMessage message={csv.message} />
       <div className="fc-content">
-        {detail.data && selectedPath ? (
-          <PageDetailPanel data={detail.data} loading={detail.loading} error={detail.error} onRetry={detail.reload} onClose={() => setParams({ path: null })} locale={locale} name={rowName(detail.data.row)} />
-        ) : null}
+        {selectedPath && (
+          <Card
+            title={detail.data?.path === selectedPath ? rowName(detail.data.row) + " · " + L(locale, "页面详情", "Page detail") : L(locale, "页面详情", "Page detail")}
+            subtitle={detail.data?.path === selectedPath ? selectedPath + " · " + labelFor(PAGE_TYPE_LABELS, detail.data.row.pageType, locale) : selectedPath}
+            action={<button type="button" className="fc-btn fc-btn-ghost" onClick={() => setParams({ path: null })}>{L(locale, "关闭详情", "Close detail")}</button>}
+          >
+            {detail.data?.path === selectedPath ? (
+              <PageDetailPanel data={detail.data} refreshing={detail.refreshing} error={detail.error} locale={locale} />
+            ) : detail.error?.code === "PAGE_NOT_FOUND" ? (
+              <div role="status">
+                <Note>{L(locale, "所选日期内没有这个页面的访问记录。请选择其他日期或重试。", "No visits to this page in the selected period. Choose another date range or try again.")}</Note>
+                <button type="button" className="fc-btn" onClick={detail.reload}>{L(locale, "重试", "Retry")}</button>
+              </div>
+            ) : detail.error ? <AdminErrorState error={detail.error} onRetry={detail.reload} locale={locale} /> : (
+              <LoadingGrid cards={3} rows={1} locale={locale} />
+            )}
+          </Card>
+        )}
         <Card
           title={L(locale, "页面列表", "Page list")}
           subtitle={L(locale, "点击页面名称查看每日趋势、来源、地区、设备与常见跳转。", "Select a page to see daily trends, sources, regions, devices, and common transitions.")}
           action={
             <div className="fc-toolbar">
               <input
+                key={q}
                 type="search"
                 className="fc-input"
                 placeholder={L(locale, "搜索页面路径，如 /effects/", "Search path, e.g. /effects/")}
@@ -243,7 +259,7 @@ export function PagesView() {
                         <td className="fc-num">{fmtNum(row.entries)}</td>
                         <td className="fc-num">{fmtNum(row.exits)}</td>
                         <td className="fc-num">{row.webCopies === null ? "–" : fmtNum(row.webCopies)}</td>
-                        <td className="fc-num">{fmtRatio(row.conversion)}</td>
+                        <td className="fc-num">{row.conversion?.toFixed(2) ?? (row.webCopies === null ? "–" : L(locale, "访客不足 10 人", "Under 10 visitors"))}</td>
                         <td className="fc-num">{fmtDateTime(row.lastVisitAt)}</td>
                       </tr>
                     ))}
@@ -275,10 +291,9 @@ export function PagesView() {
   );
 }
 
-function PageDetailPanel({ data, loading, error, onRetry, onClose, locale, name }: { data: PageDetailResponse; loading: boolean; error: ReturnType<typeof useAdminQuery>["error"]; onRetry: () => void; onClose: () => void; locale: "zh" | "en"; name: string }) {
+function PageDetailPanel({ data, refreshing, error, locale }: { data: PageDetailResponse; refreshing: boolean; error: ReturnType<typeof useAdminQuery>["error"]; locale: "zh" | "en" }) {
   const row = data.row;
-  const detail = data;
-  const back = data.range.isAll ? "all" : data.range.preset === "custom" ? "custom" : data.range.preset;
+  const { range, relatedUsage } = data;
   function pageName(pathKey: string): string {
     if (pathKey === "direct") return L(locale, "直接进入（无上一页）", "Direct (no previous page)");
     if (pathKey === "unknown") return L(locale, "未知", "Unknown");
@@ -286,120 +301,120 @@ function PageDetailPanel({ data, loading, error, onRetry, onClose, locale, name 
     return pathKey;
   }
   const usageLink = (() => {
-    const params = new URLSearchParams();
-    if (back === "custom") { params.set("range", "custom"); params.set("from", data.range.from); params.set("to", data.range.to); }
-    else params.set("range", back);
-    if (detail.relatedUsage?.scope === "effect" && detail.relatedUsage.slug) params.set("slug", detail.relatedUsage.slug);
-    else if (detail.relatedUsage?.scope === "hero") params.set("surface", "hero");
+    const params = new URLSearchParams({ range: range.preset, source: "web" });
+    if (range.preset === "custom") { params.set("from", range.from); params.set("to", range.to); }
+    if (relatedUsage?.scope === "effect" && relatedUsage.slug) params.set("slug", relatedUsage.slug);
+    else if (relatedUsage?.scope === "hero") params.set("surface", "hero");
     return "/admin/usage?" + params.toString();
   })();
   return (
-    <Card
-      title={name + " · " + L(locale, "页面详情", "Page detail")}
-      subtitle={data.path + " · " + labelFor(PAGE_TYPE_LABELS, row.pageType, locale)}
-      action={<button type="button" className="fc-btn fc-btn-ghost" onClick={onClose}>{L(locale, "关闭详情", "Close detail")}</button>}
-    >
-      {error && !data ? <AdminErrorState error={error} onRetry={onRetry} locale={locale} /> : (
-        <>
-          {error ? <Note>{L(locale, "刷新页面详情失败，显示的是上一次成功的数据。", "Refreshing page detail failed. Showing the last successful data.")}</Note> : null}
-          <div className={"fc-grid-kpi" + (loading ? " fc-refreshing" : "") }>
-            <KpiCard label="PV" value={fmtNum(row.pv)} hint={L(locale, "所选时间范围", "Selected range")} locale={locale} />
-            <KpiCard label="UV" value={fmtNum(row.uv)} hint={L(locale, "范围内整体去重", "Distinct across the range")} locale={locale} />
-            <KpiCard label={L(locale, "会话数", "Sessions")} value={fmtNum(row.sessions)} hint={L(locale, "30 分钟会话", "30-minute sessions")} locale={locale} />
-            <KpiCard label={L(locale, "平均有效停留", "Avg. engaged time")} value={row.avgEngagedMs === null ? "–" : fmtDuration(row.avgEngagedMs, locale)} hint={L(locale, "基于页面可见心跳", "From visible-page heartbeats")} locale={locale} />
-            <KpiCard label={L(locale, "跳出率", "Bounce rate")} value={fmtRatio(row.bounceRate)} hint={L(locale, "单页会话 / 入口会话", "Single-page sessions / entrances")} locale={locale} />
-            <KpiCard label={L(locale, "使用转化率", "Usage conversion")} value={fmtRatio(row.conversion)} hint={row.webCopies === null ? L(locale, "此页面没有对应网页复制", "No web copies linked to this page") : L(locale, "网页有效复制 " + fmtNum(row.webCopies) + " / 访客 " + fmtNum(row.uv), fmtNum(row.webCopies) + " effective web copies / " + fmtNum(row.uv) + " visitors")} locale={locale} />
+    <>
+      {error ? <Note>{L(locale, "刷新页面详情失败，显示的是上一次成功的数据。", "Refreshing page detail failed. Showing the last successful data.")}</Note> : null}
+      <div className={"fc-grid-kpi" + (refreshing ? " fc-refreshing" : "") }>
+        <KpiCard label="PV" value={fmtNum(row.pv)} hint={L(locale, "所选时间范围", "Selected range")} locale={locale} />
+        <KpiCard label="UV" value={fmtNum(row.uv)} hint={L(locale, "范围内整体去重", "Distinct across the range")} locale={locale} />
+        <KpiCard label={L(locale, "会话数", "Sessions")} value={fmtNum(row.sessions)} hint={L(locale, "30 分钟会话", "30-minute sessions")} locale={locale} />
+        <KpiCard label={L(locale, "平均有效停留", "Avg. engaged time")} value={row.avgEngagedMs === null ? "–" : fmtDuration(row.avgEngagedMs, locale)} hint={L(locale, "基于页面可见心跳", "From visible-page heartbeats")} locale={locale} />
+        <KpiCard label={L(locale, "跳出率", "Bounce rate")} value={fmtRatio(row.bounceRate)} hint={L(locale, "单页会话 / 入口会话", "Single-page sessions / entrances")} locale={locale} />
+        <KpiCard
+          label={L(locale, "人均复制次数", "Copies per visitor")}
+          value={row.conversion?.toFixed(2) ?? "–"}
+          hint={row.webCopies === null
+            ? L(locale, "此页面没有对应网页复制", "No web copies linked to this page")
+            : row.conversion === null
+              ? L(locale, "访客不足 10 人", "Fewer than 10 visitors")
+              : L(locale, "原始复制 " + fmtNum(row.webCopies) + " / 访客 " + fmtNum(row.uv), fmtNum(row.webCopies) + " raw copies / " + fmtNum(row.uv) + " visitors")}
+          locale={locale}
+        />
+      </div>
+      <div className="fc-chart-block">
+        <h3 className="fc-subtitle">{L(locale, "每日浏览与访客趋势", "Daily views and visitors")}</h3>
+        <LineChart
+          labels={data.series.map((item) => item.day)}
+          series={[
+            { key: "pv", label: "PV", color: "var(--ad-blue)", values: data.series.map((item) => item.pv) },
+            { key: "uv", label: "UV", color: "var(--ad-purple)", values: data.series.map((item) => item.uv) },
+          ]}
+          statuses={data.series.map((item) => item.status)}
+          emptyLabel={L(locale, "暂无页面访问数据", "No page view data yet")}
+          uncollectedLabel={L(locale, "未采集", "Not collected")}
+          ariaLabel={L(locale, "每日浏览与访客趋势", "Daily views and visitors chart")}
+        />
+      </div>
+      <div className="fc-two-col">
+        <div>
+          <h3 className="fc-subtitle">{L(locale, "来源渠道", "Source channels")}</h3>
+          <BarList items={data.sources.map((item) => ({ key: item.key, label: labelFor(CHANNEL_LABELS, item.key, locale), value: item.pv, secondary: "UV " + fmtNum(item.uv) }))} emptyLabel={L(locale, "暂无数据", "No data")} ranked />
+        </div>
+        <div>
+          <h3 className="fc-subtitle">{L(locale, "设备分布", "Devices")}</h3>
+          <BarList items={data.devices.map((item) => ({ key: item.key, label: labelFor(DEVICE_LABELS, item.key, locale), value: item.pv, secondary: "UV " + fmtNum(item.uv) }))} emptyLabel={L(locale, "暂无数据", "No data")} color="var(--ad-purple)" />
+        </div>
+        <div>
+          <h3 className="fc-subtitle">{L(locale, "浏览器分布", "Browsers")}</h3>
+          <BarList items={data.browsers.map((item) => ({ key: item.key, label: labelFor(BROWSER_LABELS, item.key, locale), value: item.pv, secondary: "UV " + fmtNum(item.uv) }))} emptyLabel={L(locale, "暂无数据", "No data")} color="var(--ad-green)" />
+        </div>
+        <div>
+          <h3 className="fc-subtitle">{L(locale, "国家或地区", "Countries and regions")}</h3>
+          <BarList items={data.countries.map((item) => ({ key: item.key, label: countryDisplay(item.key, locale), value: item.pv, secondary: "UV " + fmtNum(item.uv) }))} emptyLabel={L(locale, "暂无数据", "No data")} ranked />
+        </div>
+        <div>
+          <h3 className="fc-subtitle">{L(locale, "省份或州", "Provinces or states")}</h3>
+          <BarList items={data.regions.map((item) => ({ key: item.country + "|" + item.key, label: item.key === "unknown" ? L(locale, "未知", "Unknown") : item.key + " · " + countryDisplay(item.country, locale), value: item.pv, secondary: "UV " + fmtNum(item.uv) }))} emptyLabel={L(locale, "暂无数据", "No data")} ranked />
+        </div>
+        <div>
+          <h3 className="fc-subtitle">{L(locale, "常见入口页面", "Common entry pages")}</h3>
+          <BarList items={data.entryPages.map((item) => ({ key: item.key, label: pageName(item.key), value: item.pv }))} emptyLabel={L(locale, "暂无数据", "No data")} />
+        </div>
+        <div>
+          <h3 className="fc-subtitle">{L(locale, "常见下一跳页面", "Common next pages")}</h3>
+          <BarList items={data.nextPages.map((item) => ({ key: item.key, label: pageName(item.key), value: item.pv }))} emptyLabel={L(locale, "暂无数据", "No data")} color="var(--ad-purple)" />
+        </div>
+      </div>
+      {data.relatedUsage ? (
+        <div className="fc-related">
+          <div className="fc-card-head">
+            <div>
+              <h3 className="fc-subtitle">{L(locale, "相关网页使用", "Related web usage")}</h3>
+              <p className="fc-muted">{data.relatedUsage.scope === "hero" ? L(locale, "首页工作台入口的网页提示词复制", "Web prompt copies from the home workbench") : L(locale, "该组件在所有网页入口的提示词复制", "Prompt copies for this effect across all web pages")}</p>
+            </div>
+            <Link className="fc-btn fc-btn-ghost" href={usageLink}>{L(locale, "查看使用记录", "View usage records")}</Link>
           </div>
-          <div className="fc-chart-block">
-            <h3 className="fc-subtitle">{L(locale, "每日浏览与访客趋势", "Daily views and visitors")}</h3>
-            <LineChart
-              labels={data.series.map((item) => item.day)}
-              series={[
-                { key: "pv", label: "PV", color: "var(--ad-blue)", values: data.series.map((item) => item.pv) },
-                { key: "uv", label: "UV", color: "var(--ad-purple)", values: data.series.map((item) => item.uv) },
-              ]}
-              statuses={data.series.map((item) => item.status)}
-              emptyLabel={L(locale, "暂无页面访问数据", "No page view data yet")}
-              uncollectedLabel={L(locale, "未采集", "Not collected")}
-              ariaLabel={L(locale, "每日浏览与访客趋势", "Daily views and visitors chart")}
-            />
+          <div className="fc-mini-metrics">
+            <div><span className="fc-muted">{L(locale, "原始复制", "Raw copies")}</span><strong>{fmtNum(data.relatedUsage.raw)}</strong></div>
+            <div><span className="fc-muted">{L(locale, "有效复制", "Effective copies")}</span><strong>{fmtNum(data.relatedUsage.effective)}</strong></div>
+            {data.relatedUsage.surfaces.map((item) => <div key={item.key}><span className="fc-muted">{labelFor(SURFACE_LABELS, item.key, locale)}</span><strong>{fmtNum(item.raw)}</strong></div>)}
           </div>
           <div className="fc-two-col">
             <div>
-              <h3 className="fc-subtitle">{L(locale, "来源渠道", "Source channels")}</h3>
-              <BarList items={data.sources.map((item) => ({ key: item.key, label: labelFor(CHANNEL_LABELS, item.key, locale), value: item.pv, secondary: "UV " + fmtNum(item.uv) }))} emptyLabel={L(locale, "暂无数据", "No data")} ranked />
+              <h4 className="fc-subtitle">{L(locale, "技术栈", "Stacks")}</h4>
+              <BarList items={data.relatedUsage.stacks.map((item) => ({ key: item.key, label: labelFor(STACK_LABELS, item.key, locale), value: item.raw, secondary: L(locale, "有效 ", "effective ") + fmtNum(item.effective) }))} emptyLabel={L(locale, "暂无数据", "No data")} />
             </div>
             <div>
-              <h3 className="fc-subtitle">{L(locale, "设备分布", "Devices")}</h3>
-              <BarList items={data.devices.map((item) => ({ key: item.key, label: labelFor(DEVICE_LABELS, item.key, locale), value: item.pv, secondary: "UV " + fmtNum(item.uv) }))} emptyLabel={L(locale, "暂无数据", "No data")} color="var(--ad-purple)" />
-            </div>
-            <div>
-              <h3 className="fc-subtitle">{L(locale, "浏览器分布", "Browsers")}</h3>
-              <BarList items={data.browsers.map((item) => ({ key: item.key, label: labelFor(BROWSER_LABELS, item.key, locale), value: item.pv, secondary: "UV " + fmtNum(item.uv) }))} emptyLabel={L(locale, "暂无数据", "No data")} color="var(--ad-green)" />
-            </div>
-            <div>
-              <h3 className="fc-subtitle">{L(locale, "国家或地区", "Countries and regions")}</h3>
-              <BarList items={data.countries.map((item) => ({ key: item.key, label: countryDisplay(item.key, locale), value: item.pv, secondary: "UV " + fmtNum(item.uv) }))} emptyLabel={L(locale, "暂无数据", "No data")} ranked />
-            </div>
-            <div>
-              <h3 className="fc-subtitle">{L(locale, "省份或州", "Provinces or states")}</h3>
-              <BarList items={data.regions.map((item) => ({ key: item.country + "|" + item.key, label: item.key === "unknown" ? L(locale, "未知", "Unknown") : item.key + " · " + countryDisplay(item.country, locale), value: item.pv, secondary: "UV " + fmtNum(item.uv) }))} emptyLabel={L(locale, "暂无数据", "No data")} ranked />
-            </div>
-            <div>
-              <h3 className="fc-subtitle">{L(locale, "常见入口页面", "Common entry pages")}</h3>
-              <BarList items={data.entryPages.map((item) => ({ key: item.key, label: pageName(item.key), value: item.pv }))} emptyLabel={L(locale, "暂无数据", "No data")} />
-            </div>
-            <div>
-              <h3 className="fc-subtitle">{L(locale, "常见下一跳页面", "Common next pages")}</h3>
-              <BarList items={data.nextPages.map((item) => ({ key: item.key, label: pageName(item.key), value: item.pv }))} emptyLabel={L(locale, "暂无数据", "No data")} color="var(--ad-purple)" />
+              <h4 className="fc-subtitle">{L(locale, "提示词版本与语言", "Prompt versions and languages")}</h4>
+              <BarList items={[...data.relatedUsage.variants.map((item) => ({ key: "variant-" + item.key, label: labelFor(VARIANT_LABELS, item.key, locale), value: item.raw, secondary: L(locale, "有效 ", "effective ") + fmtNum(item.effective) })), ...data.relatedUsage.langs.map((item) => ({ key: "lang-" + item.key, label: labelFor(LANG_LABELS, item.key, locale), value: item.raw, secondary: L(locale, "有效 ", "effective ") + fmtNum(item.effective) }))]} emptyLabel={L(locale, "暂无数据", "No data")} color="var(--ad-green)" />
             </div>
           </div>
-          {data.relatedUsage ? (
-            <div className="fc-related">
-              <div className="fc-card-head">
-                <div>
-                  <h3 className="fc-subtitle">{L(locale, "相关网页使用", "Related web usage")}</h3>
-                  <p className="fc-muted">{data.relatedUsage.scope === "hero" ? L(locale, "首页工作台入口的网页提示词复制", "Web prompt copies from the home workbench") : L(locale, "该组件详情页来源的网页提示词复制", "Web prompt copies from this effect page")}</p>
-                </div>
-                <Link className="fc-btn fc-btn-ghost" href={usageLink}>{L(locale, "查看使用记录", "View usage records")}</Link>
-              </div>
-              <div className="fc-mini-metrics">
-                <div><span className="fc-muted">{L(locale, "原始复制", "Raw copies")}</span><strong>{fmtNum(data.relatedUsage.raw)}</strong></div>
-                <div><span className="fc-muted">{L(locale, "有效复制", "Effective copies")}</span><strong>{fmtNum(data.relatedUsage.effective)}</strong></div>
-                {data.relatedUsage.surfaces.map((item) => <div key={item.key}><span className="fc-muted">{labelFor({}, item.key, locale) === item.key ? item.key : labelFor({}, item.key, locale)}</span><strong>{fmtNum(item.raw)}</strong></div>)}
-              </div>
-              <div className="fc-two-col">
-                <div>
-                  <h4 className="fc-subtitle">{L(locale, "技术栈", "Stacks")}</h4>
-                  <BarList items={data.relatedUsage.stacks.map((item) => ({ key: item.key, label: item.key, value: item.raw, secondary: L(locale, "有效 ", "effective ") + fmtNum(item.effective) }))} emptyLabel={L(locale, "暂无数据", "No data")} />
-                </div>
-                <div>
-                  <h4 className="fc-subtitle">{L(locale, "提示词版本与语言", "Prompt versions and languages")}</h4>
-                  <BarList items={[...data.relatedUsage.variants.map((item) => ({ key: "variant-" + item.key, label: item.key, value: item.raw, secondary: L(locale, "有效 ", "effective ") + fmtNum(item.effective) })), ...data.relatedUsage.langs.map((item) => ({ key: "lang-" + item.key, label: item.key, value: item.raw, secondary: L(locale, "有效 ", "effective ") + fmtNum(item.effective) }))]} emptyLabel={L(locale, "暂无数据", "No data")} color="var(--ad-green)" />
-                </div>
-              </div>
-              {data.relatedUsage.recent.length > 0 ? (
-                <div className="fc-table-wrap">
-                  <table className="fc-table fc-mini-table">
-                    <thead><tr><th>{L(locale, "时间（北京时间）", "Time (Asia/Shanghai)")}</th><th>{L(locale, "入口", "Entry")}</th><th>{L(locale, "技术栈", "Stack")}</th><th>{L(locale, "版本 / 语言", "Version / language")}</th><th>{L(locale, "状态", "Status")}</th></tr></thead>
-                    <tbody>
-                      {data.relatedUsage.recent.map((item: RecentUsage) => (
-                        <tr key={item.id}>
-                          <td>{fmtDateTime(item.occurredAt)}</td>
-                          <td>{item.surface ?? item.client ?? "–"}</td>
-                          <td>{item.stack}</td>
-                          <td>{item.variant} / {item.lang}</td>
-                          <td><DedupBadge reason={item.dedupReason} locale={locale} /></td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              ) : null}
+          {data.relatedUsage.recent.length > 0 ? (
+            <div className="fc-table-wrap">
+              <table className="fc-table fc-mini-table">
+                <thead><tr><th>{L(locale, "时间（北京时间）", "Time (Asia/Shanghai)")}</th><th>{L(locale, "入口", "Entry")}</th><th>{L(locale, "技术栈", "Stack")}</th><th>{L(locale, "版本 / 语言", "Version / language")}</th><th>{L(locale, "状态", "Status")}</th></tr></thead>
+                <tbody>
+                  {data.relatedUsage.recent.map((item: RecentUsage) => (
+                    <tr key={item.id}>
+                      <td>{fmtDateTime(item.occurredAt)}</td>
+                      <td>{labelFor(SURFACE_LABELS, item.surface ?? "other", locale)}</td>
+                      <td>{labelFor(STACK_LABELS, item.stack, locale)}</td>
+                      <td>{labelFor(VARIANT_LABELS, item.variant, locale)} / {labelFor(LANG_LABELS, item.lang, locale)}</td>
+                      <td><DedupBadge reason={item.dedupReason} locale={locale} /></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           ) : null}
-        </>
-      )}
-    </Card>
+        </div>
+      ) : null}
+    </>
   );
 }

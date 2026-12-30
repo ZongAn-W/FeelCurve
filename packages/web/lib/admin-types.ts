@@ -6,18 +6,29 @@ export type RangeInfo = {
 export type Starts = {
   usageDetailStartAt: string | null; pageViewDetailStartAt: string | null; mcpCallDetailStartAt: string | null;
   trackingStartAt: string | null; registeredSince: string | null;
+  collectionStartAt: string | null; collectionStartDay: number | null; collectionStartSource: "marker" | "archive" | null;
 };
 
+export type OverviewMessage = { zh: string; en: string };
+export type OverviewCompleteness = "complete" | "partial" | "unavailable";
+export type MetricSource = "detail" | "rollup" | "mixed" | "none" | "cumulative";
+
 export type Metrics = {
-  pv: number; uv: number; rawUsage: number; effectiveUsage: number; webRaw: number; webEffective: number;
-  mcpRaw: number; mcpEffective: number; newUsers: number; favoritesAdded: number; likesAdded: number;
+  pv: number | null; uv: number | null; pvComplete: boolean; uvComplete: boolean; usageComplete: boolean;
+  pvUnavailable: boolean; uvUnavailable: boolean; usageUnavailable: boolean;
+  rawUsage: number | null; effectiveUsage: number | null; webRaw: number | null; webEffective: number | null;
+  mcpRaw: number | null; mcpEffective: number | null; newUsers: number; favoritesAdded: number; likesAdded: number;
+  completeness: OverviewCompleteness;
+  sources: { pv: MetricSource; uv: MetricSource; usage: MetricSource; web: MetricSource; mcp: MetricSource };
+  reasons: string[]; messages: OverviewMessage;
 };
 
 export type OverviewResponse = {
   range: RangeInfo;
-  today: Metrics & { day: number };
+  collectionStart: { day: string; source: "marker" | "archive" } | null;
+  today: Metrics & { day: string };
   metrics: Metrics;
-  previous: Metrics | null;
+  previous: { [K in keyof Metrics]: Metrics[K] | null } | null;
   cumulative: { webRaw: number; webEffective: number; mcpRaw: number; mcpEffective: number; rawUsage: number; effectiveUsage: number; users: number; favorites: number; likes: number; effects: number };
   legacy: { webRaw: number; webEffective: number; mcpRaw: number; mcpEffective: number };
   starts: Starts;
@@ -27,16 +38,22 @@ export type OverviewResponse = {
 
 export type TrendBucket = {
   key: string; startDay: number; label: string; status: "uncollected" | "partial" | "collected";
-  pv: number; uv: number; rawUsage: number; effectiveUsage: number; webCopies: number; webEffective: number;
-  mcpGets: number; mcpEffective: number; newUsers: number;
+  pv: number | null; uv: number | null; rawUsage: number | null; effectiveUsage: number | null;
+  webCopies: number | null; webEffective: number | null; mcpGets: number | null; mcpEffective: number | null;
+  newUsers: number;
+  completeness: OverviewCompleteness; reasons: string[]; messages: OverviewMessage;
 };
 export type TrendTotals = {
-  pv: number; uv: number; rawUsage: number; effectiveUsage: number; webCopies: number; webEffective: number;
-  mcpGets: number; mcpEffective: number; newUsers: number;
+  pv: number | null; uv: number | null; rawUsage: number | null; effectiveUsage: number | null;
+  webCopies: number | null; webEffective: number | null; mcpGets: number | null; mcpEffective: number | null;
+  newUsers: number;
+  completeness: OverviewCompleteness; reasons: string[]; messages: OverviewMessage;
 };
 export type TrendsResponse = {
   range: RangeInfo; granularity: "hour" | "day" | "week" | "month"; trackingStartAt: string | null;
-  buckets: TrendBucket[]; totals: TrendTotals; updatedAt: string;
+  collectionStart: { day: string; source: "marker" | "archive" } | null;
+  buckets: TrendBucket[]; totals: TrendTotals; completeness: OverviewCompleteness; reasons: string[]; messages: OverviewMessage;
+  updatedAt: string;
 };
 
 export type EffectRow = {
@@ -45,13 +62,13 @@ export type EffectRow = {
   favorites: number; likes: number; webConversion: number | null; lastUsedAt: string | null; growth: number; growthPct: number | null;
   legacy?: { webRaw: number; webEffective: number; mcpRaw: number; mcpEffective: number };
 };
-export type RankingItem = { slug: string; value: number };
+export type RankingItem<T = number> = { slug: string; value: T };
 export type EffectListResponse = {
   range: RangeInfo; rows: EffectRow[]; total: number; page: number; pageSize: number;
   rankings: {
     most_used: RankingItem[]; most_web: RankingItem[]; most_mcp: RankingItem[]; most_viewed: RankingItem[];
     most_favorited: RankingItem[]; most_liked: RankingItem[]; highest_conversion: RankingItem[]; fastest_growth: RankingItem[];
-    high_views_low_usage: RankingItem[]; long_unused: RankingItem[];
+    high_views_low_usage: RankingItem[]; long_unused: RankingItem<string | null>[];
   };
   source: "all" | "web" | "mcp"; minima: { conversionVisitors: number }; legacyNote: string | null;
   trackingStartAt: string | null; updatedAt: string;
@@ -119,9 +136,9 @@ export type RegionCountry = {
   mcpRaw: number; mcpEffective: number; webShare: number | null; topEffects: RegionEffect[];
 };
 export type RegionsResponse = {
-  range: RangeInfo; source: "all" | "web" | "mcp";
+  range: RangeInfo; source: "all" | "web" | "mcp" | "pageview";
   countries: RegionCountry[];
-  chinaProvinces: { region: string; pv: number; uv: number; rawUsage: number; effectiveUsage: number; webRaw: number; mcpRaw: number; topEffects: RegionEffect[] }[];
+  chinaProvinces: { region: string; pv: number; uv: number; rawUsage: number; effectiveUsage: number; webRaw: number; webEffective: number; mcpRaw: number; mcpEffective: number; topEffects: RegionEffect[] }[];
   cities: { country: string; region: string | null; city: string | null; pv: number; uv: number; rawUsage: number; effectiveUsage: number }[];
   totals: { pv: number; uv: number; webRaw: number; webEffective: number; mcpRaw: number; mcpEffective: number; rawUsage: number; effectiveUsage: number };
   trackingStartAt: string | null; updatedAt: string;
@@ -183,14 +200,19 @@ export type SystemResponse = {
   oldest: { usageEvent: string | null; pageViewEvent: string | null; mcpCallEvent: string | null };
   retention: {
     usageDetailDays: number; pageViewDetailDays: number; mcpCallDetailDays: number; sessionDays: number;
-    dailyAggregates: string; pendingPrune: { usageEvents: number; pageViewEvents: number; mcpCallEvents: number };
+    dailyAggregates: string;
+    pendingPrune: {
+      usageEvents: number; pageViewEvents: number; mcpCallEvents: number; visitSessions: number;
+      growthEvents: number; accountEvents: number; visitorAttribution: number; userAttribution: number;
+    };
+    lastRun: { finishedAt: string; mode: string; removed: number } | null;
     automaticPrune: boolean; maintenance: string;
   };
   database: { sizeBytes: number }; updatedAt: string;
 };
 
 export type StacksResponse = {
-  range: RangeInfo; source: "all" | "web" | "mcp"; slug: string | null;
+  range: RangeInfo; source: "all" | "web" | "mcp"; slug: string | null; stack: string | null;
   stacks: { stack: string; webRaw: number; webEffective: number; mcpRaw: number; mcpEffective: number; raw: number; effective: number }[];
   variants: { variant: string; raw: number; effective: number }[];
   langs: { lang: string; raw: number; effective: number }[];

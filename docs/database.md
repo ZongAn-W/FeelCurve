@@ -87,13 +87,16 @@ cd /opt/feelcurve-api-full-20261229-152154
 node scripts/analytics-preflight.cjs
 ```
 
-预检核对 SQLite 完整性、必需表与字段、最近 90 天每日汇总覆盖和待清理数量，并提示缺少 `ANALYTICS_SALT` 或 `FEELCURVE_USAGE_PORT`。它只读数据库，任一项检查失败时退出码为 1。演练备份或跳过每日汇总检查时使用 `--db=<sqlite 文件>` 与 `--skip-rollup-coverage`：
+预检核对 SQLite 完整性、必需表与字段、最近 90 天每日汇总覆盖和待清理数量，并提示缺少 `ANALYTICS_SALT` 或 `FEELCURVE_USAGE_PORT`。它只读数据库，任一项检查失败时退出码为 1。检查备份时可以跳过每日汇总覆盖检查。
 
 ```sh
-node scripts/analytics-preflight.cjs --db /opt/feelcurve-data/backup.db --skip-rollup-coverage
+node scripts/analytics-preflight.cjs --db=/opt/feelcurve-data/backup.db --skip-rollup-coverage
+node scripts/analytics-maintenance.cjs --db=/opt/feelcurve-data/backup.db
 ```
 
-手动维护命令：
+先确认两个只读报告中的 `databaseFile` 都是预期数据库的绝对路径。预检、维护与管理员脚本均支持 `--db=<文件>` 和 `--db <文件>`，文件必须已存在。命令行相对路径从当前目录计算，`DATABASE_URL` 的相对路径从 API 的 `prisma/` 目录计算。显式指定的文件优先，其次是环境变量和当前目录的 `.env`。参数缺值、重复或无法识别时脚本直接报错。
+
+手动维护前先完成在线备份，更新完整的 `scripts/` 目录（含 `database-cli.cjs`），并用同一版本的 API 源码重新构建 `dist/`。以下命令使用配置中的数据库。
 
 ```sh
 cd /opt/feelcurve-api-full-20261229-152154
@@ -102,14 +105,16 @@ node scripts/analytics-maintenance.cjs --rollup
 node scripts/analytics-maintenance.cjs --prune --yes
 ```
 
-- 不带参数时只输出 JSON 报告，包含北京时间计算出的截止日 `beijingDayCutoff`、保留天数、各表超过保留期的数量、当前总量、会被保留的汇总表以及最近 90 天每日汇总是否齐全。报告同时记录开始时间、结束时间、耗时和模式。
+- 不带操作参数时只输出 JSON 报告，包含目标库、截止日 `beijingDayCutoff`、保留天数、各表过期数量、当前总量、保留的汇总表和最近 90 天每日汇总覆盖。报告同时记录开始时间、结束时间、耗时和模式。保留期按北京时间计算，包含今天和此前 89 个自然日，截止日当天的明细仍保留。
 - 只带 `--prune` 不带 `--yes` 会拒绝删除并以退出码 2 结束。
-- `--rollup` 只补齐最近 90 天的 `DailyMetric`，不删除明细；`--prune --yes` 在删除前会先补齐从最早明细日到今天的每日汇总并核对覆盖，再按每批 5000 行删除 `UsageEvent`、`PageViewEvent`、`McpCallEvent`、`AccountEvent`、`GrowthEvent` 中 `day < 截止日` 的行，`VisitSession` 中最后活动时间早于截止日起点的行，以及 `VisitorAttribution` 中首次访问早于截止日起点、`UserAttribution` 中注册日早于截止日的行。任何覆盖缺口都会让命令失败，且不会删除明细。要控制 SQLite 写锁时长，不会一次删完。
+- `--rollup` 只重算最近 90 天的 `DailyMetric`，不删除明细。`--prune --yes` 先汇总最近 90 天及尚有过期明细的历史时段，核对每日汇总完成标记、观察日期和到期注册分组人数。检查失败时保留明细。请分开运行两种模式。
+- 清理按每批最多 5,000 行进行。`UsageEvent`、`PageViewEvent`、`McpCallEvent`、`AccountEvent`、`GrowthEvent` 按事件日期判断是否早于截止日，`VisitSession` 按最后活动时间判断，`VisitorAttribution` 和 `UserAttribution` 分别按首次访问日期和注册日期判断。
+- 激活与回访按注册日汇总，注册归因到期后，后续活动日期的重算会保留这些结果。此前已丢失的明细不能靠重算补回。若怀疑历史数据有缺失，先用独立备份对照，避免直接覆盖当前库。
 - `--rollup` 与 `--prune --yes` 会在数据库旁的 `<库文件>.analytics-maintenance.lock`（或环境变量 `ANALYTICS_MAINTENANCE_LOCK` 指定的路径）加独占锁，同一时间只允许一个维护任务写入。已有任务运行时退出码为 3；异常中断留下的过期锁会在下次运行时自动清理。只读报告不获取写锁。
-- `PromptCopy`、`PromptCopyDay`、`PromptCopyWindow`、`McpPromptUse` 和 `DailyMetric` 永远不会被这个脚本删除，原始和有效使用次数的累计值、每日匿名汇总不受清理影响。
+- 清理保留 `PromptCopy`、`PromptCopyDay`、`PromptCopyWindow`、`McpPromptUse` 和 `DailyMetric`。清理成功后在 `DailyMetric` 记录本次完成时间和删除总行数 `removedTotal`。同一天多次执行以最后一次成功记录为准。
 - 清理会让后台的明细趋势只覆盖剩余区间；明细事件减少后，后台计算出的历史总量 `legacy` 会相应变大，这部分就是已过保留期、只能从汇总还原的使用量。清理前先备份，执行后再看后台“系统状态”中的待清理数量是否归零。
 
-脚本默认读取当前目录 `.env` 中的 `DATABASE_URL`，也可以用 `--db <sqlite 文件路径>` 指向其他库做演练。它需要 Prisma Client 已经生成。失败时退出码为 1，锁定冲突为 3，缺少 `--yes` 为 2。systemd 单元在 `deploy/feelcurve-analytics-maintenance.service` 和 `deploy/feelcurve-analytics-maintenance.timer`，安装后把 API 的 `ANALYTICS_MAINTENANCE_SCHEDULED` 设为 `true`，后台才会显示已配置定时维护。这个变量只影响显示，不能代替实际安装定时器。
+脚本需要已生成的 Prisma Client。失败时退出码为 1，锁定冲突为 3，缺少 `--yes` 为 2。systemd 单元在 `deploy/feelcurve-analytics-maintenance.service` 和 `deploy/feelcurve-analytics-maintenance.timer`，安装后把 API 的 `ANALYTICS_MAINTENANCE_SCHEDULED` 设为 `true`，后台才会显示已配置定时维护。这个变量只影响显示，执行结果请查看最近一次成功清理时间和服务日志。
 
 ## 管理员账号
 
@@ -119,13 +124,13 @@ node scripts/analytics-maintenance.cjs --prune --yes
 cd packages/api
 node scripts/admin-account.cjs create --email admin@example.com --out /path/to/admin-credentials.json
 node scripts/admin-account.cjs list
-node scripts/admin-account.cjs reset-password --email admin@example.com --out /path/to/admin-credentials.json
+node scripts/admin-account.cjs reset-password --email admin@example.com --out /path/to/admin-reset.json
 node scripts/admin-account.cjs disable --email admin@example.com
 node scripts/admin-account.cjs enable --email admin@example.com
 node scripts/admin-account.cjs revoke-sessions --email admin@example.com
 ```
 
-命令也接受 `--id <user id>` 指向已有账号。`create` 生成 32 位随机密码并用 bcrypt 保存；省略 `--email` 时会生成随机管理员邮箱。新密码只写入 `--out` 文件（权限 0600，所在目录权限 0700），或显式加 `--print-password` 输出到终端，不写日志。`--db <sqlite 文件>` 可以直接指向某个数据库文件。`reset-password`、`disable`、`enable`、`revoke-sessions` 都会撤销该账号的已有登录会话。管理员登录后还能在后台自行修改密码，操作说明见[管理员手册](admin.md)。
+命令也接受 `--id <user id>` 指向已有账号。`create` 生成 32 位随机密码并用 bcrypt 保存，省略 `--email` 时会生成随机管理员邮箱。创建或重置时，`--out` 必须指向私有目录中的新文件（文件权限 0600，新建目录权限 0700）。文件已存在或无法写入时不会提交账号变更。只有显式改用 `--print-password` 才会输出到终端。两种输出方式只能选一种。`reset-password`、`disable`、`enable`、`revoke-sessions` 都会撤销该账号的已有登录会话。管理员登录后还能在后台自行修改密码，操作说明见[管理员手册](admin.md)。
 
 ## 本地排查
 

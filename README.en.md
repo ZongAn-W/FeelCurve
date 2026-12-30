@@ -105,7 +105,7 @@ npm run start --workspace @feelcurve/web -- -H 127.0.0.1 -p 3158
 
 ### Try it and troubleshoot
 
-Reconnect, then ask: "Use search_effects to search for cart quantity, call get_effect on drag-stepper to check its limits, and give me the preview link." For comparisons, suggestions and links are enough. Call `get_effect_prompt` only after the user agrees to an implementation. Send short public search terms, effect settings, and clean parameter links. Keep source code, file contents, and private repository details local. Prompts are references; the assistant still has to follow user authorization and the target repository's rules.
+Reconnect and ask “Use search_effects to find a heart animation, then use get_effect to check the settings for like-burst and give me a preview link.” For comparisons, suggestions and links are enough. Call `get_effect_prompt` only after the user agrees to an implementation. Send short public search terms, effect settings, and clean parameter links. Keep source code, file contents, and private repository details local. Prompts are references; the assistant still has to follow user authorization and the target repository's rules.
 
 If the connection fails, check the port and the `/mcp` path. A plain browser GET may return 405; use a client to list the tools and call one. A 403 usually points to the Origin header. Remove the server with `codex mcp remove feelcurve` or `claude mcp remove --scope local feelcurve`. In Cursor, remove only the matching entry, then reconnect.
 

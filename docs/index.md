@@ -21,6 +21,7 @@
 
 | 记录 | 适用范围 |
 | --- | --- |
+| [管理员后台剩余问题](admin-handoff.md) · [接手提示词](admin-agent-prompt.md) | 2026-12-30 本地复现、修复优先级、验收条件和发布前待核对项 |
 | [动效升级方案](effect-upgrade-plan.md) · [当次验收](effect-upgrade-acceptance.md) | 原有 15 项和当时的 5 项交互。保留当时的命令、结果与设备限制 |
 | [夏夏动效引入](xiaxia-motion-plan.md) | 分批记录来源、许可、交互差异和本地检查 |
 | [SEO 计划](seo-upgrade-plan.md) | 以当时 25 项为基线的选题和方案。实施前先核对现有路由与内容 |

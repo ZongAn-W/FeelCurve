@@ -230,9 +230,11 @@ try {
   await setReducedMotion(false);
   await page.setViewport({ width: 390, height: 844, hasTouch: true, isMobile: true });
   await verifyControls();
-  await visit("/effects?batches=2", "[data-effect-card=swipe-stack]");
+  await visit("/effects", "[data-effect-card=swipe-stack]");
   for (const slug of slugs) {
     const card = `[data-effect-card=${slug}]`;
+    await center(card);
+    await page.waitForSelector(`${card} [data-demo=${slug}]`);
     const offset = await page.$eval(
       card,
       (node, slug) => {

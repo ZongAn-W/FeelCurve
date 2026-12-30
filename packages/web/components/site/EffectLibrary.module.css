@@ -604,7 +604,147 @@
 .search { min-width: 0; width: min(19vw, 260px); height: 36px; border-color: transparent; border-radius: 999px; background: var(--surface-subtle); }
 .search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .results { margin-top: 24px; }
+.directorySlot { display: none; }
+.list.workbenchDirectory[data-library-layout="sidebar"] {
+  display: none;
+  margin-top: 0;
+}
+.directoryEmpty {
+  padding: 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
 .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 16px; row-gap: clamp(44px, 4vw, 64px); }
+
+@media (width > 1200px) and (height >= 480px) {
+  /* A wrapping card can travel past the right edge as it fades out. */
+  .library:has(.controls[data-moving]) { overflow-x: clip; }
+  .list {
+    overflow-anchor: none;
+    scroll-margin-top: 73px;
+  }
+
+  .controls {
+    flex-wrap: nowrap;
+    background: transparent;
+    transition: border-color 240ms ease;
+  }
+  .categories { overflow: visible; }
+  .list[data-library-layout="row"] .categories {
+    min-width: max-content;
+  }
+
+  .list[data-library-layout="sidebar"] {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    column-gap: 24px;
+    align-items: start;
+  }
+  .list[data-library-layout="sidebar"] .controls {
+    top: 73px;
+    max-height: calc(100dvh - 73px - 16px);
+    flex-flow: column nowrap;
+    align-items: stretch;
+    gap: 18px;
+    padding-block: 0;
+    /* Keep the divider color when the 1px line returns to the toolbar. */
+    border-bottom-width: 0;
+  }
+  .list[data-library-layout="sidebar"] .tools {
+    order: -1;
+    flex-direction: column;
+    align-items: stretch;
+    z-index: 1;
+  }
+  .list[data-library-layout="sidebar"] .search { width: 100%; }
+  .list[data-library-layout="sidebar"] .categories {
+    flex-direction: column;
+    align-items: stretch;
+    min-height: 0;
+    flex: 0 1 auto;
+    padding: 0;
+  }
+  .list[data-library-layout="sidebar"] .results { margin-top: 0; }
+  .list[data-library-layout="sidebar"] .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .controls[data-moving] :is(.categories, .tools) {
+    display: contents;
+  }
+  .controls[data-moving] :is(.categories button, .search, .sortPicker) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    will-change: transform;
+  }
+  .categories button { justify-content: space-between; z-index: 1; }
+  .sort { width: 100%; }
+  .chevron { margin-left: auto; }
+  .controls[data-moving] .sortPicker { z-index: 1; }
+  .list .card {
+    transform-origin: top left;
+    transition: none;
+  }
+}
+
+/* Reserve room for the tools, six pills and gaps, then at least three names. */
+@media (width > 1200px) and (height >= 529px) {
+  .list.workbenchDirectory[data-library-layout="sidebar"] {
+    display: block;
+  }
+  .workbenchDirectory .directory {
+    overscroll-behavior-y: contain;
+  }
+  .list[data-library-layout="sidebar"]:not([data-folded]) .controls:not([data-moving]) .directorySlot {
+    display: block;
+    flex: none;
+    overflow: clip;
+    border-radius: 16px;
+  }
+  .directory {
+    /* Keep the scroll viewport stable while its outer slot unfolds. */
+    max-height: calc(100dvh - 73px - 16px - 80px - 18px - 6 * (32px + 6px));
+    position: relative;
+    overflow-y: auto;
+    overflow-anchor: none;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 5px;
+    background: var(--surface);
+  }
+  .list[data-library-layout="sidebar"] .controls:not([data-moving]) .directory[data-fits] {
+    overflow-y: hidden;
+  }
+  .directory a {
+    display: block;
+    height: 34px;
+    overflow: hidden;
+    padding-inline: 10px;
+    color: var(--ink-secondary);
+    font-size: 13px;
+    line-height: 34px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    border-radius: 10px;
+  }
+  .directory a[data-visible],
+  .directory a[aria-current="page"] {
+    background: var(--surface-subtle);
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .directory a[data-visible] + a[data-visible] { border-top-left-radius: 0; border-top-right-radius: 0; }
+  .directory a[data-visible]:has(+ a[data-visible]) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+  .directory a:is(:hover, :focus-visible) {
+    background: var(--surface-hover);
+    color: var(--ink);
+  }
+  .directory a:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+}
+
 .card {
   position: relative;
   border: 0;
