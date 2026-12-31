@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useLocale } from "@/components/providers/Providers";
-import { TopBar } from "@/components/site/TopBar";
 import {
   AuthApiError,
   isPlausibleEmail,
@@ -128,7 +127,6 @@ export function ResetPasswordView() {
 
   return (
     <div className={styles.page}>
-      <TopBar />
       <main className={`shell ${styles.main}`}>
         <header className={styles.head}>
           <h1

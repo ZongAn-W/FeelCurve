@@ -10,7 +10,6 @@ import { PromptPanel } from "@/components/detail/PromptPanel";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { ReactionButtons } from "@/components/detail/ReactionButtons";
 import styles from "./EffectView.module.css";
-import { TopBar } from "@/components/site/TopBar";
 import { WorkbenchDirectory } from "@/components/site/WorkbenchDirectory";
 import { prepareLibraryReturn } from "@/components/site/catalogNavigation";
 import { SiteFooter } from "@/components/site/SiteFooter";
@@ -284,7 +283,6 @@ function EffectWorkbench({
 
   return (
     <div className={`min-h-screen ${styles.page}`}>
-      <TopBar compact homeAction transitionSlug={spec.slug} />
       <WorkbenchLayout slug={spec.slug}>
         <nav
           className={styles.crumbs}

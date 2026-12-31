@@ -5,7 +5,6 @@ import { useEffect, useId, useState, type FormEvent } from "react";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useLocale } from "@/components/providers/Providers";
 import { SiteFooter } from "@/components/site/SiteFooter";
-import { TopBar } from "@/components/site/TopBar";
 import { AuthApiError, githubLinkUrl, updatePassword } from "@/lib/auth";
 import type { Dictionary } from "@/lib/i18n";
 import styles from "./AccountView.module.css";
@@ -162,7 +161,6 @@ export function AccountView({
 
   return (
     <div className={styles.page}>
-      <TopBar />
       <main className={`shell ${styles.main}`}>
         <header className={styles.head}>
           <h1 className={styles.title}>{copy.title}</h1>

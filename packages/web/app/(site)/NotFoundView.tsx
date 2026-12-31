@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useLayoutEffect } from "react";
 import { useLocale } from "@/components/providers/Providers";
-import { TopBar } from "@/components/site/TopBar";
 import { markNotFound } from "@/lib/page-analytics";
 import styles from "./not-found.module.css";
 
@@ -18,7 +17,6 @@ export function NotFoundView() {
 
   return (
     <div className={styles.page}>
-      <TopBar />
       <main className={styles.main}>
         <div className={styles.topline}>
           <span>
