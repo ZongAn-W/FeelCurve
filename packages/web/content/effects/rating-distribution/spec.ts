@@ -9,21 +9,23 @@ export const { spec: ratingDistributionSpec, instructions } = interactiveSpec({
   input: "button",
   name: { zh: "星级分布", en: "Rating Distribution" },
   tagline: {
-    zh: "点一档星级突出对应条形，再点恢复总览",
-    en: "Select a rating to emphasize its bar and tap again for totals",
+    zh: "点星级筛选评论预览，再点恢复总览",
+    en: "Select a star rating to preview a matching review or tap again to reset",
   },
   description: {
-    zh: "适用于商品评价和问卷统计。将每档计数除以总数，其他档位降低透明度。",
-    en: "Use this for product reviews and survey summaries. Divide each count by the total and dim the other rows.",
+    zh: "五档条形显示 20 条评论的分布。选中一档查看条数、占比和对应短评，再点一次返回总览。",
+    en: "Explore 20 reviews by star rating. Pick a bar to see its count, share, and a matching review, then tap again to clear.",
   },
   tags: ["data", "chart", "ratings"],
   params: [
     slider("thickness", "线条粗细", "Line width", "px", 1, 5, 1, defaults.thickness),
     slider("duration", "动画时长", "Duration", "ms", 100, 1200, 20, defaults.duration),
+    slider("emphasis", "选中增厚", "Selection boost", "px", 0, 8, 1, defaults.emphasis),
+    slider("lift", "评论滑入", "Review travel", "px", 0, 24, 2, defaults.lift),
   ],
   geometry: {
-    zh: "将每档计数除以总数，其他档位降低透明度。",
-    en: "Divide each count by the total and dim the other rows.",
+    zh: "五档分别有 10、5、3、1、1 条评论。条宽按实际比例绘制，thickness 调整基础线宽，选中增加 emphasis 像素。从 lift 像素外滑入对应评论，取消后显示总数。",
+    en: "Use counts of 10, 5, 3, 1, and 1. Set bar width by share and base weight with thickness. Add emphasis pixels to the selected bar. Slide a matching review in by lift pixels and restore the total on deselection.",
   },
   boundary: {
     zh: "5 星显示 10 条，占 50%，取消后共 20 条。",

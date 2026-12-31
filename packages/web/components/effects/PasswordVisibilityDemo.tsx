@@ -12,6 +12,9 @@ export const PasswordVisibilityDemo: EffectModule["Demo"] = ({ params, locale, c
       zh={locale === "zh"}
       angle={readNumber(params, "angle", defaults.angle)}
       duration={readNumber(params, "duration", defaults.duration)}
+      stagger={readNumber(params, "stagger", defaults.stagger)}
+      rise={readNumber(params, "rise", defaults.rise)}
+      timeout={readNumber(params, "timeout", defaults.timeout)}
     />
   </div>
 );

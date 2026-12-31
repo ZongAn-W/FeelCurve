@@ -14,6 +14,8 @@ export const ShortcutRecorderDemo: EffectModule["Demo"] = ({ params, locale, com
       zh={locale === "zh"}
       travel={readNumber(params, "travel", defaults.travel)}
       duration={readNumber(params, "duration", defaults.duration)}
+      stagger={readNumber(params, "stagger", defaults.stagger)}
+      tilt={readNumber(params, "tilt", defaults.tilt)}
     />
   </div>
 );

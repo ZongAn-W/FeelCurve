@@ -9,24 +9,27 @@ export const { spec: muteMemorySpec, instructions } = interactiveSpec({
   input: "range",
   name: { zh: "静音记忆滑杆", en: "Volume Memory" },
   tagline: {
-    zh: "调节音量后静音，再点恢复上次音量",
-    en: "Set the volume, mute it, and tap again to restore it",
+    zh: "静音时保留音量位置，点恢复让声波重新展开",
+    en: "Mute to keep a volume marker and restore to expand the waveform",
   },
   description: {
-    zh: "适用于播放器音量和通话设置。独立保存静音标记和音量，按有效音量显示波纹。",
-    en: "Use this for player volume and call settings. Keep mute separate from volume and scale waves by audible level.",
+    zh: "播放器静音后声波收拢，轨道保留上次音量的位置和数值。点恢复或拖动滑块继续调节。",
+    en: "Muting folds the waveform while keeping the last volume and position visible. Restore it or drag to set a new level.",
   },
   tags: ["button", "audio", "mute"],
   params: [
     slider("thickness", "线条粗细", "Line width", "px", 1, 5, 1, defaults.thickness),
     slider("duration", "动画时长", "Duration", "ms", 100, 1200, 20, defaults.duration),
+    slider("stagger", "声波间隔", "Wave delay", "ms", 0, 120, 10, defaults.stagger),
+    slider("amplitude", "声波高度", "Wave height", "px", 10, 36, 2, defaults.amplitude),
+    slider("memory", "记忆轨道亮度", "Memory track opacity", "%", 20, 80, 5, defaults.memory),
   ],
   geometry: {
-    zh: "独立保存静音标记和音量，按有效音量显示波纹。",
-    en: "Keep mute separate from volume and scale waves by audible level.",
+    zh: "分开记录音量与静音。thickness 控制扬声器线宽，amplitude 控制波形高度，stagger 决定各段声波何时展开。静音保留亮度为 memory 的轨道和原位置，显示恢复值。拖动解除静音。",
+    en: "Keep volume and mute separate. Use thickness for speaker strokes, amplitude for waveform height, and stagger for wave delays. While muted retain the track at memory percent opacity and show the restore level. Adjusting the volume unmutes it.",
   },
   boundary: {
-    zh: "设为 60% 后静音再恢复仍为 60%。",
+    zh: "设为 60% 后静音，轨道保留 60% 的位置，恢复时回到 60%。",
     en: "Muting and restoring 60% returns to 60%.",
   },
 });

@@ -1,1 +1,1 @@
-export const defaults = { radius: 8, duration: 320 } as const;
+export const defaults = { radius: 8, duration: 320, lift: 3, trail: 25 } as const;

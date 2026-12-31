@@ -14,6 +14,8 @@ export const UptimeHistoryDemo: EffectModule["Demo"] = ({ params, locale, compac
       zh={locale === "zh"}
       height={readNumber(params, "height", defaults.height)}
       duration={readNumber(params, "duration", defaults.duration)}
+      stagger={readNumber(params, "stagger", defaults.stagger)}
+      threshold={readNumber(params, "threshold", defaults.threshold)}
     />
   </div>
 );

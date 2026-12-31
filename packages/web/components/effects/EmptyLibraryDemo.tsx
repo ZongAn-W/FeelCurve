@@ -14,6 +14,9 @@ export const EmptyLibraryDemo: EffectModule["Demo"] = ({ params, locale, compact
       zh={locale === "zh"}
       travel={readNumber(params, "travel", defaults.travel)}
       duration={readNumber(params, "duration", defaults.duration)}
+      angle={readNumber(params, "angle", defaults.angle)}
+      stagger={readNumber(params, "stagger", defaults.stagger)}
+      fold={readNumber(params, "fold", defaults.fold)}
     />
   </div>
 );

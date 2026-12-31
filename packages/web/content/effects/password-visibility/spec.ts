@@ -9,21 +9,24 @@ export const { spec: passwordVisibilitySpec, instructions } = interactiveSpec({
   input: "button",
   name: { zh: "密码显示切换", en: "Password Visibility Toggle" },
   tagline: {
-    zh: "点按眼睛图标，在圆点与示例文字间切换",
-    en: "Press the eye to switch between dots and sample text",
+    zh: "点眼睛逐字查看示例密码，到时自动隐藏",
+    en: "Tap the eye to reveal the sample one character at a time before it hides automatically",
   },
   description: {
-    zh: "适用于登录表单和口令预览。图标旋转 angle 度，等宽字符在原位置交叉淡化。",
-    en: "Use this for sign-in forms and passphrase previews. Rotate the icon by angle and crossfade monospaced characters in place.",
+    zh: "登录表单里，圆点依次变成示例字符。按 Escape、移开焦点或等倒计时结束即可遮住。",
+    en: "Reveal a sample password one character at a time. Escape, focus loss, or the timer masks it again.",
   },
   tags: ["toggle", "visibility", "input"],
   params: [
     slider("angle", "图标转角", "Icon rotation", "°", 15, 90, 5, defaults.angle),
     slider("duration", "动画时长", "Duration", "ms", 100, 1200, 20, defaults.duration),
+    slider("stagger", "逐字间隔", "Character delay", "ms", 0, 80, 5, defaults.stagger),
+    slider("rise", "揭示位移", "Reveal travel", "px", 0, 16, 2, defaults.rise),
+    slider("timeout", "自动隐藏", "Auto-hide delay", "s", 2, 12, 1, defaults.timeout),
   ],
   geometry: {
-    zh: "图标旋转 angle 度，等宽字符在原位置交叉淡化。",
-    en: "Rotate the icon by angle and crossfade monospaced characters in place.",
+    zh: "仅用 Lake4826 作示例。斜线旋转 angle 度，字符按 stagger 间隔升起 rise 像素，timeout 秒后反向遮住。失焦或按 Escape 重新隐藏，隐藏时读屏只读状态。",
+    en: "Use only the sample Lake4826. Rotate the slash by angle and raise each character by rise pixels at stagger intervals. Mask in reverse after timeout seconds. Hide on blur or Escape and announce only the status when masked.",
   },
   boundary: {
     zh: "仅使用固定示例，隐藏时读屏不朗读明文。",

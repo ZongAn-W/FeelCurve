@@ -14,6 +14,9 @@ export const MuteMemoryDemo: EffectModule["Demo"] = ({ params, locale, compact }
       zh={locale === "zh"}
       thickness={readNumber(params, "thickness", defaults.thickness)}
       duration={readNumber(params, "duration", defaults.duration)}
+      stagger={readNumber(params, "stagger", defaults.stagger)}
+      amplitude={readNumber(params, "amplitude", defaults.amplitude)}
+      memory={readNumber(params, "memory", defaults.memory)}
     />
   </div>
 );

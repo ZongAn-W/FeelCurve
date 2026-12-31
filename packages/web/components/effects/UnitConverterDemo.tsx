@@ -14,6 +14,8 @@ export const UnitConverterDemo: EffectModule["Demo"] = ({ params, locale, compac
       zh={locale === "zh"}
       lift={readNumber(params, "lift", defaults.lift)}
       duration={readNumber(params, "duration", defaults.duration)}
+      pause={readNumber(params, "pause", defaults.pause)}
+      precision={readNumber(params, "precision", defaults.precision)}
     />
   </div>
 );

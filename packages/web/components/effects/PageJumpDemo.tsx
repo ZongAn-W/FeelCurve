@@ -14,6 +14,8 @@ export const PageJumpDemo: EffectModule["Demo"] = ({ params, locale, compact }) 
       zh={locale === "zh"}
       size={readNumber(params, "size", defaults.size)}
       duration={readNumber(params, "duration", defaults.duration)}
+      travel={readNumber(params, "travel", defaults.travel)}
+      tilt={readNumber(params, "tilt", defaults.tilt)}
     />
   </div>
 );

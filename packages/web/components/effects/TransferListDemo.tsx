@@ -14,6 +14,9 @@ export const TransferListDemo: EffectModule["Demo"] = ({ params, locale, compact
       zh={locale === "zh"}
       gap={readNumber(params, "gap", defaults.gap)}
       duration={readNumber(params, "duration", defaults.duration)}
+      arc={readNumber(params, "arc", defaults.arc)}
+      stagger={readNumber(params, "stagger", defaults.stagger)}
+      tilt={readNumber(params, "tilt", defaults.tilt)}
     />
   </div>
 );

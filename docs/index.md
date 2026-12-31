@@ -7,9 +7,10 @@
 ## 选动效与查评级
 
 - **查当前目录**　[动效索引](effects/effect-index.md) · [动效管理](effects/effect-management.md)。索引、README 分类列表和验收范围号从注册表生成，固定档案号、序号和下线规则见管理说明。
-- **查评分和应用场景**　[201 项动效评级](effects/effect-product-review.md) · [带截图的离线版](effects/effect-product-review.html)。在本地浏览器打开 HTML，可以按实用性、创新性、完成度和复用性排序。
+- **查评分和应用场景**　[201 项动效评级 V2](effects/effect-product-review.md) · [双语离线截图版](effects/effect-product-review.html) · [V1 存档](effects/effect-product-review-v1.md)。在本地浏览器打开 HTML，按 S、A、B、C、D 级筛选，按应用广度、制作精良度、调参丰富度、视觉吸引力、创意与辨识度、接入便利性或参数数量排序。
+- **看原 D 级的 13 项改动**　[复评记录](effects/effect-product-review.md#本轮升级) · [逐帧对照](effects/effect-product-review.html#upgraded)。在离线页选「本轮升级」，点每张图下方的按钮切换旧版和新版关键帧。
 - **查目录变动**　[本轮下架、合并和保留的内容](effects/catalog-changes.md)。11 个旧入口保留在[历史评分](effects/effect-product-review.md#历史评分)，不计入现行分布。
-- **查收录范围**　[动效目录](../README.md#动效目录) · [注册表](../packages/web/content/effects/registry.ts) · [候选清单](effects/effect-roadmap.md)。四批 [Effect Atlas 动效](effects/effect-atlas.md)共 12 项，评级编号为 201–212，离线版可筛选「本次新增」。
+- **查收录范围**　[动效目录](../README.md#动效目录) · [注册表](../packages/web/content/effects/registry.ts) · [候选清单](effects/effect-roadmap.md)。四批 [Effect Atlas 动效](effects/effect-atlas.md)共 12 项，评级编号为 201–212，离线版可筛选「Effect Atlas 新增 12 项」。
 - **试玩和分享**　按[磁吸按钮示例](../README.md#试试磁吸按钮)调参，在新窗口打开参数链接，对照参数和提示词。
 
 ## 开发与发布

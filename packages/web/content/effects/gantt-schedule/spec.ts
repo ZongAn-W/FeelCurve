@@ -6,27 +6,29 @@ export const { spec: ganttScheduleSpec, instructions } = interactiveSpec({
   slug: "gantt-schedule",
   component: "GanttSchedule",
   category: "layout",
-  input: "button",
+  input: "drag",
   name: { zh: "甘特排期图", en: "Gantt Schedule" },
   tagline: {
-    zh: "选择任务条，条形展开并显示起止日期",
-    en: "Pick a task bar to emphasize it and read its dates",
+    zh: "拖动任务条或点左右箭头改期，原位置留下淡影",
+    en: "Drag a task or use the arrows to shift dates and compare its previous slot",
   },
   description: {
-    zh: "适用于项目排期和工期核对。把五天等分为五列，宽度按含首尾的天数计算。",
-    en: "Use this for project schedules and duration checks. Use five equal columns and include both endpoints in the width.",
+    zh: "在五天的项目排期里平移任务条，日期跟着改变。原位置留下淡影，方便对照改期前后的差别。",
+    en: "Move a task along a five-day schedule. A faint copy marks its previous dates without changing the task length.",
   },
   tags: ["data", "chart", "schedule"],
   params: [
     slider("radius", "圆角半径", "Corner radius", "px", 2, 14, 2, defaults.radius),
     slider("duration", "动画时长", "Duration", "ms", 100, 1200, 20, defaults.duration),
+    slider("lift", "选中抬升", "Selected lift", "px", 0, 6, 1, defaults.lift),
+    slider("trail", "原排期留影", "Previous slot opacity", "%", 0, 60, 5, defaults.trail),
   ],
   geometry: {
-    zh: "把五天等分为五列，宽度按含首尾的天数计算。",
-    en: "Use five equal columns and include both endpoints in the width.",
+    zh: "五天等宽，三项任务初始为 1–2、2–4、4–5 日。按整天拖动或用方向键平移，保持工期，取消拖动恢复原位。radius 控制圆角，lift 控制抬升，trail 控制上次位置的透明度。",
+    en: "Start tasks on days 1–2, 2–4, and 4–5 of five equal columns. Drag or use arrows to shift by whole days. Preserve length and roll back canceled drags. Set rounding with radius, lift the selection by lift, and use trail for the old slot’s opacity.",
   },
   boundary: {
-    zh: "第 2 项从第 2 天排到第 4 天，占 60%。",
-    en: "The second task spans days 2 through 4 and fills 60%.",
+    zh: "初始第 2 项占第 2–4 天，右移一天后占第 3–5 天，宽度保持 60%。",
+    en: "The second task moves from days 2–4 to 3–5 and stays 60% wide.",
   },
 });

@@ -14,6 +14,8 @@ export const RevisionDiffDemo: EffectModule["Demo"] = ({ params, locale, compact
       zh={locale === "zh"}
       gap={readNumber(params, "gap", defaults.gap)}
       duration={readNumber(params, "duration", defaults.duration)}
+      shift={readNumber(params, "shift", defaults.shift)}
+      stagger={readNumber(params, "stagger", defaults.stagger)}
     />
   </div>
 );

@@ -14,6 +14,8 @@ export const PermissionMatrixDemo: EffectModule["Demo"] = ({ params, locale, com
       zh={locale === "zh"}
       size={readNumber(params, "size", defaults.size)}
       duration={readNumber(params, "duration", defaults.duration)}
+      stagger={readNumber(params, "stagger", defaults.stagger)}
+      burst={readNumber(params, "burst", defaults.burst)}
     />
   </div>
 );

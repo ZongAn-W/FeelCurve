@@ -180,6 +180,7 @@ async function exercise(page, slug, card) {
     case "shortcut-recorder":
       await tap();
       await page.keyboard.down("Shift");
+      await match(/^Shift$/);
       await page.keyboard.press("m");
       await page.keyboard.up("Shift");
       await match(/Shift \+ M/);
@@ -220,6 +221,12 @@ async function exercise(page, slug, card) {
     case "revision-diff":
       await tap(1);
       await pressed(1);
+      await page.waitForFunction(
+        (selector) => {
+          const node = document.querySelector(selector);
+          return node.querySelector("ins").offsetWidth > node.clientWidth * 0.35;
+        }, { timeout: 2000 }, root,
+      );
       await tap();
       assert.ok(await demo.$("del"));
       assert.ok(await demo.$("ins"));
@@ -228,6 +235,14 @@ async function exercise(page, slug, card) {
       await tap(1);
       await match(/06\/02.*06\/04/);
       assert.equal(await (await button(1)).evaluate((n) => n.style.width), "60%");
+      await page.keyboard.press("ArrowRight");
+      await match(/06\/03.*06\/05/);
+      await tap(3);
+      await match(/06\/02.*06\/04/);
+      await (await button(0)).focus();
+      await page.keyboard.press("ArrowLeft");
+      await match(/06\/01.*06\/02/);
+      assert.ok(await (await button(0)).evaluate((n) => !n.previousElementSibling));
       break;
     case "comment-feed":
       await type(" ");
@@ -284,16 +299,26 @@ async function exercise(page, slug, card) {
       await type("0");
       await page.keyboard.press("Enter");
       await match(/^1 /);
+      // The track runs through the center of every tick. Exercise actual hit testing.
+      if (card) await (await button(7)).tap();
+      else await (await button(7)).click();
+      await page.waitForFunction(
+        (selector) => document.querySelector(selector + " output")?.textContent.startsWith("6 "),
+        { timeout: 2000 }, root,
+      );
+      await match(/^6 /);
       break;
-    case "transfer-list":
+    case "transfer-list": {
       await tap();
       await tap(1);
       await tap(3);
-      assert.equal(await demo.$eval(":scope > div > div:nth-child(2)", (n) => n.textContent), "AB");
-      await tap(1);
+      const team = () => demo.$$eval("[data-side='1']", nodes => nodes.map(n => n.dataset.member));
+      assert.deepEqual(await team(), ["0", "1"]);
+      await tap();
       await tap(4);
-      assert.equal(await demo.$eval(":scope > div > div:nth-child(2)", (n) => n.textContent), "B");
+      assert.deepEqual(await team(), ["1"]);
       break;
+    }
     case "gallery-lightbox":
       await tap();
       await tap(1);
@@ -306,6 +331,7 @@ async function exercise(page, slug, card) {
     case "rating-distribution":
       await tap();
       await match(/10.*50%/);
+      assert.match(await content(), /开箱就能用|Great out of the box/);
       await tap();
       await match(/20/);
       break;
@@ -326,6 +352,9 @@ async function exercise(page, slug, card) {
       assert.equal(await demo.$$eval("input", (els) => els[1].value), "10");
       await type("2", 1);
       assert.equal(await demo.$eval("input", (n) => n.value), "5.08");
+      await type("0", 1);
+      await page.keyboard.press("Backspace");
+      assert.deepEqual(await demo.$$eval("input", nodes => nodes.map(n => n.value)), ["", ""]);
       break;
     case "multi-step-form":
       await tap(3);
@@ -340,6 +369,8 @@ async function exercise(page, slug, card) {
       await match(/2 \/ 4/);
       await tap();
       await match(/0 \/ 4/);
+      await tap(2);
+      assert.equal(await (await button()).evaluate(n => n.ariaPressed), "mixed");
       break;
     case "storage-quota":
       await tap(2);
@@ -441,6 +472,11 @@ async function exercise(page, slug, card) {
       await match(/^0%/);
       await tap();
       await match(/^60%/);
+      await range("ArrowRight");
+      await tap();
+      assert.match(await content(), /恢复到 61%|Restore to 61%/);
+      await tap();
+      await match(/^61%/);
       break;
     case "decibel-meter":
       await range("End");
@@ -479,13 +515,13 @@ async function exercise(page, slug, card) {
       await page.waitForSelector("[data-stage-theme=" + theme + "] " + root, { timeout: 3000 });
       assert.equal(await page.$eval("html", (n) => n.dataset.theme), "dark");
     }
-    const params = catalog.effects.find((effect) => effect.slug === slug).params;
+    const { params, presets } = catalog.effects.find((effect) => effect.slug === slug);
     const sliders = "section:has([data-preset]) input[type=range]";
     const click = (selector) => page.$eval(selector, (el) => el.click());
     await click("[data-preset=relaxed], [data-preset=slow]");
     await page.focus(sliders);
     await page.keyboard.press("End");
-    const timing = params[1].key === "period" ? 8000 : 460;
+    const expected = { ...presets.find(p => ["relaxed", "slow"].includes(p.id)).params, [params[0].key]: params[0].max };
     await page.waitForFunction(
       (key, value) => new URLSearchParams(location.search).get(key) === String(value),
       { timeout: 3000 },
@@ -496,8 +532,7 @@ async function exercise(page, slug, card) {
     await page.waitForSelector("[data-share-status=shared]", { timeout: 3000 });
     const url = await page.evaluate(() => window.lastCopy);
     assert.deepEqual(Object.fromEntries(new URL(url).searchParams), {
-      [params[0].key]: String(params[0].max),
-      [params[1].key]: String(timing),
+      ...Object.fromEntries(params.filter(p => expected[p.key] !== p.default).map(p => [p.key, String(expected[p.key])])),
       stack: "react",
       lang: "en",
       variant: "full",
@@ -523,7 +558,7 @@ async function exercise(page, slug, card) {
       params[0].max,
     );
     const values = () => page.$$eval(sliders, (nodes) => nodes.map((n) => n.valueAsNumber));
-    assert.deepEqual(await values(), [params[0].max, timing]);
+    assert.deepEqual(await values(), params.map(p => expected[p.key]));
     await click("section:has([data-preset]) h2 + button");
     await page.waitForSelector("[data-preset=default][aria-pressed=true]", { timeout: 3000 });
     assert.deepEqual(

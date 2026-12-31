@@ -14,6 +14,8 @@ export const GanttScheduleDemo: EffectModule["Demo"] = ({ params, locale, compac
       zh={locale === "zh"}
       radius={readNumber(params, "radius", defaults.radius)}
       duration={readNumber(params, "duration", defaults.duration)}
+      lift={readNumber(params, "lift", defaults.lift)}
+      trail={readNumber(params, "trail", defaults.trail)}
     />
   </div>
 );

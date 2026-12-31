@@ -2049,10 +2049,11 @@
   },
   "components/effects/PasswordVisibility.tsx": {
     "direct": [
-      "components/effects/interaction-tools.ts",
+      "components/effects/motion-controls.tsx",
       "lib/use-reduced-motion.ts"
     ],
     "indirect": [
+      "components/effects/interaction-tools.ts",
       "components/effects/motion-kit.tsx"
     ],
     "packages": [
@@ -2329,8 +2330,8 @@
   },
   "components/effects/StatusBadges.tsx": {
     "direct": [
-      "components/effects/control-parts.tsx",
       "components/effects/interaction-tools.ts",
+      "components/effects/motion-controls.tsx",
       "lib/use-reduced-motion.ts"
     ],
     "indirect": [
@@ -2397,7 +2398,7 @@
   },
   "components/effects/ShortcutRecorder.tsx": {
     "direct": [
-      "components/effects/control-parts.tsx",
+      "components/effects/motion-controls.tsx",
       "lib/use-reduced-motion.ts"
     ],
     "indirect": [
@@ -2482,11 +2483,11 @@
   },
   "components/effects/RevisionDiff.tsx": {
     "direct": [
-      "components/effects/control-parts.tsx",
-      "components/effects/interaction-tools.ts",
+      "components/effects/motion-controls.tsx",
       "lib/use-reduced-motion.ts"
     ],
     "indirect": [
+      "components/effects/interaction-tools.ts",
       "components/effects/motion-kit.tsx"
     ],
     "packages": [
@@ -2499,11 +2500,11 @@
   },
   "components/effects/GanttSchedule.tsx": {
     "direct": [
-      "components/effects/control-parts.tsx",
+      "components/effects/interaction-tools.ts",
+      "components/effects/motion-controls.tsx",
       "lib/use-reduced-motion.ts"
     ],
     "indirect": [
-      "components/effects/interaction-tools.ts",
       "components/effects/motion-kit.tsx"
     ],
     "packages": [
@@ -2601,11 +2602,11 @@
   },
   "components/effects/UptimeHistory.tsx": {
     "direct": [
-      "components/effects/control-parts.tsx",
-      "components/effects/interaction-tools.ts",
+      "components/effects/motion-controls.tsx",
       "lib/use-reduced-motion.ts"
     ],
     "indirect": [
+      "components/effects/interaction-tools.ts",
       "components/effects/motion-kit.tsx"
     ],
     "packages": [
@@ -2618,8 +2619,8 @@
   },
   "components/effects/PageJump.tsx": {
     "direct": [
-      "components/effects/control-parts.tsx",
       "components/effects/interaction-tools.ts",
+      "components/effects/motion-controls.tsx",
       "lib/use-reduced-motion.ts"
     ],
     "indirect": [
@@ -2635,11 +2636,11 @@
   },
   "components/effects/TransferList.tsx": {
     "direct": [
-      "components/effects/control-parts.tsx",
-      "components/effects/interaction-tools.ts",
+      "components/effects/motion-controls.tsx",
       "lib/use-reduced-motion.ts"
     ],
     "indirect": [
+      "components/effects/interaction-tools.ts",
       "components/effects/motion-kit.tsx"
     ],
     "packages": [
@@ -2669,11 +2670,11 @@
   },
   "components/effects/RatingDistribution.tsx": {
     "direct": [
-      "components/effects/control-parts.tsx",
-      "components/effects/interaction-tools.ts",
+      "components/effects/motion-controls.tsx",
       "lib/use-reduced-motion.ts"
     ],
     "indirect": [
+      "components/effects/interaction-tools.ts",
       "components/effects/motion-kit.tsx"
     ],
     "packages": [
@@ -2720,8 +2721,8 @@
   },
   "components/effects/UnitConverter.tsx": {
     "direct": [
-      "components/effects/control-parts.tsx",
       "components/effects/interaction-tools.ts",
+      "components/effects/motion-controls.tsx",
       "lib/use-reduced-motion.ts"
     ],
     "indirect": [
@@ -2754,7 +2755,7 @@
   },
   "components/effects/PermissionMatrix.tsx": {
     "direct": [
-      "components/effects/control-parts.tsx",
+      "components/effects/motion-controls.tsx",
       "lib/use-reduced-motion.ts"
     ],
     "indirect": [
@@ -2805,8 +2806,8 @@
   },
   "components/effects/EmptyLibrary.tsx": {
     "direct": [
-      "components/effects/control-parts.tsx",
       "components/effects/interaction-tools.ts",
+      "components/effects/motion-controls.tsx",
       "lib/use-reduced-motion.ts"
     ],
     "indirect": [
@@ -2956,11 +2957,11 @@
   },
   "components/effects/MuteMemory.tsx": {
     "direct": [
-      "components/effects/control-parts.tsx",
-      "components/effects/interaction-tools.ts",
+      "components/effects/motion-controls.tsx",
       "lib/use-reduced-motion.ts"
     ],
     "indirect": [
+      "components/effects/interaction-tools.ts",
       "components/effects/motion-kit.tsx"
     ],
     "packages": [
