@@ -16,7 +16,8 @@ function inkShape(width: number) {
   return `path("M ${radius} 0 Q ${mid} ${pinch} ${end} 0 A ${radius} ${radius} 0 0 1 ${end} ${diameter} Q ${mid} ${diameter - pinch} ${radius} ${diameter} A ${radius} ${radius} 0 0 1 ${radius} 0 Z")`;
 }
 
-// The links own navigation. A swipe only activates the link under the release.
+// The links own navigation. A drag previews the link under the pointer and
+// activates the link under the release; hover never moves the ink.
 export function SlidingNavIndicator() {
   const ref = useRef<HTMLSpanElement>(null);
 
@@ -26,8 +27,12 @@ export function SlidingNavIndicator() {
     const links = Array.from(nav.querySelectorAll("a"));
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     let target: HTMLAnchorElement | null = null;
-    let hovered: HTMLAnchorElement | null = null;
-    let gesture: { id: number; x: number; dragging: boolean } | null = null;
+    let gesture: {
+      id: number;
+      x: number;
+      dragging: boolean;
+      preview: HTMLAnchorElement | null;
+    } | null = null;
     let blockClick = false;
     let frame: number | null = null;
     let resume: (() => void) | null = null;
@@ -127,26 +132,21 @@ export function SlidingNavIndicator() {
     function cancel() {
       if (gesture) blockClick = true;
       release();
-      hovered = null;
       place(current());
     }
     function down(event: PointerEvent) {
       if (!event.isPrimary || event.button !== 0 || gesture) return;
       blockClick = false;
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !hit(event)) return;
-      gesture = { id: event.pointerId, x: event.clientX, dragging: false };
+      gesture = {
+        id: event.pointerId,
+        x: event.clientX,
+        dragging: false,
+        preview: null,
+      };
     }
     function move(event: PointerEvent) {
-      if (!gesture) {
-        if (event.pointerType === "touch" || event.buttons) return;
-        const link = hit(event);
-        if (link && link !== hovered) {
-          hovered = link;
-          place(link);
-        }
-        return;
-      }
-      if (gesture.id !== event.pointerId) return;
+      if (!gesture || gesture.id !== event.pointerId) return;
       if (!gesture.dragging) {
         if (Math.abs(event.clientX - gesture.x) < ink.swipeThreshold) return;
         try {
@@ -158,17 +158,19 @@ export function SlidingNavIndicator() {
         gesture.dragging = true;
         blockClick = true;
       }
-      hovered = hit(event);
-      place(hovered ?? current());
+      gesture.preview = hit(event);
+      place(gesture.preview ?? current());
     }
     function up(event: PointerEvent) {
       if (gesture?.id !== event.pointerId) return;
       const dragging = gesture.dragging;
+      if (!dragging) {
+        release();
+        return;
+      }
       const link = hit(event);
-      release();
-      if (!dragging) return;
       if (!link) return cancel();
-      hovered = link;
+      release();
       place(link);
       link.focus({ preventScroll: true });
       link.click();
@@ -182,7 +184,6 @@ export function SlidingNavIndicator() {
     function leave() {
       if (gesture?.dragging) return;
       if (gesture) return cancel();
-      hovered = null;
       place(focused() ?? current());
     }
     function lost(event: PointerEvent) {
@@ -196,7 +197,6 @@ export function SlidingNavIndicator() {
     }
     function focusIn() {
       if (gesture || !focused()) return;
-      hovered = null;
       place(focused());
     }
     function focusOut(event: FocusEvent) {
@@ -226,15 +226,14 @@ export function SlidingNavIndicator() {
       link.focus({ preventScroll: true });
     }
     function align() {
-      if (hovered && !hovered.offsetWidth) hovered = null;
-      place(hovered ?? focused() ?? current(), false);
+      place(gesture?.preview ?? focused() ?? current(), false);
     }
 
     const sizes = new ResizeObserver(align);
     sizes.observe(nav);
     for (const link of links) sizes.observe(link);
     const selection = new MutationObserver(() => {
-      if (!gesture && !hovered) place(current());
+      if (!gesture) place(current());
     });
     selection.observe(nav, { attributes: true, subtree: true, attributeFilter: ["aria-current"] });
     const controller = new AbortController();
