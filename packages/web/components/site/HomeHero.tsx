@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { LayoutGroup, motion } from "motion/react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type PointerEvent as ReactPointerEvent } from "react";
 import {
   useLocale,
   useTheme,
@@ -61,6 +61,7 @@ export function HomeHero() {
   const content = copy[locale];
   const rotations = t.hero.rotations;
   const [rotationIndex, setRotationIndex] = useState(0);
+  const [pausedByHover, setPausedByHover] = useState(false);
   const reducedMotion = useReducedMotion();
   const rotation = rotations[rotationIndex] ?? rotations[0];
   const plateTransition = reducedMotion
@@ -68,14 +69,24 @@ export function HomeHero() {
     : { type: "spring" as const, stiffness: 520, damping: 42, mass: 0.7 };
 
   useEffect(() => {
-    if (reducedMotion || rotations.length < 2) return;
+    if (reducedMotion || rotations.length < 2 || pausedByHover) return;
 
     const interval = window.setInterval(() => {
       setRotationIndex((index) => (index + 1) % rotations.length);
     }, 3400);
 
     return () => window.clearInterval(interval);
-  }, [reducedMotion, rotations.length]);
+  }, [reducedMotion, rotations.length, pausedByHover]);
+
+  function previewRotation(index: number, event: ReactPointerEvent<HTMLAnchorElement>) {
+    if (event.pointerType !== "mouse") return;
+    setRotationIndex(index);
+    setPausedByHover(true);
+  }
+
+  function resumeRotation(event: ReactPointerEvent<HTMLDivElement>) {
+    if (event.pointerType === "mouse") setPausedByHover(false);
+  }
 
   return (
     <section className={styles.hero} aria-labelledby="home-title">
@@ -111,11 +122,12 @@ export function HomeHero() {
         </h1>
         <div className={styles.actions}>
           <LayoutGroup id="home-hero-actions">
-            <div className={styles.featuredActions}>
+            <div className={styles.featuredActions} onPointerLeave={resumeRotation}>
               <Link
                 href="/effects"
                 className={`${styles.featureAction} ${rotationIndex === 0 ? styles.featureActionActive : ""}`}
                 onClick={() => recordGrowth("cta_click", { target: "browse_effects" })}
+                onPointerEnter={(event) => previewRotation(0, event)}
               >
                 {rotationIndex === 0 && (
                   <motion.span
@@ -131,6 +143,7 @@ export function HomeHero() {
                 href={`/effects/${FEATURED}`}
                 className={`${styles.featureAction} ${rotationIndex === 1 ? styles.featureActionActive : ""}`}
                 onClick={() => recordGrowth("cta_click", { target: "open_in_effects", slug: FEATURED })}
+                onPointerEnter={(event) => previewRotation(1, event)}
               >
                 {rotationIndex === 1 && (
                   <motion.span
@@ -146,6 +159,7 @@ export function HomeHero() {
                 href="/mcp/setup"
                 className={`${styles.featureAction} ${rotationIndex === 2 ? styles.featureActionActive : ""}`}
                 onClick={() => recordGrowth("cta_click", { target: "mcp_setup" })}
+                onPointerEnter={(event) => previewRotation(2, event)}
               >
                 {rotationIndex === 2 && (
                   <motion.span
