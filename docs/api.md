@@ -35,10 +35,20 @@
 | `GET /api/auth/me` | 登录，无正文 | `200`，返回用户 | `401` |
 | `POST /api/auth/password` | 登录。`{"currentPassword":"LocalExample123!","newPassword":"NewLocalExample456!"}` | `200`，会话版本加一，返回用户并设置新 Cookie | `400 PASSWORD_NOT_SET` 或新密码校验失败，`401 INVALID_CURRENT_PASSWORD` 或会话失效 |
 | `POST /api/auth/logout` | 无需登录，无正文 | `200 {"ok":true}`，清除当前浏览器的 Cookie | 不增加会话版本 |
+| `PATCH /api/auth/profile` | 登录。`{"name":"Lin"}` 或 `{"name":null}` | `200`，返回用户；空昵称保存为 `null` | `400 NAME_TOO_LONG`，`401` |
+| `POST /api/auth/avatar` | 登录。`{"image":"data:image/jpeg;base64,..."}` | `200`，返回用户 | `400 AVATAR_INVALID_TYPE / AVATAR_TOO_LARGE / AVATAR_INVALID`，`401` |
+| `DELETE /api/auth/avatar` | 登录，无正文 | `200`，返回用户，`avatarUrl` 为 `null` | `401` |
+| `POST /api/auth/logout-others` | 登录，无正文 | `200`，会话版本加一，返回用户并重签当前 Cookie | `401` |
+| `POST /api/auth/email/code` | 登录。`{"email":"new@example.com","currentPassword":"LocalExample123!"}`，密码账号需当前密码 | `200 {"ok":true}`，向新邮箱发送验证码 | `400 CURRENT_PASSWORD_REQUIRED / EMAIL_UNCHANGED`，`401 INVALID_CURRENT_PASSWORD`，`409 EMAIL_TAKEN`，`429 CODE_TOO_FREQUENT / CODE_RATE_LIMITED` |
+| `POST /api/auth/email` | 登录。`{"email":"new@example.com","code":"123456","currentPassword":"LocalExample123!"}`，密码账号需当前密码 | `200`，返回用户，会话版本加一，重签 Cookie，并向旧邮箱发送提醒邮件 | `400 CODE_INVALID / CODE_EXPIRED / EMAIL_UNCHANGED`，`401 INVALID_CURRENT_PASSWORD`，`409 EMAIL_TAKEN`，`429 CODE_TOO_MANY_ATTEMPTS` |
+| `POST /api/auth/delete/code` | 登录。密码账号需 `{"currentPassword":"LocalExample123!"}` | `200 {"ok":true}`，向当前邮箱发送注销验证码 | `400 CURRENT_PASSWORD_REQUIRED`，`401 INVALID_CURRENT_PASSWORD`，`429` |
+| `POST /api/auth/delete` | 登录。`{"code":"123456","currentPassword":"LocalExample123!"}`，密码账号需当前密码 | `200 {"ok":true}`，删除账号并清除 Cookie | `400 CODE_INVALID / CODE_EXPIRED`，`401 INVALID_CURRENT_PASSWORD`，`429 CODE_TOO_MANY_ATTEMPTS` |
 | `GET /api/auth/github` | 浏览器导航，可带 `?next=/favorites` | `302` 到 GitHub 授权页 | 未配置时转到 `/login?error=github_config` |
 | `GET /api/auth/github/callback` | GitHub 回传 `code` 与 `state` 或 `error` | `302` 回站内目标，写入会话 | 跳转到登录页，错误参数为 `github_denied`、`github_state`、`github_email`、`github_linked` 或 `github_failed` |
 
 邮箱去首尾空格并转小写。注册密码 8–72 个字符，可选 `name` 去首尾空格后最多 50 个字符。修改密码时当前密码最多 200 个字符，新密码 12–72 个字符。注册只创建普通用户。GitHub 登录需要经 GitHub 验证的邮箱，优先按 GitHub ID 查找，随后可与同邮箱账号关联。状态 Cookie `fc_github_state` 只用于 `/api/auth`，有效期 10 分钟。
+
+头像接口只接受 `data:image/png|jpeg|webp;base64,...`，解码后不超过 64KB。网页端会先在浏览器裁剪为 192×192 并压缩为 JPEG。换绑邮箱和注销账号的验证码 10 分钟内有效，60 秒内不能重发，同一邮箱每小时最多发送 5 次，单个验证码最多校验 5 次；服务端只保存验证码的哈希。退出其他设备和换绑邮箱都会提升会话版本，使其他设备或浏览器中的旧 Cookie 失效，当前请求会获得新 Cookie。
 
 注册、登录、修改密码与查询当前用户均返回以下结构。`name` 和 `avatarUrl` 可为 `null`。JWT 通过 `Set-Cookie` 写入 `fc_session`，`HttpOnly`、`SameSite=Lax`、`Path=/`，有效期 7 天，生产模式启用 `Secure`。
 

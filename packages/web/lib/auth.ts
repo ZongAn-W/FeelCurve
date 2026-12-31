@@ -108,7 +108,7 @@ export async function registerUser(input: {
 
 async function postAuthAction(
   path: string,
-  body: Record<string, string>,
+  body: Record<string, string | undefined>,
 ): Promise<void> {
   const response = await fetch(AUTH_BASE + path, {
     method: "POST",
@@ -172,4 +172,76 @@ export async function updatePassword(input: {
     method: "POST",
     body: JSON.stringify(input),
   });
+}
+
+export async function updateProfile(input: {
+  name: string | null;
+}): Promise<AuthUser> {
+  return requestUser("/profile", {
+    method: "PATCH",
+    body: JSON.stringify(input),
+  });
+}
+
+export async function updateAvatar(image: string): Promise<AuthUser> {
+  return requestUser("/avatar", {
+    method: "POST",
+    body: JSON.stringify({ image }),
+  });
+}
+
+export async function removeAvatar(): Promise<AuthUser> {
+  return requestUser("/avatar", { method: "DELETE" });
+}
+
+export async function logoutOtherSessions(): Promise<AuthUser> {
+  return requestUser("/logout-others", { method: "POST" });
+}
+
+export async function sendChangeEmailCode(input: {
+  email: string;
+  currentPassword?: string;
+}): Promise<void> {
+  await postAuthAction("/email/code", input);
+}
+
+export async function changeEmail(input: {
+  email: string;
+  code: string;
+  currentPassword?: string;
+}): Promise<AuthUser> {
+  return requestUser("/email", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+export async function sendDeleteAccountCode(
+  currentPassword?: string,
+): Promise<void> {
+  await postAuthAction(
+    "/delete/code",
+    currentPassword ? { currentPassword } : {},
+  );
+}
+
+export async function deleteAccount(input: {
+  code: string;
+  currentPassword?: string;
+}): Promise<void> {
+  const response = await fetch(AUTH_BASE + "/delete", {
+    method: "POST",
+    credentials: "include",
+    cache: "no-store",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(
+      input.currentPassword
+        ? { code: input.code, currentPassword: input.currentPassword }
+        : { code: input.code },
+    ),
+  });
+
+  if (!response.ok) {
+    throw await readError(response);
+  }
 }

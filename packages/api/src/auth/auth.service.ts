@@ -1,6 +1,8 @@
 import {
   BadRequestException,
   ConflictException,
+  HttpException,
+  HttpStatus,
   Injectable,
   Logger,
   Optional,
@@ -17,9 +19,13 @@ import type { PublicUser, SessionResult } from "./auth.types";
 import type { LoginDto } from "./dto/login.dto";
 import type { RegisterDto } from "./dto/register.dto";
 import { EmailCodeService } from "./email-code.service";
+import { MailService } from "./mail.service";
 import { readVerifiedSession } from "./session";
 
 const BCRYPT_ROUNDS = 12;
+const MAX_AVATAR_BYTES = 64 * 1024;
+const EMAIL_CHANGE_COOLDOWN_MS = 60 * 1000;
+const AVATAR_DATA_URL = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/;
 // 固定假哈希：邮箱不存在时也执行一次 compare，避免通过响应时间枚举账号。
 const DUMMY_PASSWORD_HASH =
   "$2b$12$7DGv418nE.Yj8DhUMsaaue7qKXHebnMht9vBaGWiIpCFD.DgiVDKC";
@@ -59,15 +65,60 @@ function isUniqueConstraintError(error: unknown): boolean {
   );
 }
 
+function isCustomAvatar(avatarUrl: string | null): boolean {
+  return typeof avatarUrl === "string" && avatarUrl.startsWith("data:image/");
+}
+
+function avatarMatchesMime(mime: string, bytes: Buffer): boolean {
+  if (mime === "png") {
+    return (
+      bytes.length >= 8 &&
+      bytes[0] === 0x89 &&
+      bytes[1] === 0x50 &&
+      bytes[2] === 0x4e &&
+      bytes[3] === 0x47 &&
+      bytes[4] === 0x0d &&
+      bytes[5] === 0x0a &&
+      bytes[6] === 0x1a &&
+      bytes[7] === 0x0a
+    );
+  }
+  if (mime === "jpeg") {
+    return bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  }
+  return (
+    bytes.length >= 12 &&
+    bytes.toString("ascii", 0, 4) === "RIFF" &&
+    bytes.toString("ascii", 8, 12) === "WEBP"
+  );
+}
+
+function normalizeAvatar(image: string): string {
+  const match = AVATAR_DATA_URL.exec(image);
+  if (!match) throw new BadRequestException("AVATAR_INVALID");
+  const mime = match[1];
+  const bytes = Buffer.from(match[2], "base64");
+  if (bytes.length === 0) throw new BadRequestException("AVATAR_INVALID");
+  if (bytes.length > MAX_AVATAR_BYTES) {
+    throw new BadRequestException("AVATAR_TOO_LARGE");
+  }
+  if (!avatarMatchesMime(mime, bytes)) {
+    throw new BadRequestException("AVATAR_INVALID");
+  }
+  return `data:image/${mime};base64,${bytes.toString("base64")}`;
+}
+
 @Injectable()
 export class AuthService {
   private readonly logger = new Logger(AuthService.name);
+  private readonly emailChangeCooldown = new Map<string, number>();
 
   constructor(
     private readonly prisma: PrismaService,
     private readonly jwt: JwtService,
     private readonly config: ConfigService,
     private readonly emailCodes: EmailCodeService,
+    private readonly mail: MailService,
     @Optional() private readonly growth?: GrowthService,
   ) {}
 
@@ -207,7 +258,7 @@ export class AuthService {
         where: { id: user.id },
         data: {
           name: user.name ?? profile.name,
-          avatarUrl: profile.avatarUrl,
+          ...(isCustomAvatar(user.avatarUrl) ? {} : { avatarUrl: profile.avatarUrl }),
         },
       });
       const session = await this.issueSession(user);
@@ -296,7 +347,7 @@ export class AuthService {
         data: {
           githubId: profile.id,
           name: user.name ?? profile.name,
-          avatarUrl: profile.avatarUrl,
+          ...(isCustomAvatar(user.avatarUrl) ? {} : { avatarUrl: profile.avatarUrl }),
         },
       });
       return this.toPublicUser(updated);
@@ -321,13 +372,7 @@ export class AuthService {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) throw new UnauthorizedException("UNAUTHENTICATED");
 
-    if (user.password) {
-      if (!currentPassword) {
-        throw new BadRequestException("CURRENT_PASSWORD_REQUIRED");
-      }
-      const matches = await bcrypt.compare(currentPassword, user.password);
-      if (!matches) throw new UnauthorizedException("INVALID_CURRENT_PASSWORD");
-    }
+    await this.assertPassword(user, currentPassword);
 
     const password = await bcrypt.hash(newPassword, BCRYPT_ROUNDS);
     // Incrementing sessionVersion invalidates every older cookie immediately.
@@ -336,6 +381,201 @@ export class AuthService {
       data: { password, sessionVersion: { increment: 1 } },
     });
     return this.issueSession(updated);
+  }
+
+  async updateProfile(
+    userId: string,
+    input: { name?: string | null },
+  ): Promise<PublicUser> {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) throw new UnauthorizedException("UNAUTHENTICATED");
+    if (input.name === undefined) return this.toPublicUser(user);
+    const updated = await this.prisma.user.update({
+      where: { id: user.id },
+      data: { name: input.name?.trim() || null },
+    });
+    return this.toPublicUser(updated);
+  }
+
+  async setAvatar(userId: string, image: string): Promise<PublicUser> {
+    const avatarUrl = normalizeAvatar(image);
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) throw new UnauthorizedException("UNAUTHENTICATED");
+    const updated = await this.prisma.user.update({
+      where: { id: user.id },
+      data: { avatarUrl },
+    });
+    return this.toPublicUser(updated);
+  }
+
+  async removeAvatar(userId: string): Promise<PublicUser> {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) throw new UnauthorizedException("UNAUTHENTICATED");
+    const updated = await this.prisma.user.update({
+      where: { id: user.id },
+      data: { avatarUrl: null },
+    });
+    return this.toPublicUser(updated);
+  }
+
+  async logoutOtherSessions(userId: string): Promise<SessionResult> {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) throw new UnauthorizedException("UNAUTHENTICATED");
+    // The caller gets a fresh cookie; every older cookie (including other devices) stops working.
+    const updated = await this.prisma.user.update({
+      where: { id: user.id },
+      data: { sessionVersion: { increment: 1 } },
+    });
+    return this.issueSession(updated);
+  }
+
+  async sendChangeEmailCode(
+    userId: string,
+    newEmailInput: string,
+    currentPassword?: string,
+  ): Promise<void> {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) throw new UnauthorizedException("UNAUTHENTICATED");
+    await this.assertPassword(user, currentPassword);
+
+    const email = newEmailInput.trim().toLowerCase();
+    if (email === user.email) {
+      throw new BadRequestException("EMAIL_UNCHANGED");
+    }
+    const existing = await this.prisma.user.findUnique({ where: { email } });
+    if (existing) throw new ConflictException("EMAIL_TAKEN");
+
+    const now = Date.now();
+    const last = this.emailChangeCooldown.get(user.id) ?? 0;
+    if (now - last < EMAIL_CHANGE_COOLDOWN_MS) {
+      throw new HttpException("CODE_TOO_FREQUENT", HttpStatus.TOO_MANY_REQUESTS);
+    }
+    this.emailChangeCooldown.set(user.id, now);
+    if (this.emailChangeCooldown.size > 10_000) {
+      for (const [key, time] of this.emailChangeCooldown) {
+        if (now - time >= EMAIL_CHANGE_COOLDOWN_MS) this.emailChangeCooldown.delete(key);
+      }
+    }
+    try {
+      await this.emailCodes.send(email, "change_email");
+    } catch (error) {
+      if (this.emailChangeCooldown.get(user.id) === now) {
+        this.emailChangeCooldown.delete(user.id);
+      }
+      throw error;
+    }
+  }
+
+  async changeEmail(
+    userId: string,
+    newEmailInput: string,
+    code: string,
+    currentPassword?: string,
+  ): Promise<SessionResult> {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) throw new UnauthorizedException("UNAUTHENTICATED");
+    await this.assertPassword(user, currentPassword);
+
+    const email = newEmailInput.trim().toLowerCase();
+    if (email === user.email) {
+      throw new BadRequestException("EMAIL_UNCHANGED");
+    }
+    const existing = await this.prisma.user.findUnique({ where: { email } });
+    if (existing) throw new ConflictException("EMAIL_TAKEN");
+
+    await this.emailCodes.verify(email, "change_email", code);
+    let updated: User;
+    try {
+      updated = await this.prisma.user.update({
+        where: { id: user.id },
+        data: { email, sessionVersion: { increment: 1 } },
+      });
+    } catch (error) {
+      if (isUniqueConstraintError(error)) {
+        throw new ConflictException("EMAIL_TAKEN");
+      }
+      throw error;
+    }
+
+    try {
+      await this.mail.sendEmailChangedNotice(user.email, email);
+    } catch (error) {
+      this.logger.warn(
+        `Email change notice failed: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
+    return this.issueSession(updated);
+  }
+
+  async sendDeleteAccountCode(
+    userId: string,
+    currentPassword?: string,
+  ): Promise<void> {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) throw new UnauthorizedException("UNAUTHENTICATED");
+    await this.assertPassword(user, currentPassword);
+    await this.emailCodes.send(user.email, "delete_account");
+  }
+
+  async deleteAccount(
+    userId: string,
+    code: string,
+    currentPassword?: string,
+  ): Promise<void> {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) throw new UnauthorizedException("UNAUTHENTICATED");
+    await this.assertPassword(user, currentPassword);
+    await this.emailCodes.verify(user.email, "delete_account", code);
+    await this.removeAccount(user);
+  }
+
+  private async assertPassword(
+    user: User,
+    currentPassword: string | undefined,
+  ): Promise<void> {
+    if (!user.password) return;
+    if (!currentPassword) {
+      throw new BadRequestException("CURRENT_PASSWORD_REQUIRED");
+    }
+    const matches = await bcrypt.compare(currentPassword, user.password);
+    if (!matches) throw new UnauthorizedException("INVALID_CURRENT_PASSWORD");
+  }
+
+  private async removeAccount(user: User): Promise<void> {
+    const userMarker = this.growth?.userMarker(user.id) ?? null;
+    await this.prisma.$transaction(
+      async (tx) => {
+        await tx.effect.updateMany({
+          where: { authorId: user.id },
+          data: { authorId: null },
+        });
+        await tx.effectFavorite.deleteMany({ where: { userId: user.id } });
+        await tx.effectLike.deleteMany({ where: { userId: user.id } });
+        if (userMarker) {
+          await tx.userAttribution.deleteMany({ where: { userMarker } });
+          await tx.accountEvent.deleteMany({ where: { userMarker } });
+          await tx.usageEvent.updateMany({
+            where: { userMarker },
+            data: { userMarker: null },
+          });
+          await tx.pageViewEvent.updateMany({
+            where: { userMarker },
+            data: { userMarker: null },
+          });
+          await tx.growthEvent.updateMany({
+            where: { userMarker },
+            data: { userMarker: null },
+          });
+          await tx.visitSession.updateMany({
+            where: { userMarker },
+            data: { userMarker: null },
+          });
+        }
+        await tx.emailCode.deleteMany({ where: { email: user.email } });
+        await tx.user.delete({ where: { id: user.id } });
+      },
+      { timeout: 15_000 },
+    );
   }
 
   async issueSession(user: User): Promise<SessionResult> {

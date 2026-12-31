@@ -3,12 +3,14 @@ import {
   Body,
   ConflictException,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpException,
   HttpStatus,
   Logger,
   Optional,
+  Patch,
   Post,
   UnauthorizedException,
   Query,
@@ -31,11 +33,21 @@ import {
 import { AuthGuard } from "./auth.guard";
 import { AuthService } from "./auth.service";
 import { CurrentUserId } from "./current-user.decorator";
+import { AvatarDto } from "./dto/avatar.dto";
+import {
+  ChangeEmailCodeDto,
+  ChangeEmailDto,
+} from "./dto/change-email.dto";
+import {
+  DeleteAccountCodeDto,
+  DeleteAccountDto,
+} from "./dto/delete-account.dto";
 import { EmailOnlyDto } from "./dto/email-only.dto";
 import { LoginDto } from "./dto/login.dto";
 import { PasswordDto } from "./dto/password.dto";
 import { RegisterDto } from "./dto/register.dto";
 import { ResetPasswordDto } from "./dto/reset-password.dto";
+import { UpdateProfileDto } from "./dto/update-profile.dto";
 import { LoginThrottleService } from "./login-throttle";
 import { GrowthService } from "../analytics/growth.service";
 
@@ -188,6 +200,98 @@ export class AuthController {
     const session = await this.auth.changePassword(userId, dto.currentPassword, dto.newPassword);
     this.setSessionCookie(response, session.token);
     return { user: session.user };
+  }
+
+  @Patch("profile")
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(AuthGuard)
+  async profile(
+    @CurrentUserId() userId: string,
+    @Body() dto: UpdateProfileDto,
+  ) {
+    return { user: await this.auth.updateProfile(userId, dto) };
+  }
+
+  @Post("avatar")
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(AuthGuard)
+  async avatar(
+    @CurrentUserId() userId: string,
+    @Body() dto: AvatarDto,
+  ) {
+    return { user: await this.auth.setAvatar(userId, dto.image) };
+  }
+
+  @Delete("avatar")
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(AuthGuard)
+  async removeAvatar(@CurrentUserId() userId: string) {
+    return { user: await this.auth.removeAvatar(userId) };
+  }
+
+  @Post("logout-others")
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(AuthGuard)
+  async logoutOthers(
+    @CurrentUserId() userId: string,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    const session = await this.auth.logoutOtherSessions(userId);
+    this.setSessionCookie(response, session.token);
+    return { user: session.user };
+  }
+
+  @Post("email/code")
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(AuthGuard)
+  async changeEmailCode(
+    @CurrentUserId() userId: string,
+    @Body() dto: ChangeEmailCodeDto,
+  ) {
+    await this.auth.sendChangeEmailCode(userId, dto.email, dto.currentPassword);
+    return { ok: true };
+  }
+
+  @Post("email")
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(AuthGuard)
+  async changeEmail(
+    @CurrentUserId() userId: string,
+    @Body() dto: ChangeEmailDto,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    const session = await this.auth.changeEmail(
+      userId,
+      dto.email,
+      dto.code,
+      dto.currentPassword,
+    );
+    this.setSessionCookie(response, session.token);
+    return { user: session.user };
+  }
+
+  @Post("delete/code")
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(AuthGuard)
+  async deleteAccountCode(
+    @CurrentUserId() userId: string,
+    @Body() dto: DeleteAccountCodeDto,
+  ) {
+    await this.auth.sendDeleteAccountCode(userId, dto.currentPassword);
+    return { ok: true };
+  }
+
+  @Post("delete")
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(AuthGuard)
+  async deleteAccount(
+    @CurrentUserId() userId: string,
+    @Body() dto: DeleteAccountDto,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    await this.auth.deleteAccount(userId, dto.code, dto.currentPassword);
+    response.clearCookie(SESSION_COOKIE, this.sessionCookieOptions());
+    return { ok: true };
   }
 
   @Post("logout")

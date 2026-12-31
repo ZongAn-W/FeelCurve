@@ -29,7 +29,7 @@ export function PrivacyView() {
             </h1>
             <p className={styles.updated}>
               {zh ? "最近更新：" : "Last updated: "}
-              <time dateTime="2026-12-30">2026-12-30</time>
+              <time dateTime="2026-12-31">2026-12-31</time>
             </p>
             <div className={styles.backlinks}>
               <Link href="/">{zh ? "回首页" : "Home"}</Link>
@@ -40,7 +40,7 @@ export function PrivacyView() {
           {zh ? (
             <div className={styles.content}>
               <p className={styles.intro}>
-                本页说明 FeelCurve（https://feelcurve.com）当前实际处理的数据。浏览、调参和复制提示词不要求登录；你可以选择用邮箱密码或 GitHub 创建账号。本站不提供支付或上传功能，提示词正文和源码不会发送到统计或错误上报服务。
+                本页说明 FeelCurve（https://feelcurve.com）当前实际处理的数据。浏览、调参和复制提示词不要求登录；你可以选择用邮箱密码或 GitHub 创建账号。本站不提供支付功能；除可选的账号头像外，不接收图片或文件上传。提示词正文和源码不会发送到统计或错误上报服务。
               </p>
 
               <section className={styles.section}>
@@ -59,16 +59,22 @@ export function PrivacyView() {
                         使用 GitHub 登录时，从 GitHub 接收账号 ID、已验证邮箱、昵称和头像地址，用于创建或关联账号。授权过程会将浏览器跳转到 GitHub，GitHub 对数据的处理适用其隐私政策。
                       </li>
                       <li>
+                        账号头像（可选）。你可以选择 JPG、PNG 或 WebP 图片；浏览器会先在本地居中裁剪为 192×192 像素并压缩为 JPEG，然后才发送到服务器，保存为账号资料的一部分。可随时在账号页移除。
+                      </li>
+                      <li>
+                        换绑邮箱或注销账号时，我们会向你填写的新邮箱或当前邮箱发送 6 位验证码。服务器只保存验证码的哈希、有效期、发送次数和校验次数，不保存明文验证码；验证码 10 分钟内有效。
+                      </li>
+                      <li>
                         登录会话 Cookie <code className={styles.code}>fc_session</code>
                         （httpOnly、SameSite=Lax，有效期 7 天），以及 GitHub 授权过程中的临时 Cookie{" "}
                         <code className={styles.code}>fc_github_state</code>
-                        （10 分钟）。它们用于识别登录状态和防止授权请求被伪造，不用于广告跟踪。
+                        （10 分钟）。它们用于识别登录状态和防止授权请求被伪造，不用于广告跟踪。在账号页退出其他设备会提升会话版本，使其他浏览器中的旧登录 Cookie 失效。
                       </li>
                       <li>
                         账号数据用于识别账号和保持登录状态；除法律要求或保障服务安全外，不会出售或分享给第三方。
                       </li>
                       <li>
-                        账号数据保留至你要求删除账号。可发送邮件至下方联系邮箱申请删除，删除后无法恢复。目前暂未提供账号自助删除功能。
+                        你可以在账号页自助注销账号，也可以发送邮件至下方联系邮箱申请删除。注销后账号资料、头像、收藏、点赞、昵称、登录会话和验证码记录会被删除，统计明细中的账号标记会被移除或清除，已生成的匿名汇总不受影响。删除后无法恢复。
                       </li>
                     </ul>
                   </div>
@@ -214,7 +220,7 @@ export function PrivacyView() {
           ) : (
             <div className={styles.content}>
               <p className={styles.intro}>
-                This page describes the data FeelCurve (https://feelcurve.com) currently handles. Browsing, tuning parameters, and copying prompts do not require an account. You may optionally sign up with email and password or GitHub. This site has no payments or file uploads, and prompt text and source code are never sent to analytics or error reporting.
+                This page describes the data FeelCurve (https://feelcurve.com) currently handles. Browsing, tuning parameters, and copying prompts do not require an account. You may optionally sign up with email and password or GitHub. This site has no payments and accepts no image or file uploads except an optional profile avatar. Prompt text and source code are never sent to analytics or error reporting.
               </p>
 
               <section className={styles.section}>
@@ -233,14 +239,23 @@ export function PrivacyView() {
                         With GitHub sign-in, we receive your GitHub account ID, verified email, display name, and avatar URL to create or link your account. Authorization redirects through GitHub and is subject to GitHub&apos;s privacy policy.
                       </li>
                       <li>
+                        Profile avatar (optional). You can choose a JPG, PNG, or WebP image. Your browser crops it to a centered 192×192 square and compresses it to JPEG locally before sending it to the server, where it is stored as part of your profile. You can remove it from your account page at any time.
+                      </li>
+                      <li>
+                        When you change your email address or delete your account, we send a 6-digit verification code to the new or current email address. The server stores only a hash of the code, its expiry, send counts, and check counts, never the plaintext code. Codes expire after 10 minutes.
+                      </li>
+                      <li>
                         Session cookie <code className={styles.code}>fc_session</code> (httpOnly, SameSite=Lax, 7 days) and a temporary GitHub OAuth cookie{" "}
                         <code className={styles.code}>fc_github_state</code> (10 minutes). We use these to recognize signed-in users and prevent CSRF, never for ad tracking.
+                      </li>
+                      <li>
+                        Signing out of other devices bumps your account&apos;s session version, which invalidates older sign-in cookies in other browsers.
                       </li>
                       <li>
                         Account data is used only to identify your account and maintain sessions. It is never sold or shared with third parties except as required by law or to protect service security.
                       </li>
                       <li>
-                        Account data is kept until you ask us to delete it. Email the contact address below to request permanent deletion. Self-serve account deletion is not available yet.
+                        You can delete your account from the account page or email the contact address below to request deletion. Deletion removes your account details, avatar, display name, favorites, likes, sessions, and verification-code records. Account markers in analytics details are removed or cleared, while existing anonymous aggregates are unaffected. Deletion is permanent.
                       </li>
                     </ul>
                   </div>
