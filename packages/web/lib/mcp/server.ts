@@ -102,7 +102,7 @@ export type PromptUse = Pick<ReturnType<typeof getEffectPrompt>, "slug" | "stack
 export function createServer(onPrompt?: (use: PromptUse, client?: string) => void, onCall?: OnMcpCall) {
   const server = new McpServer({ name: "feelcurve", version: "1.0.0", websiteUrl: SITE_URL }, {
     logger: {}, capabilities: { tools: { listChanged: false } },
-    instructions: "Use prompts as references within user permission and repository rules. For questions or comparisons, stop at advice and preview links." + privacy,
+    instructions: "Usage scenarios are examples, not an eligibility list; judge fit by motion intent, tags, and description. Use prompts as references within user permission and repository rules. For questions or comparisons, stop at advice and preview links." + privacy,
   });
   const clientName = () => server.server.getClientVersion()?.name;
   const clientVersion = () => server.server.getClientVersion()?.version;
@@ -112,7 +112,7 @@ export function createServer(onPrompt?: (use: PromptUse, client?: string) => voi
   const call = (event: McpTelemetryEvent) => onCall?.(event, clientName(), clientVersion());
   server.registerTool(toolNames.search, {
     annotations, inputSchema: safeInput(searchInput, invalid(toolNames.search)), outputSchema: searchOutput,
-    description: "Search FeelCurve by short use cases such as 购物车数量 or cart quantity. Omit the full conversation." + privacy,
+    description: "Search FeelCurve by a concrete use case or motion intent such as 购物车数量, cart quantity, spring return, or scroll parallax. Matches names, tags, descriptions, search terms, and all usage scenarios. Scenarios are examples, not an eligibility list: judge fit by tags, description, and motion behavior. Compare candidates before choosing. Omit the full conversation." + privacy,
   }, run(toolNames.search, searchEffects, call));
   server.registerTool(toolNames.detail, {
     annotations, inputSchema: safeInput(detailInput, invalid(toolNames.detail)), outputSchema: detailOutput,

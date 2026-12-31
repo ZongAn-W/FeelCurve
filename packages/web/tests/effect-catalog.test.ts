@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { featuredModules } from "../content/effects/featured";
+import { guides } from "../content/effects/guides";
 import { livePromptModules } from "../content/effects/prompt-modules";
 import { liveModules } from "../content/effects/registry";
 import { searchTerms } from "../content/effects/search-terms";
@@ -255,9 +256,8 @@ test("search finds Chinese and English names, slugs, and implementation tags", (
       assert.ok(filterEffectModules(liveModules, query, "all").includes(module), query);
     }
   }
-  for (const query of ["墨滴相连", "Ink Drops"]) {
-    assert.deepEqual(slugs(filterEffectModules(liveModules, query, "all")), ["nav-indicator"]);
-  }
+  assert.deepEqual(slugs(filterEffectModules(liveModules, "墨滴相连", "all")), ["nav-indicator"]);
+  assert.deepEqual(slugs(filterEffectModules(liveModules, "Ink Drops", "all")), ["nav-indicator"]);
   for (const query of ["磁吸按钮", "Magnetic Button", "magnetic-button"]) {
     assert.deepEqual(slugs(filterEffectModules(liveModules, query, "all")), ["magnetic-button"]);
   }
@@ -388,7 +388,76 @@ test("every published effect has searchable Chinese and English scenarios", () =
     for (const term of terms) {
       assert.ok(filterEffectModules([{ spec }], term, "all").length, term);
     }
+    for (const scenario of guides[spec.slug].scenarios) {
+      for (const text of [scenario.zh, scenario.en]) {
+        assert.ok(filterEffectModules([{ spec }], text, "all").length, `${spec.slug}: ${text}`);
+      }
+    }
   }
+});
+
+test("motion-intent phrases reach relevant effects without naming a scenario", () => {
+  const cases: Record<string, string[]> = {
+    "magnetic-button": ["磁吸回弹", "指针吸附", "spring return"],
+    "spotlight-card": ["光晕跟随", "边缘发光"],
+    "staggered-text": ["错峰浮现", "逐字浮现", "staggered reveal"],
+    "liquid-glass-button": ["毛玻璃折射", "glass highlight"],
+    "jelly-toggle": ["果冻拖拽", "橡胶拉伸", "rubber stretch"],
+    "tilt-card": ["透视倾斜", "3d tilt"],
+    "scroll-parallax": ["分层视差", "scroll parallax"],
+    "scroll-card-stack": ["卡片堆叠", "scroll stacking"],
+    "scroll-gallery-drift": ["滚动驱动", "gallery drift"],
+    "split-flap-board": ["翻牌", "split flap"],
+    "flip-card-reveal": ["翻面揭示", "card flip"],
+    "text-scramble": ["故障乱码", "glitch decode"],
+    "particle-text": ["粒子聚散", "particle assemble"],
+    "swipe-stack": ["惯性甩动", "card swipe"],
+    "spring-carousel": ["惯性轮播", "spring carousel"],
+    "gooey-menu": ["液态融合", "gooey morph"],
+    "accordion": ["高度过渡", "height transition"],
+    "ripple-distortion": ["水波扭曲", "water ripple"],
+    "theme-reveal": ["主题扩散", "circular reveal"],
+    "mesh-gradient": ["流体渐变", "fluid gradient"],
+    "particle-network": ["粒子连线", "connecting particles"],
+    "confetti-burst": ["粒子迸发", "particle burst"],
+    "cursor-trail": ["光斑拖尾", "cursor trail"],
+    "elastic-slider": ["橡皮筋回弹", "elastic drag"],
+    "pull-to-refresh": ["下拉回弹", "elastic pull"],
+    "magnetic-knob": ["刻度吸附", "rotary snap"],
+  };
+  for (const [slug, queries] of Object.entries(cases)) {
+    const spec = livePromptModules.find((module) => module.spec.slug === slug)!.spec;
+    for (const query of queries) {
+      assert.ok(searchTerms[slug].includes(query), `${slug} is missing intent phrase: ${query}`);
+      assert.ok(filterEffectModules([{ spec }], query, "all").length, `${slug}: ${query}`);
+    }
+  }
+});
+
+test("metadata matches rank ahead of scenario-only matches", () => {
+  const magnetic = liveModules.find(({ spec }) => spec.slug === "magnetic-button")!;
+  const empty = { zh: "", en: "" };
+  const scenarioOnly = {
+    ...magnetic,
+    spec: {
+      ...magnetic.spec,
+      name: { zh: "场景候选", en: "Scenario candidate" },
+      tagline: empty, description: empty, tags: [],
+    },
+  };
+  const metadataOnly = {
+    ...magnetic,
+    spec: {
+      ...magnetic.spec,
+      slug: "like-burst",
+      name: { zh: "婚礼摄影工作室", en: "Wedding photography studio" },
+      tagline: empty, description: empty, tags: [],
+    },
+  };
+  assert.deepEqual(
+    slugs(filterEffectModules([scenarioOnly, metadataOnly], "婚礼摄影工作室", "all")),
+    ["like-burst", "magnetic-button"],
+  );
 });
 
 test("Effect Atlas search returns all four collections", () => {

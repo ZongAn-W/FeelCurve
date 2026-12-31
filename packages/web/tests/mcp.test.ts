@@ -68,6 +68,15 @@ test(`all ${combinations} MCP preset exports match the site and round-trip throu
 
 test("search paginates site results and detail localizes full guides without exposing internals", () => {
   assert.equal(searchEffects().items.length, 5);
+  for (const [lang, query] of [["zh", "婚礼摄影工作室"], ["en", "wedding photography studio"]] as const) {
+    const item = searchEffects({ query, lang, limit: 10 }).items.find(i => i.slug === "magnetic-button");
+    assert.ok(item, `${lang} later scenario is searchable`);
+    const spec = livePromptModules.find(({ spec }) => spec.slug === "magnetic-button")!.spec;
+    assert.equal(item.description, spec.description[lang]);
+    assert.deepEqual(item.tags, spec.tags);
+    assert.deepEqual(item.scenarios, effectGuide("magnetic-button").scenarios.map(s => s[lang]));
+    assert.equal(item.scenarios.length, 5);
+  }
   for (const lang of catalog.locales) {
     for (const { id: group } of effectGroups) for (const query of ["", "购物车数量", "滚动 卡片", "cart 数量", "no-match-8431"]) {
       const expected = filterEffectModules(livePromptModules, query, group);
@@ -82,14 +91,23 @@ test("search paginates site results and detail localizes full guides without exp
       assert.deepEqual(items.map(i => i.slug), expected.map(m => m.spec.slug));
       for (const item of items) {
         const entry = catalog.effects.find(e => e.slug === item.slug)!;
+        const spec = livePromptModules.find(({ spec }) => spec.slug === item.slug)!.spec;
+        const scenarios = effectGuide(item.slug).scenarios.map(s => s[lang]);
+        assert.equal(item.description, spec.description[lang]);
+        assert.deepEqual(item.tags, spec.tags);
         assert.equal(item.scenario, entry.scenario[lang]);
+        assert.equal(item.scenario, scenarios[0]);
+        assert.deepEqual(item.scenarios, scenarios);
         assert.equal(item.previewUrl, entry.links.preview);
       }
     }
     for (const entry of catalog.effects) {
       const result = getEffect({ slug: entry.slug, lang });
       detailOutput.parse(result);
+      const spec = livePromptModules.find(({ spec }) => spec.slug === entry.slug)!.spec;
       assert.equal(result.name, entry.name[lang]);
+      assert.equal(result.description, spec.description[lang]);
+      assert.deepEqual(result.tags, spec.tags);
       assert.deepEqual(result.presets, entry.presets.map(p => ({ ...p, label: p.label[lang] })));
       assert.deepEqual(result.params, entry.params.map(p => ({ ...p, label: p.label[lang] })));
       const guide = effectGuide(entry.slug);

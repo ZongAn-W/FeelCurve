@@ -35,7 +35,10 @@ for (const item of effects) {
   assert.equal((html.match(/<h1\b/g) ?? []).length, 1);
   assert.ok(html.includes("<h1>" + name.zh + "</h1>"), slug);
   assert.ok(html.includes('rel="canonical" href="' + links.preview + '"'), slug);
-  const guide = html.match(/<div [^>]*data-guide[^>]*>([\s\S]+?)<\/section>\s*<\/div>/)?.[1];
+  const guideStart = html.indexOf("data-guide");
+  const relatedStart = html.indexOf("data-related");
+  assert.ok(guideStart > 0 && relatedStart > guideStart, slug);
+  const guide = html.slice(guideStart, relatedStart);
   for (const text of ["适用场景", "接入说明", item.scenario.zh, "React"]) assert.ok(guide?.includes(text), slug + text);
   const end = html.match(/<section [^>]*data-related[^>]*>([\s\S]+?)<\/section>/)?.[1];
   assert.ok(end?.includes("相关动效"), slug);

@@ -50,7 +50,7 @@ npm run start --workspace @feelcurve/web -- -H 127.0.0.1 -p 3158
 
 ### 选择参数和文件范围
 
-search_effects 支持中英文混搜，默认返回前 5 条。用 nextOffset 继续翻页。先用 get_effect 确认参数范围、步长、限制和预设 ID。提交按钮有 snappy、default、relaxed，磁吸按钮有 subtle、default、bold。实测状态 pending 表示待实测。
+search_effects 支持中英文混搜，默认返回前 5 条。查询可写具体用途，也可写动效意图，例如「弹性回弹」「滚动视差」「逐字浮现」。检索范围包含名称、标签、描述、用途词、动效意图词和全部使用场景；同时命中标签或描述的结果排在仅命中场景的结果之前。使用场景只作灵感示例，不用来判定是否适用；没有字面对应的场景时，仍可按 description、tags 和动效机制判断是否适合。结果包含 description、tags 和完整 scenarios 列表。用 nextOffset 继续翻页，再用 get_effect 确认参数范围、步长、限制和预设 ID。提交按钮有 snappy、default、relaxed，磁吸按钮有 subtle、default、bold。实测状态 pending 表示待实测。
 
 以下两组参数分别传给 get_effect_prompt。已有组件用 retrofit，技术栈不明时指定 auto。宿主在本地查看组件、决定文件范围、实施并核对 7 项验收清单。
 

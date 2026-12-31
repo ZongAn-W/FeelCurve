@@ -37,9 +37,14 @@ export function searchEffects(raw: unknown = {}) {
   const { query, group, lang, limit, offset } = parseInput(searchInput, raw);
   const matches = filterEffectModules(livePromptModules, query, group);
   const items = matches.slice(offset, offset + limit).map(({ spec: { slug } }) => {
-    const { name, tagline, scenario, group, links, verification } = entries.get(slug)!;
-    return { slug, name: name[lang], tagline: tagline[lang], scenario: scenario[lang],
-      group, previewUrl: links.preview, verification };
+    const spec = modules.get(slug)!.spec;
+    const { name, tagline, group, links, verification } = entries.get(slug)!;
+    const scenarios = effectGuide(slug).scenarios.map(s => s[lang]);
+    return {
+      slug, name: name[lang], tagline: tagline[lang],
+      description: spec.description[lang], tags: spec.tags,
+      scenario: scenarios[0], scenarios, group, previewUrl: links.preview, verification,
+    };
   });
   return { total: matches.length, items, nextOffset: offset + limit < matches.length ? offset + limit : null };
 }
@@ -54,11 +59,12 @@ function localizedParam(def: ParamDef, lang: Locale) {
 
 export function getEffect(raw: unknown) {
   const { slug, lang } = parseInput(detailInput, raw);
-  live(slug);
+  const spec = live(slug).spec;
   const { name, tagline, group, category, params, presets, verification, links } = entries.get(slug)!;
   const guide = effectGuide(slug);
   return {
-    slug, name: name[lang], tagline: tagline[lang], group, category,
+    slug, name: name[lang], tagline: tagline[lang],
+    description: spec.description[lang], tags: spec.tags, group, category,
     params: params.map(def => localizedParam(def, lang)),
     presets: presets.map(({ id, label, params }) => ({ id, label: label[lang], params })),
     guide: {

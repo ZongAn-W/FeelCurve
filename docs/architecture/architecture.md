@@ -66,7 +66,7 @@ JSON 的 `schemaVersion` 为 1。`fileScope.mode` 为 `create` 时，`files` 列
 
 前端构建前，`scripts/generate-source-manifest.ts` 用 TypeScript 分析演示组件编译后的导入，并把直接引用、间接引用、npm 包和样式配置写入 `content/effects/source-dependencies.json`。开发时调整组件导入后可运行 `npm run prebuild --workspace @feelcurve/web` 更新清单。单测会重新分析并检查清单。浏览器只收到当前动效的依赖说明。演示文件始终使用 React，JSON 的 `dependencies` 则描述提示词目标技术栈。
 
-`content/effects/search-terms.ts` 按 slug 收录中英文别名和使用场景。两个搜索入口都通过 `lib/effect-catalog.ts` 匹配所有关键词。分类仍然只使用规格中的 category 和 tags。
+`content/effects/search-terms.ts` 按 slug 收录中英文别名、常见用途词和动效意图词，`content/effects/guides.ts` 提供每个动效的完整双语使用场景。两个搜索入口都通过 `lib/effect-catalog.ts` 匹配所有关键词，检索范围包含名称、标签、描述、用途词、动效意图词和全部使用场景；同时命中标签或描述的结果排在仅命中场景的结果之前。使用场景只作灵感示例，不用来判定是否适用；没有字面对应场景时，可按描述、标签和动效机制选择。MCP 搜索结果同时返回 description、tags 和完整场景列表，`get_effect` 也会返回 description、tags 和全部场景。分类仍然只使用规格中的 category 和 tags。
 
 ---
 
@@ -130,7 +130,7 @@ JSON 的 `schemaVersion` 为 1。`fileScope.mode` 为 `create` 时，`files` 列
 
 详情页通过 `content/effects/presets.ts` 把两组覆盖值分别应用到规格默认值。先校验键名、类型、范围和步进，再规范化并检查三档是否重复。选中状态由所有参数推导，URL 继续使用实际值。首页卡片仍由 `cardPresetQuery` 处理。文字和列表演示在切换档位时取消尚未执行的滑块更新，一次提交完整配置。
 
-`content/effects/guides.ts` 保存双语场景、限制、调参建议、接入说明和人工推荐。`lib/effect-guide.ts` 在服务端检查参数与目标，从已发布规格取名称。静态页面仅传当前页数据，相关链接不预取其他工作台。切换界面语言时重新选择文案，技术栈和提示词版本通过 `promptTarget` 与导出的文件范围、依赖同步。源码页签的 React 依赖仍来自构建时的清单。
+`content/effects/guides.ts` 为每个动效保存五条双语场景、限制、调参建议、接入说明和人工推荐；详情页的适用场景、接入说明、技术规格和验收清单默认收起，点击标题展开。`lib/effect-guide.ts` 在服务端检查参数与目标，从已发布规格取名称。静态页面仅传当前页数据，相关链接不预取其他工作台。切换界面语言时重新选择文案，技术栈和提示词版本通过 `promptTarget` 与导出的文件范围、依赖同步。源码页签的 React 依赖仍来自构建时的清单。
 
 `GET /catalog.json` 由 `app/catalog.json/route.ts` 静态生成。可在本地运行 `curl http://127.0.0.1:3000/catalog.json`，发布地址为 [公开目录](https://feelcurve.com/catalog.json)。每次构建更新，客户端复用前需重新验证。目录版本 1 允许新增字段，破坏兼容性的变更需升级版本。内容按 livePromptModules 顺序组装，不读取请求信息。浏览分组排除 all，原始交互类型和中英文检索词保持不变。每项附一条场景摘要、完整预设、相关 slug 和实际实测状态。参数、提示词目标和链接用法见 [README](../../README.md#编程助手读取动效)。
 

@@ -13,7 +13,7 @@ export const variant = z.enum(VARIANTS);
 const values = z.record(z.string(), z.union([z.number(), z.boolean()]));
 
 export const searchInput = z.strictObject({
-  query: text.max(120).default("").describe("Short public keywords only, e.g. cart quantity"),
+  query: text.max(120).default("").describe("Short public keywords or motion intent, e.g. cart quantity, spring return, or scroll parallax"),
   group: group.default("all"),
   lang: lang.default("zh"),
   limit: z.int().min(1).max(10).default(5),
@@ -31,7 +31,9 @@ export const promptInput = z.strictObject({
 });
 
 const strings = z.array(text);
-const identity = { slug, name: text, tagline: text, group: group.exclude(["all"]) };
+const identity = {
+  slug, name: text, tagline: text, description: text, tags: strings, group: group.exclude(["all"]),
+};
 const verification = z.strictObject({ status: z.enum(["pending", "verified"]) });
 const param = { key: text, label: text };
 const numeric = z.strictObject({
@@ -42,7 +44,7 @@ const toggle = z.strictObject({ ...param, kind: z.literal("boolean"), default: z
 
 export const searchOutput = z.strictObject({
   total: z.int().nonnegative(),
-  items: z.array(z.strictObject({ ...identity, scenario: text, previewUrl: text, verification })),
+  items: z.array(z.strictObject({ ...identity, scenario: text, scenarios: strings, previewUrl: text, verification })),
   nextOffset: z.int().nonnegative().nullable(),
 });
 export const detailOutput = z.strictObject({

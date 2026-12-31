@@ -69,7 +69,7 @@ Cursor 在 MCP 配置中使用：
 
 | 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `query` | 字符串，最长 120 | 空字符串 | 简短公开关键词，可以中英文混用，例如“购物车数量”或 `cart quantity` |
+| `query` | 字符串，最长 120 | 空字符串 | 简短公开关键词或动效意图，可以中英文混用，例如“购物车数量”、`cart quantity`、`spring return` 或 `scroll parallax` |
 | `group` | 字符串 | `all` | 动效分组 id，可选值以 `tools/list` 公布的枚举为准 |
 | `lang` | `zh` 或 `en` | `zh` | 返回文本的语言 |
 | `limit` | 整数 1–10 | 5 | 每页条目数 |
@@ -85,8 +85,11 @@ Cursor 在 MCP 配置中使用：
       "slug": "magnetic-button",
       "name": "磁吸按钮",
       "tagline": "...",
+      "description": "...",
+      "tags": ["pointer", "hover", "spring", "button"],
       "group": "...",
       "scenario": "...",
+      "scenarios": ["...", "..."],
       "previewUrl": "https://feelcurve.com/effects/magnetic-button",
       "verification": { "status": "verified" }
     }
@@ -95,7 +98,7 @@ Cursor 在 MCP 配置中使用：
 }
 ```
 
-`total` 是匹配总数，`nextOffset` 在还有下一页时为下一次的偏移量，否则为 `null`。只返回已上线的动效。查询词只用于匹配，不会被保存。
+`total` 是匹配总数，`nextOffset` 在还有下一页时为下一次的偏移量，否则为 `null`。只返回已上线的动效。查询词用于匹配名称、标签、描述、用途词、动效意图词和全部使用场景，不会被保存。使用场景只作灵感示例，不用于判定是否适用；没有字面对应场景时，可按 `description`、`tags` 和动效机制选择。同时命中标签或描述的结果排在仅命中场景的结果之前。`scenarios` 返回所选语言的全部使用场景，`scenario` 保留第一条作为摘要。
 
 ### `get_effect`
 
@@ -108,7 +111,7 @@ Cursor 在 MCP 配置中使用：
 
 返回字段：
 
-- `slug`、`name`、`tagline`、`group`、`category`、`verification`（`status` 为 `pending` 或 `verified`）。
+- `slug`、`name`、`tagline`、`description`、`tags`、`group`、`category`、`verification`（`status` 为 `pending` 或 `verified`）。
 - `params`：参数定义数组。数字参数包含 `key`、`label`、`kind: "number"`、`default`、`min`、`max`、`step`、`unit`；开关参数包含 `key`、`label`、`kind: "boolean"`、`default`。
 - `presets`：固定三个预设，每个有 `id`、本地化 `label` 和预置 `params`。调用 `get_effect_prompt` 前先从这里取预设 ID，不要猜测。
 - `guide`：`scenarios`、`limit`、`param`（一个完整的数字参数定义）、`tip`、`notes`、`related`（相关动效 `slug`、`name`、`reason`）。
