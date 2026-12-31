@@ -27,6 +27,7 @@ Web 测试由 `tsx --test tests/*.test.ts` 执行，覆盖面包括：
 API 测试在 `packages/api/tests/` 下，按功能分组。
 
 - `auth.test.cjs`、`email-code.test.cjs`：邮箱验证码、登录注册、会话和 GitHub 绑定边界；
+- `reactions-concurrency.test.cjs`：并发收藏和点赞只保留一条记录、只记录一次状态变化，重复取消和账号不存在时的响应；
 - `copies.test.cjs`：网页复制和 MCP 获取的五分钟窗口去重、原始与有效计数、登录与游客身份切换、旧数据保留、跨来源边界；
 - `growth-analytics.test.cjs`：页面访问、首次归因、增长交互、账号事件、增长报表、长期日汇总、cohort 留存和维护脚本；
 - `admin-analytics.test.cjs`：管理员权限、普通账号拒绝、会话版本、使用与页面事件、MCP 调用与搜索漏斗、概览与趋势口径、历史总量计算、账号与互动汇总、系统状态、明细清理和全部 CSV 导出。

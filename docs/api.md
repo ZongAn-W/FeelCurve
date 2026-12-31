@@ -61,7 +61,7 @@
 | `DELETE /api/effects/:slug/like` | 登录 | `200`，取消点赞后的互动状态 |
 | `GET /api/me/favorites` | 登录 | `200 {"slugs":["magnetic-button"]}`，最近收藏在前 |
 
-写入无需正文。重复设置同一状态不会重复增加记录。登录用户收藏后的响应示例为
+写入无需正文。重复设置或取消同一状态按幂等处理，不要求客户端先查询。多个请求同时新增同一收藏或点赞时，数据库唯一约束只保留一条记录，其余请求按已存在处理并返回当前状态；并发取消同一状态也不会重复处理。只有实际新增或删除记录的请求写入增长事件。登录用户收藏后的响应示例为
 
 ```json
 {"slug":"magnetic-button","favoriteCount":1,"likeCount":0,"favorited":true,"liked":false}
