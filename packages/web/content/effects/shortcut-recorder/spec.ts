@@ -9,21 +9,23 @@ export const { spec: shortcutRecorderSpec, instructions } = interactiveSpec({
   input: "field",
   name: { zh: "快捷键录制", en: "Shortcut Recorder" },
   tagline: {
-    zh: "聚焦录制框，按下组合键让键帽依次出现",
-    en: "Focus the recorder and press a chord to reveal keycaps",
+    zh: "点录制后按组合键，或点试按查看键帽落下",
+    en: "Record a shortcut or tap Try to see the keys land",
   },
   description: {
-    zh: "适用于键位设置和编辑器偏好。只接收修饰键搭配字母，忽略自动重复。",
-    en: "Use this for key bindings and editor preferences. Accept a modified letter and ignore key repeats.",
+    zh: "在编辑器设置里按住修饰键，再按字母。键帽按顺序落下，取消录制仍保留原来的组合。",
+    en: "Hold a modifier and press a letter in the shortcut editor. Keys land in order, and canceling keeps the previous shortcut.",
   },
   tags: ["text", "shortcut", "keyboard"],
   params: [
     slider("travel", "移动距离", "Travel", "px", 6, 30, 2, defaults.travel),
     slider("duration", "动画时长", "Duration", "ms", 100, 1200, 20, defaults.duration),
+    slider("stagger", "键帽间隔", "Key delay", "ms", 0, 120, 10, defaults.stagger),
+    slider("tilt", "键帽倾角", "Key tilt", "°", 0, 24, 2, defaults.tilt),
   ],
   geometry: {
-    zh: "只接收修饰键搭配字母，忽略自动重复。",
-    en: "Accept a modified letter and ignore key repeats.",
+    zh: "只在录制按钮聚焦且已开始录制时接收修饰键加字母。按按下顺序显示键帽，按 stagger 错开，倾斜 tilt 度并落下 travel 像素。忽略重复，失焦或 Escape 保留旧组合。",
+    en: "Only capture modifiers plus a letter while the focused button is recording. Render keys in press order with stagger delays, tilt degrees of rotation, and travel pixels of drop. Ignore repeats and keep the previous chord on blur or Escape.",
   },
   boundary: {
     zh: "单按 Shift 不录入，Escape 撤销本次录制。",

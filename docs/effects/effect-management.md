@@ -15,7 +15,8 @@
 | 文件 | 维护方式 | 用途 |
 | --- | --- | --- |
 | [registry.ts](../../packages/web/content/effects/registry.ts) · [prompt-modules.ts](../../packages/web/content/effects/prompt-modules.ts) | 手工同步 | 当前线上顺序和模块列表 |
-| [effect-product-review.md](effect-product-review.md) | 手工维护评级 | 固定档案号来源。带 `spec.ts` 链接的现行评级行用于生成索引；历史评分行保留已用编号 |
+| [effect-product-review.md](effect-product-review.md) | 手工给六项分数，自动汇总 | 固定档案号来源。带 `spec.ts` 链接的现行评级行用于生成索引，历史评分行保留已用编号 |
+| [离线截图版](effect-product-review.html) | 自动同步评分和参数，手工维护截图 | 内嵌双语数据，按 slug 匹配截图。[V1 存档](effect-product-review-v1.md)仅供查阅 |
 | [effect-index.md](effect-index.md) | 自动生成 | 全部线上动效的目录位次、固定档案号、slug、双语名称、分组、状态、实测状态、场景数和规格路径 |
 | [README.md](../../README.md#动效目录) 的动效目录 | 自动生成 | 按五个浏览分组列出全部线上动效 |
 | [verification.md](../operations/verification.md#前-40-项与站点导航) 的验收表 | 自动生成 | 前 40 项的操作与预期结果，每 5 项一行 |
@@ -29,8 +30,16 @@
 ### 新增上线
 
 1. 按[新增动效指南](adding-an-effect.md)接入规格、接入指南和两个注册表，确认 `status` 为 `live`。
-2. 在[动效评级](effect-product-review.md)补一行现行评级，分配下一个固定档案号，并让名称链接指向新动效的 `spec.ts`。
+2. 在[动效评级](effect-product-review.md)的 `review:rows` 区域复制一行，分配下一个固定档案号，改成新动效的 `spec.ts` 链接。按表头依次填写六个 1–5 分的整数、典型场景和中英文评语。评语用 `<br>` 分隔，单元格内避免竖线。等级、总分和参数数量会自动重算。
 3. 在仓库根目录运行 `npm run docs:effects --workspace @feelcurve/web`，然后运行类型检查和 Web 测试。
+
+### 调整评级
+
+- 先核对卡片和详情页的操作记录。制作和视觉满分要有对应的操作和画面证据。评语与实际表现不符时，同步复核分数和双语评语。
+- 对照[六维标准](effect-product-review.md#怎么读分数)和调参面板，先记录能调出什么差别、哪些场景合适，再填写评分。影响关键操作的问题要注明触发条件，按制作精良度的上限评分。只改评级不会改变公开目录或实测状态。
+- 运行 `npm run docs:effects --workspace @feelcurve/web` 重算等级、组内次序、分布和离线版数据。复评后检查正文中的三个示例是否仍适用。
+- [本轮升级](effect-product-review.md#本轮升级)表保留改版当时的分数。离线页从表中 `#rNNN` 链接和初评列读取原 D 级分数。按 slug 存储的 `frames` 依次放旧版、起始和动作中的 WebP，`shots` 放结果图。更换演示画面时保留旧版对照。
+- 离线页的 `#shots` 保存各 slug 对应的 WebP 截图，值为不含前缀的 Base64 字符串。新增或替换截图时只改该项。暂无截图时保留文字和分数。不要直接改 `review:data` 生成区。
 
 ### 重排顺序
 
@@ -53,4 +62,4 @@ npm run typecheck --workspace @feelcurve/web
 npm test --workspace @feelcurve/web
 ```
 
-`docs:effects:check` 不写文件，发现索引、README 目录或验收表和源文件不一致时返回非零状态。Web 测试中的 `tests/effect-docs.test.ts` 还会核对目录顺序、固定档案号唯一性、分组链接和验收批量。生成块失效时先运行 `docs:effects`，不要手改 `effect-index.md` 或两个文件里的生成区块。
+`docs:effects:check` 只检查差异，发现评级汇总、离线数据、索引、README 目录或验收表与源文件不一致时返回非零状态。Web 测试还会核对评分边界、目录顺序、固定档案号唯一性、分组链接和验收批量。生成区有差异时先运行 `docs:effects`，不要手改 `effect-index.md` 或自动汇总字段。

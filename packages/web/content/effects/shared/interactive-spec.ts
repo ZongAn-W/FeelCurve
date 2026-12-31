@@ -7,7 +7,7 @@ type Interaction = Pick<
   "slug" | "category" | "name" | "tagline" | "tags" | "description"
 > & {
   component: string;
-  params: [NumberParam, NumberParam];
+  params: [NumberParam, NumberParam, ...NumberParam[]];
   geometry: Localized;
   boundary: Localized;
   input: keyof typeof access;

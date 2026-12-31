@@ -3,12 +3,14 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { livePromptModules } from "../content/effects/prompt-modules";
 import { verificationSmokeChecks } from "../content/effects/verification-smoke";
+import { buildReview } from "../scripts/effect-review";
 import { effectGroups, getEffectGroup } from "./effect-catalog";
 import { effectGuide } from "./effect-guide";
 import { SITE_URL } from "./site-info";
 
 const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 const REVIEW_FILE = "docs/effects/effect-product-review.md";
+const REVIEW_PAGE = "docs/effects/effect-product-review.html";
 const INDEX_FILE = "docs/effects/effect-index.md";
 const README_FILE = "README.md";
 const VERIFICATION_FILE = "docs/operations/verification.md";
@@ -174,7 +176,10 @@ function replaceBlock(source: string, startMarker: string, endMarker: string, bo
 export function buildEffectDocs(): EffectDocOutput[] {
   const readme = readRootFile(README_FILE);
   const verification = readRootFile(VERIFICATION_FILE);
+  const review = buildReview(readRootFile(REVIEW_FILE), readRootFile(REVIEW_PAGE));
   return [
+    { file: REVIEW_FILE, content: review.markdown },
+    { file: REVIEW_PAGE, content: review.page },
     { file: INDEX_FILE, content: renderEffectIndex() },
     {
       file: README_FILE,

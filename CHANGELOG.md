@@ -4,6 +4,18 @@
 
 发布前把改动写在“未发布”下；发布成功后写日期。纯内部重构可以只记一行。发布与回退流程见[发布流程](docs/operations/release.md)。
 
+## 未发布
+
+### 13 项动效升级
+
+- [逐项对照原 D 级动效](docs/effects/effect-product-review.md#本轮升级)。甘特排期图支持拖动改期和取消，双栏移选器补全跨栏轨迹，空档案引导增加翻盖与照片展开。每项有 4 或 5 个可调参数，保留原有参数键和预设 ID。无需数据库迁移。
+- [离线评级页](docs/effects/effect-product-review.html#upgraded)可对照旧版和新版的三个关键帧。沿用 V2 标准复评，2 项升至 A，11 项升至 B。Edge 桌面与模拟触屏检查覆盖卡片、详情、深浅主题、减少动态效果和调参预设。Web 生产构建通过。
+
+### 动效评级
+
+- [动效评级 V2](docs/effects/effect-product-review.md)按六个维度重评 201 项，增加 S 级，保留 [V1 存档](docs/effects/effect-product-review-v1.md)。[离线截图版](docs/effects/effect-product-review.html)支持中英文切换和参数检索。文档命令自动重算等级并同步两版数据。公开目录、接口和数据库不变。
+- 文档一致性检查、Web 类型检查、173 项 Web 测试和 52 项 API 测试通过。本地 Edge 检查了离线页的截图、筛选、排序和双语布局。
+
 ## 2026-12-31
 
 ### 动效目录与使用指南

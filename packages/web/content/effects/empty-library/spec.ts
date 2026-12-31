@@ -9,21 +9,24 @@ export const { spec: emptyLibrarySpec, instructions } = interactiveSpec({
   input: "button",
   name: { zh: "空档案引导", en: "Empty Library" },
   tagline: {
-    zh: "载入示例，空文件夹展开成两份档案",
-    en: "Load samples to unfold an empty folder into two records",
+    zh: "载入示例让文件夹翻开，两张照片依次展开",
+    en: "Load samples to open the folder and fan out two photos",
   },
   description: {
-    zh: "适用于空白项目和示例导入。在空状态和两份示例间切换，保留同一操作入口。",
-    en: "Use this for empty projects and sample imports. Toggle between empty and two samples while retaining the action control.",
+    zh: "新建资料库时，文件夹翻开露出两张示例照片。清空后照片依次滑回，封面合上。",
+    en: "Open a folder to fan out two sample photos in a new library. Clear it to slide both photos back under the cover.",
   },
   tags: ["layout", "archive", "empty"],
   params: [
     slider("travel", "移动距离", "Travel", "px", 6, 30, 2, defaults.travel),
     slider("duration", "动画时长", "Duration", "ms", 100, 1200, 20, defaults.duration),
+    slider("angle", "文件展开角度", "Fan angle", "°", 4, 24, 2, defaults.angle),
+    slider("stagger", "文件间隔", "File delay", "ms", 0, 180, 10, defaults.stagger),
+    slider("fold", "封面翻角", "Cover tilt", "°", 10, 60, 5, defaults.fold),
   ],
   geometry: {
-    zh: "在空状态和两份示例间切换，保留同一操作入口。",
-    en: "Toggle between empty and two samples while retaining the action control.",
+    zh: "封面沿底边翻转 fold 度。两张照片从夹内沿相反方向展开，travel 控制行程，angle 控制角度，stagger 控制间隔。清空时倒序收回，保留按钮焦点。",
+    en: "Tilt the cover by fold degrees around its lower edge. Fan two photos out from inside the folder in opposite directions using travel, angle, and stagger. Reverse the order on clear and keep button focus.",
   },
   boundary: {
     zh: "载入再清空后条数从 2 回到 0。",

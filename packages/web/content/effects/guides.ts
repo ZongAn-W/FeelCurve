@@ -53,7 +53,7 @@ export const guides: Record<string, EffectGuide> = {
     ],
     related: [
       link("time-adjuster", "点按箭头，时分数字分别滚动。", "Tap an arrow to roll hours or minutes independently."),
-      link("gantt-schedule", "选择任务条，条形展开并显示起止日期。", "Pick a task bar to emphasize it and read its dates."),
+      link("gantt-schedule", "拖动任务条或点左右箭头改期，原位置留下淡影。", "Drag a task or use the arrows to shift dates and compare its previous slot."),
     ],
   },
   "time-adjuster": {
@@ -92,7 +92,7 @@ export const guides: Record<string, EffectGuide> = {
       copy("拖入文件或点按添加示例，文件名浮入列表。", "Drop a file or tap to add a sample and reveal its name."),
     ],
     related: [
-      link("empty-library", "载入示例，空文件夹展开成两份档案。", "Load samples to unfold an empty folder into two records."),
+      link("empty-library", "载入示例让文件夹翻开，两张照片依次展开。", "Load samples to open the folder and fan out two photos."),
       link("split-save", "点主键保存，展开箭头选择另存方式。", "Save directly or open the arrow menu for other options."),
     ],
   },
@@ -108,12 +108,12 @@ export const guides: Record<string, EffectGuide> = {
     param: "size",
     tip: copy("把标记直径从 10px 调到 24px，对比两次操作的变化。", "Compare the same action with marker diameter set to 10px and 24px."),
     notes: [
-      copy("用同一个索引更新状态色和处理建议。", "Use one index for the status color and the suggested action."),
-      copy("点选徽标，状态点和下一步提示一起切换。", "Choose a badge to change the dot and next action."),
+      copy("三段轨道共用一个标记。按 size 设置图标大小，移动时抬升 lift 像素，用 spread 调节外圈，按阶段同步颜色、图标和建议。", "Move one marker along three stops. Size the icon with size, raise it by lift pixels, and set the halo with spread. Update the color, icon, and next action together."),
+      copy("切换审核状态，标记沿进度线跳到下一步。", "Choose a review stage to move its marker along the track."),
     ],
     related: [
       link("event-timeline", "点时间节点，进度线延伸到对应记录。", "Pick a time to extend the line to that event."),
-      link("gantt-schedule", "选择任务条，条形展开并显示起止日期。", "Pick a task bar to emphasize it and read its dates."),
+      link("gantt-schedule", "拖动任务条或点左右箭头改期，原位置留下淡影。", "Drag a task or use the arrows to shift dates and compare its previous slot."),
     ],
   },
   "sortable-table": {
@@ -133,7 +133,7 @@ export const guides: Record<string, EffectGuide> = {
     ],
     related: [
       link("period-bars", "切换周期，柱高和合计一起更新。", "Switch periods to resize the bars and update the total."),
-      link("uptime-history", "切换设备，再点日期柱查看在线率。", "Switch devices and select a daily bar to inspect uptime."),
+      link("uptime-history", "切换设备查看七日在线率，点柱子核对告警。", "Switch devices and select a day to check uptime alerts."),
     ],
   },
   "folder-tree": {
@@ -172,7 +172,7 @@ export const guides: Record<string, EffectGuide> = {
       copy("拖动分隔线，左右两栏同步伸缩。", "Drag the divider to resize both panes."),
     ],
     related: [
-      link("revision-diff", "切换对比方式，删改文字从行内排到两侧。", "Switch views to move inline edits into separate columns."),
+      link("revision-diff", "切换布局，看原句里的两处改动分到左右两栏。", "Switch layouts to move inline edits into before and after columns."),
       link("view-flip", "点翻面键，内容在列表和网格之间换位。", "Flip the control to rearrange a list into a grid."),
     ],
   },
@@ -188,8 +188,8 @@ export const guides: Record<string, EffectGuide> = {
     param: "travel",
     tip: copy("把移动距离从 6px 调到 30px，对比两次操作的变化。", "Compare the same action with travel set to 6px and 30px."),
     notes: [
-      copy("只接收修饰键搭配字母，忽略自动重复。", "Accept a modified letter and ignore key repeats."),
-      copy("聚焦录制框，按下组合键让键帽依次出现。", "Focus the recorder and press a chord to reveal keycaps."),
+      copy("只在录制按钮聚焦且已开始录制时接收修饰键加字母。按按下顺序显示键帽，按 stagger 错开，倾斜 tilt 度并落下 travel 像素。忽略重复，失焦或 Escape 保留旧组合。", "Only capture modifiers plus a letter while the focused button is recording. Render keys in press order with stagger delays, tilt degrees of rotation, and travel pixels of drop. Ignore repeats and keep the previous chord on blur or Escape."),
+      copy("点录制后按组合键，或点试按查看键帽落下。", "Record a shortcut or tap Try to see the keys land."),
     ],
     related: [
       link("command-palette", "输入关键词筛选命令，用方向键移动高亮并回车执行。", "Filter commands and use arrow keys and Enter to run one."),
@@ -232,7 +232,7 @@ export const guides: Record<string, EffectGuide> = {
       copy("切换周期，柱高和合计一起更新。", "Switch periods to resize the bars and update the total."),
     ],
     related: [
-      link("uptime-history", "切换设备，再点日期柱查看在线率。", "Switch devices and select a daily bar to inspect uptime."),
+      link("uptime-history", "切换设备查看七日在线率，点柱子核对告警。", "Switch devices and select a day to check uptime alerts."),
       link("radar-profile", "切换样本，四个顶点沿各自的轴移动。", "Change samples to move four vertices along their axes."),
     ],
   },
@@ -252,7 +252,7 @@ export const guides: Record<string, EffectGuide> = {
       copy("输入关键词筛选命令，用方向键移动高亮并回车执行。", "Filter commands and use arrow keys and Enter to run one."),
     ],
     related: [
-      link("shortcut-recorder", "聚焦录制框，按下组合键让键帽依次出现。", "Focus the recorder and press a chord to reveal keycaps."),
+      link("shortcut-recorder", "点录制后按组合键，或点试按查看键帽落下。", "Record a shortcut or tap Try to see the keys land."),
       link("highlight-search", "输入关键词，匹配文字逐处亮起。", "Type a query to illuminate matching phrases."),
     ],
   },
@@ -288,8 +288,8 @@ export const guides: Record<string, EffectGuide> = {
     param: "gap",
     tip: copy("把栏间距从 4px 调到 20px，对比两次操作的变化。", "Compare the same action with column gap set to 4px and 20px."),
     notes: [
-      copy("保留删除线和新增标记，切换时只改变排布。", "Keep deletion and insertion marks while changing the layout."),
-      copy("切换对比方式，删改文字从行内排到两侧。", "Switch views to move inline edits into separate columns."),
+      copy("行内显示完整句子，切换时保留同一对 del 和 ins 元素，移到间距为 gap 的原文和修订栏。用 shift 调整纵向位置，用 stagger 错开两处改动。", "Keep the same del and ins nodes as the sentence splits into before and after columns separated by gap. Use shift for the vertical offset and stagger for the delay between edits."),
+      copy("切换布局，看原句里的两处改动分到左右两栏。", "Switch layouts to move inline edits into before and after columns."),
     ],
     related: [
       link("split-resizer", "拖动分隔线，左右两栏同步伸缩。", "Drag the divider to resize both panes."),
@@ -308,8 +308,8 @@ export const guides: Record<string, EffectGuide> = {
     param: "radius",
     tip: copy("把圆角半径从 2px 调到 14px，对比两次操作的变化。", "Compare the same action with corner radius set to 2px and 14px."),
     notes: [
-      copy("把五天等分为五列，宽度按含首尾的天数计算。", "Use five equal columns and include both endpoints in the width."),
-      copy("选择任务条，条形展开并显示起止日期。", "Pick a task bar to emphasize it and read its dates."),
+      copy("五天等宽，三项任务初始为 1–2、2–4、4–5 日。按整天拖动或用方向键平移，保持工期，取消拖动恢复原位。radius 控制圆角，lift 控制抬升，trail 控制上次位置的透明度。", "Start tasks on days 1–2, 2–4, and 4–5 of five equal columns. Drag or use arrows to shift by whole days. Preserve length and roll back canceled drags. Set rounding with radius, lift the selection by lift, and use trail for the old slot’s opacity."),
+      copy("拖动任务条或点左右箭头改期，原位置留下淡影。", "Drag a task or use the arrows to shift dates and compare its previous slot."),
     ],
     related: [
       link("event-timeline", "点时间节点，进度线延伸到对应记录。", "Pick a time to extend the line to that event."),
@@ -353,7 +353,7 @@ export const guides: Record<string, EffectGuide> = {
     ],
     related: [
       link("period-bars", "切换周期，柱高和合计一起更新。", "Switch periods to resize the bars and update the total."),
-      link("uptime-history", "切换设备，再点日期柱查看在线率。", "Switch devices and select a daily bar to inspect uptime."),
+      link("uptime-history", "切换设备查看七日在线率，点柱子核对告警。", "Switch devices and select a day to check uptime alerts."),
     ],
   },
   "waveform-seek": {
@@ -372,7 +372,7 @@ export const guides: Record<string, EffectGuide> = {
       copy("点播放让波形逐段亮起，拖动可跳转。", "Play to light the waveform in sequence or drag to seek."),
     ],
     related: [
-      link("mute-memory", "调节音量后静音，再点恢复上次音量。", "Set the volume, mute it, and tap again to restore it."),
+      link("mute-memory", "静音时保留音量位置，点恢复让声波重新展开。", "Mute to keep a volume marker and restore to expand the waveform."),
       link("decibel-meter", "拖动增益，指针摆入红区后亮起峰值灯。", "Slide the gain to swing the needle and light the peak warning."),
     ],
   },
@@ -392,8 +392,8 @@ export const guides: Record<string, EffectGuide> = {
       copy("展开选单，勾选多项让汇总数字更新。", "Open the list and check several items to update the count."),
     ],
     related: [
-      link("transfer-list", "选中条目并点箭头，条目移到另一栏。", "Select rows and use the arrow to move them across."),
-      link("permission-matrix", "逐格勾选或整列切换，统计数字同步变化。", "Toggle a cell or an entire column to update the total."),
+      link("transfer-list", "选中成员后点箭头，沿弧线移入另一栏。", "Select members and use an arrow to move them along an arc."),
+      link("permission-matrix", "点列名批量切换权限，或逐格勾选。", "Toggle a permission column or change one cell at a time."),
     ],
   },
   "event-timeline": {
@@ -412,7 +412,7 @@ export const guides: Record<string, EffectGuide> = {
       copy("点时间节点，进度线延伸到对应记录。", "Pick a time to extend the line to that event."),
     ],
     related: [
-      link("gantt-schedule", "选择任务条，条形展开并显示起止日期。", "Pick a task bar to emphasize it and read its dates."),
+      link("gantt-schedule", "拖动任务条或点左右箭头改期，原位置留下淡影。", "Drag a task or use the arrows to shift dates and compare its previous slot."),
       link("time-adjuster", "点按箭头，时分数字分别滚动。", "Tap an arrow to roll hours or minutes independently."),
     ],
   },
@@ -428,8 +428,8 @@ export const guides: Record<string, EffectGuide> = {
     param: "height",
     tip: copy("把柱高上限从 42px 调到 80px，对比两次操作的变化。", "Compare the same action with maximum height set to 42px and 80px."),
     notes: [
-      copy("按在线率缩放七根柱，切换设备时保留日期索引。", "Scale seven bars by uptime and retain the day index across devices."),
-      copy("切换设备，再点日期柱查看在线率。", "Switch devices and select a daily bar to inspect uptime."),
+      copy("七根柱以 height 为满高，按 stagger 逐日过渡。虚线标出 threshold，低于阈值的日期变色并显示告警文字。切换设备保留日期。", "Scale seven bars to height and stagger daily transitions by stagger. Draw a dashed line at threshold. Mark lower values with color and alert text. Keep the day when switching devices."),
+      copy("切换设备查看七日在线率，点柱子核对告警。", "Switch devices and select a day to check uptime alerts."),
     ],
     related: [
       link("period-bars", "切换周期，柱高和合计一起更新。", "Switch periods to resize the bars and update the total."),
@@ -448,8 +448,8 @@ export const guides: Record<string, EffectGuide> = {
     param: "size",
     tip: copy("把标记直径从 10px 调到 24px，对比两次操作的变化。", "Compare the same action with marker diameter set to 10px and 24px."),
     notes: [
-      copy("取整后限制在 1 至 12 页，按页码计算位置。", "Clamp whole pages to 1 through 12 and position the marker by page."),
-      copy("输入页码并确认，页标滑到新位置。", "Enter a page number to slide the marker into place."),
+      copy("页码取整后限制在 1 至 12，用 size 设置页标大小，落在对应刻度中心。根据新旧页码决定方向，缩略图从 travel 像素外带着 tilt 度转入。", "Truncate and clamp the page to 1–12. Center the size marker on its tick. Use page direction to slide the thumbnail by travel pixels and rotate it by tilt degrees."),
+      copy("点刻度或输入页码，缩略图按翻页方向滑入。", "Select a tick or enter a page to slide in the matching thumbnail."),
     ],
     related: [
       link("folding-breadcrumb", "点开省略号，选择上级目录让路径缩短。", "Expand the hidden path and choose a parent to shorten it."),
@@ -468,12 +468,12 @@ export const guides: Record<string, EffectGuide> = {
     param: "gap",
     tip: copy("把栏间距从 4px 调到 20px，对比两次操作的变化。", "Compare the same action with column gap set to 4px and 20px."),
     notes: [
-      copy("按编号分配左右归属，移动完成后清除勾选。", "Track the side by ID and clear checks after each transfer."),
-      copy("选中条目并点箭头，条目移到另一栏。", "Select rows and use the arrow to move them across."),
+      copy("用稳定 ID 保持成员节点，按 gap 留出栏距。按 stagger 逐项跨栏，途中抬高 arc 像素并倾斜 tilt 度。两侧依原序补位，移动后清除勾选。", "Keep stable member nodes and separate columns with gap. Stagger transfers by stagger, lifting each member by arc pixels and rotating by tilt degrees at the midpoint. Reflow both lists in original order and clear selection."),
+      copy("选中成员后点箭头，沿弧线移入另一栏。", "Select members and use an arrow to move them along an arc."),
     ],
     related: [
       link("multi-select-menu", "展开选单，勾选多项让汇总数字更新。", "Open the list and check several items to update the count."),
-      link("permission-matrix", "逐格勾选或整列切换，统计数字同步变化。", "Toggle a cell or an entire column to update the total."),
+      link("permission-matrix", "点列名批量切换权限，或逐格勾选。", "Toggle a permission column or change one cell at a time."),
     ],
   },
   "gallery-lightbox": {
@@ -508,8 +508,8 @@ export const guides: Record<string, EffectGuide> = {
     param: "thickness",
     tip: copy("把线条粗细从 1px 调到 5px，对比两次操作的变化。", "Compare the same action with line width set to 1px and 5px."),
     notes: [
-      copy("将每档计数除以总数，其他档位降低透明度。", "Divide each count by the total and dim the other rows."),
-      copy("点一档星级突出对应条形，再点恢复总览。", "Select a rating to emphasize its bar and tap again for totals."),
+      copy("五档分别有 10、5、3、1、1 条评论。条宽按实际比例绘制，thickness 调整基础线宽，选中增加 emphasis 像素。从 lift 像素外滑入对应评论，取消后显示总数。", "Use counts of 10, 5, 3, 1, and 1. Set bar width by share and base weight with thickness. Add emphasis pixels to the selected bar. Slide a matching review in by lift pixels and restore the total on deselection."),
+      copy("点星级筛选评论预览，再点恢复总览。", "Select a star rating to preview a matching review or tap again to reset."),
     ],
     related: [
       link("period-bars", "切换周期，柱高和合计一起更新。", "Switch periods to resize the bars and update the total."),
@@ -533,7 +533,7 @@ export const guides: Record<string, EffectGuide> = {
     ],
     related: [
       link("reply-thread", "展开子回复，再输入文字把回复挂到原文下。", "Expand a thread and add a reply beneath its parent."),
-      link("permission-matrix", "逐格勾选或整列切换，统计数字同步变化。", "Toggle a cell or an entire column to update the total."),
+      link("permission-matrix", "点列名批量切换权限，或逐格勾选。", "Toggle a permission column or change one cell at a time."),
     ],
   },
   "reply-thread": {
@@ -568,12 +568,12 @@ export const guides: Record<string, EffectGuide> = {
     param: "lift",
     tip: copy("把上浮距离从 4px 调到 16px，对比两次操作的变化。", "Compare the same action with lift set to 4px and 16px."),
     notes: [
-      copy("以正在编辑的一侧为准，按每英寸 2.54 厘米换算。", "Use the edited side as input with 2.54 centimeters per inch."),
-      copy("编辑任一侧长度，另一侧的结果随之跳动。", "Edit either length to animate the converted result."),
+      copy("保留输入原文，按 1 英寸等于 2.54 厘米即时换算，结果最多保留 precision 位小数。标尺只显示 0 至 30 厘米，超出后停在端点。停笔 pause 毫秒后仅抬升结果一侧，lift 控制幅度。", "Keep the typed value and convert immediately at 2.54 cm per inch with at most precision decimal places. Clamp only the ruler to 0–30 cm. After the configured pause, lift only the result by the configured amplitude."),
+      copy("编辑厘米或英寸，刻度跟随长度，停笔后提示换算结果。", "Edit centimeters or inches to move the ruler and highlight the result after typing."),
     ],
     related: [
       link("time-adjuster", "点按箭头，时分数字分别滚动。", "Tap an arrow to roll hours or minutes independently."),
-      link("page-jump", "输入页码并确认，页标滑到新位置。", "Enter a page number to slide the marker into place."),
+      link("page-jump", "点刻度或输入页码，缩略图按翻页方向滑入。", "Select a tick or enter a page to slide in the matching thumbnail."),
     ],
   },
   "multi-step-form": {
@@ -608,12 +608,12 @@ export const guides: Record<string, EffectGuide> = {
     param: "size",
     tip: copy("把标记直径从 10px 调到 24px，对比两次操作的变化。", "Compare the same action with marker diameter set to 10px and 24px."),
     notes: [
-      copy("用二乘二布尔矩阵模拟权限，整列全选时再点清空。", "Model access with a two-by-two boolean grid and clear a full column on repeat."),
-      copy("逐格勾选或整列切换，统计数字同步变化。", "Toggle a cell or an entire column to update the total."),
+      copy("保留两行两列，列头区分未选、部分和全部。整列操作时依次描出勾号，撤销时反向收回。size 控制标记大小，stagger 控制行间延迟，burst 决定波纹能扩散多远。", "Keep two roles and two permissions. Distinguish empty, mixed, and full columns. Draw checks in order and clear in reverse. Use size for the marks, stagger for row delay, and burst for ripple radius."),
+      copy("点列名批量切换权限，或逐格勾选。", "Toggle a permission column or change one cell at a time."),
     ],
     related: [
       link("multi-select-menu", "展开选单，勾选多项让汇总数字更新。", "Open the list and check several items to update the count."),
-      link("transfer-list", "选中条目并点箭头，条目移到另一栏。", "Select rows and use the arrow to move them across."),
+      link("transfer-list", "选中成员后点箭头，沿弧线移入另一栏。", "Select members and use an arrow to move them along an arc."),
     ],
   },
   "storage-quota": {
@@ -632,7 +632,7 @@ export const guides: Record<string, EffectGuide> = {
       copy("点容量图例，对应色段抬起并显示占用。", "Pick a legend item to lift its segment and show usage."),
     ],
     related: [
-      link("rating-distribution", "点一档星级突出对应条形，再点恢复总览。", "Select a rating to emphasize its bar and tap again for totals."),
+      link("rating-distribution", "点星级筛选评论预览，再点恢复总览。", "Select a star rating to preview a matching review or tap again to reset."),
       link("period-bars", "切换周期，柱高和合计一起更新。", "Switch periods to resize the bars and update the total."),
     ],
   },
@@ -653,7 +653,7 @@ export const guides: Record<string, EffectGuide> = {
     ],
     related: [
       link("command-palette", "输入关键词筛选命令，用方向键移动高亮并回车执行。", "Filter commands and use arrow keys and Enter to run one."),
-      link("revision-diff", "切换对比方式，删改文字从行内排到两侧。", "Switch views to move inline edits into separate columns."),
+      link("revision-diff", "切换布局，看原句里的两处改动分到左右两栏。", "Switch layouts to move inline edits into before and after columns."),
     ],
   },
   "empty-library": {
@@ -668,8 +668,8 @@ export const guides: Record<string, EffectGuide> = {
     param: "travel",
     tip: copy("把移动距离从 6px 调到 30px，对比两次操作的变化。", "Compare the same action with travel set to 6px and 30px."),
     notes: [
-      copy("在空状态和两份示例间切换，保留同一操作入口。", "Toggle between empty and two samples while retaining the action control."),
-      copy("载入示例，空文件夹展开成两份档案。", "Load samples to unfold an empty folder into two records."),
+      copy("封面沿底边翻转 fold 度。两张照片从夹内沿相反方向展开，travel 控制行程，angle 控制角度，stagger 控制间隔。清空时倒序收回，保留按钮焦点。", "Tilt the cover by fold degrees around its lower edge. Fan two photos out from inside the folder in opposite directions using travel, angle, and stagger. Reverse the order on clear and keep button focus."),
+      copy("载入示例让文件夹翻开，两张照片依次展开。", "Load samples to open the folder and fan out two photos."),
     ],
     related: [
       link("file-dropzone", "拖入文件或点按添加示例，文件名浮入列表。", "Drop a file or tap to add a sample and reveal its name."),
@@ -844,12 +844,12 @@ export const guides: Record<string, EffectGuide> = {
       copy("平板端教室广播控制应用的音量开关，老师取消静音后回到之前的音量，波纹随当前音量变化，避免突然响声吓到学生。", "In a tablet classroom broadcast control app, the teacher unmutes to the earlier volume with waves matching the audible level so students are not startled."),
       copy("冥想小程序的背景音控制，用户静音后再次点按恢复原音量，声波随有效音量伸缩，适合睡前播放白噪音。", "In a meditation mini program, unmuting restores the previous background sound level and waves scale with the audible volume for bedtime white noise."),
     ],
-    limit: copy("设为 60% 后静音再恢复仍为 60%。", "Muting and restoring 60% returns to 60%."),
+    limit: copy("设为 60% 后静音，轨道保留 60% 的位置，恢复时回到 60%。", "Muting and restoring 60% returns to 60%."),
     param: "thickness",
     tip: copy("把线条粗细从 1px 调到 5px，对比两次操作的变化。", "Compare the same action with line width set to 1px and 5px."),
     notes: [
-      copy("独立保存静音标记和音量，按有效音量显示波纹。", "Keep mute separate from volume and scale waves by audible level."),
-      copy("调节音量后静音，再点恢复上次音量。", "Set the volume, mute it, and tap again to restore it."),
+      copy("分开记录音量与静音。thickness 控制扬声器线宽，amplitude 控制波形高度，stagger 决定各段声波何时展开。静音保留亮度为 memory 的轨道和原位置，显示恢复值。拖动解除静音。", "Keep volume and mute separate. Use thickness for speaker strokes, amplitude for waveform height, and stagger for wave delays. While muted retain the track at memory percent opacity and show the restore level. Adjusting the volume unmutes it."),
+      copy("静音时保留音量位置，点恢复让声波重新展开。", "Mute to keep a volume marker and restore to expand the waveform."),
     ],
     related: [
       link("decibel-meter", "拖动增益，指针摆入红区后亮起峰值灯。", "Slide the gain to swing the needle and light the peak warning."),
@@ -872,7 +872,7 @@ export const guides: Record<string, EffectGuide> = {
       copy("拖动增益，指针摆入红区后亮起峰值灯。", "Slide the gain to swing the needle and light the peak warning."),
     ],
     related: [
-      link("mute-memory", "调节音量后静音，再点恢复上次音量。", "Set the volume, mute it, and tap again to restore it."),
+      link("mute-memory", "静音时保留音量位置，点恢复让声波重新展开。", "Mute to keep a volume marker and restore to expand the waveform."),
       link("waveform-seek", "点播放让波形逐段亮起，拖动可跳转。", "Play to light the waveform in sequence or drag to seek."),
     ],
   },
@@ -1788,7 +1788,7 @@ export const guides: Record<string, EffectGuide> = {
     param: "duration",
     tip: copy("调短时长，连续操作两次，观察过渡能否在下一次操作前结束。", "Shorten the duration and try two quick presses to see whether the transition finishes between them."),
     notes: [
-      copy("图标旋转 angle 度，等宽字符在原位置交叉淡化。", "Rotate the icon by angle and crossfade monospaced characters in place."),
+      copy("仅用 Lake4826 作示例。斜线旋转 angle 度，字符按 stagger 间隔升起 rise 像素，timeout 秒后反向遮住。失焦或按 Escape 重新隐藏，隐藏时读屏只读状态。", "Use only the sample Lake4826. Rotate the slash by angle and raise each character by rise pixels at stagger intervals. Mask in reverse after timeout seconds. Hide on blur or Escape and announce only the status when masked."),
       copy("把操作绑定在原生按钮上，保留焦点环和空格键操作。", "Use native buttons and preserve focus rings and Space activation."),
     ],
     related: [

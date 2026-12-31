@@ -1,59 +1,109 @@
 "use client";
-import { useState } from "react";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
-import { row } from "./interaction-tools";
-import { Key, box, tint } from "./control-parts";
+import { useState } from "react";
+import { surface, Action, hint, inset, orange, spreadRow, ease } from "./motion-controls";
 
+const counts = [10, 5, 3, 1, 1];
+const reviews = [
+  ["开箱就能用", "Great out of the box"],
+  ["轻便，配色也好看", "Light and well designed"],
+  ["手感不错，稍微偏大", "Good feel, a little large"],
+  ["接口不太贴合", "The port feels loose"],
+  ["收到时有破损", "Arrived damaged"],
+];
 export function RatingDistribution({
   zh,
   thickness,
   duration,
+  emphasis = 4,
+  lift = 12,
 }: {
   zh: boolean;
   thickness: number;
   duration: number;
+  emphasis?: number;
+  lift?: number;
 }) {
   const ms = useReducedMotion() ? 0 : duration;
+
   const [n, set] = useState(-1);
-  const data = [10, 5, 3, 1, 1];
   return (
-    <div style={{ ...box, gap: 0 }}>
-      <output>
-        {n < 0 ? (zh ? "共 20 条" : "20 reviews") : data[n] + " · " + data[n] * 5 + "%"}
-      </output>
-      {data.map((v, i) => (
-        <Key
+    <div style={{ ...surface, paddingBlock: 10 }}>
+      <div style={spreadRow}>
+        <strong style={{ fontSize: 20 }}>
+          4.1 <span style={{ color: orange, fontSize: 15 }}>★★★★☆</span>
+        </strong>
+        <output style={hint}>
+          {n < 0
+            ? zh
+              ? "共 20 条"
+              : "20 reviews"
+            : counts[n] + (zh ? " 条" : " reviews") + " · " + counts[n] * 5 + "%"}
+        </output>
+      </div>
+      {counts.map((v, i) => (
+        <Action
           key={i}
-          aria-pressed={n === i}
           onClick={() => set(n === i ? -1 : i)}
+          aria-pressed={n === i}
+          aria-label={5 - i + (zh ? " 星，" : " stars, ") + v + (zh ? " 条" : " reviews")}
           style={{
-            ...row,
-            width: "96%",
-            minHeight: 26,
-            padding: 1,
+            ...spreadRow,
             background: "transparent",
-            color: "inherit",
-            opacity: n === -1 || n === i ? 1 : 0.55,
-            transition: "opacity " + ms + "ms",
+            padding: "0 2px",
+            width: "100%",
+            minHeight: 26,
+            opacity: n < 0 || n === i ? 1 : 0.62,
+            transition: `opacity ${ms}ms`,
           }}
         >
-          {5 - i} ★
-          <span style={{ width: "64%", height: thickness + 4, borderRadius: 6, background: tint }}>
+          <span>
+            {5 - i} <span style={{ color: orange }}>★</span>
+          </span>
+          <span style={{ flex: 1, background: inset, borderRadius: 12, height: thickness + 4 }}>
             <span
               style={{
                 display: "block",
                 height: "100%",
+                borderRadius: 12,
+                background: "linear-gradient(90deg,#e87822,#fabb39)",
                 width: v * 5 + "%",
-                background: "#db842c",
-                borderRadius: 6,
-                transform: n === i ? "scaleY(1.5)" : "none",
-                transition: "transform " + ms + "ms",
+                transform: `scaleY(${n === i ? 1 + emphasis / (thickness + 4) : 1})`,
+                transition: `transform ${ms}ms ${ease}`,
               }}
             />
           </span>
-          <span style={{ width: 22 }}>{v}</span>
-        </Key>
+          <span style={{ width: 20, textAlign: "right" }}>{v}</span>
+        </Action>
       ))}
+      <div
+        aria-live="polite"
+        style={{
+          marginTop: 4,
+          overflow: "hidden",
+          background: inset,
+          borderRadius: 9,
+          padding: "6px 10px",
+          fontSize: 12,
+        }}
+      >
+        <div
+          key={n}
+          style={
+            {
+              animation: ms ? `fc-review ${ms}ms ${ease}` : "none",
+              "--travel": lift + "px",
+            } as React.CSSProperties
+          }
+        >
+          {n < 0
+            ? zh
+              ? "选择星级查看评论"
+              : "Choose a rating to preview a review"
+            : `${5 - n} ★　${reviews[n][zh ? 0 : 1]}`}
+        </div>
+      </div>
+      <style>{"@keyframes fc-review{from{opacity:.2;transform:translateX(var(--travel))}}"}</style>
     </div>
   );
 }

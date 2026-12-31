@@ -14,6 +14,8 @@ export const RatingDistributionDemo: EffectModule["Demo"] = ({ params, locale, c
       zh={locale === "zh"}
       thickness={readNumber(params, "thickness", defaults.thickness)}
       duration={readNumber(params, "duration", defaults.duration)}
+      emphasis={readNumber(params, "emphasis", defaults.emphasis)}
+      lift={readNumber(params, "lift", defaults.lift)}
     />
   </div>
 );

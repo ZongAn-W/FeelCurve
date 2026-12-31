@@ -183,6 +183,17 @@ async function exercise(page, slug, card) {
         before,
       );
       assert.ok(changed, "no visible response");
+      if (slug === "password-visibility") {
+        assert.equal(await button.evaluate(n => n.ariaPressed), "true");
+        const timer = await demo.$('[role="timer"]');
+        const initialText = await timer.evaluate(n => n.textContent);
+        await page.waitForFunction((n, text) => n.textContent !== text, { timeout: 2500 }, timer, initialText);
+        assert.equal(await button.evaluate(n => n.ariaPressed), "true");
+        await button.focus();
+        await page.keyboard.press("Escape");
+        await page.waitForFunction(n => n.ariaPressed === "false", { timeout: 2000 }, button);
+        assert.equal(await demo.$(".sr-only:not(:empty)"), null);
+      }
       if (slug === "number-stepper") {
         assert.equal(await demo.$eval("output", (n) => n.textContent), "6");
         for (const [key, result] of [

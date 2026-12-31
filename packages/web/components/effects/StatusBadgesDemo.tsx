@@ -14,6 +14,8 @@ export const StatusBadgesDemo: EffectModule["Demo"] = ({ params, locale, compact
       zh={locale === "zh"}
       size={readNumber(params, "size", defaults.size)}
       duration={readNumber(params, "duration", defaults.duration)}
+      lift={readNumber(params, "lift", defaults.lift)}
+      spread={readNumber(params, "spread", defaults.spread)}
     />
   </div>
 );
