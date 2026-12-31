@@ -13,8 +13,8 @@ export const { spec: eventTimelineSpec, instructions } = interactiveSpec({
     en: "Pick a time to extend the line to that event",
   },
   description: {
-    zh: "适用于活动日程和发货追踪。三个等距节点对应进度 0%、50% 和 100%。",
-    en: "Use this for event schedules and shipment tracking. Map three evenly spaced events to 0%, 50%, and 100%.",
+    zh: "切换揽收、运输和送达节点，配送车沿路线移动，接近目标时显示新状态。",
+    en: "Select pickup, transit, or delivery. The van follows the route and the status appears as it arrives.",
   },
   tags: ["list", "timeline", "events"],
   params: [
@@ -22,8 +22,8 @@ export const { spec: eventTimelineSpec, instructions } = interactiveSpec({
     slider("duration", "动画时长", "Duration", "ms", 100, 1200, 20, defaults.duration),
   ],
   geometry: {
-    zh: "三个等距节点对应进度 0%、50% 和 100%。",
-    en: "Map three evenly spaced events to 0%, 50%, and 100%.",
+    zh: "三个节点等距，进度分别为 0%、50% 和 100%。配送车与进度线共用缓动，返回时车头掉转，经过 duration 的 62% 后淡入状态。",
+    en: "Place three stops at 0%, 50%, and 100%. Move the van and progress line with the same easing. Turn the van on reversal and fade in the status after 62% of duration.",
   },
   boundary: {
     zh: "从末项返回中间，线长恢复到 50%。",

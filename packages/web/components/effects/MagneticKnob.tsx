@@ -19,11 +19,11 @@ const DialTicks = memo(function DialTicks({ arc, level }: { arc: number; level: 
       {Array.from({ length: 49 }, (_, i) => (
         <path
           key={i}
-          d={i % 4 ? "M80 6v4" : "M80 4v10"}
-          strokeWidth={i % 4 ? 1 : 3}
+          d={i % 4 ? "M80 7v4" : "M80 4v11"}
+          strokeWidth={i % 4 ? 1.35 : 2.7}
           strokeLinecap="round"
           stroke={i <= level * 4 ? "var(--knob-tick)" : "currentColor"}
-          opacity={i <= level * 4 ? 1 : 0.3}
+          opacity={i <= level * 4 ? 1 : 0.27}
           transform={`rotate(${(i / 48 - 0.5) * arc} 80 80)`}
         />
       ))}
@@ -100,6 +100,7 @@ export function MagneticKnob({
       aria-valuemax={12}
       aria-valuenow={level}
       className="[--knob-tick:#f6b544] stage-light:[--knob-tick:#b45309] relative aspect-square w-full cursor-grab touch-none select-none rounded-full text-ink outline-offset-4 focus-visible:outline-2 focus-visible:outline-amber-500 active:cursor-grabbing"
+      style={{ containerType: "inline-size" }}
       onPointerDown={(event) => {
         if (!event.isPrimary || event.button !== 0 || drag.current) return;
         event.currentTarget.focus({ preventScroll: true });
@@ -149,10 +150,33 @@ export function MagneticKnob({
       <DialTicks arc={arc} level={level} />
       <div
         aria-hidden
-        className="absolute inset-[14%] rounded-full bg-[conic-gradient(from_45deg,#66707a,#252932,#515866,#171a20,#66707a)] p-1 shadow-lg stage-light:bg-[conic-gradient(from_45deg,#fff,#c3cbd6,#f8fafc,#a6afbc,#fff)] stage-light:shadow-md"
+        className="pointer-events-none absolute inset-[14%] rounded-full"
+        style={{
+          background:
+            "repeating-conic-gradient(#090b1088 0deg .7deg,#fff3 1.1deg 1.7deg,transparent 2deg 3deg),conic-gradient(from 40deg,#636976,#222530,#b1b8c0,#1c2026,#7f8793,#636976)",
+          boxShadow: "0 7px 9px #09112348,0 2px 2px #14162680,inset 0 1px 2px #fff7",
+        }}
       >
-        <div className="grid size-full place-content-center rounded-full bg-linear-to-b from-zinc-700 to-zinc-950 stage-light:from-white stage-light:to-slate-200 stage-light:text-ink text-center text-2xl font-medium text-white tabular-nums">
-          {level}
+        <div
+          className="absolute inset-[5%] rounded-full"
+          style={{
+            background:
+              "conic-gradient(from 36deg,#8d929b,#f0f1f2,#797982,#cdcecd,#656970,#edf0f3,#8d929b)",
+            boxShadow: "0 2px 4px #0d152c70",
+          }}
+        />
+        <div
+          className="absolute inset-[7%] grid place-content-center rounded-full text-center"
+          style={{
+            background:
+              "radial-gradient(circle at 32% 16%,var(--demo-panel,#464c55),var(--demo-inset,#1a1d24) 77%)",
+            boxShadow: "inset 0 1px 2px #fff7",
+          }}
+        >
+          <strong className="block font-medium leading-none tabular-nums" style={{ fontSize: "17cqw" }}>
+            {level}
+          </strong>
+          <span className="mt-1 text-xs font-semibold text-muted">{label}</span>
         </div>
         <div
           data-needle=""
@@ -162,12 +186,27 @@ export function MagneticKnob({
             transitionDuration: (preview === null ? snapMs : 0) + "ms",
           }}
         >
-          <span className="mt-1 h-[18%] w-1 rounded-full bg-amber-400 stage-light:bg-amber-600" />
+          <span
+            className="mt-[8%] h-[15%] w-[4%] rounded-full"
+            style={{
+              background: "var(--knob-tick)",
+              boxShadow: "0 0 8px #ffb74c66,0 0 0 1.5px #16171a75",
+            }}
+          />
         </div>
       </div>
-      <span aria-hidden className="absolute inset-x-0 bottom-2 text-center text-xs font-medium">
-        {label}
-      </span>
+      <div aria-hidden className="absolute inset-x-0 bottom-[5%] flex items-end justify-center gap-1">
+        {Array.from({ length: 12 }, (_, i) => (
+          <span
+            key={i}
+            className="h-[4cqw] w-[1.6cqw] rounded-full"
+            style={{
+              background: i < level ? "var(--knob-tick)" : "var(--color-faint)",
+              opacity: i < level ? 1 : 0.38,
+            }}
+          />
+        ))}
+      </div>
     </div>
   );
 }

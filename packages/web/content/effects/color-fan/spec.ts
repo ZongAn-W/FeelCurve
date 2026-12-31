@@ -14,12 +14,12 @@ export const colorFanSpec: EffectSpec = {
     en: "Pick a swatch to lift it above a fan of colors",
   },
   description: {
-    zh: "主题编辑器里可以快速比较五种品牌色。点按选色，也可以切换成扑克牌展开手牌。",
-    en: "Compare five brand colors in a theme editor. Pick a swatch or switch to playing cards and fan out the hand.",
+    zh: "横滑或点按比较五种色阶，点色号复制，点铆钉收拢或展开。也可以切换成扑克牌。",
+    en: "Swipe or tap to compare five swatches. Copy the hex code or tap the pin to fold and reopen the fan. Switch to playing cards for a different preview.",
   },
   stageHint: {
-    zh: "点按选色，或在扑克牌模式下展开与收拢手牌",
-    en: "Choose a color or tap the deck to open and close the hand",
+    zh: "横滑选色，点铆钉或手牌收放",
+    en: "Swipe to choose a color. Tap the pin or deck to fold or open it.",
   },
   tags: ["swatches", "palette", "纸扇色卡"],
   params: [

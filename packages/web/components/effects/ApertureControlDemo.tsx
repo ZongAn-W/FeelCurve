@@ -11,6 +11,7 @@ export const ApertureControlDemo: EffectModule["Demo"] = ({ params, locale, comp
     style={{ maxWidth: compact ? 268 : 320 }}
   >
     <ApertureControl
+      compact={compact}
       zh={locale === "zh"}
       angle={readNumber(params, "angle", defaults.angle)}
       duration={readNumber(params, "duration", defaults.duration)}

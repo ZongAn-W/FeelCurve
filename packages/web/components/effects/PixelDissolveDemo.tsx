@@ -6,7 +6,7 @@ export const PixelDissolveDemo: EffectModule["Demo"] = ({ params, locale, compac
   <div
     data-demo="pixel-dissolve"
     className="flex w-full justify-center text-ink text-sm"
-    style={{ maxWidth: compact ? 268 : 320 }}
+    style={{ maxWidth: compact ? 268 : 396 }}
   >
     <PixelDissolve
       zh={locale === "zh"}

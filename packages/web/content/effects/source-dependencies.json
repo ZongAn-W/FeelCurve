@@ -583,6 +583,7 @@
   },
   "components/effects/ColorFan.tsx": {
     "direct": [
+      "components/effects/usePointerPreview.ts",
       "lib/use-reduced-motion.ts"
     ],
     "indirect": [],
@@ -596,6 +597,7 @@
   },
   "components/effects/HueWheel.tsx": {
     "direct": [
+      "components/effects/ColorCode.tsx",
       "components/effects/usePointerPreview.ts",
       "lib/use-reduced-motion.ts"
     ],
@@ -610,6 +612,7 @@
   },
   "components/effects/RgbMixer.tsx": {
     "direct": [
+      "components/effects/ColorCode.tsx",
       "lib/use-reduced-motion.ts"
     ],
     "indirect": [],
@@ -1053,6 +1056,7 @@
   "components/effects/SlideToConfirm.tsx": {
     "direct": [
       "components/effects/motion-kit.tsx",
+      "components/effects/usePointerPreview.ts",
       "lib/use-reduced-motion.ts"
     ],
     "indirect": [],
@@ -1567,17 +1571,15 @@
   },
   "components/effects/PixelDissolve.tsx": {
     "direct": [
-      "components/effects/interaction-tools.ts",
+      "components/effects/studio-art.ts",
       "lib/use-reduced-motion.ts"
     ],
-    "indirect": [
-      "components/effects/motion-kit.tsx"
-    ],
+    "indirect": [],
     "packages": [
       "react"
     ],
     "alias": true,
-    "theme": true,
+    "theme": false,
     "stageLight": false,
     "localeType": false
   },
@@ -1857,12 +1859,10 @@
   },
   "components/effects/SharedElementTransition.tsx": {
     "direct": [
-      "components/effects/interaction-tools.ts",
+      "components/effects/studio-art.ts",
       "lib/use-reduced-motion.ts"
     ],
-    "indirect": [
-      "components/effects/motion-kit.tsx"
-    ],
+    "indirect": [],
     "packages": [
       "react"
     ],
@@ -2067,6 +2067,7 @@
   "components/effects/StarRating.tsx": {
     "direct": [
       "components/effects/interaction-tools.ts",
+      "components/effects/usePointerPreview.ts",
       "lib/use-reduced-motion.ts"
     ],
     "indirect": [
@@ -2098,12 +2099,10 @@
   },
   "components/effects/VinylPlayer.tsx": {
     "direct": [
-      "components/effects/interaction-tools.ts"
-    ],
-    "indirect": [
       "components/effects/motion-kit.tsx",
       "lib/use-reduced-motion.ts"
     ],
+    "indirect": [],
     "packages": [
       "react"
     ],
@@ -2279,11 +2278,11 @@
   },
   "components/effects/DateRangePicker.tsx": {
     "direct": [
-      "components/effects/control-parts.tsx",
-      "components/effects/interaction-tools.ts",
+      "components/effects/motion-controls.tsx",
       "lib/use-reduced-motion.ts"
     ],
     "indirect": [
+      "components/effects/interaction-tools.ts",
       "components/effects/motion-kit.tsx"
     ],
     "packages": [
@@ -2296,8 +2295,9 @@
   },
   "components/effects/TimeAdjuster.tsx": {
     "direct": [
-      "components/effects/control-parts.tsx",
       "components/effects/interaction-tools.ts",
+      "components/effects/motion-controls.tsx",
+      "components/effects/usePointerPreview.ts",
       "lib/use-reduced-motion.ts"
     ],
     "indirect": [
@@ -2432,11 +2432,11 @@
   },
   "components/effects/PeriodBars.tsx": {
     "direct": [
-      "components/effects/control-parts.tsx",
-      "components/effects/interaction-tools.ts",
+      "components/effects/motion-controls.tsx",
       "lib/use-reduced-motion.ts"
     ],
     "indirect": [
+      "components/effects/interaction-tools.ts",
       "components/effects/motion-kit.tsx"
     ],
     "packages": [
@@ -2466,13 +2466,11 @@
   },
   "components/effects/LightPad.tsx": {
     "direct": [
-      "components/effects/control-parts.tsx",
+      "components/effects/motion-kit.tsx",
+      "components/effects/usePointerPreview.ts",
       "lib/use-reduced-motion.ts"
     ],
-    "indirect": [
-      "components/effects/interaction-tools.ts",
-      "components/effects/motion-kit.tsx"
-    ],
+    "indirect": [],
     "packages": [
       "react"
     ],
@@ -2534,11 +2532,11 @@
   },
   "components/effects/RadarProfile.tsx": {
     "direct": [
-      "components/effects/control-parts.tsx",
-      "components/effects/interaction-tools.ts",
+      "components/effects/motion-controls.tsx",
       "lib/use-reduced-motion.ts"
     ],
     "indirect": [
+      "components/effects/interaction-tools.ts",
       "components/effects/motion-kit.tsx"
     ],
     "packages": [
@@ -2551,13 +2549,11 @@
   },
   "components/effects/WaveformSeek.tsx": {
     "direct": [
-      "components/effects/control-parts.tsx",
-      "components/effects/interaction-tools.ts"
-    ],
-    "indirect": [
       "components/effects/motion-kit.tsx",
+      "components/effects/usePointerPreview.ts",
       "lib/use-reduced-motion.ts"
     ],
+    "indirect": [],
     "packages": [
       "react"
     ],
@@ -2585,8 +2581,8 @@
   },
   "components/effects/EventTimeline.tsx": {
     "direct": [
-      "components/effects/control-parts.tsx",
       "components/effects/interaction-tools.ts",
+      "components/effects/motion-controls.tsx",
       "lib/use-reduced-motion.ts"
     ],
     "indirect": [
@@ -2653,13 +2649,10 @@
   },
   "components/effects/GalleryLightbox.tsx": {
     "direct": [
-      "components/effects/control-parts.tsx",
-      "components/effects/interaction-tools.ts",
+      "components/effects/studio-art.ts",
       "lib/use-reduced-motion.ts"
     ],
-    "indirect": [
-      "components/effects/motion-kit.tsx"
-    ],
+    "indirect": [],
     "packages": [
       "react"
     ],
@@ -2772,11 +2765,11 @@
   },
   "components/effects/StorageQuota.tsx": {
     "direct": [
-      "components/effects/control-parts.tsx",
-      "components/effects/interaction-tools.ts",
+      "components/effects/motion-controls.tsx",
       "lib/use-reduced-motion.ts"
     ],
     "indirect": [
+      "components/effects/interaction-tools.ts",
       "components/effects/motion-kit.tsx"
     ],
     "packages": [
@@ -2823,12 +2816,12 @@
   },
   "components/effects/ScenePresets.tsx": {
     "direct": [
-      "components/effects/control-parts.tsx",
-      "components/effects/interaction-tools.ts",
+      "components/effects/motion-controls.tsx",
+      "components/effects/motion-kit.tsx",
       "lib/use-reduced-motion.ts"
     ],
     "indirect": [
-      "components/effects/motion-kit.tsx"
+      "components/effects/interaction-tools.ts"
     ],
     "packages": [
       "react"
@@ -2840,13 +2833,11 @@
   },
   "components/effects/CompositionGrid.tsx": {
     "direct": [
-      "components/effects/control-parts.tsx",
-      "components/effects/interaction-tools.ts",
+      "components/effects/studio-art.ts",
+      "components/effects/usePointerPreview.ts",
       "lib/use-reduced-motion.ts"
     ],
-    "indirect": [
-      "components/effects/motion-kit.tsx"
-    ],
+    "indirect": [],
     "packages": [
       "react"
     ],
@@ -2890,7 +2881,6 @@
   },
   "components/effects/HoldToLike.tsx": {
     "direct": [
-      "components/effects/control-parts.tsx",
       "components/effects/interaction-tools.ts",
       "lib/use-reduced-motion.ts"
     ],
@@ -2907,18 +2897,15 @@
   },
   "components/effects/ApertureControl.tsx": {
     "direct": [
-      "components/effects/control-parts.tsx",
-      "components/effects/interaction-tools.ts",
+      "components/effects/usePointerPreview.ts",
       "lib/use-reduced-motion.ts"
     ],
-    "indirect": [
-      "components/effects/motion-kit.tsx"
-    ],
+    "indirect": [],
     "packages": [
       "react"
     ],
     "alias": true,
-    "theme": true,
+    "theme": false,
     "stageLight": false,
     "localeType": false
   },
@@ -2940,13 +2927,10 @@
   },
   "components/effects/RadarSweep.tsx": {
     "direct": [
-      "components/effects/control-parts.tsx",
-      "components/effects/interaction-tools.ts"
-    ],
-    "indirect": [
       "components/effects/motion-kit.tsx",
       "lib/use-reduced-motion.ts"
     ],
+    "indirect": [],
     "packages": [
       "react"
     ],

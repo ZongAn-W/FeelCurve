@@ -22,8 +22,8 @@ export const { spec: holdToLikeSpec, instructions } = interactiveSpec({
     slider("duration", "动画时长", "Duration", "ms", 100, 1200, 20, defaults.duration),
   ],
   geometry: {
-    zh: "按下先加一，之后按 interval 毫秒递增，失焦和取消时停止。",
-    en: "Increment immediately and every interval milliseconds until blur or cancellation.",
+    zh: "按下先加一，每隔 interval 毫秒再加一。主爱心在一个间隔内回弹，每颗小爱心独立上浮 duration 毫秒，松手后让已出现的爱心飞完。",
+    en: "Increment on press and every interval milliseconds. Finish each pulse within one interval. Let each small heart float independently for duration milliseconds and finish after release.",
   },
   boundary: {
     zh: "松手后等待 2 个间隔，计数不再增加。",

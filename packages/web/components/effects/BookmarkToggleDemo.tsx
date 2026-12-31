@@ -9,6 +9,7 @@ export const BookmarkToggleDemo: EffectModule["Demo"] = ({ params, locale, compa
     style={{ maxWidth: compact ? 268 : 320 }}
   >
     <BookmarkToggle
+      compact={compact}
       zh={locale === "zh"}
       lift={readNumber(params, "lift", defaults.lift)}
       duration={readNumber(params, "duration", defaults.duration)}

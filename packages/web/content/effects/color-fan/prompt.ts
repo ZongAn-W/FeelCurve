@@ -7,8 +7,8 @@ export const buildColorFanPrompt = componentPrompt(colorFanSpec, {
   },
   behavior: [
     {
-      zh: "选色模式下，Tab 逐张聚焦，空格选色，aria-pressed 仅有一项为真。",
-      en: "In swatch mode, Tab between swatches and select with Space. Exactly one aria-pressed value is true.",
+      zh: "横滑按相对铆钉的角度预览，松手选色。点铆钉收放，点色号复制。Tab 逐张聚焦，空格选色，aria-pressed 仅有一项为真。",
+      en: "Use the angle around the pin to preview on swipe and commit on release. Tap the pin to fold or reopen and the hex code to copy. Tab between swatches and select with Space. Exactly one aria-pressed value is true.",
     },
     {
       zh: "选色时同步更新色号和层级，重复选中同一色卡不叠加位移。",

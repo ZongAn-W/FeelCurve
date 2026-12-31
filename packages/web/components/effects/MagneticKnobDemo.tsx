@@ -8,7 +8,7 @@ import { MagneticKnob } from "./MagneticKnob";
 export const MagneticKnobDemo: EffectModule["Demo"] = ({ params, locale, compact }) => {
   const [value, setValue] = useState(6);
   return (
-    <div className="w-full" style={{ maxWidth: compact ? 160 : 212 }}>
+    <div className="w-full" style={{ maxWidth: compact ? 160 : 258 }}>
       <MagneticKnob
         value={value}
         onChange={setValue}

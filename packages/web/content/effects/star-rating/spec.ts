@@ -9,12 +9,12 @@ export const { spec: starRatingSpec, instructions } = interactiveSpec({
   input: "button",
   name: { zh: "星级评分", en: "Star Rating" },
   tagline: {
-    zh: "划过星星预览分数，点按后星星逐颗亮起",
-    en: "Hover to preview a rating and press to light up the stars in order",
+    zh: "滑过星星预览半星分数，松手确认时选中的星星弹起",
+    en: "Slide across the stars in half steps and release to make the chosen star pop",
   },
   description: {
-    zh: "适用于服务评分和课程评价。按星星序号乘以 stagger 延迟填色和缩放。",
-    en: "Use this for service reviews and course ratings. Delay fill and scale by the star index times stagger.",
+    zh: "支持半星和整星评分。滑动时预览分数，确认后星星弹起，光点向外散开。",
+    en: "Preview a rating in half-star steps. Release to confirm with a quick bounce and a burst of sparks.",
   },
   tags: ["reaction", "rating", "stars"],
   params: [
@@ -22,11 +22,11 @@ export const { spec: starRatingSpec, instructions } = interactiveSpec({
     slider("duration", "动画时长", "Duration", "ms", 100, 1200, 20, defaults.duration),
   ],
   geometry: {
-    zh: "按星星序号乘以 stagger 延迟填色和缩放。",
-    en: "Delay fill and scale by the star index times stagger.",
+    zh: "五颗 SVG 星星按左右半区取值，预览和已评分分别显示。按序号从 0 开始乘以 stagger 错开填色，滑动时直接跟手。松手仅确认一次，选中星先下压再弹起，八道光点向外消散。",
+    en: "Split each of five SVG stars into two hit regions. Label previews and committed values separately. Stagger fills by the zero-based index times stagger, but track drags immediately. Commit once on release. Compress and lift the chosen star with eight fading rays.",
   },
   boundary: {
-    zh: "移出时恢复已确认分数，五颗星都能用键盘选择。",
-    en: "Restore the committed rating on exit and allow all five choices by keyboard.",
+    zh: "移出预览或按 Escape 取消拖动时恢复已确认分数。空格选整星，左右键调整半星。",
+    en: "Restore the saved score on hover exit or drag cancellation with Escape. Space selects a whole star and the arrow keys adjust by half a star.",
   },
 });

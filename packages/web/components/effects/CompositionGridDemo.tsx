@@ -8,9 +8,10 @@ export const CompositionGridDemo: EffectModule["Demo"] = ({ params, locale, comp
   <div
     data-demo="composition-grid"
     className="flex w-full justify-center text-sm text-ink"
-    style={{ maxWidth: compact ? 268 : 320 }}
+    style={{ maxWidth: compact ? 268 : 404 }}
   >
     <CompositionGrid
+      compact={compact}
       zh={locale === "zh"}
       thickness={readNumber(params, "thickness", defaults.thickness)}
       duration={readNumber(params, "duration", defaults.duration)}

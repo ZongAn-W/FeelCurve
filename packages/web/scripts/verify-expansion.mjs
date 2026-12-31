@@ -183,6 +183,20 @@ async function exercise(page, slug, card) {
         before,
       );
       assert.ok(changed, "no visible response");
+      if (slug === "pixel-dissolve") {
+        await button.press("Enter");
+        await page.waitForFunction(n => n.ariaPressed === "false" &&
+          n.getAnimations({subtree:true}).length === 0 &&
+          getComputedStyle(n.children[1]).visibility === "visible", {timeout:2500}, button);
+      }
+      if (slug === "shared-element-transition") {
+        const cover = await button.$("[data-cover]");
+        assert.equal(await button.evaluate(n => n.ariaExpanded), "true");
+        await button.press("Escape");
+        await page.waitForFunction(n => n.ariaExpanded === "false", {}, button);
+        assert.ok(await button.evaluate((n, image) =>
+          n === document.activeElement && n.querySelector("[data-cover]") === image, cover));
+      }
       if (slug === "password-visibility") {
         assert.equal(await button.evaluate(n => n.ariaPressed), "true");
         const timer = await demo.$('[role="timer"]');
@@ -227,7 +241,29 @@ async function exercise(page, slug, card) {
           "clock still running",
         );
       }
-      if (slug === "star-rating") assert.equal(await button.evaluate((n) => n.ariaPressed), "true");
+      if (slug === "star-rating") {
+        assert.equal(await button.evaluate((n) => n.ariaPressed), "true");
+        if (!card) {
+          await button.press("ArrowLeft");
+          await page.waitForFunction(n => n.ariaPressed === "mixed", {}, button);
+          assert.match(await demo.$eval("output", n => n.textContent), /4\.5/);
+          await button.press("ArrowRight");
+          await page.waitForFunction(n => n.ariaPressed === "true", {}, button);
+          assert.match(await demo.$eval("output", n => n.textContent), /5\.0/);
+        }
+      }
+      if (slug === "bookmark-toggle" || slug === "vinyl-player") {
+        assert.equal(await button.evaluate(n => n.ariaPressed), "true");
+        await button.press("Space");
+        await page.waitForFunction(n => n.ariaPressed === "false", {}, button);
+        if (slug === "vinyl-player" && !card) {
+          await wait(600);
+          const clock = await button.evaluate(n => n.innerText);
+          for (let i = 0; i < 4; i++) await button.press("ArrowRight");
+          await page.waitForFunction((n, old) => n.innerText !== old, {}, button, clock);
+          assert.equal(await button.evaluate(n => n.ariaPressed), "false");
+        }
+      }
       if (slug === "bulk-action-bar")
         assert.match(await demo.$eval("output", (n) => n.textContent), /1/);
       if (slug === "undo-delete") {

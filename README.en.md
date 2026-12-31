@@ -42,6 +42,10 @@ Prompts target React with Tailwind and Motion, Vue 3 with Tailwind, plain HTML, 
 
 Open an effect to tune parameters, inspect the source, and copy prompts in Chinese or English without signing in. The library includes 201 effects across buttons and toggles, text and numbers, content and feedback, cards and layout, and scroll effects. Search for `Effect Atlas` to try [Tear-Off Ticket](https://feelcurve.com/effects/tear-off-ticket), [Crosshair Reveal](https://feelcurve.com/effects/crosshair-reveal), [Scroll Minimap](https://feelcurve.com/effects/scroll-minimap), [Prismatic Headline](https://feelcurve.com/effects/prismatic-headline), [Hanging Gallery](https://feelcurve.com/effects/hanging-gallery), [Noise Dissolve](https://feelcurve.com/effects/noise-dissolve), [Disc Carousel](https://feelcurve.com/effects/disc-carousel), [Voxel Burst](https://feelcurve.com/effects/voxel-burst), [Fractured Type](https://feelcurve.com/effects/fractured-type), [Curtain Menu](https://feelcurve.com/effects/curtain-menu), [Scissor Reveal](https://feelcurve.com/effects/scissor-reveal), and [Scroll Refraction](https://feelcurve.com/effects/scroll-refraction). Use `Xiaxia 4` for the fourth Xiaxia collection. Browse the full list at [feelcurve.com/effects](https://feelcurve.com/effects).
 
+### Try the 32 updated effects
+
+Start with [Tear-Off Ticket](https://feelcurve.com/effects/tear-off-ticket). Pull the stub a little and let go, then pull it past the threshold to see the stamp land. Explore [Tactile Controls](https://feelcurve.com/effects?q=Tactile%20controls), [Image-Editing Tools](https://feelcurve.com/effects?q=Image-editing%20tools), and [Time and Telemetry](https://feelcurve.com/effects?q=Time%20and%20telemetry). The [visual review in Chinese](docs/design/motion-quality.md#四批动效试玩) links to all 32 demos and their before-and-after screenshots.
+
 ## Read effects with coding assistants
 
 Published catalogs are available with a plain GET request:

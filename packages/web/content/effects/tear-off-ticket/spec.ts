@@ -13,8 +13,8 @@ export const { spec: tearOffTicketSpec, instructions } = interactiveSpec({
     en: "Pull right to tear the stub along the perforations",
   },
   description: {
-    zh: "演示入场检票或优惠券核销。拖动时票根从上往下张开，松手后保留检票结果，再点一次即可复原。",
-    en: "Use a ticket for event check-in or coupon redemption. The stub peels away from the top and stays detached after release. Tap again to reset.",
+    zh: "向右拉动票根，主票微微后倾。松手撕下票根，检票章随即落下。点按主票可复原。",
+    en: "Pull right to tilt the ticket back. Release to tear off the stub and stamp the pass. Tap the ticket to reset.",
   },
   tags: ["ticket", "drag", "perforation"],
   params: [
@@ -22,8 +22,8 @@ export const { spec: tearOffTicketSpec, instructions } = interactiveSpec({
     slider("duration", "过渡时长", "Transition duration", "ms", 120, 720, 20, defaults.duration),
   ],
   geometry: {
-    zh: "用相同的锯齿轮廓拼合票身与票根。按水平位移与 threshold 的比值将票根绕左下角旋转 0 到 7 度。只在松手时确认，沿用原生按钮的点按和键盘操作，拖动后忽略紧随的点击。",
-    en: "Match the serrated edges. Rotate the stub around its lower left corner from 0 to 7 degrees as horizontal travel reaches threshold. Commit on release. Support taps, Enter, and Space on a native button and suppress the click after a drag.",
+    zh: "齿孔对齐。水平位移除以 threshold，进度限制在 0 到 1。票根向右平移并绕左下角旋转至 14°，主票反向倾斜 2°。松手达标后票根飞出淡去，经过 duration 的 65% 再让印章缩小回弹。保留点按和键盘操作，忽略拖动后的点击。",
+    en: "Align the perforations. Divide horizontal travel by threshold and clamp to 0–1. Slide the stub right and rotate up to 14° around its lower left corner. Tilt the ticket back 2°. On a successful release, send the stub outward and fade it out. Start the stamp at 65% of duration and let it bounce into place. Support taps and keyboard activation. Suppress the click after a drag.",
   },
   boundary: {
     zh: "拖动后松手，达到 threshold 才撕下。拉回线内、失焦或取消时复原。再次点按可复原，aria-pressed 与检票状态一致。",

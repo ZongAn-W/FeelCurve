@@ -6,6 +6,8 @@
 
 ## 选动效与查评级
 
+- **试玩四批改版**　[32 项试玩入口与关键帧](design/motion-quality.md#四批动效试玩) · [复查步骤](operations/verification.md#四批动效回归)。可以按操作、画面或数据场景选例子，点开卡片后在详情页比较默认档与两侧预设。
+
 - **查当前目录**　[动效索引](effects/effect-index.md) · [动效管理](effects/effect-management.md)。索引、README 分类列表和验收范围号从注册表生成，固定档案号、序号和下线规则见管理说明。
 - **查评分和应用场景**　[201 项动效评级 V2](effects/effect-product-review.md) · [双语离线截图版](effects/effect-product-review.html) · [V1 存档](effects/effect-product-review-v1.md)。在本地浏览器打开 HTML，按 S、A、B、C、D 级筛选，按应用广度、制作精良度、调参丰富度、视觉吸引力、创意与辨识度、接入便利性或参数数量排序。
 - **看原 D 级的 13 项改动**　[复评记录](effects/effect-product-review.md#本轮升级) · [逐帧对照](effects/effect-product-review.html#upgraded)。在离线页选「本轮升级」，点每张图下方的按钮切换旧版和新版关键帧。
@@ -17,6 +19,7 @@
 
 | 任务 | 先看 | 完成时核对 |
 | --- | --- | --- |
+| 设计、优化或复评动效 | [动效设计与验收标准](design/motion-quality.md) · [DawnUI 对照图](design/motion-quality.md#对照样例) | 默认构图、造型与层次、操作响应、确认与收尾、默认值与适配，附卡片和详情页操作证据 |
 | 新增或引入动效 | [新增动效](effects/adding-an-effect.md) · [引入外部作品](effects/importing-an-effect.md) · [动效管理](effects/effect-management.md) | 两个 Web 注册表的顺序、固定档案号、API 目录、搜索、预设、双语验收清单、许可和自动生成的索引 |
 | 修改界面和文案 | [文案规范](design/copywriting.md) · [标题试调页](design/hero-layout-playground.html) | 中英文和深浅主题，按范围[重建字体](../README.md#字体子集重建)或[重录演示](../README.md#重录首页演示视频) |
 | 接入编程助手 | [MCP 安装](mcp.md) · [工具、输入输出与错误](mcp/mcp-protocol.md) · [直接读取目录](../README.md#编程助手读取动效) | 搜索用途或动效意图，返回 `description`、`tags` 和完整 `scenarios`，再获取参数和预览地址 |

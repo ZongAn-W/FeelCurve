@@ -22,8 +22,8 @@ export const { spec: paperPlaneSendSpec, instructions } = interactiveSpec({
     slider("duration", "动画时长", "Duration", "ms", 100, 1200, 20, defaults.duration),
   ],
   geometry: {
-    zh: "水平飞行 travel 像素，垂直上移一半距离，淡出后从左侧返回。",
-    en: "Travel right by travel pixels and up by half that amount, then fade and reenter from the left.",
+    zh: "立体纸飞机先向左下蓄力，再向右飞 travel 像素、向上飞一半距离。留一道淡出的尾迹，飞机从左侧归位后显示已发送。飞行期间忽略重复触发。",
+    en: "Pull the folded plane back, then fly right by travel pixels and up by half that amount. Fade the trail, reenter from the left, and show Sent on landing. Ignore repeat requests in flight.",
   },
   boundary: {
     zh: "示例只播放反馈，每次结束后纸飞机回到按钮旁。",

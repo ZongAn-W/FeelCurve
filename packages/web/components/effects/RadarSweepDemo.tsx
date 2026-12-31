@@ -8,9 +8,10 @@ export const RadarSweepDemo: EffectModule["Demo"] = ({ params, locale, compact }
   <div
     data-demo="radar-sweep"
     className="flex w-full justify-center text-sm text-ink"
-    style={{ maxWidth: compact ? 268 : 320 }}
+    style={{ maxWidth: compact ? 268 : 376 }}
   >
     <RadarSweep
+      compact={compact}
       zh={locale === "zh"}
       beam={readNumber(params, "beam", defaults.beam)}
       period={readNumber(params, "period", defaults.period)}

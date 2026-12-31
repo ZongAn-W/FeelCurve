@@ -52,6 +52,8 @@
 
 点击名称进入工作台，无需登录就能调参、查看源码或复制中英文提示词。完整版会写明文件范围，并附上 7 项验收清单。
 
+想先试试这次改版的 32 个动效，可以从[撕取票根](https://feelcurve.com/effects/tear-off-ticket)开始，再按主题试玩[操控与反馈](https://feelcurve.com/effects?q=操控与反馈)、[影像与调色](https://feelcurve.com/effects?q=影像与调色)和[时间与数据](https://feelcurve.com/effects?q=时间与数据)。[四批改版对照](docs/design/motion-quality.md#四批动效试玩)整理了全部入口、改前画面和操作关键帧。
+
 <!-- effect-catalog:start -->
 | 分类 | 201 个可试玩的动效 |
 | --- | --- |

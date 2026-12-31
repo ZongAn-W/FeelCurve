@@ -726,6 +726,18 @@
     box-shadow 220ms ease;
 }
 .card:is(:hover, :has(:focus-visible)) .preview { transform: translateY(-5px); box-shadow: 0 14px 28px -18px rgba(0, 0, 0, 0.35); }
+/* Keep the sampling plane and thumbnail anchors fixed under the pointer. */
+.card:is(:hover, :has(:focus-visible)) .preview:is(
+  [data-stage="image-magnifier"],
+  [data-stage="composition-grid"],
+  [data-stage="gallery-lightbox"],
+  [data-stage="image-comparison"],
+  [data-stage="hue-wheel"],
+  [data-stage="rgb-mixer"],
+  [data-stage="shared-element-transition"]
+) {
+  transform: none;
+}
 .cardBody {
   display: flex;
   flex: 0 0 auto;

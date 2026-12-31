@@ -8,9 +8,10 @@ export const TimeAdjusterDemo: EffectModule["Demo"] = ({ params, locale, compact
   <div
     data-demo="time-adjuster"
     className="flex w-full justify-center text-sm text-ink"
-    style={{ maxWidth: compact ? 268 : 320 }}
+    style={{ maxWidth: compact ? 268 : 376 }}
   >
     <TimeAdjuster
+      compact={compact}
       zh={locale === "zh"}
       travel={readNumber(params, "travel", defaults.travel)}
       duration={readNumber(params, "duration", defaults.duration)}

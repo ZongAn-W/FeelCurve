@@ -2,8 +2,8 @@ import { componentPrompt } from "../shared/component-prompt";
 import { imageMagnifierSpec } from "./spec";
 export const buildImageMagnifierPrompt = componentPrompt(imageMagnifierSpec, {
   geometry: {
-    zh: "以指针百分比为缩放原点，在半径 38px 的圆内放大 zoom 倍。横向按 sRGB 从 #FFB440 插值到 #5040FF，纵向乘以 1 − y/100 取色。",
-    en: "Scale by zoom around the pointer percentages inside a 38px radius. Interpolate sRGB from #FFB440 to #5040FF across x and multiply by 1 − y/100.",
+    zh: "从同一份 501 × 301 纹理采样和绘制镜片。横纵整数百分比分别乘 5、3 得到像素坐标。以取色点为原点放大 zoom 倍。卡片和详情的镜片半径分别为 38px 和 54px。靠边时镜框留在图内，镜心仍对准取色点。",
+    en: "Draw both views from the same 501 × 301 texture. Multiply the integer x and y percentages by 5 and 3 to get the pixel coordinates. Magnify by zoom around that sample. Use a 38px radius in cards and 54px in details. Keep the lens inside the frame and center it on the sampled pixel.",
   },
   behavior: [
     {

@@ -2,8 +2,8 @@ import { componentPrompt } from "../shared/component-prompt";
 import { imageComparisonSpec } from "./spec";
 export const buildImageComparisonPrompt = componentPrompt(imageComparisonSpec, {
   geometry: {
-    zh: "两层图像共用尺寸和位置，底层去色，顶层右侧裁去 100% − 当前百分比。分界线使用同一百分比，圆形手柄直径为 size。",
-    en: "Align equal image layers. Desaturate the base and clip 100% minus the current percentage from the right of the top layer. Center a size-diameter handle on the divider.",
+    zh: "两幅图共用位置和尺寸，底层去色，顶层按百分比裁切。标签靠近分界线时淡出。手柄直径为 size，到达端点时手柄留在图内，分界线仍能到达边缘。",
+    en: "Align the two layers and desaturate the base. Clip the top layer by percentage and fade labels near the divider. Keep the size-diameter handle inside even when the divider reaches either edge.",
   },
   behavior: [
     {

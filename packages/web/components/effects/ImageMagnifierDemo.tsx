@@ -9,9 +9,10 @@ export const ImageMagnifierDemo: EffectModule["Demo"] = ({ params, locale, compa
     <div
       data-demo="image-magnifier"
       className="flex w-full items-center justify-center text-ink text-sm select-none"
-      style={{ maxWidth: compact ? 272 : 316 }}
+      style={{ maxWidth: compact ? 272 : 396 }}
     >
       <ImageMagnifier
+        compact={compact}
         zh={locale === "zh"}
         zoom={readNumber(params, "zoom", defaults.zoom)}
         duration={readNumber(params, "duration", defaults.duration)}

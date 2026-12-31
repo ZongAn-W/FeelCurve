@@ -22,8 +22,8 @@ export const { spec: bookmarkToggleSpec, instructions } = interactiveSpec({
     slider("duration", "动画时长", "Duration", "ms", 100, 1200, 20, defaults.duration),
   ],
   geometry: {
-    zh: "以底边为支点向上移动 lift 像素，落下时短暂压扁。",
-    en: "Lift the mark by lift pixels and compress it briefly on landing with a bottom pivot.",
+    zh: "书签以底边为支点上移 lift 像素，轻微倾斜，落下时压扁后回弹。收藏时从底部向上填色并画出勾号，取消时收回勾号和填色。",
+    en: "Lift the ribbon by lift pixels and tilt it around the base. Compress it briefly on landing. Fill upward and draw a check when saved. Retract the check and fill when removed.",
   },
   boundary: {
     zh: "选中时保留实心图标，再次点按恢复空心。",

@@ -22,8 +22,8 @@ export const { spec: notificationBellSpec, instructions } = interactiveSpec({
     slider("duration", "动画时长", "Duration", "ms", 100, 1200, 20, defaults.duration),
   ],
   geometry: {
-    zh: "以铃铛顶部为轴，在正负 angle 之间逐次减小摆幅。",
-    en: "Pivot at the top and decay the swing between positive and negative angle.",
+    zh: "铃身从顶部左右摆动，最大摆角为 angle，逐次衰减。铃舌稍后反向摆动，弧线消散后保留金色铃身和红点。关闭时恢复银色。",
+    en: "Swing the bell from its top with a peak angle of angle degrees. Let the clapper trail in the opposite direction. Fade the arcs and keep the gold bell and red dot until the user switches back to silver.",
   },
   boundary: {
     zh: "关闭提醒时停止摇摆，不申请系统通知权限。",

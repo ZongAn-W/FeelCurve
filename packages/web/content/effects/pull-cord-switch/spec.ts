@@ -14,8 +14,8 @@ export const pullCordSwitchSpec: EffectSpec = {
     en: "Pull down and release past the threshold to toggle the lamp",
   },
   description: {
-    zh: "用拉绳开关预览床头灯的开关状态。向下拉灯绳，达到距离后松手切换灯光。",
-    en: "Preview a bedside lamp with a pull switch. Pull down and release past the threshold to toggle the lamp.",
+    zh: "斜拉灯绳，绳端随手指偏转。拉到触发距离后松手，灯绳摆回原位，灯泡和周围的光一起变化。",
+    en: "The cord follows your hand sideways as you pull. Release at the threshold to switch the lamp and its glow as the cord swings back.",
   },
   stageHint: {
     zh: "下拉灯绳后松手，或聚焦灯绳按空格",

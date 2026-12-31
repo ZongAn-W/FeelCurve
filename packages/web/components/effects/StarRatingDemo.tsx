@@ -6,7 +6,7 @@ export const StarRatingDemo: EffectModule["Demo"] = ({ params, locale, compact }
   <div
     data-demo="star-rating"
     className="flex w-full justify-center text-ink text-sm"
-    style={{ maxWidth: compact ? 268 : 320 }}
+    style={{ maxWidth: compact ? 268 : 334 }}
   >
     <StarRating
       zh={locale === "zh"}

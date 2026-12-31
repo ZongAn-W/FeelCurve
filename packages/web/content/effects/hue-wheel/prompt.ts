@@ -2,8 +2,8 @@ import { componentPrompt } from "../shared/component-prompt";
 import { hueWheelSpec } from "./spec";
 export const buildHueWheelPrompt = componentPrompt(hueWheelSpec, {
   geometry: {
-    zh: "以正上方为零，顺时针取 atan2(dx, −dy) 的整度数并对 360 取正余数。环宽为 thickness，中心显示 HSL(hue,82%,52%)。",
-    en: "Start at the top. Round clockwise atan2(dx, −dy) in degrees modulo 360. Set the ring to thickness and show HSL(hue,82%,52%) in the center.",
+    zh: "以正上方为零，顺时针取 atan2(dx, −dy) 的整度数并对 360 取正余数。环宽为 thickness，饱和度 82%，亮度 52%。显示可复制的十六进制色号和相差 30° 的两个邻色按钮。",
+    en: "Measure clockwise from the top with atan2(dx, −dy) in whole degrees modulo 360. Use thickness for ring width, 82% saturation, and 52% lightness. Show a copyable hex value with adjacent hues 30° away on either side.",
   },
   behavior: [
     {

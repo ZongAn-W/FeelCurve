@@ -140,6 +140,7 @@ node scripts/verify-admin.mjs
 
 ## 手动验收清单
 
+- **动效设计**　新增、引入或优化动效时，按[动效设计与验收标准](../design/motion-quality.md#交付与复评)在卡片和详情页逐项检查，记录默认画面、操作过程、完成和取消的表现。
 - **首页**：中英文切换、导航、搜索、工作台动效、磁吸按钮演示视频循环、复制按钮和计数、移动端宽度下不出现横向滚动。
 - **动效库和详情页**：筛选与排序、预设切换、参数滑条、提示词技术栈和变体切换、适用场景与接入说明等折叠面板的标题展开和键盘操作、源码与依赖展示、预览链接可分享并能恢复预设参数、404 页面。
 - **账号**：注册、登录、退出、刷新后保持登录、重复邮箱和错误密码提示、GitHub 登录与绑定或解绑、修改密码后旧会话失效、修改昵称和头像（含过大或格式错误文件提示、移除头像）、退出其他设备后旧会话失效、换绑邮箱（新旧邮箱验证码、错误验证码、旧邮箱提醒）、勾选确认并输入验证码注销账号、注销后个人数据删除、收藏和点赞；我的收藏页可切换收藏和点赞，搜索、分类筛选、排序、空状态、登录提示与失败重试正常，中英文和移动端宽度下可用。
@@ -147,6 +148,21 @@ node scripts/verify-admin.mjs
 - **MCP**：`/mcp/setup` 复制出的配置可用，客户端能列出三个工具，搜索「磁吸回弹」「流体渐变」这类用途或动效意图能命中对应动效；搜索结果与 `get_effect` 都包含 `description`、`tags` 和完整 `scenarios`，标签或描述命中的结果排在仅命中场景的结果前面，场景只作灵感示例。获取的提示词与详情页导出一致，错误输入返回安全提示。
 - **公开接口**：`GET /api/health`、`GET /api/effects/copies`、`GET /api/effects/usage` 返回正常；公开响应没有用户隐私或原始 IP、User-Agent。
 - **部署相关**：Nginx 路由和 `X-Real-IP` 生效，HTTPS 证书有效，`pm2` 中 Web 和 API 均在线，后台可访问，旧版本目录仍可用于回退。
+
+## 四批动效回归
+
+先按[本地运行](../../README.md#本地运行)启动 Web。以下命令在仓库根目录运行，示例使用 3100 端口。浏览器检查需要 Edge 或 Chrome，非标准安装路径可通过 `CHROME_PATH` 指定。每个脚本检查的范围不同，下面几组命令合起来覆盖[四批改版](../design/motion-quality.md#四批动效试玩)，部分脚本也会检查同组其他组件。
+
+```powershell
+$env:VERIFY_BASE = "http://127.0.0.1:3100"
+node packages/web/scripts/verify-atlas.mjs tear-off-ticket
+node packages/web/scripts/verify-xiaxia.mjs
+node packages/web/scripts/verify-expansion.mjs bookmark-toggle star-rating vinyl-player pixel-dissolve shared-element-transition
+node packages/web/scripts/verify-tactile.mjs
+node packages/web/scripts/verify-xiaxia-4.mjs aperture-control sunrise-clock gallery-lightbox composition-grid time-adjuster date-range-picker event-timeline scene-presets period-bars radar-profile storage-quota radar-sweep
+```
+
+手动复查时，先在效果库试一遍，再进详情页换预设、调到数值边界并重置。分别用中文和英文搜索第二至第四批，预期每组 8 项。窄屏重点看 561px 双列布局，检查标签、焦点环和拖动端点。用触控模拟时单独记录设备和减少动态效果设置。模拟剪贴板能检查复制内容，系统权限和真机触控需另测。
 
 <a id="前-40-项与站点导航"></a>
 

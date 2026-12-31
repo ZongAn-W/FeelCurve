@@ -11,7 +11,9 @@
 - **全站双语**：所有面向用户的页面必须支持中英文切换；位于 `<Providers>` 内的用 `useLocale()`，位于 `<Providers>` 外的（`app/global-not-found.tsx`、`app/global-error.tsx`）通过客户端组件读取 `LOCALE_STORAGE_KEY`。
 - **术语一致**：品牌口号、文件范围、验收清单、参数链接、实测状态等严格按 `docs/design/copywriting.md` 术语表命名。
 
-## 新增动效
+## 动效设计与验收
+
+新增、引入、优化或复评动效前，**必须阅读并遵守** [动效设计与验收标准](docs/design/motion-quality.md)。以 DawnUI 同类作品的完成度为基准，逐项检查默认构图、造型与层次、操作响应、确认与收尾、默认值与适配。交付前在效果库卡片和详情页实际操作，用连续关键帧或录屏说明结果。优化已有动效时保留改前对照，批量处理也要逐项记录差异和未测范围。
 
 添加新动效前阅读 `docs/effects/adding-an-effect.md`：`registry.ts` 与 `prompt-modules.ts` 必须保持相同顺序，每个动效中英文 `checklist` 各严格 7 条。
 
