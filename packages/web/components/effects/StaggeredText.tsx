@@ -8,8 +8,14 @@ import { STAGGERED } from "@/content/effects/staggered-text/constants";
 const CJK =
   /[\u3000-\u303f\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff00-\uffef]/;
 
-const REDUCED_MOTION_CSS = `@media (prefers-reduced-motion: reduce) {
-  .staggered-unit { opacity: 1 !important; filter: none !important; transform: none !important; }
+const REDUCED_MOTION_CSS = `
+@keyframes fc-stagger-wave {
+  0%, 100% { translate: 0 0; }
+  25% { translate: 0 calc(-1 * var(--wave-height)); }
+  75% { translate: 0 var(--wave-height); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .staggered-unit { animation: none !important; opacity: 1 !important; filter: none !important; transform: none !important; }
 }`;
 
 const INVISIBLE = /^[\s\u200b-\u200d\u2060\ufeff]+$/u;
@@ -175,6 +181,7 @@ export type StaggeredTextProps = {
   wordMode?: boolean;
   /** Upper bound for the first-to-last visible unit delay; 0 means no cap. */
   maxDelayMs?: number;
+  wave?: { height: number; period: number; paused: boolean };
   className?: string;
   style?: CSSProperties;
   /** When false the final state is rendered immediately (preview waiting / reduced). */
@@ -189,6 +196,7 @@ export function StaggeredText({
   blur = STAGGERED.defaults.blur,
   wordMode = STAGGERED.defaults.wordMode,
   maxDelayMs = STAGGERED.defaults.maxDelayMs,
+  wave,
   className,
   style,
   animate = true,
@@ -208,6 +216,7 @@ export function StaggeredText({
   const safeBlur = Math.max(0, blur);
   const label = text.replace(/\r\n?|\n/g, " ");
 
+  const revealMs = Math.max(0, visibleCount - 1) * effectiveStagger + duration;
   let cursor = 0;
   // Restart the sequence if Intl segmentation changes the number of units.
   // Otherwise Motion can reuse delays from the fallback text on replay.
@@ -218,7 +227,11 @@ export function StaggeredText({
       data-visible-units={visibleCount}
       data-effective-stagger={effectiveStagger}
       className={className}
-      style={style}
+      style={wave ? {
+        ...style,
+        "--wave-height": wave.height + "px",
+        lineHeight: "calc(1.15em + " + 2 * wave.height + "px)",
+      } as CSSProperties : style}
       aria-label={label}
     >
       <style>{REDUCED_MOTION_CSS}</style>
@@ -247,11 +260,16 @@ export function StaggeredText({
                   );
                 }
                 const delay = (cursor * effectiveStagger) / 1000;
+                const waveDelay = revealMs + cursor * (wave?.period ?? 0) / 9;
                 cursor += 1;
                 return (
                   <motion.span
                     key={unitIndex}
                     className="staggered-unit inline-block whitespace-pre"
+                    style={wave ? {
+                      animation: "fc-stagger-wave " + wave.period + "ms linear " + waveDelay + "ms infinite",
+                      animationPlayState: wave.paused ? "paused" : "running",
+                    } : undefined}
                     initial={{
                       opacity: 0,
                       y: rise,

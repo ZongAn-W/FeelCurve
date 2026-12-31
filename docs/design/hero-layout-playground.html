@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FeelCurve 首页标题排版试验</title>
+    <style>
+      @font-face {
+        font-family: "IBM Plex Sans SC";
+        src: url("../../packages/web/app/(site)/fonts/ibm-plex-sans-sc-400.woff2") format("woff2");
+        font-style: normal;
+        font-weight: 400;
+        font-display: swap;
+      }
+
+      @font-face {
+        font-family: "Smiley Sans";
+        src: url("../../packages/web/app/(site)/fonts/smiley-sans-400-italic.woff2") format("woff2");
+        font-style: italic;
+        font-weight: 400;
+        font-display: swap;
+      }
+
+      :root {
+        color-scheme: light;
+        font-family: "IBM Plex Sans SC", "Microsoft YaHei", sans-serif;
+        color: #17171b;
+        background: #e9e9ed;
+        font-synthesis: none;
+        font-optical-sizing: auto;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-width: 320px;
+        margin: 0;
+        padding: 20px;
+      }
+
+      .page {
+        width: min(100%, 1680px);
+        margin-inline: auto;
+      }
+
+      .preview {
+        --title-x: 0px;
+        --line-two-x: 0px;
+        --title-top: 82px;
+        --title-size: 90px;
+        --letter-space: -2px;
+        --line-gap: 28px;
+        position: relative;
+        display: flex;
+        min-height: 560px;
+        flex-direction: column;
+        overflow: hidden;
+        border-radius: 14px;
+        padding: var(--title-top) clamp(24px, 4vw, 68px) 54px;
+        background:
+          radial-gradient(ellipse 42% 70% at 76% 40%, rgba(81, 87, 255, 0.11), transparent 78%),
+          #09090c;
+        color: #f5f5f7;
+      }
+
+      .title {
+        width: max-content;
+        max-width: calc(100% - var(--title-x));
+        margin: 0;
+        margin-left: var(--title-x);
+        font-family: "Smiley Sans", "IBM Plex Sans SC", sans-serif;
+        font-size: var(--title-size);
+        font-style: italic;
+        font-weight: 400;
+        line-height: 1.08;
+        letter-spacing: var(--letter-space);
+      }
+
+      .title-line {
+        display: block;
+        white-space: nowrap;
+      }
+
+      .title-line + .title-line {
+        margin-top: var(--line-gap);
+        margin-left: var(--line-two-x);
+      }
+
+      .slot {
+        display: inline-block;
+      }
+
+      .title-verb {
+        color: #a6a5ff;
+        transition: color 220ms ease;
+      }
+
+      .enter {
+        animation: enter 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      }
+
+      @keyframes enter {
+        from {
+          opacity: 0;
+          transform: translateY(0.22em);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 32px;
+      }
+
+      .featured-actions,
+      .social-actions {
+        display: flex;
+        gap: 10px;
+      }
+
+      .featured-actions {
+        position: relative;
+      }
+
+      .active-plate {
+        position: absolute;
+        z-index: 0;
+        left: 0;
+        top: 0;
+        border-radius: 8px;
+        background: #5654f6;
+        box-shadow: 0 8px 24px -16px rgba(86, 84, 246, 0.75);
+        pointer-events: none;
+        transition:
+          left 420ms cubic-bezier(0.2, 0.8, 0.2, 1),
+          top 420ms cubic-bezier(0.2, 0.8, 0.2, 1),
+          width 420ms cubic-bezier(0.2, 0.8, 0.2, 1),
+          height 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+
+      .action {
+        position: relative;
+        z-index: 1;
+        display: inline-flex;
+        min-height: 42px;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid #37373d;
+        border-radius: 8px;
+        padding: 0 16px;
+        color: #f3f3f5;
+        font-size: 15px;
+        font-weight: 600;
+        font-family: inherit;
+        cursor: default;
+      }
+
+      .feature-action {
+        background: transparent;
+        transition: color 220ms ease, border-color 220ms ease;
+      }
+
+      .feature-action.active {
+        border-color: transparent;
+        color: #fff;
+      }
+
+      .social-actions .action {
+        background: #19191d;
+      }
+
+      .panel {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(260px, 0.8fr);
+        gap: 16px;
+        margin-top: 16px;
+      }
+
+      .controls,
+      .readout {
+        border: 1px solid #d5d5db;
+        border-radius: 12px;
+        padding: 20px;
+        background: #fff;
+      }
+
+      .controls h2,
+      .readout h2 {
+        margin: 0 0 16px;
+        font-size: 16px;
+        font-weight: 650;
+      }
+
+      .control-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px 20px;
+      }
+
+      .control {
+        display: grid;
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .control-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 13px;
+      }
+
+      .control output {
+        color: #5554dd;
+        font-variant-numeric: tabular-nums;
+      }
+
+      input[type="range"] {
+        width: 100%;
+        accent-color: #5654f6;
+      }
+
+      .readout p {
+        margin: 0 0 14px;
+        color: #55555d;
+        font-size: 13px;
+        line-height: 1.6;
+      }
+
+      pre {
+        overflow: auto;
+        margin: 0;
+        border-radius: 8px;
+        padding: 12px;
+        background: #f3f3f6;
+        color: #292930;
+        font: 12px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace;
+        white-space: pre-wrap;
+      }
+
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin-top: 14px;
+      }
+
+      .tool-button {
+        min-height: 34px;
+        border: 1px solid #d2d2d9;
+        border-radius: 7px;
+        padding: 0 11px;
+        background: #fff;
+        color: #222229;
+        font: inherit;
+        font-size: 12px;
+        cursor: pointer;
+      }
+
+      .tool-button:hover {
+        background: #f1f1f5;
+      }
+
+      .rotation-status {
+        color: #696974;
+        font-size: 12px;
+      }
+
+      @media (max-width: 1000px) {
+        .preview {
+          min-height: 500px;
+        }
+
+        .title {
+          font-size: min(var(--title-size), 7.4vw);
+        }
+
+        .title-line {
+          white-space: normal;
+        }
+
+        .panel {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 660px) {
+        .actions {
+          width: 100%;
+          flex-direction: column;
+        }
+
+        .featured-actions {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .feature-action {
+          min-width: 0;
+          min-height: 44px;
+          padding: 5px 6px;
+          font-size: 12px;
+          line-height: 1.2;
+          text-align: center;
+          white-space: normal;
+        }
+
+        .social-actions {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .social-actions .action {
+          padding-inline: 8px;
+          font-size: 12px;
+        }
+      }
+
+      @media (max-width: 640px) {
+        body {
+          padding: 10px;
+        }
+
+        .preview {
+          min-height: 460px;
+          padding-inline: 20px;
+        }
+
+        .title {
+          font-size: min(var(--title-size), 9vw);
+        }
+
+        .control-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .controls,
+        .readout {
+          padding: 15px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .enter {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <section class="preview" id="preview" aria-label="首页标题预览">
+        <h1 class="title" id="title">
+          <span class="title-line">
+            <span class="slot title-verb enter" id="verb">挑选</span><span> </span><span class="slot enter" id="subject">一个动效</span><span id="lead-punctuation">，</span>
+          </span>
+          <span class="title-line" id="result-line">
+            <span id="bridge">AI 替你</span><span> </span><span class="slot" id="result">照着提示词实现</span><span id="end-punctuation">。</span>
+          </span>
+        </h1>
+        <div class="actions">
+          <div class="featured-actions" id="featured-actions">
+            <span class="active-plate" id="active-plate" aria-hidden="true"></span>
+            <button class="action feature-action active" type="button" data-feature="0">浏览效果库</button>
+            <button class="action feature-action" type="button" data-feature="1">打开磁吸按钮</button>
+            <button class="action feature-action" type="button" data-feature="2">接入 MCP</button>
+          </div>
+          <div class="social-actions">
+            <span class="action">提交 Issue</span>
+            <span class="action">点个 Star</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="标题排版控制">
+        <div class="controls">
+          <h2>排版参数</h2>
+          <div class="control-grid">
+            <label class="control">
+              <span class="control-head"><span>标题横向位置</span><output id="title-x-value">0 px</output></span>
+              <input id="title-x" type="range" min="-120" max="320" step="2" value="0" />
+            </label>
+            <label class="control">
+              <span class="control-head"><span>第二行横向位置</span><output id="line-two-x-value">0 px</output></span>
+              <input id="line-two-x" type="range" min="-160" max="440" step="2" value="0" />
+            </label>
+            <label class="control">
+              <span class="control-head"><span>标题上边距</span><output id="title-top-value">82 px</output></span>
+              <input id="title-top" type="range" min="24" max="180" step="2" value="82" />
+            </label>
+            <label class="control">
+              <span class="control-head"><span>字号</span><output id="title-size-value">90 px</output></span>
+              <input id="title-size" type="range" min="36" max="132" step="1" value="90" />
+            </label>
+            <label class="control">
+              <span class="control-head"><span>字间距</span><output id="letter-space-value">-2 px</output></span>
+              <input id="letter-space" type="range" min="-8" max="8" step="0.5" value="-2" />
+            </label>
+            <label class="control">
+              <span class="control-head"><span>行间距</span><output id="line-gap-value">28 px</output></span>
+              <input id="line-gap" type="range" min="0" max="120" step="2" value="28" />
+            </label>
+          </div>
+          <div class="toolbar">
+            <button class="tool-button" id="previous" type="button">上一组</button>
+            <button class="tool-button" id="next" type="button">下一组</button>
+            <button class="tool-button" id="autoplay" type="button" aria-pressed="true">暂停轮播</button>
+            <button class="tool-button" id="reset" type="button">恢复默认</button>
+            <span class="rotation-status" id="rotation-status">第 1 / 3 组</span>
+          </div>
+        </div>
+        <aside class="readout">
+          <h2>当前参数</h2>
+          <p>调到合适后，把下面这些值发给我，我再同步到首页。</p>
+          <pre id="config"></pre>
+        </aside>
+      </section>
+    </main>
+
+    <script>
+      const rotations = [
+        { verb: "挑选", subject: "一个动效", result: "照着提示词实现" },
+        { verb: "调好", subject: "一个动效", result: "写进项目" },
+        { verb: "连上", subject: "FeelCurve MCP", result: "挑合适的动效" },
+      ];
+      const controls = ["title-x", "line-two-x", "title-top", "title-size", "letter-space", "line-gap"];
+      const defaults = Object.fromEntries(controls.map((id) => [id, document.getElementById(id).value]));
+      const preview = document.getElementById("preview");
+      let rotationIndex = 0;
+      let timer = null;
+
+      function currentValues() {
+        return Object.fromEntries(controls.map((id) => [id, Number(document.getElementById(id).value)]));
+      }
+
+      function updateLayout() {
+        const values = currentValues();
+        preview.style.setProperty("--title-x", `${values["title-x"]}px`);
+        preview.style.setProperty("--line-two-x", `${values["line-two-x"]}px`);
+        preview.style.setProperty("--title-top", `${values["title-top"]}px`);
+        preview.style.setProperty("--title-size", `${values["title-size"]}px`);
+        preview.style.setProperty("--letter-space", `${values["letter-space"]}px`);
+        preview.style.setProperty("--line-gap", `${values["line-gap"]}px`);
+
+        for (const id of controls) {
+          const unit = id === "letter-space" ? " px" : " px";
+          document.getElementById(`${id}-value`).textContent = `${values[id]}${unit}`;
+        }
+
+        document.getElementById("config").textContent = [
+          `标题横向位置: ${values["title-x"]}px`,
+          `第二行横向位置: ${values["line-two-x"]}px`,
+          `标题上边距: ${values["title-top"]}px`,
+          `字号: ${values["title-size"]}px`,
+          `字间距: ${values["letter-space"]}px`,
+          `行间距: ${values["line-gap"]}px`,
+        ].join("\n");
+      }
+
+      function animateSlot(element, text) {
+        element.classList.remove("enter");
+        element.textContent = text;
+        void element.offsetWidth;
+        element.classList.add("enter");
+      }
+
+      function showRotation(index) {
+        rotationIndex = (index + rotations.length) % rotations.length;
+        const item = rotations[rotationIndex];
+        animateSlot(document.getElementById("verb"), item.verb);
+        animateSlot(document.getElementById("subject"), item.subject);
+        animateSlot(document.getElementById("result"), item.result);
+        document.getElementById("rotation-status").textContent = `第 ${rotationIndex + 1} / ${rotations.length} 组`;
+
+        const plate = document.getElementById("active-plate");
+        const group = document.getElementById("featured-actions");
+        const button = group.querySelector(`[data-feature="${rotationIndex}"]`);
+        for (const featureButton of group.querySelectorAll(".feature-action")) {
+          featureButton.classList.toggle("active", featureButton === button);
+        }
+        plate.style.left = `${button.offsetLeft}px`;
+        plate.style.top = `${button.offsetTop}px`;
+        plate.style.width = `${button.offsetWidth}px`;
+        plate.style.height = `${button.offsetHeight}px`;
+      }
+
+      function stopRotation() {
+        if (timer !== null) window.clearInterval(timer);
+        timer = null;
+        document.getElementById("autoplay").textContent = "开始轮播";
+        document.getElementById("autoplay").setAttribute("aria-pressed", "false");
+      }
+
+      function startRotation() {
+        stopRotation();
+        timer = window.setInterval(() => showRotation(rotationIndex + 1), 3400);
+        document.getElementById("autoplay").textContent = "暂停轮播";
+        document.getElementById("autoplay").setAttribute("aria-pressed", "true");
+      }
+
+      for (const id of controls) {
+        document.getElementById(id).addEventListener("input", updateLayout);
+      }
+
+      document.getElementById("previous").addEventListener("click", () => showRotation(rotationIndex - 1));
+      document.getElementById("next").addEventListener("click", () => showRotation(rotationIndex + 1));
+      document.getElementById("autoplay").addEventListener("click", () => {
+        if (timer === null) startRotation();
+        else stopRotation();
+      });
+      document.getElementById("reset").addEventListener("click", () => {
+        for (const id of controls) document.getElementById(id).value = defaults[id];
+        updateLayout();
+        showRotation(0);
+      });
+
+      document.querySelectorAll(".feature-action").forEach((button) => {
+        button.addEventListener("click", () => {
+          stopRotation();
+          showRotation(Number(button.dataset.feature));
+        });
+      });
+
+      updateLayout();
+      showRotation(0);
+      startRotation();
+    </script>
+  </body>
+</html>

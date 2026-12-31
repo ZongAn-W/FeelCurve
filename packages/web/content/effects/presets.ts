@@ -51,31 +51,66 @@ export const presetOverrides: Record<string, Pair> = {
   "scene-presets": transitionPresets,
   "composition-grid": transitionPresets,
   "edge-dock": transitionPresets,
-  "extend-create": transitionPresets,
   "view-flip": transitionPresets,
   "hold-to-like": transitionPresets,
   "aperture-control": transitionPresets,
-  "capsule-dispenser": transitionPresets,
   "sunrise-clock": transitionPresets,
-  "hourglass-flip": transitionPresets,
   "radar-sweep": cyclePresets,
-  "paper-shredder": transitionPresets,
-  "balloon-combo": transitionPresets,
   "mute-memory": transitionPresets,
   "decibel-meter": transitionPresets,
   "gaze-tracking": transitionPresets,
   "type-pressure": transitionPresets,
-  "card-fan": [
-    { id: "short", label: { zh: "快速", en: "Quick" }, params: { duration: 160 } },
-    { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { duration: 960 } },
+  "tear-off-ticket": [
+    { id: "short", label: { zh: "轻拉", en: "Light pull" }, params: { threshold: 28, duration: 200 } },
+    { id: "long", label: { zh: "长拉", en: "Long pull" }, params: { threshold: 72, duration: 580 } },
+  ],
+  "crosshair-reveal": [
+    { id: "fine", label: { zh: "细网格", en: "Fine grid" }, params: { grid: 5, duration: 80 } },
+    { id: "coarse", label: { zh: "粗网格", en: "Coarse grid" }, params: { grid: 25, duration: 360 } },
+  ],
+  "prismatic-headline": [
+    { id: "fine", label: { zh: "细笔", en: "Fine tip" }, params: { radius: 40, duration: 500 } },
+    { id: "broad", label: { zh: "宽笔", en: "Broad tip" }, params: { radius: 112, duration: 1500 } },
+  ],
+  "hanging-gallery": [
+    { id: "gentle", label: { zh: "轻摆", en: "Gentle" }, params: { angle: 6, duration: 520 } },
+    { id: "sway", label: { zh: "大幅摆动", en: "Wide swing" }, params: { angle: 26, duration: 1360 } },
+  ],
+  "noise-dissolve": [
+    { id: "soft", label: { zh: "平缓", en: "Subtle" }, params: { roughness: 15, duration: 600 } },
+    { id: "rugged", label: { zh: "碎裂", en: "Ragged" }, params: { roughness: 90, duration: 1700 } },
+  ],
+  "disc-carousel": [
+    { id: "flat", label: { zh: "平放", en: "Shallow" }, params: { tilt: 24, duration: 280 } },
+    { id: "steep", label: { zh: "斜放", en: "Steep" }, params: { tilt: 64, duration: 800 } },
+  ],
+  "voxel-burst": [
+    { id: "quick", label: { zh: "快速", en: "Quick" }, params: { holdMs: 400, duration: 700 } },
+    { id: "slow", label: { zh: "慢蓄力", en: "Slow charge" }, params: { holdMs: 1400, duration: 1800 } },
+  ],
+  "fractured-type": [
+    { id: "narrow", label: { zh: "细裂", en: "Fine" }, params: { gap: 6, duration: 120 } },
+    { id: "wide", label: { zh: "错开", en: "Wide" }, params: { gap: 24, duration: 560 } },
+  ],
+  "curtain-menu": [
+    { id: "together", label: { zh: "同步", en: "Together" }, params: { stagger: 0, duration: 200 } },
+    { id: "cascade", label: { zh: "依次", en: "Cascade" }, params: { stagger: 100, duration: 600 } },
+  ],
+  "scissor-reveal": [
+    { id: "easy", label: { zh: "轻剪", en: "Short cut" }, params: { threshold: 45, duration: 800 } },
+    { id: "long", label: { zh: "长剪", en: "Long cut" }, params: { threshold: 85, duration: 1600 } },
+  ],
+  "scroll-refraction": [
+    { id: "clear", label: { zh: "轻微", en: "Subtle" }, params: { dispersion: 6, distance: 400 } },
+    { id: "prism", label: { zh: "强烈", en: "Strong" }, params: { dispersion: 28, distance: 960 } },
+  ],
+  "scroll-minimap": [
+    { id: "narrow", label: { zh: "紧凑", en: "Compact" }, params: { width: 40, duration: 200 } },
+    { id: "wide", label: { zh: "宽幅", en: "Wide" }, params: { width: 80, duration: 880 } },
   ],
   "infinite-marquee": [
     { id: "short", label: { zh: "快速", en: "Quick" }, params: { period: 1200 } },
     { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { period: 12000 } },
-  ],
-  "image-trail": [
-    { id: "short", label: { zh: "快速", en: "Quick" }, params: { duration: 160 } },
-    { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { duration: 960 } },
   ],
   "pixel-dissolve": [
     { id: "short", label: { zh: "快速", en: "Quick" }, params: { duration: 160 } },
@@ -94,10 +129,6 @@ export const presetOverrides: Record<string, Pair> = {
     { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { duration: 960 } },
   ],
   "bubble-collisions": [
-    { id: "short", label: { zh: "快速", en: "Quick" }, params: { duration: 160 } },
-    { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { duration: 960 } },
-  ],
-  "jelly-block": [
     { id: "short", label: { zh: "快速", en: "Quick" }, params: { duration: 160 } },
     { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { duration: 960 } },
   ],
@@ -133,10 +164,6 @@ export const presetOverrides: Record<string, Pair> = {
     { id: "short", label: { zh: "快速", en: "Quick" }, params: { duration: 160 } },
     { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { duration: 960 } },
   ],
-  "wave-fill-button": [
-    { id: "short", label: { zh: "快速", en: "Quick" }, params: { duration: 160 } },
-    { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { duration: 960 } },
-  ],
   "click-ripple": [
     { id: "short", label: { zh: "快速", en: "Quick" }, params: { duration: 160 } },
     { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { duration: 960 } },
@@ -161,10 +188,6 @@ export const presetOverrides: Record<string, Pair> = {
     { id: "short", label: { zh: "快速", en: "Quick" }, params: { duration: 160 } },
     { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { duration: 960 } },
   ],
-  "liquid-text-morph": [
-    { id: "short", label: { zh: "快速", en: "Quick" }, params: { duration: 160 } },
-    { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { duration: 960 } },
-  ],
   "text-on-path": [
     { id: "short", label: { zh: "快速", en: "Quick" }, params: { period: 1200 } },
     { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { period: 12000 } },
@@ -176,10 +199,6 @@ export const presetOverrides: Record<string, Pair> = {
   "text-repulsion": [
     { id: "short", label: { zh: "快速", en: "Quick" }, params: { duration: 160 } },
     { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { duration: 960 } },
-  ],
-  "text-wave": [
-    { id: "short", label: { zh: "快速", en: "Quick" }, params: { period: 1200 } },
-    { id: "long", label: { zh: "舒缓", en: "Relaxed" }, params: { period: 12000 } },
   ],
   "starfield-warp": [
     { id: "short", label: { zh: "快速", en: "Quick" }, params: { period: 1200 } },
@@ -275,7 +294,7 @@ export const presetOverrides: Record<string, Pair> = {
   ],
   "staggered-text": [
     { id: "subtle", label: { zh: "轻微", en: "Subtle" }, params: { stagger: 25, rise: 8, blur: 2 } },
-    { id: "bold", label: { zh: "强烈", en: "Bold" }, params: { stagger: 65, rise: 36, blur: 10 } },
+    { id: "wave", label: { zh: "波浪", en: "Wave" }, params: { wave: true } },
   ],
   "liquid-glass-button": [
     { id: "subtle", label: { zh: "轻微", en: "Subtle" }, params: { bounce: 0.2, tint: 0.09 } },
@@ -386,7 +405,7 @@ export const presetOverrides: Record<string, Pair> = {
     { id: "coarse", label: { zh: "粗调", en: "Coarse" }, params: { step: 30 } },
   ],
   "cart-updates": transitionPresets,
-  "color-fan": transitionPresets,
+  "color-fan": [transitionPresets[0], { id: "cards", label: { zh: "扑克牌", en: "Cards" }, params: { cards: true, spread: 48, duration: 320 } }],
   "hue-wheel": transitionPresets,
   "rgb-mixer": transitionPresets,
   "image-magnifier": transitionPresets,
@@ -511,7 +530,7 @@ export const presetOverrides: Record<string, Pair> = {
   ],
   "cursor-trail": [
     { id: "tight", label: { zh: "紧凑", en: "Tight" }, params: { count: 8 } },
-    { id: "loose", label: { zh: "舒展", en: "Loose" }, params: { count: 24 } },
+    { id: "images", label: { zh: "图片", en: "Images" }, params: { images: true, count: 8, spacing: 20 } },
   ],
   "flip-card-reveal": [
     { id: "tight", label: { zh: "紧凑", en: "Tight" }, params: { flipMs: 300 } },

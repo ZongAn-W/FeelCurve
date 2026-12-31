@@ -34,20 +34,27 @@ import { emptyLibrary } from "./empty-library";
 import { scenePresets } from "./scene-presets";
 import { compositionGrid } from "./composition-grid";
 import { edgeDock } from "./edge-dock";
-import { extendCreate } from "./extend-create";
 import { viewFlip } from "./view-flip";
 import { holdToLike } from "./hold-to-like";
 import { apertureControl } from "./aperture-control";
-import { capsuleDispenser } from "./capsule-dispenser";
 import { sunriseClock } from "./sunrise-clock";
-import { hourglassFlip } from "./hourglass-flip";
 import { radarSweep } from "./radar-sweep";
-import { paperShredder } from "./paper-shredder";
-import { balloonCombo } from "./balloon-combo";
 import { muteMemory } from "./mute-memory";
 import { decibelMeter } from "./decibel-meter";
 import { gazeTracking } from "./gaze-tracking";
 import { typePressure } from "./type-pressure";
+import { tearOffTicket } from "./tear-off-ticket";
+import { crosshairReveal } from "./crosshair-reveal";
+import { scrollMinimap } from "./scroll-minimap";
+import { prismaticHeadline } from "./prismatic-headline";
+import { hangingGallery } from "./hanging-gallery";
+import { noiseDissolve } from "./noise-dissolve";
+import { discCarousel } from "./disc-carousel";
+import { voxelBurst } from "./voxel-burst";
+import { fracturedType } from "./fractured-type";
+import { curtainMenu } from "./curtain-menu";
+import { scissorReveal } from "./scissor-reveal";
+import { scrollRefraction } from "./scroll-refraction";
 import { cartUpdates } from "./cart-updates";
 import { colorFan } from "./color-fan";
 import { hueWheel } from "./hue-wheel";
@@ -150,15 +157,12 @@ import { animatedPlanCards } from "./animated-plan-cards";
 import { progressiveImageBlur } from "./progressive-image-blur";
 import { expandingPanels } from "./expanding-panels";
 import { floatingLabelInput } from "./floating-label-input";
-import { cardFan } from "./card-fan";
 import { infiniteMarquee } from "./infinite-marquee";
-import { imageTrail } from "./image-trail";
 import { pixelDissolve } from "./pixel-dissolve";
 import { ringGallery } from "./ring-gallery";
 import { hangingBadge } from "./hanging-badge";
 import { springRope } from "./spring-rope";
 import { bubbleCollisions } from "./bubble-collisions";
-import { jellyBlock } from "./jelly-block";
 import { expandableBentoGrid } from "./expandable-bento-grid";
 import { horizontalScrollGallery } from "./horizontal-scroll-gallery";
 import { scrollPathDrawing } from "./scroll-path-drawing";
@@ -167,18 +171,15 @@ import { kanbanDragDrop } from "./kanban-drag-drop";
 import { iconMorph } from "./icon-morph";
 import { notificationBell } from "./notification-bell";
 import { paperPlaneSend } from "./paper-plane-send";
-import { waveFillButton } from "./wave-fill-button";
 import { clickRipple } from "./click-ripple";
 import { bookmarkToggle } from "./bookmark-toggle";
 import { explodedCard } from "./exploded-card";
 import { floatingDragCard } from "./floating-drag-card";
 import { cardShuffle } from "./card-shuffle";
 import { sharedElementTransition } from "./shared-element-transition";
-import { liquidTextMorph } from "./liquid-text-morph";
 import { textOnPath } from "./text-on-path";
 import { fallingLetters } from "./falling-letters";
 import { textRepulsion } from "./text-repulsion";
-import { textWave } from "./text-wave";
 import { starfieldWarp } from "./starfield-warp";
 import { floatingBokeh } from "./floating-bokeh";
 import { animatedContours } from "./animated-contours";
@@ -303,15 +304,12 @@ export const effectModules: EffectModule[] = [
   progressiveImageBlur,
   expandingPanels,
   floatingLabelInput,
-  cardFan,
   infiniteMarquee,
-  imageTrail,
   pixelDissolve,
   ringGallery,
   hangingBadge,
   springRope,
   bubbleCollisions,
-  jellyBlock,
   expandableBentoGrid,
   horizontalScrollGallery,
   scrollPathDrawing,
@@ -320,18 +318,15 @@ export const effectModules: EffectModule[] = [
   iconMorph,
   notificationBell,
   paperPlaneSend,
-  waveFillButton,
   clickRipple,
   bookmarkToggle,
   explodedCard,
   floatingDragCard,
   cardShuffle,
   sharedElementTransition,
-  liquidTextMorph,
   textOnPath,
   fallingLetters,
   textRepulsion,
-  textWave,
   starfieldWarp,
   floatingBokeh,
   animatedContours,
@@ -389,20 +384,27 @@ export const effectModules: EffectModule[] = [
   scenePresets,
   compositionGrid,
   edgeDock,
-  extendCreate,
   viewFlip,
   holdToLike,
   apertureControl,
-  capsuleDispenser,
   sunriseClock,
-  hourglassFlip,
   radarSweep,
-  paperShredder,
-  balloonCombo,
   muteMemory,
   decibelMeter,
   gazeTracking,
   typePressure,
+  tearOffTicket,
+  crosshairReveal,
+  scrollMinimap,
+  prismaticHeadline,
+  hangingGallery,
+  noiseDissolve,
+  discCarousel,
+  voxelBurst,
+  fracturedType,
+  curtainMenu,
+  scissorReveal,
+  scrollRefraction,
 ];
 
 // Fail at import time (dev and production build) if the two lists drift.

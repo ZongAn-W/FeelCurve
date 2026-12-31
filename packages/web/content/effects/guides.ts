@@ -152,7 +152,7 @@ export const guides: Record<string, EffectGuide> = {
       copy("点主键保存，展开箭头选择另存方式。", "Save directly or open the arrow menu for other options."),
     ],
     related: [
-      link("extend-create", "先点加号展开文字，再点一次新增条目。", "Expand the plus label and press again to add an item."),
+      link("expanding-search", "点图标展开输入框，关闭后收回。", "Expand an icon into a search field and close it again."),
       link("file-dropzone", "拖入文件或点按添加示例，文件名浮入列表。", "Drop a file or tap to add a sample and reveal its name."),
     ],
   },
@@ -475,7 +475,7 @@ export const guides: Record<string, EffectGuide> = {
     ],
     related: [
       link("file-dropzone", "拖入文件或点按添加示例，文件名浮入列表。", "Drop a file or tap to add a sample and reveal its name."),
-      link("extend-create", "先点加号展开文字，再点一次新增条目。", "Expand the plus label and press again to add an item."),
+      link("expanding-search", "点图标展开输入框，关闭后收回。", "Expand an icon into a search field and close it again."),
     ],
   },
   "scene-presets": {
@@ -516,22 +516,8 @@ export const guides: Record<string, EffectGuide> = {
       copy("横拖悬浮键，松手后滑到最近一侧。", "Drag sideways and release to dock at the nearer edge."),
     ],
     related: [
-      link("extend-create", "先点加号展开文字，再点一次新增条目。", "Expand the plus label and press again to add an item."),
+      link("expanding-search", "点图标展开输入框，关闭后收回。", "Expand an icon into a search field and close it again."),
       link("view-flip", "点翻面键，内容在列表和网格之间换位。", "Flip the control to rearrange a list into a grid."),
-    ],
-  },
-  "extend-create": {
-    scenarios: [copy("新建笔记", "New notes"), copy("添加条目", "Adding entries")],
-    limit: copy("按 1 次不新增，按 2 次只新增 1 项。", "One press adds nothing and two add one item."),
-    param: "width",
-    tip: copy("把展开宽度从 120px 调到 200px，对比两次操作的变化。", "Compare the same action with expanded width set to 120px and 200px."),
-    notes: [
-      copy("区分展开与提交两步，完成后恢复圆形。", "Separate expansion from submission and return to a circle after creating."),
-      copy("先点加号展开文字，再点一次新增条目。", "Expand the plus label and press again to add an item."),
-    ],
-    related: [
-      link("split-save", "点主键保存，展开箭头选择另存方式。", "Save directly or open the arrow menu for other options."),
-      link("edge-dock", "横拖悬浮键，松手后滑到最近一侧。", "Drag sideways and release to dock at the nearer edge."),
     ],
   },
   "view-flip": {
@@ -558,8 +544,8 @@ export const guides: Record<string, EffectGuide> = {
       copy("按住爱心连续加赞，松手停在当前数。", "Hold the heart to add likes and release to stop."),
     ],
     related: [
-      link("balloon-combo", "连点充气，第 3 下气球爆开彩带。", "Inflate with each tap and burst into ribbons on the third."),
-      link("capsule-dispenser", "转动手柄，彩球从出口落下。", "Turn the handle to drop a capsule from the chute."),
+      link("like-burst", "点按爱心，观察单次点赞反馈。", "Tap the heart for a single reaction."),
+      link("confetti-burst", "在达成目标时喷出彩纸。", "Launch confetti when a goal is reached."),
     ],
   },
   "aperture-control": {
@@ -576,20 +562,6 @@ export const guides: Record<string, EffectGuide> = {
       link("light-pad", "在色盘上拖动，横向调色温，纵向调亮度。", "Drag across the pad for warmth and vertically for brightness."),
     ],
   },
-  "capsule-dispenser": {
-    scenarios: [copy("抽奖反馈", "Prize draws"), copy("奖励领取", "Reward claims")],
-    limit: copy("点 3 次只掉出 3 颗，第 4 颗回到首色。", "Three presses dispense three capsules and the fourth repeats the first color."),
-    param: "travel",
-    tip: copy("把移动距离从 6px 调到 30px，对比两次操作的变化。", "Compare the same action with travel set to 6px and 30px."),
-    notes: [
-      copy("点按转动一圈，每次从三种颜色中轮换一颗球。", "Advance the handle a full turn per tap and cycle through three colors."),
-      copy("转动手柄，彩球从出口落下。", "Turn the handle to drop a capsule from the chute."),
-    ],
-    related: [
-      link("balloon-combo", "连点充气，第 3 下气球爆开彩带。", "Inflate with each tap and burst into ribbons on the third."),
-      link("hold-to-like", "按住爱心连续加赞，松手停在当前数。", "Hold the heart to add likes and release to stop."),
-    ],
-  },
   "sunrise-clock": {
     scenarios: [copy("日照预览", "Sunlight previews"), copy("清晨闹钟", "Morning alarms")],
     limit: copy("到达 12 点后继续向上不再增加。", "Dragging higher after noon keeps the time at 12."),
@@ -604,20 +576,6 @@ export const guides: Record<string, EffectGuide> = {
       link("time-adjuster", "点按箭头，时分数字分别滚动。", "Tap an arrow to roll hours or minutes independently."),
     ],
   },
-  "hourglass-flip": {
-    scenarios: [copy("轮次切换", "Round changes"), copy("等待反馈", "Wait indicators")],
-    limit: copy("连续翻转 2 次，最后沙堆仍落在下方。", "After two flips the sand still settles at the bottom."),
-    param: "thickness",
-    tip: copy("把线条粗细从 1px 调到 5px，对比两次操作的变化。", "Compare the same action with line width set to 1px and 5px."),
-    notes: [
-      copy("每次转动半圈，用互补比例缩放上下沙堆。", "Rotate half a turn and scale the two sand piles by complementary fractions."),
-      copy("点按翻转沙漏，沙粒从上半部流到下半部。", "Flip the glass to pour sand from top to bottom."),
-    ],
-    related: [
-      link("sunrise-clock", "向上拖动升起太阳，让时钟走到正午。", "Drag upward to raise the sun and advance to noon."),
-      link("radar-sweep", "点按暂停扫描，光束经过目标时亮点增强。", "Tap to pause the sweep that lights each target as it passes."),
-    ],
-  },
   "radar-sweep": {
     scenarios: [copy("附近搜索", "Nearby search"), copy("设备发现", "Device discovery")],
     limit: copy("每周期旋转 360°，暂停后角度不变。", "Each cycle turns 360° and pausing holds the angle."),
@@ -628,36 +586,8 @@ export const guides: Record<string, EffectGuide> = {
       copy("点按暂停扫描，光束经过目标时亮点增强。", "Tap to pause the sweep that lights each target as it passes."),
     ],
     related: [
-      link("hourglass-flip", "点按翻转沙漏，沙粒从上半部流到下半部。", "Flip the glass to pour sand from top to bottom."),
+      link("ring-timer", "用环形刻度显示剩余时间。", "Show time remaining on a dial."),
       link("radar-profile", "切换样本，四个顶点沿各自的轴移动。", "Change samples to move four vertices along their axes."),
-    ],
-  },
-  "paper-shredder": {
-    scenarios: [copy("草稿清理", "Discarding notes"), copy("作废凭证", "Voiding receipts")],
-    limit: copy("复位后只显示 1 张完整纸页。", "Reset restores one intact sheet."),
-    param: "strips",
-    tip: copy("把纸条数量从 4 调到 12，对比两次操作的变化。", "Compare the same action with strip count set to 4 and 12."),
-    notes: [
-      copy("用槽口裁切纸面，按 strips 等分纸条并依次落下。", "Clip the sheet at the slot and stagger equal strips using strips as the count."),
-      copy("点删除让纸页滑入槽口，纸条从下方落下。", "Press delete to feed the sheet in and drop strips below."),
-    ],
-    related: [
-      link("empty-library", "载入示例，空文件夹展开成两份档案。", "Load samples to unfold an empty folder into two records."),
-      link("file-dropzone", "拖入文件或点按添加示例，文件名浮入列表。", "Drop a file or tap to add a sample and reveal its name."),
-    ],
-  },
-  "balloon-combo": {
-    scenarios: [copy("签到奖励", "Check-in rewards"), copy("连击挑战", "Tap challenges")],
-    limit: copy("第 4 次重新从 1 开始。", "The fourth tap starts again at one."),
-    param: "spread",
-    tip: copy("把散开半径从 36px 调到 64px，对比两次操作的变化。", "Compare the same action with burst radius set to 36px and 64px."),
-    notes: [
-      copy("按次数放大气球，第三次沿径向散开彩带。", "Grow the balloon per tap and send ribbons outward on tap three."),
-      copy("连点充气，第 3 下气球爆开彩带。", "Inflate with each tap and burst into ribbons on the third."),
-    ],
-    related: [
-      link("hold-to-like", "按住爱心连续加赞，松手停在当前数。", "Hold the heart to add likes and release to stop."),
-      link("capsule-dispenser", "转动手柄，彩球从出口落下。", "Turn the handle to drop a capsule from the chute."),
     ],
   },
   "mute-memory": {
@@ -702,6 +632,174 @@ export const guides: Record<string, EffectGuide> = {
       link("light-pad", "在色盘上拖动，横向调色温，纵向调亮度。", "Drag across the pad for warmth and vertically for brightness."),
     ],
   },
+  "tear-off-ticket": {
+    scenarios: [copy("入场检票", "Event check-in"), copy("优惠券核销", "Coupon redemption")],
+    limit: copy("演示只在本地记录检票状态。", "The demo records admission locally."),
+    param: "threshold",
+    tip: copy("从 48px 调到 72px，给手指留出更多拉回取消的空间。", "Raise the threshold from 48px to 72px for more room to pull back."),
+    notes: [
+      copy("让齿孔沿同一条线咬合，拖动时固定下端。", "Match the perforations and anchor the bottom of the cut."),
+      copy("接入票务系统时，等服务端确认后再显示已检票。", "Wait for the server to confirm admission before marking a ticket as used."),
+    ],
+    related: [
+      link("slide-to-confirm", "在固定轨道内滑动确认。", "Confirm an action on a fixed track."),
+      link("corner-peel", "从纸角掀开下一层。", "Peel a corner back to reveal another layer."),
+    ],
+  },
+  "crosshair-reveal": {
+    scenarios: [copy("插画上色", "Illustration coloring"), copy("图层对照", "Layer comparison")],
+    limit: copy("两层图需要相同的构图和宽高比。", "Match the framing and aspect ratio of both layers."),
+    param: "grid",
+    tip: copy("用 5% 查看局部细节，改成 25% 可按四分之一幅图对照。", "Use 5% for detail work or 25% to compare quarters."),
+    notes: [
+      copy("裁切上层，保留底图的完整尺寸。", "Clip the top layer and keep the base at full size."),
+      copy("只在交点接管双轴拖动，画面其余部分保留页面纵向滚动。", "Capture both axes on the handle and allow vertical page scrolling elsewhere."),
+    ],
+    related: [
+      link("image-comparison", "只沿一个方向对比两张图。", "Compare two images along one axis."),
+      link("image-magnifier", "放大指针附近的细节。", "Inspect details under the pointer."),
+    ],
+  },
+  "scroll-minimap": {
+    scenarios: [copy("长页作品集", "Portfolio navigation"), copy("图文手册", "Illustrated guides")],
+    limit: copy("示例中四幅画各占一屏。", "Each of the four prints takes one screen."),
+    param: "width",
+    tip: copy("从 40px 加宽到 80px，看看窄屏上能否分辨每幅缩略图。", "Try 40px and 80px to check thumbnail clarity on narrow screens."),
+    notes: [
+      copy("内容高度不同时，按实际高度分配缩略图空间。", "Size thumbnails in proportion to the height of each section."),
+      copy("用实际滚动位置更新视窗框，中途打断也能对齐。", "Read the scroll offset to keep the frame aligned during interruptions."),
+    ],
+    related: [
+      link("reading-progress-ring", "用圆环节省导航空间。", "Save space with a reading progress ring."),
+      link("scroll-card-stack", "用层叠展示相邻作品。", "Stack neighboring pieces as you scroll."),
+    ],
+  },
+  "prismatic-headline": {
+    scenarios: [copy("展览标题", "Exhibition titles"), copy("音乐节海报", "Festival posters")],
+    limit: copy("短标题能给笔画留出更多上色空间。", "Short headlines leave more room for color inside each letter."),
+    param: "radius",
+    tip: copy("从 40px 调到 112px，比较单个笔画和整段文字的上色范围。", "Try 40px for one stroke or 112px for several letters at once."),
+    notes: [
+      copy("保留可读的标题，色带层对读屏隐藏。", "Keep the title accessible and hide the color layer from screen readers."),
+      copy("字体加载后重新测量笔画，按画布比例换算触点。", "Measure the text after fonts load and scale pointer coordinates to the canvas."),
+    ],
+    related: [
+      link("gradient-text-sweep", "让高光自动扫过标题。", "Sweep a highlight across the headline."),
+      link("type-pressure", "让指针附近的字形变矮。", "Compress letters near the pointer."),
+    ],
+  },
+  "hanging-gallery": {
+    scenarios: [copy("版画浏览", "Print collections"), copy("明信片画廊", "Postcard galleries")],
+    limit: copy("一次拖动最多换一张画。", "Each drag moves at most one print."),
+    param: "angle",
+    tip: copy("先试 6°，再调到 26°，观察绳子和画片的摆幅。", "Compare the swing of the pins and prints at 6° and 26°."),
+    notes: [
+      copy("把吊线和画片放在同一个旋转容器里。", "Rotate the string and print together around the pin."),
+      copy("等画片完全移出视口后，再从另一侧补入。", "Wrap a print to the opposite side only after it leaves the frame."),
+    ],
+    related: [
+      link("hanging-badge", "拖动一张工牌，观察单个挂点。", "Drag a badge to explore a single pivot."),
+      link("spring-carousel", "让每张图沿水平方向回弹。", "Keep the rebound on a horizontal track."),
+    ],
+  },
+  "noise-dissolve": {
+    scenarios: [copy("昼夜切换", "Day and night"), copy("光照对比", "Lighting comparison")],
+    limit: copy("两幅画要对齐，主体错位会在边缘出现重影。", "Align both scenes to avoid double edges around the subject."),
+    param: "roughness",
+    tip: copy("用 15% 保留圆形轮廓，调到 90% 让边缘散成小块。", "Use 15% for a round outline or 90% to break the edge into clusters."),
+    notes: [
+      copy("提前准备两张图，点击后只更新过渡区域的颜色。", "Prepare both images before the first tap and blend along the moving edge."),
+      copy("中途反向时保留同一张噪声图和起点。", "Reuse the noise field and origin when reversing."),
+    ],
+    related: [
+      link("pixel-dissolve", "让像素块向外飞散。", "Scatter blocks of pixels outward."),
+      link("crosshair-reveal", "用十字线手动控制揭开的范围。", "Drag a crosshair to control the reveal area."),
+    ],
+  },
+  "disc-carousel": {
+    scenarios: [copy("专辑选择", "Album selection"), copy("唱片收藏", "Record collections")],
+    limit: copy("点选唱片只切换封面，不播放音频。", "Selecting a record changes the artwork without playing audio."),
+    param: "tilt",
+    tip: copy("从 24° 调到 64°，观察侧边盘面变窄后还看不看得清盘标。", "Try 24° and 64° to see how much of each side label stays visible."),
+    notes: [
+      copy("用固定宽度的容器接收拖动，避免倾角改变命中范围。", "Keep the drag target fixed as the records tilt."),
+      copy("让盘标跟着转，盘面反光只随位置变化。", "Spin each label while keeping the reflections tied to its position."),
+    ],
+    related: [
+      link("vinyl-player", "演示唱臂落下和唱片加速。", "Lower the tonearm and spin up one record."),
+      link("hanging-gallery", "查看画片绕挂点摆动的效果。", "Try prints that swing from pins."),
+    ],
+  },
+  "voxel-burst": {
+    scenarios: [copy("长按奖励", "Hold rewards"), copy("互动徽章", "Interactive badges")],
+    limit: copy("小方块聚回原位后才能再次蓄力。", "Wait for the cube to reassemble before charging again."),
+    param: "holdMs",
+    tip: copy("先试 400ms，再试 1400ms，留意松手取消的时间是否充足。", "Compare 400ms with 1400ms to leave enough time to cancel."),
+    notes: [
+      copy("按实际经过的时间判断蓄力是否完成。", "Measure elapsed time to determine when the charge completes."),
+      copy("只在蓄满时发出一次完成通知，松手后才能开始下一轮。", "Signal completion once at full charge and require release before restarting."),
+    ],
+    related: [
+      link("hold-to-delete", "给需要确认的操作加上长按计时。", "Use a timed hold to confirm an action."),
+      link("confetti-burst", "完成时从按钮周围撒出彩纸。", "Scatter confetti around the button on completion."),
+    ],
+  },
+  "fractured-type": {
+    scenarios: [copy("活动标题", "Event headlines"), copy("作品链接", "Portfolio links")],
+    limit: copy("细笔画或多行标题不易看清裂纹。", "Fine strokes and multiline titles make the split harder to see."),
+    param: "gap",
+    tip: copy("从 6px 调到 24px，比较切面宽度和文字可读性。", "Compare gaps of 6px and 24px to keep the split readable."),
+    notes: [
+      copy("两层文字共用字体和行高，避免合拢时错位。", "Use the same font and line height for both halves."),
+      copy("给触屏保留点按入口，只让读屏读取一份文字。", "Support taps on touchscreens and expose the title only once to screen readers."),
+    ],
+    related: [
+      link("type-pressure", "沿标题移动，改变附近字形的高度。", "Move across a title to compress nearby letters."),
+      link("prismatic-headline", "把流动的颜色限制在笔画里。", "Keep flowing color inside the letters."),
+    ],
+  },
+  "curtain-menu": {
+    scenarios: [copy("旅行专题", "Travel guides"), copy("作品导航", "Portfolio navigation")],
+    limit: copy("示例只切换演示区内的三幅画。", "The demo switches between three illustrations within the preview."),
+    param: "stagger",
+    tip: copy("将间隔从 0ms 调到 100ms，比较选项同时出现和依次落下的差别。", "Try 0ms to show all items at once or 100ms to bring them in one at a time."),
+    notes: [
+      copy("让预览跟随指针和焦点，确认后再更新主图。", "Preview on hover and focus, then update the main image on selection."),
+      copy("用 inert 阻止键盘进入收起的菜单。", "Use inert to keep the closed menu out of the tab order."),
+    ],
+    related: [
+      link("adaptive-dropdown", "让菜单根据可用空间选择展开方向。", "Place the menu where it has room to open."),
+      link("scroll-curtain-reveal", "用滚动控制幕帘开合。", "Use scroll position to open the curtains."),
+    ],
+  },
+  "scissor-reveal": {
+    scenarios: [copy("电子贺卡", "Greeting cards"), copy("礼物揭晓", "Gift reveals")],
+    limit: copy("横向拖动只作用于纸封，页面仍可上下滚动。", "Drag across the paper horizontally. Vertical gestures still scroll the page."),
+    param: "threshold",
+    tip: copy("先试 45%，再试 85%，比较松手后能否自动剪完。", "Try 45% and 85% to compare how far you need to drag."),
+    notes: [
+      copy("让两片纸共用剪刀的位置，避免切口错位。", "Use the same blade position to clip both halves."),
+      copy("剪完前保留取消操作，揭幕后允许重新封好。", "Allow cancellation during the cut and a reset after the reveal."),
+    ],
+    related: [
+      link("tear-off-ticket", "沿齿孔撕开票根。", "Pull a stub along its perforations."),
+      link("corner-peel", "从一角掀开纸张。", "Peel a corner to reveal the next layer."),
+    ],
+  },
+  "scroll-refraction": {
+    scenarios: [copy("插画长卷", "Illustrated scrolls"), copy("展览导览", "Exhibition guides")],
+    limit: copy("尽量让正文避开有色散的上下边缘。", "Keep body text away from the refracted edges."),
+    param: "dispersion",
+    tip: copy("先切换原图和折射，对比桥柱顶端的弯曲。再从 6px 调到 28px，观察彩边变宽。", "Toggle the original to compare the bridge towers. Then raise the separation from 6px to 28px to widen the color fringes."),
+    notes: [
+      copy("先绘制完整长卷，滚动时只重算边缘像素。", "Draw the full strip once and resample just the edges as it scrolls."),
+      copy("保留可聚焦的原生滚动区，让页面在两端接着滚动。", "Keep a focusable native scroll region so scrolling can continue at either end."),
+    ],
+    related: [
+      link("ripple-distortion", "在触点周围产生局部折射。", "Refract the image around a tap."),
+      link("scroll-parallax", "用不同速度移动前景与背景。", "Move the foreground and background at different speeds."),
+    ],
+  },
   "type-pressure": {
     scenarios: [copy("互动标题", "Interactive headlines"), copy("字形实验", "Type experiments")],
     limit: copy("移出后所有字的纵向比例回到 1。", "All vertical scales return to one on exit."),
@@ -716,20 +814,6 @@ export const guides: Record<string, EffectGuide> = {
       link("highlight-search", "输入关键词，匹配文字逐处亮起。", "Type a query to illuminate matching phrases."),
     ],
   },
-  "card-fan": {
-    scenarios: [copy("手牌预览", "Hand previews"), copy("抽卡选择", "Card draws")],
-    limit: copy("保持中间的牌竖直，收起后不改变牌序。", "Keep the center card upright and preserve the original order."),
-    param: "duration",
-    tip: copy("调短时长，连续操作两次，观察过渡能否在下一次操作前结束。", "Shorten the duration and try two quick presses to see whether the transition finishes between them."),
-    notes: [
-      copy("每张牌的转角等于序号减 2 后乘以 angle。", "Rotate each card by its zero-based index minus two, multiplied by angle."),
-      copy("把操作绑定在原生按钮上，保留焦点环和空格键操作。", "Use native buttons and preserve focus rings and Space activation."),
-    ],
-    related: [
-      link("card-shuffle", "点按牌堆，顶牌滑到侧面再插入底部。", "Tap the deck to slide the top card out and tuck it underneath."),
-      link("ring-gallery", "横拖图片环，松手后最近的图片转到正面。", "Drag the ring sideways and release to center the nearest picture."),
-    ],
-  },
   "infinite-marquee": {
     scenarios: [copy("活动公告", "Event announcements"), copy("品牌轮播", "Brand showcases")],
     limit: copy("只向读屏软件提供一组文字，暂停后保留当前位置。", "Expose one copy to screen readers and hold the offset when paused."),
@@ -740,22 +824,8 @@ export const guides: Record<string, EffectGuide> = {
       copy("离屏时暂停计时，回到视口后从当前进度继续。", "Pause the clock offscreen and resume at the same point on return."),
     ],
     related: [
-      link("text-wave", "字符上下起伏形成行波，点按可暂停。", "Letters rise and fall in a traveling wave that pauses on tap."),
+      link("staggered-text", "开启文字波浪，让单元依次起伏。", "Enable the wave to move each unit in sequence."),
       link("text-on-path", "文字沿圆周旋转，点按可暂停或继续。", "Letters rotate around a circle until you tap to pause or resume."),
-    ],
-  },
-  "image-trail": {
-    scenarios: [copy("相册封面", "Album covers"), copy("作品预览", "Portfolio previews")],
-    limit: copy("指针停下后清除尾迹，保留静止的封面。", "Clear the trail after motion stops and keep the cover visible."),
-    param: "duration",
-    tip: copy("调短时长，连续操作两次，观察过渡能否在下一次操作前结束。", "Shorten the duration and try two quick presses to see whether the transition finishes between them."),
-    notes: [
-      copy("每移动至少 spacing 像素放一张图，最多同时保留 8 张。", "Add a photo after at least spacing pixels of travel and keep at most eight."),
-      copy("把操作绑定在原生按钮上，保留焦点环和空格键操作。", "Use native buttons and preserve focus rings and Space activation."),
-    ],
-    related: [
-      link("hover-zoom", "移入图片放大整幅画面，焦点跟随指针。", "Hover to enlarge the full picture around the pointer."),
-      link("pixel-dissolve", "点按图片让像素块散开，再点一次拼回原图。", "Tap to scatter the image into tiles and tap again to rebuild it."),
     ],
   },
   "pixel-dissolve": {
@@ -810,7 +880,7 @@ export const guides: Record<string, EffectGuide> = {
       copy("只在手势区域捕获指针，失焦或按 Escape 时取消拖动。", "Capture the pointer within the drag area and cancel on blur or Escape."),
     ],
     related: [
-      link("jelly-block", "点按方块，横向撑开后回弹到原来的形状。", "Tap the block to squash it sideways and watch it spring back."),
+      link("jelly-toggle", "拖动开关，松手后观察回弹。", "Drag the switch and release it to see the rebound."),
       link("hanging-badge", "横拖工牌再松手，工牌绕挂点来回摆动。", "Drag the badge sideways and release it to swing from the pin."),
     ],
   },
@@ -826,20 +896,6 @@ export const guides: Record<string, EffectGuide> = {
     related: [
       link("spring-rope", "上下拉动绳结，松手后绳索往复振荡。", "Pull the knot vertically and release it to set the string vibrating."),
       link("particle-vortex", "移动指针改变漩涡中心，点按暂停旋转。", "Move the pointer to steer the vortex and tap to pause rotation."),
-    ],
-  },
-  "jelly-block": {
-    scenarios: [copy("触感玩具", "Tactile toys"), copy("点击奖励", "Tap rewards")],
-    limit: copy("连续触发时重播一次，静止时两轴缩放均为 1。", "Restart on each tap and settle at unit scale on both axes."),
-    param: "duration",
-    tip: copy("调短时长，连续操作两次，观察过渡能否在下一次操作前结束。", "Shorten the duration and try two quick presses to see whether the transition finishes between them."),
-    notes: [
-      copy("纵向缩放到 1 减 squash 百分比，横向同步拉宽。", "Reduce vertical scale by the squash percentage while expanding horizontally."),
-      copy("把操作绑定在原生按钮上，保留焦点环和空格键操作。", "Use native buttons and preserve focus rings and Space activation."),
-    ],
-    related: [
-      link("spring-rope", "上下拉动绳结，松手后绳索往复振荡。", "Pull the knot vertically and release it to set the string vibrating."),
-      link("bookmark-toggle", "点按书签，图标向上弹起并切换填色。", "Tap the bookmark to pop it upward and toggle the fill."),
     ],
   },
   "expandable-bento-grid": {
@@ -954,20 +1010,6 @@ export const guides: Record<string, EffectGuide> = {
       link("notification-bell", "开启提醒时铃铛左右摇动，关闭后提示点消失。", "Turn alerts on to ring the bell and off to remove the dot."),
     ],
   },
-  "wave-fill-button": {
-    scenarios: [copy("容量选择", "Capacity selectors"), copy("注水控制", "Fill controls")],
-    limit: copy("填色层不能挡住标签或接管点击。", "Keep the label visible and the fill layer transparent to input."),
-    param: "duration",
-    tip: copy("调短时长，连续操作两次，观察过渡能否在下一次操作前结束。", "Shorten the duration and try two quick presses to see whether the transition finishes between them."),
-    notes: [
-      copy("用两段弧线画波峰，沿纵轴移动整层填色并裁切在圆角内。", "Draw two curved crests and translate the fill vertically inside the rounded clip."),
-      copy("把操作绑定在原生按钮上，保留焦点环和空格键操作。", "Use native buttons and preserve focus rings and Space activation."),
-    ],
-    related: [
-      link("click-ripple", "点按按钮，圆形波纹从落点向外扩散。", "Tap to spread a circular ripple from the contact point."),
-      link("reading-progress-ring", "滚动时圆环逐渐闭合，中心显示阅读百分比。", "Scroll to fill a ring around the reading percentage."),
-    ],
-  },
   "click-ripple": {
     scenarios: [copy("触屏按键", "Touch controls"), copy("工具按钮", "Tool buttons")],
     limit: copy("键盘触发时从中心扩散，圆形始终裁切在按钮内。", "Center keyboard ripples and clip them to the button."),
@@ -978,8 +1020,8 @@ export const guides: Record<string, EffectGuide> = {
       copy("把操作绑定在原生按钮上，保留焦点环和空格键操作。", "Use native buttons and preserve focus rings and Space activation."),
     ],
     related: [
-      link("wave-fill-button", "点按按钮，波浪从底部升起，再点一次退下。", "Tap the button to raise a wave from below and tap again to drain it."),
-      link("jelly-block", "点按方块，横向撑开后回弹到原来的形状。", "Tap the block to squash it sideways and watch it spring back."),
+      link("slide-to-confirm", "拖动时填色显示确认进度。", "Drag to fill the track and confirm."),
+      link("jelly-toggle", "拖动开关，松手后观察回弹。", "Drag the switch and release it to see the rebound."),
     ],
   },
   "bookmark-toggle": {
@@ -1007,7 +1049,7 @@ export const guides: Record<string, EffectGuide> = {
     ],
     related: [
       link("shared-element-transition", "点按缩略图，同一张图移动并放大为封面。", "Tap a thumbnail to move and enlarge it into the cover."),
-      link("card-fan", "点按牌堆，五张牌绕底部支点展开或收拢。", "Tap the deck to fan out five cards or close the hand."),
+      link("color-fan", "切换扑克牌模式，展开或收拢手牌。", "Switch to playing cards to fan out or close the hand."),
     ],
   },
   "floating-drag-card": {
@@ -1034,7 +1076,7 @@ export const guides: Record<string, EffectGuide> = {
       copy("把操作绑定在原生按钮上，保留焦点环和空格键操作。", "Use native buttons and preserve focus rings and Space activation."),
     ],
     related: [
-      link("card-fan", "点按牌堆，五张牌绕底部支点展开或收拢。", "Tap the deck to fan out five cards or close the hand."),
+      link("color-fan", "切换扑克牌模式，展开或收拢手牌。", "Switch to playing cards to fan out or close the hand."),
       link("ring-gallery", "横拖图片环，松手后最近的图片转到正面。", "Drag the ring sideways and release to center the nearest picture."),
     ],
   },
@@ -1052,20 +1094,6 @@ export const guides: Record<string, EffectGuide> = {
       link("hover-zoom", "移入图片放大整幅画面，焦点跟随指针。", "Hover to enlarge the full picture around the pointer."),
     ],
   },
-  "liquid-text-morph": {
-    scenarios: [copy("短词替换", "Word swaps"), copy("状态标题", "Status headings")],
-    limit: copy("静止时仅一个词可见，读屏只读当前词。", "Show one word at rest and expose only the active word to screen readers."),
-    param: "duration",
-    tip: copy("调短时长，连续操作两次，观察过渡能否在下一次操作前结束。", "Shorten the duration and try two quick presses to see whether the transition finishes between them."),
-    notes: [
-      copy("两层文字居中叠放，交叉淡化时先增大再减小模糊半径。", "Center both words in one cell and peak the blur during the crossfade."),
-      copy("把操作绑定在原生按钮上，保留焦点环和空格键操作。", "Use native buttons and preserve focus rings and Space activation."),
-    ],
-    related: [
-      link("falling-letters", "点按单词，字母依次掉落并在底部弹起。", "Tap a word to drop its letters in sequence and bounce them off the baseline."),
-      link("text-wave", "字符上下起伏形成行波，点按可暂停。", "Letters rise and fall in a traveling wave that pauses on tap."),
-    ],
-  },
   "text-on-path": {
     scenarios: [copy("圆形印章", "Round seals"), copy("环形标题", "Circular headings")],
     limit: copy("多个实例的路径标识不冲突，暂停时角度保持不变。", "Use unique path IDs across instances and hold the angle on pause."),
@@ -1077,7 +1105,7 @@ export const guides: Record<string, EffectGuide> = {
     ],
     related: [
       link("infinite-marquee", "文字循环向左移动，点按暂停或继续。", "Text moves left in a loop, and a tap pauses or resumes it."),
-      link("text-wave", "字符上下起伏形成行波，点按可暂停。", "Letters rise and fall in a traveling wave that pauses on tap."),
+      link("staggered-text", "开启文字波浪，让单元依次起伏。", "Enable the wave to move each unit in sequence."),
     ],
   },
   "falling-letters": {
@@ -1090,7 +1118,7 @@ export const guides: Record<string, EffectGuide> = {
       copy("把操作绑定在原生按钮上，保留焦点环和空格键操作。", "Use native buttons and preserve focus rings and Space activation."),
     ],
     related: [
-      link("liquid-text-morph", "点按文字，前后两个词模糊交融再变清晰。", "Tap to blend two words through a soft blur and bring the new one into focus."),
+      link("rotating-word-slot", "在固定位置轮换短语。", "Cycle through phrases in a fixed space."),
       link("text-repulsion", "划过文字，靠近指针的字符向两侧让开。", "Move across the word to push nearby characters aside."),
     ],
   },
@@ -1104,22 +1132,8 @@ export const guides: Record<string, EffectGuide> = {
       copy("把操作绑定在原生按钮上，保留焦点环和空格键操作。", "Use native buttons and preserve focus rings and Space activation."),
     ],
     related: [
-      link("text-wave", "字符上下起伏形成行波，点按可暂停。", "Letters rise and fall in a traveling wave that pauses on tap."),
-      link("image-trail", "划过画面时，沿途留下的照片依次缩小消失。", "Move across the frame to leave a trail of shrinking photos."),
-    ],
-  },
-  "text-wave": {
-    scenarios: [copy("等待提示", "Wait messages"), copy("节日问候", "Seasonal greetings")],
-    limit: copy("字符占位宽度保持不变，暂停后可从当前相位恢复。", "Keep letter widths fixed and resume from the paused phase."),
-    param: "period",
-    tip: copy("拉长周期，比较每一轮的移动速度。", "Lengthen the cycle to slow the motion."),
-    notes: [
-      copy("每个字符的纵向偏移等于 height 乘以正弦值，相邻相位差为 0.7 弧度。", "Multiply height by the sine of the phase and offset adjacent letters by 0.7 radians."),
-      copy("离屏时暂停计时，回到视口后从当前进度继续。", "Pause the clock offscreen and resume at the same point on return."),
-    ],
-    related: [
-      link("infinite-marquee", "文字循环向左移动，点按暂停或继续。", "Text moves left in a loop, and a tap pauses or resumes it."),
-      link("falling-letters", "点按单词，字母依次掉落并在底部弹起。", "Tap a word to drop its letters in sequence and bounce them off the baseline."),
+      link("staggered-text", "开启文字波浪，让单元依次起伏。", "Enable the wave to move each unit in sequence."),
+      link("cursor-trail", "切换图片拖尾，观察指针轨迹。", "Switch to images to trace the pointer path."),
     ],
   },
   "starfield-warp": {
@@ -1491,7 +1505,7 @@ export const guides: Record<string, EffectGuide> = {
   "staggered-text": {
     scenarios: [
       copy("短标题按字出现，能让读者顺着标题的语序读下去。", "Reveal a short headline in reading order to pace the first glance."),
-      copy("章节开场按词浮现，可以保留英文词组的可读性。", "Reveal a chapter opener by word to keep English words intact."),
+      copy("开启波浪，让标题入场后按顺序起伏。", "Enable a traveling wave after a heading appears."),
     ],
     limit: copy("表单报错需要立即读到，别让用户等到句末。", "Show form errors immediately so the fix is visible from the start."),
     param: "stagger",
@@ -1954,7 +1968,7 @@ export const guides: Record<string, EffectGuide> = {
   "color-fan": {
     scenarios: [
       copy("主题编辑器里可以快速比较五种品牌色。", "Compare five brand colors in a theme editor."),
-      copy("给笔记标签选色时显示对应色号。", "Show a hex code when assigning a note color."),
+      copy("开启扑克牌模式，用同一个支点展开手牌。", "Switch to playing cards to fan the hand around the same pivot."),
     ],
     limit: copy("色卡固定为五张，更多颜色适合网格。", "The fan holds five colors. Use a grid for larger sets."),
     param: "spread",
@@ -2721,7 +2735,7 @@ export const guides: Record<string, EffectGuide> = {
     ],
     related: [
       link("swipe-to-delete", "左滑删除行提供另一种节奏和动手反馈，可以接着比较。", "Swipe to Delete Row offers another pacing and hands-on feedback pattern to compare next."),
-      link("cursor-trail", "指针粒子拖尾提供另一种节奏和动手反馈，可以接着比较。", "Pointer Particle Trail offers another pacing and hands-on feedback pattern to compare next."),
+      link("cursor-trail", "指针拖尾提供另一种节奏和动手反馈，可以接着比较。", "Pointer Trail offers another pacing and hands-on feedback pattern to compare next."),
     ],
   },
   "swipe-to-delete": {
@@ -2738,7 +2752,7 @@ export const guides: Record<string, EffectGuide> = {
       copy("示例只删除本地列表项，不持久化数据。", "The demo removes local rows only and stores no data."),
     ],
     related: [
-      link("cursor-trail", "指针粒子拖尾提供另一种节奏和动手反馈，可以接着比较。", "Pointer Particle Trail offers another pacing and hands-on feedback pattern to compare next."),
+      link("cursor-trail", "指针拖尾提供另一种节奏和动手反馈，可以接着比较。", "Pointer Trail offers another pacing and hands-on feedback pattern to compare next."),
       link("flip-card-reveal", "点击翻面卡片提供另一种节奏和动手反馈，可以接着比较。", "Flip Card Reveal offers another pacing and hands-on feedback pattern to compare next."),
     ],
   },
@@ -2749,9 +2763,9 @@ export const guides: Record<string, EffectGuide> = {
     ],
     limit: copy("示例只在舞台内绘制，不替换系统光标。", "The demo draws inside its stage only and never replaces the system cursor."),
     param: "count",
-    tip: copy("拖动粒子数量滑块，从最小值调到最大值，检查指针路径上留下连续小点，移动越快间距越大，停下后在 life 内逐个淡出。", "Move the Particle count slider from minimum to maximum and check that dots trail along the path with wider spacing at higher speed, then each fades within life after movement stops."),
+    tip: copy("调整数量上限，再切换图片拖尾比较疏密。", "Adjust the trail limit and switch to images to compare spacing."),
     notes: [
-      copy("画布占满约 320×180px 的圆角舞台，最多存在 count 个粒子，初始直径 size，沿生命期缩小且透明度降到零，超出数量时回收最旧粒子。", "Fill a rounded stage of about 320×180px. Keep at most count dots that start at size pixels, shrink and fade to zero over their life, recycling the oldest when the cap is reached."),
+      copy("沿指针轨迹按距离采样，达到数量上限后替换最旧的一项。", "Sample the pointer path by distance and replace the oldest mark at the limit."),
       copy("创意工具页需要指针经过时的轨迹反馈", "a creative tool page wants pointer motion feedback"),
       copy("示例只在舞台内绘制，不替换系统光标。", "The demo draws inside its stage only and never replaces the system cursor."),
     ],

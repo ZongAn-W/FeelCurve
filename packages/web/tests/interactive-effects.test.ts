@@ -1,5 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { snapAxis } from "../components/effects/CrosshairReveal";
+import { finishCut } from "../components/effects/ScissorReveal";
+import { edgeShift } from "../components/effects/ScrollRefraction";
+import { discStep } from "../components/effects/DiscCarousel";
+import { fractureHeight } from "../components/effects/FracturedType";
+import { charged } from "../components/effects/VoxelBurst";
+import { galleryStep } from "../components/effects/HangingGallery";
+import { dissolveThreshold } from "../components/effects/NoiseDissolve";
+import { ticketReady } from "../components/effects/TearOffTicket";
 import { dockLayout } from "../components/effects/DockMagnification";
 import { elasticPosition } from "../components/effects/ElasticSlider";
 import { pullState } from "../components/effects/PullToRefresh";
@@ -223,15 +232,12 @@ const effects = [
   "expandable-card",
   "directional-reveal",
   "expanding-search",
-  "card-fan",
   "infinite-marquee",
-  "image-trail",
   "pixel-dissolve",
   "ring-gallery",
   "hanging-badge",
   "spring-rope",
   "bubble-collisions",
-  "jelly-block",
   "expandable-bento-grid",
   "horizontal-scroll-gallery",
   "scroll-path-drawing",
@@ -240,18 +246,15 @@ const effects = [
   "icon-morph",
   "notification-bell",
   "paper-plane-send",
-  "wave-fill-button",
   "click-ripple",
   "bookmark-toggle",
   "exploded-card",
   "floating-drag-card",
   "card-shuffle",
   "shared-element-transition",
-  "liquid-text-morph",
   "text-on-path",
   "falling-letters",
   "text-repulsion",
-  "text-wave",
   "starfield-warp",
   "floating-bokeh",
   "animated-contours",
@@ -309,21 +312,73 @@ const effects = [
   "scene-presets",
   "composition-grid",
   "edge-dock",
-  "extend-create",
   "view-flip",
   "hold-to-like",
   "aperture-control",
-  "capsule-dispenser",
   "sunrise-clock",
-  "hourglass-flip",
   "radar-sweep",
-  "paper-shredder",
-  "balloon-combo",
   "mute-memory",
   "decibel-meter",
   "gaze-tracking",
   "type-pressure",
+  "tear-off-ticket",
+  "crosshair-reveal",
+  "scroll-minimap",
+  "prismatic-headline",
+  "hanging-gallery",
+  "noise-dissolve",
+  "disc-carousel",
+  "voxel-burst",
+  "fractured-type",
+  "curtain-menu",
+  "scissor-reveal",
+  "scroll-refraction",
 ];
+
+test("hanging gallery advances at most one print from the release position", () => {
+  assert.deepEqual([-200, -40, -39, 0, 39, 40, 200].map(galleryStep), [1, 1, 0, 0, 0, -1, -1]);
+});
+
+test("dissolve thresholds stay inside the transition at both roughness limits", () => {
+  for (const roughness of [10, 100]) {
+    const near = dissolveThreshold(0, 0, roughness);
+    const far = dissolveThreshold(1, 1, roughness);
+    assert.ok(near > 0 && far < 1 && near < far);
+    assert.ok(dissolveThreshold(.5, .25, roughness) < dissolveThreshold(.5, .75, roughness));
+  }
+});
+
+test("disc selection uses the release distance and wraps one slot at a time", () => {
+  assert.deepEqual([-120, -36, -35, 0, 35, 36, 120].map(discStep), [1, 1, 0, 0, 0, -1, -1]);
+});
+
+test("voxel charging includes the exact deadline", () => {
+  for (const ms of [400, 800, 1600]) {
+    assert.equal(charged(ms - 1, ms), false);
+    assert.equal(charged(ms, ms), true);
+  }
+});
+
+test("fracture center stays inside the type", () => {
+  assert.deepEqual([0, 32, 45, 68, 90].map(fractureHeight), [32, 32, 45, 68, 68]);
+});
+
+test("the scissors use the final percentage including the release threshold", () => {
+  assert.deepEqual([69, 70, 100, 14].map(p => finishCut(p, 70)), [false, true, true, false]);
+});
+
+test("refraction is symmetric at the two edges and absent in the center", () => {
+  assert.deepEqual([0, 50, 100, 168, 235, 285, 335].map(y => edgeShift(y, 20)), [20, 10, 0, 0, 0, 10, 20]);
+});
+
+test("ticket release uses the final distance and includes the threshold", () => {
+  assert.deepEqual([-50, 47, 48, 49, 0].map(dx => ticketReady(dx, 48)), [false, false, true, true, false]);
+});
+
+test("crosshair snapping includes the edge even for an uneven final interval", () => {
+  assert.deepEqual([-2, 64, 65, 106].map(v => snapAxis(v, 10)), [0, 60, 70, 100]);
+  assert.deepEqual([94, 95, 99].map(v => snapAxis(v, 15)), [90, 100, 100]);
+});
 
 test("interactive and scroll effects preserve tuned values in links and all prompt combinations", () => {
   for (const slug of effects) {

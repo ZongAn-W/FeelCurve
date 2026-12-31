@@ -63,7 +63,7 @@ cd /opt/feelcurve-api-full-20261229-152154
 node scripts/analytics-preflight.cjs
 ```
 
-仅核对备份时可运行 `node scripts/analytics-preflight.cjs --db=/opt/feelcurve-data/backup.db --skip-rollup-coverage`。预检和维护报告都包含实际数据库路径 `databaseFile`，执行写操作前先核对该字段。新版脚本也接受 `--db <文件>`。旧版统计脚本会忽略空格写法，混合版本环境中请使用等号写法。更新时应同步上传 `scripts/` 整个目录（含共享的 `database-cli.cjs`）并重新构建同一版本的 API。执行 `git` 更新前仍按[数据库维护](../docs/database.md)完成在线备份和完整性检查。
+仅核对备份时可运行 `node scripts/analytics-preflight.cjs --db=/opt/feelcurve-data/backup.db --skip-rollup-coverage`。预检和维护报告都包含实际数据库路径 `databaseFile`，执行写操作前先核对该字段。新版脚本也接受 `--db <文件>`。旧版统计脚本会忽略空格写法，混合版本环境中请使用等号写法。更新时应同步上传 `scripts/` 整个目录（含共享的 `database-cli.cjs`）并重新构建同一版本的 API。执行 `git` 更新前仍按[数据库维护](../docs/backend/database.md)完成在线备份和完整性检查。
 
 推荐用 systemd timer 每天北京时间约 03:30 自动补齐汇总并清理过期明细。单元文件随 `deploy/` 目录发布到 `/opt/feelcurve/deploy/`；仓库里的 service 已将 `WorkingDirectory` 指向当前 API 目录 `/opt/feelcurve-api-full-20261229-152154`。首次安装或 API 目录变化后，按 `pm2 show feelcurve-api` 的 `exec cwd` 核对并修改 `WorkingDirectory`；再确认 `command -v node` 指向的路径在 systemd 的默认 PATH 内，如果不在（例如通过 nvm 安装），把 service 文件 `ExecStart` 改成该 Node 可执行文件的绝对路径。
 

@@ -7,6 +7,7 @@ import {
   resolveStagger,
   splitStaggeredText,
 } from "@/components/effects/StaggeredText";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { STAGGERED } from "@/content/effects/staggered-text/constants";
 import {
   readBool,
@@ -31,6 +32,12 @@ export function StaggeredTextDemo({
   hold?: boolean;
   onReplayClick?: () => void;
 }) {
+  const [paused, setPaused] = useState(false);
+  const reduced = useReducedMotion();
+  const wave = params.wave === true;
+  const height = readNumber(params, "height", 12);
+  const period = readNumber(params, "period", 1800);
+  useEffect(() => setPaused(false), [wave]);
   const [replay, setReplay] = useState(0);
   const [settled, setSettled] = useState(false);
   const [hydrated, setHydrated] = useState(false);
@@ -102,6 +109,7 @@ export function StaggeredTextDemo({
     >
       <StaggeredText
         key={`${activeRun}-${shouldAnimate ? "a" : "s"}-${stagger}-${duration}-${rise}-${blur}-${wordMode ? "w" : "c"}-${maxDelayMs}`}
+        wave={wave && !reduced ? { height, period, paused } : undefined}
         text={text}
         stagger={stagger}
         duration={duration}
@@ -133,7 +141,13 @@ export function StaggeredTextDemo({
             : `Effective gap ${Number(effectiveStagger.toFixed(1))}ms (base ${stagger}ms, cap ${maxDelayMs}ms)`}
         </p>
       )}
-      {!preview && (
+      {!preview && wave && !reduced && (
+        <button type="button" aria-pressed={paused} onClick={() => setPaused(v => !v)}
+          className="rounded-full border border-line px-4 py-2 text-sm">
+          {paused ? (locale === "zh" ? "继续" : "Resume") : (locale === "zh" ? "暂停" : "Pause")}
+        </button>
+      )}
+      {!preview && (!wave || reduced) && (
       <button
         type="button"
         onClick={() => {

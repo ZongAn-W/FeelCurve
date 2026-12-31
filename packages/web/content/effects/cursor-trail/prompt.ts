@@ -3,8 +3,8 @@ import { cursorTrailSpec } from "./spec";
 
 export const buildCursorTrailPrompt = componentPrompt(cursorTrailSpec, {
   geometry: {
-    zh: "画布占满约 320×180px 的圆角舞台，最多存在 count 个粒子，初始直径 size，沿生命期缩小且透明度降到零，超出数量时回收最旧粒子。",
-    en: "Fill a rounded stage of about 320×180px. Keep at most count dots that start at size pixels, shrink and fade to zero over their life, recycling the oldest when the cap is reached.",
+    zh: "每隔 spacing 像素采样，最多保留 count 个标记，经过 life 毫秒缩小淡出。images 关闭时绘制直径 size 的光点。开启时依次显示宽度为 size × 18 的图片，角度在 ±rotation 度内交替，点按或键盘切换封面。",
+    en: "Sample every spacing pixels. Keep up to count marks, shrinking and fading over life milliseconds. With images off, draw dots of diameter size. With images on, cycle through images of width size × 18, vary angles within ±rotation degrees, and support click and keyboard cover changes.",
   },
   behavior: [
     {
@@ -12,8 +12,8 @@ export const buildCursorTrailPrompt = componentPrompt(cursorTrailSpec, {
       en: "After the pointer leaves, no new dots appear and remaining ones fade, with no buildup on re-entry.",
     },
     {
-      zh: "拖尾层标记 aria-hidden，舞台不拦截 Tab 焦点，键盘操作页面元素不受影响。",
-      en: "Mark the trail layer aria-hidden, keep the stage out of the tab order, and leave keyboard focus on page controls.",
+      zh: "拖尾层标记 aria-hidden，光点模式不拦截 Tab 焦点，键盘操作页面元素不受影响。",
+      en: "Mark the trail layer aria-hidden, keep the dot canvas out of the tab order, and leave keyboard focus on page controls.",
     },
     {
       zh: "根据上面的参数设置缓动时长与位移幅度。开启减少动态效果时跳过动画，直接显示结果。",

@@ -7,8 +7,14 @@ export function ImageTrail({
   zh,
   spacing,
   duration,
+  count = 8,
+  size = 4,
+  rotation = 18,
 }: {
   zh: boolean;
+  count?: number;
+  size?: number;
+  rotation?: number;
   spacing: number;
   duration: number;
 }) {
@@ -23,7 +29,7 @@ export function ImageTrail({
     last.current = { x, y };
     const id = ++seq.current;
     setCover(id % 3);
-    if (ms) setTrail((prev) => [...prev.slice(-7), { x, y, id }]);
+    if (ms) setTrail((prev) => [...prev.slice(1 - count), { x, y, id }]);
   }
   useEffect(() => {
     if (!trail.length) return;
@@ -38,7 +44,7 @@ export function ImageTrail({
       onPointerLeave={() => (last.current = null)}
       onPointerMove={(e) => {
         const r = e.currentTarget.getBoundingClientRect();
-        stamp(e.clientX - r.left, e.clientY - r.top);
+        if (ms) stamp(e.clientX - r.left, e.clientY - r.top);
       }}
       onClick={(e) => {
         last.current = null;
@@ -67,12 +73,12 @@ export function ImageTrail({
           }}
           style={{
             position: "absolute",
-            width: 70,
-            height: 54,
-            left: t.x - 35,
-            top: t.y - 27,
+            width: size * 18,
+            height: size * 14,
+            left: t.x - size * 9,
+            top: t.y - size * 7,
             background: landscape((t.id % 3) + 3),
-            rotate: ((t.id % 5) - 2) * 9 + "deg",
+            rotate: ((t.id % 5) - 2) * rotation / 2 + "deg",
             borderRadius: 6,
             pointerEvents: "none",
           }}

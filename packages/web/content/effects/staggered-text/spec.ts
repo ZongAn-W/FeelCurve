@@ -20,8 +20,8 @@ export const staggeredTextSpec: EffectSpec = {
     en: "A line that rises out of blur, unit by unit",
   },
   description: {
-    zh: `把标题按「中文单字 / 英文单词」拆分，每个单元从下方 ${STAGGERED.defaults.rise}px、${STAGGERED.defaults.blur}px 模糊里浮现，按 ${STAGGERED.defaults.stagger}ms 的间隔依次入场。整段文字只占一次布局，动画结束后不留位移。`,
-    en: `Splits a heading into units (CJK characters, Latin words), then lifts each one out of a ${STAGGERED.defaults.rise}px offset and ${STAGGERED.defaults.blur}px blur, ${STAGGERED.defaults.stagger}ms apart. The paragraph is laid out once, so nothing shifts after the animation ends.`,
+    zh: `把标题按「中文单字 / 英文单词」拆分，每个单元从下方 ${STAGGERED.defaults.rise}px、${STAGGERED.defaults.blur}px 模糊里浮现，按 ${STAGGERED.defaults.stagger}ms 的间隔依次入场。整段文字只占一次布局，入场结束后可开启文字波浪，点按暂停或继续。`,
+    en: `Splits a heading into units (CJK characters, Latin words), then lifts each one out of a ${STAGGERED.defaults.rise}px offset and ${STAGGERED.defaults.blur}px blur, ${STAGGERED.defaults.stagger}ms apart. Enable a wave after the reveal. Tap to pause or resume.`,
   },
   tags: ["text", "stagger", "blur", "entrance"],
   params: [
@@ -81,6 +81,9 @@ export const staggeredTextSpec: EffectSpec = {
       step: 100,
       default: STAGGERED.defaults.maxDelayMs,
     },
+    { kind: "boolean", key: "wave", label: { zh: "文字波浪", en: "Text wave" }, default: false },
+    { kind: "number", key: "height", label: { zh: "波幅", en: "Wave height" }, unit: "px", min: 4, max: 24, step: 2, default: 12 },
+    { kind: "number", key: "period", label: { zh: "波浪周期", en: "Wave period" }, unit: "ms", min: 1200, max: 12000, step: 200, default: 1800 },
   ],
   stacks: {
     react: {
@@ -210,7 +213,7 @@ export const staggeredTextSpec: EffectSpec = {
       "第一帧符合初始状态，动画前后高度与行数一致，文字可选中，可复制原文。",
       "屏幕阅读器只读一次完整原文（aria-label），动画 span 为 aria-hidden；服务端首帧与客户端水合一致，不出现警告。",
       "prefers-reduced-motion 下直接显示最终文字。",
-      "连续重播不叠帧，换 key 重新挂载干净；没有定时器/监听泄漏；渲染数值与规格一致。",
+      "波浪模式支持暂停与继续，连续重播不叠帧，换 key 重新挂载干净；没有定时器/监听泄漏；渲染数值与规格一致。",
     ],
     en: [
       "CJK splits per character and Latin per word by default; `wordMode` splits Chinese into words. `Intl.Segmenter` protects combining marks, variation selectors and joined emoji, and keeps the full fragment when segmentation is unavailable; whitespace, line breaks and punctuation survive.",
@@ -219,7 +222,7 @@ export const staggeredTextSpec: EffectSpec = {
       "First frame matches the initial state, height and line count stay stable, and text can be selected and copied as written.",
       "Screen readers read the full original once (aria-label), animated spans are aria-hidden, and server markup matches client hydration without warnings.",
       "prefers-reduced-motion renders the final text immediately.",
-      "Repeated replays never overlap frames and a remount with a new key restarts cleanly; no timers or listeners leak; rendered numbers match the spec.",
+      "The wave can pause and resume. Repeated replays never overlap frames and a remount with a new key restarts cleanly; no timers or listeners leak; rendered numbers match the spec.",
     ],
   },
   previewParams: {
