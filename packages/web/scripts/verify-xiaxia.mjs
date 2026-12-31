@@ -181,22 +181,70 @@ async function exercise(slug, root, card) {
       if (card) await tapAt(field, 0.96, 0.5);
       else await key(field, "End");
       assert.match(await txt(output), /5 \/ 5/);
+      if (!card) {
+        for (const k of ["Home", "End", "Home"]) await page.keyboard.press(k);
+        assert.equal(await txt(output), "1 / 5");
+        await page.waitForFunction((s) => {
+          const path = document.querySelector(s + " path:last-child");
+          return Math.abs(path.getPointAtLength(path.getTotalLength() / 2).y - 43) < 0.05;
+        }, {}, root);
+        assert.equal(await attr(field, "aria-valuetext"), "1 out of 5");
+      }
       break;
-    case "month-picker":
+    case "month-picker": {
       await press(button + ":last-child");
       assert.ok(await page.$(root + ' [aria-label="2024-03-01"]'));
       await press();
-      assert.ok(await page.$(root + ' [aria-label="2024-02-29"][aria-pressed=true]'));
+      const leap = root + ' [aria-label="2024-02-29"]';
+      assert.equal(await attr(leap, "aria-pressed"), "true");
+      assert.equal(await page.$$eval(root + " [aria-pressed][tabindex='0']", els => els.length), 1);
+      if (!card) {
+        await key(leap, "ArrowRight");
+        assert.ok(await active(root + ' [aria-label="2024-03-01"]'));
+        await page.keyboard.press("ArrowLeft");
+        assert.ok(await active(leap));
+        assert.equal(await attr(leap, "aria-pressed"), "true");
+        await page.keyboard.press("ArrowUp");
+        await page.keyboard.press("Enter");
+        assert.equal(await attr(root + ' [aria-label="2024-02-22"]', "aria-pressed"), "true");
+        for (let i = 0; i < 12; i++) await page.keyboard.press("PageDown");
+        assert.ok(await active(root + ' [aria-label="2025-02-22"]'));
+        assert.equal(await page.$$eval(root + " [aria-pressed]", els => els.length), 28);
+      }
       break;
+    }
     case "spring-checkbox":
       await press(button + ":nth-of-type(2)", "Space");
       assert.equal(await txt(output), "1 / 3");
+      if (!card) {
+        await page.keyboard.down("Enter");
+        await page.keyboard.down("Enter");
+        await page.keyboard.up("Enter");
+        assert.equal(await txt(output), "0 / 3");
+        for (const k of ["Space", "Space", "Space"]) await page.keyboard.press(k);
+        await press(button, "Space");
+        await press(button, "Space");
+        assert.equal(await txt(output), "1 / 3");
+        assert.deepEqual(await page.$$eval(root + " [role=checkbox]", els =>
+          els.map(el => el.getAttribute("aria-checked"))), ["false", "true", "false"]);
+      }
       break;
     case "ring-timer":
       if (card) {
         await tapAt(slider, 0.94, 0.5);
         assert.equal(await value(), "900");
       } else {
+        const dial = await center(slider);
+        const x = dial.x + dial.width / 2, y = dial.y + dial.height / 2;
+        await page.mouse.click(x, y);
+        assert.equal(await value(), "1500");
+        await page.mouse.move(x + 80, y);
+        await page.mouse.down();
+        await page.mouse.move(x, y);
+        assert.equal(await value(), "900");
+        await page.keyboard.press("Escape");
+        await page.mouse.up();
+        assert.equal(await value(), "1500");
         await key(slider, "ArrowLeft");
         assert.equal(await value(), "1200");
         await press();
@@ -229,7 +277,15 @@ async function exercise(slug, root, card) {
           assert.equal(await attr(button, "aria-checked"), String(dy !== 35));
           await wait(270);
         }
-        await press();
+        await page.mouse.move(x, y);
+        await page.mouse.down();
+        await page.mouse.move(x, y + 60);
+        await page.mouse.move(x, y + 12);
+        await page.mouse.up();
+        assert.equal(await attr(button, "aria-checked"), "true");
+        await page.keyboard.down("Enter");
+        await page.keyboard.down("Enter");
+        await page.keyboard.up("Enter");
         assert.equal(await attr(button, "aria-checked"), "false");
         await press();
       }
@@ -460,7 +516,10 @@ try {
         await other.setViewport(mobile);
         await other.goto(url, { waitUntil: "domcontentloaded" });
         await other.waitForFunction(
-          (s, v) => document.querySelector(s)?.valueAsNumber === v,
+          (s, v) => {
+            const inputs = document.querySelectorAll(s);
+            return inputs[0]?.valueAsNumber === v && inputs[1]?.valueAsNumber === 460;
+          },
           {},
           range,
           params[0].max,

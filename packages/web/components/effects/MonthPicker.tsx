@@ -2,7 +2,7 @@
 
 // Interaction inspired by 夏夏的AI灵感 · 月历 (MIT).
 // https://github.com/xiaxia-motion/xiaxia-motion-library/blob/103848cea7d7d50855b9c1a82b88c2f981c32f24/source/32-glow-calendar.js
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 import { motion } from "motion/react";
@@ -19,7 +19,17 @@ export function MonthPicker({ zh, travel, duration, initialDate, onSelect }: Pro
   const ms = useReducedMotion() ? 0 : duration;
 
   const [selected, choose] = useState(initialDate);
-  const [page, turn] = useState({ month: Date.parse(initialDate + "T00:00:00Z"), sign: 0 });
+  const [page, turn] = useState(() => {
+    const date = new Date(initialDate + "T00:00:00Z");
+    return { month: Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), 1), sign: 0 };
+  });
+  const [cursor, setCursor] = useState(initialDate);
+  const currentDay = useRef<HTMLButtonElement>(null);
+  const moveFocus = useRef(false);
+  useLayoutEffect(() => {
+    if (moveFocus.current) currentDay.current?.focus({ preventScroll: true });
+    moveFocus.current = false;
+  }, [cursor]);
   const date = new Date(page.month),
     year = date.getUTCFullYear(),
     month = date.getUTCMonth();
@@ -31,40 +41,60 @@ export function MonthPicker({ zh, travel, duration, initialDate, onSelect }: Pro
     timeZone: "UTC",
   });
   function shift(sign: number) {
-    turn({ month: Date.UTC(year, month + sign, 1), sign });
+    const next = Date.UTC(year, month + sign, 1);
+    const iso = new Date(next).toISOString().slice(0, 10);
+    setCursor(selected.slice(0, 7) === iso.slice(0, 7) ? selected : iso);
+    turn({ month: next, sign });
+  }
+  function navigate(e: KeyboardEvent<HTMLButtonElement>, day: number) {
+    const offsets: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
+    const shift = e.key === "PageUp" ? -1 : e.key === "PageDown" ? 1 : 0;
+    const delta = offsets[e.key];
+    if (!shift && typeof delta !== "number") return;
+    e.preventDefault();
+    const target = new Date(Date.UTC(year, month + shift,
+      shift ? Math.min(day, monthDays(year, month + shift)) : day + delta));
+    const next = Date.UTC(target.getUTCFullYear(), target.getUTCMonth(), 1);
+    moveFocus.current = true;
+    setCursor(target.toISOString().slice(0, 10));
+    if (next !== page.month) turn({ month: next, sign: Math.sign(next - page.month) });
   }
   return (
-    <div className="w-full overflow-hidden rounded-2xl border border-line bg-surface p-2 shadow-lg tabular-nums">
-      <div className="flex items-center justify-between text-xs font-semibold">
+    <div className="w-full overflow-hidden rounded-2xl border border-line bg-surface pb-1.5 shadow-lg tabular-nums">
+      <div className="mb-1.5 flex items-center justify-between bg-indigo-600 px-1.5 text-[13px] font-semibold text-white">
         <button
           type="button"
-          className="h-7 w-10 text-lg!"
+          className="grid h-8 w-10 place-items-center rounded-lg text-white! hover:bg-white/15! focus-visible:outline-2"
           aria-label={zh ? "上个月" : "Previous month"}
           onClick={() => shift(-1)}
         >
-          ‹
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden>
+            <path d="m10 3-5 5 5 5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+          </svg>
         </button>
         <span aria-live="polite">{title}</span>
         <button
           type="button"
-          className="h-7 w-10 text-lg!"
+          className="grid h-8 w-10 place-items-center rounded-lg text-white! hover:bg-white/15! focus-visible:outline-2"
           aria-label={zh ? "下个月" : "Next month"}
           onClick={() => shift(1)}
         >
-          ›
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden>
+            <path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+          </svg>
         </button>
       </div>
-      <div className="grid grid-cols-7 text-center text-[11px] text-muted">
+      <div className="grid grid-cols-7 px-2 text-center text-[11px] font-medium text-muted">
         {Array.from(zh ? "日一二三四五六" : "SMTWTFS", (s, i) => (
           <span key={i}>{s}</span>
         ))}
       </div>
       <motion.div
         key={page.month}
-        initial={{ x: ms ? page.sign * travel : 0 }}
-        animate={{ x: 0 }}
-        transition={{ duration: ms / 1000 }}
-        className="grid grid-cols-7 text-xs"
+        initial={ms && page.sign ? { x: page.sign * travel, opacity: 0.45 } : false}
+        animate={{ x: 0, opacity: 1 }}
+        transition={{ duration: ms / 1000, ease: [0.2, 0.75, 0.25, 1] }}
+        className="grid grid-cols-7 px-2 text-xs"
       >
         {Array.from({ length: 42 }, (_, i) => {
           const day = i - start + 1;
@@ -73,16 +103,28 @@ export function MonthPicker({ zh, travel, duration, initialDate, onSelect }: Pro
           return (
             <button
               key={i}
-              className="h-6 rounded-full hover:bg-surface-2! aria-pressed:bg-indigo-600! aria-pressed:text-white!"
+              ref={cursor === iso ? currentDay : null}
+              tabIndex={cursor === iso ? 0 : -1}
+              onKeyDown={(e) => navigate(e, day)}
+              className="group grid h-6 place-items-center rounded-full focus-visible:outline-2 focus-visible:-outline-offset-2"
               type="button"
               aria-label={iso}
               aria-pressed={selected === iso}
               onClick={() => {
+                setCursor(iso);
                 choose(iso);
                 onSelect?.(iso);
               }}
             >
-              {day}
+              <span
+                className={"grid size-6 place-items-center rounded-full group-hover:bg-surface-2 " +
+                  (selected === iso
+                    ? "bg-indigo-600! font-semibold text-white shadow-[0_2px_6px_#4f46e54d]"
+                    : i % 7 === 0 || i % 7 === 6 ? "text-muted" : "")}
+                style={{ transition: "background-color " + ms / 2 + "ms" }}
+              >
+                {day}
+              </span>
             </button>
           );
         })}

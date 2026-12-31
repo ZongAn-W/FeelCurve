@@ -35,7 +35,7 @@ export const pullCordSwitchSpec: EffectSpec = {
   checklist: {
     zh: [
       "下拉 35px 松手灯不亮，36px 松手亮灯，再拉一次关闭。",
-      "开关可用 Enter 或空格切换，aria-checked 对应亮灭。",
+      "按 Enter 或空格切换，按住 Enter 只切换一次。aria-checked 对应亮灭。",
       "拖回阈值内、失焦或 Escape 时收绳，不切换。忽略松手后的合成点击。",
       "触发距离设为 64px 后下拉 36px，松手保持原状态。",
       "快速重复操作后以最后一次输入为准，焦点仍可见。",
@@ -44,7 +44,7 @@ export const pullCordSwitchSpec: EffectSpec = {
     ],
     en: [
       "Release at 35px to leave the lamp off, at 36px to turn it on, and pull again to turn it off.",
-      "Enter or Space toggles the switch. Match aria-checked to the light.",
+      "Enter or Space toggles the lamp. Holding Enter toggles it once. Match aria-checked to the light.",
       "Retract without toggling on retreat, blur, or Escape. Ignore the pointer click after release.",
       "Raise the threshold to 64px. A 36px pull leaves the switch unchanged.",
       "Repeat the action quickly. The latest input wins and focus stays visible.",
