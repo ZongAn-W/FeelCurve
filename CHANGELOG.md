@@ -4,7 +4,7 @@
 
 发布前把改动写在“未发布”下；发布成功后写日期。纯内部重构可以只记一行。发布与回退流程见[发布流程](docs/operations/release.md)。
 
-## 未发布
+## 2026-12-31
 
 ### 动效目录与使用指南
 
@@ -12,9 +12,7 @@
 - [调整 12 项动效](docs/effects/catalog-changes.md)。6 项退出展示，2 项暂缓，扇形扑克牌、鼠标图片拖尾、文字波浪的原详情链接跳转至合并后的模式。同步更新搜索、预设、提示词、站点地图和 API 目录。
 - 重整[文档导航](docs/index.md)，补充 [201 项动效评级](docs/effects/effect-product-review.md)与[离线截图版](docs/effects/effect-product-review.html)。无需数据库迁移或新增环境变量。
 - 新增[动效索引](docs/effects/effect-index.md)与[动效管理](docs/effects/effect-management.md)：固定档案号保留在评级文档，目录位次从线上注册表推导；`npm run docs:effects --workspace @feelcurve/web` 同步索引、README 分类目录和验收范围表，校验命令和 5 项回归测试防止文档与源码不一致。
-- 本地通过 Web 类型检查、171 项 Web 测试、52 项 API 测试、生产构建和 MCP 冒烟检查。复制计数脚本在请求字段断言处中断，详见本次 PR。
-
-## 2026-12-31
+- 验证：`docs:effects:check`、Web 类型检查、171 项 Web 测试、52 项 API 测试、生产构建和安装包冒烟通过。已发布 Web 构建 `ko2ErckOLrRnTUHUnYsi-`（发布目录 `20261231-144804-51454e6e`，旧版本保留在 `/opt/feelcurve-backup-20261231-144804-51454e6e`）。线上健康接口、201 项公开目录和页面渲染正常；`like-burst` 后的 12 项顺序与索引一致，13 个相关详情页均返回 200，MCP 意图搜索与五条场景返回正常。复制计数脚本在请求字段断言处中断，详见 [#67](https://github.com/ZongAn-W/FeelCurve/pull/67)。数据库未变更，API 无需更新。
 
 ### 动效场景与 MCP 搜索
 
