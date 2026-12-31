@@ -52,6 +52,7 @@
 2. **`packages/web/content/effects/prompt-modules.ts`**：在**相同位置**将对应的纯数据模块加入 `promptModules`（两份列表顺序不一致会在导入期直接抛错）。
 3. **`packages/web/lib/effect-catalog.ts`**：确认分类和标签能将动效归入按钮与开关、文字与数字、内容与反馈、卡片与布局或滚动动效。同步更新 `tests/effect-catalog.test.ts` 的分组和总数。
 4. **`packages/web/content/seo.ts`**：在 `effectCopy` 中按 slug 补齐中英文标题和描述。缺少这一项会导致详情页生成失败，`tests/seo.test.ts` 会检查所有已发布动效。
+5. **固定档案号与自动文档**：在[动效评级](effect-product-review.md)为它补一行现行评级，使用下一个固定档案号并链接到新动效的 `spec.ts`；再运行 `npm run docs:effects --workspace @feelcurve/web` 更新[动效索引](effect-index.md)、README 分类列表和验收范围号。编号和下线规则见[动效管理](effect-management.md)。
 
 ---
 

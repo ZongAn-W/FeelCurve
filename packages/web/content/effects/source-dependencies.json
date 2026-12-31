@@ -268,6 +268,162 @@
     "stageLight": false,
     "localeType": false
   },
+  "components/effects/TearOffTicket.tsx": {
+    "direct": [
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/CrosshairReveal.tsx": {
+    "direct": [
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/ScrollMinimap.tsx": {
+    "direct": [
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/PrismaticHeadline.tsx": {
+    "direct": [
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": false,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/HangingGallery.tsx": {
+    "direct": [
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/NoiseDissolve.tsx": {
+    "direct": [
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": false,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/DiscCarousel.tsx": {
+    "direct": [
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/VoxelBurst.tsx": {
+    "direct": [
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/FracturedType.tsx": {
+    "direct": [
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/CurtainMenu.tsx": {
+    "direct": [
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/ScissorReveal.tsx": {
+    "direct": [
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/ScrollRefraction.tsx": {
+    "direct": [
+      "lib/use-reduced-motion.ts"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": true,
+    "theme": true,
+    "stageLight": false,
+    "localeType": false
+  },
   "components/effects/SwipeStack.tsx": {
     "direct": [
       "content/effects/swipe-stack/constants.ts",
@@ -2858,162 +3014,6 @@
     "indirect": [
       "components/effects/motion-kit.tsx"
     ],
-    "packages": [
-      "react"
-    ],
-    "alias": true,
-    "theme": true,
-    "stageLight": false,
-    "localeType": false
-  },
-  "components/effects/TearOffTicket.tsx": {
-    "direct": [
-      "lib/use-reduced-motion.ts"
-    ],
-    "indirect": [],
-    "packages": [
-      "react"
-    ],
-    "alias": true,
-    "theme": true,
-    "stageLight": false,
-    "localeType": false
-  },
-  "components/effects/CrosshairReveal.tsx": {
-    "direct": [
-      "lib/use-reduced-motion.ts"
-    ],
-    "indirect": [],
-    "packages": [
-      "react"
-    ],
-    "alias": true,
-    "theme": true,
-    "stageLight": false,
-    "localeType": false
-  },
-  "components/effects/ScrollMinimap.tsx": {
-    "direct": [
-      "lib/use-reduced-motion.ts"
-    ],
-    "indirect": [],
-    "packages": [
-      "react"
-    ],
-    "alias": true,
-    "theme": true,
-    "stageLight": false,
-    "localeType": false
-  },
-  "components/effects/PrismaticHeadline.tsx": {
-    "direct": [
-      "lib/use-reduced-motion.ts"
-    ],
-    "indirect": [],
-    "packages": [
-      "react"
-    ],
-    "alias": true,
-    "theme": false,
-    "stageLight": false,
-    "localeType": false
-  },
-  "components/effects/HangingGallery.tsx": {
-    "direct": [
-      "lib/use-reduced-motion.ts"
-    ],
-    "indirect": [],
-    "packages": [
-      "react"
-    ],
-    "alias": true,
-    "theme": true,
-    "stageLight": false,
-    "localeType": false
-  },
-  "components/effects/NoiseDissolve.tsx": {
-    "direct": [
-      "lib/use-reduced-motion.ts"
-    ],
-    "indirect": [],
-    "packages": [
-      "react"
-    ],
-    "alias": true,
-    "theme": false,
-    "stageLight": false,
-    "localeType": false
-  },
-  "components/effects/DiscCarousel.tsx": {
-    "direct": [
-      "lib/use-reduced-motion.ts"
-    ],
-    "indirect": [],
-    "packages": [
-      "react"
-    ],
-    "alias": true,
-    "theme": true,
-    "stageLight": false,
-    "localeType": false
-  },
-  "components/effects/VoxelBurst.tsx": {
-    "direct": [
-      "lib/use-reduced-motion.ts"
-    ],
-    "indirect": [],
-    "packages": [
-      "react"
-    ],
-    "alias": true,
-    "theme": true,
-    "stageLight": false,
-    "localeType": false
-  },
-  "components/effects/FracturedType.tsx": {
-    "direct": [
-      "lib/use-reduced-motion.ts"
-    ],
-    "indirect": [],
-    "packages": [
-      "react"
-    ],
-    "alias": true,
-    "theme": true,
-    "stageLight": false,
-    "localeType": false
-  },
-  "components/effects/CurtainMenu.tsx": {
-    "direct": [
-      "lib/use-reduced-motion.ts"
-    ],
-    "indirect": [],
-    "packages": [
-      "react"
-    ],
-    "alias": true,
-    "theme": true,
-    "stageLight": false,
-    "localeType": false
-  },
-  "components/effects/ScissorReveal.tsx": {
-    "direct": [
-      "lib/use-reduced-motion.ts"
-    ],
-    "indirect": [],
-    "packages": [
-      "react"
-    ],
-    "alias": true,
-    "theme": true,
-    "stageLight": false,
-    "localeType": false
-  },
-  "components/effects/ScrollRefraction.tsx": {
-    "direct": [
-      "lib/use-reduced-motion.ts"
-    ],
-    "indirect": [],
     "packages": [
       "react"
     ],

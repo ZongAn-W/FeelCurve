@@ -6,6 +6,7 @@
 
 ## 选动效与查评级
 
+- **查当前目录**　[动效索引](effects/effect-index.md) · [动效管理](effects/effect-management.md)。索引、README 分类列表和验收范围号从注册表生成，固定档案号、序号和下线规则见管理说明。
 - **查评分和应用场景**　[201 项动效评级](effects/effect-product-review.md) · [带截图的离线版](effects/effect-product-review.html)。在本地浏览器打开 HTML，可以按实用性、创新性、完成度和复用性排序。
 - **查目录变动**　[本轮下架、合并和保留的内容](effects/catalog-changes.md)。11 个旧入口保留在[历史评分](effects/effect-product-review.md#历史评分)，不计入现行分布。
 - **查收录范围**　[动效目录](../README.md#动效目录) · [注册表](../packages/web/content/effects/registry.ts) · [候选清单](effects/effect-roadmap.md)。四批 [Effect Atlas 动效](effects/effect-atlas.md)共 12 项，评级编号为 201–212，离线版可筛选「本次新增」。
@@ -15,7 +16,7 @@
 
 | 任务 | 先看 | 完成时核对 |
 | --- | --- | --- |
-| 新增或引入动效 | [新增动效](effects/adding-an-effect.md) · [引入外部作品](effects/importing-an-effect.md) | 两个 Web 注册表的顺序、API 目录、搜索、预设、双语验收清单和许可 |
+| 新增或引入动效 | [新增动效](effects/adding-an-effect.md) · [引入外部作品](effects/importing-an-effect.md) · [动效管理](effects/effect-management.md) | 两个 Web 注册表的顺序、固定档案号、API 目录、搜索、预设、双语验收清单、许可和自动生成的索引 |
 | 修改界面和文案 | [文案规范](design/copywriting.md) · [标题试调页](design/hero-layout-playground.html) | 中英文和深浅主题，按范围[重建字体](../README.md#字体子集重建)或[重录演示](../README.md#重录首页演示视频) |
 | 接入编程助手 | [MCP 安装](mcp.md) · [工具、输入输出与错误](mcp/mcp-protocol.md) · [直接读取目录](../README.md#编程助手读取动效) | 搜索用途或动效意图，返回 `description`、`tags` 和完整 `scenarios`，再获取参数和预览地址 |
 | 理解架构和配置 | [系统架构](architecture/architecture.md) · [数据流与统计链路](architecture/data-flow.md) · [环境变量](../README.md#环境变量) | 构建与运行时配置、Web 和 API 的健康检查、统计数据去向 |
