@@ -39,6 +39,8 @@ test("usage rank is stable across the full catalog, filters, and unavailable tot
     "mood-slider",
     "slide-to-confirm",
     "segmented-slider",
+    "aperture-control",
+    "decibel-meter",
   ]);
   const filters = readCatalogParams(new URLSearchParams("sort=uses"));
   assert.deepEqual(getCatalogResults(liveModules, filters, "zh"), liveModules);

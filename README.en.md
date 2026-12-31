@@ -111,6 +111,8 @@ If the connection fails, check the port and the `/mcp` path. A plain browser GET
 
 Before a public deployment, check the reverse proxy's 64 KiB request body limit, rate limits, and SSE streaming. Avoid logging bodies, queries, and prompts. Without MCP, read `/catalog.json` and follow each entry's links to `spec.json` or `prompt.md`.
 
+`search_effects` accepts a concrete use case or a motion intent such as “magnetic pull” or “scroll parallax.” Results include description, tags, and all scenarios, with matches on tags or descriptions ranked above scenario-only matches. Treat scenarios as inspiration examples and choose by motion mechanics and parameters as well.
+
 The [full MCP guide](docs/mcp.md) adds parameter examples, licensing notes, and local verification commands. The [protocol reference](docs/mcp/mcp-protocol.md) documents tools, schemas, errors, and request handling.
 
 ## Local development

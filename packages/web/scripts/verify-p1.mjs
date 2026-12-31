@@ -25,6 +25,7 @@ const theme = 'header button:is([aria-label*="theme"],[aria-label$="主题"])';
 const pull = 'input[type=range][max="36"]';
 const curve = 'details svg[role=img] path';
 const text = (page, selector) => page.$eval(selector, el => el.innerText);
+const contentText = (page, selector) => page.$eval(selector, el => el.textContent);
 const clip = page => page.evaluate(() => navigator.clipboard.readText());
 const center = (page, s) => page.$eval(s, el => el.scrollIntoView({ block: "center", behavior: "instant" }));
 const shot = (page, id) => page.screenshot({ path: path.join(output, id + ".png") });
@@ -288,10 +289,10 @@ async function guides(page) {
     for (let i = 0; i < 2; i++) {
       const locale = await page.evaluate(() => document.documentElement.lang.slice(0, 2));
       const before = await page.evaluate(() => document.documentElement.dataset.theme);
-      assert.ok((await text(page, "[data-guide]")).includes(item.scenario[locale]));
-      assert.match(await text(page, "[data-prompt-target]"), /Inspect|先检查/);
+      assert.ok((await contentText(page, "[data-guide]")).includes(item.scenario[locale]));
+      assert.match(await contentText(page, "[data-prompt-target]"), /Inspect|先检查/);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth &&
-        [...document.querySelectorAll("[data-preset],[data-related] a,[data-guide] section")].every(el => el.scrollWidth <= el.clientWidth + 1)));
+        [...document.querySelectorAll("[data-preset],[data-related] a,[data-guide] details")].every(el => el.scrollWidth <= el.clientWidth + 1)));
       await center(page, "[data-guide]");
       await shot(page, slug + "-" + page.viewport().width + "-" + locale);
       await page.focus("main > section details:last-child summary");
@@ -347,7 +348,7 @@ async function guides(page) {
       document.querySelector("h1")?.textContent === name[document.documentElement.lang.slice(0, 2)],
       { polling: 100 }, destination);
     const language = await page.evaluate(() => document.documentElement.lang.slice(0, 2));
-    assert.ok((await text(page, "[data-guide]")).includes(destination.scenario[language]));
+    assert.ok((await contentText(page, "[data-guide]")).includes(destination.scenario[language]));
     assert.equal(page.url(), base + "/effects/" + destination.slug);
   }
   console.log("PASS", page.viewport().width, "guides, themes, languages, links, focus", mobile ? "and simulated touch" : "");

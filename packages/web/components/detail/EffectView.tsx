@@ -493,12 +493,12 @@ function EffectWorkbench({
           </div>
         </div>
 
-        {guide && <GuideNotes guide={guide} spec={spec} stack={stack} variant={variant} />}
-
         <section
           className={styles.documentation}
           aria-label={locale === "zh" ? "规格与使用说明" : "Specs and guidance"}
         >
+          {guide && <GuideNotes guide={guide} spec={spec} stack={stack} variant={variant} />}
+
           <details className={styles.disclosure}>
             <summary>{t.detail.specTitle}</summary>
             <div className={styles.disclosureBody}>

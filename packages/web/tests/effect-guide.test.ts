@@ -10,7 +10,7 @@ test("each live effect has bilingual guidance and distinct, reachable recommenda
   assert.throws(() => effectGuide("missing"));
   for (const [slug, spec] of specs) {
     const guide = effectGuide(slug);
-    assert.equal(guide.scenarios.length, 2);
+    assert.equal(guide.scenarios.length, 5);
     assert.ok(guide.notes.length >= 2 && guide.notes.length <= 4);
     assert.equal(guide.param.kind, "number");
     assert.ok(spec.params.includes(guide.param));

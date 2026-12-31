@@ -171,6 +171,8 @@ npm run start --workspace @feelcurve/web -- -H 127.0.0.1 -p 3158
 
 上线前检查反向代理的 64 KiB 请求体上限、限流和 SSE 流式响应。避免记录正文、查询词和提示词。没有 MCP 时可读取 `/catalog.json`，再按条目链接读取 `spec.json` 或 `prompt.md`。
 
+`search_effects` 可以输入具体用途，也可以输入「磁吸回弹」「滚动视差」这类动效意图。结果会返回 description、tags 和完整 scenarios，命中标签或描述的结果排在仅命中场景的结果前面。使用场景只作灵感示例，选择时还要结合动效机制和参数判断是否适合。
+
 [完整接入指南](docs/mcp.md) 另附参数示例、许可和本地验收命令。
 
 ## 本地运行

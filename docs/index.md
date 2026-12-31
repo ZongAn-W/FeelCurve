@@ -17,7 +17,7 @@
 | --- | --- | --- |
 | 新增或引入动效 | [新增动效](effects/adding-an-effect.md) · [引入外部作品](effects/importing-an-effect.md) | 两个 Web 注册表的顺序、API 目录、搜索、预设、双语验收清单和许可 |
 | 修改界面和文案 | [文案规范](design/copywriting.md) · [标题试调页](design/hero-layout-playground.html) | 中英文和深浅主题，按范围[重建字体](../README.md#字体子集重建)或[重录演示](../README.md#重录首页演示视频) |
-| 接入编程助手 | [MCP 安装](mcp.md) · [工具、输入输出与错误](mcp/mcp-protocol.md) · [直接读取目录](../README.md#编程助手读取动效) | 搜索购物车数量，获取 `drag-stepper` 的参数和预览地址 |
+| 接入编程助手 | [MCP 安装](mcp.md) · [工具、输入输出与错误](mcp/mcp-protocol.md) · [直接读取目录](../README.md#编程助手读取动效) | 搜索用途或动效意图，返回 `description`、`tags` 和完整 `scenarios`，再获取参数和预览地址 |
 | 理解架构和配置 | [系统架构](architecture/architecture.md) · [数据流与统计链路](architecture/data-flow.md) · [环境变量](../README.md#环境变量) | 构建与运行时配置、Web 和 API 的健康检查、统计数据去向 |
 | 开发后端与管理后台 | [API 本地运行](../packages/api/README.md) · [HTTP 接口](backend/api.md) · [数据库](backend/database.md) · [管理员与统计](admin/admin.md) | 用临时库验证接口、权限和统计口径 |
 | 测试与验收 | [验收说明](operations/verification.md) · [前 40 项与站点导航](operations/verification.md#前-40-项与站点导航) | 自动化测试、触屏、键盘、参数链接、减少动态效果及未测项 |

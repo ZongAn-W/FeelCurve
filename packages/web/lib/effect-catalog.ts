@@ -1,4 +1,5 @@
 import { searchTerms } from "@/content/effects/search-terms";
+import { guides } from "@/content/effects/guides";
 import type { EffectModule, EffectSpec } from "@/content/effects/types";
 
 export type EffectGroup = "all" | "buttons" | "text" | "feedback" | "layout" | "scroll";
@@ -29,6 +30,37 @@ export function getEffectGroup(spec: EffectSpec): Exclude<EffectGroup, "all"> {
   return "layout";
 }
 
+function matchesScenarioTerm(text: string, term: string) {
+  if (!/^[a-z0-9]+$/.test(term)) return text.includes(term);
+  return new RegExp(`(?:^|[^a-z0-9])${term}(?:s|es)?(?=$|[^a-z0-9])`).test(text);
+}
+
+function matchScore(spec: EffectSpec, terms: string[]) {
+  const metadata = [
+    spec.slug,
+    spec.name.zh,
+    spec.name.en,
+    spec.tagline.zh,
+    spec.tagline.en,
+    spec.description.zh,
+    spec.description.en,
+    ...spec.tags,
+    ...(searchTerms[spec.slug] ?? []),
+  ]
+    .join(" ")
+    .toLowerCase();
+  const scenarios = (guides[spec.slug]?.scenarios.flatMap(({ zh, en }) => [zh, en]) ?? [])
+    .join(" ")
+    .toLowerCase();
+  let score = 0;
+  for (const term of terms) {
+    if (metadata.includes(term)) score += 2;
+    else if (matchesScenarioTerm(scenarios, term)) score += 1;
+    else return -1;
+  }
+  return score;
+}
+
 export function filterEffectModules<T extends { spec: EffectSpec }>(
   modules: readonly T[],
   query: string,
@@ -38,26 +70,19 @@ export function filterEffectModules<T extends { spec: EffectSpec }>(
     .split(/\s+|(?<=\p{Script=Han})(?=[a-z])|(?<=[a-z])(?=\p{Script=Han})/u)
     .filter(Boolean);
 
-  return modules.filter(({ spec }) => {
-    if (group !== "all" && getEffectGroup(spec) !== group) return false;
-    if (terms.length === 0) return true;
-
-    const text = [
-      spec.slug,
-      spec.name.zh,
-      spec.name.en,
-      spec.tagline.zh,
-      spec.tagline.en,
-      spec.description.zh,
-      spec.description.en,
-      ...spec.tags,
-      ...(searchTerms[spec.slug] ?? []),
-    ]
-      .join(" ")
-      .toLowerCase();
-
-    return terms.every((term) => text.includes(term));
-  });
+  const ranked = modules
+    .map((module, index) => ({
+      module,
+      index,
+      score: terms.length ? matchScore(module.spec, terms) : 0,
+    }))
+    .filter(({ module, score }) => (
+      score >= 0 && (group === "all" || getEffectGroup(module.spec) === group)
+    ));
+  if (terms.length === 0) return ranked.map(({ module }) => module);
+  return ranked
+    .sort((a, b) => b.score - a.score || a.index - b.index)
+    .map(({ module }) => module);
 }
 
 export function readCatalogParams(params: Pick<URLSearchParams, "get">) {
