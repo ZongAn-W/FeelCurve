@@ -11,6 +11,7 @@ export type EffectReactions = {
 
 const REACTIONS_BASE = API_ORIGIN + "/api/effects";
 const FAVORITES_URL = API_ORIGIN + "/api/me/favorites";
+const LIKES_URL = API_ORIGIN + "/api/me/likes";
 
 export async function fetchEffectReactions(
   slug: string,
@@ -40,8 +41,8 @@ export async function setEffectReaction(
   return (await response.json()) as EffectReactions;
 }
 
-export async function fetchMyFavoriteSlugs(): Promise<string[]> {
-  const response = await fetch(FAVORITES_URL, {
+async function fetchMySlugs(url: string): Promise<string[]> {
+  const response = await fetch(url, {
     credentials: "include",
     cache: "no-store",
   });
@@ -50,4 +51,12 @@ export async function fetchMyFavoriteSlugs(): Promise<string[]> {
   return Array.isArray(body.slugs)
     ? body.slugs.filter((slug): slug is string => typeof slug === "string")
     : [];
+}
+
+export function fetchMyFavoriteSlugs(): Promise<string[]> {
+  return fetchMySlugs(FAVORITES_URL);
+}
+
+export function fetchMyLikedSlugs(): Promise<string[]> {
+  return fetchMySlugs(LIKES_URL);
 }

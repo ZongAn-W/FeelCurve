@@ -81,4 +81,10 @@ export class ReactionsController {
   async favorites(@CurrentUserId() userId: string) {
     return { slugs: await this.reactions.listFavoriteSlugs(userId) };
   }
+
+  @Get("me/likes")
+  @UseGuards(AuthGuard)
+  async likes(@CurrentUserId() userId: string) {
+    return { slugs: await this.reactions.listLikeSlugs(userId) };
+  }
 }

@@ -80,4 +80,22 @@ test('concurrent favorite and like writes keep one row and report one change', a
     service.setLike('missing-user', slug, true, tracking),
     (error) => error instanceof UnauthorizedException,
   );
+
+  const listUser = await db.user.create({ data: { email: 'reaction-list@example.com' } });
+  await db.effectFavorite.createMany({
+    data: [
+      { userId: listUser.id, slug: 'saved-earlier', createdAt: new Date('2026-01-01T00:00:00.000Z') },
+      { userId: listUser.id, slug: 'saved-later', createdAt: new Date('2026-01-02T00:00:00.000Z') },
+      { userId: user.id, slug: 'another-user', createdAt: new Date('2026-01-03T00:00:00.000Z') },
+    ],
+  });
+  await db.effectLike.createMany({
+    data: [
+      { userId: listUser.id, slug: 'liked-earlier', createdAt: new Date('2026-01-01T00:00:00.000Z') },
+      { userId: listUser.id, slug: 'liked-later', createdAt: new Date('2026-01-02T00:00:00.000Z') },
+    ],
+  });
+  assert.deepEqual(await service.listFavoriteSlugs(listUser.id), ['saved-later', 'saved-earlier']);
+  assert.deepEqual(await service.listLikeSlugs(listUser.id), ['liked-later', 'liked-earlier']);
+  assert.deepEqual(await service.listLikeSlugs(user.id), ['magnetic-button']);
 });
