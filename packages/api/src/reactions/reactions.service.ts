@@ -143,4 +143,13 @@ export class ReactionsService {
     });
     return rows.map((row) => row.slug);
   }
+
+  async listLikeSlugs(userId: string): Promise<string[]> {
+    const rows = await this.prisma.effectLike.findMany({
+      where: { userId },
+      orderBy: { createdAt: "desc" },
+      select: { slug: true },
+    });
+    return rows.map((row) => row.slug);
+  }
 }
