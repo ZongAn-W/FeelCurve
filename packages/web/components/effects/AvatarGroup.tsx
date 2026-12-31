@@ -1,7 +1,7 @@
 "use client";
 import { useState, useRef } from "react";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
-import { panel, row } from "./interaction-tools";
+import { row } from "./interaction-tools";
 import { Key, box, colors } from "./control-parts";
 
 export function AvatarGroup({

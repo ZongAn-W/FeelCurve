@@ -15,7 +15,7 @@ export function RingGallery({
   const ms = useReducedMotion() ? 0 : duration;
   const label = zh ? "3D 环形画廊" : "3D Ring Gallery";
   const [turn, setTurn] = useState(0);
-  const { offset, handlers } = useDrag((x, y, cancel) => {
+  const { offset, handlers } = useDrag((x, _y, cancel) => {
     if (!cancel) setTurn((n) => n - Math.round(x / 64));
   });
   const angle = (turn - (offset?.x ?? 0) / 64) * -60;

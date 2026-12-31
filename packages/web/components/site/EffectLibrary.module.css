@@ -342,13 +342,6 @@
   padding: 12px 8px 6px;
 }
 
-.titleRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
 .cardBody h3 {
   font-size: 16px;
   font-weight: 600;
@@ -358,52 +351,6 @@
 
 .cardBody h3 a:hover {
   color: var(--accent);
-}
-
-.categoryPill {
-  flex: none;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--surface-subtle);
-  padding: 2px 9px;
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 1.4;
-}
-
-.tagline {
-  margin-top: 6px;
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.55;
-}
-
-.cardFoot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-top: auto;
-  padding-top: 14px;
-}
-
-.meta {
-  color: var(--faint);
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-}
-
-.cardActions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.copyAction {
-  min-height: 30px;
-  padding: 0 10px;
-  font-size: 12px;
 }
 
 .tuneLink {
@@ -486,7 +433,6 @@
 .preview { height: 278px; border-radius: 16px; border-color: rgba(125, 217, 255, 0.14); }
 .cardBody { padding: 16px 10px 8px; }
 .cardBody h3 { font-size: 17px; }
-.categoryPill { border-color: var(--accent-border); background: var(--accent-soft); color: var(--accent); }
 .tuneLink { border-radius: 999px; border-color: var(--accent-border); background: var(--accent-soft); }
 .tuneLink:hover { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); }
 
@@ -803,12 +749,9 @@
   transform: translateY(0);
   pointer-events: auto;
 }
-.titleRow { align-items: baseline; }
 .cardBody h3 { min-width: 0; font-size: 15px; font-weight: 600; }
 .cardBody h3 a { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cardBody h3 a:hover { color: var(--accent); }
-.categoryPill { border: 0; background: transparent; padding: 0; color: var(--faint); font-size: 10.5px; }
-.tagline { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; margin-top: 5px; color: var(--muted); font-size: 12.5px; }
 .tuneLink { flex: none; min-height: 32px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--surface-subtle); padding-inline: 13px; font-size: 12px; }
 .tuneLink:hover { background: var(--primary); color: var(--primary-fg); }
 

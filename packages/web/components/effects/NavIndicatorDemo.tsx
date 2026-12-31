@@ -199,5 +199,3 @@ export function NavIndicatorDemo({
     </div>
   );
 }
-
-export default NavIndicatorDemo;

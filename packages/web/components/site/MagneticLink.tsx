@@ -45,13 +45,6 @@ type MagneticLinkProps = {
   className?: string;
 };
 
-type MagneticButtonProps = {
-  onClick: () => void;
-  ariaControls?: string;
-  children: ReactNode;
-  className?: string;
-};
-
 type MagneticActionProps = {
   href?: string;
   onClick?: () => void;
@@ -375,23 +368,6 @@ function MagneticAction({
 export function MagneticLink({ href, children, className }: MagneticLinkProps) {
   return (
     <MagneticAction href={href} className={className}>
-      {children}
-    </MagneticAction>
-  );
-}
-
-export function MagneticButton({
-  onClick,
-  ariaControls,
-  children,
-  className,
-}: MagneticButtonProps) {
-  return (
-    <MagneticAction
-      onClick={onClick}
-      ariaControls={ariaControls}
-      className={className}
-    >
       {children}
     </MagneticAction>
   );

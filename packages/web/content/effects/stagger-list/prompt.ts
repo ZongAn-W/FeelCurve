@@ -15,7 +15,6 @@ import {
   type PromptArgs,
   type PromptStack,
   type Stack,
-  type Variant,
 } from "../types";
 import { STAGGER_LIST as S, staggerListSpec as spec } from "./spec";
 
@@ -74,7 +73,6 @@ function specLines(p: StaggerValues, lang: Locale): string[] {
 function behaviorLines(
   stack: PromptStack,
   lang: Locale,
-  p: StaggerValues,
 ): string[] {
   const en: string[] = [
     "- Track playback per row id. On first mount every row animates; when `animateAdded` is on, compare stable `item.id` values with the previous set and animate only ids that were not present before, numbering them from 0 in their new items order. Existing rows carry no animation class and no inline delay, so reordering, copy edits and parent re-renders never replay them.",
@@ -214,7 +212,7 @@ export function buildStaggerPrompt({
       lang,
       variant,
       spec: specLines(p, lang),
-      behavior: behaviorLines("auto", lang, p),
+      behavior: behaviorLines("auto", lang),
       forbidden: forbiddenLines("auto", p, lang),
       existingSource,
     });
@@ -253,7 +251,7 @@ export function buildStaggerPrompt({
       task,
       depsLine,
       spec: specLines(p, lang),
-      behavior: behaviorLines(stack, lang, p),
+      behavior: behaviorLines(stack, lang),
       forbidden: forbiddenLines(stack, p, lang),
       acceptance: acceptanceLines(lang),
       output: outputLines(stackSpec.files, "retrofit", 7, lang),
@@ -275,7 +273,7 @@ export function buildStaggerPrompt({
     ],
     implementation: stackSpec.notes[lang].map((note) => `- ${note}`),
     spec: specLines(p, lang),
-    behavior: behaviorLines(stack, lang, p),
+    behavior: behaviorLines(stack, lang),
     forbidden: forbiddenLines(stack, p, lang),
     acceptance: acceptanceLines(lang),
     output: outputLines(stackSpec.files, "full", 7, lang),

@@ -104,17 +104,3 @@ export function channelForHost(host: string | null): SourceChannel {
   }
   return "external";
 }
-
-export function channelForReferrer(referrer: string | null | undefined, prevInternal: boolean): { channel: SourceChannel; domain: string | null } {
-  if (prevInternal) return { channel: "internal", domain: null };
-  if (!referrer || typeof referrer !== "string") return { channel: "direct", domain: null };
-  try {
-    const url = new URL(referrer);
-    if (url.protocol !== "http:" && url.protocol !== "https:") return { channel: "other", domain: null };
-    const host = cleanHostname(url.hostname);
-    if (!host) return { channel: "other", domain: null };
-    return { channel: channelForHost(host), domain: host };
-  } catch {
-    return { channel: "other", domain: null };
-  }
-}

@@ -173,10 +173,3 @@ export async function updatePassword(input: {
     body: JSON.stringify(input),
   });
 }
-
-export async function changePassword(
-  currentPassword: string,
-  newPassword: string,
-): Promise<AuthUser> {
-  return updatePassword({ currentPassword, newPassword });
-}

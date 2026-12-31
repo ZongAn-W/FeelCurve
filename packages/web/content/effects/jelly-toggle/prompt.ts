@@ -14,7 +14,6 @@ import {
   type PromptArgs,
   type PromptStack,
   type Stack,
-  type Variant,
 } from "../types";
 import { JELLY as B, jellyToggleSpec as spec } from "./spec";
 

@@ -37,12 +37,6 @@ export function fmtDateTime(value: string | Date | null | undefined): string {
   return parts ? parts.date + " " + parts.time : "–";
 }
 
-export function fmtDateTimeShort(value: string | Date | null | undefined): string {
-  if (!value) return "–";
-  const parts = beijingParts(value);
-  return parts ? parts.date.slice(5) + " " + parts.time : "–";
-}
-
 export function fmtDate(value: string | Date | null | undefined): string {
   if (!value) return "–";
   const parts = beijingParts(value);

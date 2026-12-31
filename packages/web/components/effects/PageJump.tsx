@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
-import { clamp, row, center, accent } from "./interaction-tools";
+import { clamp, row, accent } from "./interaction-tools";
 import { Key, box, field, tint } from "./control-parts";
 
 export function PageJump({ zh, size, duration }: { zh: boolean; size: number; duration: number }) {

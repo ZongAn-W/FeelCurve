@@ -39,12 +39,6 @@ export const METRIC_LABELS: Record<string, LText> = {
   activeUsers: { zh: "活跃登录用户", en: "Active signed-in users" },
 };
 
-export const STATUS_LABELS: Record<string, LText> = {
-  collected: { zh: "已采集", en: "Collected" },
-  partial: { zh: "部分采集", en: "Partially collected" },
-  uncollected: { zh: "未采集", en: "Not collected" },
-};
-
 export const SOURCE_LABELS: Record<string, LText> = {
   web: { zh: "网页复制", en: "Web copy" },
   mcp: { zh: "MCP 获取", en: "MCP fetch" },

@@ -25,7 +25,3 @@ export function NotFoundTracker() {
   }, []);
   return null;
 }
-
-export function pathWithoutQuery(pathname: string): string {
-  return normalizeTrackedPath(pathname) ?? "/";
-}

@@ -15,7 +15,6 @@ import {
   type PromptArgs,
   type PromptStack,
   type Stack,
-  type Variant,
 } from "../types";
 import { TOAST_EXIT as T, toastExitSpec as spec } from "./spec";
 

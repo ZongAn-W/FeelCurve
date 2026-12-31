@@ -247,11 +247,6 @@ export function overviewCompleteness(input: {
   return "partial";
 }
 
-function numberOrNull(value: Numeric | null | undefined): number | null {
-  if (value === null || value === undefined) return null;
-  return toNum(value);
-}
-
 type ResolvedValue = {
   value: number | null;
   source: OverviewMetricSource;
