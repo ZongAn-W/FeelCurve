@@ -27,8 +27,8 @@ export const moodSliderSpec: EffectSpec = {
     slider("duration", "过渡时长", "Transition duration", "ms", 0, 600, 20, defaults.duration),
   ],
   stacks: interactionStacks("MoodSlider", slug, {
-    zh: "用原生范围输入提供名称和数值，切换时同步更新分数和表情。",
-    en: "Expose the label and value through a native range. Keep score and expression in sync.",
+    zh: "用原生滑块读出评分和满分。快速从 5 分切回 1 分时，底色和嘴型从当前画面过渡到 1 分。",
+    en: "Use a native range and announce the score out of 5. When switching quickly from 5 to 1, animate the fill and mouth from their current appearance to the final score.",
   }),
   sourcePath: "components/effects/MoodSlider.tsx",
   verified: pendingVerification,
@@ -36,7 +36,7 @@ export const moodSliderSpec: EffectSpec = {
     zh: [
       "从 3 分调到 5 分，平嘴变笑脸，1 分时变为皱眉。",
       "聚焦滑块后按方向键逐分调整，Home 和 End 到首尾。",
-      "用原生范围输入提供名称和数值，切换时同步更新分数和表情。",
+      "用原生滑块读出评分和满分。快速从 5 分切回 1 分时，底色和嘴型从当前画面过渡到 1 分。",
       "将弧度从 4px 改到 16px，3 分时嘴型保持水平，5 分时笑容加深。",
       "快速重复操作后以最后一次输入为准，焦点仍可见。",
       "开启 prefers-reduced-motion 后跳过过渡，结果立即可见。",
@@ -45,7 +45,7 @@ export const moodSliderSpec: EffectSpec = {
     en: [
       "Move from 3 to 5 to turn a flat mouth into a smile. At 1 the face frowns.",
       "Focus the range and change one point per arrow key. Home and End reach the limits.",
-      "Expose the label and value through a native range. Keep score and expression in sync.",
+      "Use a native range and announce the score out of 5. When switching quickly from 5 to 1, animate the fill and mouth from their current appearance to the final score.",
       "Raise depth from 4px to 16px. The mouth stays flat at 3 and curves more at 5.",
       "Repeat the action quickly. The latest input wins and focus stays visible.",
       "With prefers-reduced-motion the result appears without a transition.",

@@ -27,8 +27,8 @@ export const ringTimerSpec: EffectSpec = {
     slider("duration", "过渡时长", "Transition duration", "ms", 0, 600, 20, defaults.duration),
   ],
   stacks: interactionStacks("RingTimer", slug, {
-    zh: "松手重新设定并暂停，Escape 取消。用截止时间校正读数，离屏停更，卸载时清除定时器。",
-    en: "Release to set and pause or press Escape to cancel. Track a deadline, suspend offscreen updates, and clear timers on teardown.",
+    zh: "拖过圆心保留上一个刻度，松手设定并暂停，Escape 取消。按截止时间更新秒数，暂停时保留剩余毫秒，离屏停更，卸载时清除定时器。",
+    en: "Hold the last dial setting across the center. Release to set and pause or press Escape to cancel. Update from a deadline, preserve milliseconds on pause, suspend offscreen updates, and clear timers on teardown.",
   }),
   sourcePath: "components/effects/RingTimer.tsx",
   verified: pendingVerification,
@@ -36,7 +36,7 @@ export const ringTimerSpec: EffectSpec = {
     zh: [
       "从 25 分钟下调到 20，启动 1 秒显示 19:59，暂停后读数不变。",
       "方向键按分钟步长调节，按空格触发中央按钮。",
-      "松手重新设定并暂停，Escape 取消。用截止时间校正读数，离屏停更，卸载时清除定时器。",
+      "拖过圆心保留上一个刻度，松手设定并暂停，Escape 取消。按截止时间更新秒数，暂停时保留剩余毫秒，离屏停更，卸载时清除定时器。",
       "步长设为 1 分钟，暂停在 25:00 时按一次左键，显示 24:00。",
       "快速重复操作后以最后一次输入为准，焦点仍可见。",
       "开启 prefers-reduced-motion 后跳过过渡，结果立即可见。",
@@ -45,7 +45,7 @@ export const ringTimerSpec: EffectSpec = {
     en: [
       "Reduce 25 minutes to 20 and start. After one second, pause at 19:59 and check that the time holds.",
       "Arrows change the time by the minute step. Space activates the center button.",
-      "Release to set and pause or press Escape to cancel. Track a deadline, suspend offscreen updates, and clear timers on teardown.",
+      "Hold the last dial setting across the center. Release to set and pause or press Escape to cancel. Update from a deadline, preserve milliseconds on pause, suspend offscreen updates, and clear timers on teardown.",
       "With a one-minute step and the timer paused at 25:00, press Left to get 24:00.",
       "Repeat the action quickly. The latest input wins and focus stays visible.",
       "With prefers-reduced-motion the result appears without a transition.",

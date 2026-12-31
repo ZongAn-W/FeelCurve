@@ -35,7 +35,7 @@ export const monthPickerSpec: EffectSpec = {
   checklist: {
     zh: [
       "从 2024 年 2 月 29 日前进 1 个月，再返回，闰日仍被选中。",
-      "Tab 到日期按钮后按 Enter 选择，aria-pressed 标记完整日期。",
+      "Tab 只进入日期区一次。左右键移动一天，上下键移动一周，PageUp 和 PageDown 翻月，短月停在月末。按 Enter 选中，更新 aria-pressed。",
       "12 月前进到次年 1 月，空白格不可聚焦，翻月不改选中日期。",
       "2025 年 2 月只有 28 个可选日期，之后的空白格无法点击。",
       "快速重复操作后以最后一次输入为准，焦点仍可见。",
@@ -44,7 +44,7 @@ export const monthPickerSpec: EffectSpec = {
     ],
     en: [
       "Advance one month from February 29, 2024, and return. Leap day stays selected.",
-      "Tab to a date and press Enter. Mark the full date with aria-pressed.",
+      "Keep one date in the Tab order. Left and Right move a day, Up and Down move a week, and PageUp and PageDown change months. Clamp to the last available day. Enter selects the date and updates aria-pressed.",
       "Advance from December to January of the next year. Skip empty cells and preserve the selection when paging.",
       "February 2025 has 28 selectable dates. Empty cells cannot be clicked.",
       "Repeat the action quickly. The latest input wins and focus stays visible.",

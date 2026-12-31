@@ -35,7 +35,7 @@ export const springCheckboxSpec: EffectSpec = {
   checklist: {
     zh: [
       "勾选第 2 行，完成数从 0 变 1，再按一次回到 0。",
-      "按空格切换当前复选框，aria-checked 与划线状态一致。",
+      "空格或 Enter 切换当前行，按住 Enter 只切换一次。勾选时划线从左向右展开，取消时收回，aria-checked 同步更新。",
       "取消勾选后移除划线，完成数按已选行数重新计算。",
       "先勾选两项，再取消第一项，只剩第二项有对勾。",
       "快速重复操作后以最后一次输入为准，焦点仍可见。",
@@ -44,7 +44,7 @@ export const springCheckboxSpec: EffectSpec = {
     ],
     en: [
       "Check row 2 to change the completed count from 0 to 1. Toggle it again to return to 0.",
-      "Space toggles the focused checkbox. Match aria-checked to the strikethrough.",
+      "Space or Enter toggles the focused row. Holding Enter toggles it once. Draw the line from left to right on check and retract it on uncheck. Keep aria-checked in sync.",
       "Remove the line on uncheck and recompute the count from checked rows.",
       "Check two tasks and clear the first. Only the second keeps its checkmark.",
       "Repeat the action quickly. The latest input wins and focus stays visible.",

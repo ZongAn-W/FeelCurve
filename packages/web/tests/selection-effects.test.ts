@@ -6,7 +6,7 @@ import { hueAt } from "../components/effects/HueWheel";
 import { sampleColor, samplePoint } from "../components/effects/ImageMagnifier";
 import { monthDays } from "../components/effects/MonthPicker";
 import { rgbHex, rgbRamp } from "../components/effects/RgbMixer";
-import { dialSeconds } from "../components/effects/RingTimer";
+import { dialSeconds, remainingMs } from "../components/effects/RingTimer";
 import { nearestDay } from "../components/effects/TrendInspector";
 import { codeDigits } from "../components/effects/VerificationCodeInput";
 
@@ -53,6 +53,15 @@ test("a calendar handles leap centuries, short months and year boundaries", () =
   assert.equal(monthDays(2026, 3), 30);
   assert.equal(monthDays(2026, -1), 31);
   assert.equal(monthDays(2026, 12), 31);
+});
+
+test("pausing a countdown preserves the partial second and clamps overdue ticks", () => {
+  const paused = remainingMs(25_000, 789);
+  assert.equal(paused, 24_211);
+  const resumed = 15_000 + paused;
+  assert.equal(Math.ceil(remainingMs(resumed, 15_210) / 1000), 25);
+  assert.equal(Math.ceil(remainingMs(resumed, 15_211) / 1000), 24);
+  assert.equal(remainingMs(resumed, 50_000), 0);
 });
 
 test("timer snaps on both sides of a tick and treats the top as an hour", () => {

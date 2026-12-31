@@ -2,13 +2,13 @@ import { componentPrompt } from "../shared/component-prompt";
 import { monthPickerSpec } from "./spec";
 export const buildMonthPickerPrompt = componentPrompt(monthPickerSpec, {
   geometry: {
-    zh: "用 UTC 年月和月初星期排出 7 列 6 行。翻页时新月份沿对应方向移动 travel 像素，选中日期单独保存为 ISO 日期。",
-    en: "Use UTC month boundaries and the first weekday for a 7-by-6 grid. Slide the incoming month by travel pixels in the paging direction. Store the selected ISO date separately.",
+    zh: "用靛蓝色月标题和圆形选中标记，周末文字使用次要颜色。用 UTC 年月和月初星期排出 7 列 6 行。翻页时新月份沿对应方向移动 travel 像素，选中日期单独保存为 ISO 日期。",
+    en: "Use an indigo month header, a circular selection, and muted weekend numbers. Use UTC month boundaries and the first weekday for a 7-by-6 grid. Slide the incoming month by travel pixels in the paging direction. Store the selected ISO date separately.",
   },
   behavior: [
     {
-      zh: "Tab 到日期按钮后按 Enter 选择，aria-pressed 标记完整日期。",
-      en: "Tab to a date and press Enter. Mark the full date with aria-pressed.",
+      zh: "Tab 只进入日期区一次。左右键移动一天，上下键移动一周，PageUp 和 PageDown 翻月，短月停在月末。按 Enter 选中，更新 aria-pressed。",
+      en: "Keep one date in the Tab order. Left and Right move a day, Up and Down move a week, and PageUp and PageDown change months. Clamp to the last available day. Enter selects the date and updates aria-pressed.",
     },
     {
       zh: "12 月前进到次年 1 月，空白格不可聚焦，翻月不改选中日期。",
