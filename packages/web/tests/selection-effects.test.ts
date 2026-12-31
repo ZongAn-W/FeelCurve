@@ -3,9 +3,9 @@ import test from "node:test";
 import { countCharacters } from "../components/effects/CharacterCounter";
 import { edgeVector } from "../components/effects/DirectionalReveal";
 import { hueAt } from "../components/effects/HueWheel";
-import { sampleColor } from "../components/effects/ImageMagnifier";
+import { sampleColor, samplePoint } from "../components/effects/ImageMagnifier";
 import { monthDays } from "../components/effects/MonthPicker";
-import { rgbHex } from "../components/effects/RgbMixer";
+import { rgbHex, rgbRamp } from "../components/effects/RgbMixer";
 import { dialSeconds } from "../components/effects/RingTimer";
 import { nearestDay } from "../components/effects/TrendInspector";
 import { codeDigits } from "../components/effects/VerificationCodeInput";
@@ -26,6 +26,24 @@ test("the RGB swatch and magnifier preserve channel order and round once", () =>
   assert.equal(sampleColor({ x: 100, y: 0 }), "#5040FF");
   assert.equal(sampleColor({ x: 50, y: 50 }), "#543D50");
   assert.equal(sampleColor({ x: 100, y: 100 }), "#000000");
+});
+
+test("RGB tracks vary only the selected channel across the entire sRGB range", () => {
+  const rgb = [100, 150, 200];
+  assert.equal(rgbRamp(rgb, 0), "linear-gradient(to right in srgb, #0096C8, #FF96C8)");
+  assert.equal(rgbRamp(rgb, 1), "linear-gradient(to right in srgb, #6400C8, #64FFC8)");
+  assert.equal(rgbRamp(rgb, 2), "linear-gradient(to right in srgb, #649600, #6496FF)");
+  assert.deepEqual(rgb, [100, 150, 200]);
+});
+
+test("the sampler clamps outside the image and retains its point on a collapsed surface", () => {
+  const rect = { left: 40, top: 60, width: 220, height: 120 };
+  const point = { x: 50, y: 50 };
+  assert.equal(samplePoint(150, 120, rect, point), point);
+  assert.equal(samplePoint(12, 15, { ...rect, width: 0 }, point), point);
+  assert.deepEqual(samplePoint(0, 0, rect, point), { x: 0, y: 0 });
+  assert.deepEqual(samplePoint(270, 192, rect, point), { x: 100, y: 100 });
+  assert.deepEqual(samplePoint(163, 90, rect, point), { x: 56, y: 25 });
 });
 
 test("a calendar handles leap centuries, short months and year boundaries", () => {

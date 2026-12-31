@@ -48,7 +48,13 @@ export function SwipeStack({
 }: SwipeStackProps) {
   const reduced = useReducedMotion();
   const [index, setIndex] = useState(0);
-  const drag = useRef<{ id: number; start: number; samples: Sample[] } | null>(null);
+  const drag = useRef<{
+    id: number;
+    start: number;
+    scale: number;
+    offset: number;
+    samples: Sample[];
+  } | null>(null);
   const finishExit = useRef<(() => void) | null>(null);
   const dragged = useRef(false);
   const x = useMotionValue(0);
@@ -61,6 +67,7 @@ export function SwipeStack({
 
   useEffect(() => {
     if (reduced) {
+      if (drag.current) drag.current.offset = 0;
       x.jump(0);
       finishExit.current?.();
     }
@@ -95,12 +102,21 @@ export function SwipeStack({
 
   function begin(event: PointerEvent<HTMLButtonElement>) {
     if (!event.isPrimary || event.button !== 0 || finishExit.current || drag.current) return;
-    event.currentTarget.setPointerCapture(event.pointerId);
+    const button = event.currentTarget;
+    const layoutScale = button.getBoundingClientRect().width / button.offsetWidth;
+    if (!Number.isFinite(layoutScale) || layoutScale <= 0) return;
+    try {
+      button.setPointerCapture(event.pointerId);
+    } catch {
+      return;
+    }
     const start = event.clientX;
     drag.current = {
       id: event.pointerId,
       start,
-      samples: [{ x: start, time: event.timeStamp }],
+      scale: layoutScale,
+      offset: x.get(),
+      samples: [{ x: 0, time: event.timeStamp }],
     };
     dragged.current = false;
     x.stop();
@@ -109,13 +125,13 @@ export function SwipeStack({
   function track(event: PointerEvent<HTMLButtonElement>) {
     const active = drag.current;
     if (!active || event.pointerId !== active.id) return;
-    const delta = event.clientX - active.start;
+    const delta = (event.clientX - active.start) / active.scale;
     if (Math.abs(delta) >= 5) dragged.current = true;
     active.samples = active.samples.filter(
       ({ time }) => event.timeStamp - time <= SWIPE_WINDOW_MS,
     );
-    active.samples.push({ x: event.clientX, time: event.timeStamp });
-    if (!reduced) x.set(delta);
+    active.samples.push({ x: delta, time: event.timeStamp });
+    if (!reduced) x.set(active.offset + delta);
   }
 
   function release(event: PointerEvent<HTMLButtonElement>) {
@@ -124,7 +140,7 @@ export function SwipeStack({
     track(event);
     drag.current = null;
     const direction = swipeDirection(
-      event.clientX - active.start,
+      (event.clientX - active.start) / active.scale,
       active.samples,
       distance,
       velocity,
@@ -138,6 +154,17 @@ export function SwipeStack({
     dragged.current = true;
     settle(0, 0);
   }
+
+  useEffect(() => {
+    const interrupt = () => {
+      if (!drag.current) return;
+      drag.current = null;
+      dragged.current = true;
+      x.jump(0);
+    };
+    window.addEventListener("blur", interrupt);
+    return () => window.removeEventListener("blur", interrupt);
+  }, [x]);
 
   if (!cards.length) return null;
   const current = index % cards.length;
@@ -167,6 +194,10 @@ export function SwipeStack({
             settle(1, event.currentTarget.clientWidth);
         }}
         onKeyDown={(event) => {
+          if (event.repeat && (event.key === "Enter" || event.key === " ")) {
+            event.preventDefault();
+            return;
+          }
           if (event.key === "Escape") cancel();
           if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
           event.preventDefault();

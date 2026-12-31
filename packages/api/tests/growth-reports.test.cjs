@@ -296,3 +296,47 @@ test('growth: landing visitors merge by day, channel and landing before the top 
     assert.ok(report.landings.every((row) => !row.landing.endsWith('/landing-04')));
   }
 });
+
+test('growth: overlapping traffic splits keep distinct daily visitors and sessions', async (t) => {
+  const db = new PrismaClient({ datasourceUrl: 'file:' + join(mkdtempSync(join(tmpdir(), 'fc-growth-traffic-')), 'test.db') });
+  t.after(() => db.$disconnect());
+  await db.$executeRawUnsafe('CREATE TABLE "User" ("id" TEXT NOT NULL PRIMARY KEY)');
+  for (const change of ['20261228_admin_analytics', '20261230_growth_analytics']) {
+    const sql = readFileSync(join(__dirname, '../prisma/changes', change + '.sql'), 'utf8');
+    for (const statement of sql.replace(/^--.*$/gm, '').split(';').map((s) => s.trim()).filter(Boolean)) {
+      await db.$executeRawUnsafe(statement);
+    }
+  }
+  const service = new GrowthService(db, { get: () => 'growth-traffic-test' });
+  const today = beijingDay();
+  const old = today - 100;
+  const recent = today - 3;
+  const sourceA = { utmCampaign: 'shared', utmSource: 'newsletter', utmMedium: 'email' };
+  const sourceB = { utmCampaign: 'shared', utmSource: 'poster', utmMedium: 'qr' };
+  const archivedSession = randomUUID();
+  const recentSession = randomUUID();
+  await db.pageViewEvent.createMany({ data: [
+    view(old, 'same', { ...sourceA, sessionId: archivedSession }),
+    view(old, 'same', { ...sourceB, sessionId: archivedSession }),
+    view(recent, 'same', { ...sourceA, sessionId: recentSession }),
+    view(recent, 'same', { ...sourceB, sessionId: recentSession }),
+  ] });
+  await service.rollupDay(old);
+  await service.rollupDay(recent);
+  const archived = await service.report(range(old));
+  const live = await service.report(range(recent));
+  for (const report of [archived, live]) {
+    assert.equal(report.metrics.visitors, 1);
+    assert.equal(report.metrics.sessions, 1);
+    assert.equal(report.metrics.pageViews, 2);
+    assert.equal(report.series[0].visitors, 1);
+    assert.equal(report.series[0].sessions, 1);
+    assert.equal(report.series[0].pv, 2);
+    const direct = report.channels.find((row) => row.channel === 'direct');
+    assert.equal(direct.visitors, 1);
+    assert.equal(direct.sessions, 1);
+    assert.equal(direct.pageViews, 2);
+  }
+  assert.equal(live.liveDetail, true);
+  assert.equal(archived.liveDetail, false);
+});

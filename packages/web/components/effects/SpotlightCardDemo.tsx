@@ -43,6 +43,7 @@ export function SpotlightCardDemo({
       )}
       tilt={readNumber(params, "tilt", SPOTLIGHT.defaults.tilt)}
       scale={readNumber(params, "scale", SPOTLIGHT.defaults.scale)}
+      contentDepth={readNumber(params, "contentDepth", SPOTLIGHT.defaults.contentDepth)}
       borderHighlight={readBool(
         params,
         "borderHighlight",

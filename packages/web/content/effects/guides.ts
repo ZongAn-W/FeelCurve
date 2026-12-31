@@ -16,6 +16,706 @@ const link = (slug: string, zh: string, en: string): Recommendation => ({
 });
 
 export const guides: Record<string, EffectGuide> = {
+  "folding-breadcrumb": {
+    scenarios: [copy("文件定位", "File navigation"), copy("层级回退", "Parent navigation")],
+    limit: copy("展开后按 Escape 保留全部 4 级。", "Escape keeps all four levels intact."),
+    param: "travel",
+    tip: copy("把移动距离从 6px 调到 30px，对比两次操作的变化。", "Compare the same action with travel set to 6px and 30px."),
+    notes: [
+      copy("折叠中间两级，按所选索引截断路径。", "Collapse the two middle levels and trim the path at the chosen index."),
+      copy("点开省略号，选择上级目录让路径缩短。", "Expand the hidden path and choose a parent to shorten it."),
+    ],
+    related: [
+      link("folder-tree", "展开目录，点选文件让高亮移到对应行。", "Open a folder and select a file to move the highlight."),
+      link("command-palette", "输入关键词筛选命令，用方向键移动高亮并回车执行。", "Filter commands and use arrow keys and Enter to run one."),
+    ],
+  },
+  "date-range-picker": {
+    scenarios: [copy("酒店预订", "Hotel stays"), copy("报表日期", "Report dates")],
+    limit: copy("先点 7 日再点 3 日仍选中 5 天。", "Picking 7 then 3 selects five days."),
+    param: "radius",
+    tip: copy("把圆角半径从 2px 调到 14px，对比两次操作的变化。", "Compare the same action with corner radius set to 2px and 14px."),
+    notes: [
+      copy("将两端排序，天数等于差值加一。", "Sort the endpoints and add one to their difference for an inclusive count."),
+      copy("依次点两个日期，色带连起首尾。", "Pick two dates to connect them with a band."),
+    ],
+    related: [
+      link("time-adjuster", "点按箭头，时分数字分别滚动。", "Tap an arrow to roll hours or minutes independently."),
+      link("gantt-schedule", "选择任务条，条形展开并显示起止日期。", "Pick a task bar to emphasize it and read its dates."),
+    ],
+  },
+  "time-adjuster": {
+    scenarios: [copy("闹钟设置", "Alarm settings"), copy("预约时段", "Booking times")],
+    limit: copy("分钟从 55 加到 00 时小时不变。", "Moving from 55 to 00 leaves the hour unchanged."),
+    param: "travel",
+    tip: copy("把移动距离从 6px 调到 30px，对比两次操作的变化。", "Compare the same action with travel set to 6px and 30px."),
+    notes: [
+      copy("小时按 24 循环，分钟以 5 为步长按 60 循环。", "Wrap hours at 24 and minutes at 60 in steps of five."),
+      copy("点按箭头，时分数字分别滚动。", "Tap an arrow to roll hours or minutes independently."),
+    ],
+    related: [
+      link("sunrise-clock", "向上拖动升起太阳，让时钟走到正午。", "Drag upward to raise the sun and advance to noon."),
+      link("date-range-picker", "依次点两个日期，色带连起首尾。", "Pick two dates to connect them with a band."),
+    ],
+  },
+  "file-dropzone": {
+    scenarios: [copy("附件预览", "Attachment previews"), copy("选稿", "Sample selection")],
+    limit: copy("添加 2 次再撤回剩 1 项，不读取或上传内容。", "Two additions and one undo leave one name without reading or uploading contents."),
+    param: "lift",
+    tip: copy("把上浮距离从 4px 调到 16px，对比两次操作的变化。", "Compare the same action with lift set to 4px and 16px."),
+    notes: [
+      copy("仅保留最近两个文件名，撤回时移除末项。", "Keep the last two names locally and undo the last addition."),
+      copy("拖入文件或点按添加示例，文件名浮入列表。", "Drop a file or tap to add a sample and reveal its name."),
+    ],
+    related: [
+      link("empty-library", "载入示例，空文件夹展开成两份档案。", "Load samples to unfold an empty folder into two records."),
+      link("split-save", "点主键保存，展开箭头选择另存方式。", "Save directly or open the arrow menu for other options."),
+    ],
+  },
+  "status-badges": {
+    scenarios: [copy("稿件审核", "Editorial review"), copy("工单进度", "Ticket tracking")],
+    limit: copy("连点第 2 项两次仍显示复核建议。", "Selecting the second badge twice keeps the review advice."),
+    param: "size",
+    tip: copy("把标记直径从 10px 调到 24px，对比两次操作的变化。", "Compare the same action with marker diameter set to 10px and 24px."),
+    notes: [
+      copy("用同一个索引更新状态色和处理建议。", "Use one index for the status color and the suggested action."),
+      copy("点选徽标，状态点和下一步提示一起切换。", "Choose a badge to change the dot and next action."),
+    ],
+    related: [
+      link("event-timeline", "点时间节点，进度线延伸到对应记录。", "Pick a time to extend the line to that event."),
+      link("gantt-schedule", "选择任务条，条形展开并显示起止日期。", "Pick a task bar to emphasize it and read its dates."),
+    ],
+  },
+  "sortable-table": {
+    scenarios: [copy("库存排序", "Inventory sorting"), copy("销量排行", "Sales rankings")],
+    limit: copy("同一表头点 2 次后顺序反转。", "Two presses on one heading reverse the order."),
+    param: "radius",
+    tip: copy("把圆角半径从 2px 调到 14px，对比两次操作的变化。", "Compare the same action with corner radius set to 2px and 14px."),
+    notes: [
+      copy("按数值排序，用稳定的行标识计算纵向位移。", "Sort numerically and compute vertical offsets by stable row ID."),
+      copy("点列表头，整行滑到新的排名。", "Press a column heading to slide rows into rank order."),
+    ],
+    related: [
+      link("period-bars", "切换周期，柱高和合计一起更新。", "Switch periods to resize the bars and update the total."),
+      link("uptime-history", "切换设备，再点日期柱查看在线率。", "Switch devices and select a daily bar to inspect uptime."),
+    ],
+  },
+  "folder-tree": {
+    scenarios: [copy("素材目录", "Asset folders"), copy("项目浏览", "Project browsing")],
+    limit: copy("选第 2 项后折叠再展开，选中状态保留。", "The second file stays selected after closing and reopening."),
+    param: "travel",
+    tip: copy("把移动距离从 6px 调到 30px，对比两次操作的变化。", "Compare the same action with travel set to 6px and 30px."),
+    notes: [
+      copy("只在展开时开放子项焦点，保留选中文件。", "Expose child controls only while open and preserve the selection."),
+      copy("展开目录，点选文件让高亮移到对应行。", "Open a folder and select a file to move the highlight."),
+    ],
+    related: [
+      link("folding-breadcrumb", "点开省略号，选择上级目录让路径缩短。", "Expand the hidden path and choose a parent to shorten it."),
+      link("multi-select-menu", "展开选单，勾选多项让汇总数字更新。", "Open the list and check several items to update the count."),
+    ],
+  },
+  "split-resizer": {
+    scenarios: [copy("编辑器预览", "Editor previews"), copy("并排阅读", "Side-by-side reading")],
+    limit: copy("拖到边缘仍给另一栏留出 20%。", "At either edge the smaller pane keeps 20%."),
+    param: "thickness",
+    tip: copy("把线条粗细从 1px 调到 5px，对比两次操作的变化。", "Compare the same action with line width set to 1px and 5px."),
+    notes: [
+      copy("按容器宽度计算左栏占比，双击恢复等分。", "Derive the left share from container width and double-click for equal panes."),
+      copy("拖动分隔线，左右两栏同步伸缩。", "Drag the divider to resize both panes."),
+    ],
+    related: [
+      link("revision-diff", "切换对比方式，删改文字从行内排到两侧。", "Switch views to move inline edits into separate columns."),
+      link("view-flip", "点翻面键，内容在列表和网格之间换位。", "Flip the control to rearrange a list into a grid."),
+    ],
+  },
+  "shortcut-recorder": {
+    scenarios: [copy("键位设置", "Key bindings"), copy("编辑器偏好", "Editor preferences")],
+    limit: copy("单按 Shift 不录入，Escape 撤销本次录制。", "Shift alone records nothing and Escape cancels recording."),
+    param: "travel",
+    tip: copy("把移动距离从 6px 调到 30px，对比两次操作的变化。", "Compare the same action with travel set to 6px and 30px."),
+    notes: [
+      copy("只接收修饰键搭配字母，忽略自动重复。", "Accept a modified letter and ignore key repeats."),
+      copy("聚焦录制框，按下组合键让键帽依次出现。", "Focus the recorder and press a chord to reveal keycaps."),
+    ],
+    related: [
+      link("command-palette", "输入关键词筛选命令，用方向键移动高亮并回车执行。", "Filter commands and use arrow keys and Enter to run one."),
+      link("highlight-search", "输入关键词，匹配文字逐处亮起。", "Type a query to illuminate matching phrases."),
+    ],
+  },
+  "split-save": {
+    scenarios: [copy("文档保存", "Document saving"), copy("版本另存", "Version copies")],
+    limit: copy("按 Escape 关闭菜单，保存次数不变。", "Escape dismisses the choices without incrementing saves."),
+    param: "travel",
+    tip: copy("把移动距离从 6px 调到 30px，对比两次操作的变化。", "Compare the same action with travel set to 6px and 30px."),
+    notes: [
+      copy("主操作和菜单触发器分开，选择后收起并归还焦点。", "Separate the primary action from the menu trigger and restore focus after selection."),
+      copy("点主键保存，展开箭头选择另存方式。", "Save directly or open the arrow menu for other options."),
+    ],
+    related: [
+      link("extend-create", "先点加号展开文字，再点一次新增条目。", "Expand the plus label and press again to add an item."),
+      link("file-dropzone", "拖入文件或点按添加示例，文件名浮入列表。", "Drop a file or tap to add a sample and reveal its name."),
+    ],
+  },
+  "period-bars": {
+    scenarios: [copy("访问统计", "Visit reports"), copy("能耗汇总", "Energy totals")],
+    limit: copy("切回第 1 组恢复原先的 21。", "Returning to the first series restores 21."),
+    param: "height",
+    tip: copy("把柱高上限从 42px 调到 80px，对比两次操作的变化。", "Compare the same action with maximum height set to 42px and 80px."),
+    notes: [
+      copy("六根柱共用固定上限，合计取当前数组之和。", "Use a fixed maximum for six bars and sum the active series."),
+      copy("切换周期，柱高和合计一起更新。", "Switch periods to resize the bars and update the total."),
+    ],
+    related: [
+      link("uptime-history", "切换设备，再点日期柱查看在线率。", "Switch devices and select a daily bar to inspect uptime."),
+      link("radar-profile", "切换样本，四个顶点沿各自的轴移动。", "Change samples to move four vertices along their axes."),
+    ],
+  },
+  "command-palette": {
+    scenarios: [copy("快捷指令", "Quick commands"), copy("工具检索", "Tool search")],
+    limit: copy("结果为 0 时回车不执行命令。", "Enter does nothing with zero matches."),
+    param: "travel",
+    tip: copy("把移动距离从 6px 调到 30px，对比两次操作的变化。", "Compare the same action with travel set to 6px and 30px."),
+    notes: [
+      copy("过滤后重置索引，方向键循环，Escape 清空。", "Reset the index on filtering, wrap arrow navigation, and clear on Escape."),
+      copy("输入关键词筛选命令，用方向键移动高亮并回车执行。", "Filter commands and use arrow keys and Enter to run one."),
+    ],
+    related: [
+      link("shortcut-recorder", "聚焦录制框，按下组合键让键帽依次出现。", "Focus the recorder and press a chord to reveal keycaps."),
+      link("highlight-search", "输入关键词，匹配文字逐处亮起。", "Type a query to illuminate matching phrases."),
+    ],
+  },
+  "light-pad": {
+    scenarios: [copy("灯光设置", "Lighting controls"), copy("照片校色", "Photo correction")],
+    limit: copy("中心显示 4600K 和 50%，取消后回到拖前值。", "The center reads 4600K and 50% and cancellation restores both values."),
+    param: "size",
+    tip: copy("把标记直径从 10px 调到 24px，对比两次操作的变化。", "Compare the same action with marker diameter set to 10px and 24px."),
+    notes: [
+      copy("横坐标映射 2700 至 6500K，亮度取反向纵坐标。", "Map x to 2700 through 6500K and invert y for brightness."),
+      copy("在色盘上拖动，横向调色温，纵向调亮度。", "Drag across the pad for warmth and vertically for brightness."),
+    ],
+    related: [
+      link("sunrise-clock", "向上拖动升起太阳，让时钟走到正午。", "Drag upward to raise the sun and advance to noon."),
+      link("aperture-control", "拖动光圈刻度，叶片转动并改变进光孔径。", "Slide the aperture scale to rotate blades and resize the opening."),
+    ],
+  },
+  "revision-diff": {
+    scenarios: [copy("文案审阅", "Copy review"), copy("版本核对", "Version checks")],
+    limit: copy("切换 2 次后两处标记都还在。", "Both marks remain after two switches."),
+    param: "gap",
+    tip: copy("把栏间距从 4px 调到 20px，对比两次操作的变化。", "Compare the same action with column gap set to 4px and 20px."),
+    notes: [
+      copy("保留删除线和新增标记，切换时只改变排布。", "Keep deletion and insertion marks while changing the layout."),
+      copy("切换对比方式，删改文字从行内排到两侧。", "Switch views to move inline edits into separate columns."),
+    ],
+    related: [
+      link("split-resizer", "拖动分隔线，左右两栏同步伸缩。", "Drag the divider to resize both panes."),
+      link("highlight-search", "输入关键词，匹配文字逐处亮起。", "Type a query to illuminate matching phrases."),
+    ],
+  },
+  "gantt-schedule": {
+    scenarios: [copy("项目排期", "Project schedules"), copy("工期核对", "Duration checks")],
+    limit: copy("第 2 项从第 2 天排到第 4 天，占 60%。", "The second task spans days 2 through 4 and fills 60%."),
+    param: "radius",
+    tip: copy("把圆角半径从 2px 调到 14px，对比两次操作的变化。", "Compare the same action with corner radius set to 2px and 14px."),
+    notes: [
+      copy("把五天等分为五列，宽度按含首尾的天数计算。", "Use five equal columns and include both endpoints in the width."),
+      copy("选择任务条，条形展开并显示起止日期。", "Pick a task bar to emphasize it and read its dates."),
+    ],
+    related: [
+      link("event-timeline", "点时间节点，进度线延伸到对应记录。", "Pick a time to extend the line to that event."),
+      link("date-range-picker", "依次点两个日期，色带连起首尾。", "Pick two dates to connect them with a band."),
+    ],
+  },
+  "comment-feed": {
+    scenarios: [copy("审阅意见", "Review notes"), copy("工单回复", "Ticket replies")],
+    limit: copy("提交空格不增加条数，中文选词回车不发送。", "Whitespace and Enter during composition add no replies."),
+    param: "lift",
+    tip: copy("把上浮距离从 4px 调到 16px，对比两次操作的变化。", "Compare the same action with lift set to 4px and 16px."),
+    notes: [
+      copy("去掉首尾空白，累计条数并展示最新两条。", "Trim each entry, count submissions, and show the latest two."),
+      copy("输入批注并回车，新消息从下方浮入。", "Type a comment and press Enter to bring it in from below."),
+    ],
+    related: [
+      link("reply-thread", "展开子回复，再输入文字把回复挂到原文下。", "Expand a thread and add a reply beneath its parent."),
+      link("avatar-group", "点头像或按方向键，当前成员浮起并显示分工。", "Choose an avatar or use arrow keys to raise it and reveal the role."),
+    ],
+  },
+  "radar-profile": {
+    scenarios: [copy("能力对比", "Skill profiles"), copy("环境测量", "Room measurements")],
+    limit: copy("第 2 组顶部从 80% 缩至 40%。", "The second profile reduces the top radius from 80% to 40%."),
+    param: "thickness",
+    tip: copy("把线条粗细从 1px 调到 5px，对比两次操作的变化。", "Compare the same action with line width set to 1px and 5px."),
+    notes: [
+      copy("按四项百分比分别计算上右下左的半径。", "Scale the top, right, bottom, and left radii by four percentages."),
+      copy("切换样本，四个顶点沿各自的轴移动。", "Change samples to move four vertices along their axes."),
+    ],
+    related: [
+      link("period-bars", "切换周期，柱高和合计一起更新。", "Switch periods to resize the bars and update the total."),
+      link("uptime-history", "切换设备，再点日期柱查看在线率。", "Switch devices and select a daily bar to inspect uptime."),
+    ],
+  },
+  "waveform-seek": {
+    scenarios: [copy("音频预览", "Audio previews"), copy("播客定位", "Podcast seeking")],
+    limit: copy("暂停后拖到 50%，进度保持在中点。", "Seeking to 50% while paused holds the midpoint."),
+    param: "height",
+    tip: copy("把柱高上限从 42px 调到 80px，对比两次操作的变化。", "Compare the same action with maximum height set to 42px and 80px."),
+    notes: [
+      copy("用可见播放时间驱动模拟进度，拖动修改播放起点。", "Drive simulated progress from visible playback time and seek by changing the offset."),
+      copy("点播放让波形逐段亮起，拖动可跳转。", "Play to light the waveform in sequence or drag to seek."),
+    ],
+    related: [
+      link("mute-memory", "调节音量后静音，再点恢复上次音量。", "Set the volume, mute it, and tap again to restore it."),
+      link("decibel-meter", "拖动增益，指针摆入红区后亮起峰值灯。", "Slide the gain to swing the needle and light the peak warning."),
+    ],
+  },
+  "multi-select-menu": {
+    scenarios: [copy("筛选条件", "Filter options"), copy("收件人分组", "Recipient groups")],
+    limit: copy("选中 2 项后取消 1 项，收起仍显示 1。", "Check two and uncheck one to keep a count of one when closed."),
+    param: "lift",
+    tip: copy("把上浮距离从 4px 调到 16px，对比两次操作的变化。", "Compare the same action with lift set to 4px and 16px."),
+    notes: [
+      copy("用唯一选项集合计算总数，勾选时保持展开。", "Count distinct choices and keep the menu open during selection."),
+      copy("展开选单，勾选多项让汇总数字更新。", "Open the list and check several items to update the count."),
+    ],
+    related: [
+      link("transfer-list", "选中条目并点箭头，条目移到另一栏。", "Select rows and use the arrow to move them across."),
+      link("permission-matrix", "逐格勾选或整列切换，统计数字同步变化。", "Toggle a cell or an entire column to update the total."),
+    ],
+  },
+  "event-timeline": {
+    scenarios: [copy("活动日程", "Event schedules"), copy("发货追踪", "Shipment tracking")],
+    limit: copy("从末项返回中间，线长恢复到 50%。", "Returning from the last event to the middle restores 50%."),
+    param: "size",
+    tip: copy("把标记直径从 10px 调到 24px，对比两次操作的变化。", "Compare the same action with marker diameter set to 10px and 24px."),
+    notes: [
+      copy("三个等距节点对应进度 0%、50% 和 100%。", "Map three evenly spaced events to 0%, 50%, and 100%."),
+      copy("点时间节点，进度线延伸到对应记录。", "Pick a time to extend the line to that event."),
+    ],
+    related: [
+      link("gantt-schedule", "选择任务条，条形展开并显示起止日期。", "Pick a task bar to emphasize it and read its dates."),
+      link("time-adjuster", "点按箭头，时分数字分别滚动。", "Tap an arrow to roll hours or minutes independently."),
+    ],
+  },
+  "uptime-history": {
+    scenarios: [copy("设备监控", "Device monitoring"), copy("服务可用性", "Service uptime")],
+    limit: copy("第 1 天从 98% 切换为 76%。", "Day one changes from 98% to 76%."),
+    param: "height",
+    tip: copy("把柱高上限从 42px 调到 80px，对比两次操作的变化。", "Compare the same action with maximum height set to 42px and 80px."),
+    notes: [
+      copy("按在线率缩放七根柱，切换设备时保留日期索引。", "Scale seven bars by uptime and retain the day index across devices."),
+      copy("切换设备，再点日期柱查看在线率。", "Switch devices and select a daily bar to inspect uptime."),
+    ],
+    related: [
+      link("period-bars", "切换周期，柱高和合计一起更新。", "Switch periods to resize the bars and update the total."),
+      link("radar-profile", "切换样本，四个顶点沿各自的轴移动。", "Change samples to move four vertices along their axes."),
+    ],
+  },
+  "page-jump": {
+    scenarios: [copy("长列表翻页", "List pagination"), copy("文档跳转", "Document navigation")],
+    limit: copy("输入 15 停在 12，输入 0 回到 1。", "Entering 15 stops at 12 and entering 0 returns to 1."),
+    param: "size",
+    tip: copy("把标记直径从 10px 调到 24px，对比两次操作的变化。", "Compare the same action with marker diameter set to 10px and 24px."),
+    notes: [
+      copy("取整后限制在 1 至 12 页，按页码计算位置。", "Clamp whole pages to 1 through 12 and position the marker by page."),
+      copy("输入页码并确认，页标滑到新位置。", "Enter a page number to slide the marker into place."),
+    ],
+    related: [
+      link("folding-breadcrumb", "点开省略号，选择上级目录让路径缩短。", "Expand the hidden path and choose a parent to shorten it."),
+      link("command-palette", "输入关键词筛选命令，用方向键移动高亮并回车执行。", "Filter commands and use arrow keys and Enter to run one."),
+    ],
+  },
+  "transfer-list": {
+    scenarios: [copy("分配成员", "Member assignment"), copy("字段选择", "Field selection")],
+    limit: copy("移出 2 项再退回 1 项，右侧只留 1 项。", "Send two and return one to leave one on the right."),
+    param: "gap",
+    tip: copy("把栏间距从 4px 调到 20px，对比两次操作的变化。", "Compare the same action with column gap set to 4px and 20px."),
+    notes: [
+      copy("按编号分配左右归属，移动完成后清除勾选。", "Track the side by ID and clear checks after each transfer."),
+      copy("选中条目并点箭头，条目移到另一栏。", "Select rows and use the arrow to move them across."),
+    ],
+    related: [
+      link("multi-select-menu", "展开选单，勾选多项让汇总数字更新。", "Open the list and check several items to update the count."),
+      link("permission-matrix", "逐格勾选或整列切换，统计数字同步变化。", "Toggle a cell or an entire column to update the total."),
+    ],
+  },
+  "gallery-lightbox": {
+    scenarios: [copy("作品集预览", "Portfolio previews"), copy("商品图册", "Product galleries")],
+    limit: copy("第 3 张向后翻回第 1 张，Escape 关闭。", "Advancing from picture three returns to one and Escape closes the viewer."),
+    param: "zoom",
+    tip: copy("把放大比例从 120% 调到 200%，对比两次操作的变化。", "Compare the same action with zoom set to 120% and 200%."),
+    notes: [
+      copy("在舞台内切换三张图，换图时清除缩放。", "Cycle through three pictures in the stage and reset zoom on navigation."),
+      copy("点缩略图打开灯箱，切换照片后再点图放大。", "Open a thumbnail, browse the gallery, and tap to zoom."),
+    ],
+    related: [
+      link("composition-grid", "切换画幅和网格，辅助线滑到新的构图位置。", "Switch ratios and grids to slide guides into place."),
+      link("view-flip", "点翻面键，内容在列表和网格之间换位。", "Flip the control to rearrange a list into a grid."),
+    ],
+  },
+  "rating-distribution": {
+    scenarios: [copy("商品评价", "Product reviews"), copy("问卷统计", "Survey summaries")],
+    limit: copy("5 星显示 10 条，占 50%，取消后共 20 条。", "Five stars show 10 of 20 reviews or 50%, then deselection restores 20."),
+    param: "thickness",
+    tip: copy("把线条粗细从 1px 调到 5px，对比两次操作的变化。", "Compare the same action with line width set to 1px and 5px."),
+    notes: [
+      copy("将每档计数除以总数，其他档位降低透明度。", "Divide each count by the total and dim the other rows."),
+      copy("点一档星级突出对应条形，再点恢复总览。", "Select a rating to emphasize its bar and tap again for totals."),
+    ],
+    related: [
+      link("period-bars", "切换周期，柱高和合计一起更新。", "Switch periods to resize the bars and update the total."),
+      link("storage-quota", "点容量图例，对应色段抬起并显示占用。", "Pick a legend item to lift its segment and show usage."),
+    ],
+  },
+  "avatar-group": {
+    scenarios: [copy("协作成员", "Team members"), copy("值班安排", "Shift planning")],
+    limit: copy("从第 1 人向左切到第 4 人。", "Left from member one wraps to member four."),
+    param: "overlap",
+    tip: copy("把重叠宽度从 2px 调到 20px，对比两次操作的变化。", "Compare the same action with overlap set to 2px and 20px."),
+    notes: [
+      copy("按索引提高层级并更新姓名与在线状态。", "Raise the selected layer by index and update the name and availability."),
+      copy("点头像或按方向键，当前成员浮起并显示分工。", "Choose an avatar or use arrow keys to raise it and reveal the role."),
+    ],
+    related: [
+      link("reply-thread", "展开子回复，再输入文字把回复挂到原文下。", "Expand a thread and add a reply beneath its parent."),
+      link("permission-matrix", "逐格勾选或整列切换，统计数字同步变化。", "Toggle a cell or an entire column to update the total."),
+    ],
+  },
+  "reply-thread": {
+    scenarios: [copy("讨论串", "Discussion threads"), copy("批注回复", "Review replies")],
+    limit: copy("追加 1 条后折叠再展开仍有 2 条。", "Add one reply and reopen to find two."),
+    param: "travel",
+    tip: copy("把移动距离从 6px 调到 30px，对比两次操作的变化。", "Compare the same action with travel set to 6px and 30px."),
+    notes: [
+      copy("保留父内容和连接线，折叠时隐藏子项。", "Keep the parent and connector and hide replies on collapse."),
+      copy("展开子回复，再输入文字把回复挂到原文下。", "Expand a thread and add a reply beneath its parent."),
+    ],
+    related: [
+      link("comment-feed", "输入批注并回车，新消息从下方浮入。", "Type a comment and press Enter to bring it in from below."),
+      link("avatar-group", "点头像或按方向键，当前成员浮起并显示分工。", "Choose an avatar or use arrow keys to raise it and reveal the role."),
+    ],
+  },
+  "unit-converter": {
+    scenarios: [copy("尺寸标注", "Dimension labels"), copy("打印换算", "Print sizing")],
+    limit: copy("输入 25.4 厘米显示 10 英寸，清空后两侧都空。", "Enter 25.4 cm for 10 inches and clear both by clearing one."),
+    param: "lift",
+    tip: copy("把上浮距离从 4px 调到 16px，对比两次操作的变化。", "Compare the same action with lift set to 4px and 16px."),
+    notes: [
+      copy("以正在编辑的一侧为准，按每英寸 2.54 厘米换算。", "Use the edited side as input with 2.54 centimeters per inch."),
+      copy("编辑任一侧长度，另一侧的结果随之跳动。", "Edit either length to animate the converted result."),
+    ],
+    related: [
+      link("time-adjuster", "点按箭头，时分数字分别滚动。", "Tap an arrow to roll hours or minutes independently."),
+      link("page-jump", "输入页码并确认，页标滑到新位置。", "Enter a page number to slide the marker into place."),
+    ],
+  },
+  "multi-step-form": {
+    scenarios: [copy("偏好问卷", "Preference surveys"), copy("初次设置", "Initial setup")],
+    limit: copy("从第 3 屏返回第 2 屏保留原选项。", "Returning from step three preserves the second answer."),
+    param: "travel",
+    tip: copy("把移动距离从 6px 调到 30px，对比两次操作的变化。", "Compare the same action with travel set to 6px and 30px."),
+    notes: [
+      copy("保留两次选择，在第三屏汇总，返回时反向过渡。", "Keep both choices for the third screen and reverse the transition on return."),
+      copy("逐步选择偏好，前进和返回时内容反向滑动。", "Choose preferences and slide in opposite directions on forward and back."),
+    ],
+    related: [
+      link("scene-presets", "选择场景联动开关，手动修改后显示自定义。", "Choose a scene to change switches together and edit one to customize."),
+      link("date-range-picker", "依次点两个日期，色带连起首尾。", "Pick two dates to connect them with a band."),
+    ],
+  },
+  "permission-matrix": {
+    scenarios: [copy("角色配置", "Role settings"), copy("协作授权", "Sharing controls")],
+    limit: copy("空列点 1 次增加 2 项，再点回到 0。", "An empty column adds two grants and a second press returns to zero."),
+    param: "size",
+    tip: copy("把标记直径从 10px 调到 24px，对比两次操作的变化。", "Compare the same action with marker diameter set to 10px and 24px."),
+    notes: [
+      copy("用二乘二布尔矩阵模拟权限，整列全选时再点清空。", "Model access with a two-by-two boolean grid and clear a full column on repeat."),
+      copy("逐格勾选或整列切换，统计数字同步变化。", "Toggle a cell or an entire column to update the total."),
+    ],
+    related: [
+      link("multi-select-menu", "展开选单，勾选多项让汇总数字更新。", "Open the list and check several items to update the count."),
+      link("transfer-list", "选中条目并点箭头，条目移到另一栏。", "Select rows and use the arrow to move them across."),
+    ],
+  },
+  "storage-quota": {
+    scenarios: [copy("云盘用量", "Drive usage"), copy("空间分配", "Space allocation")],
+    limit: copy("总量 100GB，用掉 45GB 和 25GB 后剩 30GB。", "Using 45GB and 25GB out of 100GB leaves 30GB."),
+    param: "lift",
+    tip: copy("把上浮距离从 4px 调到 16px，对比两次操作的变化。", "Compare the same action with lift set to 4px and 16px."),
+    notes: [
+      copy("三段按容量比例排布，可用量取总量减去两类用量。", "Size segments proportionally and subtract both used amounts for free space."),
+      copy("点容量图例，对应色段抬起并显示占用。", "Pick a legend item to lift its segment and show usage."),
+    ],
+    related: [
+      link("rating-distribution", "点一档星级突出对应条形，再点恢复总览。", "Select a rating to emphasize its bar and tap again for totals."),
+      link("period-bars", "切换周期，柱高和合计一起更新。", "Switch periods to resize the bars and update the total."),
+    ],
+  },
+  "highlight-search": {
+    scenarios: [copy("文档查找", "Document lookup"), copy("笔记搜索", "Note search")],
+    limit: copy("输入句点只匹配句点，清空后命中数为 0。", "A period matches only itself and clearing resets the count to zero."),
+    param: "lift",
+    tip: copy("把上浮距离从 4px 调到 16px，对比两次操作的变化。", "Compare the same action with lift set to 4px and 16px."),
+    notes: [
+      copy("按字面匹配并用 mark 标记，忽略英文大小写。", "Match literal text case-insensitively and wrap hits in mark elements."),
+      copy("输入关键词，匹配文字逐处亮起。", "Type a query to illuminate matching phrases."),
+    ],
+    related: [
+      link("command-palette", "输入关键词筛选命令，用方向键移动高亮并回车执行。", "Filter commands and use arrow keys and Enter to run one."),
+      link("revision-diff", "切换对比方式，删改文字从行内排到两侧。", "Switch views to move inline edits into separate columns."),
+    ],
+  },
+  "empty-library": {
+    scenarios: [copy("空白项目", "Empty projects"), copy("示例导入", "Sample imports")],
+    limit: copy("载入再清空后条数从 2 回到 0。", "Loading and clearing takes the count from two back to zero."),
+    param: "travel",
+    tip: copy("把移动距离从 6px 调到 30px，对比两次操作的变化。", "Compare the same action with travel set to 6px and 30px."),
+    notes: [
+      copy("在空状态和两份示例间切换，保留同一操作入口。", "Toggle between empty and two samples while retaining the action control."),
+      copy("载入示例，空文件夹展开成两份档案。", "Load samples to unfold an empty folder into two records."),
+    ],
+    related: [
+      link("file-dropzone", "拖入文件或点按添加示例，文件名浮入列表。", "Drop a file or tap to add a sample and reveal its name."),
+      link("extend-create", "先点加号展开文字，再点一次新增条目。", "Expand the plus label and press again to add an item."),
+    ],
+  },
+  "scene-presets": {
+    scenarios: [copy("房间照明", "Room lighting"), copy("设备联动", "Device groups")],
+    limit: copy("切到夜间后开灯显示自定义，再选夜间关闭灯。", "Turning on the night light marks a custom scene and selecting night again turns it off."),
+    param: "travel",
+    tip: copy("把移动距离从 6px 调到 30px，对比两次操作的变化。", "Compare the same action with travel set to 6px and 30px."),
+    notes: [
+      copy("整组替换灯和风扇状态，单独修改时清除场景索引。", "Replace light and fan settings together and clear the preset index on a manual edit."),
+      copy("选择场景联动开关，手动修改后显示自定义。", "Choose a scene to change switches together and edit one to customize."),
+    ],
+    related: [
+      link("light-pad", "在色盘上拖动，横向调色温，纵向调亮度。", "Drag across the pad for warmth and vertically for brightness."),
+      link("multi-step-form", "逐步选择偏好，前进和返回时内容反向滑动。", "Choose preferences and slide in opposite directions on forward and back."),
+    ],
+  },
+  "composition-grid": {
+    scenarios: [copy("相机取景", "Camera framing"), copy("封面裁剪", "Cover cropping")],
+    limit: copy("切换到 1:1 后宽高相同，辅助线不越界。", "At 1:1 width equals height and guides stay inside."),
+    param: "thickness",
+    tip: copy("把线条粗细从 1px 调到 5px，对比两次操作的变化。", "Compare the same action with line width set to 1px and 5px."),
+    notes: [
+      copy("保持画幅高度，网格按三分点或黄金分割点定位。", "Hold height fixed and place guides at thirds or golden sections."),
+      copy("切换画幅和网格，辅助线滑到新的构图位置。", "Switch ratios and grids to slide guides into place."),
+    ],
+    related: [
+      link("gallery-lightbox", "点缩略图打开灯箱，切换照片后再点图放大。", "Open a thumbnail, browse the gallery, and tap to zoom."),
+      link("aperture-control", "拖动光圈刻度，叶片转动并改变进光孔径。", "Slide the aperture scale to rotate blades and resize the opening."),
+    ],
+  },
+  "edge-dock": {
+    scenarios: [copy("悬浮导航", "Floating navigation"), copy("地图定位", "Map shortcuts")],
+    limit: copy("拖过中线按 Escape 回到原侧，单击只换边 1 次。", "Escape restores the original side and a click swaps sides once."),
+    param: "inset",
+    tip: copy("把边缘留白从 6px 调到 30px，对比两次操作的变化。", "Compare the same action with edge inset set to 6px and 30px."),
+    notes: [
+      copy("按按钮中心与舞台中线的相对位置决定停靠边，轻点换边。", "Compare the button center with the stage midpoint on release and tap to swap sides."),
+      copy("横拖悬浮键，松手后滑到最近一侧。", "Drag sideways and release to dock at the nearer edge."),
+    ],
+    related: [
+      link("extend-create", "先点加号展开文字，再点一次新增条目。", "Expand the plus label and press again to add an item."),
+      link("view-flip", "点翻面键，内容在列表和网格之间换位。", "Flip the control to rearrange a list into a grid."),
+    ],
+  },
+  "extend-create": {
+    scenarios: [copy("新建笔记", "New notes"), copy("添加条目", "Adding entries")],
+    limit: copy("按 1 次不新增，按 2 次只新增 1 项。", "One press adds nothing and two add one item."),
+    param: "width",
+    tip: copy("把展开宽度从 120px 调到 200px，对比两次操作的变化。", "Compare the same action with expanded width set to 120px and 200px."),
+    notes: [
+      copy("区分展开与提交两步，完成后恢复圆形。", "Separate expansion from submission and return to a circle after creating."),
+      copy("先点加号展开文字，再点一次新增条目。", "Expand the plus label and press again to add an item."),
+    ],
+    related: [
+      link("split-save", "点主键保存，展开箭头选择另存方式。", "Save directly or open the arrow menu for other options."),
+      link("edge-dock", "横拖悬浮键，松手后滑到最近一侧。", "Drag sideways and release to dock at the nearer edge."),
+    ],
+  },
+  "view-flip": {
+    scenarios: [copy("图库浏览", "Gallery browsing"), copy("列表布局", "List layouts")],
+    limit: copy("连切 2 次，四张图回到原位置。", "Two switches restore all four positions."),
+    param: "radius",
+    tip: copy("把圆角半径从 2px 调到 14px，对比两次操作的变化。", "Compare the same action with corner radius set to 2px and 14px."),
+    notes: [
+      copy("翻面半圈，同时按两种坐标排列四个缩略图。", "Rotate a half turn and move four thumbnails between two sets of coordinates."),
+      copy("点翻面键，内容在列表和网格之间换位。", "Flip the control to rearrange a list into a grid."),
+    ],
+    related: [
+      link("edge-dock", "横拖悬浮键，松手后滑到最近一侧。", "Drag sideways and release to dock at the nearer edge."),
+      link("gallery-lightbox", "点缩略图打开灯箱，切换照片后再点图放大。", "Open a thumbnail, browse the gallery, and tap to zoom."),
+    ],
+  },
+  "hold-to-like": {
+    scenarios: [copy("直播互动", "Live reactions"), copy("连续鼓掌", "Repeated applause")],
+    limit: copy("松手后等待 2 个间隔，计数不再增加。", "The count stays fixed for two intervals after release."),
+    param: "interval",
+    tip: copy("把连赞间隔从 80ms 调到 320ms，对比两次操作的变化。", "Compare the same action with repeat interval set to 80ms and 320ms."),
+    notes: [
+      copy("按下先加一，之后按 interval 毫秒递增，失焦和取消时停止。", "Increment immediately and every interval milliseconds until blur or cancellation."),
+      copy("按住爱心连续加赞，松手停在当前数。", "Hold the heart to add likes and release to stop."),
+    ],
+    related: [
+      link("balloon-combo", "连点充气，第 3 下气球爆开彩带。", "Inflate with each tap and burst into ribbons on the third."),
+      link("capsule-dispenser", "转动手柄，彩球从出口落下。", "Turn the handle to drop a capsule from the chute."),
+    ],
+  },
+  "aperture-control": {
+    scenarios: [copy("相机参数", "Camera settings"), copy("曝光模拟", "Exposure previews")],
+    limit: copy("从 f/2 调到 f/8 时中心孔径变小。", "The opening narrows from f/2 to f/8."),
+    param: "angle",
+    tip: copy("把旋转角度从 10° 调到 50°，对比两次操作的变化。", "Compare the same action with rotation set to 10° and 50°."),
+    notes: [
+      copy("八片叶片等角排列，光圈值增大时缩小中心孔。", "Space eight blades evenly and narrow the opening as the f-number rises."),
+      copy("拖动光圈刻度，叶片转动并改变进光孔径。", "Slide the aperture scale to rotate blades and resize the opening."),
+    ],
+    related: [
+      link("composition-grid", "切换画幅和网格，辅助线滑到新的构图位置。", "Switch ratios and grids to slide guides into place."),
+      link("light-pad", "在色盘上拖动，横向调色温，纵向调亮度。", "Drag across the pad for warmth and vertically for brightness."),
+    ],
+  },
+  "capsule-dispenser": {
+    scenarios: [copy("抽奖反馈", "Prize draws"), copy("奖励领取", "Reward claims")],
+    limit: copy("点 3 次只掉出 3 颗，第 4 颗回到首色。", "Three presses dispense three capsules and the fourth repeats the first color."),
+    param: "travel",
+    tip: copy("把移动距离从 6px 调到 30px，对比两次操作的变化。", "Compare the same action with travel set to 6px and 30px."),
+    notes: [
+      copy("点按转动一圈，每次从三种颜色中轮换一颗球。", "Advance the handle a full turn per tap and cycle through three colors."),
+      copy("转动手柄，彩球从出口落下。", "Turn the handle to drop a capsule from the chute."),
+    ],
+    related: [
+      link("balloon-combo", "连点充气，第 3 下气球爆开彩带。", "Inflate with each tap and burst into ribbons on the third."),
+      link("hold-to-like", "按住爱心连续加赞，松手停在当前数。", "Hold the heart to add likes and release to stop."),
+    ],
+  },
+  "sunrise-clock": {
+    scenarios: [copy("日照预览", "Sunlight previews"), copy("清晨闹钟", "Morning alarms")],
+    limit: copy("到达 12 点后继续向上不再增加。", "Dragging higher after noon keeps the time at 12."),
+    param: "travel",
+    tip: copy("把移动距离从 6px 调到 30px，对比两次操作的变化。", "Compare the same action with travel set to 6px and 30px."),
+    notes: [
+      copy("把向上位移映射到 6 至 12 时，同时降低天空暗度。", "Map upward travel to hours 6 through 12 and brighten the sky."),
+      copy("向上拖动升起太阳，让时钟走到正午。", "Drag upward to raise the sun and advance to noon."),
+    ],
+    related: [
+      link("light-pad", "在色盘上拖动，横向调色温，纵向调亮度。", "Drag across the pad for warmth and vertically for brightness."),
+      link("time-adjuster", "点按箭头，时分数字分别滚动。", "Tap an arrow to roll hours or minutes independently."),
+    ],
+  },
+  "hourglass-flip": {
+    scenarios: [copy("轮次切换", "Round changes"), copy("等待反馈", "Wait indicators")],
+    limit: copy("连续翻转 2 次，最后沙堆仍落在下方。", "After two flips the sand still settles at the bottom."),
+    param: "thickness",
+    tip: copy("把线条粗细从 1px 调到 5px，对比两次操作的变化。", "Compare the same action with line width set to 1px and 5px."),
+    notes: [
+      copy("每次转动半圈，用互补比例缩放上下沙堆。", "Rotate half a turn and scale the two sand piles by complementary fractions."),
+      copy("点按翻转沙漏，沙粒从上半部流到下半部。", "Flip the glass to pour sand from top to bottom."),
+    ],
+    related: [
+      link("sunrise-clock", "向上拖动升起太阳，让时钟走到正午。", "Drag upward to raise the sun and advance to noon."),
+      link("radar-sweep", "点按暂停扫描，光束经过目标时亮点增强。", "Tap to pause the sweep that lights each target as it passes."),
+    ],
+  },
+  "radar-sweep": {
+    scenarios: [copy("附近搜索", "Nearby search"), copy("设备发现", "Device discovery")],
+    limit: copy("每周期旋转 360°，暂停后角度不变。", "Each cycle turns 360° and pausing holds the angle."),
+    param: "beam",
+    tip: copy("把光束角度从 20° 调到 100°，对比两次操作的变化。", "Compare the same action with beam angle set to 20° and 100°."),
+    notes: [
+      copy("用周期进度计算转角，按目标与光束的角差衰减亮度。", "Derive rotation from cycle progress and fade each target by angular distance."),
+      copy("点按暂停扫描，光束经过目标时亮点增强。", "Tap to pause the sweep that lights each target as it passes."),
+    ],
+    related: [
+      link("hourglass-flip", "点按翻转沙漏，沙粒从上半部流到下半部。", "Flip the glass to pour sand from top to bottom."),
+      link("radar-profile", "切换样本，四个顶点沿各自的轴移动。", "Change samples to move four vertices along their axes."),
+    ],
+  },
+  "paper-shredder": {
+    scenarios: [copy("草稿清理", "Discarding notes"), copy("作废凭证", "Voiding receipts")],
+    limit: copy("复位后只显示 1 张完整纸页。", "Reset restores one intact sheet."),
+    param: "strips",
+    tip: copy("把纸条数量从 4 调到 12，对比两次操作的变化。", "Compare the same action with strip count set to 4 and 12."),
+    notes: [
+      copy("用槽口裁切纸面，按 strips 等分纸条并依次落下。", "Clip the sheet at the slot and stagger equal strips using strips as the count."),
+      copy("点删除让纸页滑入槽口，纸条从下方落下。", "Press delete to feed the sheet in and drop strips below."),
+    ],
+    related: [
+      link("empty-library", "载入示例，空文件夹展开成两份档案。", "Load samples to unfold an empty folder into two records."),
+      link("file-dropzone", "拖入文件或点按添加示例，文件名浮入列表。", "Drop a file or tap to add a sample and reveal its name."),
+    ],
+  },
+  "balloon-combo": {
+    scenarios: [copy("签到奖励", "Check-in rewards"), copy("连击挑战", "Tap challenges")],
+    limit: copy("第 4 次重新从 1 开始。", "The fourth tap starts again at one."),
+    param: "spread",
+    tip: copy("把散开半径从 36px 调到 64px，对比两次操作的变化。", "Compare the same action with burst radius set to 36px and 64px."),
+    notes: [
+      copy("按次数放大气球，第三次沿径向散开彩带。", "Grow the balloon per tap and send ribbons outward on tap three."),
+      copy("连点充气，第 3 下气球爆开彩带。", "Inflate with each tap and burst into ribbons on the third."),
+    ],
+    related: [
+      link("hold-to-like", "按住爱心连续加赞，松手停在当前数。", "Hold the heart to add likes and release to stop."),
+      link("capsule-dispenser", "转动手柄，彩球从出口落下。", "Turn the handle to drop a capsule from the chute."),
+    ],
+  },
+  "mute-memory": {
+    scenarios: [copy("播放器音量", "Player volume"), copy("通话设置", "Call settings")],
+    limit: copy("设为 60% 后静音再恢复仍为 60%。", "Muting and restoring 60% returns to 60%."),
+    param: "thickness",
+    tip: copy("把线条粗细从 1px 调到 5px，对比两次操作的变化。", "Compare the same action with line width set to 1px and 5px."),
+    notes: [
+      copy("独立保存静音标记和音量，按有效音量显示波纹。", "Keep mute separate from volume and scale waves by audible level."),
+      copy("调节音量后静音，再点恢复上次音量。", "Set the volume, mute it, and tap again to restore it."),
+    ],
+    related: [
+      link("decibel-meter", "拖动增益，指针摆入红区后亮起峰值灯。", "Slide the gain to swing the needle and light the peak warning."),
+      link("waveform-seek", "点播放让波形逐段亮起，拖动可跳转。", "Play to light the waveform in sequence or drag to seek."),
+    ],
+  },
+  "decibel-meter": {
+    scenarios: [copy("增益监视", "Gain monitoring"), copy("峰值提示", "Peak warnings")],
+    limit: copy("低于 0dB 熄灯，达到 0dB 亮灯。", "The warning stays off below 0dB and lights at 0dB."),
+    param: "arc",
+    tip: copy("把表盘角度从 90° 调到 150°，对比两次操作的变化。", "Compare the same action with dial arc set to 90° and 150°."),
+    notes: [
+      copy("将负 60 至正 6 分贝线性映射到表盘角度。", "Map minus 60 through plus 6 decibels linearly onto the dial arc."),
+      copy("拖动增益，指针摆入红区后亮起峰值灯。", "Slide the gain to swing the needle and light the peak warning."),
+    ],
+    related: [
+      link("mute-memory", "调节音量后静音，再点恢复上次音量。", "Set the volume, mute it, and tap again to restore it."),
+      link("waveform-seek", "点播放让波形逐段亮起，拖动可跳转。", "Play to light the waveform in sequence or drag to seek."),
+    ],
+  },
+  "gaze-tracking": {
+    scenarios: [copy("互动插画", "Interactive illustrations"), copy("引导角色", "Guide characters")],
+    limit: copy("移出后两个瞳孔偏移都回到 0。", "Both offsets return to zero on exit."),
+    param: "reach",
+    tip: copy("把追踪半径从 4px 调到 16px，对比两次操作的变化。", "Compare the same action with tracking radius set to 4px and 16px."),
+    notes: [
+      copy("按各眼中心计算方向，将瞳孔偏移限制在半径内。", "Compute direction from each eye center and cap pupil travel at the radius."),
+      copy("移动指针，两只眼睛跟随目标，移出后回正。", "Move the pointer to direct both eyes and leave to recenter."),
+    ],
+    related: [
+      link("type-pressure", "沿文字移动，靠近指针的字被压扁。", "Move along the line to compress letters near the pointer."),
+      link("light-pad", "在色盘上拖动，横向调色温，纵向调亮度。", "Drag across the pad for warmth and vertically for brightness."),
+    ],
+  },
+  "type-pressure": {
+    scenarios: [copy("互动标题", "Interactive headlines"), copy("字形实验", "Type experiments")],
+    limit: copy("移出后所有字的纵向比例回到 1。", "All vertical scales return to one on exit."),
+    param: "depth",
+    tip: copy("把压缩幅度从 20% 调到 70%，对比两次操作的变化。", "Compare the same action with compression set to 20% and 70%."),
+    notes: [
+      copy("按水平距离衰减压缩比例，底边固定。", "Reduce compression with horizontal distance and anchor each baseline."),
+      copy("沿文字移动，靠近指针的字被压扁。", "Move along the line to compress letters near the pointer."),
+    ],
+    related: [
+      link("gaze-tracking", "移动指针，两只眼睛跟随目标，移出后回正。", "Move the pointer to direct both eyes and leave to recenter."),
+      link("highlight-search", "输入关键词，匹配文字逐处亮起。", "Type a query to illuminate matching phrases."),
+    ],
+  },
   "card-fan": {
     scenarios: [copy("手牌预览", "Hand previews"), copy("抽卡选择", "Card draws")],
     limit: copy("保持中间的牌竖直，收起后不改变牌序。", "Keep the center card upright and preserve the original order."),

@@ -15,11 +15,12 @@ export function cardPose(i: number, phase: number, gap: number, scale: number) {
 export function ScrollCardStack({
   cards, gap, scale, ...scene
 }: SceneProps & { cards: ReactNode[]; gap: number; scale: number }) {
-  const last = cards.length - 1;
+  const last = Math.max(0, cards.length - 1);
   const height = sceneHeight(scene.compact);
   return (
     <ScrollScene
       {...scene}
+      preserveProgress
       reducedContent={
         <ol className="grid gap-3">
           {cards.map((card, i) => <li style={{ height }} key={i}>{card}</li>)}
@@ -35,7 +36,11 @@ export function ScrollCardStack({
                 key={i}
                 className="absolute inset-x-0 top-0 origin-top"
                 style={{
-                  height: `calc(100% - ${last * gap}px)`,
+                  height: height - last * gap,
+                  // Keep every item in reading order, but skip painting the
+                  // artwork and shadows while the card is below the viewport.
+                  opacity: pose.entry === 1 ? 0 : 1,
+                  pointerEvents: pose.entry === 1 ? "none" : "auto",
                   transform: `translateY(${pose.y + pose.entry * (height - pose.y)}px) scale(${pose.scale})`,
                 }}
               >{card}</li>

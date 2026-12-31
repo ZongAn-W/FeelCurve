@@ -101,8 +101,8 @@ const STYLES = `
   top: var(--ni-top, 0px);
 }
 @media (prefers-reduced-motion: reduce) {
-  .fc-nav-indicator-bar {
-    transition-duration: 0.001ms !important;
+  .fc-nav-indicator-tab, .fc-nav-indicator-bar {
+    transition: none !important;
   }
 }
 `;
@@ -336,7 +336,7 @@ export function NavIndicator({
       Math.abs(geometry.left - geometryRef.current.left) > 0.5 ||
       Math.abs(geometry.width - geometryRef.current.width) > 0.5;
 
-    if (first || reduced || isWrapped()) {
+    if (first || reduced || duration <= 0 || isWrapped()) {
       settle(geometry);
       return;
     }
@@ -358,10 +358,22 @@ export function NavIndicator({
     // elastic transform or a half-finished CSS transition.
     const rootRect = root.getBoundingClientRect();
     const barRect = bar.getBoundingClientRect();
+    // DOMRect values include the preview scale, offsetLeft/Width do not.
+    const scale = rootRect.width / root.offsetWidth;
+    if (!Number.isFinite(scale) || scale <= 0) {
+      settle(geometry);
+      return;
+    }
     const visualFrom = {
-      left: barRect.left - rootRect.left - root.clientLeft,
-      width: barRect.width,
+      left: (barRect.left - rootRect.left) / scale - root.clientLeft,
+      width: barRect.width / scale,
     };
+
+    if (Math.abs(visualFrom.left - geometry.left) < 0.5 &&
+        Math.abs(visualFrom.width - geometry.width) < 0.5) {
+      settle(geometry);
+      return;
+    }
 
     if (elastic || ink) {
       cancelElastic();
@@ -418,6 +430,7 @@ export function NavIndicator({
 
   // Web fonts arrive after first paint and change every item's width.
   useEffect(() => {
+    let disposed = false;
     const fonts = document.fonts;
     if (!fonts) return;
     const remeasure = () => {
@@ -425,15 +438,18 @@ export function NavIndicator({
       if (geometry) settle(geometry);
     };
     remeasure();
-    void fonts.ready.then(() => remeasure());
+    void fonts.ready.then(() => { if (!disposed) remeasure(); });
     fonts.addEventListener("loadingdone", remeasure);
-    return () => fonts.removeEventListener("loadingdone", remeasure);
+    return () => {
+      disposed = true;
+      fonts.removeEventListener("loadingdone", remeasure);
+    };
   }, [measure, settle]);
 
   useEffect(() => cancelElastic, [cancelElastic]);
 
   const handleTransitionEnd = (event: TransitionEvent<HTMLSpanElement>) => {
-    if (!animatingRef.current) return;
+    if (!animatingRef.current || elasticFrameRef.current !== null) return;
     if (event.propertyName !== "left" && event.propertyName !== "width") return;
     settle(geometryRef.current);
   };
@@ -487,12 +503,12 @@ export function NavIndicator({
     } else {
       return;
     }
-    if (next < 0 || next === index) return;
+    if (next < 0) return;
     const nextItem = items[next];
     if (!nextItem) return;
     event.preventDefault();
     select(nextItem.id);
-    itemRefs.current.get(nextItem.id)?.focus();
+    itemRefs.current.get(nextItem.id)?.focus({ preventScroll: true });
   };
 
   return (
@@ -522,7 +538,14 @@ export function NavIndicator({
         onPointerMove={(event) => {
           if (swipe.current?.id !== event.pointerId) return;
           if (Math.abs(event.clientX - swipe.current.x) >= NAV_INDICATOR.ink.swipeThreshold) {
-            event.currentTarget.setPointerCapture(event.pointerId);
+            if (!event.currentTarget.hasPointerCapture(event.pointerId)) {
+              try {
+                event.currentTarget.setPointerCapture(event.pointerId);
+              } catch {
+                cancelSwipe();
+                return;
+              }
+            }
             setHovered(swipeTarget(event));
           } else setHovered(null);
         }}

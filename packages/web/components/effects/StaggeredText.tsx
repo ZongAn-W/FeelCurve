@@ -1,7 +1,8 @@
 "use client";
 
 import { motion } from "motion/react";
-import { useEffect, useState, type CSSProperties } from "react";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { STAGGERED } from "@/content/effects/staggered-text/constants";
 
 const CJK =
@@ -197,11 +198,15 @@ export function StaggeredText({
   // hydration so the first client render always matches the server markup.
   const [hydrated, setHydrated] = useState(false);
   useEffect(() => setHydrated(true), []);
-  const lines = splitStaggeredText(text, { wordMode, useIntl: hydrated });
+  const reduced = useReducedMotion();
+  const lines = useMemo(
+    () => splitStaggeredText(text, { wordMode, useIntl: hydrated }),
+    [text, wordMode, hydrated],
+  );
   const visibleCount = countVisibleUnits(lines);
   const effectiveStagger = resolveStagger(visibleCount, stagger, maxDelayMs);
   const safeBlur = Math.max(0, blur);
-  const label = text.replace(/\n/g, " ");
+  const label = text.replace(/\r\n?|\n/g, " ");
 
   let cursor = 0;
   // Restart the sequence if Intl segmentation changes the number of units.
@@ -234,46 +239,43 @@ export function StaggeredText({
                     </span>
                   );
                 }
+                if (!animate || (hydrated && reduced)) {
+                  return (
+                    <span key={unitIndex} className="staggered-unit inline-block whitespace-pre">
+                      {unit.text}
+                    </span>
+                  );
+                }
                 const delay = (cursor * effectiveStagger) / 1000;
                 cursor += 1;
                 return (
                   <motion.span
                     key={unitIndex}
-                    className="staggered-unit inline-block whitespace-pre will-change-transform"
-                    initial={
-                      animate
-                        ? safeBlur > 0
-                          ? {
-                              opacity: 0,
-                              y: rise,
-                              filter: `blur(${safeBlur}px)`,
-                            }
-                          : { opacity: 0, y: rise }
-                        : false
-                    }
-                    animate={
-                      safeBlur > 0
-                        ? { opacity: 1, y: 0, filter: "blur(0px)" }
-                        : { opacity: 1, y: 0 }
-                    }
-                    transition={
-                      animate
+                    className="staggered-unit inline-block whitespace-pre"
+                    initial={{
+                      opacity: 0,
+                      y: rise,
+                      ...(safeBlur > 0 ? { filter: `blur(${safeBlur}px)` } : {}),
+                    }}
+                    animate={{
+                      opacity: 1,
+                      y: 0,
+                      ...(safeBlur > 0 ? { filter: "blur(0px)" } : {}),
+                    }}
+                    transition={{
+                      duration: duration / 1000,
+                      delay,
+                      ease: STAGGERED.easingPoints,
+                      ...(safeBlur > 0
                         ? {
-                            duration: duration / 1000,
-                            delay,
-                            ease: STAGGERED.easingPoints,
-                            ...(safeBlur > 0
-                              ? {
-                                  filter: {
-                                    duration: (duration * 0.7) / 1000,
-                                    delay,
-                                    ease: STAGGERED.easingPoints,
-                                  },
-                                }
-                              : {}),
+                            filter: {
+                              duration: (duration * 0.7) / 1000,
+                              delay,
+                              ease: STAGGERED.easingPoints,
+                            },
                           }
-                        : { duration: 0, delay: 0 }
-                    }
+                        : {}),
+                    }}
                   >
                     {unit.text}
                   </motion.span>

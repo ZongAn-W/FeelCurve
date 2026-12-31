@@ -51,7 +51,7 @@ function usePrefersReducedMotion(): boolean {
 }
 
 function isVisibleInteractive(el: HTMLElement): boolean {
-  if (el.hasAttribute("disabled")) return false;
+  if (el.tabIndex < 0 || el.matches(":disabled")) return false;
   if (el.getAttribute("aria-hidden") === "true") return false;
   if (el.closest("[hidden], [inert], [aria-hidden=\"true\"]")) return false;
   if (el.getClientRects().length === 0) return false;
@@ -123,7 +123,6 @@ export function ModalEntrance({
   const [active, setActive] = useState(false);
 
   const panelRef = useRef<HTMLDivElement | null>(null);
-  const scrimRef = useRef<HTMLDivElement | null>(null);
   const openerRef = useRef<HTMLElement | null>(null);
   const closingRef = useRef(false);
   const onCloseRef = useRef(onClose);
@@ -145,11 +144,9 @@ export function ModalEntrance({
     if (!open || !rendered) return;
     closingRef.current = false;
     const panel = panelRef.current;
-    const scrim = scrimRef.current;
-    if (panel) void panel.offsetWidth;
-    if (scrim) void scrim.offsetWidth;
+    if (panel && !reduced) void panel.offsetWidth;
     setActive(true);
-  }, [open, rendered]);
+  }, [open, rendered, reduced]);
 
   /** focus enters on the first rendered frame and the opener is remembered before focus moves */
   useIsomorphicLayoutEffect(() => {
@@ -159,18 +156,18 @@ export function ModalEntrance({
     const current = document.activeElement;
     if (current instanceof HTMLElement && panel.contains(current)) return;
     openerRef.current = current instanceof HTMLElement ? current : null;
-    panel.focus();
+    panel.focus({ preventScroll: true });
   }, [open, rendered]);
 
   /** reverse transition on close, unmount on the panel transitionend (or immediately when reduced) */
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (open || !rendered) return;
     closingRef.current = true;
     setActive(false);
     const opener = openerRef.current;
     openerRef.current = null;
-    if (opener && document.contains(opener)) opener.focus();
-    if (reduced) {
+    if (opener?.isConnected) opener.focus({ preventScroll: true });
+    if (reduced || closeMs <= 0) {
       closingRef.current = false;
       setRendered(false);
       return;
@@ -185,7 +182,7 @@ export function ModalEntrance({
   }, [open, rendered, reduced, closeMs]);
 
   /** Escape closes, Tab wraps inside the panel — active from the first frame, not after the animation */
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (!open || !rendered) return;
     const handleKeyDown = (event: globalThis.KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -199,7 +196,7 @@ export function ModalEntrance({
       const focusables = getFocusable(panel);
       if (focusables.length === 0) {
         event.preventDefault();
-        panel.focus();
+        panel.focus({ preventScroll: true });
         return;
       }
       const current = document.activeElement;
@@ -212,7 +209,7 @@ export function ModalEntrance({
       );
       if (nextIndex === null) {
         event.preventDefault();
-        panel.focus();
+        panel.focus({ preventScroll: true });
         return;
       }
       event.preventDefault();
@@ -242,7 +239,6 @@ export function ModalEntrance({
 
   return (
     <div
-      ref={scrimRef}
       role="presentation"
       className={["fc-modal-scrim", className].filter(Boolean).join(" ")}
       onClick={handleScrimClick}
@@ -269,7 +265,7 @@ export function ModalEntrance({
         aria-describedby={description ? descriptionId : undefined}
         aria-label={title ? undefined : dialogLabel}
         tabIndex={-1}
-        inert={!active}
+        inert={!open}
         className="fc-modal-panel"
         onTransitionEnd={handlePanelTransitionEnd}
         style={{
@@ -288,7 +284,9 @@ export function ModalEntrance({
             ? "translateY(0px) scale(1)"
             : `translateY(${offset}px) scale(${scale})`,
           transition: `opacity ${panelMsValue}ms ${EASE}, transform ${panelMsValue}ms ${EASE}`,
-          willChange: "transform, opacity",
+          maxHeight: "100%",
+          overflowY: "auto",
+          overscrollBehavior: "contain",
         }}
       >
         <button

@@ -46,9 +46,10 @@ export const ScrollCardStackDemo: EffectModule["Demo"] = ({ params, locale, comp
           preserveAspectRatio="xMaxYMax meet" fill="currentColor">
           {print.art}
         </svg>
-        <div className="relative flex flex-col items-start gap-1 p-[6%]">
+        <div className="relative flex flex-col items-start gap-1 p-[5%]">
           <span className="font-mono text-xs">{i + 1} / {prints.length}</span>
-          <strong className={compact ? "text-xl" : "text-2xl"}>{print[locale]}</strong>
+          <strong className={`rounded-md px-1.5 -ml-1.5 ${compact ? "text-xl" : "text-2xl"}`}
+            style={{ backgroundColor: print.paper }}>{print[locale]}</strong>
         </div>
       </div>
     ))}

@@ -40,7 +40,7 @@ Prompts target React with Tailwind and Motion, Vue 3 with Tailwind, plain HTML, 
 
 ## Effect catalog
 
-Open an effect to tune parameters, inspect the source, and copy prompts in Chinese or English without signing in. The library currently lists 50 live effects across buttons and toggles, text and numbers, content and feedback, cards and layout, and scroll effects. Browse the full list at [feelcurve.com/effects](https://feelcurve.com/effects).
+Open an effect to tune parameters, inspect the source, and copy prompts in Chinese or English without signing in. The library includes 200 effects across buttons and toggles, text and numbers, content and feedback, cards and layout, and scroll effects. Search for `Xiaxia 4` to find the latest 50 additions. Browse the full list at [feelcurve.com/effects](https://feelcurve.com/effects).
 
 ## Read effects with coding assistants
 

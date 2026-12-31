@@ -74,7 +74,7 @@ export function ToastExitDemo({
   const errorIndex = useRef(0);
   const autoTimersRef = useRef<number[]>([]);
   const sentRef = useRef(0);
-  const lastPreviewRunRef = useRef<number | null>(null);
+  const lastPreviewRunRef = useRef<string | null>(null);
   const hasPreview = Boolean(preview);
   const previewRun = preview?.play ?? 0;
 
@@ -85,8 +85,9 @@ export function ToastExitDemo({
   useEffect(() => {
     if (hasPreview) {
       if (previewRun === 0 || !preview?.visible) return;
-      if (lastPreviewRunRef.current !== previewRun) {
-        lastPreviewRunRef.current = previewRun;
+      const run = `${locale}-${previewRun}`;
+      if (lastPreviewRunRef.current !== run) {
+        lastPreviewRunRef.current = run;
         sentRef.current = 0;
       }
     } else {
@@ -111,7 +112,7 @@ export function ToastExitDemo({
       timers.forEach((timer) => window.clearTimeout(timer));
       autoTimersRef.current = [];
     };
-  }, [compact, copy.connected, copy.successMessages, hasPreview, previewRun, preview?.visible]);
+  }, [compact, locale, copy.connected, copy.successMessages, hasPreview, previewRun, preview?.visible]);
 
   const stopAutoPushes = () => {
     autoTimersRef.current.forEach((timer) => window.clearTimeout(timer));
@@ -184,6 +185,7 @@ export function ToastExitDemo({
         )}
 
         <ToastStack
+          key={locale}
           ref={stackRef}
           enterMs={enterMs}
           exitMs={exitMs}

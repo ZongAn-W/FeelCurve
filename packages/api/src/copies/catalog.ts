@@ -39,6 +39,19 @@ export const liveSlugs = new Set([
   "vinyl-player", "hover-zoom", "scroll-story", "page-slide",
   "scroll-focus", "collapsing-header", "reading-progress-ring", "skeleton-to-content",
   "undo-delete", "bulk-action-bar",
+  "folding-breadcrumb", "date-range-picker", "time-adjuster", "file-dropzone",
+  "status-badges", "sortable-table", "folder-tree", "split-resizer",
+  "shortcut-recorder", "split-save", "period-bars", "command-palette",
+  "light-pad", "revision-diff", "gantt-schedule", "comment-feed",
+  "radar-profile", "waveform-seek", "multi-select-menu", "event-timeline",
+  "uptime-history", "page-jump", "transfer-list", "gallery-lightbox",
+  "rating-distribution", "avatar-group", "reply-thread", "unit-converter",
+  "multi-step-form", "permission-matrix", "storage-quota", "highlight-search",
+  "empty-library", "scene-presets", "composition-grid", "edge-dock",
+  "extend-create", "view-flip", "hold-to-like", "aperture-control",
+  "capsule-dispenser", "sunrise-clock", "hourglass-flip", "radar-sweep",
+  "paper-shredder", "balloon-combo", "mute-memory", "decibel-meter",
+  "gaze-tracking", "type-pressure",
 ]);
 
 export const stacks = ["auto", "react", "vanilla", "gsap", "vue"];

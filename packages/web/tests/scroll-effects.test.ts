@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { navState } from "../components/effects/AutoHideNav";
 import { cardPose } from "../components/effects/ScrollCardStack";
+import { parallaxStep } from "../components/effects/ScrollParallax";
 import { zoomPose } from "../components/effects/ScrollImageZoom";
 import { clampProgress } from "../components/effects/ScrollScene";
 import { readingUnits, unitLight } from "../components/effects/ScrollTextReveal";
@@ -64,4 +65,25 @@ test("navigation accumulates small steps, ignores jitter, and resets at the top"
   assert.deepEqual([44, 78, 79].map(move), [false, false, true]);
   assert.equal(move(-4), false);
   assert.equal(state.anchor, 0);
+});
+
+test("leading spaces and opening punctuation do not consume a scroll step", () => {
+  assert.deepEqual(readingUnits("  “Lake!”"), ["  “Lake!”"]);
+  assert.deepEqual(readingUnits("  山，林。"), ["  山，", "林。"]);
+  assert.deepEqual(readingUnits("A 👩‍💻!"), ["A ", "👩‍💻!"]);
+});
+
+test("parallax respects elapsed time, reversals, zero lag and the stop tolerance", () => {
+  const first = parallaxStep(0, 100, 16, 80);
+  assert.ok(first > 0 && first < 100);
+  assert.ok(Math.abs(parallaxStep(first, 100, 16, 80) - parallaxStep(0, 100, 32, 80)) < 1e-9);
+  assert.ok(parallaxStep(first, 0, 16, 80) < first);
+  assert.equal(parallaxStep(50, 0, 0, 0), 0);
+  assert.equal(parallaxStep(0.049, 0, 0, 300), 0);
+  assert.equal(parallaxStep(40, 70, -2, 80), 40);
+});
+
+test("overscroll never inverts zoom corners or shrinks beyond the start", () => {
+  assert.deepEqual(zoomPose(-0.2, 0.3, 90), { scale: 0.3, radius: 90 });
+  assert.deepEqual(zoomPose(1.2, 0.3, 90), { scale: 1, radius: 0 });
 });

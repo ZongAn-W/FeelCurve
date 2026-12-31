@@ -3,8 +3,8 @@ import test from "node:test";
 import { dockLayout } from "../components/effects/DockMagnification";
 import { elasticPosition } from "../components/effects/ElasticSlider";
 import { pullState } from "../components/effects/PullToRefresh";
-import { turnAngle } from "../components/effects/MagneticKnob";
-import { fitRange } from "../components/effects/RangeSlider";
+import { dialLevel, turnAngle } from "../components/effects/MagneticKnob";
+import { fitRange, moveRangeThumb } from "../components/effects/RangeSlider";
 import { stepperValue } from "../components/effects/DragStepper";
 import { burstPoint } from "../components/effects/LikeBurst";
 import { swipeDirection } from "../components/effects/SwipeStack";
@@ -143,6 +143,35 @@ test("dial wraps deltas at the seam and clamps the selected end", () => {
   assert.equal(turnAngle(-135, -179, 179, 270), -135);
 });
 
+test("dial levels remain bounded and evenly spaced at every sweep", () => {
+  for (let arc = 180; arc <= 300; arc += 10) {
+    for (let i = 0; i <= 12; i++) {
+      assert.equal(dialLevel((i / 12 - 0.5) * arc, arc), i);
+    }
+    assert.equal(dialLevel(-180, arc), 0);
+    assert.equal(dialLevel(180, arc), 12);
+  }
+});
+
+test("moving one price thumb preserves the other and enforces the rounded gap", () => {
+  for (const step of [10, 20, 30, 40, 50]) {
+    for (const minGap of [120, 180, 240, 300, 360]) {
+      const gap = Math.ceil(minGap / step) * step;
+      const range = fitRange([300, 900], step, minGap);
+      for (const amount of [-100, 0, 134, 610, 900, 1240]) {
+        const low = moveRangeThumb(range, 0, amount, step, gap);
+        const high = moveRangeThumb(range, 1, amount, step, gap);
+        assert.equal(low[1], range[1]);
+        assert.equal(high[0], range[0]);
+        for (const [a, b] of [low, high]) {
+          assert.ok(a >= 0 && b <= 1200 && b - a >= minGap);
+          assert.equal((a % step) + (b % step), 0);
+        }
+      }
+    }
+  }
+});
+
 test("prices stay on the grid after tuning the gap or step", () => {
   assert.deepEqual(fitRange([300, 420], 50, 120), [300, 450]);
   assert.deepEqual(fitRange([300, 420], 20, 120), [300, 420]);
@@ -244,6 +273,56 @@ const effects = [
   "skeleton-to-content",
   "undo-delete",
   "bulk-action-bar",
+  "folding-breadcrumb",
+  "date-range-picker",
+  "time-adjuster",
+  "file-dropzone",
+  "status-badges",
+  "sortable-table",
+  "folder-tree",
+  "split-resizer",
+  "shortcut-recorder",
+  "split-save",
+  "period-bars",
+  "command-palette",
+  "light-pad",
+  "revision-diff",
+  "gantt-schedule",
+  "comment-feed",
+  "radar-profile",
+  "waveform-seek",
+  "multi-select-menu",
+  "event-timeline",
+  "uptime-history",
+  "page-jump",
+  "transfer-list",
+  "gallery-lightbox",
+  "rating-distribution",
+  "avatar-group",
+  "reply-thread",
+  "unit-converter",
+  "multi-step-form",
+  "permission-matrix",
+  "storage-quota",
+  "highlight-search",
+  "empty-library",
+  "scene-presets",
+  "composition-grid",
+  "edge-dock",
+  "extend-create",
+  "view-flip",
+  "hold-to-like",
+  "aperture-control",
+  "capsule-dispenser",
+  "sunrise-clock",
+  "hourglass-flip",
+  "radar-sweep",
+  "paper-shredder",
+  "balloon-combo",
+  "mute-memory",
+  "decibel-meter",
+  "gaze-tracking",
+  "type-pressure",
 ];
 
 test("interactive and scroll effects preserve tuned values in links and all prompt combinations", () => {

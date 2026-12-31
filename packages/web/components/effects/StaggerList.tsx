@@ -100,13 +100,14 @@ export function updateStaggerEntrance(
   animate: boolean,
   animateAdded: boolean,
 ): StaggerEntranceState {
+  if (!animate) return createStaggerEntrance(ids, false);
   const known = new Set(previous.knownIds);
   const present = new Set(ids);
   const orders = new Map<string, number>();
   for (const [id, order] of previous.orders) {
     if (present.has(id)) orders.set(id, order);
   }
-  if (animate && animateAdded) {
+  if (animateAdded) {
     let addedOrder = 0;
     for (const id of ids) {
       if (!known.has(id)) orders.set(id, addedOrder++);
@@ -146,16 +147,16 @@ export function StaggerList({
   // Reduced motion: drop the animation classes and inline delays as well; the
   // media query already removes the keyframes, so rows stay visible on paint.
   useEffect(() => {
-    if (
-      !animate ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const clear = () => {
+      if (animate && !media.matches) return;
       setEntrance((previous) =>
-        previous.orders.size === 0
-          ? previous
-          : { ...previous, orders: new Map() },
+        previous.orders.size ? { ...previous, orders: new Map() } : previous,
       );
-    }
+    };
+    clear();
+    media.addEventListener("change", clear);
+    return () => media.removeEventListener("change", clear);
   }, [animate, entrance.knownIds]);
 
   useEffect(() => {
@@ -171,6 +172,7 @@ export function StaggerList({
     };
     const settle = (event: Event) => {
       const target = event.target;
+      if ((event as AnimationEvent).animationName !== "stagger-list-in") return;
       if (!(target instanceof HTMLElement) || target.parentElement !== list) {
         return;
       }
@@ -200,14 +202,14 @@ export function StaggerList({
       <style>{STYLES}</style>
       {items.map((item, index) => {
         const entranceOrder = entrance.orders.get(item.id);
-        const entering = entranceOrder !== undefined;
+        const entering = animate && entranceOrder !== undefined;
         return (
           <li
             key={item.id}
             data-stagger-index={index}
             data-stagger-id={item.id}
             data-stagger-played={entering ? "false" : "true"}
-            data-stagger-order={entranceOrder}
+            data-stagger-order={entering ? entranceOrder : undefined}
             className={`stagger-list-item demoSurface flex items-center justify-between gap-3 border border-white/[0.08] bg-[#12151a] stage-light:border-line stage-light:bg-surface ${
               entering ? "stagger-list-item--animate" : ""
             }`}

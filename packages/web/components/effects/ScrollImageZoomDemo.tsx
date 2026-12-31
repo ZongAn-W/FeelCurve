@@ -8,7 +8,7 @@ import { ScrollImageZoom } from "./ScrollImageZoom";
 function Lighthouse({ title }: { title: string }) {
   return (
     <svg role="img" aria-label={title} viewBox="0 0 480 288"
-      preserveAspectRatio="xMidYMid slice" className="size-full">
+      preserveAspectRatio="xMidYMid slice" className="block size-full">
       <rect width="480" height="288" fill="#78c9ec" />
       <circle cx="192" cy="109" r="69" fill="#fff3c2" />
       <g fill="#eef9ed">

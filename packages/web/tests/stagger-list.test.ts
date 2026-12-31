@@ -104,3 +104,11 @@ test("animateAdded off and animate off leave additions in their final state", ()
   assert.equal(withAnimationOff.orders.size, 0);
   assert.equal(createStaggerEntrance(base, false).orders.size, 0);
 });
+
+test("disabling animation discards pending rows before the next list update", () => {
+  const started = createStaggerEntrance(ids(6), true);
+  const hidden = updateStaggerEntrance(started, ids(8), false, true);
+  assert.equal(hidden.orders.size, 0);
+  const resumed = updateStaggerEntrance(hidden, ids(10), true, true);
+  assert.deepEqual([...resumed.orders], [["row-8", 0], ["row-9", 1]]);
+});

@@ -56,7 +56,6 @@ const CARD_CSS = `
     ${C.sweep.iteration};
   animation-delay: var(--sk-delay, 0ms);
   animation-fill-mode: both;
-  will-change: background-position;
 }
 .skeleton-shimmer__block[data-paused="true"]::after {
   animation-play-state: paused;
@@ -85,8 +84,7 @@ const CARD_CSS = `
   min-width: 0;
 }
 .skeleton-shimmer__card[data-unified="true"] .skeleton-shimmer__block::after {
-  animation: none;
-  opacity: 0;
+  content: none;
 }
 .skeleton-shimmer__unified-mask {
   position: absolute;
@@ -109,7 +107,6 @@ const CARD_CSS = `
   );
   animation: skeleton-shimmer-unified var(--sk-duration) ${C.sweep.timingFunction}
     ${C.sweep.iteration};
-  will-change: transform;
 }
 .skeleton-shimmer__unified-mask[data-paused="true"] .skeleton-shimmer__unified-sweep {
   animation-play-state: paused;
@@ -190,15 +187,14 @@ export function SkeletonShimmer({
     const measure = () => {
       const width = card.clientWidth;
       const height = card.clientHeight;
-      const cardRect = card.getBoundingClientRect();
       if (!width || !height) return;
       const rects = Array.from(
         card.querySelectorAll<HTMLElement>("[data-skeleton-block]"),
         (block) => {
-          const rect = block.getBoundingClientRect();
-          const x = rect.left - cardRect.left - card.clientLeft;
-          const y = rect.top - cardRect.top - card.clientTop;
-          return `<rect x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${rect.width.toFixed(2)}" height="${rect.height.toFixed(2)}" rx="${baseRadius}" fill="white"/>`;
+          // Each block is positioned relative to the card. Layout offsets
+          // stay in the mask's coordinate space even in a scaled preview.
+          const radius = parseFloat(block.style.borderRadius);
+          return `<rect x="${block.offsetLeft}" y="${block.offsetTop}" width="${block.offsetWidth}" height="${block.offsetHeight}" rx="${radius}" fill="white"/>`;
         },
       ).join("");
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}">${rects}</svg>`;

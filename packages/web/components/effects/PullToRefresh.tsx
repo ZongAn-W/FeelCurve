@@ -35,6 +35,7 @@ export function PullToRefresh({
   const pull = pullState(distance ?? 0, threshold);
   const status = distance === null ? result : pull.status;
   const busy = status === "busy";
+  const progress = Math.max(0, Math.min(1, (distance ?? 0) / threshold));
 
   function cancel() {
     const active = drag.current;
@@ -72,7 +73,12 @@ export function PullToRefresh({
     if (drag.current?.id !== event.pointerId) return;
     const dy = event.clientY - drag.current.y;
     if (event.currentTarget.scrollTop > 0 || dy < 0) return cancel();
-    if (!release) return setDistance(dy);
+    if (!release) {
+      // The drawing stops stretching at 62px. Always use the raw release
+      // distance below, including when a pull retreats across the threshold.
+      setDistance(Math.min(dy, Math.max(threshold, 62 / 0.55)));
+      return;
+    }
     cancel();
     if (pullState(dy, threshold).status === "ready") void refresh();
   }
@@ -87,23 +93,42 @@ export function PullToRefresh({
         <span role="status" className="flex items-center gap-2 font-medium">
           <span
             aria-hidden
-            className="grid size-6 place-items-center rounded-full bg-blue-600 text-base text-white motion-reduce:transition-none motion-safe:transition-transform"
-            style={{
-              transform:
-                status === "ready" ? "rotate(180deg)" : "scaleY(" + (1 + pull.offset / 180) + ")",
-            }}
+            className="relative grid size-6 shrink-0 place-items-center rounded-full bg-blue-600 text-base text-white"
+            style={{ backgroundColor: status === "ready" || status === "done"
+              ? "#08745d" : status === "error" ? "#b42318" : undefined }}
           >
-            {busy ? "…" : status === "done" ? "✓" : status === "error" ? "!" : "↓"}
+            <svg
+              viewBox="0 0 32 32"
+              className={`absolute -inset-1 size-8 max-w-none -rotate-90 ${busy ? "motion-safe:animate-spin" : ""}`}
+            >
+              <circle
+                data-pull-progress=""
+                cx="16" cy="16" r="14" fill="none"
+                stroke={status === "ready" ? "#16a085" : "#4382ea"}
+                strokeWidth="2" strokeLinecap="round" pathLength="1"
+                strokeDasharray="1" strokeDashoffset={1 - (busy ? 0.7 : progress)}
+                opacity={busy || progress ? 1 : 0}
+              />
+            </svg>
+            <span
+              className="motion-safe:transition-transform motion-safe:ease-out"
+              style={{
+                transform: status === "ready" ? "rotate(180deg)" : `scaleY(${1 + pull.offset / 180})`,
+                transitionDuration: Math.min(150, returnMs) + "ms",
+              }}
+            >
+              {busy ? "…" : status === "done" ? "✓" : status === "error" ? "!" : "↓"}
+            </span>
           </span>
           {labels[status]}
         </span>
         <button
           type="button"
-          className="rounded-lg border border-line px-3 py-2 focus-visible:outline-2 focus-visible:outline-blue-500"
+          className="shrink-0 rounded-lg border border-line px-3 py-2 aria-disabled:cursor-wait aria-disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-blue-500"
           aria-disabled={busy}
           onClick={() => void refresh()}
           onKeyDown={(event) => {
-            if (event.repeat) event.preventDefault();
+            if (event.repeat && (event.key === " " || event.key === "Enter")) event.preventDefault();
           }}
         >
           {labels.action}
@@ -131,7 +156,11 @@ export function PullToRefresh({
           )
             return;
           event.currentTarget.focus({ preventScroll: true });
-          event.currentTarget.setPointerCapture(event.pointerId);
+          try {
+            event.currentTarget.setPointerCapture(event.pointerId);
+          } catch {
+            return;
+          }
           drag.current = { id: event.pointerId, y: event.clientY };
           setResult("idle");
           setDistance(0);

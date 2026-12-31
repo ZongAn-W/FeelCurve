@@ -245,25 +245,33 @@ export class AdminService {
     const range = resolveRange(rangeQuery);
     const today = beijingDay(Date.now());
     const collection = await collectionStart(this.prisma, today);
+    const beforeCollection = collection?.source === "marker" && range.toDay < collection.day;
+    const allUnavailable = (range.isAll && !collection) || beforeCollection;
     let effectiveRange = range;
-    let allUnavailable = false;
-    if (range.isAll) {
-      if (collection) {
-        const fromDay = Math.min(Math.max(range.fromDay, collection.day), range.toDay);
-        effectiveRange = { ...range, fromDay, from: dayString(fromDay), days: range.toDay - fromDay + 1 };
-      } else {
-        allUnavailable = true;
-      }
+    if (collection && !allUnavailable) {
+      const fromDay = range.isAll
+        ? Math.min(Math.max(range.fromDay, collection.day), range.toDay)
+        : collection.source === "marker" ? Math.max(range.fromDay, collection.day) : range.fromDay;
+      const previousBeforeCollection =
+        collection.source === "marker" && range.prevFromDay !== null && range.prevFromDay < collection.day;
+      effectiveRange = {
+        ...range,
+        fromDay,
+        from: dayString(fromDay),
+        days: range.toDay - fromDay + 1,
+        prevFromDay: previousBeforeCollection ? null : range.prevFromDay,
+        prevToDay: previousBeforeCollection ? null : range.prevToDay,
+      };
     }
     const [rawRangeMetrics, todayMetrics, previousMetrics, pageCopyAgg, mcpAgg, detailAll, users, favorites, likes, starts] =
       await Promise.all([
         allUnavailable
-          ? this.unavailablePeriodMetrics(range, "collection_start_unavailable")
+          ? this.unavailablePeriodMetrics(range, range.isAll && !collection ? "collection_start_unavailable" : "uncollected")
           : this.periodMetrics(effectiveRange, undefined, collection?.day ?? null, collection?.source ?? null),
         this.periodMetrics({ fromDay: today, toDay: today }, undefined, collection?.day ?? null, collection?.source ?? null),
-        range.prevFromDay !== null && range.prevToDay !== null
+        effectiveRange.prevFromDay !== null && effectiveRange.prevToDay !== null
           ? this.periodMetrics(
-              { fromDay: range.prevFromDay, toDay: range.prevToDay },
+              { fromDay: effectiveRange.prevFromDay, toDay: effectiveRange.prevToDay },
               undefined, collection?.day ?? null, collection?.source ?? null,
             )
           : Promise.resolve(null),

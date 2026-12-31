@@ -1,3 +1,103 @@
+import { foldingBreadcrumbSpec } from "./folding-breadcrumb/spec";
+import { buildFoldingBreadcrumbPrompt } from "./folding-breadcrumb/prompt";
+import { dateRangePickerSpec } from "./date-range-picker/spec";
+import { buildDateRangePickerPrompt } from "./date-range-picker/prompt";
+import { timeAdjusterSpec } from "./time-adjuster/spec";
+import { buildTimeAdjusterPrompt } from "./time-adjuster/prompt";
+import { fileDropzoneSpec } from "./file-dropzone/spec";
+import { buildFileDropzonePrompt } from "./file-dropzone/prompt";
+import { statusBadgesSpec } from "./status-badges/spec";
+import { buildStatusBadgesPrompt } from "./status-badges/prompt";
+import { sortableTableSpec } from "./sortable-table/spec";
+import { buildSortableTablePrompt } from "./sortable-table/prompt";
+import { folderTreeSpec } from "./folder-tree/spec";
+import { buildFolderTreePrompt } from "./folder-tree/prompt";
+import { splitResizerSpec } from "./split-resizer/spec";
+import { buildSplitResizerPrompt } from "./split-resizer/prompt";
+import { shortcutRecorderSpec } from "./shortcut-recorder/spec";
+import { buildShortcutRecorderPrompt } from "./shortcut-recorder/prompt";
+import { splitSaveSpec } from "./split-save/spec";
+import { buildSplitSavePrompt } from "./split-save/prompt";
+import { periodBarsSpec } from "./period-bars/spec";
+import { buildPeriodBarsPrompt } from "./period-bars/prompt";
+import { commandPaletteSpec } from "./command-palette/spec";
+import { buildCommandPalettePrompt } from "./command-palette/prompt";
+import { lightPadSpec } from "./light-pad/spec";
+import { buildLightPadPrompt } from "./light-pad/prompt";
+import { revisionDiffSpec } from "./revision-diff/spec";
+import { buildRevisionDiffPrompt } from "./revision-diff/prompt";
+import { ganttScheduleSpec } from "./gantt-schedule/spec";
+import { buildGanttSchedulePrompt } from "./gantt-schedule/prompt";
+import { commentFeedSpec } from "./comment-feed/spec";
+import { buildCommentFeedPrompt } from "./comment-feed/prompt";
+import { radarProfileSpec } from "./radar-profile/spec";
+import { buildRadarProfilePrompt } from "./radar-profile/prompt";
+import { waveformSeekSpec } from "./waveform-seek/spec";
+import { buildWaveformSeekPrompt } from "./waveform-seek/prompt";
+import { multiSelectMenuSpec } from "./multi-select-menu/spec";
+import { buildMultiSelectMenuPrompt } from "./multi-select-menu/prompt";
+import { eventTimelineSpec } from "./event-timeline/spec";
+import { buildEventTimelinePrompt } from "./event-timeline/prompt";
+import { uptimeHistorySpec } from "./uptime-history/spec";
+import { buildUptimeHistoryPrompt } from "./uptime-history/prompt";
+import { pageJumpSpec } from "./page-jump/spec";
+import { buildPageJumpPrompt } from "./page-jump/prompt";
+import { transferListSpec } from "./transfer-list/spec";
+import { buildTransferListPrompt } from "./transfer-list/prompt";
+import { galleryLightboxSpec } from "./gallery-lightbox/spec";
+import { buildGalleryLightboxPrompt } from "./gallery-lightbox/prompt";
+import { ratingDistributionSpec } from "./rating-distribution/spec";
+import { buildRatingDistributionPrompt } from "./rating-distribution/prompt";
+import { avatarGroupSpec } from "./avatar-group/spec";
+import { buildAvatarGroupPrompt } from "./avatar-group/prompt";
+import { replyThreadSpec } from "./reply-thread/spec";
+import { buildReplyThreadPrompt } from "./reply-thread/prompt";
+import { unitConverterSpec } from "./unit-converter/spec";
+import { buildUnitConverterPrompt } from "./unit-converter/prompt";
+import { multiStepFormSpec } from "./multi-step-form/spec";
+import { buildMultiStepFormPrompt } from "./multi-step-form/prompt";
+import { permissionMatrixSpec } from "./permission-matrix/spec";
+import { buildPermissionMatrixPrompt } from "./permission-matrix/prompt";
+import { storageQuotaSpec } from "./storage-quota/spec";
+import { buildStorageQuotaPrompt } from "./storage-quota/prompt";
+import { highlightSearchSpec } from "./highlight-search/spec";
+import { buildHighlightSearchPrompt } from "./highlight-search/prompt";
+import { emptyLibrarySpec } from "./empty-library/spec";
+import { buildEmptyLibraryPrompt } from "./empty-library/prompt";
+import { scenePresetsSpec } from "./scene-presets/spec";
+import { buildScenePresetsPrompt } from "./scene-presets/prompt";
+import { compositionGridSpec } from "./composition-grid/spec";
+import { buildCompositionGridPrompt } from "./composition-grid/prompt";
+import { edgeDockSpec } from "./edge-dock/spec";
+import { buildEdgeDockPrompt } from "./edge-dock/prompt";
+import { extendCreateSpec } from "./extend-create/spec";
+import { buildExtendCreatePrompt } from "./extend-create/prompt";
+import { viewFlipSpec } from "./view-flip/spec";
+import { buildViewFlipPrompt } from "./view-flip/prompt";
+import { holdToLikeSpec } from "./hold-to-like/spec";
+import { buildHoldToLikePrompt } from "./hold-to-like/prompt";
+import { apertureControlSpec } from "./aperture-control/spec";
+import { buildApertureControlPrompt } from "./aperture-control/prompt";
+import { capsuleDispenserSpec } from "./capsule-dispenser/spec";
+import { buildCapsuleDispenserPrompt } from "./capsule-dispenser/prompt";
+import { sunriseClockSpec } from "./sunrise-clock/spec";
+import { buildSunriseClockPrompt } from "./sunrise-clock/prompt";
+import { hourglassFlipSpec } from "./hourglass-flip/spec";
+import { buildHourglassFlipPrompt } from "./hourglass-flip/prompt";
+import { radarSweepSpec } from "./radar-sweep/spec";
+import { buildRadarSweepPrompt } from "./radar-sweep/prompt";
+import { paperShredderSpec } from "./paper-shredder/spec";
+import { buildPaperShredderPrompt } from "./paper-shredder/prompt";
+import { balloonComboSpec } from "./balloon-combo/spec";
+import { buildBalloonComboPrompt } from "./balloon-combo/prompt";
+import { muteMemorySpec } from "./mute-memory/spec";
+import { buildMuteMemoryPrompt } from "./mute-memory/prompt";
+import { decibelMeterSpec } from "./decibel-meter/spec";
+import { buildDecibelMeterPrompt } from "./decibel-meter/prompt";
+import { gazeTrackingSpec } from "./gaze-tracking/spec";
+import { buildGazeTrackingPrompt } from "./gaze-tracking/prompt";
+import { typePressureSpec } from "./type-pressure/spec";
+import { buildTypePressurePrompt } from "./type-pressure/prompt";
 import { cartUpdatesSpec } from "./cart-updates/spec";
 import { buildCartUpdatesPrompt } from "./cart-updates/prompt";
 import { colorFanSpec } from "./color-fan/spec";
@@ -461,6 +561,56 @@ export const promptModules: PromptModule[] = [
   { spec: skeletonToContentSpec, buildPrompt: buildSkeletonToContentPrompt },
   { spec: undoDeleteSpec, buildPrompt: buildUndoDeletePrompt },
   { spec: bulkActionBarSpec, buildPrompt: buildBulkActionBarPrompt },
+  { spec: foldingBreadcrumbSpec, buildPrompt: buildFoldingBreadcrumbPrompt },
+  { spec: dateRangePickerSpec, buildPrompt: buildDateRangePickerPrompt },
+  { spec: timeAdjusterSpec, buildPrompt: buildTimeAdjusterPrompt },
+  { spec: fileDropzoneSpec, buildPrompt: buildFileDropzonePrompt },
+  { spec: statusBadgesSpec, buildPrompt: buildStatusBadgesPrompt },
+  { spec: sortableTableSpec, buildPrompt: buildSortableTablePrompt },
+  { spec: folderTreeSpec, buildPrompt: buildFolderTreePrompt },
+  { spec: splitResizerSpec, buildPrompt: buildSplitResizerPrompt },
+  { spec: shortcutRecorderSpec, buildPrompt: buildShortcutRecorderPrompt },
+  { spec: splitSaveSpec, buildPrompt: buildSplitSavePrompt },
+  { spec: periodBarsSpec, buildPrompt: buildPeriodBarsPrompt },
+  { spec: commandPaletteSpec, buildPrompt: buildCommandPalettePrompt },
+  { spec: lightPadSpec, buildPrompt: buildLightPadPrompt },
+  { spec: revisionDiffSpec, buildPrompt: buildRevisionDiffPrompt },
+  { spec: ganttScheduleSpec, buildPrompt: buildGanttSchedulePrompt },
+  { spec: commentFeedSpec, buildPrompt: buildCommentFeedPrompt },
+  { spec: radarProfileSpec, buildPrompt: buildRadarProfilePrompt },
+  { spec: waveformSeekSpec, buildPrompt: buildWaveformSeekPrompt },
+  { spec: multiSelectMenuSpec, buildPrompt: buildMultiSelectMenuPrompt },
+  { spec: eventTimelineSpec, buildPrompt: buildEventTimelinePrompt },
+  { spec: uptimeHistorySpec, buildPrompt: buildUptimeHistoryPrompt },
+  { spec: pageJumpSpec, buildPrompt: buildPageJumpPrompt },
+  { spec: transferListSpec, buildPrompt: buildTransferListPrompt },
+  { spec: galleryLightboxSpec, buildPrompt: buildGalleryLightboxPrompt },
+  { spec: ratingDistributionSpec, buildPrompt: buildRatingDistributionPrompt },
+  { spec: avatarGroupSpec, buildPrompt: buildAvatarGroupPrompt },
+  { spec: replyThreadSpec, buildPrompt: buildReplyThreadPrompt },
+  { spec: unitConverterSpec, buildPrompt: buildUnitConverterPrompt },
+  { spec: multiStepFormSpec, buildPrompt: buildMultiStepFormPrompt },
+  { spec: permissionMatrixSpec, buildPrompt: buildPermissionMatrixPrompt },
+  { spec: storageQuotaSpec, buildPrompt: buildStorageQuotaPrompt },
+  { spec: highlightSearchSpec, buildPrompt: buildHighlightSearchPrompt },
+  { spec: emptyLibrarySpec, buildPrompt: buildEmptyLibraryPrompt },
+  { spec: scenePresetsSpec, buildPrompt: buildScenePresetsPrompt },
+  { spec: compositionGridSpec, buildPrompt: buildCompositionGridPrompt },
+  { spec: edgeDockSpec, buildPrompt: buildEdgeDockPrompt },
+  { spec: extendCreateSpec, buildPrompt: buildExtendCreatePrompt },
+  { spec: viewFlipSpec, buildPrompt: buildViewFlipPrompt },
+  { spec: holdToLikeSpec, buildPrompt: buildHoldToLikePrompt },
+  { spec: apertureControlSpec, buildPrompt: buildApertureControlPrompt },
+  { spec: capsuleDispenserSpec, buildPrompt: buildCapsuleDispenserPrompt },
+  { spec: sunriseClockSpec, buildPrompt: buildSunriseClockPrompt },
+  { spec: hourglassFlipSpec, buildPrompt: buildHourglassFlipPrompt },
+  { spec: radarSweepSpec, buildPrompt: buildRadarSweepPrompt },
+  { spec: paperShredderSpec, buildPrompt: buildPaperShredderPrompt },
+  { spec: balloonComboSpec, buildPrompt: buildBalloonComboPrompt },
+  { spec: muteMemorySpec, buildPrompt: buildMuteMemoryPrompt },
+  { spec: decibelMeterSpec, buildPrompt: buildDecibelMeterPrompt },
+  { spec: gazeTrackingSpec, buildPrompt: buildGazeTrackingPrompt },
+  { spec: typePressureSpec, buildPrompt: buildTypePressurePrompt },
 ];
 
 // Navigation and search do not need to import the interactive demos.

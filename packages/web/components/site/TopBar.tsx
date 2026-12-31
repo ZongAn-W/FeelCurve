@@ -18,6 +18,7 @@ import { recordGrowth } from "@/lib/growth";
 import { beginSharedPreview } from "@/lib/shared-preview-transition";
 import { SCROLL_POSITION_SYNC } from "@/lib/scroll-state";
 import { setupPath } from "@/lib/mcp/setup";
+import { SlidingNavIndicator } from "./SlidingNavIndicator";
 import { AccountMenu } from "./AccountMenu";
 import { CommandPalette } from "./CommandPalette";
 import { prepareLibraryReturn } from "./catalogNavigation";
@@ -68,6 +69,9 @@ export function TopBar({
   const pathname = usePathname();
   const SectionLink = pathname === "/" ? "a" : Link;
   const [scrolled, setScrolled] = useState(false);
+  const [section, setSection] = useState<"method" | "faq" | null>(null);
+  const home = pathname === "/";
+  const library = pathname === "/effects" || pathname.startsWith("/effects/");
   const libraryReturn = returnToLibrary
     ? {
         scroll: false,
@@ -97,18 +101,28 @@ export function TopBar({
         : "Light mode";
 
   useLayoutEffect(() => {
+    const method = home ? document.getElementById("method") : null;
+    const faq = home ? document.getElementById("faq") : null;
     const updateScrolled = () => {
       const next = window.scrollY > 4;
       setScrolled((current) => (current === next ? current : next));
+      if (!home) return;
+      // Short sections near the footer cannot always reach the sticky header.
+      const line = Math.max(80, window.innerHeight * 0.25);
+      const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+      const inFaq = faq && (faq.getBoundingClientRect().top <= line || atEnd);
+      setSection(inFaq ? "faq" : method && method.getBoundingClientRect().top <= line ? "method" : null);
     };
     updateScrolled();
     window.addEventListener("scroll", updateScrolled, { passive: true });
     window.addEventListener(SCROLL_POSITION_SYNC, updateScrolled);
+    if (home) window.addEventListener("resize", updateScrolled);
     return () => {
       window.removeEventListener("scroll", updateScrolled);
       window.removeEventListener(SCROLL_POSITION_SYNC, updateScrolled);
+      if (home) window.removeEventListener("resize", updateScrolled);
     };
-  }, [pathname]);
+  }, [pathname, home]);
 
   return (
     <header
@@ -128,6 +142,7 @@ export function TopBar({
           >
             <Link
               href="/"
+              aria-current={home && !section ? "page" : undefined}
               onClick={(event) => {
                 if (window.location.pathname !== "/") return;
                 event.preventDefault();
@@ -147,6 +162,7 @@ export function TopBar({
             </Link>
             <Link
               href="/effects"
+              aria-current={library ? (returnToLibrary ? "location" : "page") : undefined}
               {...libraryReturn}
               onClick={() => {
                 if (returnToLibrary && transitionSlug) {
@@ -164,8 +180,13 @@ export function TopBar({
               </svg>
               MCP
             </Link>
-            <SectionLink href="/#method">{t.nav.method}</SectionLink>
-            <SectionLink href="/#faq">{t.nav.about}</SectionLink>
+            <SectionLink href="/#method" aria-current={home && section === "method" ? "location" : undefined}>
+              {t.nav.method}
+            </SectionLink>
+            <SectionLink href="/#faq" aria-current={home && section === "faq" ? "location" : undefined}>
+              {t.nav.about}
+            </SectionLink>
+            <SlidingNavIndicator />
           </nav>
         </div>
 

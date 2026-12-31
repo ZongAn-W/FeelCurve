@@ -1,10 +1,10 @@
 "use client";
 
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 import {
   animate,
   motion,
   useMotionValue,
-  useReducedMotion,
   useSpring,
   useTransform,
 } from "motion/react";
@@ -37,7 +37,6 @@ export type LiquidGlassButtonProps = {
 };
 
 const clamp01 = (value: number) => Math.min(Math.max(value, 0), 1);
-const easeOut = "cubic-bezier(0.22, 1, 0.36, 1)";
 
 export function LiquidGlassButton({
   title = "查看消息",
@@ -73,8 +72,8 @@ export function LiquidGlassButton({
     reduced ? 1 : (1 - p * G.squash.y) * (1 + h * (G.hover.scale - 1)),
   );
   const lift = useTransform(hover, (h) => (reduced ? 0 : h * -G.hover.lift));
-  const sheenOpacity = useTransform(hover, (h) =>
-    highlight && !reduced ? h * G.sheen.opacity : 0,
+  const sheenOpacity = useTransform(() =>
+    highlight && !reduced ? clamp01(Math.max(hover.get(), press.get())) * G.sheen.opacity : 0,
   );
   const arrowX = useTransform(hover, (h) =>
     reduced ? 0 : h * G.hover.arrowShift,
@@ -88,6 +87,14 @@ export function LiquidGlassButton({
       animationRef.current?.stop();
     };
   }, []);
+
+  useEffect(() => {
+    if (!reduced) return;
+    animationRef.current?.stop();
+    pressedRef.current = false;
+    press.jump(0);
+    hover.jump(0);
+  }, [reduced, press, hover]);
 
   const startPress = () => {
     if (pressedRef.current) return;
@@ -119,7 +126,7 @@ export function LiquidGlassButton({
   };
 
   const handlePointerDown = (event: PointerEvent<HTMLButtonElement>) => {
-    if (event.pointerType === "mouse" && event.button !== 0) return;
+    if (!event.isPrimary || event.button !== 0) return;
     placeSheenAt(event.clientX, event.clientY);
     startPress();
   };
@@ -128,9 +135,9 @@ export function LiquidGlassButton({
     if (reduced || !highlight) return;
     const node = buttonRef.current;
     const rect = node?.getBoundingClientRect();
-    if (!node || !rect) return;
-    const x = ((clientX - rect.left) / rect.width) * 100;
-    const y = ((clientY - rect.top) / rect.height) * 100;
+    if (!node || !rect?.width || !rect.height) return;
+    const x = clamp01((clientX - rect.left) / rect.width) * 100;
+    const y = clamp01((clientY - rect.top) / rect.height) * 100;
     node.style.setProperty("--mx", `${x}%`);
     node.style.setProperty("--my", `${y}%`);
   };
@@ -161,7 +168,10 @@ export function LiquidGlassButton({
 
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     if (event.key !== " " && event.key !== "Enter") return;
-    if (event.repeat) return;
+    if (event.repeat) {
+      event.preventDefault();
+      return;
+    }
     centerSheen();
     startPress();
   };

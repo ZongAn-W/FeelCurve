@@ -1,3 +1,53 @@
+import { foldingBreadcrumb } from "./folding-breadcrumb";
+import { dateRangePicker } from "./date-range-picker";
+import { timeAdjuster } from "./time-adjuster";
+import { fileDropzone } from "./file-dropzone";
+import { statusBadges } from "./status-badges";
+import { sortableTable } from "./sortable-table";
+import { folderTree } from "./folder-tree";
+import { splitResizer } from "./split-resizer";
+import { shortcutRecorder } from "./shortcut-recorder";
+import { splitSave } from "./split-save";
+import { periodBars } from "./period-bars";
+import { commandPalette } from "./command-palette";
+import { lightPad } from "./light-pad";
+import { revisionDiff } from "./revision-diff";
+import { ganttSchedule } from "./gantt-schedule";
+import { commentFeed } from "./comment-feed";
+import { radarProfile } from "./radar-profile";
+import { waveformSeek } from "./waveform-seek";
+import { multiSelectMenu } from "./multi-select-menu";
+import { eventTimeline } from "./event-timeline";
+import { uptimeHistory } from "./uptime-history";
+import { pageJump } from "./page-jump";
+import { transferList } from "./transfer-list";
+import { galleryLightbox } from "./gallery-lightbox";
+import { ratingDistribution } from "./rating-distribution";
+import { avatarGroup } from "./avatar-group";
+import { replyThread } from "./reply-thread";
+import { unitConverter } from "./unit-converter";
+import { multiStepForm } from "./multi-step-form";
+import { permissionMatrix } from "./permission-matrix";
+import { storageQuota } from "./storage-quota";
+import { highlightSearch } from "./highlight-search";
+import { emptyLibrary } from "./empty-library";
+import { scenePresets } from "./scene-presets";
+import { compositionGrid } from "./composition-grid";
+import { edgeDock } from "./edge-dock";
+import { extendCreate } from "./extend-create";
+import { viewFlip } from "./view-flip";
+import { holdToLike } from "./hold-to-like";
+import { apertureControl } from "./aperture-control";
+import { capsuleDispenser } from "./capsule-dispenser";
+import { sunriseClock } from "./sunrise-clock";
+import { hourglassFlip } from "./hourglass-flip";
+import { radarSweep } from "./radar-sweep";
+import { paperShredder } from "./paper-shredder";
+import { balloonCombo } from "./balloon-combo";
+import { muteMemory } from "./mute-memory";
+import { decibelMeter } from "./decibel-meter";
+import { gazeTracking } from "./gaze-tracking";
+import { typePressure } from "./type-pressure";
 import { cartUpdates } from "./cart-updates";
 import { colorFan } from "./color-fan";
 import { hueWheel } from "./hue-wheel";
@@ -303,6 +353,56 @@ export const effectModules: EffectModule[] = [
   skeletonToContent,
   undoDelete,
   bulkActionBar,
+  foldingBreadcrumb,
+  dateRangePicker,
+  timeAdjuster,
+  fileDropzone,
+  statusBadges,
+  sortableTable,
+  folderTree,
+  splitResizer,
+  shortcutRecorder,
+  splitSave,
+  periodBars,
+  commandPalette,
+  lightPad,
+  revisionDiff,
+  ganttSchedule,
+  commentFeed,
+  radarProfile,
+  waveformSeek,
+  multiSelectMenu,
+  eventTimeline,
+  uptimeHistory,
+  pageJump,
+  transferList,
+  galleryLightbox,
+  ratingDistribution,
+  avatarGroup,
+  replyThread,
+  unitConverter,
+  multiStepForm,
+  permissionMatrix,
+  storageQuota,
+  highlightSearch,
+  emptyLibrary,
+  scenePresets,
+  compositionGrid,
+  edgeDock,
+  extendCreate,
+  viewFlip,
+  holdToLike,
+  apertureControl,
+  capsuleDispenser,
+  sunriseClock,
+  hourglassFlip,
+  radarSweep,
+  paperShredder,
+  balloonCombo,
+  muteMemory,
+  decibelMeter,
+  gazeTracking,
+  typePressure,
 ];
 
 // Fail at import time (dev and production build) if the two lists drift.

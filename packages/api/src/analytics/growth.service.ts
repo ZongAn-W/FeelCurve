@@ -26,7 +26,7 @@ const MAX_PENDING = 128;
 const EVENT_RATE_PER_MINUTE = 240;
 const CORE_EVENTS = ["export", "copy_link"];
 const RETENTION_OFFSETS = [1, 7, 30] as const;
-const ROLLUP_SCOPES = ["traffic", "landing", "usage", "signup", "event", "account", "rollup", "campaign", "copyVisitors", "signupVisitors", "overview"];
+const ROLLUP_SCOPES = ["traffic", "trafficTotal", "channelTotal", "landing", "usage", "signup", "event", "account", "rollup", "campaign", "copyVisitors", "signupVisitors", "overview"];
 const AUTH_PROMPT_TARGETS = ["favorite", "like", "login", "register"];
 const EXPORT_METHODS = ["markdown", "json", "code", "link"];
 const SEARCH_METHODS = ["query", "category", "filter", "sort"];
@@ -420,6 +420,12 @@ export class GrowthService {
       dims: [string, string, string, string]; pv: number; engagedMs: number; visitors: Set<string>;
       newVisitors: Set<string>; sessions: Set<string>;
     }>();
+    const channelTraffic = new Map<string, {
+      pv: number; engagedMs: number; visitors: Set<string>; newVisitors: Set<string>; sessions: Set<string>;
+    }>();
+    const trafficTotal = {
+      pv: 0, engagedMs: 0, visitors: new Set<string>(), newVisitors: new Set<string>(), sessions: new Set<string>(),
+    };
     const landing = new Map<string, {
       dims: [string, string, string, string]; pv: number; visitors: Set<string>; newVisitors: Set<string>;
     }>();
@@ -472,7 +478,47 @@ export class GrowthService {
       addMetric(acc, "traffic", item.dims, "newVisitors", item.newVisitors.size);
       addMetric(acc, "traffic", item.dims, "returningVisitors", Math.max(0, item.visitors.size - item.newVisitors.size));
       addMetric(acc, "traffic", item.dims, "sessions", item.sessions.size);
+      // Campaign rows overlap: one visitor or session can appear in several
+      // UTM groups. Keep the distinct daily totals separately for reports that
+      // aggregate summaries instead of retained detail.
+      let channel = channelTraffic.get(item.dims[0]);
+      if (!channel) {
+        channel = { pv: 0, engagedMs: 0, visitors: new Set(), newVisitors: new Set(), sessions: new Set() };
+        channelTraffic.set(item.dims[0], channel);
+      }
+      channel.pv += item.pv;
+      channel.engagedMs += item.engagedMs;
+      trafficTotal.pv += item.pv;
+      trafficTotal.engagedMs += item.engagedMs;
+      for (const marker of item.visitors) {
+        channel.visitors.add(marker);
+        trafficTotal.visitors.add(marker);
+      }
+      for (const marker of item.newVisitors) {
+        channel.newVisitors.add(marker);
+        trafficTotal.newVisitors.add(marker);
+      }
+      for (const marker of item.sessions) {
+        channel.sessions.add(marker);
+        trafficTotal.sessions.add(marker);
+      }
     }
+    for (const [name, item] of channelTraffic) {
+      const dims: [string, string, string, string] = [name, "", "", ""];
+      addMetric(acc, "channelTotal", dims, "pv", item.pv);
+      addMetric(acc, "channelTotal", dims, "engagedMs", item.engagedMs);
+      addMetric(acc, "channelTotal", dims, "visitors", item.visitors.size);
+      addMetric(acc, "channelTotal", dims, "newVisitors", item.newVisitors.size);
+      addMetric(acc, "channelTotal", dims, "returningVisitors", Math.max(0, item.visitors.size - item.newVisitors.size));
+      addMetric(acc, "channelTotal", dims, "sessions", item.sessions.size);
+    }
+    const totalDims: [string, string, string, string] = ["", "", "", ""];
+    addMetric(acc, "trafficTotal", totalDims, "pv", trafficTotal.pv);
+    addMetric(acc, "trafficTotal", totalDims, "engagedMs", trafficTotal.engagedMs);
+    addMetric(acc, "trafficTotal", totalDims, "visitors", trafficTotal.visitors.size);
+    addMetric(acc, "trafficTotal", totalDims, "newVisitors", trafficTotal.newVisitors.size);
+    addMetric(acc, "trafficTotal", totalDims, "returningVisitors", Math.max(0, trafficTotal.visitors.size - trafficTotal.newVisitors.size));
+    addMetric(acc, "trafficTotal", totalDims, "sessions", trafficTotal.sessions.size);
     for (const item of landing.values()) {
       addMetric(acc, "landing", item.dims, "pv", item.pv);
       addMetric(acc, "landing", item.dims, "visitors", item.visitors.size);
@@ -607,6 +653,7 @@ export class GrowthService {
       ...rows.map((row) => ({ ...row, updatedAt: now })),
       { day, scope: "rollup", dim1: "", dim2: "", dim3: "", dim4: "", metric: "done", value: 1, updatedAt: now },
       { day, scope: "rollup", dim1: "", dim2: "", dim3: "", dim4: "", metric: "observedThrough", value: observedThrough, updatedAt: now },
+      { day, scope: "trafficTotal", dim1: "", dim2: "", dim3: "", dim4: "", metric: "complete", value: 1, updatedAt: now },
     ];
     return this.prisma.$transaction(async (tx) => {
       // Old event-day activation and retention rows are still needed by expired
@@ -759,17 +806,25 @@ export class GrowthService {
     const to = Math.min(toDay, today);
     if (from > to) return;
     const existing = await this.prisma.dailyMetric.findMany({
-      where: { scope: "rollup", metric: { in: ["done", "observedThrough"] }, day: { gte: from, lte: to } },
-      select: { day: true, metric: true, value: true },
+      where: {
+        day: { gte: from, lte: to },
+        OR: [
+          { scope: "rollup", metric: { in: ["done", "observedThrough"] } },
+          { scope: "trafficTotal", metric: "complete" },
+        ],
+      },
+      select: { day: true, scope: true, metric: true, value: true },
     });
     const complete = new Set(existing.filter((row) => row.metric === "done").map((row) => row.day));
     const observed = new Map(existing.filter((row) => row.metric === "observedThrough").map((row) => [row.day, row.value]));
+    const canonical = new Set(existing.filter((row) => row.scope === "trafficTotal").map((row) => row.day));
     for (let day = from; day <= to; day++) {
       // Today's visits, signup + 7 days and D30 observations may still change.
       // Always finalize each window once after its last calendar day.
       const age = today - day;
       const lastRequired = day + (age > 30 ? 31 : 8);
-      if (age <= 7 || age === 30 || !complete.has(day) || (observed.get(day) ?? 0) < lastRequired) {
+      if (age <= 7 || age === 30 || !complete.has(day) || (observed.get(day) ?? 0) < lastRequired ||
+        (age <= 30 && !canonical.has(day))) {
         await this.rollupDay(day);
       }
     }
@@ -824,13 +879,14 @@ export class GrowthService {
 
   private async series(fromDay: number, toDay: number) {
     const rows = await this.prisma.dailyMetric.findMany({
-      where: { day: { gte: fromDay, lte: toDay }, scope: { in: ["traffic", "usage", "signup", "activation", "rollup"] } },
+      where: { day: { gte: fromDay, lte: toDay }, scope: { in: ["traffic", "trafficTotal", "usage", "signup", "activation", "rollup"] } },
       select: { day: true, scope: true, dim4: true, metric: true, value: true },
     });
     const map = new Map<number, {
       day: number; date: string; visitors: number; newVisitors: number; pv: number; sessions: number;
       rawCopies: number; effectiveCopies: number; signups: number; activatedUsers: number;
     }>();
+    const totals = new Map<number, { visitors: number; newVisitors: number; pv: number; sessions: number }>();
     for (let day = fromDay; day <= toDay; day++) {
       map.set(day, {
         day, date: dayIso(day), visitors: 0, newVisitors: 0, pv: 0, sessions: 0,
@@ -840,7 +896,14 @@ export class GrowthService {
     for (const row of rows) {
       const item = map.get(row.day);
       if (!item) continue;
-      if (row.scope === "traffic") {
+      if (row.scope === "trafficTotal") {
+        const total = totals.get(row.day) ?? { visitors: 0, newVisitors: 0, pv: 0, sessions: 0 };
+        if (row.metric === "visitors") total.visitors += row.value;
+        else if (row.metric === "newVisitors") total.newVisitors += row.value;
+        else if (row.metric === "pv") total.pv += row.value;
+        else if (row.metric === "sessions") total.sessions += row.value;
+        totals.set(row.day, total);
+      } else if (row.scope === "traffic") {
         if (row.metric === "visitors") item.visitors += row.value;
         else if (row.metric === "newVisitors") item.newVisitors += row.value;
         else if (row.metric === "pv") item.pv += row.value;
@@ -853,6 +916,10 @@ export class GrowthService {
       } else if (row.scope === "activation" && row.dim4 === "signup" && row.metric === "activatedUsers") {
         item.activatedUsers += row.value;
       }
+    }
+    for (const [day, total] of totals) {
+      const item = map.get(day);
+      if (item) Object.assign(item, total);
     }
     const signupDays = new Set(rows.filter((row) => row.scope === "rollup" && row.metric === "observedThrough").map((row) => row.day));
     return Array.from(map.values()).map((point) => ({
@@ -1007,6 +1074,9 @@ export class GrowthService {
 
   private channelSummary(rows: DailyMetricRow[], copyCountsKnown: boolean, signupCountsKnown: boolean) {
     const signupVisitors = new Map<string, number>();
+    const canonicalChannels = new Set(
+      rows.filter((row) => row.scope === "channelTotal").map((row) => row.day + "\u0001" + row.dim1),
+    );
     const map = new Map<string, {
       channel: string; visitors: number; newVisitors: number; returningVisitors: number; sessions: number;
       pageViews: number; engagedMs: number; rawCopies: number; effectiveCopies: number; copyVisitors: number; signups: number;
@@ -1023,7 +1093,18 @@ export class GrowthService {
       return item;
     };
     for (const row of rows) {
-      if (row.scope === "traffic") {
+      if (row.scope === "channelTotal") {
+        const item = get(row.dim1);
+        if (row.metric === "visitors") item.visitors += row.value;
+        else if (row.metric === "newVisitors") item.newVisitors += row.value;
+        else if (row.metric === "returningVisitors") item.returningVisitors += row.value;
+        else if (row.metric === "sessions") item.sessions += row.value;
+        else if (row.metric === "pv") item.pageViews += row.value;
+        else if (row.metric === "engagedMs") item.engagedMs += row.value;
+      } else if (row.scope === "traffic") {
+        // Older summaries only have overlapping campaign rows. Use them only
+        // for days that predate the distinct per-channel totals.
+        if (canonicalChannels.has(row.day + "\u0001" + row.dim1)) continue;
         const item = get(row.dim1);
         if (row.metric === "visitors") item.visitors += row.value;
         else if (row.metric === "newVisitors") item.newVisitors += row.value;
@@ -1053,15 +1134,24 @@ export class GrowthService {
 
   private async aggregateReport(range: ResolvedRange) {
     const rows = await this.prisma.dailyMetric.findMany({
-      where: { day: { gte: range.fromDay, lte: range.toDay }, scope: { in: ["traffic", "landing", "usage", "signup", "activation", "campaign", "copyVisitors", "signupVisitors", "rollup"] } },
+      where: { day: { gte: range.fromDay, lte: range.toDay }, scope: { in: ["traffic", "trafficTotal", "channelTotal", "landing", "usage", "signup", "activation", "campaign", "copyVisitors", "signupVisitors", "rollup"] } },
       select: { day: true, scope: true, dim1: true, dim2: true, dim3: true, dim4: true, metric: true, value: true },
     });
     const total = {
       visitors: 0, newVisitors: 0, returningVisitors: 0, sessions: 0, pageViews: 0, engagedMs: 0,
       webCopies: 0, effectiveWebCopies: 0, copyVisitors: 0, signups: 0, activatedUsers: 0,
     };
+    const canonicalDays = new Set(rows.filter((row) => row.scope === "trafficTotal").map((row) => row.day));
     for (const row of rows) {
-      if (row.scope === "traffic") {
+      if (row.scope === "trafficTotal") {
+        if (row.metric === "visitors") total.visitors += row.value;
+        else if (row.metric === "newVisitors") total.newVisitors += row.value;
+        else if (row.metric === "returningVisitors") total.returningVisitors += row.value;
+        else if (row.metric === "sessions") total.sessions += row.value;
+        else if (row.metric === "pv") total.pageViews += row.value;
+        else if (row.metric === "engagedMs") total.engagedMs += row.value;
+      } else if (row.scope === "traffic") {
+        if (canonicalDays.has(row.day)) continue;
         if (row.metric === "visitors") total.visitors += row.value;
         else if (row.metric === "newVisitors") total.newVisitors += row.value;
         else if (row.metric === "returningVisitors") total.returningVisitors += row.value;
@@ -1183,15 +1273,19 @@ export class GrowthService {
       coverage.days.some((day) => !day.hasTrustedRollup && !day.hasDetail)
     ) return null;
     const rows = await this.prisma.dailyMetric.findMany({
-      where: { day: { gte: range.prevFromDay, lte: range.prevToDay }, scope: { in: ["traffic", "usage", "signup", "rollup"] } },
-      select: { scope: true, metric: true, value: true },
+      where: { day: { gte: range.prevFromDay, lte: range.prevToDay }, scope: { in: ["traffic", "trafficTotal", "usage", "signup", "rollup"] } },
+      select: { day: true, scope: true, metric: true, value: true },
     });
     if (rows.filter((row) => row.scope === "rollup" && row.metric === "done").length !== expectedDays) return null;
+    const canonicalDays = new Set(rows.filter((row) => row.scope === "trafficTotal").map((row) => row.day));
     const result = { visitors: 0, sessions: 0, effectiveWebCopies: 0, signups: 0, pageViews: 0 };
     for (const row of rows) {
-      if (row.scope === "traffic" && row.metric === "visitors") result.visitors += row.value;
-      else if (row.scope === "traffic" && row.metric === "sessions") result.sessions += row.value;
-      else if (row.scope === "traffic" && row.metric === "pv") result.pageViews += row.value;
+      if (row.scope === "trafficTotal" && row.metric === "visitors") result.visitors += row.value;
+      else if (row.scope === "trafficTotal" && row.metric === "sessions") result.sessions += row.value;
+      else if (row.scope === "trafficTotal" && row.metric === "pv") result.pageViews += row.value;
+      else if (row.scope === "traffic" && !canonicalDays.has(row.day) && row.metric === "visitors") result.visitors += row.value;
+      else if (row.scope === "traffic" && !canonicalDays.has(row.day) && row.metric === "sessions") result.sessions += row.value;
+      else if (row.scope === "traffic" && !canonicalDays.has(row.day) && row.metric === "pv") result.pageViews += row.value;
       else if (row.scope === "usage" && row.metric === "effectiveCopies") result.effectiveWebCopies += row.value;
       else if (row.scope === "signup" && row.metric === "signups") result.signups += row.value;
     }

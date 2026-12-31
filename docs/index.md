@@ -11,6 +11,7 @@
 | 理解系统与配置 | [架构](architecture.md) · [数据流与统计链路](data-flow.md) · [环境变量](../README.md#环境变量) · [English guide](../README.en.md) | 分清构建时配置、服务端配置和两套健康检查，能说明四种数据分别写进哪些表 |
 | 开发后端、联调后台 | [API 本地运行](../packages/api/README.md) · [HTTP 接口参考](api.md) · [管理员与统计](admin.md) | 用临时库跑 API 测试，核对权限与统计口径 |
 | 加入新动效 | [新增动效](adding-an-effect.md) · [引入外部作品](importing-an-effect.md) · [候选清单](effect-roadmap.md) | 检查两个 Web 注册表、API 目录、搜索、预设和双语验收清单 |
+| 回归前 35 项与顶栏 | [交互验收步骤](verification.md#前-35-项与站点导航) | 核对触屏、键盘、参数链接和减少动态效果 |
 | 改界面和文案 | [文案规范](copywriting.md) · [字体](../README.md#字体子集重建) · [录制](../README.md#重录首页演示视频) · [标题试调页](hero-layout-playground.html) | 核对中英文、深浅主题与适用的生成资源 |
 | 提交改动 | [贡献指南](../CONTRIBUTING.md) · [安全反馈](../SECURITY.md) · [变更记录](../CHANGELOG.md) | 按改动范围运行检查，记录未测项 |
 | 上线或回退 | [发布检查](release.md) · [部署手册](../deploy/README.md) · [数据库升级与恢复](database.md) | 分别核对 Web、API、数据结构和代理 |

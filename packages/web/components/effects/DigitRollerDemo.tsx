@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { DigitRoller } from "@/components/effects/DigitRoller";
 import { DIGIT_ROLLER } from "@/content/effects/digit-roller/constants";
 import {
@@ -33,13 +34,13 @@ export function DigitRollerDemo({
   const [nextIndex, setNextIndex] = useState(0);
   const [settled, setSettled] = useState(true);
 
-  const firstRenderRef = useRef(true);
+  const reduced = useReducedMotion();
+  const [priming, setPriming] = useState(false);
   const durationRef = useRef(duration);
   durationRef.current = duration;
   const autoTimerRef = useRef<number | null>(null);
   const hasPreview = Boolean(preview);
   const previewRun = preview ? preview.play + preview.replay : 0;
-  const lastPreviewRunRef = useRef(0);
 
   // Show the roll once on arrival; any interaction cancels the auto demo.
   useEffect(() => {
@@ -66,22 +67,23 @@ export function DigitRollerDemo({
       setNextIndex(0);
       return;
     }
-    if (!preview?.visible) {
+    if (!preview?.visible || reduced) {
+      setPriming(false);
       setValue(C.demo.targets[0]);
       setNextIndex(1);
       return;
     }
-    if (lastPreviewRunRef.current === previewRun) return;
-    lastPreviewRunRef.current = previewRun;
+    setPriming(true);
     setValue(C.demo.base);
     setNextIndex(0);
     const timer = window.setTimeout(() => {
+      setPriming(false);
       setValue(C.demo.targets[0]);
       setNextIndex(1);
     }, 60);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hasPreview, previewRun, preview?.visible]);
+  }, [hasPreview, previewRun, preview?.visible, reduced]);
 
   const cancelAuto = () => {
     if (autoTimerRef.current !== null) {
@@ -90,17 +92,12 @@ export function DigitRollerDemo({
     }
   };
 
-  // The status is demo-only: the component itself owns no timers.
+  const instant = reduced || priming || (hasPreview && !preview?.visible);
+  const previousValue = useRef(value);
   useEffect(() => {
-    if (firstRenderRef.current) {
-      firstRenderRef.current = false;
-      return;
-    }
-    if (
-      typeof window !== "undefined" &&
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
+    const changed = previousValue.current !== value;
+    previousValue.current = value;
+    if (instant || !changed) {
       setSettled(true);
       return;
     }
@@ -111,7 +108,7 @@ export function DigitRollerDemo({
       durationRef.current,
     );
     return () => window.clearTimeout(timer);
-  }, [value]);
+  }, [value, instant]);
 
   const zh = locale === "zh";
   const next = () => {
@@ -176,7 +173,7 @@ export function DigitRollerDemo({
           </span>
           <DigitRoller
             value={value}
-            duration={duration}
+            duration={instant ? 0 : duration}
             stagger={stagger}
             cycles={cycles}
             carry={carry}

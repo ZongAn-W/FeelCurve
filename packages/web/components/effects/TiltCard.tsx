@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useSpring, useTransform } from "motion/react";
-import type { PointerEvent, ReactNode } from "react";
+import { useEffect, useRef, type PointerEvent, type ReactNode } from "react";
 import { TILT } from "@/content/effects/tilt-card/constants";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 
@@ -37,13 +37,36 @@ export function TiltCard({
   damping = TILT.damping,
 }: TiltCardProps) {
   const reduced = useReducedMotion();
+  const keys = useRef(new Set<string>());
   const x = useSpring(0, { stiffness, damping });
   const y = useSpring(0, { stiffness, damping });
   const rotateX = useTransform(y, [-1, 1], [angle, -angle]);
   const rotateY = useTransform(x, [-1, 1], [-angle, angle]);
 
+  useEffect(() => {
+    const clear = () => {
+      keys.current.clear();
+      x.jump(0);
+      y.jump(0);
+    };
+    if (reduced) clear();
+    window.addEventListener("blur", clear);
+    return () => window.removeEventListener("blur", clear);
+  }, [reduced, x, y]);
+
+  function followKeys() {
+    let horizontal = 0;
+    let vertical = 0;
+    for (const key of keys.current) {
+      horizontal += directions[key][0];
+      vertical += directions[key][1];
+    }
+    x.set(Math.max(-1, Math.min(1, horizontal)));
+    y.set(Math.max(-1, Math.min(1, vertical)));
+  }
+
   function follow(event: PointerEvent<HTMLButtonElement>) {
-    if (reduced || !event.isPrimary) return;
+    if (reduced || !event.isPrimary || keys.current.size) return;
     // Measure the fixed hit area, never the projected face.
     const rect = event.currentTarget.getBoundingClientRect();
     x.set(tiltAxis(event.clientX - rect.left, rect.width));
@@ -51,8 +74,10 @@ export function TiltCard({
   }
 
   function reset() {
-    x.set(0);
-    y.set(0);
+    if (!keys.current.size) {
+      x.set(0);
+      y.set(0);
+    }
   }
 
   return (
@@ -70,16 +95,19 @@ export function TiltCard({
       }}
       onPointerLeave={reset}
       onPointerCancel={reset}
-      onBlur={reset}
+      onBlur={() => {
+        keys.current.clear();
+        reset();
+      }}
       onKeyDown={(event) => {
-        const point = directions[event.key];
-        if (!point || reduced) return;
+        if (!Object.hasOwn(directions, event.key) || reduced) return;
         event.preventDefault();
-        x.set(point[0]);
-        y.set(point[1]);
+        if (event.repeat) return;
+        keys.current.add(event.key);
+        followKeys();
       }}
       onKeyUp={(event) => {
-        if (directions[event.key]) reset();
+        if (keys.current.delete(event.key)) followKeys();
       }}
     >
       <motion.span

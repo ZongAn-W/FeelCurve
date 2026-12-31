@@ -43,10 +43,10 @@ function readValues(params: Params): MagneticValues {
 
 function specLines(p: MagneticValues, lang: Locale): string[] {
   const peak = formatNumber(B.peakScale, 3);
-  const glowEn = p.glow
+  const glowEn = p.glow && p.pull > 0
     ? `- Glow: a fixed ${B.glow.diameter}px radial gradient \`${B.glow.color}\` moved inside the button via \`transform\` (never repainting \`background\` per frame); opacity springs to ${B.glow.fieldOpacity} × (1 − t) while approaching inside the field, 1 while hovering the button, and 0 on pointerleave.`
     : "- Glow: none. Do not add a glow layer.";
-  const glowZh = p.glow
+  const glowZh = p.glow && p.pull > 0
     ? `- 光晕：按钮内放一个固定 ${B.glow.diameter}px 径向渐变 \`${B.glow.color}\` 图层，仅用 \`transform\` 跟随指针移动（不逐帧改写 \`background\`）；指针在磁场靠近时 opacity 平滑升至 ${B.glow.fieldOpacity} × (1 − t)，悬停按钮本体时升至 1，离开磁场弹回 0。`
     : "- 光晕：不要做。";
 
@@ -142,7 +142,7 @@ function forbiddenLines(
   if (lang === "en") {
     return [
       p.pull === 0
-        ? "- Do not add a pull effect when the configured pull distance is 0; keep the hover scale and glow only."
+        ? "- Do not add a pull effect or glow when the pull distance is 0. Keep hover and press scaling."
         : "- Do not animate width, height, top, left, margin or box-shadow.",
       "- Do not put a CSS transition on transform while the spring is driving it.",
       "- No TODOs, no `// rest of the code`, no `any`, no console.log, no commented-out experiments.",
@@ -155,7 +155,7 @@ function forbiddenLines(
   }
   return [
     p.pull === 0
-      ? "- 吸附距离配置为 0，不要实现吸附，只保留悬停缩放与光晕。"
+      ? "- 吸附距离配置为 0 时，不要实现吸附和光晕。保留悬停与按压缩放。"
       : "- 不要用动画改变 width / height / top / left / margin / box-shadow。",
     "- 弹簧驱动 transform 的同时，不要再给它加 CSS transition。",
     "- 不要留 TODO、不要写 `// 其余代码`、不要用 `any`、不要 console.log、不要留注释掉的实验代码。",

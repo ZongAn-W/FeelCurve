@@ -156,3 +156,9 @@ CSV 导出接口支持日期范围和页面的筛选参数，默认使用中文�
 - **后台看不到页面访问**：确认 Nginx 已将 `/api/analytics/` 转发到 3001 并覆盖 `X-Real-IP`，生产 Web 进程设置了 `FEELCURVE_USAGE_PORT=3001`。直接打开本地静态页面不会上报到生产 API。
 - **数据看起来比页面少**：检查统计明细的最早时间 `starts`。报表范围早于该时间时只显示可用部分。
 - **如何清理过期明细**：先按[数据库维护](database.md)运行 `scripts/analytics-preflight.cjs` 核对表结构、汇总覆盖和待清理数量，再手动运行 `scripts/analytics-maintenance.cjs` 的 dry-run 或按部署手册安装 systemd timer 每天执行 `--prune --yes`。清理前会自动补齐每日汇总并核对覆盖，执行前先做在线备份。后台“系统设置”里的自动清理状态来自 API 环境变量 `ANALYTICS_MAINTENANCE_SCHEDULED`，只有部署时安装并启用了 timer 才应设为 `true`。
+
+## 采集起点与跨分组计数
+
+已有采集起点标记时，概览只统计所选区间与实际采集期的交集。如果上一周期早于采集起点，不提供该周期对比。趋势图仍保留选定日期，采集前的桶标为 `uncollected`，指标为 `null`。已经采集但没有事件的完整日期才可显示 0。
+
+同一访客或会话可能出现在多个流量分组中。核对增长报表时，按对应日期的去重统计检查访客与会话，不能直接相加各分组的人数。可在 `packages/api/tests/admin-history-completeness.test.cjs` 和 `growth-reports.test.cjs` 查看采集起点与重叠分组的测试用例。

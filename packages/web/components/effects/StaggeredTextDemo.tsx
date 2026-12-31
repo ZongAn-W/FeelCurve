@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   StaggeredText,
   countVisibleUnits,
@@ -57,8 +57,10 @@ export function StaggeredTextDemo({
     locale === "zh"
       ? "调好动效，\n复制给 AI。"
       : "Tune motion,\npaste to AI.";
-  const lines = splitStaggeredText(text, { wordMode, useIntl: hydrated });
-  const visibleCount = countVisibleUnits(lines);
+  const visibleCount = useMemo(
+    () => countVisibleUnits(splitStaggeredText(text, { wordMode, useIntl: hydrated })),
+    [text, wordMode, hydrated],
+  );
   const effectiveStagger = resolveStagger(visibleCount, stagger, maxDelayMs);
   const previewRun = preview ? preview.play + preview.replay : 0;
   const activeRun = preview ? previewRun : replay;

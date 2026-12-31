@@ -1,9 +1,9 @@
 "use client";
 
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 import {
   motion,
   useMotionValue,
-  useReducedMotion,
   useSpring,
   useTransform,
 } from "motion/react";
@@ -52,11 +52,10 @@ export function MagneticButton({
   onClick,
 }: MagneticButtonProps) {
   const fieldRef = useRef<HTMLDivElement>(null);
-  const buttonRef = useRef<HTMLButtonElement>(null);
+  const pointerRef = useRef<{ clientX: number; clientY: number } | null>(null);
   const inFieldRef = useRef(false);
   const hoveredRef = useRef(false);
   const pressedRef = useRef(false);
-  const glowPlacedRef = useRef(false);
   const reduced = useReducedMotion();
 
   const springConfig = useMemo(
@@ -87,8 +86,8 @@ export function MagneticButton({
   const rawScale = useMotionValue(1);
   const rawGlowOpacity = useMotionValue(0);
   const glowActive = glow && pull > 0;
-  const glowX = useMotionValue(-GLOW_HALF);
-  const glowY = useMotionValue(-GLOW_HALF);
+  const pointerX = useMotionValue(0);
+  const pointerY = useMotionValue(0);
 
   const x = useSpring(rawX, springConfig);
   const y = useSpring(rawY, springConfig);
@@ -96,6 +95,11 @@ export function MagneticButton({
   const glowOpacity = useSpring(rawGlowOpacity, glowSpringConfig);
   const labelX = useTransform(x, (value) => value * MAGNETIC.labelFollow);
   const labelY = useTransform(y, (value) => value * MAGNETIC.labelFollow);
+
+  // The button keeps moving after the pointer stops. Invert its spring
+  // transform around the center instead of measuring it again on each move.
+  const glowX = useTransform(() => (pointerX.get() - x.get()) / hoverScale.get() - GLOW_HALF);
+  const glowY = useTransform(() => (pointerY.get() - y.get()) / hoverScale.get() - GLOW_HALF);
 
   const syncScale = useCallback(() => {
     if (reduced) {
@@ -109,28 +113,11 @@ export function MagneticButton({
     rawScale.set(hoveredRef.current ? scale : 1);
   }, [rawScale, reduced, scale]);
 
-  const placeGlow = useCallback(
-    (clientX: number, clientY: number) => {
-      const button = buttonRef.current;
-      if (!button) return;
-      const rect = button.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return;
-      const localWidth = button.offsetWidth || rect.width;
-      const localHeight = button.offsetHeight || rect.height;
-      const nextX = ((clientX - rect.left) / rect.width) * localWidth - GLOW_HALF;
-      const nextY = ((clientY - rect.top) / rect.height) * localHeight - GLOW_HALF;
-      glowX.set(nextX);
-      glowY.set(nextY);
-      glowPlacedRef.current = true;
-    },
-    [glowX, glowY],
-  );
-
   const resetField = useCallback(() => {
     inFieldRef.current = false;
     hoveredRef.current = false;
     pressedRef.current = false;
-    glowPlacedRef.current = false;
+    pointerRef.current = null;
     rawX.set(0);
     rawY.set(0);
     rawScale.set(1);
@@ -139,6 +126,7 @@ export function MagneticButton({
 
   useEffect(() => {
     if (reduced) {
+      pointerRef.current = null;
       inFieldRef.current = false;
       hoveredRef.current = false;
       pressedRef.current = false;
@@ -174,57 +162,41 @@ export function MagneticButton({
   ]);
 
   const updatePointer = useCallback(
-    (event: PointerEvent<HTMLDivElement>) => {
-      if (reduced || event.pointerType === "touch") return;
+    ({ clientX, clientY }: { clientX: number; clientY: number }) => {
       const field = fieldRef.current;
-      if (!field) return;
+      if (!field || reduced) return;
+      pointerRef.current = { clientX, clientY };
+      if (pull <= 0 || radius <= 0) return;
 
-      // Measure the static field wrapper (never the moving button) so the rest
-      // center never drifts during mid-spring re-entry or page scroll.
       const rect = field.getBoundingClientRect();
-      const layoutScale = radius > 0 ? rect.width / (radius * 2) || 1 : 1;
-      const dx = (event.clientX - (rect.left + rect.width / 2)) / layoutScale;
-      const dy = (event.clientY - (rect.top + rect.height / 2)) / layoutScale;
+      if (!rect.width || !rect.height) return;
+      const dx = ((clientX - rect.left) / rect.width - 0.5) * radius * 2;
+      const dy = ((clientY - rect.top) / rect.height - 0.5) * radius * 2;
       const offset = computeMagneticOffset(dx, dy, radius, pull);
-      const inside = offset.ratio < 1;
-
-      if (!inside) {
-        if (inFieldRef.current) {
-          inFieldRef.current = false;
-          rawX.set(0);
-          rawY.set(0);
-          if (!hoveredRef.current) rawGlowOpacity.set(0);
-        }
-        if (hoveredRef.current && glowActive) {
-          placeGlow(event.clientX, event.clientY);
-        }
-        return;
-      }
-
-      inFieldRef.current = true;
+      inFieldRef.current = offset.ratio < 1;
       rawX.set(offset.x);
       rawY.set(offset.y);
 
       if (glowActive) {
-        placeGlow(event.clientX, event.clientY);
+        pointerX.set(dx);
+        pointerY.set(dy);
         rawGlowOpacity.set(
-          hoveredRef.current
-            ? 1
-            : MAGNETIC.glow.fieldOpacity * (1 - offset.ratio),
+          hoveredRef.current ? 1 : MAGNETIC.glow.fieldOpacity * (1 - offset.ratio),
         );
       }
     },
-    [glowActive, placeGlow, pull, radius, rawGlowOpacity, rawX, rawY, reduced],
+    [glowActive, pointerX, pointerY, pull, radius, rawGlowOpacity, rawX, rawY, reduced],
   );
 
-  const handleFieldEnter = useCallback(
-    (event: PointerEvent<HTMLDivElement>) => {
-      if (reduced || event.pointerType === "touch") return;
-      if (glowActive) placeGlow(event.clientX, event.clientY);
-      updatePointer(event);
-    },
-    [glowActive, placeGlow, reduced, updatePointer],
-  );
+  useEffect(() => {
+    if (pointerRef.current) updatePointer(pointerRef.current);
+    window.addEventListener("blur", resetField);
+    return () => window.removeEventListener("blur", resetField);
+  }, [resetField, updatePointer]);
+
+  const trackPointer = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType !== "touch" && event.isPrimary) updatePointer(event);
+  };
 
   const handleFieldLeave = useCallback(() => {
     resetField();
@@ -236,11 +208,10 @@ export function MagneticButton({
       hoveredRef.current = true;
       syncScale();
       if (glowActive) {
-        if (!glowPlacedRef.current) placeGlow(event.clientX, event.clientY);
         rawGlowOpacity.set(1);
       }
     },
-    [glowActive, placeGlow, rawGlowOpacity, reduced, syncScale],
+    [glowActive, rawGlowOpacity, reduced, syncScale],
   );
 
   const handleButtonLeave = useCallback(() => {
@@ -293,15 +264,14 @@ export function MagneticButton({
   return (
     <div
       ref={fieldRef}
-      className="relative grid place-items-center rounded-full"
+      className="relative grid grid-cols-1 place-items-center rounded-full"
       style={{ width: radius * 2, height: radius * 2 }}
-      onPointerEnter={handleFieldEnter}
-      onPointerMove={updatePointer}
+      onPointerEnter={trackPointer}
+      onPointerMove={trackPointer}
       onPointerLeave={handleFieldLeave}
       onPointerCancel={handleFieldLeave}
     >
       <motion.button
-        ref={buttonRef}
         type="button"
         onClick={onClick}
         style={{
@@ -335,7 +305,7 @@ export function MagneticButton({
         {glowActive ? (
           <motion.span
             aria-hidden
-            className="pointer-events-none absolute left-0 top-0 rounded-full will-change-transform"
+            className="pointer-events-none absolute left-1/2 top-1/2 rounded-full will-change-transform"
             style={{
               width: MAGNETIC.glow.diameter,
               height: MAGNETIC.glow.diameter,

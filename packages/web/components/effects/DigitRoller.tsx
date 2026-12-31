@@ -79,12 +79,6 @@ export function formatDigitRollerValue(value: number | string): string {
   return `${sign}${body.replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`;
 }
 
-function prefersReducedMotion(): boolean {
-  if (typeof window === "undefined") return false;
-  if (typeof window.matchMedia !== "function") return false;
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
 /** write the fractional row offset; em keeps it correct at any font-size */
 function setStripOffset(strip: HTMLSpanElement, offset: number): void {
   strip.style.transform = `translate3d(0, ${-offset * ROW_EM}em, 0)`;
@@ -136,7 +130,6 @@ const STYLES = `
 .fc-digit-roller-strip {
   display: block;
   width: 100%;
-  will-change: transform;
   transform: translate3d(0, 0, 0);
   backface-visibility: hidden;
 }
@@ -160,6 +153,7 @@ const STYLES = `
   animation: fc-digit-roller-enter var(--fc-roll, 900ms) linear both;
 }
 .fc-digit-roller-digit--exit {
+  justify-content: center;
   animation: fc-digit-roller-exit var(--fc-roll, 900ms) linear both;
 }
 @keyframes fc-digit-roller-enter {
@@ -229,7 +223,6 @@ function RollingDigit({
   const stripRef = useRef<HTMLSpanElement | null>(null);
   const offsetRef = useRef(digit);
   const frameRef = useRef<number | null>(null);
-  const mountedRef = useRef(false);
   const lastRollKeyRef = useRef(rollKey);
   const optionsRef = useRef({ duration, delay, cycles });
   optionsRef.current = { duration, delay, cycles };
@@ -241,10 +234,7 @@ function RollingDigit({
     const strip = stripRef.current;
     if (!strip) return;
 
-    const firstMount = !mountedRef.current;
-    mountedRef.current = true;
-
-    if (firstMount || lastRollKeyRef.current === rollKey) {
+    if (lastRollKeyRef.current === rollKey) {
       offsetRef.current = digit;
       setStripOffset(strip, digit);
       return;
@@ -270,7 +260,7 @@ function RollingDigit({
     offsetRef.current = from;
     setStripOffset(strip, from);
 
-    if (span <= 0 || reduced || prefersReducedMotion()) {
+    if (span <= 0 || reduced) {
       offsetRef.current = digit;
       setStripOffset(strip, digit);
       return;
@@ -297,12 +287,6 @@ function RollingDigit({
     const startAt = performance.now() + Math.max(0, digitDelay);
 
     const tick = (now: number) => {
-      if (prefersReducedMotion()) {
-        offsetRef.current = digit;
-        setStripOffset(strip, digit);
-        frameRef.current = null;
-        return;
-      }
       if (now < startAt) {
         frameRef.current = requestAnimationFrame(tick);
         return;
@@ -390,12 +374,7 @@ function ExitingDigit({
       className="fc-digit-roller-digit fc-digit-roller-digit--exit"
       style={{ "--fc-roll": `${duration}ms` } as CSSProperties}
     >
-      <span
-        className="fc-digit-roller-strip"
-        style={{ transform: `translate3d(0, ${-digit * ROW_EM}em, 0)` }}
-      >
-        <span className="fc-digit-roller-row">{digit}</span>
-      </span>
+      <span className="fc-digit-roller-row">{digit}</span>
     </span>
   );
 }
@@ -429,7 +408,6 @@ export function DigitRoller({
   style,
 }: DigitRollerProps) {
   const reduced = useReducedMotion();
-  const [, forceCarryRender] = useState(0);
   const text = formatDigitRollerValue(value);
   const chars = Array.from(text);
   const digitCount = chars.filter((char) => DIGIT.test(char)).length;
@@ -453,19 +431,22 @@ export function DigitRoller({
     Number.isFinite(value) &&
     Number.isInteger(value) &&
     value >= 0;
-  const previousCarryTextRef = useRef<string | null>(null);
-  const previousCarryValueRef = useRef<number | null>(null);
-  const oldCarryText = carryEligible ? previousCarryTextRef.current : null;
+  // Keep the same pair across parent re-renders until the exit finishes.
+  const current = carryEligible ? value : null;
+  const [pair, setPair] = useState({ current, previous: null as number | null });
+  const instant = reduced || safeDuration === 0;
+  if (current !== pair.current || (instant && pair.previous !== null)) {
+    setPair({ current, previous: instant ? null : pair.current });
+  }
+  const oldCarryText = pair.previous === null || instant
+    ? null
+    : formatDigitRollerValue(pair.previous);
   const digitsOf = (source: string) =>
     Array.from(source).filter((char) => DIGIT.test(char));
   const carryDigits = carryEligible ? digitsOf(text) : [];
   const oldDigits = oldCarryText ? digitsOf(oldCarryText) : null;
   const carryDirection: 1 | -1 =
-    previousCarryValueRef.current !== null &&
-    typeof value === "number" &&
-    value < previousCarryValueRef.current
-      ? -1
-      : 1;
+    pair.previous !== null && current !== null && current < pair.previous ? -1 : 1;
   const carryActive: boolean[] = carryDigits.map((digit, index) => {
     if (!oldDigits) return false;
     const fromRight = carryDigits.length - 1 - index;
@@ -478,55 +459,35 @@ export function DigitRoller({
     const fromRight = carryDigits.length - 1 - index;
     return fromRight >= oldDigits.length;
   });
-  const carryActiveIndexes = carryActive.flatMap((active, index) =>
-    active ? [index] : [],
+  const movingCount = carryEligible ? carryActive.filter(Boolean).length : digitCount;
+  const maxDelay = Math.min(
+    safeStagger * Math.max(0, movingCount - 1),
+    safeDuration * C.timing.maxDelayRatio,
   );
-  const carryActiveCount = carryActiveIndexes.length;
-  const carryDelayByIndex = new Map<number, number>();
-  const carryPerDigitDelay =
-    carryActiveCount > 1
-      ? Math.min(
-          safeStagger * (carryActiveCount - 1),
-          safeDuration * C.timing.maxDelayRatio,
-        ) /
-        (carryActiveCount - 1)
-      : 0;
-  for (const index of carryActiveIndexes) {
-    const toRight = carryActiveIndexes.filter((other) => other > index).length;
-    carryDelayByIndex.set(index, toRight * carryPerDigitDelay);
-  }
-
-  const maxDelay =
-    (carryEligible ? carryActiveCount : digitCount) > 1
-      ? Math.min(
-          safeStagger * ((carryEligible ? carryActiveCount : digitCount) - 1),
-          safeDuration * C.timing.maxDelayRatio,
-        )
-      : 0;
-  const perDigitDelay =
-    (carryEligible ? carryActiveCount : digitCount) > 1
-      ? maxDelay / ((carryEligible ? carryActiveCount : digitCount) - 1)
-      : 0;
+  const perDigitDelay = movingCount > 1 ? maxDelay / (movingCount - 1) : 0;
   const span = Math.max(0, safeDuration - maxDelay);
 
-  useEffect(() => {
-    previousCarryTextRef.current = carryEligible ? text : null;
-    previousCarryValueRef.current =
-      carryEligible && typeof value === "number" ? value : null;
-  }, [carryEligible, text, value]);
-
   let digitOrdinal = 0;
-  const handleCarryExit = () => forceCarryRender((tick) => tick + 1);
+  const handleCarryExit = () => {
+    setPair((latest) => latest === pair ? { current, previous: null } : latest);
+  };
 
   let reels: ReactNode;
   if (carryEligible) {
     const oldLength = oldDigits?.length ?? 0;
     const topPlace = Math.max(carryDigits.length, oldLength, 1) - 1;
     const items: ReactNode[] = [];
+    let remaining = movingCount;
     for (let place = topPlace; place >= 0; place -= 1) {
       if (place < topPlace && (place + 1) % 3 === 0) {
         items.push(
-          <span key={`sep-${place}`} className="fc-digit-roller-static">
+          <span
+            key={`sep-${place}`}
+            className="fc-digit-roller-static"
+            style={place + 1 >= carryDigits.length
+              ? { animation: `fc-digit-roller-exit ${span}ms linear both` }
+              : undefined}
+          >
             ,
           </span>,
         );
@@ -539,7 +500,7 @@ export function DigitRoller({
               key={`place-${place}`}
               digit={Number(oldDigit)}
               duration={span}
-              reduced={reduced}
+              reduced={instant}
               onDone={handleCarryExit}
             />,
           );
@@ -547,7 +508,7 @@ export function DigitRoller({
         continue;
       }
       const ordinal = carryDigits.length - 1 - place;
-      const delay = carryDelayByIndex.get(ordinal) ?? 0;
+      const delay = carryActive[ordinal] ? --remaining * perDigitDelay : 0;
       items.push(
         <RollingDigit
           key={`place-${place}`}
@@ -559,7 +520,7 @@ export function DigitRoller({
           active={carryActive[ordinal]}
           direction={carryDirection}
           entering={carryEntering[ordinal]}
-          reduced={reduced}
+          reduced={instant}
         />,
       );
     }
@@ -585,7 +546,7 @@ export function DigitRoller({
           duration={span}
           delay={ordinal * perDigitDelay}
           cycles={safeCycles}
-          reduced={reduced}
+          reduced={instant}
         />
       );
     });

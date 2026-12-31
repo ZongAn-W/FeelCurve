@@ -1,6 +1,7 @@
 "use client";
 
-import { animate, motion, useReducedMotion } from "motion/react";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
+import { animate, motion, useMotionValue } from "motion/react";
 import {
   useCallback,
   useEffect,
@@ -32,6 +33,7 @@ export type JellyToggleProps = {
 type DragState = {
   pointerId: number;
   startClientX: number;
+  layoutScale: number;
   startX: number;
   samples: JellySample[];
   dx: number;
@@ -113,52 +115,29 @@ export function JellyToggle({
   dragSlop = JELLY.defaults.dragSlop,
   className = "",
 }: JellyToggleProps) {
-  const reduceMotion = useReducedMotion() ?? false;
+  const reduceMotion = useReducedMotion();
   const [internalOn, setInternalOn] = useState(defaultChecked);
   const isControlled = checked !== undefined;
   const on = isControlled ? checked : internalOn;
 
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const knobRef = useRef<HTMLSpanElement>(null);
   const dragRef = useRef<DragState | null>(null);
-  const dragAnimationRef = useRef<ReturnType<typeof animate> | null>(null);
-  const releaseAnimationRef = useRef<ReturnType<typeof animate> | null>(null);
-  const firstRenderRef = useRef(true);
+  const x = useMotionValue(on ? JELLY.track.travel : 0);
+  const scaleX = useMotionValue(1);
+  const scaleY = useMotionValue(1);
   const lastOnRef = useRef(on);
-  const skipSyncRef = useRef(false);
+  const releaseVelocity = useRef(0);
   const [dragDirection, setDragDirection] = useState<-1 | 0 | 1>(0);
-  // `useReducedMotion` only resolves on the client. Keep the first render
-  // identical to the server output so reduced-motion users do not get a
-  // hydration attribute mismatch on the inline `transition` declarations.
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-  const instantColors = reduceMotion && mounted;
-
-  const targetXFor = useCallback(
-    (value: boolean) => (value ? JELLY.track.travel : 0),
-    [],
-  );
-
-  const readCurrentX = useCallback(() => {
-    const knob = knobRef.current;
-    if (!knob) return targetXFor(on);
-    const matrix = getComputedStyle(knob).transform;
-    if (!matrix || matrix === "none") return targetXFor(on);
-    try {
-      return new DOMMatrixReadOnly(matrix).m41;
-    } catch {
-      return targetXFor(on);
-    }
-  }, [on, targetXFor]);
-
   const settle = useCallback(
     (desiredOn: boolean, velocityPxPerSecond: number) => {
-      const knob = knobRef.current;
-      if (!knob) return;
-      dragAnimationRef.current?.stop();
-      releaseAnimationRef.current?.stop();
+      const target = desiredOn ? JELLY.track.travel : 0;
+      if (reduceMotion) {
+        x.jump(target);
+        scaleX.jump(1);
+        scaleY.jump(1);
+        setDragDirection(0);
+        return;
+      }
 
       const springDuration = Math.max(
         JELLY.minVisualDuration,
@@ -180,59 +159,28 @@ export function JellyToggle({
         JELLY.drag.maxVelocity,
       );
 
-      releaseAnimationRef.current = animate(
-        knob,
-        { x: targetXFor(desiredOn), scaleX: 1, scaleY: 1 },
-        reduceMotion
-          ? { duration: 0, onComplete: () => setDragDirection(0) }
-          : {
-              x: { ...spring, velocity },
-              scaleX: spring,
-              scaleY: spring,
-              onComplete: () => setDragDirection(0),
-            },
-      );
+      animate(x, target, { ...spring, velocity });
+      animate(scaleY, 1, spring);
+      animate(scaleX, 1, { ...spring, onComplete: () => setDragDirection(0) });
     },
-    [duration, stretch, reduceMotion, targetXFor],
-  );
-
-  const paintDrag = useCallback(
-    (startX: number, dx: number, velocityPxPerSecond: number) => {
-      const knob = knobRef.current;
-      if (!knob) return;
-      const x = clamp(startX + dx, 0, JELLY.track.travel);
-      if (reduceMotion) {
-        animate(knob, { x, scaleX: 1, scaleY: 1 }, { duration: 0 });
-        return;
-      }
-      const { scaleX, scaleY } = jellyDragStretch(
-        dx,
-        velocityPxPerSecond,
-        stretch,
-        maxStretch,
-      );
-      dragAnimationRef.current?.stop();
-      dragAnimationRef.current = animate(
-        knob,
-        { x, scaleX, scaleY },
-        { duration: 0 },
-      );
-    },
-    [maxStretch, stretch, reduceMotion],
+    [duration, stretch, reduceMotion, x, scaleX, scaleY],
   );
 
   const commitTarget = useCallback(
     (next: boolean, velocityPxPerSecond: number) => {
-      if (next !== on) {
-        if (!isControlled) {
-          skipSyncRef.current = true;
-          setInternalOn(next);
-        }
-        onChange?.(next);
+      if (next === on) {
+        settle(on, velocityPxPerSecond);
+        return;
       }
-      // Controlled switches settle toward the value the parent actually
-      // passes; the sync effect animates to it as soon as the prop changes.
-      settle(isControlled ? on : next, velocityPxPerSecond);
+      if (isControlled) {
+        // A parent can decline the change. Settle back unless the new prop
+        // arrives, then use the original flick velocity for that transition.
+        settle(on, 0);
+      } else {
+        setInternalOn(next);
+      }
+      releaseVelocity.current = velocityPxPerSecond;
+      onChange?.(next);
     },
     [on, isControlled, onChange, settle],
   );
@@ -252,16 +200,20 @@ export function JellyToggle({
   const handlePointerDown = (event: ReactPointerEvent<HTMLButtonElement>) => {
     if (event.pointerType === "mouse" && event.button !== 0) return;
     if (!event.isPrimary || dragRef.current) return;
-    const startX = readCurrentX();
+    const layoutScale =
+      event.currentTarget.getBoundingClientRect().width / JELLY.track.width || 1;
+    x.stop();
+    scaleX.stop();
+    scaleY.stop();
     dragRef.current = {
       pointerId: event.pointerId,
       startClientX: event.clientX,
-      startX,
-      samples: [{ x: event.clientX, time: event.timeStamp }],
+      startX: x.get(),
+      layoutScale,
+      samples: [{ x: 0, time: event.timeStamp }],
       dx: 0,
       moved: false,
     };
-    releaseAnimationRef.current?.stop();
     try {
       event.currentTarget.setPointerCapture(event.pointerId);
     } catch {
@@ -274,9 +226,9 @@ export function JellyToggle({
   const handlePointerMove = (event: ReactPointerEvent<HTMLButtonElement>) => {
     const drag = dragRef.current;
     if (!drag || drag.pointerId !== event.pointerId) return;
-    const dx = event.clientX - drag.startClientX;
+    const dx = (event.clientX - drag.startClientX) / drag.layoutScale;
     drag.dx = dx;
-    trackSample(drag, event.clientX, event.timeStamp);
+    trackSample(drag, dx, event.timeStamp);
 
     if (!drag.moved) {
       if (Math.abs(dx) <= dragSlop) return;
@@ -287,7 +239,15 @@ export function JellyToggle({
     setDragDirection((previous) =>
       previous === nextDirection ? previous : nextDirection,
     );
-    paintDrag(drag.startX, dx, jellyReleaseVelocity(drag.samples));
+    x.set(clamp(drag.startX + dx, 0, JELLY.track.travel));
+    const shape = jellyDragStretch(
+      dx,
+      jellyReleaseVelocity(drag.samples),
+      stretch,
+      reduceMotion ? 0 : maxStretch,
+    );
+    scaleX.set(shape.scaleX);
+    scaleY.set(shape.scaleY);
   };
 
   const finishDrag = useCallback(
@@ -321,7 +281,9 @@ export function JellyToggle({
   const handlePointerUp = (event: ReactPointerEvent<HTMLButtonElement>) => {
     const drag = dragRef.current;
     if (!drag || drag.pointerId !== event.pointerId) return;
-    trackSample(drag, event.clientX, event.timeStamp);
+    drag.dx = (event.clientX - drag.startClientX) / drag.layoutScale;
+    drag.moved ||= Math.abs(drag.dx) > dragSlop;
+    trackSample(drag, drag.dx, event.timeStamp);
     finishDrag(false);
   };
 
@@ -342,35 +304,22 @@ export function JellyToggle({
   };
 
   useEffect(() => {
-    const knob = knobRef.current;
-    if (!knob) return;
-    if (firstRenderRef.current) {
-      firstRenderRef.current = false;
+    if (reduceMotion && dragRef.current) {
+      scaleX.jump(1);
+      scaleY.jump(1);
+      return;
+    }
+    if (reduceMotion) {
       lastOnRef.current = on;
-      animate(
-        knob,
-        { x: targetXFor(on), scaleX: 1, scaleY: 1 },
-        { duration: 0 },
-      );
+      releaseVelocity.current = 0;
+      settle(on, 0);
       return;
     }
     if (lastOnRef.current === on) return;
     lastOnRef.current = on;
-    if (skipSyncRef.current) {
-      skipSyncRef.current = false;
-      return;
-    }
-    settle(on, 0);
-  }, [on, settle, targetXFor]);
-
-  useEffect(
-    () => () => {
-      dragAnimationRef.current?.stop();
-      releaseAnimationRef.current?.stop();
-      dragRef.current = null;
-    },
-    [],
-  );
+    settle(on, releaseVelocity.current);
+    releaseVelocity.current = 0;
+  }, [on, settle, reduceMotion, scaleX, scaleY]);
 
   const origin =
     dragDirection === 1
@@ -393,6 +342,7 @@ export function JellyToggle({
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerCancel}
       onLostPointerCapture={handleLostCapture}
+      onBlur={() => finishDrag(true)}
       onClick={handleClick}
       onDragStart={(event) => event.preventDefault()}
       className={`relative inline-flex shrink-0 touch-pan-y select-none items-center border-0 bg-transparent p-0 outline-none focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[#c9f45a] ${
@@ -415,13 +365,12 @@ export function JellyToggle({
             ? `var(--demo-green-soft, ${JELLY.trackOn.background})`
             : `var(--demo-switch-track, ${JELLY.trackOff.background})`,
           borderColor: on ? `var(--demo-green-line, ${JELLY.trackOn.border})` : `var(--demo-border, ${JELLY.trackOff.border})`,
-          transition: instantColors
+          transition: reduceMotion
             ? "none"
             : `background-color ${JELLY.colorMs}ms ease, border-color ${JELLY.colorMs}ms ease`,
         }}
       />
       <motion.span
-        ref={knobRef}
         aria-hidden="true"
         className="pointer-events-none absolute block"
         style={{
@@ -430,10 +379,13 @@ export function JellyToggle({
           left: JELLY.knob.inset,
           top: JELLY.knob.inset,
           borderRadius: JELLY.knob.radius,
+          x,
+          scaleX,
+          scaleY,
           transformOrigin: origin,
           backgroundColor: on ? `var(--demo-green, ${JELLY.knobOn.background})` : `var(--demo-panel, ${JELLY.knobOff.background})`,
           boxShadow: `var(--demo-switch-shadow, ${on ? JELLY.knob.onShadow : JELLY.knob.shadow})`,
-          transition: instantColors
+          transition: reduceMotion
             ? "none"
             : `background-color ${JELLY.colorMs}ms ease, box-shadow ${JELLY.colorMs}ms ease`,
         }}

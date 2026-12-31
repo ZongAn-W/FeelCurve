@@ -43,7 +43,6 @@ const STYLES = `@keyframes toast-exit-in {
 .toast-exit-slot {
   position: absolute;
   transition: transform var(--toast-shift-duration, ${TOAST_EXIT.gapShiftMs}ms) var(--toast-shift-ease, ${TOAST_EXIT.gapEase});
-  will-change: transform;
 }
 
 .toast-exit-slot[data-close-gaps="false"] {
@@ -71,7 +70,7 @@ const STYLES = `@keyframes toast-exit-in {
   }
 
   .toast-exit-item[data-exiting="true"] {
-    animation: toast-exit-out 1ms linear both !important;
+    opacity: 0 !important;
   }
 }`;
 
@@ -163,6 +162,7 @@ export const ToastStack = forwardRef<ToastStackHandle, ToastStackProps>(
     // must always read the latest stack, never a stale render snapshot.
     const listRef = useRef<ToastEntry[]>([]);
     const nextId = useRef(0);
+    const enterTimers = useRef(new Map<number, number>());
     const holdTimers = useRef(new Map<number, number>());
     const exitTimers = useRef(new Map<number, number>());
     const holdRemaining = useRef(new Map<number, number>());
@@ -184,7 +184,13 @@ export const ToastStack = forwardRef<ToastStackHandle, ToastStackProps>(
       setToasts(normalized);
     };
 
+    const clearEntrance = (id: number) => {
+      window.clearTimeout(enterTimers.current.get(id));
+      enterTimers.current.delete(id);
+    };
+
     const clearHold = (id: number) => {
+      clearEntrance(id);
       const timer = holdTimers.current.get(id);
       if (timer !== undefined) {
         window.clearTimeout(timer);
@@ -217,13 +223,20 @@ export const ToastStack = forwardRef<ToastStackHandle, ToastStackProps>(
       holdTimers.current.delete(id);
       if (persistentRef.current) return;
       holdRemaining.current.set(id, remaining);
-      holdStartedAt.current.set(id, Date.now());
+      if (pauseReasons.current.get(id)?.size) return;
+      holdStartedAt.current.set(id, performance.now());
       const next = window.setTimeout(() => {
         holdTimers.current.delete(id);
         holdStartedAt.current.delete(id);
         beginExit(id);
       }, remaining);
       holdTimers.current.set(id, next);
+    };
+
+    const finishEntrance = (id: number) => {
+      if (!enterTimers.current.has(id)) return;
+      clearEntrance(id);
+      startHold(id, holdMs);
     };
 
     const pauseHold = (id: number, reason: string) => {
@@ -241,7 +254,7 @@ export const ToastStack = forwardRef<ToastStackHandle, ToastStackProps>(
         const startedAt = holdStartedAt.current.get(id);
         if (startedAt !== undefined) {
           const remaining = holdRemaining.current.get(id) ?? holdMs;
-          holdRemaining.current.set(id, Math.max(0, remaining - (Date.now() - startedAt)));
+          holdRemaining.current.set(id, Math.max(0, remaining - (performance.now() - startedAt)));
           holdStartedAt.current.delete(id);
         }
       }
@@ -249,8 +262,7 @@ export const ToastStack = forwardRef<ToastStackHandle, ToastStackProps>(
 
     const resumeHold = (id: number, reason: string) => {
       const reasons = pauseReasons.current.get(id);
-      if (!reasons) return;
-      reasons.delete(reason);
+      if (!reasons?.delete(reason)) return;
       if (reasons.size > 0) return;
       const toast = listRef.current.find((entry) => entry.id === id);
       if (!toast || toast.exiting || persistentRef.current) return;
@@ -308,13 +320,33 @@ export const ToastStack = forwardRef<ToastStackHandle, ToastStackProps>(
         { id, message: text, snapshot: null, kind, slot, exiting: false },
       ]);
       pauseReasons.current.set(id, new Set());
-      if (!persistentRef.current) startHold(id, holdMs);
+      if (persistentRef.current) return;
+      if (enterMs <= 0 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        startHold(id, holdMs);
+      } else {
+        // Start the full hold after the slide, even if focus arrived mid-entry.
+        const fallback = window.setTimeout(() => finishEntrance(id), enterMs + 400);
+        enterTimers.current.set(id, fallback);
+      }
     };
 
     useImperativeHandle(ref, () => ({ push }));
 
     useEffect(() => {
+      const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const settle = () => {
+        if (!media.matches) return;
+        enterTimers.current.forEach((_, id) => finishEntrance(id));
+        exitTimers.current.forEach((_, id) => remove(id));
+      };
+      media.addEventListener("change", settle);
+      return () => media.removeEventListener("change", settle);
+    }, [holdMs]);
+
+    useEffect(() => {
       return () => {
+        enterTimers.current.forEach((timer) => window.clearTimeout(timer));
+        enterTimers.current.clear();
         holdTimers.current.forEach((timer) => window.clearTimeout(timer));
         holdTimers.current.clear();
         exitTimers.current.forEach((timer) => window.clearTimeout(timer));
@@ -367,7 +399,10 @@ export const ToastStack = forwardRef<ToastStackHandle, ToastStackProps>(
                   borderRadius: T.radius,
                   paddingInline: T.paddingX,
                 }}
-                onPointerEnter={() => pauseHold(toast.id, "hover")}
+                onPointerEnter={(event) => {
+                  if (event.pointerType !== "touch") pauseHold(toast.id, "hover");
+                }}
+                onPointerCancel={() => resumeHold(toast.id, "hover")}
                 onPointerLeave={() => resumeHold(toast.id, "hover")}
                 onFocus={(event) => {
                   if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;
@@ -378,6 +413,8 @@ export const ToastStack = forwardRef<ToastStackHandle, ToastStackProps>(
                   resumeHold(toast.id, "focus");
                 }}
                 onAnimationEnd={(event) => {
+                  if (event.target !== event.currentTarget) return;
+                  if (event.animationName === "toast-exit-in") finishEntrance(toast.id);
                   if (event.animationName === "toast-exit-out") remove(toast.id);
                 }}
               >
