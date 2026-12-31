@@ -4,8 +4,57 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { DemoPreview } from "@/content/effects/types";
 
 export const PREVIEW_VISIBILITY_THRESHOLD = 0.4;
+export const PREVIEW_PRELOAD_MARGIN = "200px 0px";
 const BATCH_STEP_MS = 60;
 const BATCH_MAX_DELAY_MS = 180;
+
+type PreviewObserverCallback = (entry: IntersectionObserverEntry) => void;
+
+function createSharedObserver(options: IntersectionObserverInit) {
+  let observer: IntersectionObserver | null = null;
+  const listeners = new Map<Element, Set<PreviewObserverCallback>>();
+
+  return (element: Element, callback: PreviewObserverCallback) => {
+    if (typeof IntersectionObserver === "undefined") return () => {};
+    if (!observer) {
+      observer = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          const pending = listeners.get(entry.target);
+          if (!pending) continue;
+          for (const listener of [...pending]) listener(entry);
+        }
+      }, options);
+    }
+    let pending = listeners.get(element);
+    if (!pending) {
+      pending = new Set();
+      listeners.set(element, pending);
+      observer.observe(element);
+    }
+    pending.add(callback);
+
+    return () => {
+      const current = listeners.get(element);
+      if (!current) return;
+      current.delete(callback);
+      if (current.size > 0) return;
+      listeners.delete(element);
+      observer?.unobserve(element);
+      if (listeners.size === 0) {
+        observer?.disconnect();
+        observer = null;
+      }
+    };
+  };
+}
+
+const observePreviewVisibility = createSharedObserver({
+  threshold: [0, PREVIEW_VISIBILITY_THRESHOLD],
+});
+const observePreviewPreload = createSharedObserver({
+  rootMargin: PREVIEW_PRELOAD_MARGIN,
+  threshold: 0,
+});
 
 /** Effects whose home card gets a replay control once the demo ran. */
 export const PREVIEW_REPLAY_SLUGS: ReadonlySet<string> = new Set([
@@ -62,11 +111,14 @@ export type PlayedPreviewSet = { current: Set<string> };
 export function usePreviewPlayback({
   slug,
   playedRef,
+  deferDemo = false,
 }: {
   slug: string;
   playedRef: PlayedPreviewSet;
+  deferDemo?: boolean;
 }) {
   const ref = useRef<HTMLElement | null>(null);
+  const [ready, setReady] = useState(!deferDemo);
   const [visible, setVisible] = useState(false);
   const [play, setPlay] = useState(0);
   const [replay, setReplay] = useState(0);
@@ -77,6 +129,26 @@ export function usePreviewPlayback({
   const entryCancelledRef = useRef(false);
   const pointerInsideRef = useRef(false);
   const hoverReplayConsumedRef = useRef(false);
+
+  useEffect(() => {
+    if (ready) return;
+    if (!deferDemo) {
+      setReady(true);
+      return;
+    }
+    const element = ref.current;
+    if (!element) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setReady(true);
+      return;
+    }
+    const stop = observePreviewPreload(element, (entry) => {
+      if (!entry.isIntersecting) return;
+      stop();
+      setReady(true);
+    });
+    return stop;
+  }, [deferDemo, ready]);
 
   useEffect(() => {
     const element = ref.current;
@@ -126,22 +198,16 @@ export function usePreviewPlayback({
       };
     }
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[entries.length - 1];
-        if (!entry) return;
-        inViewRef.current =
-          entry.isIntersecting &&
-          entry.intersectionRatio >= PREVIEW_VISIBILITY_THRESHOLD;
-        if (inViewRef.current && document.visibilityState === "visible") {
-          show();
-        } else {
-          hide();
-        }
-      },
-      { threshold: [0, PREVIEW_VISIBILITY_THRESHOLD] },
-    );
-    observer.observe(element);
+    const stopObserving = observePreviewVisibility(element, (entry) => {
+      inViewRef.current =
+        entry.isIntersecting &&
+        entry.intersectionRatio >= PREVIEW_VISIBILITY_THRESHOLD;
+      if (inViewRef.current && document.visibilityState === "visible") {
+        show();
+      } else {
+        hide();
+      }
+    });
 
     const onVisibilityChange = () => {
       if (document.visibilityState === "hidden") {
@@ -176,7 +242,7 @@ export function usePreviewPlayback({
     return () => {
       entryCancelledRef.current = true;
       scheduledRef.current = false;
-      observer.disconnect();
+      stopObserving();
       document.removeEventListener("visibilitychange", onVisibilityChange);
       element.removeEventListener("pointerenter", onPointerEnter);
       element.removeEventListener("pointerleave", onPointerLeave);
@@ -193,6 +259,7 @@ export function usePreviewPlayback({
 
   return {
     ref,
+    ready,
     preview,
     replay: replayNow,
     canReplay: PREVIEW_REPLAY_SLUGS.has(slug),
