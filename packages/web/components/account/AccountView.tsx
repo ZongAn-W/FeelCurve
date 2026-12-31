@@ -7,16 +7,16 @@ import { useLocale } from "@/components/providers/Providers";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { AuthApiError, githubLinkUrl, updatePassword } from "@/lib/auth";
 import type { Dictionary } from "@/lib/i18n";
+import { accountFeedbackText, type AccountFeedback } from "./accountFeedback";
+import { DeleteAccountCard } from "./DeleteAccountCard";
+import { EmailCard } from "./EmailCard";
+import { ProfileCard } from "./ProfileCard";
+import { SessionsCard } from "./SessionsCard";
 import styles from "./AccountView.module.css";
 
 type AccountViewProps = {
   initialStatus?: string;
   initialError?: string;
-};
-
-type Feedback = {
-  kind: "success" | "error";
-  code: string;
 };
 
 const CALLBACK_ERROR_KEY_BY_CODE: Record<string, keyof Dictionary["auth"]> = {
@@ -40,35 +40,6 @@ function callbackErrorText(
   return key ? auth[key] : auth.errorGeneric;
 }
 
-function feedbackText(
-  code: string,
-  account: Dictionary["account"],
-  auth: Dictionary["auth"],
-): string {
-  switch (code) {
-    case "PASSWORD_SET":
-      return account.passwordSet;
-    case "PASSWORD_CHANGED":
-      return account.passwordChanged;
-    case "CURRENT_PASSWORD_REQUIRED":
-      return account.currentRequired;
-    case "INVALID_CURRENT_PASSWORD":
-      return account.currentInvalid;
-    case "WEAK_PASSWORD":
-      return account.passwordMin;
-    case "PASSWORD_TOO_LONG":
-      return account.passwordTooLong;
-    case "PASSWORD_MISMATCH":
-      return account.passwordMismatch;
-    case "SESSION_EXPIRED":
-      return account.sessionExpired;
-    case "NETWORK":
-      return auth.errorNetwork;
-    default:
-      return auth.errorGeneric;
-  }
-}
-
 export function AccountView({
   initialStatus,
   initialError,
@@ -79,8 +50,9 @@ export function AccountView({
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [feedback, setFeedback] = useState<Feedback | null>(null);
+  const [feedback, setFeedback] = useState<AccountFeedback | null>(null);
   const [pending, setPending] = useState(false);
+  const [justDeleted, setJustDeleted] = useState(false);
   const fieldPrefix = useId();
 
   const currentId = fieldPrefix + "-current";
@@ -94,6 +66,10 @@ export function AccountView({
     setFeedback(null);
     setPending(false);
   }, [user?.id]);
+
+  useEffect(() => {
+    if (user) setJustDeleted(false);
+  }, [user]);
 
   const callbackError = callbackErrorText(initialError, t.auth);
   const callbackSuccess =
@@ -172,13 +148,23 @@ export function AccountView({
             <p>{copy.loading}</p>
           </section>
         ) : !user ? (
-          <section className={styles.state}>
-            <h2>{copy.loginTitle}</h2>
-            <p>{copy.loginDescription}</p>
-            <Link href="/login?next=%2Faccount" className={styles.primary}>
-              {copy.login}
-            </Link>
-          </section>
+          <>
+            {justDeleted ? (
+              <p
+                className={`${styles.success} ${styles.stateBanner}`}
+                role="status"
+              >
+                {copy.deleted}
+              </p>
+            ) : null}
+            <section className={styles.state}>
+              <h2>{copy.loginTitle}</h2>
+              <p>{copy.loginDescription}</p>
+              <Link href="/login?next=%2Faccount" className={styles.primary}>
+                {copy.login}
+              </Link>
+            </section>
+          </>
         ) : (
           <div className={styles.content}>
             {callbackSuccess ? (
@@ -211,6 +197,8 @@ export function AccountView({
                 <p className={styles.identityEmail}>{user.email}</p>
               </div>
             </section>
+
+            <ProfileCard />
 
             <section className={styles.card} aria-labelledby="account-github-title">
               <div className={styles.cardHead}>
@@ -318,12 +306,12 @@ export function AccountView({
 
                 {feedback && feedback.kind === "error" ? (
                   <p className={styles.error} role="alert">
-                    {feedbackText(feedback.code, copy, t.auth)}
+                    {accountFeedbackText(feedback.code, copy, t.auth)}
                   </p>
                 ) : null}
                 {feedback && feedback.kind === "success" ? (
                   <p className={styles.success} role="status">
-                    {feedbackText(feedback.code, copy, t.auth)}
+                    {accountFeedbackText(feedback.code, copy, t.auth)}
                   </p>
                 ) : null}
 
@@ -340,6 +328,10 @@ export function AccountView({
                 </button>
               </form>
             </section>
+
+            <EmailCard />
+            <SessionsCard />
+            <DeleteAccountCard onDeleted={() => setJustDeleted(true)} />
           </div>
         )}
       </main>
