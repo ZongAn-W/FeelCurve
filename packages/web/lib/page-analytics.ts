@@ -91,10 +91,6 @@ export function resetPageTrackerState() {
   lastTracked = null; previousPath = null; activePath = null; pendingNotFound = null; firstLoad = true;
 }
 
-export function activeTrackedPath(): string | null {
-  return activePath;
-}
-
 export function trackPageview(rawPath: string, options: { notFound?: boolean; now?: number } = {}) {
   if (typeof window === "undefined") return;
   const pendingMatch = !options.notFound && pendingNotFound === rawPath;

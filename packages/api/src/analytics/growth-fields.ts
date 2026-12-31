@@ -1,6 +1,5 @@
 import { createHmac } from "node:crypto";
 
-export const LOCALE_VALUES = ["zh", "en"] as const;
 export const VIEWPORT_CLASSES = ["mobile", "tablet", "desktop"] as const;
 export const CLICK_ID_TYPES = ["gclid", "fbclid", "msclkid", "ttclid", "other"] as const;
 

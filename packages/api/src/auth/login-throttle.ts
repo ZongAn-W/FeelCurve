@@ -33,7 +33,7 @@ export class LoginThrottleService {
     return Math.ceil(wait / 1000);
   }
 
-  fail(keys: string[], accountKey: string): void {
+  fail(keys: string[]): void {
     const now = Date.now();
     if (this.entries.size >= MAX_ENTRIES) {
       const oldest = this.entries.keys().next().value;

@@ -117,24 +117,3 @@ export function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
     </svg>
   );
 }
-
-export function useTimedFlag(durationMs: number) {
-  const [on, setOn] = useState(false);
-  const timer = useRef<number | undefined>(undefined);
-  useEffect(
-    () => () => {
-      if (timer.current !== undefined) window.clearTimeout(timer.current);
-    },
-    [],
-  );
-  const start = () => {
-    if (timer.current !== undefined) window.clearTimeout(timer.current);
-    setOn(true);
-    timer.current = window.setTimeout(() => setOn(false), durationMs);
-  };
-  const stop = () => {
-    if (timer.current !== undefined) window.clearTimeout(timer.current);
-    setOn(false);
-  };
-  return { on, start, stop };
-}

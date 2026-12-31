@@ -14,7 +14,6 @@ import {
   type PromptArgs,
   type PromptStack,
   type Stack,
-  type Variant,
 } from "../types";
 import { HOLD as B, holdToDeleteSpec as spec } from "./spec";
 

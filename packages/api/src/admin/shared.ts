@@ -7,7 +7,6 @@ export const SOURCES = ["web", "mcp"] as const;
 export const STACKS = ["auto", "react", "vanilla", "gsap", "vue"] as const;
 export const VARIANTS = ["full", "compact", "retrofit"] as const;
 export const LANGS = ["zh", "en"] as const;
-export const DEDUP_REASONS = ["first_use", "window_duplicate", "same_day_duplicate", "guest_to_login_carried", "missing_identity", "historical_unknown"] as const;
 export const PAGE_TYPES = ["home", "effects_list", "effect", "mcp_setup", "favorites", "login", "register", "privacy", "not_found", "page"] as const;
 
 export type Numeric = number | bigint | null | undefined;

@@ -1,5 +1,5 @@
 import { BadRequestException } from "@nestjs/common";
-import { addMonthsToDay, BEIJING_OFFSET_MS, beijingDay, dayStartUtc, parseDayString, startOfBeijingMonth } from "../analytics/time";
+import { addMonthsToDay, beijingDay, dayStartUtc, parseDayString, startOfBeijingMonth } from "../analytics/time";
 
 export const RANGE_PRESETS = ["today", "yesterday", "7d", "14d", "30d", "90d", "thisMonth", "lastMonth", "all", "custom"] as const;
 export type RangePreset = (typeof RANGE_PRESETS)[number];
@@ -176,5 +176,3 @@ export function bucketIndexForMs(buckets: Bucket[], ms: number): number {
 export function nowMs() {
   return Date.now();
 }
-
-export const BEIJING_OFFSET = BEIJING_OFFSET_MS;

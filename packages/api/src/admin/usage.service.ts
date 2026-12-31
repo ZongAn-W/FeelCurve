@@ -2,8 +2,8 @@ import { BadRequestException, Injectable } from "@nestjs/common";
 import type { Prisma } from "@prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
 import { liveSlugs } from "../copies/catalog";
-import { assertKnownQuery, queryString, resolveRange } from "./range";
-import { LANGS, MCP_CLIENTS, SOURCES, STACKS, SURFACES, VARIANTS, parseOptionalBoolean, parseOptionalEnum, parseOptionalText, parsePaging, parseSort, toNum } from "./shared";
+import { assertKnownQuery, resolveRange } from "./range";
+import { LANGS, MCP_CLIENTS, SOURCES, STACKS, SURFACES, VARIANTS, parseOptionalBoolean, parseOptionalEnum, parseOptionalText, parsePaging, parseSort } from "./shared";
 
 export const USAGE_SORTS = ["occurredAt"] as const;
 
@@ -53,7 +53,7 @@ export class UsageService {
   async list(query: Record<string, unknown>) {
     const where = this.buildWhere(query);
     const range = resolveRange(query);
-    const { sort, order } = parseSort(query, USAGE_SORTS, "occurredAt");
+    const { order } = parseSort(query, USAGE_SORTS, "occurredAt");
     const paging = parsePaging(query, 25, 100);
     const grouped = this.prisma.usageEvent.groupBy({ by: ["effective"], where, _count: { _all: true } });
     const [rows, counts] = await this.prisma.$transaction([

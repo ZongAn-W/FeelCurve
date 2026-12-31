@@ -126,7 +126,6 @@ function behaviorLines(stack: PromptStack, lang: Locale): string[] {
 
 function forbiddenLines(
   stack: PromptStack,
-  values: ThemeRevealValues,
   lang: Locale,
 ): string[] {
   const stackExtra: Record<PromptStack, Record<Locale, string[]>> = {
@@ -256,7 +255,7 @@ export function buildThemeRevealPrompt({
       variant,
       spec: specLines(values, lang, true),
       behavior: behaviorLines("auto", lang),
-      forbidden: forbiddenLines("auto", values, lang),
+      forbidden: forbiddenLines("auto", lang),
       existingSource,
     });
   }
@@ -268,7 +267,7 @@ export function buildThemeRevealPrompt({
       : `- 依赖：${stackSpec.depsNote.zh}`;
   const specSection = specLines(values, lang);
   const behavior = behaviorLines(stack, lang);
-  const forbidden = forbiddenLines(stack, values, lang);
+  const forbidden = forbiddenLines(stack, lang);
   const acceptance = spec.checklist[lang];
 
   if (variant === "compact") {

@@ -169,7 +169,7 @@ export class AuthController {
     try {
       session = await this.auth.login(dto);
     } catch (error) {
-      if (error instanceof UnauthorizedException) this.throttle.fail(keys, keys[1]);
+      if (error instanceof UnauthorizedException) this.throttle.fail(keys);
       throw error;
     }
     this.throttle.reset(keys);

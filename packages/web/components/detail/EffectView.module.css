@@ -557,7 +557,7 @@
 .selectWrap select { border-color: var(--accent-border); border-radius: 999px; background: var(--surface); }
 .segmented { border-color: var(--accent-border); border-radius: 999px; background: var(--surface-subtle); }
 .segmented button { border-radius: 999px; }
-.previewCard, .documentation, .panel { border-color: var(--accent-border); box-shadow: var(--shadow-card); }
+.previewCard, .documentation { border-color: var(--accent-border); box-shadow: var(--shadow-card); }
 .previewCard { border-radius: 24px; background: var(--surface); padding: 10px; }
 .previewHeader { padding: 8px 10px 12px; }
 .previewTitleGroup h2 { font-size: 14px; }
