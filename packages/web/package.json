@@ -5,6 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "prebuild": "tsx scripts/generate-source-manifest.ts",
+    "docs:effects": "tsx scripts/generate-effect-docs.ts",
+    "docs:effects:check": "tsx scripts/generate-effect-docs.ts --check",
     "build": "next build",
     "start": "next start",
     "test": "tsx --test tests/*.test.ts",
