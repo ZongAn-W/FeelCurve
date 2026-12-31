@@ -49,16 +49,11 @@ const slugs = [
   "scene-presets",
   "composition-grid",
   "edge-dock",
-  "extend-create",
   "view-flip",
   "hold-to-like",
   "aperture-control",
-  "capsule-dispenser",
   "sunrise-clock",
-  "hourglass-flip",
   "radar-sweep",
-  "paper-shredder",
-  "balloon-combo",
   "mute-memory",
   "decibel-meter",
   "gaze-tracking",
@@ -380,12 +375,6 @@ async function exercise(page, slug, card) {
       await drag(150, 0);
       await pressed();
       break;
-    case "extend-create":
-      await tap();
-      await match(/0/);
-      await tap();
-      await match(/1/);
-      break;
     case "view-flip":
       await tap();
       await pressed();
@@ -422,23 +411,11 @@ async function exercise(page, slug, card) {
       await range("End");
       assert.match(await content(), /f\/8/);
       break;
-    case "capsule-dispenser":
-      await tap();
-      await tap();
-      await tap();
-      await match(/3/);
-      break;
     case "sunrise-clock":
       await drag(0, -40, true);
       await match(/07:/);
       await drag(0, -90);
       await match(/12:/);
-      break;
-    case "hourglass-flip":
-      await tap();
-      await pressed();
-      await tap();
-      assert.match(await demo.$eval("svg", (n) => n.style.transform), /360deg/);
       break;
     case "radar-sweep":
       await page.bringToFront();
@@ -458,20 +435,6 @@ async function exercise(page, slug, card) {
       assert.notEqual(first, second);
       await wait(110);
       assert.equal(second, await beam());
-      break;
-    case "paper-shredder":
-      await tap();
-      assert.match(await content(), /复位|Reset/);
-      await tap();
-      assert.match(await content(), /删除|Delete/);
-      break;
-    case "balloon-combo":
-      await tap();
-      await tap();
-      await tap();
-      await match(/^3/);
-      await tap();
-      await match(/^1/);
       break;
     case "mute-memory":
       await tap();

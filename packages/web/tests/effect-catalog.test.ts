@@ -40,7 +40,6 @@ test("the catalog groups every live effect once under a useful browsing category
       "icon-morph",
       "notification-bell",
       "paper-plane-send",
-      "wave-fill-button",
       "click-ripple",
       "bookmark-toggle",
       "password-visibility",
@@ -50,14 +49,12 @@ test("the catalog groups every live effect once under a useful browsing category
       "permission-matrix",
       "scene-presets",
       "edge-dock",
-      "extend-create",
       "view-flip",
       "aperture-control",
-      "capsule-dispenser",
       "sunrise-clock",
-      "paper-shredder",
       "mute-memory",
       "decibel-meter",
+      "voxel-burst",
     ],
     text: [
       "staggered-text", "animated-number", "digit-roller", "text-scramble", "drag-stepper",
@@ -78,11 +75,9 @@ test("the catalog groups every live effect once under a useful browsing category
       "rotating-word-slot",
       "text-sticker-highlight",
       "infinite-marquee",
-      "liquid-text-morph",
       "text-on-path",
       "falling-letters",
       "text-repulsion",
-      "text-wave",
       "number-stepper",
       "time-adjuster",
       "shortcut-recorder",
@@ -92,6 +87,8 @@ test("the catalog groups every live effect once under a useful browsing category
       "unit-converter",
       "highlight-search",
       "type-pressure",
+      "prismatic-headline",
+      "fractured-type",
     ],
     feedback: [
       "skeleton-shimmer", "stagger-list", "toast-exit", "like-burst",
@@ -118,9 +115,7 @@ test("the catalog groups every live effect once under a useful browsing category
       "reply-thread",
       "storage-quota",
       "hold-to-like",
-      "hourglass-flip",
       "radar-sweep",
-      "balloon-combo",
     ],
     layout: [
       "spotlight-card",
@@ -162,14 +157,11 @@ test("the catalog groups every live effect once under a useful browsing category
       "progressive-image-blur",
       "expanding-panels",
       "floating-label-input",
-      "card-fan",
-      "image-trail",
       "pixel-dissolve",
       "ring-gallery",
       "hanging-badge",
       "spring-rope",
       "bubble-collisions",
-      "jelly-block",
       "expandable-bento-grid",
       "page-wipe",
       "exploded-card",
@@ -199,6 +191,13 @@ test("the catalog groups every live effect once under a useful browsing category
       "empty-library",
       "composition-grid",
       "gaze-tracking",
+      "tear-off-ticket",
+      "crosshair-reveal",
+      "hanging-gallery",
+      "noise-dissolve",
+      "disc-carousel",
+      "curtain-menu",
+      "scissor-reveal",
     ],
     scroll: [
       "scroll-text-reveal",
@@ -219,10 +218,12 @@ test("the catalog groups every live effect once under a useful browsing category
       "scroll-focus",
       "collapsing-header",
       "reading-progress-ring",
+      "scroll-minimap",
+      "scroll-refraction",
     ],
   };
 
-  assert.equal(liveModules.length, 200);
+  assert.equal(liveModules.length, 201);
   assert.deepEqual(
     effectGroups.map(({ id }) => id),
     ["all", "buttons", "text", "feedback", "layout", "scroll"],
@@ -390,8 +391,17 @@ test("every published effect has searchable Chinese and English scenarios", () =
   }
 });
 
+test("Effect Atlas search returns all four collections", () => {
+  assert.deepEqual(slugs(results("q=Effect+Atlas")), [
+    "tear-off-ticket", "crosshair-reveal", "scroll-minimap",
+    "prismatic-headline", "hanging-gallery", "noise-dissolve",
+    "disc-carousel", "voxel-burst", "fractured-type",
+    "curtain-menu", "scissor-reveal", "scroll-refraction",
+  ]);
+});
+
 test("the fourth Xiaxia collection is searchable in both languages", () => {
   const batch = slugs(filterEffectModules(liveModules, "夏夏第四批", "all"));
-  assert.equal(batch.length, 50);
+  assert.equal(batch.length, 45);
   assert.deepEqual(slugs(filterEffectModules(liveModules, "Xiaxia 4", "all")), batch);
 });

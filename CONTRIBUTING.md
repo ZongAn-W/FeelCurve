@@ -5,8 +5,8 @@ FeelCurve 由两个 npm workspace 组成：`packages/web`（Next.js 16 前端）
 ## 开始之前
 
 - 预览、调参、提示词和 MCP 只需要 Node.js 22+。只有登录、收藏、统计和后台才需要启动 API 和数据库。
-- 动手改代码前阅读 [AGENTS.md](AGENTS.md) 和 [文案规范](docs/copywriting.md)。面向用户的文案有中英文规则、禁用词和术语要求，前端测试会检查其中一部分。
-- 新增动效按[新增动效指南](docs/adding-an-effect.md)注册，外部作品按[引入规范](docs/importing-an-effect.md)核对来源和许可。`registry.ts` 与 `prompt-modules.ts` 的顺序必须一致，每个动效的中英文 `checklist` 各严格 7 条。
+- 动手改代码前阅读 [AGENTS.md](AGENTS.md) 和 [文案规范](docs/design/copywriting.md)。面向用户的文案有中英文规则、禁用词和术语要求，前端测试会检查其中一部分。
+- 新增动效按[新增动效指南](docs/effects/adding-an-effect.md)注册，外部作品按[引入规范](docs/effects/importing-an-effect.md)核对来源和许可。`registry.ts` 与 `prompt-modules.ts` 的顺序必须一致，每个动效的中英文 `checklist` 各严格 7 条。
 - 修改接口、命令、统计口径或部署方式时，同步更新对应的当前指南，并检查 [docs/index.md](docs/index.md) 中的入口是否仍然准确。
 
 ## 提交 Issue
@@ -39,18 +39,18 @@ npm test --workspace @feelcurve/api
 
 根据改动范围补跑：
 
-- **任何中文文案**：阅读 [文案规范](docs/copywriting.md)，运行 `python packages/web/scripts/subset-fonts.py` 并提交更新后的字体子集。
+- **任何中文文案**：阅读 [文案规范](docs/design/copywriting.md)，运行 `python packages/web/scripts/subset-fonts.py` 并提交更新后的字体子集。
 - **首页工作台或磁吸按钮演示**：运行 `npm run record:hero-demo --workspace @feelcurve/web`，确认四套视频重录完成且日志显示 `loop delta 0.000px`。
-- **公开接口、MCP 或复制计数**：运行 API 测试、相关构建和[验收说明](docs/verification.md)中的 MCP 与复制冒烟脚本。
-- **API 或数据库结构**：更新 `packages/api/prisma/changes/*.sql` 时说明顺序和回退方式，按[数据库维护](docs/database.md)验证迁移、备份和旧数据兼容性。
-- **发布相关**：按[发布流程](docs/release.md)核对构建、代理和回退步骤。
+- **公开接口、MCP 或复制计数**：运行 API 测试、相关构建和[验收说明](docs/operations/verification.md)中的 MCP 与复制冒烟脚本。
+- **API 或数据库结构**：更新 `packages/api/prisma/changes/*.sql` 时说明顺序和回退方式，按[数据库维护](docs/backend/database.md)验证迁移、备份和旧数据兼容性。
+- **发布相关**：按[发布流程](docs/operations/release.md)核对构建、代理和回退步骤。
 
-完整命令表、浏览器验收脚本和手动检查清单见[验收说明](docs/verification.md)。没有运行的项目请在 Pull Request 中写明原因。
+完整命令表、浏览器验收脚本和手动检查清单见[验收说明](docs/operations/verification.md)。没有运行的项目请在 Pull Request 中写明原因。
 
 ## 代码与文档约定
 
 - 前端遵循现有组件和样式结构，使用 `node:test` 与 `tsx` 编写单元测试。Next.js 16 的 API 与文件约定和旧版本有差异，写路由或服务端代码前先阅读 `packages/web/node_modules/next/dist/docs/` 中的相关指南。
-- 后端测试放在 `packages/api/tests/`，使用临时 SQLite 和回环端口，不连接本地开发库或生产库。接口错误沿用现有字符串错误码和 `docs/api.md` 的描述。
+- 后端测试放在 `packages/api/tests/`，使用临时 SQLite 和回环端口，不连接本地开发库或生产库。接口错误沿用现有字符串错误码和 `docs/backend/api.md` 的描述。
 - 文档使用相对链接。当前指南写清现在能做什么、如何验证；历史计划和当次结果保留原日期、范围与限制，不把旧结论写成当前能力。
 - 面向用户的改动需要支持中英文。英文采用美式拼写，避免逐字直译中文句式。
 

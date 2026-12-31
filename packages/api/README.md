@@ -1,6 +1,6 @@
 # FeelCurve API 本地运行
 
-NestJS 11 通过 Prisma 6 访问 SQLite。服务提供邮箱与 GitHub 登录、收藏和点赞、网页复制与 MCP 使用次数、第一方访问统计、管理员报表和 CSV。接口与状态码见 [HTTP 参考](../../docs/api.md)。
+NestJS 11 通过 Prisma 6 访问 SQLite。服务提供邮箱与 GitHub 登录、收藏和点赞、网页复制与 MCP 使用次数、第一方访问统计、管理员报表和 CSV。接口与状态码见 [HTTP 参考](../../docs/backend/api.md)。
 
 ## 从空目录启动
 
@@ -12,7 +12,7 @@ if (-not (Test-Path -LiteralPath packages/api/.env)) {
 }
 ```
 
-按[配置表](../../README.md#环境变量)替换 `JWT_SECRET`，确认 `DATABASE_URL=file:./dev.db` 指向本地开发库。相对路径从 Prisma schema 目录解析，默认文件是 `packages/api/prisma/dev.db`。终端中已有的同名环境变量可能优先于文件。先确认目标是本地空库，已有数据按[升级说明](../../docs/database.md)处理。
+按[配置表](../../README.md#环境变量)替换 `JWT_SECRET`，确认 `DATABASE_URL=file:./dev.db` 指向本地开发库。相对路径从 Prisma schema 目录解析，默认文件是 `packages/api/prisma/dev.db`。终端中已有的同名环境变量可能优先于文件。先确认目标是本地空库，已有数据按[升级说明](../../docs/backend/database.md)处理。
 
 ```sh
 npm run prisma:generate --workspace @feelcurve/api
@@ -28,7 +28,7 @@ node -e "fetch('http://localhost:3001/api/effects/usage').then(r=>r.json()).then
 npm run dev:web
 ```
 
-打开 [localhost:3000](http://localhost:3000)，用本地测试账号注册，刷新后收藏一个动效，打开 `/favorites` 查看，再取消收藏。仅开发邮箱登录时留空 GitHub 配置。联调统计和后台见[管理员手册](../../docs/admin.md)。
+打开 [localhost:3000](http://localhost:3000)，用本地测试账号注册，刷新后收藏一个动效，打开 `/favorites` 查看，再取消收藏。仅开发邮箱登录时留空 GitHub 配置。联调统计和后台见[管理员手册](../../docs/admin/admin.md)。
 
 ## 测试与排查
 

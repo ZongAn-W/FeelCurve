@@ -487,13 +487,16 @@ try {
       await center(root);
       await wait(150);
       await exercise(slug, root, false);
-      await click("[data-preset=relaxed]");
+      const isFan = slug === "color-fan";
+      const duration = isFan ? 320 : 460;
+      await click(isFan ? "[data-preset=cards]" : "[data-preset=relaxed]");
       await key(range, "End");
       await page.waitForFunction(
-        (k, v) => location.search.includes(k + "=" + v) && location.search.includes("duration=460"),
+        (k, v, ms) => location.search.includes(k + "=" + v) && location.search.includes("duration=" + ms),
         {},
         params[0].key,
         params[0].max,
+        duration,
       );
       await click("[data-share-status]");
       await page.waitForSelector("[data-share-status=shared]");
@@ -501,7 +504,8 @@ try {
       assert.equal(new URL(url).origin, base);
       assert.deepEqual(Object.fromEntries(new URL(url).searchParams), {
         [params[0].key]: String(params[0].max),
-        duration: "460",
+        duration: String(duration),
+        ...(isFan ? { cards: "1" } : {}),
         stack: "react",
         lang: "en",
         variant: "full",
@@ -516,23 +520,24 @@ try {
         await other.setViewport(mobile);
         await other.goto(url, { waitUntil: "domcontentloaded" });
         await other.waitForFunction(
-          (s, v) => {
+          (s, v, ms) => {
             const inputs = document.querySelectorAll(s);
-            return inputs[0]?.valueAsNumber === v && inputs[1]?.valueAsNumber === 460;
+            return inputs[0]?.valueAsNumber === v && inputs[1]?.valueAsNumber === ms;
           },
           {},
           range,
           params[0].max,
+          duration,
         );
         assert.deepEqual(await other.$$eval(range, (els) => els.map((el) => el.valueAsNumber)), [
           params[0].max,
-          460,
+          duration,
         ]);
         await other.$eval("section:has([data-preset]) h2 + button", (el) => el.click());
         await other.waitForSelector(selected);
         assert.deepEqual(
           await other.$$eval(range, (els) => els.map((el) => el.valueAsNumber)),
-          params.map((p) => p.default),
+          params.filter((p) => p.kind === "number").map((p) => p.default),
         );
       } finally {
         await other.close();

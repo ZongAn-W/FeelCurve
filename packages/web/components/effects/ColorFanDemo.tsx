@@ -13,6 +13,7 @@ export const ColorFanDemo: EffectModule["Demo"] = ({ params, locale, compact }) 
     >
       <ColorFan
         zh={locale === "zh"}
+        playingCards={params.cards === true}
         spread={readNumber(params, "spread", defaults.spread)}
         duration={readNumber(params, "duration", defaults.duration)}
         colors={["#E65453", "#FA9934", "#00A788", "#3777EC", "#9255DC"]}

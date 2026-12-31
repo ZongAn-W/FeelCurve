@@ -4,16 +4,16 @@
 
 ## 文案与双语硬规则
 
-修改或新增任何面向用户的文案（UI、`lib/i18n.ts`、`spec.ts`、`prompt.ts`、Demo、隐私页、404 / 500、OG 图）前，**必须阅读并遵守** `docs/copywriting.md`：
+修改或新增任何面向用户的文案（UI、`lib/i18n.ts`、`spec.ts`、`prompt.ts`、Demo、隐私页、404 / 500、OG 图）前，**必须阅读并遵守** `docs/design/copywriting.md`：
 
 - **中文去 AI 腔**：禁用「不是 X，而是 Y」对仗句，禁用「文件契约 / 同源生成 / 参数源 / 待回归验证 / 已真实回归」等黑话，禁 `ZÜRICH / SHANGHAI / SIGNAL LOST` 类无意义装饰，UI 源码不用 `——`。
 - **英文统一美式**：强制 US English（`canceled`、`color`、`center`、`neighbor`、`labeled`、`traveling`、`recognizable`、`toward`），禁中式直译（如 `from one spec`、`one params source`、`tuned link`），正文少用 `—`；保留标准 HTML 属性（如 `aria-labelledby`）和已有公开 prop 键名兼容性。
 - **全站双语**：所有面向用户的页面必须支持中英文切换；位于 `<Providers>` 内的用 `useLocale()`，位于 `<Providers>` 外的（`app/global-not-found.tsx`、`app/global-error.tsx`）通过客户端组件读取 `LOCALE_STORAGE_KEY`。
-- **术语一致**：品牌口号、文件范围、验收清单、参数链接、实测状态等严格按 `docs/copywriting.md` 术语表命名。
+- **术语一致**：品牌口号、文件范围、验收清单、参数链接、实测状态等严格按 `docs/design/copywriting.md` 术语表命名。
 
 ## 新增动效
 
-添加新动效前阅读 `docs/adding-an-effect.md`：`registry.ts` 与 `prompt-modules.ts` 必须保持相同顺序，每个动效中英文 `checklist` 各严格 7 条。
+添加新动效前阅读 `docs/effects/adding-an-effect.md`：`registry.ts` 与 `prompt-modules.ts` 必须保持相同顺序，每个动效中英文 `checklist` 各严格 7 条。
 
 ## 改动后联动与提交前门禁
 
@@ -33,4 +33,4 @@
    npm test --workspace @feelcurve/api
    ```
 
-文档入口、浏览器验收和发布检查见 `docs/index.md`、`docs/verification.md` 与 `docs/release.md`。
+文档入口、浏览器验收和发布检查见 `docs/index.md`、`docs/operations/verification.md` 与 `docs/operations/release.md`。

@@ -60,6 +60,14 @@ export function readEffectPageState(
   fallbackLang: PromptLang,
 ): { state: EffectPageState; explicitPromptLang: boolean } {
   const query = new URLSearchParams(search);
+  // Legacy fan links used the gap between neighboring cards, not the full arc.
+  if (spec.slug === "color-fan" && query.get("cards") === "1" && !query.has("spread")) {
+    const angle = readNumberParam(query.get("angle") ?? "");
+    if (angle !== undefined) query.set("spread", String(4 * angle));
+  }
+  if (spec.slug === "cursor-trail" && query.get("images") === "1" && !query.has("life") && query.has("duration")) {
+    query.set("life", query.get("duration")!);
+  }
   const raw: Params = { ...defaultParams(spec) };
 
   for (const param of spec.params) {

@@ -2,17 +2,17 @@ import { componentPrompt } from "../shared/component-prompt";
 import { colorFanSpec } from "./spec";
 export const buildColorFanPrompt = componentPrompt(colorFanSpec, {
   geometry: {
-    zh: "五个色块共用底部支点，第 i 张从 0 开始旋转 (i − 2) × spread / 4 度，选中后沿自身轴上移 16px。",
-    en: "Pivot five swatches at the base. Rotate zero-based card i by (i − 2) × spread / 4 degrees and lift the selection 16px along its own axis.",
+    zh: "cards 开启时用一枚按钮展开或收拢五张扑克牌，展开角度为 spread，收拢时相邻牌相差 2°，不显示色号。关闭时五个色块共用底部支点，第 i 张从 0 开始旋转 (i − 2) × spread / 4 度，选中后沿自身轴上移 16px。",
+    en: "With cards on, toggle one button to fan out five playing cards across spread degrees or fold to 2° gaps. Hide the hex code. Otherwise pivot five swatches at the base. Rotate zero-based card i by (i − 2) × spread / 4 degrees and lift the selection 16px along its own axis.",
   },
   behavior: [
     {
-      zh: "Tab 逐张聚焦，空格选色，aria-pressed 仅有一项为真。",
-      en: "Tab between swatches and select with Space. Exactly one aria-pressed value is true.",
+      zh: "选色模式下，Tab 逐张聚焦，空格选色，aria-pressed 仅有一项为真。",
+      en: "In swatch mode, Tab between swatches and select with Space. Exactly one aria-pressed value is true.",
     },
     {
-      zh: "切换时同步更新色号和层级，重复选中同一色卡不叠加位移。",
-      en: "Update the hex code and stacking order together. Repeated selection never adds displacement.",
+      zh: "选色时同步更新色号和层级，重复选中同一色卡不叠加位移。",
+      en: "For swatches, update the hex code and stacking order together. Repeated selection never adds displacement.",
     },
     {
       zh: "过渡使用 duration 毫秒，开启减少动态效果时跳过过渡。",

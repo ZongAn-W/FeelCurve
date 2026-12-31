@@ -15,7 +15,7 @@
   <a href="https://feelcurve.com/mcp/setup"><strong>Connect MCP</strong></a> ·
   <a href="#local-development">Local development</a> ·
   <a href="docs/index.md">Docs index</a> ·
-  <a href="docs/adding-an-effect.md">Add an effect</a> ·
+  <a href="docs/effects/adding-an-effect.md">Add an effect</a> ·
   <a href="README.md">中文</a>
 </p>
 
@@ -40,7 +40,7 @@ Prompts target React with Tailwind and Motion, Vue 3 with Tailwind, plain HTML, 
 
 ## Effect catalog
 
-Open an effect to tune parameters, inspect the source, and copy prompts in Chinese or English without signing in. The library includes 200 effects across buttons and toggles, text and numbers, content and feedback, cards and layout, and scroll effects. Search for `Xiaxia 4` to find the latest 50 additions. Browse the full list at [feelcurve.com/effects](https://feelcurve.com/effects).
+Open an effect to tune parameters, inspect the source, and copy prompts in Chinese or English without signing in. The library includes 201 effects across buttons and toggles, text and numbers, content and feedback, cards and layout, and scroll effects. Search for `Effect Atlas` to try [Tear-Off Ticket](https://feelcurve.com/effects/tear-off-ticket), [Crosshair Reveal](https://feelcurve.com/effects/crosshair-reveal), [Scroll Minimap](https://feelcurve.com/effects/scroll-minimap), [Prismatic Headline](https://feelcurve.com/effects/prismatic-headline), [Hanging Gallery](https://feelcurve.com/effects/hanging-gallery), [Noise Dissolve](https://feelcurve.com/effects/noise-dissolve), [Disc Carousel](https://feelcurve.com/effects/disc-carousel), [Voxel Burst](https://feelcurve.com/effects/voxel-burst), [Fractured Type](https://feelcurve.com/effects/fractured-type), [Curtain Menu](https://feelcurve.com/effects/curtain-menu), [Scissor Reveal](https://feelcurve.com/effects/scissor-reveal), and [Scroll Refraction](https://feelcurve.com/effects/scroll-refraction). Use `Xiaxia 4` for the fourth Xiaxia collection. Browse the full list at [feelcurve.com/effects](https://feelcurve.com/effects).
 
 ## Read effects with coding assistants
 
@@ -111,7 +111,7 @@ If the connection fails, check the port and the `/mcp` path. A plain browser GET
 
 Before a public deployment, check the reverse proxy's 64 KiB request body limit, rate limits, and SSE streaming. Avoid logging bodies, queries, and prompts. Without MCP, read `/catalog.json` and follow each entry's links to `spec.json` or `prompt.md`.
 
-The [full MCP guide](docs/mcp.md) adds parameter examples, licensing notes, and local verification commands. The [protocol reference](docs/mcp-protocol.md) documents tools, schemas, errors, and request handling.
+The [full MCP guide](docs/mcp.md) adds parameter examples, licensing notes, and local verification commands. The [protocol reference](docs/mcp/mcp-protocol.md) documents tools, schemas, errors, and request handling.
 
 ## Local development
 
@@ -142,7 +142,7 @@ To enable sign-in, favorites, analytics, and the admin dashboard, follow these s
 
 The web app calls `http://localhost:3001` by default, so `packages/web/.env.local` is usually unnecessary locally. Production builds need `NEXT_PUBLIC_API_URL`.
 
-Set `FEELCURVE_USAGE_PORT=3001` in `packages/web/.env.local` to send local prompt copies and MCP usage to the local API. Without it, admin reports have no new local data. See [API local setup](packages/api/README.md) for backend details and the [admin guide](docs/admin.md) for creating an administrator and reading statistics.
+Set `FEELCURVE_USAGE_PORT=3001` in `packages/web/.env.local` to send local prompt copies and MCP usage to the local API. Without it, admin reports have no new local data. See [API local setup](packages/api/README.md) for backend details and the [admin guide](docs/admin/admin.md) for creating an administrator and reading statistics.
 
 ### Environment variables
 
@@ -175,7 +175,7 @@ Set `FEELCURVE_USAGE_PORT=3001` in `packages/web/.env.local` to send local promp
 
 ### Authentication and security boundaries
 
-- Auth endpoints: `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/password`, `POST /api/auth/logout`, `GET /api/auth/me`, `GET /api/auth/github`, and `GET /api/auth/github/callback`. See the [HTTP API reference](docs/api.md) for inputs, status codes, and responses.
+- Auth endpoints: `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/password`, `POST /api/auth/logout`, `GET /api/auth/me`, `GET /api/auth/github`, and `GET /api/auth/github/callback`. See the [HTTP API reference](docs/backend/api.md) for inputs, status codes, and responses.
 - Sessions use an `httpOnly` cookie (`fc_session`, `SameSite=Lax`, 7 days). Passwords are hashed with `bcryptjs`. In production, serve the API and site on the same origin or the same registrable domain when possible.
 - Login failures are limited per IP, IP and account pair, and email address in each API process: 30, 5, and 20 failures in 15 minutes return 429 with `Retry-After`. Restarting clears in-memory counters. Registration is not rate limited.
 - Changing a password increments `sessionVersion` and issues a new session, so older sessions in other browsers stop working immediately. Email verification, password recovery, and self-service account deletion are not implemented.
@@ -187,7 +187,7 @@ The repository uses npm workspaces. The web app is built with Next.js 16, React 
 
 Start with the [docs index](docs/index.md). Contribution steps are in [CONTRIBUTING.md](CONTRIBUTING.md), vulnerability reporting in [SECURITY.md](SECURITY.md), and user-visible changes in [CHANGELOG.md](CHANGELOG.md). File bugs or suggest effects through [GitHub Issues](https://github.com/ZongAn-W/FeelCurve/issues). A parameter link is the most useful attachment when a problem only happens with specific settings.
 
-To add an effect, study Magnetic Button's [component](packages/web/components/effects/MagneticButton.tsx), [parameters and checklist](packages/web/content/effects/magnetic-button/spec.ts), and [prompt template](packages/web/content/effects/magnetic-button/prompt.ts), then follow the [add an effect guide](docs/adding-an-effect.md).
+To add an effect, study Magnetic Button's [component](packages/web/components/effects/MagneticButton.tsx), [parameters and checklist](packages/web/content/effects/magnetic-button/spec.ts), and [prompt template](packages/web/content/effects/magnetic-button/prompt.ts), then follow the [add an effect guide](docs/effects/adding-an-effect.md).
 
 Before submitting a change, run the type check and web tests. For backend changes, generate the Prisma Client first and run the API tests.
 
@@ -198,26 +198,27 @@ npm test --workspace @feelcurve/web
 npm test --workspace @feelcurve/api
 ```
 
-Changes to Chinese copy also require regenerating the self-hosted font subsets. Changes to the home workbench or Magnetic Button demo may require recording four demo videos. Both rules and the copy regression test are described in [docs/verification.md](docs/verification.md) and [AGENTS.md](AGENTS.md).
+Changes to Chinese copy also require regenerating the self-hosted font subsets. Changes to the home workbench or Magnetic Button demo may require recording four demo videos. Both rules and the copy regression test are described in [docs/operations/verification.md](docs/operations/verification.md) and [AGENTS.md](AGENTS.md).
 
-Browser checks such as `node packages/web/scripts/verify-interactive.mjs`, `verify-scroll.mjs`, and `verify-copies.mjs` run against a local build. See [verification.md](docs/verification.md) for their ports, environment variables, and prerequisites.
+Browser checks such as `node packages/web/scripts/verify-interactive.mjs`, `verify-scroll.mjs`, and `verify-copies.mjs` run against a local build. See [verification.md](docs/operations/verification.md) for their ports, environment variables, and prerequisites.
 
 ## Documentation
 
 - [Docs index](docs/index.md)
-- [Architecture](docs/architecture.md)
-- [Data flow and diagrams](docs/data-flow.md) (Chinese)
-- [Add an effect](docs/adding-an-effect.md)
-- [Import an external effect](docs/importing-an-effect.md)
-- [HTTP API reference](docs/api.md)
-- [Admin guide and metrics](docs/admin.md)
-- [Database maintenance](docs/database.md)
+- [Ratings and use cases for all 201 listed effects](docs/effects/effect-product-review.md) (Chinese) · [Offline visual guide](docs/effects/effect-product-review.html)
+- [Architecture](docs/architecture/architecture.md)
+- [Data flow and diagrams](docs/architecture/data-flow.md) (Chinese)
+- [Add an effect](docs/effects/adding-an-effect.md)
+- [Import an external effect](docs/effects/importing-an-effect.md)
+- [HTTP API reference](docs/backend/api.md)
+- [Admin guide and metrics](docs/admin/admin.md)
+- [Database maintenance](docs/backend/database.md)
 - [MCP user guide](docs/mcp.md)
-- [MCP protocol reference](docs/mcp-protocol.md)
-- [Verification](docs/verification.md)
-- [Release process](docs/release.md)
+- [MCP protocol reference](docs/mcp/mcp-protocol.md)
+- [Verification](docs/operations/verification.md)
+- [Release process](docs/operations/release.md)
 - [Deployment and operations](deploy/README.md)
-- [Copywriting rules](docs/copywriting.md)
+- [Copywriting rules](docs/design/copywriting.md)
 - [Contributing](CONTRIBUTING.md)
 - [Security](SECURITY.md)
 - [Changelog](CHANGELOG.md)

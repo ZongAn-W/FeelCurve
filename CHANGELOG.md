@@ -2,7 +2,16 @@
 
 本文件记录用户可见的功能、接口、数据结构、部署方式、文档和重要修复。每条写清日期、涉及组件、变化内容、数据库变更和验证结果。格式参考 Keep a Changelog 的分组方式。仓库目前没有 Git tag，也没有统一递增的版本号，`package.json` 的版本只作标识。
 
-发布前把改动写在“未发布”下；发布成功后写日期。纯内部重构可以只记一行。发布与回退流程见[发布流程](docs/release.md)。
+发布前把改动写在“未发布”下；发布成功后写日期。纯内部重构可以只记一行。发布与回退流程见[发布流程](docs/operations/release.md)。
+
+## 未发布
+
+### 动效目录与使用指南
+
+- 新增 12 项 [Effect Atlas 交互](docs/effects/effect-atlas.md)，包括滚动小地图、幕布预览菜单和撕取票根。公开目录共 201 项。
+- [调整 12 项动效](docs/effects/catalog-changes.md)。6 项退出展示，2 项暂缓，扇形扑克牌、鼠标图片拖尾、文字波浪的原详情链接跳转至合并后的模式。同步更新搜索、预设、提示词、站点地图和 API 目录。
+- 重整[文档导航](docs/index.md)，补充 [201 项动效评级](docs/effects/effect-product-review.md)与[离线截图版](docs/effects/effect-product-review.html)。无需数据库迁移或新增环境变量。
+- 本地通过 Web 类型检查、164 项 Web 测试、52 项 API 测试、生产构建和 MCP 冒烟检查。复制计数脚本在请求字段断言处中断，详见本次 PR。
 
 ## 2026-12-31
 
@@ -51,15 +60,15 @@
 
 - 公开目录从 150 项扩展到 200 项。新增 50 项的预设、双语提示词、搜索词、源码依赖和 API 计数目录一起更新。
 - 前 35 项改进了触屏、键盘和中断反馈。滚动演示在调整行程时保留进度，旋钮穿过圆心时不跳档，放大镜到达角落时仍能看到完整镜片。
-- 顶栏指示条跟随悬停、键盘焦点和当前章节。切换语言、窄屏布局和减少动态效果时重新定位。详见[交互验收](docs/verification.md#前-35-项与站点导航)。
+- 顶栏指示条跟随悬停、键盘焦点和当前章节。切换语言、窄屏布局和减少动态效果时重新定位。详见[交互验收](docs/operations/verification.md#前-35-项与站点导航)。
 - 后台概览按实际采集区间汇总，趋势保留未采集日期。增长报表修正了跨分组访客与会话的重复计数。无需数据库迁移。
 
 ### 新增
 
-- 文档：新增 [文档导航](docs/index.md)、[HTTP 接口参考](docs/api.md)、[管理员与统计口径](docs/admin.md)、[数据库与维护](docs/database.md)、[MCP 协议参考](docs/mcp-protocol.md)、[验收说明](docs/verification.md)、[发布流程](docs/release.md)、[API 本地运行](packages/api/README.md)、[贡献指南](CONTRIBUTING.md)、[安全说明](SECURITY.md)和 [English README](README.en.md)。
-- 文档：新增[数据流与统计链路](docs/data-flow.md)和两张架构图（系统总览、统计与计数流水线，含 SVG 与 PNG），从 README、文档导航、架构、管理员和数据库文档链接。
+- 文档：新增 [文档导航](docs/index.md)、[HTTP 接口参考](docs/backend/api.md)、[管理员与统计口径](docs/admin/admin.md)、[数据库与维护](docs/backend/database.md)、[MCP 协议参考](docs/mcp/mcp-protocol.md)、[验收说明](docs/operations/verification.md)、[发布流程](docs/operations/release.md)、[API 本地运行](packages/api/README.md)、[贡献指南](CONTRIBUTING.md)、[安全说明](SECURITY.md)和 [English README](README.en.md)。
+- 文档：新增[数据流与统计链路](docs/architecture/data-flow.md)和两张架构图（系统总览、统计与计数流水线，含 SVG 与 PNG），从 README、文档导航、架构、管理员和数据库文档链接。
 - 文档：补充管理员账号脚本、90 天统计明细清理、`/api/internal/mcp-usage` 与 `/api/internal/mcp-events` 内部上报接口、MCP 三个工具的输入输出和错误、五个数据库变更文件、旧数据兼容与备份恢复步骤。
-- 文档：根目录 README 增加完整的环境变量表、认证接口与限流边界、API 测试命令、目录结构和常用命令；新增 `docs/api.md`、`docs/admin.md` 等文档的交叉链接。
+- 文档：根目录 README 增加完整的环境变量表、认证接口与限流边界、API 测试命令、目录结构和常用命令；新增 `docs/backend/api.md`、`docs/admin/admin.md` 等文档的交叉链接。
 
 ### 变更
 

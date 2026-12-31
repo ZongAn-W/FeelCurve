@@ -3,10 +3,21 @@
 import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 
-type Props = { zh: boolean; count: number; size: number; life: number };
+import { ImageTrail } from "./ImageTrail";
+
+type Props = { zh: boolean; count: number; size: number; life: number;
+  images?: boolean; spacing?: number; rotation?: number };
 type Dot = { x: number; y: number; born: number };
 
-export function CursorTrail({ zh, count, size, life }: Props) {
+export function CursorTrail({ images, spacing = 4, rotation = 18, ...props }: Props) {
+  const key = [props.count, props.size, props.life, spacing, rotation].join("-");
+  return images
+    ? <ImageTrail key={key} zh={props.zh} spacing={spacing} duration={props.life}
+        count={props.count} size={props.size} rotation={rotation} />
+    : <DotTrail key={key} {...props} spacing={spacing} />;
+}
+
+function DotTrail({ zh, count, size, life, spacing }: Props & { spacing: number }) {
   const reduced = useReducedMotion();
   const canvas = useRef<HTMLCanvasElement>(null);
   const [drawing, setDrawing] = useState(false);
@@ -17,8 +28,11 @@ export function CursorTrail({ zh, count, size, life }: Props) {
   const H = 180;
   useEffect(() => {
     dots.current = [];
+    running.current = false;
+    setDrawing(false);
+    canvas.current?.getContext("2d")?.clearRect(0, 0, W, H);
     return () => cancelAnimationFrame(frame.current);
-  }, []);
+  }, [reduced]);
   const loop = (now: number) => {
     const context = canvas.current?.getContext("2d");
     const alive = dots.current.filter((dot) => now - dot.born < life);
@@ -51,6 +65,10 @@ export function CursorTrail({ zh, count, size, life }: Props) {
   const add = (event: React.PointerEvent<HTMLCanvasElement>) => {
     if (reduced) return;
     const rect = event.currentTarget.getBoundingClientRect();
+    const last = dots.current.at(-1);
+    if (last && event.type === "pointermove" &&
+        Math.hypot(event.clientX - rect.left - last.x * rect.width / W,
+                   event.clientY - rect.top - last.y * rect.height / H) < spacing) return;
     dots.current = [
       ...dots.current,
       {

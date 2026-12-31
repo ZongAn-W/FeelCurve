@@ -12,9 +12,12 @@ export const CursorTrailDemo: EffectModule["Demo"] = ({ params, locale, compact 
   >
     <CursorTrail
       zh={locale === "zh"}
+      images={params.images === true}
+      spacing={readNumber(params, "spacing", 4)}
+      rotation={readNumber(params, "rotation", 18)}
       count={readNumber(params, "count", defaults.count)}
-        size={readNumber(params, "size", defaults.size)}
-        life={readNumber(params, "life", defaults.life)}
+      size={readNumber(params, "size", defaults.size)}
+      life={readNumber(params, "life", defaults.life)}
     />
   </div>
 );

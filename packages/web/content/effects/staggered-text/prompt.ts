@@ -21,6 +21,9 @@ import { STAGGERED as C, staggeredTextSpec as spec } from "./spec";
 const n = (value: number) => formatNumber(value, 3);
 
 type StaggeredValues = {
+  wave: boolean;
+  height: number;
+  period: number;
   stagger: number;
   duration: number;
   rise: number;
@@ -31,6 +34,9 @@ type StaggeredValues = {
 
 function readValues(params: Params): StaggeredValues {
   return {
+    wave: readBool(params, "wave", false),
+    height: readNumber(params, "height", 12),
+    period: readNumber(params, "period", 1800),
     stagger: readNumber(params, "stagger", C.defaults.stagger),
     duration: readNumber(params, "duration", C.defaults.duration),
     rise: readNumber(params, "rise", C.defaults.rise),
@@ -43,6 +49,7 @@ function readValues(params: Params): StaggeredValues {
 function specLines(p: StaggeredValues, lang: Locale): string[] {
   if (lang === "en") {
     return [
+      `- Text wave (wave) = ${p.wave ? "on" : "off"}, Wave height (height) = ${p.height}px, Wave period (period) = ${p.period}ms. If enabled, start a traveling wave after the reveal. Support keyboard pause and resume. Disable waves for reduced motion.`,
       `- Split rules: CJK per character and Latin per word by default; ${p.wordMode ? "wordMode is on, so split Chinese into words with Intl.Segmenter('zh', { granularity: 'word' }) while Latin still splits per word" : "wordMode is off"}. Segment graphemes to protect combining marks, variation selectors and joined emoji, and keep the complete fragment when Intl.Segmenter is unavailable. Preserve whitespace, line breaks and punctuation; render whitespace statically with \`white-space: pre\`, outside the animation index. Render a deterministic fallback first and upgrade to Intl segmentation after mount to avoid hydration warnings.`,
       `- Per unit: initial \`opacity 0\`, \`translateY(${n(p.rise)}px)\`${p.blur > 0 ? ` and \`filter: blur(${n(p.blur)}px)\`` : ", with no filter property"}; animate to \`opacity 1\`, \`translateY(0)\`${p.blur > 0 ? " and `blur(0)`" : ""}.${p.blur > 0 ? " Blur clears within the first 70% of the unit duration while offset and opacity run the full duration." : ""}`,
       `- Timing: per-unit duration ${n(p.duration)}ms, easing \`${C.easing}\` (never linear). ${p.maxDelayMs > 0 ? `With more than one visible unit, effective stagger = min(${n(p.stagger)}ms, ${n(p.maxDelayMs)}ms / (visible units - 1)); delay = visible unit index × effective stagger.` : `delay = visible unit index × ${n(p.stagger)}ms.`} Invisible characters do not animate or consume a delay.`,
@@ -53,6 +60,7 @@ function specLines(p: StaggeredValues, lang: Locale): string[] {
     ];
   }
   return [
+    `- 文字波浪 (wave) = ${p.wave ? "on" : "off"}，波幅 (height) = ${p.height}px，波浪周期 (period) = ${p.period}ms。开启时在入场结束后让各单元按顺序上下起伏，支持键盘暂停和继续，减少动态效果时禁用。`,
     `- 拆分规则：默认中文按字、拉丁文按词；${p.wordMode ? "已开启 wordMode，中文用 Intl.Segmenter('zh', { granularity: 'word' }) 按词切分，拉丁文仍按词" : "wordMode 关闭"}。用 grapheme 粒度保护组合字符、变体选择符和连写表情，缺少分词能力时保留完整文本片段。保留空白、换行和标点；空白用 \`white-space: pre\` 静态渲染，不进入动画序号。首屏使用确定的回退拆分，挂载后再升级到 Intl 分词，避免水合警告。`,
     `- 每个单元：初始 \`opacity 0\`、\`translateY(${n(p.rise)}px)\`${p.blur > 0 ? `、\`filter: blur(${n(p.blur)}px)\`` : "，不写 filter"}；动画到 \`opacity 1\`、\`translateY(0)\`${p.blur > 0 ? "、`blur(0)`" : ""}。${p.blur > 0 ? "模糊在前 70% 单元时长内退完，位移与透明度走完整时长。" : ""}`,
     `- 时间：单元时长 ${n(p.duration)}ms，缓动 \`${C.easing}\`（不要用 linear）。${p.maxDelayMs > 0 ? `可见单元多于一个时，有效间隔 = min(${n(p.stagger)}ms, ${n(p.maxDelayMs)}ms / (可见单元数 - 1))；延迟 = 可见单元序号 × 有效间隔。` : `延迟 = 可见单元序号 × ${n(p.stagger)}ms。`}不可见字符不播放也不占延迟。`,

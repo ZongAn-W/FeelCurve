@@ -27,4 +27,4 @@ FeelCurve 包含公开站点 `https://feelcurve.com`、`/mcp` 只读接口、`/a
 
 维护者会尽力确认报告、评估影响并给出处理进展，但个人维护的项目不提供固定响应时限。修复发布前请保留细节，不要公开利用方式或影响中的用户数据。修复并部署后，可以协商公开说明的范围和署名方式。未确认的问题不要在文档、变更记录或 Issue 中写成已经修复。
 
-部署侧的密钥、备份和回退要求见[部署手册](deploy/README.md)与[发布流程](docs/release.md)。日常依赖和文案问题按[贡献指南](CONTRIBUTING.md)提交。
+部署侧的密钥、备份和回退要求见[部署手册](deploy/README.md)与[发布流程](docs/operations/release.md)。日常依赖和文案问题按[贡献指南](CONTRIBUTING.md)提交。

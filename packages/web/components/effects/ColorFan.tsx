@@ -10,14 +10,37 @@ type Props = {
   duration: number;
   zh: boolean;
   colors: string[];
+  playingCards?: boolean;
   onSelect?: (hex: string) => void;
 };
-export function ColorFan({ zh, spread, duration, colors, onSelect }: Props) {
+export function ColorFan({ zh, spread, duration, colors, onSelect, playingCards = false }: Props) {
   const ms = useReducedMotion() ? 0 : duration;
 
   const [index, setIndex] = useState(2);
   const cards = useRef<Array<HTMLButtonElement | null>>([]);
   const active = Math.min(index, colors.length - 1);
+  const [open, setOpen] = useState(false);
+  if (playingCards) {
+    return (
+      <button type="button" aria-pressed={open}
+        aria-label={zh ? "展开手牌" : "Fan out hand"}
+        onClick={() => setOpen(v => !v)}
+        className="relative grid h-[196px] w-full cursor-pointer place-items-center rounded-xl">
+        {["A♠", "K♥", "Q♣", "J♦", "10♠"].map((rank, i) => (
+          <span key={rank} aria-hidden
+            className="col-start-1 row-start-1 h-[104px] w-[68px] rounded-lg border border-line bg-surface p-1.5 text-left font-bold shadow-md"
+            style={{
+              transformOrigin: "50% 110%",
+              transform: "rotate(" + (i - 2) * (open ? spread / 4 : 2) + "deg)",
+              transition: "transform " + ms + "ms cubic-bezier(.25,1.25,.5,1)",
+              color: i % 2 ? "#e45562" : "var(--color-ink)",
+            }}>
+            {rank}<span className="block text-center text-3xl">{rank.slice(-1)}</span>
+          </span>
+        ))}
+      </button>
+    );
+  }
   if (!colors.length) return null;
   return (
     <div className="relative h-[196px] w-full text-center">

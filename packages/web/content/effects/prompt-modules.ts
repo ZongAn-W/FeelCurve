@@ -70,26 +70,16 @@ import { compositionGridSpec } from "./composition-grid/spec";
 import { buildCompositionGridPrompt } from "./composition-grid/prompt";
 import { edgeDockSpec } from "./edge-dock/spec";
 import { buildEdgeDockPrompt } from "./edge-dock/prompt";
-import { extendCreateSpec } from "./extend-create/spec";
-import { buildExtendCreatePrompt } from "./extend-create/prompt";
 import { viewFlipSpec } from "./view-flip/spec";
 import { buildViewFlipPrompt } from "./view-flip/prompt";
 import { holdToLikeSpec } from "./hold-to-like/spec";
 import { buildHoldToLikePrompt } from "./hold-to-like/prompt";
 import { apertureControlSpec } from "./aperture-control/spec";
 import { buildApertureControlPrompt } from "./aperture-control/prompt";
-import { capsuleDispenserSpec } from "./capsule-dispenser/spec";
-import { buildCapsuleDispenserPrompt } from "./capsule-dispenser/prompt";
 import { sunriseClockSpec } from "./sunrise-clock/spec";
 import { buildSunriseClockPrompt } from "./sunrise-clock/prompt";
-import { hourglassFlipSpec } from "./hourglass-flip/spec";
-import { buildHourglassFlipPrompt } from "./hourglass-flip/prompt";
 import { radarSweepSpec } from "./radar-sweep/spec";
 import { buildRadarSweepPrompt } from "./radar-sweep/prompt";
-import { paperShredderSpec } from "./paper-shredder/spec";
-import { buildPaperShredderPrompt } from "./paper-shredder/prompt";
-import { balloonComboSpec } from "./balloon-combo/spec";
-import { buildBalloonComboPrompt } from "./balloon-combo/prompt";
 import { muteMemorySpec } from "./mute-memory/spec";
 import { buildMuteMemoryPrompt } from "./mute-memory/prompt";
 import { decibelMeterSpec } from "./decibel-meter/spec";
@@ -98,6 +88,30 @@ import { gazeTrackingSpec } from "./gaze-tracking/spec";
 import { buildGazeTrackingPrompt } from "./gaze-tracking/prompt";
 import { typePressureSpec } from "./type-pressure/spec";
 import { buildTypePressurePrompt } from "./type-pressure/prompt";
+import { tearOffTicketSpec } from "./tear-off-ticket/spec";
+import { buildTearOffTicketPrompt } from "./tear-off-ticket/prompt";
+import { crosshairRevealSpec } from "./crosshair-reveal/spec";
+import { buildCrosshairRevealPrompt } from "./crosshair-reveal/prompt";
+import { scrollMinimapSpec } from "./scroll-minimap/spec";
+import { buildScrollMinimapPrompt } from "./scroll-minimap/prompt";
+import { prismaticHeadlineSpec } from "./prismatic-headline/spec";
+import { buildPrismaticHeadlinePrompt } from "./prismatic-headline/prompt";
+import { hangingGallerySpec } from "./hanging-gallery/spec";
+import { buildHangingGalleryPrompt } from "./hanging-gallery/prompt";
+import { noiseDissolveSpec } from "./noise-dissolve/spec";
+import { buildNoiseDissolvePrompt } from "./noise-dissolve/prompt";
+import { discCarouselSpec } from "./disc-carousel/spec";
+import { buildDiscCarouselPrompt } from "./disc-carousel/prompt";
+import { voxelBurstSpec } from "./voxel-burst/spec";
+import { buildVoxelBurstPrompt } from "./voxel-burst/prompt";
+import { fracturedTypeSpec } from "./fractured-type/spec";
+import { buildFracturedTypePrompt } from "./fractured-type/prompt";
+import { curtainMenuSpec } from "./curtain-menu/spec";
+import { buildCurtainMenuPrompt } from "./curtain-menu/prompt";
+import { scissorRevealSpec } from "./scissor-reveal/spec";
+import { buildScissorRevealPrompt } from "./scissor-reveal/prompt";
+import { scrollRefractionSpec } from "./scroll-refraction/spec";
+import { buildScrollRefractionPrompt } from "./scroll-refraction/prompt";
 import { cartUpdatesSpec } from "./cart-updates/spec";
 import { buildCartUpdatesPrompt } from "./cart-updates/prompt";
 import { colorFanSpec } from "./color-fan/spec";
@@ -298,12 +312,8 @@ import { buildExpandingPanelsPrompt } from "./expanding-panels/prompt";
 import { expandingPanelsSpec } from "./expanding-panels/spec";
 import { buildFloatingLabelInputPrompt } from "./floating-label-input/prompt";
 import { floatingLabelInputSpec } from "./floating-label-input/spec";
-import { buildCardFanPrompt } from "./card-fan/prompt";
-import { cardFanSpec } from "./card-fan/spec";
 import { buildInfiniteMarqueePrompt } from "./infinite-marquee/prompt";
 import { infiniteMarqueeSpec } from "./infinite-marquee/spec";
-import { buildImageTrailPrompt } from "./image-trail/prompt";
-import { imageTrailSpec } from "./image-trail/spec";
 import { buildPixelDissolvePrompt } from "./pixel-dissolve/prompt";
 import { pixelDissolveSpec } from "./pixel-dissolve/spec";
 import { buildRingGalleryPrompt } from "./ring-gallery/prompt";
@@ -314,8 +324,6 @@ import { buildSpringRopePrompt } from "./spring-rope/prompt";
 import { springRopeSpec } from "./spring-rope/spec";
 import { buildBubbleCollisionsPrompt } from "./bubble-collisions/prompt";
 import { bubbleCollisionsSpec } from "./bubble-collisions/spec";
-import { buildJellyBlockPrompt } from "./jelly-block/prompt";
-import { jellyBlockSpec } from "./jelly-block/spec";
 import { buildExpandableBentoGridPrompt } from "./expandable-bento-grid/prompt";
 import { expandableBentoGridSpec } from "./expandable-bento-grid/spec";
 import { buildHorizontalScrollGalleryPrompt } from "./horizontal-scroll-gallery/prompt";
@@ -332,8 +340,6 @@ import { buildNotificationBellPrompt } from "./notification-bell/prompt";
 import { notificationBellSpec } from "./notification-bell/spec";
 import { buildPaperPlaneSendPrompt } from "./paper-plane-send/prompt";
 import { paperPlaneSendSpec } from "./paper-plane-send/spec";
-import { buildWaveFillButtonPrompt } from "./wave-fill-button/prompt";
-import { waveFillButtonSpec } from "./wave-fill-button/spec";
 import { buildClickRipplePrompt } from "./click-ripple/prompt";
 import { clickRippleSpec } from "./click-ripple/spec";
 import { buildBookmarkTogglePrompt } from "./bookmark-toggle/prompt";
@@ -346,16 +352,12 @@ import { buildCardShufflePrompt } from "./card-shuffle/prompt";
 import { cardShuffleSpec } from "./card-shuffle/spec";
 import { buildSharedElementTransitionPrompt } from "./shared-element-transition/prompt";
 import { sharedElementTransitionSpec } from "./shared-element-transition/spec";
-import { buildLiquidTextMorphPrompt } from "./liquid-text-morph/prompt";
-import { liquidTextMorphSpec } from "./liquid-text-morph/spec";
 import { buildTextOnPathPrompt } from "./text-on-path/prompt";
 import { textOnPathSpec } from "./text-on-path/spec";
 import { buildFallingLettersPrompt } from "./falling-letters/prompt";
 import { fallingLettersSpec } from "./falling-letters/spec";
 import { buildTextRepulsionPrompt } from "./text-repulsion/prompt";
 import { textRepulsionSpec } from "./text-repulsion/spec";
-import { buildTextWavePrompt } from "./text-wave/prompt";
-import { textWaveSpec } from "./text-wave/spec";
 import { buildStarfieldWarpPrompt } from "./starfield-warp/prompt";
 import { starfieldWarpSpec } from "./starfield-warp/spec";
 import { buildFloatingBokehPrompt } from "./floating-bokeh/prompt";
@@ -511,15 +513,12 @@ export const promptModules: PromptModule[] = [
   { spec: progressiveImageBlurSpec, buildPrompt: buildProgressiveImageBlurPrompt },
   { spec: expandingPanelsSpec, buildPrompt: buildExpandingPanelsPrompt },
   { spec: floatingLabelInputSpec, buildPrompt: buildFloatingLabelInputPrompt },
-  { spec: cardFanSpec, buildPrompt: buildCardFanPrompt },
   { spec: infiniteMarqueeSpec, buildPrompt: buildInfiniteMarqueePrompt },
-  { spec: imageTrailSpec, buildPrompt: buildImageTrailPrompt },
   { spec: pixelDissolveSpec, buildPrompt: buildPixelDissolvePrompt },
   { spec: ringGallerySpec, buildPrompt: buildRingGalleryPrompt },
   { spec: hangingBadgeSpec, buildPrompt: buildHangingBadgePrompt },
   { spec: springRopeSpec, buildPrompt: buildSpringRopePrompt },
   { spec: bubbleCollisionsSpec, buildPrompt: buildBubbleCollisionsPrompt },
-  { spec: jellyBlockSpec, buildPrompt: buildJellyBlockPrompt },
   { spec: expandableBentoGridSpec, buildPrompt: buildExpandableBentoGridPrompt },
   { spec: horizontalScrollGallerySpec, buildPrompt: buildHorizontalScrollGalleryPrompt },
   { spec: scrollPathDrawingSpec, buildPrompt: buildScrollPathDrawingPrompt },
@@ -528,18 +527,15 @@ export const promptModules: PromptModule[] = [
   { spec: iconMorphSpec, buildPrompt: buildIconMorphPrompt },
   { spec: notificationBellSpec, buildPrompt: buildNotificationBellPrompt },
   { spec: paperPlaneSendSpec, buildPrompt: buildPaperPlaneSendPrompt },
-  { spec: waveFillButtonSpec, buildPrompt: buildWaveFillButtonPrompt },
   { spec: clickRippleSpec, buildPrompt: buildClickRipplePrompt },
   { spec: bookmarkToggleSpec, buildPrompt: buildBookmarkTogglePrompt },
   { spec: explodedCardSpec, buildPrompt: buildExplodedCardPrompt },
   { spec: floatingDragCardSpec, buildPrompt: buildFloatingDragCardPrompt },
   { spec: cardShuffleSpec, buildPrompt: buildCardShufflePrompt },
   { spec: sharedElementTransitionSpec, buildPrompt: buildSharedElementTransitionPrompt },
-  { spec: liquidTextMorphSpec, buildPrompt: buildLiquidTextMorphPrompt },
   { spec: textOnPathSpec, buildPrompt: buildTextOnPathPrompt },
   { spec: fallingLettersSpec, buildPrompt: buildFallingLettersPrompt },
   { spec: textRepulsionSpec, buildPrompt: buildTextRepulsionPrompt },
-  { spec: textWaveSpec, buildPrompt: buildTextWavePrompt },
   { spec: starfieldWarpSpec, buildPrompt: buildStarfieldWarpPrompt },
   { spec: floatingBokehSpec, buildPrompt: buildFloatingBokehPrompt },
   { spec: animatedContoursSpec, buildPrompt: buildAnimatedContoursPrompt },
@@ -597,20 +593,27 @@ export const promptModules: PromptModule[] = [
   { spec: scenePresetsSpec, buildPrompt: buildScenePresetsPrompt },
   { spec: compositionGridSpec, buildPrompt: buildCompositionGridPrompt },
   { spec: edgeDockSpec, buildPrompt: buildEdgeDockPrompt },
-  { spec: extendCreateSpec, buildPrompt: buildExtendCreatePrompt },
   { spec: viewFlipSpec, buildPrompt: buildViewFlipPrompt },
   { spec: holdToLikeSpec, buildPrompt: buildHoldToLikePrompt },
   { spec: apertureControlSpec, buildPrompt: buildApertureControlPrompt },
-  { spec: capsuleDispenserSpec, buildPrompt: buildCapsuleDispenserPrompt },
   { spec: sunriseClockSpec, buildPrompt: buildSunriseClockPrompt },
-  { spec: hourglassFlipSpec, buildPrompt: buildHourglassFlipPrompt },
   { spec: radarSweepSpec, buildPrompt: buildRadarSweepPrompt },
-  { spec: paperShredderSpec, buildPrompt: buildPaperShredderPrompt },
-  { spec: balloonComboSpec, buildPrompt: buildBalloonComboPrompt },
   { spec: muteMemorySpec, buildPrompt: buildMuteMemoryPrompt },
   { spec: decibelMeterSpec, buildPrompt: buildDecibelMeterPrompt },
   { spec: gazeTrackingSpec, buildPrompt: buildGazeTrackingPrompt },
   { spec: typePressureSpec, buildPrompt: buildTypePressurePrompt },
+  { spec: tearOffTicketSpec, buildPrompt: buildTearOffTicketPrompt },
+  { spec: crosshairRevealSpec, buildPrompt: buildCrosshairRevealPrompt },
+  { spec: scrollMinimapSpec, buildPrompt: buildScrollMinimapPrompt },
+  { spec: prismaticHeadlineSpec, buildPrompt: buildPrismaticHeadlinePrompt },
+  { spec: hangingGallerySpec, buildPrompt: buildHangingGalleryPrompt },
+  { spec: noiseDissolveSpec, buildPrompt: buildNoiseDissolvePrompt },
+  { spec: discCarouselSpec, buildPrompt: buildDiscCarouselPrompt },
+  { spec: voxelBurstSpec, buildPrompt: buildVoxelBurstPrompt },
+  { spec: fracturedTypeSpec, buildPrompt: buildFracturedTypePrompt },
+  { spec: curtainMenuSpec, buildPrompt: buildCurtainMenuPrompt },
+  { spec: scissorRevealSpec, buildPrompt: buildScissorRevealPrompt },
+  { spec: scrollRefractionSpec, buildPrompt: buildScrollRefractionPrompt },
 ];
 
 // Navigation and search do not need to import the interactive demos.

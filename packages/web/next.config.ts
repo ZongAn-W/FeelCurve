@@ -8,6 +8,14 @@ const nextConfig: NextConfig = {
   experimental: {
     globalNotFound: true,
   },
+  async redirects() {
+    // Keep shared links to folded demos usable. Next forwards existing query values.
+    return [
+      { source: "/effects/card-fan", destination: "/effects/color-fan?cards=1", permanent: true },
+      { source: "/effects/text-wave", destination: "/effects/staggered-text?wave=1", permanent: true },
+      { source: "/effects/image-trail", destination: "/effects/cursor-trail?images=1", permanent: true },
+    ];
+  },
   async headers() {
     const adminHeaders = [
       { key: "Cache-Control", value: "private, no-store, max-age=0" },
