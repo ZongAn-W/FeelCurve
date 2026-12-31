@@ -1,6 +1,5 @@
 "use client";
 
-import { useInView } from "motion/react";
 import Link from "next/link";
 import { useEffect, useRef, type CSSProperties, type MouseEvent } from "react";
 import { CopyCount } from "@/components/ui/CopyCount";
@@ -65,13 +64,11 @@ export function EffectCard({
   const href = cardPresetHref(`/effects/${spec.slug}`, spec);
   const onNavigate = searchContext && (() => rememberCatalog(spec.slug, searchContext.filters));
   const previewRef = useRef<HTMLDivElement>(null);
-  const { ref, preview, replay, canReplay } = usePreviewPlayback({
+  const { ref, ready, preview, replay, canReplay } = usePreviewPlayback({
     slug: spec.slug,
     playedRef,
+    deferDemo,
   });
-  // Keep the card and both links in the initial HTML. Prepare the interactive
-  // preview ahead of scrolling and keep its state once the user has seen it.
-  const ready = useInView(ref, { initial: !deferDemo, once: true, margin: "800px 0px" });
 
   useEffect(() => {
     completeSharedPreview(spec.slug, previewRef.current, "back");
