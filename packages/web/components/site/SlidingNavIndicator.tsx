@@ -24,7 +24,6 @@ export function SlidingNavIndicator() {
   useLayoutEffect(() => {
     const bar = ref.current!;
     const nav = bar.parentElement!;
-    const links = Array.from(nav.querySelectorAll("a"));
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     let target: HTMLAnchorElement | null = null;
     let gesture: {
@@ -50,6 +49,10 @@ export function SlidingNavIndicator() {
       return nav.querySelector<HTMLAnchorElement>("a[aria-current]");
     }
 
+    function links() {
+      return Array.from(nav.querySelectorAll<HTMLAnchorElement>("a"));
+    }
+
     function place(next: HTMLAnchorElement | null, animate = true) {
       if (animate && target === next) {
         if (!gesture?.dragging) resume?.();
@@ -72,7 +75,7 @@ export function SlidingNavIndicator() {
       bar.style.width = `${diameter}px`;
       bar.style.opacity = "1";
       if (!from?.width || Math.abs(from.top + radius - box.bottom) > 0.5 ||
-          links.some(link => link.offsetWidth && link.offsetTop !== next!.offsetTop)) return;
+          links().some(link => link.offsetWidth && link.offsetTop !== next!.offsetTop)) return;
 
       const start = from.left - track.left + from.width / 2;
       const distance = center - start;
@@ -108,6 +111,7 @@ export function SlidingNavIndicator() {
         } else if (t >= 1) {
           stop();
           bar.style.width = `${diameter}px`;
+          align();
         } else {
           paint(t);
           frame = requestAnimationFrame(tick);
@@ -122,7 +126,7 @@ export function SlidingNavIndicator() {
     }
     function hit(event: PointerEvent) {
       const link = document.elementFromPoint(event.clientX, event.clientY)?.closest("a");
-      return link && links.includes(link) ? link : null;
+      return link && links().includes(link) ? link : null;
     }
     function release() {
       const active = gesture;
@@ -209,7 +213,7 @@ export function SlidingNavIndicator() {
         return;
       }
       if (event.metaKey || event.ctrlKey || event.altKey) return;
-      const visible = links.filter(link => link.offsetWidth);
+      const visible = links().filter(link => link.offsetWidth);
       const index = visible.findIndex(link => link === event.target);
       if (index < 0) return;
       const count = visible.length;
@@ -226,16 +230,32 @@ export function SlidingNavIndicator() {
       link.focus({ preventScroll: true });
     }
     function align() {
-      place(gesture?.preview ?? focused() ?? current(), false);
+      const next = gesture?.preview ?? focused() ?? current();
+      // Re-observing replaced links fires ResizeObserver; keep a route
+      // animation running and let its last frame use the settled geometry.
+      if (frame !== null && next === target) return;
+      place(next, false);
     }
 
     const sizes = new ResizeObserver(align);
-    sizes.observe(nav);
-    for (const link of links) sizes.observe(link);
-    const selection = new MutationObserver(() => {
+    function observeLinks() {
+      sizes.disconnect();
+      sizes.observe(nav);
+      for (const link of links()) sizes.observe(link);
+    }
+    observeLinks();
+    const selection = new MutationObserver((mutations) => {
+      if (mutations.some((mutation) => mutation.type === "childList")) {
+        observeLinks();
+      }
       if (!gesture) place(current());
     });
-    selection.observe(nav, { attributes: true, subtree: true, attributeFilter: ["aria-current"] });
+    selection.observe(nav, {
+      attributes: true,
+      attributeFilter: ["aria-current"],
+      childList: true,
+      subtree: true,
+    });
     const controller = new AbortController();
     const { signal } = controller;
     nav.addEventListener("pointerdown", down, { signal });

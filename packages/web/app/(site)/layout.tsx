@@ -4,6 +4,7 @@ import "./globals.css";
 import { Analytics } from "@/components/analytics/Analytics";
 import { PageTracker } from "@/components/analytics/PageTracker";
 import { Providers } from "@/components/providers/Providers";
+import { SiteTopBar } from "@/components/site/SiteTopBar";
 import { siteVerification } from "@/lib/seo";
 import { shareImage, SITE_URL } from "@/lib/site-info";
 
@@ -40,6 +41,7 @@ export default function RootLayout({
       <body>
         <Providers>
           <PageTracker />
+          <SiteTopBar />
           {children}
         </Providers>
         <Analytics />

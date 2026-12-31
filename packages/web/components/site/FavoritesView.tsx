@@ -9,7 +9,6 @@ import { AuthApiError } from "@/lib/auth";
 import { fetchMyFavoriteSlugs } from "@/lib/reactions";
 import { EffectGrid } from "./EffectGrid";
 import { SiteFooter } from "./SiteFooter";
-import { TopBar } from "./TopBar";
 import styles from "./FavoritesView.module.css";
 
 export function FavoritesView() {
@@ -65,7 +64,6 @@ export function FavoritesView() {
 
   return (
     <div className={styles.page}>
-      <TopBar />
       <main className={`shell ${styles.main}`}>
         <header className={styles.head}>
           <div>

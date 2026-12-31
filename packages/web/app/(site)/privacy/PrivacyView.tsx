@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useLocale } from "@/components/providers/Providers";
-import { TopBar } from "@/components/site/TopBar";
 import { ICP_LICENSE, ICP_LICENSE_URL } from "@/lib/site-info";
 import styles from "./privacy.module.css";
 
@@ -14,7 +13,6 @@ export function PrivacyView() {
 
   return (
     <div className={styles.page}>
-      <TopBar />
       <main className={styles.main}>
         <div className={styles.topline}>
           <span>

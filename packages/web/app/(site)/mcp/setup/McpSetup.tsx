@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import { LikeBurstDemo } from "@/components/effects/LikeBurstDemo";
 import { useLocale } from "@/components/providers/Providers";
 import { SiteFooter } from "@/components/site/SiteFooter";
-import { TopBar } from "@/components/site/TopBar";
 import { BrandMark } from "@/components/ui/BrandMark";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { BURST } from "@/content/effects/like-burst/constants";
@@ -173,7 +172,6 @@ export function McpSetup() {
 
   return (
     <>
-      <TopBar />
       <main className={`shell ${styles.page}`}>
         <header className={styles.intro}>
           <h1>FeelCurve MCP</h1>

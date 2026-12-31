@@ -207,6 +207,16 @@
   background: var(--primary-hover);
 }
 
+.compact {
+  --workbench-selected: #fff;
+  --workbench-chip: #e7e9ed;
+}
+
+:global([data-theme="dark"]) .compact {
+  --workbench-selected: #39393f;
+  --workbench-chip: #25252b;
+}
+
 .compact .cta {
   background: var(--workbench-chip);
   color: var(--ink);

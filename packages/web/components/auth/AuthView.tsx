@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useLocale } from "@/components/providers/Providers";
-import { TopBar } from "@/components/site/TopBar";
 import {
   AuthApiError,
   githubLoginUrl,
@@ -181,7 +180,6 @@ export function AuthView({
 
   return (
     <div className={styles.page}>
-      <TopBar />
       <main className={`shell ${styles.main}`}>
         <header className={styles.head}>
           <div className={styles.topline}>
