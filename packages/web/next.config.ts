@@ -3,6 +3,12 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  turbopack: {
+    resolveAlias: {
+      // 上传工作台只在浏览器编译 ZIP，避免 Client Component SSR 解析 Node 入口。
+      "esbuild-wasm": "esbuild-wasm/lib/browser.js",
+    },
+  },
   allowedDevOrigins: ["127.0.0.1", "localhost"],
   devIndicators: false,
   experimental: {

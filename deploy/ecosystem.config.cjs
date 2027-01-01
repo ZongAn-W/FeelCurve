@@ -18,6 +18,7 @@ module.exports = {
         NODE_ENV: "production",
         NEXT_TELEMETRY_DISABLED: "1",
         FEELCURVE_USAGE_PORT: "3001",
+        CATALOG_API_ORIGIN: "http://127.0.0.1:3001",
       },
     },
   ],
