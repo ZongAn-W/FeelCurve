@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useLocale } from "@/components/providers/Providers";
-import { adminEffects, adminEffectName } from "@/lib/admin-effects";
+import {useAdminEffects} from "../useAdminEffects";
 import { fmtDate, fmtDateTime, fmtNum } from "@/lib/admin-format";
 import { L, LANG_LABELS, SOURCE_LABELS, STACK_LABELS, VARIANT_LABELS, labelFor } from "@/lib/admin-i18n";
 import type { StacksResponse, UsersResponse } from "@/lib/admin-types";
@@ -16,6 +16,7 @@ const STACKS = ["auto", "react", "vanilla", "gsap", "vue"];
 
 export function UsersView() {
   const { locale } = useLocale();
+  const {adminEffects,adminEffectName}=useAdminEffects();
   const filter = useRangeFilter();
   const router = useRouter();
   const pathname = usePathname();

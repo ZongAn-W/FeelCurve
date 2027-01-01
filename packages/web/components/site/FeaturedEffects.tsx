@@ -1,10 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useSyncExternalStore } from "react";
+import { useMemo, useSyncExternalStore, type ComponentProps } from "react";
 import { useLocale } from "@/components/providers/Providers";
-import { featuredModules } from "@/content/effects/featured";
-import { livePromptModules } from "@/content/effects/prompt-modules";
+import dynamic from "next/dynamic";
+import type { EffectModule } from "@/content/effects/types";
+import { Frame } from "./UploadedDemo";
+import { featuredModules as defaults } from "@/content/effects/featured";
+import { useCatalog } from "@/components/providers/CatalogProvider";
 import { EffectGrid } from "./EffectGrid";
 import { MagneticLink } from "./MagneticLink";
 import { useUsageCounts } from "@/lib/prompt-copies";
@@ -21,7 +24,19 @@ function subscribe(onChange: () => void) {
 export function FeaturedEffects() {
   const { t, locale } = useLocale();
   const compact = useSyncExternalStore(subscribe, () => window.matchMedia(phone).matches, () => true);
-  const count = livePromptModules.length;
+  const { featured,modules }=useCatalog();
+  const count = modules.length;
+  const featuredModules = useMemo(()=>(featured??defaults.map(m=>m.spec.slug)).flatMap(slug=>{
+    const item=modules.find(m=>m.spec.slug===slug);
+    if(!item)return [];
+    const id=item.spec.catalog?.packageId;
+    // Only load the full registry for a non-default, built-in pick.
+    const Demo = id?function Package(props:ComponentProps<EffectModule["Demo"]>){
+      return <Frame {...props} slug={slug} id={id!} admin={false}/>;
+    }:defaults.find(m=>m.spec.slug===slug)?.Demo??dynamic<ComponentProps<EffectModule["Demo"]>>(
+      ()=>import("@/content/effects/registry").then(m=>m.getEffectModule(slug)!.Demo));
+    return [{...item,Demo}];
+  }),[modules,featured]);
   const { counts, mcp } = useUsageCounts();
 
   return (

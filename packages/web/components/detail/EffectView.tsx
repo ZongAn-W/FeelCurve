@@ -13,7 +13,7 @@ import styles from "./EffectView.module.css";
 import { WorkbenchDirectory } from "@/components/site/WorkbenchDirectory";
 import { prepareLibraryReturn } from "@/components/site/catalogNavigation";
 import { SiteFooter } from "@/components/site/SiteFooter";
-import { getEffectModule } from "@/content/effects/registry";
+import { useEffects } from "@/components/site/useEffects";
 import {
   defaultParams,
   STACKS,
@@ -51,12 +51,13 @@ const CATEGORY_LABELS: Record<string, { zh: string; en: string }> = {
 type EffectViewProps = {
   slug: string;
   sourceCode: string;
+  license?: string;
   dependencies: SourceDependencies;
   guide: PageGuide | null;
 };
 
 export function EffectView({ slug, ...source }: EffectViewProps) {
-  const module = getEffectModule(slug);
+  const module = useEffects().find(m=>m.spec.slug===slug);
   if (!module) return null;
   return <EffectWorkbench key={slug} module={module} {...source} />;
 }
@@ -73,6 +74,7 @@ function WorkbenchLayout({ slug, children }: { slug: string; children: ReactNode
 function EffectWorkbench({
   module,
   sourceCode,
+  license,
   guide,
   dependencies,
 }: Omit<EffectViewProps, "slug"> & { module: EffectModule }) {
@@ -497,6 +499,7 @@ function EffectWorkbench({
           className={styles.documentation}
           aria-label={locale === "zh" ? "规格与使用说明" : "Specs and guidance"}
         >
+          {license && <details><summary>{locale==="zh"?"许可与源文件":"License and source files"}</summary><pre style={{whiteSpace:"pre-wrap"}}>{license}</pre><button onClick={async()=>{const {downloadPackage}=await import("@/lib/catalog-package");await downloadPackage(spec.slug,spec.catalog!.packageId!)}}>{locale==="zh"?"下载源码包":"Download ZIP"}</button></details>}
           {guide && <GuideNotes guide={guide} spec={spec} stack={stack} variant={variant} />}
 
           <details className={styles.disclosure}>

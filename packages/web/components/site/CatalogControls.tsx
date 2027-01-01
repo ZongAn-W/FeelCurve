@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useId, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import { useLocale } from "@/components/providers/Providers";
-import { liveModules } from "@/content/effects/registry";
+import { useEffects } from "./useEffects";
 import { effectGroups, getEffectGroup } from "@/lib/effect-catalog";
 import { EffectDirectory } from "./EffectDirectory";
 import type { SearchContext } from "./EffectGrid";
@@ -38,15 +38,6 @@ export const catalogCopy = {
     name: "Name",
   },
 } as const;
-
-const groupCounts = Object.fromEntries(
-  effectGroups.map(({ id }) => [
-    id,
-    id === "all"
-      ? liveModules.length
-      : liveModules.filter(({ spec }) => getEffectGroup(spec) === id).length,
-  ]),
-);
 
 const sortOptions = ["recommended", "recent", "uses", "name"] as const;
 type Sort = (typeof sortOptions)[number];
@@ -162,7 +153,7 @@ function SortPicker({ value, labels, onChange }: {
 export type CatalogChanges = Partial<Record<"q" | "category" | "sort", string>>;
 
 export function CatalogControls({ results, searchContext, searchRef, gridRef, update, currentSlug, className }: {
-  results: typeof liveModules;
+  results: ReturnType<typeof useEffects>;
   searchContext: SearchContext;
   searchRef: RefObject<HTMLInputElement | null>;
   gridRef?: RefObject<HTMLDivElement | null>;
@@ -171,6 +162,16 @@ export function CatalogControls({ results, searchContext, searchRef, gridRef, up
   className?: string;
 }) {
   const { locale, t } = useLocale();
+  const liveModules=useEffects();
+  const groupCounts = Object.fromEntries(
+  effectGroups.map(({ id }) => [
+    id,
+    id === "all"
+      ? liveModules.length
+      : liveModules.filter(({ spec }) => getEffectGroup(spec) === id).length,
+  ]),
+);
+
   const content = catalogCopy[locale];
   const { query, group, sort } = searchContext.filters;
   const target = currentSlug ? "workbench-effects" : "effect-results";

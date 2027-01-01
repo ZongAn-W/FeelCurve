@@ -3,6 +3,8 @@ import "./fonts.css";
 import "./globals.css";
 import { Analytics } from "@/components/analytics/Analytics";
 import { PageTracker } from "@/components/analytics/PageTracker";
+import { CatalogProvider } from "@/components/providers/CatalogProvider";
+import { catalogSnapshot } from "@/lib/catalog-server";
 import { Providers } from "@/components/providers/Providers";
 import { SiteTopBar } from "@/components/site/SiteTopBar";
 import { siteVerification } from "@/lib/seo";
@@ -25,7 +27,7 @@ export const metadata: Metadata = {
 
 const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("fc-theme");document.documentElement.dataset.theme=t==="dark"||t==="light"?t:"dark";}catch(e){document.documentElement.dataset.theme="dark";}})();`;
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
@@ -39,11 +41,11 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body>
-        <Providers>
+        <Providers><CatalogProvider value={await catalogSnapshot()}>
           <PageTracker />
           <SiteTopBar />
           {children}
-        </Providers>
+        </CatalogProvider></Providers>
         <Analytics />
       </body>
     </html>

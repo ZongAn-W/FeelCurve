@@ -81,6 +81,27 @@ test("effect ratings, offline page, index, README catalog, and verification tabl
   );
 });
 
+test("offline comparison groups match the four redesign records and keep the former D grades separate", () => {
+  const docs = new URL("../../../docs/", import.meta.url);
+  const page = readFileSync(new URL("effects/effect-product-review.html", docs), "utf8");
+  const { rows } = JSON.parse(page.split('id="data">')[1].split("</script>")[0]) as {
+    rows: { slug: string; previous?: number; previousGrade?: string; series?: string }[];
+  };
+  const comparisons = rows.filter((row) => row.previous != null);
+  const formerD = comparisons.filter((row) => !row.series);
+  assert.equal(formerD.length, 13);
+  assert.ok(formerD.every((row) => row.previousGrade === "D"));
+  const revisions = comparisons.filter((row) => row.series);
+  assert.equal(revisions.length, 32);
+  for (const series of ["motion-rework", "tactile-controls", "image-editing", "time-and-telemetry"]) {
+    const record = readFileSync(new URL(`design/${series}.md`, docs), "utf8");
+    const expected = [...record.matchAll(/^\| `([a-z0-9-]+)` ·/gm)].map((match) => match[1]);
+    const actual = revisions.filter((row) => row.series === series).map((row) => row.slug);
+    assert.equal(expected.length, 8);
+    assert.deepEqual(actual.sort(), expected.sort());
+  }
+});
+
 test("README catalog lists every live effect exactly once under its group", () => {
   const catalog = renderReadmeCatalog();
   assert.ok(catalog.includes(`| 分类 | ${livePromptModules.length} 个可试玩的动效 |`));

@@ -412,3 +412,46 @@ model EffectRecommendation {
   slugs     String
   updatedAt DateTime @updatedAt
 }
+
+// Stable archive numbers include retired slots. Revisions are append-only.
+model CatalogItem {
+  number       Int      @id @default(autoincrement())
+  slug         String   @unique
+  builtin      Boolean  @default(false)
+  status       String   @default("draft")
+  revision     Int      @default(1)
+  published    String?
+  draft        String?
+  custom       Boolean  @default(false)
+  rating       String?
+  ratingRev    Int      @default(0)
+  reviewedAt   DateTime?
+  firstLive    DateTime?
+  updatedAt    DateTime @updatedAt
+}
+
+model CatalogEvent {
+  id        Int      @id @default(autoincrement())
+  slug      String
+  action    String
+  actor     String
+  payload   String
+  batch     String?
+  createdAt DateTime @default(now())
+  @@index([slug, id])
+  @@index([batch])
+}
+
+model CatalogPackage {
+  id        String @id @default(cuid())
+  slug      String
+  digest    String
+  actor     String
+  createdAt DateTime @default(now())
+}
+
+model CatalogLayout {
+  id       Int @id
+  featured String
+  revision Int @default(1)
+}

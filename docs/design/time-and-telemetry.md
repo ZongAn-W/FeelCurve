@@ -1,6 +1,6 @@
 # 第四批动效改版 · 时间与数据
 
-[设计与验收标准](motion-quality.md) · [上一批改版](image-editing.md) · [离线截图版](../effects/effect-product-review.html)
+[设计与验收标准](motion-quality.md) · [上一批改版](image-editing.md) · [离线截图版](../effects/effect-product-review.html) · [本批复评与画面对照](../effects/effect-product-review.html#time-and-telemetry)
 
 在效果库搜索「时间与数据」或 `Time and telemetry`，可在一页操作本批八项。下图每行从左到右分别为改前、新默认画面、操作中途和操作结果。前两列保留相同的视口和裁切范围，后两列包含不同操作以便检查回退和重复输入。
 
@@ -38,4 +38,4 @@
 node packages/web/scripts/verify-xiaxia-4.mjs time-adjuster date-range-picker event-timeline scene-presets period-bars radar-profile storage-quota radar-sweep
 ```
 
-构图和操作反馈参照[清晨方白晓的 DawnUI](https://github.com/csuyincs-creator/dawnui/tree/8fd35e2f2f5aabe669dff3bb50e35258b23e8105)对应演示。配送地图和居室场景使用本地 SVG 绘制。保留原有参数键、评级分数和实测状态，更新双语评语与离线截图。
+构图和操作反馈参照[清晨方白晓的 DawnUI](https://github.com/csuyincs-creator/dawnui/tree/8fd35e2f2f5aabe669dff3bb50e35258b23e8105)对应演示。配送地图和居室场景使用本地 SVG 绘制。改版时保留原有参数键、评级分数和实测状态，更新双语评语与离线截图。

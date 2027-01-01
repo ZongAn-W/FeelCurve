@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { useLocale } from "@/components/providers/Providers";
 import { BrandMark } from "@/components/ui/BrandMark";
-import { livePromptModules } from "@/content/effects/prompt-modules";
+import { useCatalog } from "@/components/providers/CatalogProvider";
 import { effectGroups } from "@/lib/effect-catalog";
 import { setupPath } from "@/lib/mcp/setup";
 import { ICP_LICENSE, ICP_LICENSE_URL, REPO_URL, SITE_NAME } from "@/lib/site-info";
 import styles from "./SiteFooter.module.css";
 
-const copy = {
+const buildCopy = (livePromptModules:{length:number}) => ({
   zh: {
     tagline: `调好动效，复制给 AI。${livePromptModules.length} 个可在线调参的微交互组件与提示词。`,
     columns: {
@@ -44,11 +44,12 @@ const copy = {
     privacy: "Privacy",
     built: "Next.js · Motion · Tailwind CSS",
   },
-} as const;
+} as const);
 
 export function SiteFooter() {
   const { locale, t } = useLocale();
-  const content = copy[locale];
+  const {modules:livePromptModules}=useCatalog();
+  const content = buildCopy(livePromptModules)[locale];
 
   return (
     <footer className={styles.footer}>

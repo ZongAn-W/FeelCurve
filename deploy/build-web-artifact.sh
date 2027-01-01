@@ -57,6 +57,7 @@ mkdir -p "$build_dir" "$prod_dir"
 log 'Copying the worktree into WSL without local dependencies, build output, or secrets.'
 rsync -a --delete \
   --exclude node_modules --exclude .next --exclude .git --exclude output \
+  --exclude /packages/api/catalog-data --exclude /packages/web/public/demo-runtime \
   --exclude .secrets --exclude '.env*' \
   --exclude '*.db' --exclude '*.db-journal' --exclude '*.db-wal' --exclude '*.db-shm' \
   --exclude '*.pem' --exclude '*.key' --exclude '*.pfx' --exclude '*.p12' \
@@ -64,6 +65,7 @@ rsync -a --delete \
   "$project_root"/ "$build_dir"/
 rsync -a --delete \
   --exclude node_modules --exclude .next --exclude .git --exclude output \
+  --exclude /packages/api/catalog-data --exclude /packages/web/public/demo-runtime \
   --exclude .secrets --exclude '.env*' \
   --exclude '*.db' --exclude '*.db-journal' --exclude '*.db-wal' --exclude '*.db-shm' \
   --exclude '*.pem' --exclude '*.key' --exclude '*.pfx' --exclude '*.p12' \
@@ -97,6 +99,8 @@ done
 
 rm -rf -- "$prod_dir/packages/web/.next"
 cp -a -- "$build_dir/packages/web/.next" "$prod_dir/packages/web/.next"
+# The offline compiler and isolated frame are generated during prebuild, outside .next.
+cp -a -- "$build_dir/packages/web/public/demo-runtime" "$prod_dir/packages/web/public/demo-runtime"
 rm -rf -- "$prod_dir/packages/web/.next"/{cache,dev,diagnostics,types,trace,trace-build}
 rm -rf -- "$prod_dir/node_modules/@feelcurve"
 # The production host is glibc Linux; drop optional musl variants to keep the upload small.
@@ -129,7 +133,7 @@ if [[ $ready != 1 ]]; then
   tail -60 "$smoke_log" >&2 || true
   fail 'The packaged Next.js server did not become healthy.'
 fi
-for path in / /admin/growth /admin/mcp; do
+for path in / /admin/growth /admin/mcp /admin/catalog /demo-runtime/react.js /demo-runtime/esbuild.wasm; do
   status=$(curl --silent --output /dev/null --max-time 15 --write-out '%{http_code}' "http://127.0.0.1:$smoke_port$path")
   [[ $status == 200 ]] || { tail -60 "$smoke_log" >&2 || true; fail "Smoke test failed for $path (HTTP $status)."; }
 done

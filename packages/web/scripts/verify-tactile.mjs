@@ -47,11 +47,20 @@ try {
     await wait(150);
     return page.waitForSelector(root + (selector ? " " + selector : ""), { visible: true });
   }
+  // Puppeteer's extra scroll before a click can put a library preview back to sleep.
+  async function clickButton(button) {
+    await page.waitForFunction((node) => {
+      const r = node.getBoundingClientRect();
+      return r.width > 0 && node.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+    }, {}, button);
+    const box = await button.boundingBox();
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  }
   const send = await control("paper-plane-send");
-  await send.click();
+  await clickButton(send);
   await page.waitForFunction((n) => n.innerText.includes("Sent"), {}, send);
   const file = await control("upload-progress");
-  await file.click();
+  await clickButton(file);
   await page.waitForFunction((n) => n.ariaLabel.includes("%"), {}, file);
   await file.press("Escape");
   assert.equal(await file.evaluate((n) => n.ariaLabel), "Start upload");
@@ -65,8 +74,8 @@ try {
   await wait(350);
   assert.equal(await like.$eval("output", (n) => n.value), count);
   const bell = await control("notification-bell");
-  await bell.click();
-  await bell.click();
+  await clickButton(bell);
+  await clickButton(bell);
   assert.equal(await bell.evaluate((n) => n.ariaPressed), "false");
   const dial = await control("magnetic-knob", "");
   await dial.press("End");

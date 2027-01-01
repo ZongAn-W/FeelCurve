@@ -10,7 +10,7 @@ export const runtime = "nodejs";
 const options = {
   legacy: "stateless", maxRequestBodySize: 64 * 1024, logger: {},
 } as const;
-const handler = createMcpHandler(() => createServer(), options);
+import { serverModules } from "@/lib/catalog-server";
 
 function allowed(headers: Headers) {
   const host = headers.get("host");
@@ -38,6 +38,7 @@ async function handle(request: Request) {
     // Only document navigation goes to the guide. SDK requests stay on /mcp.
     response = new Response(null, { status: 307, headers: { Location: setupPath, Vary: "Accept, Sec-Fetch-Mode" } });
   } else {
+    const modules = await serverModules();
     const report = request.method === "POST" && usageReporter(request.headers);
     if (report) {
       const telemetry = telemetryReporter(request.headers);
@@ -49,7 +50,7 @@ async function handle(request: Request) {
       const calls: McpCallRecord[] = [];
       const tracked = createMcpHandler(() => createServer(
         (use, client) => uses.push({ use, client }),
-        (event, client, clientVersion) => calls.push({ event, client, clientVersion }),
+        (event, client, clientVersion) => calls.push({ event, client, clientVersion }), modules,
       ), options);
       response = await tracked.fetch(request);
       const ok = response.ok;
@@ -69,7 +70,7 @@ async function handle(request: Request) {
         }
       });
     } else {
-      response = await handler.fetch(request);
+      response = await createMcpHandler(() => createServer(undefined,undefined,modules),options).fetch(request);
     }
   }
   response.headers.set("Cache-Control", "no-store");

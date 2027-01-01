@@ -1,10 +1,10 @@
 import { notFound } from "next/navigation";
-import { livePromptModules } from "@/content/effects/prompt-modules";
+import { serverModules } from "@/lib/catalog-server";
 import { EffectDetailView } from "@/components/admin/views/EffectDetailView";
 
 export default async function AdminEffectDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const exists = livePromptModules.some(({ spec }) => spec.slug === slug);
+  const exists = (await serverModules()).some(({ spec }) => spec.slug === slug);
   if (!exists) notFound();
   return <EffectDetailView slug={slug} />;
 }

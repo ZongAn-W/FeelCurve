@@ -1,6 +1,6 @@
 # 第三批动效改版 · 影像与调色
 
-[设计与验收标准](motion-quality.md) · [上一批改版](tactile-controls.md) · [离线截图版](../effects/effect-product-review.html)
+[设计与验收标准](motion-quality.md) · [上一批改版](tactile-controls.md) · [离线截图版](../effects/effect-product-review.html) · [本批复评与画面对照](../effects/effect-product-review.html#image-editing)
 
 在效果库搜索「影像与调色」或 `Image-editing tools`，可以在一页操作本批八张卡片。下图从左到右依次为改前、新默认画面、操作细节和操作结果。前两列保留相同的视口和截图范围。后两列选取不同的操作状态，灯箱按比例缩小以便并排查看。
 
@@ -32,6 +32,6 @@
 
 在桌面 Edge 检查中文深色详情页、英文浅色窄屏详情页和触控模拟卡片，逐项切换预设、参数两端值和重置。效果库在 320、390、561、821、1201、1440px 宽度下检查控件边界。原有卡片悬停上移 5px 会改变取色角度和归位坐标，需要精确对位的预览现保留阴影并固定位置。复测色相环和共享元素均通过。
 
-相关脚本为 [选择控件](../../packages/web/scripts/verify-xiaxia.mjs)、[构图与灯箱](../../packages/web/scripts/verify-xiaxia-4.mjs)、[转场](../../packages/web/scripts/verify-expansion.mjs)和[色值单测](../../packages/web/tests/selection-effects.test.ts)。复制测试在浏览器内拦截写入并核对内容。未测手机真机、其他浏览器内核、系统剪贴板权限和外部项目接入。保留原有评级分数和站内实测状态。
+相关脚本为 [选择控件](../../packages/web/scripts/verify-xiaxia.mjs)、[构图与灯箱](../../packages/web/scripts/verify-xiaxia-4.mjs)、[转场](../../packages/web/scripts/verify-expansion.mjs)和[色值单测](../../packages/web/tests/selection-effects.test.ts)。复制测试在浏览器内拦截写入并核对内容。未测手机真机、其他浏览器内核、系统剪贴板权限和外部项目接入。改版时保留了原有评级分数和站内实测状态。
 
 参考[清晨方白晓的 DawnUI](https://github.com/csuyincs-creator/dawnui/tree/8fd35e2f2f5aabe669dff3bb50e35258b23e8105)对应演示的构图、颜色反馈和照片转场。放大镜、色环、混色器和图片对比保留原有交互来源注释。[四幅矢量风景](../../packages/web/components/effects/studio-art.ts)和[取色纹理](../../packages/web/components/effects/ImageMagnifier.tsx)在仓库内绘制，无需远程图像或脚本。

@@ -37,7 +37,7 @@ export type EffectRow = {
 type LegacyCombo = { slug: string; source: string; stack: string; variant: string; lang: string; client: string; raw: number; effective: number };
 
 const EFFECT_SORTS = ["slug", "detailPv", "detailUv", "webRaw", "webEffective", "mcpRaw", "mcpEffective", "totalRaw", "totalEffective", "repeats", "favorites", "likes", "webConversion", "lastUsedAt", "growth"] as const;
-const MAX_SLUG_LIST_LENGTH = Array.from(liveSlugs).join(",").length;
+
 const REPORT_KEYS = ["range", "from", "to", "q", "slugs", "source", "sort", "order"];
 
 function sourceFilter(source: string) {
@@ -217,7 +217,7 @@ export class EffectsService {
     const range = resolveRange(query);
     const source = parseOptionalEnum(query.source, ["all", "web", "mcp"], "source") ?? "all";
     const search = parseOptionalText(query.q, "q", 80)?.toLowerCase();
-    const rawSlugs = parseOptionalText(query.slugs, "slugs", MAX_SLUG_LIST_LENGTH);
+    const rawSlugs = parseOptionalText(query.slugs, "slugs", Array.from(liveSlugs).join(",").length);
     const requested = rawSlugs?.split(",");
     if (requested && (requested.length > liveSlugs.size || requested.some((slug) => !/^[a-z0-9-]{1,80}$/.test(slug)))) {
       throw new BadRequestException("INVALID_SLUGS");

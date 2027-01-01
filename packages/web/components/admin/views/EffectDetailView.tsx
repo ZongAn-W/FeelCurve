@@ -3,7 +3,8 @@
 import { useMemo } from "react";
 import Link from "next/link";
 import { useLocale } from "@/components/providers/Providers";
-import { adminEffectBySlug, adminGroupLabel } from "@/lib/admin-effects";
+import {useAdminEffects} from "../useAdminEffects";
+import { adminGroupLabel } from "@/lib/admin-effects";
 import { effectReportHref } from "@/lib/admin-effect-search";
 import { fmtDateTime, fmtNum } from "@/lib/admin-format";
 import { CLIENT_LABELS, L, labelFor, LANG_LABELS, pick, SOURCE_LABELS, STACK_LABELS, SURFACE_LABELS, VARIANT_LABELS, countryDisplay, type AdminLocale } from "@/lib/admin-i18n";
@@ -21,6 +22,7 @@ function beijingDayOf(iso: string | null): string | null {
 
 export function EffectDetailView({ slug }: { slug: string }) {
   const { locale } = useLocale();
+  const {adminEffectBySlug}=useAdminEffects();
   const filter = useRangeFilter();
   const requestedSource = filter.searchParams.get("source");
   const source = requestedSource === "web" || requestedSource === "mcp" ? requestedSource : "all";

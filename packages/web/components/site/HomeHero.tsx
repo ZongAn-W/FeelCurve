@@ -10,7 +10,7 @@ import {
   type SiteTheme,
 } from "@/components/providers/Providers";
 import { GithubIcon } from "@/components/ui/GithubIcon";
-import { livePromptModules } from "@/content/effects/prompt-modules";
+import { useCatalog } from "@/components/providers/CatalogProvider";
 import type { Locale } from "@/lib/i18n";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { REPO_URL } from "@/lib/site-info";
@@ -18,7 +18,7 @@ import { recordGrowth } from "@/lib/growth";
 import styles from "./HomeHero.module.css";
 
 const HeroWorkbench = dynamic(() => import("./HeroWorkbench").then((mod) => mod.HeroWorkbench));
-const FEATURED = (livePromptModules[0]?.spec.slug ?? "magnetic-button") as string;
+const FEATURED = "magnetic-button";
 
 /** Intrinsic size of every recorded hero demo (see scripts/record-hero-demo.mjs). */
 const DEMO_WIDTH = 1278;
@@ -57,6 +57,7 @@ const copy = {
 } as const;
 
 export function HomeHero() {
+  const canOpen=useCatalog().modules.some(m=>m.spec.slug===FEATURED);
   const { locale, t } = useLocale();
   const content = copy[locale];
   const rotations = t.hero.rotations;
@@ -139,7 +140,7 @@ export function HomeHero() {
                 )}
                 <span className={styles.featureActionLabel}>{content.browse}</span>
               </Link>
-              <Link
+              {canOpen && <Link
                 href={`/effects/${FEATURED}`}
                 className={`${styles.featureAction} ${rotationIndex === 1 ? styles.featureActionActive : ""}`}
                 onClick={() => recordGrowth("cta_click", { target: "open_in_effects", slug: FEATURED })}
@@ -154,7 +155,7 @@ export function HomeHero() {
                   />
                 )}
                 <span className={styles.featureActionLabel}>{content.try}</span>
-              </Link>
+              </Link>}
               <Link
                 href="/mcp/setup"
                 className={`${styles.featureAction} ${rotationIndex === 2 ? styles.featureActionActive : ""}`}
@@ -207,6 +208,7 @@ export function HomeHero() {
 }
 
 export function WorkbenchDemo() {
+  const canOpen=useCatalog().modules.some(m=>m.spec.slug===FEATURED);
   const { locale } = useLocale();
   const { theme } = useTheme();
   const content = copy[locale];
@@ -219,6 +221,7 @@ export function WorkbenchDemo() {
     }
   }, []);
 
+  if(!canOpen)return null;
   return (
     <div className={`shell ${styles.demoSection}`}>
       {recording ? (

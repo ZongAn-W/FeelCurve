@@ -2,8 +2,10 @@
 
 import { useEffect, useMemo, useState, type DragEvent } from "react";
 import { useLocale } from "@/components/providers/Providers";
-import { livePromptModules } from "@/content/effects/prompt-modules";
-import { adminEffectBySlug, adminGroupLabel } from "@/lib/admin-effects";
+
+import { compareRatings } from "../../../../api/src/catalog/ratings";
+import {useAdminEffects} from "../useAdminEffects";
+import { adminGroupLabel } from "@/lib/admin-effects";
 import { AdminApiError, adminFetch } from "@/lib/admin-api";
 import { fmtDateTime, fmtNum } from "@/lib/admin-format";
 import { L, type AdminLocale } from "@/lib/admin-i18n";
@@ -61,6 +63,7 @@ function DragHandleIcon() {
 
 export function RecommendationsView() {
   const { locale } = useLocale();
+  const {adminEffectBySlug,livePromptModules}=useAdminEffects();
   const query = useAdminQuery<RecommendationOrderResponse>("recommendations");
   const [draft, setDraft] = useState<string[]>([]);
   const [baseline, setBaseline] = useState<string[]>([]);
@@ -81,7 +84,7 @@ export function RecommendationsView() {
     setMessage(null);
     setDragSlug(null);
     setOverSlug(null);
-  }, [query.data]);
+  }, [query.data,livePromptModules]);
 
   const dirty = draft.length > 0 && !sameOrder(draft, baseline);
   const normalizedSearch = search.trim().toLowerCase();
@@ -100,7 +103,7 @@ export function RecommendationsView() {
       if (normalizedSearch && !searchable.includes(normalizedSearch)) return [];
       return [{ slug, index, name, group }];
     });
-  }, [draft, locale, normalizedSearch]);
+  }, [draft, locale, normalizedSearch,adminEffectBySlug]);
 
   function updateDraft(next: string[]) {
     setDraft(next);
@@ -245,6 +248,16 @@ export function RecommendationsView() {
         )}
       >
         <div className="fc-btn-row">
+          <button type="button" className="fc-btn" disabled={!!busy} onClick={async()=>{
+            try{
+              const rows=await adminFetch<{slug:string;number:number;result:{grade:string;total:number}|null}[]>("ratings");
+              const active=new Set(draft);
+              const sorted=rows.filter(r=>active.has(r.slug)).sort(compareRatings).map(r=>r.slug);
+              if(sorted.length!==draft.length) throw Error();
+              updateDraft(sorted);setSearch("");
+              setMessage({tone:"ok",text:L(locale,"已按评级预排，保存后才会生效。","Previewing rating order. Save to apply.")});
+            }catch{setMessage({tone:"error",text:L(locale,"无法读取评级，请刷新。","Could not load ratings. Refresh the page.")})}
+          }}>{L(locale,"按评级预排","Preview by rating")}</button>
           <button type="button" className="fc-btn" disabled={busy !== null || (!dirty && !hasCustomOrder)} onClick={() => { void reset(); }}>
             {busy === "reset" ? L(locale, "恢复中…", "Restoring…") : L(locale, "恢复默认", "Restore default")}
           </button>
@@ -333,7 +346,10 @@ export function RecommendationsView() {
                   >
                     <DragHandleIcon />
                   </span>
-                  <span className="fc-reco-no" aria-hidden="true">{item.index + 1}</span>
+                  <button type="button" className="fc-reco-no" onClick={()=>{
+                    const value=Number(prompt(L(locale,"移到第几位？","Move to position"),String(item.index+1)));
+                    if(Number.isInteger(value)&&value>0&&value<=draft.length)move(item.slug,value-1);
+                  }} title={L(locale,"指定位置","Set position")}>{item.index + 1}</button>
                   <span className="fc-reco-main">
                     <span className="fc-reco-name">{item.name}</span>
                     <span className="fc-reco-sub">

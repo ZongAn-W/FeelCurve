@@ -15,6 +15,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/admin", icon: "overview", zh: "数据概览", en: "Overview" },
   { href: "/admin/growth", icon: "growth", zh: "增长分析", en: "Growth" },
   { href: "/admin/effects", icon: "effects", zh: "组件分析", en: "Effects" },
+  { href: "/admin/catalog", icon: "pages", zh: "动效管理", en: "Effect manager" },
   { href: "/admin/recommendations", icon: "sort", zh: "推荐排序", en: "Recommended order" },
   { href: "/admin/usage", icon: "usage", zh: "使用记录", en: "Usage records" },
   { href: "/admin/pages", icon: "pages", zh: "页面分析", en: "Pages" },
@@ -421,7 +422,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
               <button type="button" ref={menuButton} aria-expanded={drawerOpen} aria-controls="admin-menu" className="fc-icon-btn fc-mobile-only" onClick={() => setDrawerOpen(true)} aria-label={L(locale, "打开菜单", "Open menu")}>
                 <Icon name="menu" size={18} />
               </button>
-              {pathname === "/admin/settings" || pathname === "/admin/recommendations" ? <span className="fc-muted">FeelCurve Admin</span> : <RangePicker locale={locale} />}
+              {pathname.startsWith("/admin/catalog") || pathname === "/admin/settings" || pathname === "/admin/recommendations" ? <span className="fc-muted">FeelCurve Admin</span> : <RangePicker locale={locale} />}
             </div>
             <div className="fc-topbar-right">
               <button type="button" className="fc-icon-btn fc-refresh" disabled={refreshing} aria-busy={refreshing} onClick={handleRefresh} aria-label={L(locale, "刷新数据", "Refresh data")} title={L(locale, "刷新数据", "Refresh data")}>

@@ -58,5 +58,13 @@ export const liveSlugs = new Set([
   "curtain-menu", "scissor-reveal", "scroll-refraction",
 ]);
 
+// The deployed API uses one process. Preserve legacy slug handling until the initial import.
+export let catalogActive=false;
+export function installCatalog(slugs:string[]){
+  liveSlugs.clear();
+  slugs.forEach(slug=>liveSlugs.add(slug));
+  catalogActive=true;
+}
+
 export const stacks = ["auto", "react", "vanilla", "gsap", "vue"];
 export const variants = ["full", "compact", "retrofit"];

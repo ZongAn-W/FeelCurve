@@ -30,7 +30,7 @@ test("each live effect has its own search copy in both languages", () => {
   }
 });
 
-test("robots and sitemap lead to the same clean URLs as search and social metadata", () => {
+test("robots and sitemap lead to the same clean URLs as search and social metadata", async () => {
   assert.equal(robots().sitemap, SITE_URL + "/sitemap.xml");
   assert.equal(shareImage.url, SITE_URL + "/opengraph-image");
   const expected = [
@@ -39,7 +39,7 @@ test("robots and sitemap lead to the same clean URLs as search and social metada
     SITE_URL + "/mcp/setup",
     ...liveModules.map(({ spec }) => SITE_URL + "/effects/" + spec.slug),
   ];
-  assert.deepEqual(sitemap().map(({ url }) => url), expected);
+  assert.deepEqual((await sitemap()).map(({ url }) => url), expected);
   assert.equal(new Set(expected).size, pages.length);
   for (const [i, page] of pages.entries()) {
     const meta = pageMetadata(page);
