@@ -9,7 +9,7 @@ type Props = ComponentProps<EffectModule["Demo"]>;
 
 export function withDemo(module: PromptModule, admin = false): EffectModule {
   const { slug, catalog } = module.spec;
-  const id = catalog?.packageId;
+  const id = catalog?.packageId ?? module.spec.previewPackage;
   const Demo = id
     ? function Uploaded(props: Props) {
         return <Frame {...props} slug={slug} id={id} admin={admin} />;

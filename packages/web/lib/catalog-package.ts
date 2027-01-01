@@ -97,7 +97,7 @@ export function editableBytes(bytes: Uint8Array, content: Content) {
   entries["manifest.json"] = strToU8(
     JSON.stringify({ ...info, formatVersion: 2, slug: manifest.slug, content: file, files }, null, 2),
   );
-  entries[file] = strToU8(JSON.stringify({ ...content, packageId: null }, null, 2));
+  entries[file] = strToU8(JSON.stringify({ ...content, packageId: null }, null, content.promptData ? 0 : 2));
   const next = zipSync(entries);
   readArchive(next);
   return next;

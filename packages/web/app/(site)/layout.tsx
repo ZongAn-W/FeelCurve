@@ -4,7 +4,7 @@ import "./globals.css";
 import { Analytics } from "@/components/analytics/Analytics";
 import { PageTracker } from "@/components/analytics/PageTracker";
 import { CatalogProvider } from "@/components/providers/CatalogProvider";
-import { catalogSnapshot } from "@/lib/catalog-server";
+import { listingSnapshot } from "@/lib/catalog-server";
 import { Providers } from "@/components/providers/Providers";
 import { SiteTopBar } from "@/components/site/SiteTopBar";
 import { siteVerification } from "@/lib/seo";
@@ -41,7 +41,7 @@ export default async function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body>
-        <Providers><CatalogProvider value={await catalogSnapshot()}>
+        <Providers><CatalogProvider value={await listingSnapshot()}>
           <PageTracker />
           <SiteTopBar />
           {children}

@@ -841,6 +841,7 @@ function Workspace({ initial }: { initial: Detail }) {
                       mutate((d) => {
                         d.packageId = null;
                         delete d.instructions;
+                        delete d.promptData;
                         d.spec.sourcePath = getEffectModule(slug)!.spec.sourcePath;
                       })
                     }
@@ -889,7 +890,12 @@ function Workspace({ initial }: { initial: Detail }) {
                       { body: upload },
                     );
                     mutate((d) => {
-                      if (syncContent && manifest.content) Object.assign(d, manifest.content);
+                      if (syncContent && manifest.content) {
+                        delete d.promptData;
+                        delete d.instructions;
+                        Object.assign(d,manifest.content);
+                      }
+                      if(!syncContent && !d.packageId && manifest.content?.promptData) d.promptData=manifest.content.promptData;
                       d.packageId = id;
                       d.spec.sourcePath = manifest.source;
                       d.spec.verified = { status: "pending" };

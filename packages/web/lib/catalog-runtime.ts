@@ -1,4 +1,6 @@
 import { livePromptModules, type PromptModule } from "@/content/effects/prompt-modules";
+import type { PortablePrompt } from "../../api/src/catalog/prompt-data";
+import { portablePrompt, portableRows } from "./portable-prompt";
 import { componentPrompt } from "@/content/effects/shared/component-prompt";
 import { fenceFor } from "@/content/effects/shared/prompt";
 import type { EffectSpec, Localized, PromptArgs } from "@/content/effects/types";
@@ -14,21 +16,35 @@ export type Content = {
   seo: SearchCopy;
   templates: Record<string, string>;
   packageId: string | null;
+  promptData?: PortablePrompt;
   instructions?: { geometry: Localized; behavior: Localized[]; avoid: Localized };
 };
 export type Snapshot =
   | { initialized: false }
-  | { initialized: true; featured: string[]; items: { slug: string; content: Content | null }[] };
+  | {
+      initialized: true;
+      featured: string[];
+      items: { slug: string; content: Content | null; previewPackage?: string }[];
+    };
 const builtin = new Map(livePromptModules.map((m) => [m.spec.slug, m]));
 export function moduleFromContent(content: Content): PromptModule {
-  const { spec: raw, templates, packageId, instructions, ...meta } = content;
+  const { spec: raw, templates, packageId, instructions, promptData, ...meta } = content;
   const base = builtin.get(raw.slug);
   const spec: EffectSpec = {
     ...raw,
-    extraRows: packageId ? undefined : base?.spec.extraRows,
+    extraRows: packageId
+      ? promptData
+        ? (params, lang) => portableRows(promptData, params, lang)
+        : undefined
+      : base?.spec.extraRows,
     catalog: { ...meta, packageId },
   };
-  const generate = packageId && instructions ? componentPrompt(spec, instructions) : base?.buildPrompt;
+  const generate =
+    packageId && promptData
+      ? (args: PromptArgs) => portablePrompt(promptData, args)
+      : packageId && instructions
+        ? componentPrompt(spec, instructions)
+        : base?.buildPrompt;
   return {
     spec,
     buildPrompt(args: PromptArgs) {
@@ -100,8 +116,11 @@ export function moduleFromContent(content: Content): PromptModule {
 }
 export function runtimeModules(snapshot: Snapshot): PromptModule[] {
   if (!snapshot.initialized) return livePromptModules;
-  return snapshot.items.flatMap(({ slug, content }) => {
+  return snapshot.items.flatMap(({ slug, content, previewPackage }) => {
     const m = content ? moduleFromContent(content) : builtin.get(slug);
+    if (previewPackage && m) {
+      return [{ ...m, spec: { ...m.spec, previewPackage } }];
+    }
     return m ? [m] : [];
   });
 }

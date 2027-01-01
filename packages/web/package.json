@@ -6,6 +6,8 @@
     "dev": "next dev",
     "predev": "node scripts/build-demo-runtime.mjs",
     "prebuild": "node scripts/build-demo-runtime.mjs && tsx scripts/generate-source-manifest.ts",
+    "catalog:export-packages": "tsx scripts/export-builtins.ts",
+    "catalog:prepare-packages": "tsx scripts/prepare-builtin-packages.ts",
     "catalog:seed": "tsx scripts/seed-catalog.ts",
     "docs:effects": "tsx scripts/generate-effect-docs.ts",
     "docs:effects:check": "tsx scripts/generate-effect-docs.ts --check",
@@ -29,6 +31,8 @@
   },
   "devDependencies": {
     "@modelcontextprotocol/client": "^2.6.0",
+    "@tailwindcss/node": "^4.3.3",
+    "@tailwindcss/oxide": "^4.3.3",
     "@tailwindcss/postcss": "^4.3.3",
     "@types/node": "^22.10.0",
     "@types/react": "^19.2.0",

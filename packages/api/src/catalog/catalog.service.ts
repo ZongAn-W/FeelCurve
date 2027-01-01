@@ -87,6 +87,23 @@ export class CatalogService implements OnModuleInit {
     });
     installCatalog(current.map((row) => row.slug));
   }
+  // The deployment uses a single API process. Keep one immutable representation
+  // and invalidate it on all changes affecting published content or placement.
+  private response?: { body: string; etag: string };
+  async publicResponse() {
+    if (this.response) return this.response;
+    const generation = this.generation;
+    const body = JSON.stringify(await this.publicData());
+    const etag = '"' + createHash("sha256").update(body).digest("hex") + '"';
+    const result = { body, etag };
+    if (generation === this.generation) this.response = result;
+    return result;
+  }
+  private generation = 0;
+  private invalidate() {
+    this.generation++;
+    this.response = undefined;
+  }
   async publicData() {
     if (!(await this.available())) return { initialized: false };
     const [layout, rows, patches] = await this.db.$transaction([
@@ -241,6 +258,7 @@ export class CatalogService implements OnModuleInit {
       },
       { timeout: 20000 },
     );
+    this.invalidate();
     await this.sync();
     return { count: items.length };
   }
@@ -274,6 +292,7 @@ export class CatalogService implements OnModuleInit {
         throw new ConflictException("STALE");
       await event(tx, actor, "*", "featured", order);
     });
+    this.invalidate();
     return this.featured();
   }
   async upload(actor: string, slug: string, body: unknown) {

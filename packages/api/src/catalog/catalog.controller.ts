@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Header, Param, Post, Put, Query, Req, UseGuards } from "@nestjs/common";
+import { Res, Body, Controller, Get, Header, Param, Post, Put, Query, Req, UseGuards } from "@nestjs/common";
 import { CatalogService } from "./catalog.service";
 import { ReviewsService } from "./reviews.service";
 import { AdminGuard } from "../admin/admin.guard";
@@ -67,8 +67,11 @@ export class PublicCatalogController {
   constructor(private catalog: CatalogService) {}
   @Get()
   @Header("Cache-Control", "no-store")
-  data() {
-    return this.catalog.publicData();
+  async data(@Req() req: import("express").Request, @Res() res: import("express").Response) {
+    const { body, etag } = await this.catalog.publicResponse();
+    res.setHeader("ETag", etag);
+    if (req.headers["if-none-match"] === etag) return res.status(304).end();
+    return res.type("json").send(body);
   }
   @Get(":slug/package/:id")
   @Header("Cache-Control", "no-store")

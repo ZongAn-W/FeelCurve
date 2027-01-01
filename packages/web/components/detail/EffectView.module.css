@@ -289,6 +289,9 @@
   border-color: rgba(9, 9, 11, 0.08);
 }
 
+.stage > iframe {
+  min-height: clamp(290px, 32vw, 420px) !important;
+}
 .stage > * {
   max-width: 100%;
   flex-shrink: 0;

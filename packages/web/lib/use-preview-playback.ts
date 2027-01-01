@@ -112,10 +112,12 @@ export function usePreviewPlayback({
   slug,
   playedRef,
   deferDemo = false,
+  recycle = false,
 }: {
   slug: string;
   playedRef: PlayedPreviewSet;
   deferDemo?: boolean;
+  recycle?: boolean;
 }) {
   const ref = useRef<HTMLElement | null>(null);
   const [ready, setReady] = useState(!deferDemo);
@@ -131,7 +133,7 @@ export function usePreviewPlayback({
   const hoverReplayConsumedRef = useRef(false);
 
   useEffect(() => {
-    if (ready) return;
+    if (ready && !recycle) return;
     if (!deferDemo) {
       setReady(true);
       return;
@@ -142,13 +144,20 @@ export function usePreviewPlayback({
       setReady(true);
       return;
     }
+    // A packaged demo owns a browser frame. Release it once the card is well
+    // outside the preload margin, instead of retaining every visited iframe.
+    let pending: ReturnType<typeof setTimeout> | undefined;
     const stop = observePreviewPreload(element, (entry) => {
-      if (!entry.isIntersecting) return;
-      stop();
+      clearTimeout(pending);
+      if (!entry.isIntersecting) {
+        if(recycle&&ready)pending=setTimeout(()=>setReady(false),1200);
+        return;
+      }
+      if(!recycle)stop();
       setReady(true);
     });
-    return stop;
-  }, [deferDemo, ready]);
+    return ()=>{clearTimeout(pending);stop()};
+  }, [deferDemo, ready,recycle]);
 
   useEffect(() => {
     const element = ref.current;
