@@ -97,6 +97,13 @@ async function exercise(slug, root, card) {
         await page.keyboard.press("Space");
         assert.equal(await txt(output), "#9255DC");
         assert.equal(await page.$$eval(root + " [aria-pressed=true]", els => els.length), 1);
+        const pin = root + " [aria-expanded]";
+        await press(pin, "Space");
+        assert.equal(await attr(pin, "aria-expanded"), "false");
+        await press(pin, "Space");
+        assert.equal(await attr(pin, "aria-expanded"), "true");
+        await press(root + " button:last-child", "Enter");
+        await page.waitForFunction(() => window.lastCopy === "#9255DC");
       }
       break;
     case "hue-wheel":
@@ -120,6 +127,10 @@ async function exercise(slug, root, card) {
         await page.keyboard.press("Escape");
         await page.mouse.up();
         assert.equal(await value(), "359");
+        await press(root + " button[aria-label$='°']:last-child", "Space");
+        assert.equal(await value(), "29");
+        await press(button, "Enter");
+        assert.equal(await page.evaluate(() => window.lastCopy), await txt(output));
       }
       break;
     case "rgb-mixer":
@@ -129,6 +140,8 @@ async function exercise(slug, root, card) {
       } else {
         await key(field, "ArrowRight");
         assert.equal(await txt(output), "#6996C8");
+        await press(button, "Enter");
+        assert.equal(await page.evaluate(() => window.lastCopy), "#6996C8");
         for (const input of await page.$$(field)) {
           await input.focus();
           await page.keyboard.press("End");
@@ -148,6 +161,12 @@ async function exercise(slug, root, card) {
       if (card) await tapAt(button, 0.7, 0.5);
       else await key(button, "ArrowRight");
       assert.notEqual(await txt(output), hex);
+      const pixel = await page.$eval(root, (demo) => {
+        const [x, y] = demo.querySelector("button").ariaLabel.match(/\d+/g).map(Number);
+        const rgba = demo.querySelector("canvas").getContext("2d").getImageData(x * 5, y * 3, 1, 1).data;
+        return "#" + [...rgba].slice(0, 3).map(v => v.toString(16).padStart(2, "0")).join("").toUpperCase();
+      });
+      assert.equal(await txt(output), pixel);
       if (!card) {
         const b = await center(button);
         const old = await txt(output);
@@ -255,6 +274,7 @@ async function exercise(slug, root, card) {
       }
       break;
     case "pull-cord-switch": {
+      assert.ok((await center(root + " svg")).width > 0, "Cord must have a visible drawing area");
       const b = await center(button);
       const x = b.x + b.width / 2,
         y = b.y + b.height - 10;

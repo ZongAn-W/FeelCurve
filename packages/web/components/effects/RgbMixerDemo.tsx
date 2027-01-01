@@ -11,9 +11,10 @@ export const RgbMixerDemo: EffectModule["Demo"] = ({ params, locale, compact }) 
     <div
       data-demo="rgb-mixer"
       className="flex w-full items-center justify-center text-ink text-sm select-none"
-      style={{ maxWidth: compact ? 272 : 316 }}
+      style={{ maxWidth: compact ? 272 : 350 }}
     >
       <RgbMixer
+        compact={compact}
         zh={locale === "zh"}
         step={readNumber(params, "step", defaults.step)}
         duration={readNumber(params, "duration", defaults.duration)}

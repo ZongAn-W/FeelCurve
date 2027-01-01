@@ -13,8 +13,8 @@ export const { spec: pixelDissolveSpec, instructions } = interactiveSpec({
     en: "Tap to scatter the image into tiles and tap again to rebuild it",
   },
   description: {
-    zh: "适用于相片切换和海报揭晓。把同一张图分成 12 列 8 行，按格子编号固定扩散方向。",
-    en: "Use this for photo transitions and poster reveals. Split one image into 12 columns and eight rows with a fixed direction per cell.",
+    zh: "适用于相片切换和海报揭晓。沙丘逐格散开，露出夜湖。再次点按可恢复原图。",
+    en: "Use this for photo transitions and poster reveals. Scatter the dunes to reveal a night lake. Tap again to restore the original image.",
   },
   tags: ["dissolve", "mosaic", "photo"],
   params: [
@@ -22,8 +22,8 @@ export const { spec: pixelDissolveSpec, instructions } = interactiveSpec({
     slider("duration", "动画时长", "Duration", "ms", 100, 1200, 20, defaults.duration),
   ],
   geometry: {
-    zh: "把同一张图分成 12 列 8 行，按格子编号固定扩散方向。",
-    en: "Split one image into 12 columns and eight rows with a fixed direction per cell.",
+    zh: "前景分成 12 列 8 行，按格子位置错开扩散。碎片由左上向右下依次完全淡出，露出第二幅图。反向时按相反顺序归位，结束后显示一整张图以消除接缝。",
+    en: "Split the foreground into 12 columns and eight rows. Stagger the scatter from top left to bottom right, fading every tile completely to reveal the second image. Reverse the order to reassemble, then display the full image to remove seams.",
   },
   boundary: {
     zh: "中途反向沿原路径返回，拼合后不留缝隙。",

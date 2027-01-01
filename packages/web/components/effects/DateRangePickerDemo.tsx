@@ -8,9 +8,10 @@ export const DateRangePickerDemo: EffectModule["Demo"] = ({ params, locale, comp
   <div
     data-demo="date-range-picker"
     className="flex w-full justify-center text-sm text-ink"
-    style={{ maxWidth: compact ? 268 : 320 }}
+    style={{ maxWidth: compact ? 268 : 376 }}
   >
     <DateRangePicker
+      compact={compact}
       zh={locale === "zh"}
       radius={readNumber(params, "radius", defaults.radius)}
       duration={readNumber(params, "duration", defaults.duration)}

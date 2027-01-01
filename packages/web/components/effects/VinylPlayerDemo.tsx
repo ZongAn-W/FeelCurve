@@ -6,7 +6,7 @@ export const VinylPlayerDemo: EffectModule["Demo"] = ({ params, locale, compact 
   <div
     data-demo="vinyl-player"
     className="flex w-full justify-center text-ink text-sm"
-    style={{ maxWidth: compact ? 268 : 320 }}
+    style={{ maxWidth: compact ? 268 : 372 }}
   >
     <VinylPlayer
       zh={locale === "zh"}

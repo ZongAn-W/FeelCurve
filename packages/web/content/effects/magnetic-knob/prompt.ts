@@ -3,8 +3,8 @@ import { magneticKnobSpec } from "./spec";
 
 export const buildMagneticKnobPrompt = componentPrompt(magneticKnobSpec, {
   geometry: {
-    zh: "0 到 12 档均分 arc 度，正上方为 0°。相对圆心取 atan2(dx, -dy) 转为角度，相邻角度差归一到 [-180°, 180°)，累加后限制在 ±arc/2。",
-    en: "Space levels 0 through 12 evenly across arc degrees. Measure atan2(dx, -dy) from the center in degrees with zero at the top. Wrap each delta to [-180°, 180°) and clamp the accumulated angle to ±arc/2.",
+    zh: "把 0 至 12 档均分在 arc 度内，用 atan2(dx, -dy) 计算角度。累加相邻指针的最短角差，限制在 ±arc/2。指针连续跟手，刻度、数字和底部 12 段指示灯同步预览最近一档。",
+    en: "Space levels 0 through 12 across arc degrees. Use atan2(dx, -dy), accumulate the shortest angular change, and clamp to ±arc/2. Track the pointer continuously and preview the nearest level on the ticks, number, and 12 lights.",
   },
   behavior: [
     {

@@ -22,8 +22,8 @@ export const { spec: sharedElementTransitionSpec, instructions } = interactiveSp
     slider("duration", "动画时长", "Duration", "ms", 100, 1200, 20, defaults.duration),
   ],
   geometry: {
-    zh: "复用一个图像节点，在左侧方形缩略图与铺满容器的封面之间插值。",
-    en: "Interpolate one image between a square on the left and a full cover.",
+    zh: "从列表打开任意一项，让该行的同一个方形缩略图节点移动并展开为封面。其余行淡出并停用。再次点按或按 Escape 收起，焦点回到原行。",
+    en: "Open any row by moving its own square thumbnail into the cover position. Fade and disable the other rows. Press again or use Escape to collapse the same element back to its row and restore focus.",
   },
   boundary: {
     zh: "收起后缩略图回到原位，不出现第二张图片。",

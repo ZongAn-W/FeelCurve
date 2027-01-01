@@ -8,7 +8,7 @@ export const WaveformSeekDemo: EffectModule["Demo"] = ({ params, locale, compact
   <div
     data-demo="waveform-seek"
     className="flex w-full justify-center text-sm text-ink"
-    style={{ maxWidth: compact ? 268 : 320 }}
+    style={{ maxWidth: compact ? 268 : 374 }}
   >
     <WaveformSeek
       zh={locale === "zh"}

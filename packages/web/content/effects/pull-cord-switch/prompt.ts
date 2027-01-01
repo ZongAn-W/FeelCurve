@@ -2,8 +2,8 @@ import { componentPrompt } from "../shared/component-prompt";
 import { pullCordSwitchSpec } from "./spec";
 export const buildPullCordSwitchPrompt = componentPrompt(pullCordSwitchSpec, {
   geometry: {
-    zh: "灯罩用深绿色，边缘用黄铜色。开灯时灯泡和下方暖光一起亮起。按下时记录起点，将纵向位移除以预览缩放比例，限制在 0–70px。用 transform 拉长绳子并移动把手，达到阈值时把手变色，松手后回弹。松手时位移大于等于 threshold 才翻转灯光。",
-    en: "Use a dark green shade with a brass rim. Light the bulb and the warm beam below it together. Record the press origin. Divide vertical travel by the preview scale and clamp to 0–70px. Transform the cord and handle together, change the handle color at the threshold, and ease back on release. Toggle only when the final displacement reaches threshold.",
+    zh: "灯罩用深绿色，边缘用黄铜色。开灯时灯泡和下方暖光一起亮起。按下时记录起点，将纵向位移除以预览缩放比例，限制在 0–70px。横向位移限制在 ±48px，固定顶端，用二次贝塞尔曲线连接把手。达到阈值时把手亮起，松手后绳端在两倍 duration 内摆回原位。松手时位移大于等于 threshold 才翻转灯光。",
+    en: "Use a dark green shade with a brass rim. Light the bulb and the warm beam below it together. Record the press origin. Divide vertical travel by the preview scale and clamp to 0–70px. Limit sideways travel to ±48px. Fix the top of the cord and draw a quadratic curve to the handle. Highlight the handle at the threshold. Let the cord settle over twice the duration on release. Toggle only when the final displacement reaches threshold.",
   },
   behavior: [
     {

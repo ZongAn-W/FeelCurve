@@ -233,6 +233,10 @@ async function check(page, slug, mobile, card) {
     }
     await drag(mobile ? 52 : 48, 0);
     assert.equal(await torn(), "true");
+    await page.waitForFunction(n => {
+      const stamp = n.querySelector("[role=status]");
+      return stamp?.textContent.trim() && getComputedStyle(stamp).opacity === "1";
+    }, { timeout: 3000 }, el);
     await first.press("Enter");
     assert.equal(await torn(), "false");
     await first.press("Space");

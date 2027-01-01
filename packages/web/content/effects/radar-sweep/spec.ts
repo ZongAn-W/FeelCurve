@@ -13,8 +13,8 @@ export const { spec: radarSweepSpec, instructions } = interactiveSpec({
     en: "Tap to pause the sweep that lights each target as it passes",
   },
   description: {
-    zh: "适用于附近搜索和设备发现。用周期进度计算转角，按目标与光束的角差衰减亮度。",
-    en: "Use this for nearby search and device discovery. Derive rotation from cycle progress and fade each target by angular distance.",
+    zh: "扫过目标时亮点向外扩散。点按暂停并保留方位角，再点一次从原处继续。",
+    en: "Targets pulse as the beam passes. Pause to hold the bearing and press again to resume.",
   },
   tags: ["timer", "scan", "loading"],
   params: [
@@ -22,8 +22,8 @@ export const { spec: radarSweepSpec, instructions } = interactiveSpec({
     slider("period", "循环时长", "Cycle duration", "ms", 1200, 9600, 200, defaults.period),
   ],
   geometry: {
-    zh: "用周期进度计算转角，按目标与光束的角差衰减亮度。",
-    en: "Derive rotation from cycle progress and fade each target by angular distance.",
+    zh: "一圈为 period 毫秒，按相邻帧的时间差累加角度。扫描过后按目标与光束的角差衰减亮度并扩大光圈。暂停和离屏时冻结角度，减少动态效果时每次前进 45°。",
+    en: "Advance by frame delta with period milliseconds per revolution. Fade and expand each echo by angular distance behind the beam. Freeze offscreen or paused. Advance 45° per press with reduced motion.",
   },
   boundary: {
     zh: "每周期旋转 360°，暂停后角度不变。",

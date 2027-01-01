@@ -19,8 +19,8 @@ export const slideToConfirmSpec: EffectSpec = {
   en: "Drag the round knob past distance and release",
 },
   description: {
-  zh: "适合删除或付款等需要明确动作的操作。手柄跟随指针，越过 distance 百分比后锁定一次确认，键盘也能提交。",
-  en: "For deliberate actions such as deletion or payment. The knob tracks the pointer, crossing the distance percentage confirms exactly once, and the keyboard can submit too.",
+  zh: "拖动手柄时，锁环同步显示进度。到达阈值后松手确认，松手前拉回可取消。演示只切换本地状态。",
+  en: "The ring around the lock tracks your drag. Release at or beyond the threshold to confirm, or pull back to cancel. The demo only changes local state.",
 },
   tags: ["button", "slider", "confirm", "drag"],
   params: [

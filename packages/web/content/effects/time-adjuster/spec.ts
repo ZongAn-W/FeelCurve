@@ -13,8 +13,8 @@ export const { spec: timeAdjusterSpec, instructions } = interactiveSpec({
     en: "Tap an arrow to roll hours or minutes independently",
   },
   description: {
-    zh: "适用于闹钟设置和预约时段。小时按 24 循环，分钟以 5 为步长按 60 循环。",
-    en: "Use this for alarm settings and booking times. Wrap hours at 24 and minutes at 60 in steps of five.",
+    zh: "小时和分钟独立调整。点箭头或上下拖动数字，向上增加，向下减少。",
+    en: "Adjust hours and minutes separately. Use the arrows or drag a digit up to increase and down to decrease.",
   },
   tags: ["text", "clock", "minutes"],
   params: [
@@ -22,8 +22,8 @@ export const { spec: timeAdjusterSpec, instructions } = interactiveSpec({
     slider("duration", "动画时长", "Duration", "ms", 100, 1200, 20, defaults.duration),
   ],
   geometry: {
-    zh: "小时按 24 循环，分钟以 5 为步长按 60 循环。",
-    en: "Wrap hours at 24 and minutes at 60 in steps of five.",
+    zh: "小时按 24 循环，分钟每次增减 5，跨过 55 时不进位。上下拖动每 20px 预览一档，松手确认。点箭头时两组数字沿相反方向滚动，行程为 travel 像素。",
+    en: "Wrap hours at 24 and minutes in five-minute steps without carrying. Preview one step per 20px of vertical drag and commit on release. Reverse the digit roll for decrement, with travel in pixels.",
   },
   boundary: {
     zh: "分钟从 55 加到 00 时小时不变。",

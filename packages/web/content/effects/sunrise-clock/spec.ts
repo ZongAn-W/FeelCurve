@@ -22,8 +22,8 @@ export const { spec: sunriseClockSpec, instructions } = interactiveSpec({
     slider("duration", "动画时长", "Duration", "ms", 100, 1200, 20, defaults.duration),
   ],
   geometry: {
-    zh: "把向上位移映射到 6 至 12 时，同时降低天空暗度。",
-    en: "Map upward travel to hours 6 through 12 and brighten the sky.",
+    zh: "从 07:00 开始，每向上移动 travel 像素前进一小时，范围 06:00 至 12:00。太阳沿弧线连续移动，云层、天色和水面倒影同步变化。松手吸附到最近整点，取消时恢复原时间。",
+    en: "Start at 07:00. Advance an hour per travel pixels upward and clamp to 06:00–12:00. Move the sun along an arc and sync the clouds, sky, and reflection. Snap to the nearest hour on release and restore the previous time on cancellation.",
   },
   boundary: {
     zh: "到达 12 点后继续向上不再增加。",

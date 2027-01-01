@@ -8,9 +8,10 @@ export const EventTimelineDemo: EffectModule["Demo"] = ({ params, locale, compac
   <div
     data-demo="event-timeline"
     className="flex w-full justify-center text-sm text-ink"
-    style={{ maxWidth: compact ? 268 : 320 }}
+    style={{ maxWidth: compact ? 268 : 376 }}
   >
     <EventTimeline
+      compact={compact}
       zh={locale === "zh"}
       size={readNumber(params, "size", defaults.size)}
       duration={readNumber(params, "duration", defaults.duration)}

@@ -38,7 +38,7 @@ export const guides: Record<string, EffectGuide> = {
   },
   "date-range-picker": {
     scenarios: [
-      copy("桌面端酒店预订或民宿平台选择入住与退房日期，两个端点自动排序，显示包含首尾的晚数，适合比较不同日期的房价与空房。", "On a desktop hotel or homestay booking flow, pick check-in and check-out dates, sort the endpoints, and show the inclusive night count for comparing rates and availability."),
+      copy("桌面端酒店预订或民宿平台选择入住与退房日期，两个端点自动排序，显示包含首尾的日期天数，另算住宿晚数，适合比较不同日期的房价与空房。", "On a desktop hotel or homestay booking flow, pick check-in and check-out dates, sort the endpoints, and show the inclusive day count separately from nights booked for comparing rates and availability."),
       copy("移动端 H5 SaaS 报表或个人记账应用的日期区间筛选，手指点选起止日期后显示天数，适合导出周报、月报和旅行预算汇总。", "Use it in a mobile H5 SaaS report or personal budgeting filter, selecting start and end dates and showing the inclusive day count for weekly, monthly, or trip summaries."),
       copy("平板端房车租赁门店的预订台，店员点选取车和还车日期，两个端点自动排序并显示含首尾的租期天数，方便当面向顾客解释费用。", "On a tablet at a camper van rental counter, the clerk selects pick-up and return dates and the picker sorts the endpoints and shows the inclusive rental days so costs are easy to explain."),
       copy("桌面端财务软件的报销审核窗口，会计点选费用所属的起止日期，区间按日期自动排序并显示天数，方便核对差旅补贴是否覆盖完整行程。", "In a desktop accounting app's expense review window, an accountant selects the start and end of the expense period and sees the sorted range with its inclusive day count to verify travel allowances."),
@@ -48,7 +48,7 @@ export const guides: Record<string, EffectGuide> = {
     param: "radius",
     tip: copy("把圆角半径从 2px 调到 14px，对比两次操作的变化。", "Compare the same action with corner radius set to 2px and 14px."),
     notes: [
-      copy("将两端排序，天数等于差值加一。", "Sort the endpoints and add one to their difference for an inclusive count."),
+      copy("示例按周一开始排列 1 月 25 日至 2 月 7 日。第一次点按设起点，悬停或用方向键预览，第二次点按按先后排序，分两行绘制选区。Escape 恢复上次选择。", "Show January 25 through February 7 starting on Monday. Pick an anchor, preview with hover or arrow keys, and sort the endpoints on the second press. Draw a band per week. Escape restores the saved range."),
       copy("依次点两个日期，色带连起首尾。", "Pick two dates to connect them with a band."),
     ],
     related: [
@@ -68,7 +68,7 @@ export const guides: Record<string, EffectGuide> = {
     param: "travel",
     tip: copy("把移动距离从 6px 调到 30px，对比两次操作的变化。", "Compare the same action with travel set to 6px and 30px."),
     notes: [
-      copy("小时按 24 循环，分钟以 5 为步长按 60 循环。", "Wrap hours at 24 and minutes at 60 in steps of five."),
+      copy("小时按 24 循环，分钟每次增减 5，跨过 55 时不进位。上下拖动每 20px 预览一档，松手确认。点箭头时两组数字沿相反方向滚动，行程为 travel 像素。", "Wrap hours at 24 and minutes in five-minute steps without carrying. Preview one step per 20px of vertical drag and commit on release. Reverse the digit roll for decrement, with travel in pixels."),
       copy("点按箭头，时分数字分别滚动。", "Tap an arrow to roll hours or minutes independently."),
     ],
     related: [
@@ -228,7 +228,7 @@ export const guides: Record<string, EffectGuide> = {
     param: "height",
     tip: copy("把柱高上限从 42px 调到 80px，对比两次操作的变化。", "Compare the same action with maximum height set to 42px and 80px."),
     notes: [
-      copy("六根柱共用固定上限，合计取当前数组之和。", "Use a fixed maximum for six bars and sum the active series."),
+      copy("以 9 kWh 对应 height 像素。每根柱上方显示用量，下方显示时段。切换周期时重新计算合计并突出峰值。悬停或聚焦可预览，移出后恢复选择。", "Scale 9 kWh to height pixels. Show values above each bar and period labels below. Recompute the sum and highlight the peak on period changes. Preview on hover or focus, then return to the selection."),
       copy("切换周期，柱高和合计一起更新。", "Switch periods to resize the bars and update the total."),
     ],
     related: [
@@ -268,7 +268,7 @@ export const guides: Record<string, EffectGuide> = {
     param: "size",
     tip: copy("把标记直径从 10px 调到 24px，对比两次操作的变化。", "Compare the same action with marker diameter set to 10px and 24px."),
     notes: [
-      copy("横坐标映射 2700 至 6500K，亮度取反向纵坐标。", "Map x to 2700 through 6500K and invert y for brightness."),
+      copy("横向从 2700K 调至 6500K，纵向向上调亮。拖动时标记、十字线、灯泡和读数直接跟手。方向键每次调 1%，回车回到中心。只在键盘调节和取消复位时用 duration 过渡。", "Map horizontal travel to 2700–6500K and upward travel to brightness. Track the pointer directly with the marker, guides, bulb, and values. Use 1% arrow steps and Enter to reset. Apply duration to keyboard changes and cancellation only."),
       copy("在色盘上拖动，横向调色温，纵向调亮度。", "Drag across the pad for warmth and vertically for brightness."),
     ],
     related: [
@@ -348,7 +348,7 @@ export const guides: Record<string, EffectGuide> = {
     param: "thickness",
     tip: copy("把线条粗细从 1px 调到 5px，对比两次操作的变化。", "Compare the same action with line width set to 1px and 5px."),
     notes: [
-      copy("按四项百分比分别计算上右下左的半径。", "Scale the top, right, bottom, and left radii by four percentages."),
+      copy("按采光、湿度、静谧、通风的百分比分别计算上右下左的半径。顶点、填色轮廓与读数条同速变化。用虚线和短刻度标记上一组数值。", "Map light, humidity, quiet, and airflow to the top, right, bottom, and left radii. Animate vertices, the filled profile, and bars in sync. Keep a dashed outline and ticks for the last sample."),
       copy("切换样本，四个顶点沿各自的轴移动。", "Change samples to move four vertices along their axes."),
     ],
     related: [
@@ -368,7 +368,7 @@ export const guides: Record<string, EffectGuide> = {
     param: "height",
     tip: copy("把柱高上限从 42px 调到 80px，对比两次操作的变化。", "Compare the same action with maximum height set to 42px and 80px."),
     notes: [
-      copy("用可见播放时间驱动模拟进度，拖动修改播放起点。", "Drive simulated progress from visible playback time and seek by changing the offset."),
+      copy("用 56 根波形柱和游标显示进度。可见时每 period 毫秒循环一轮。拖动时暂停计时并放大游标附近的波形，松手从新位置继续，取消则恢复。减少动态效果时点按前进 10%。", "Draw 56 bars and a playhead. Loop every period milliseconds while visible. Freeze the clock and magnify nearby bars while seeking. Resume from the selected position or restore it on cancellation. With reduced motion, advance 10% per press."),
       copy("点播放让波形逐段亮起，拖动可跳转。", "Play to light the waveform in sequence or drag to seek."),
     ],
     related: [
@@ -408,7 +408,7 @@ export const guides: Record<string, EffectGuide> = {
     param: "size",
     tip: copy("把标记直径从 10px 调到 24px，对比两次操作的变化。", "Compare the same action with marker diameter set to 10px and 24px."),
     notes: [
-      copy("三个等距节点对应进度 0%、50% 和 100%。", "Map three evenly spaced events to 0%, 50%, and 100%."),
+      copy("三个节点等距，进度分别为 0%、50% 和 100%。配送车与进度线共用缓动，返回时车头掉转，经过 duration 的 62% 后淡入状态。", "Place three stops at 0%, 50%, and 100%. Move the van and progress line with the same easing. Turn the van on reversal and fade in the status after 62% of duration."),
       copy("点时间节点，进度线延伸到对应记录。", "Pick a time to extend the line to that event."),
     ],
     related: [
@@ -478,8 +478,8 @@ export const guides: Record<string, EffectGuide> = {
   },
   "gallery-lightbox": {
     scenarios: [
-      copy("桌面端摄影作品集或建筑案例页的相册灯箱，从缩略图点开后在舞台内切换三张图片，切换时自动清除上一张的缩放，适合展示同一项目的不同角度。", "On a desktop photography portfolio or architecture case page, open a lightbox with three images, switch inside the stage, and reset zoom on each change to show one project from several angles."),
-      copy("移动端 H5 酒店客房或家具商品图册，点按主图打开大图预览，在舞台内切换三张照片时重置缩放，适合在手机上查看房间细节和产品材质。", "Use it for room or furniture galleries in a mobile H5 app, opening a large preview from the main image and resetting zoom as three photos are cycled."),
+      copy("桌面端摄影作品集或建筑案例页的相册灯箱，从缩略图打开灯箱后切换三张图片，切换时自动清除上一张的缩放，适合展示同一项目的不同角度。", "On a desktop photography portfolio or architecture case page, open a lightbox with three images, browse the enlarged views, and reset zoom on each change to show one project from several angles."),
+      copy("移动端 H5 酒店客房或家具商品图册，点按主图打开大图预览，在灯箱中切换照片时重置缩放，适合在手机上查看房间细节和产品材质。", "Use it for room or furniture galleries in a mobile H5 app, opening a large preview from the main image and resetting zoom as three photos are cycled."),
       copy("桌面网页版二手房房源页的室内照片灯箱，购房者点开三张客厅与户型图切换查看，点击图片放大后再换图会自动重置缩放，适合远程看房。", "On a desktop web home listing, a buyer opens a three-photo lightbox of the living room and floor plan, zooms in on one image, and sees zoom reset after switching to the next."),
       copy("珠宝门店的平板展示册，店员点开戒指的三个角度大图，用上一张和下一张按钮切换，换图时缩放自动重置，点按图片可放大查看镶口细节，适合柜台介绍。", "On a tablet presentation book in a jewelry boutique, staff open three angles of a ring, switch with the previous and next buttons while zoom resets each time, and tap the image to enlarge the setting at the counter."),
       copy("汽车展厅的触摸屏车型展示，顾客点开三张车身与内饰照片切换，点按图片放大，换图后自动恢复原始比例，适合试驾前了解车辆细节。", "On a car showroom touchscreen, a visitor opens three exterior and interior photos, taps to zoom, and sees the zoom reset when moving to the next image before a test drive."),
@@ -488,7 +488,7 @@ export const guides: Record<string, EffectGuide> = {
     param: "zoom",
     tip: copy("把放大比例从 120% 调到 200%，对比两次操作的变化。", "Compare the same action with zoom set to 120% and 200%."),
     notes: [
-      copy("在舞台内切换三张图，换图时清除缩放。", "Cycle through three pictures in the stage and reset zoom on navigation."),
+      copy("从叠放的缩略图放大到原生 dialog，点图按 zoom 百分比放大。用左右键或按钮循环切换三幅图，换图时重置缩放。关闭时缩回缩略图并还焦。", "Expand a stack of thumbnails into a native dialog. Tap the image to scale it to zoom percent. Cycle through three images with arrows or buttons, resetting zoom each time. Collapse back to the thumbnail and restore focus on close."),
       copy("点缩略图打开灯箱，切换照片后再点图放大。", "Open a thumbnail, browse the gallery, and tap to zoom."),
     ],
     related: [
@@ -628,7 +628,7 @@ export const guides: Record<string, EffectGuide> = {
     param: "lift",
     tip: copy("把上浮距离从 4px 调到 16px，对比两次操作的变化。", "Compare the same action with lift set to 4px and 16px."),
     notes: [
-      copy("三段按容量比例排布，可用量取总量减去两类用量。", "Size segments proportionally and subtract both used amounts for free space."),
+      copy("总容量 100GB，初始图片 45GB、文稿 25GB。剩余量实时计算。每次调整 5GB，限制在零和剩余容量内。三段同时变宽或变窄，选中段上移 lift 像素。", "Start with 45GB of photos and 25GB of documents out of 100GB. Derive free space, change usage in 5GB steps, and prevent negative values and overflow. Resize segments together and lift the selection by lift pixels."),
       copy("点容量图例，对应色段抬起并显示占用。", "Pick a legend item to lift its segment and show usage."),
     ],
     related: [
@@ -688,7 +688,7 @@ export const guides: Record<string, EffectGuide> = {
     param: "travel",
     tip: copy("把移动距离从 6px 调到 30px，对比两次操作的变化。", "Compare the same action with travel set to 6px and 30px."),
     notes: [
-      copy("整组替换灯和风扇状态，单独修改时清除场景索引。", "Replace light and fan settings together and clear the preset index on a manual edit."),
+      copy("早晨同时打开灯和风扇，夜间同时关闭。手动调整时保留窗景，设备开关独立控制光晕和扇叶，滑块移动 travel 像素。离屏或减少动态效果时停止转动。", "Morning turns both devices on and night turns both off. Keep the sky on manual changes, move each thumb by travel pixels, and control the glow and blades separately. Stop rotation offscreen or with reduced motion."),
       copy("选择场景联动开关，手动修改后显示自定义。", "Choose a scene to change switches together and edit one to customize."),
     ],
     related: [
@@ -708,7 +708,7 @@ export const guides: Record<string, EffectGuide> = {
     param: "thickness",
     tip: copy("把线条粗细从 1px 调到 5px，对比两次操作的变化。", "Compare the same action with line width set to 1px and 5px."),
     notes: [
-      copy("保持画幅高度，网格按三分点或黄金分割点定位。", "Hold height fixed and place guides at thirds or golden sections."),
+      copy("固定原图和画幅高度，从 16:9 切到 1:1 时遮暗框外。三分线和黄金分割线跟随取景框。拖动方框或按左右键移动取景位置，Escape 取消拖动。", "Keep the source and frame height fixed. Dim the area outside the square crop. Position thirds or golden guides within the frame. Drag or use arrow keys to reframe horizontally. Escape cancels a drag."),
       copy("切换画幅和网格，辅助线滑到新的构图位置。", "Switch ratios and grids to slide guides into place."),
     ],
     related: [
@@ -768,7 +768,7 @@ export const guides: Record<string, EffectGuide> = {
     param: "interval",
     tip: copy("把连赞间隔从 80ms 调到 320ms，对比两次操作的变化。", "Compare the same action with repeat interval set to 80ms and 320ms."),
     notes: [
-      copy("按下先加一，之后按 interval 毫秒递增，失焦和取消时停止。", "Increment immediately and every interval milliseconds until blur or cancellation."),
+      copy("按下先加一，每隔 interval 毫秒再加一。主爱心在一个间隔内回弹，每颗小爱心独立上浮 duration 毫秒，松手后让已出现的爱心飞完。", "Increment on press and every interval milliseconds. Finish each pulse within one interval. Let each small heart float independently for duration milliseconds and finish after release."),
       copy("按住爱心连续加赞，松手停在当前数。", "Hold the heart to add likes and release to stop."),
     ],
     related: [
@@ -828,7 +828,7 @@ export const guides: Record<string, EffectGuide> = {
     param: "beam",
     tip: copy("把光束角度从 20° 调到 100°，对比两次操作的变化。", "Compare the same action with beam angle set to 20° and 100°."),
     notes: [
-      copy("用周期进度计算转角，按目标与光束的角差衰减亮度。", "Derive rotation from cycle progress and fade each target by angular distance."),
+      copy("一圈为 period 毫秒，按相邻帧的时间差累加角度。扫描过后按目标与光束的角差衰减亮度并扩大光圈。暂停和离屏时冻结角度，减少动态效果时每次前进 45°。", "Advance by frame delta with period milliseconds per revolution. Fade and expand each echo by angular distance behind the beam. Freeze offscreen or paused. Advance 45° per press with reduced motion."),
       copy("点按暂停扫描，光束经过目标时亮点增强。", "Tap to pause the sweep that lights each target as it passes."),
     ],
     related: [
@@ -898,7 +898,7 @@ export const guides: Record<string, EffectGuide> = {
   },
   "tear-off-ticket": {
     scenarios: [
-      copy("移动端 H5 活动入场或影院取票页面，拖动票根从上往下撕开完成检票或核销，松手保留撕开结果，再次点按可以复原。", "On a mobile H5 event check-in or cinema pickup page, drag the stub down to tear and redeem the ticket; the detached state stays after release and tapping again resets it."),
+      copy("移动端 H5 活动入场或影院取票页面，向右撕下票根，印章落下表示检票完成，松手保留撕开结果，再次点按可以复原。", "On a mobile H5 event check-in or cinema pickup page, pull the stub right to stamp the ticket. Tap again to reset."),
       copy("桌面端优惠券中心或会员权益页的核销演示，用鼠标拖动票根确认使用优惠，适合线下门店展示和活动页面中的防误触确认。", "Use it in a desktop coupon center or membership benefits page, where dragging the stub confirms redemption and gives offline stores and event pages a deliberate action."),
       copy("展会入口的平板核销台，工作人员拖动电子票的票根完成检票，松手后保持撕开状态，再次点按可以复原以便下一位观众。", "At an exhibition entrance tablet check-in desk, staff drag the ticket stub to redeem entry, the detached state stays after release, and a tap resets it for the next visitor."),
       copy("洗车店小程序的次卡核销页，店员拖动票根撕开确认使用一次洗车，撕开后保持状态，再次点按恢复以便核对剩余次数。", "In a car wash mini program pass page, staff drag the stub to redeem one wash, and the torn state stays until a tap resets it to check remaining uses."),
@@ -908,7 +908,7 @@ export const guides: Record<string, EffectGuide> = {
     param: "threshold",
     tip: copy("从 48px 调到 72px，给手指留出更多拉回取消的空间。", "Raise the threshold from 48px to 72px for more room to pull back."),
     notes: [
-      copy("让齿孔沿同一条线咬合，拖动时固定下端。", "Match the perforations and anchor the bottom of the cut."),
+      copy("让齿孔沿同一条线咬合，向右拖动时票根绕左下角偏转。", "Align the perforations and rotate the moving stub around its lower left corner."),
       copy("接入票务系统时，等服务端确认后再显示已检票。", "Wait for the server to confirm admission before marking a ticket as used."),
     ],
     related: [
@@ -1188,7 +1188,7 @@ export const guides: Record<string, EffectGuide> = {
     param: "duration",
     tip: copy("调短时长，连续操作两次，观察过渡能否在下一次操作前结束。", "Shorten the duration and try two quick presses to see whether the transition finishes between them."),
     notes: [
-      copy("把同一张图分成 12 列 8 行，按格子编号固定扩散方向。", "Split one image into 12 columns and eight rows with a fixed direction per cell."),
+      copy("前景分成 12 列 8 行，按格子位置错开扩散。碎片由左上向右下依次完全淡出，露出第二幅图。反向时按相反顺序归位，结束后显示一整张图以消除接缝。", "Split the foreground into 12 columns and eight rows. Stagger the scatter from top left to bottom right, fading every tile completely to reveal the second image. Reverse the order to reassemble, then display the full image to remove seams."),
       copy("把操作绑定在原生按钮上，保留焦点环和空格键操作。", "Use native buttons and preserve focus rings and Space activation."),
     ],
     related: [
@@ -1408,7 +1408,7 @@ export const guides: Record<string, EffectGuide> = {
     param: "duration",
     tip: copy("调短时长，连续操作两次，观察过渡能否在下一次操作前结束。", "Shorten the duration and try two quick presses to see whether the transition finishes between them."),
     notes: [
-      copy("以铃铛顶部为轴，在正负 angle 之间逐次减小摆幅。", "Pivot at the top and decay the swing between positive and negative angle."),
+      copy("铃身从顶部左右摆动，最大摆角为 angle，逐次衰减。铃舌稍后反向摆动，弧线消散后保留金色铃身和红点。关闭时恢复银色。", "Swing the bell from its top with a peak angle of angle degrees. Let the clapper trail in the opposite direction. Fade the arcs and keep the gold bell and red dot until the user switches back to silver."),
       copy("把操作绑定在原生按钮上，保留焦点环和空格键操作。", "Use native buttons and preserve focus rings and Space activation."),
     ],
     related: [
@@ -1428,7 +1428,7 @@ export const guides: Record<string, EffectGuide> = {
     param: "duration",
     tip: copy("调短时长，连续操作两次，观察过渡能否在下一次操作前结束。", "Shorten the duration and try two quick presses to see whether the transition finishes between them."),
     notes: [
-      copy("水平飞行 travel 像素，垂直上移一半距离，淡出后从左侧返回。", "Travel right by travel pixels and up by half that amount, then fade and reenter from the left."),
+      copy("立体纸飞机先向左下蓄力，再向右飞 travel 像素、向上飞一半距离。留一道淡出的尾迹，飞机从左侧归位后显示已发送。飞行期间忽略重复触发。", "Pull the folded plane back, then fly right by travel pixels and up by half that amount. Fade the trail, reenter from the left, and show Sent on landing. Ignore repeat requests in flight."),
       copy("把操作绑定在原生按钮上，保留焦点环和空格键操作。", "Use native buttons and preserve focus rings and Space activation."),
     ],
     related: [
@@ -1473,7 +1473,7 @@ export const guides: Record<string, EffectGuide> = {
     ],
     related: [
       link("notification-bell", "开启提醒时铃铛左右摇动，关闭后提示点消失。", "Turn alerts on to ring the bell and off to remove the dot."),
-      link("star-rating", "划过星星预览分数，点按后星星逐颗亮起。", "Hover to preview a rating and press to light up the stars in order."),
+      link("star-rating", "滑动预览半星分数，松手确认。", "Slide to preview half-star ratings and release to confirm."),
     ],
   },
   "exploded-card": {
@@ -1548,7 +1548,7 @@ export const guides: Record<string, EffectGuide> = {
     param: "duration",
     tip: copy("调短时长，连续操作两次，观察过渡能否在下一次操作前结束。", "Shorten the duration and try two quick presses to see whether the transition finishes between them."),
     notes: [
-      copy("复用一个图像节点，在左侧方形缩略图与铺满容器的封面之间插值。", "Interpolate one image between a square on the left and a full cover."),
+      copy("从列表打开任意一项，让该行的同一个方形缩略图节点移动并展开为封面。其余行淡出并停用。再次点按或按 Escape 收起，焦点回到原行。", "Open any row by moving its own square thumbnail into the cover position. Fade and disable the other rows. Press again or use Escape to collapse the same element back to its row and restore focus."),
       copy("把操作绑定在原生按钮上，保留焦点环和空格键操作。", "Use native buttons and preserve focus rings and Space activation."),
     ],
     related: [
@@ -1772,7 +1772,7 @@ export const guides: Record<string, EffectGuide> = {
       copy("把操作绑定在原生按钮上，保留焦点环和空格键操作。", "Use native buttons and preserve focus rings and Space activation."),
     ],
     related: [
-      link("star-rating", "划过星星预览分数，点按后星星逐颗亮起。", "Hover to preview a rating and press to light up the stars in order."),
+      link("star-rating", "滑动预览半星分数，松手确认。", "Slide to preview half-star ratings and release to confirm."),
       link("raised-tab-bar", "点按底部导航，选中的图标抬起并带动底色移动。", "Select a tab to lift its icon and move the highlight underneath."),
     ],
   },
@@ -1798,17 +1798,17 @@ export const guides: Record<string, EffectGuide> = {
   },
   "star-rating": {
     scenarios: [
-      copy("移动端 H5 外卖、网约车或酒店订单完成后的服务评价，点按第几颗星就点亮到第几颗，并按序号错开填色和缩放，适合快速打分。", "In a mobile H5 food delivery, ride, or hotel review after an order, tapping a star fills through that star with staggered scale and color for quick service ratings."),
-      copy("桌面端在线课程或电商商品评价表单，鼠标移到星级上预览评分，点击后逐颗点亮，适合课程反馈和商品打分。", "Use it for course feedback or product reviews on desktop, previewing the score on hover and filling the stars in sequence after a click."),
-      copy("平板端餐厅桌边结账页的用餐评价，顾客点按第几颗星就点亮到第几颗，星星按序号错开填色和缩放，方便快速打分。", "On a tablet tableside checkout at a restaurant, diners tap a star to fill through that star as the icons scale and color in sequence for a quick meal rating."),
-      copy("机场触摸屏的服务满意度调查，旅客点按星级后逐颗点亮，点按几颗就留下几分，方便旅客留下反馈。", "On an airport touchscreen satisfaction survey, travelers tap a star rating and the stars light up one by one through the chosen score for quick feedback."),
-      copy("嵌入式页面里的线上研讨会反馈表单，参会者在电脑上用鼠标划过星级预览分数，点击后星星依次亮起，适合收集会后反馈。", "In an embedded webinar feedback form, attendees hover over the stars on a computer to preview a score and click to light them up in order for collecting post-event ratings."),
+      copy("外卖订单完成后，顾客横滑预览半星和整星分数，松手提交服务评价。", "After a delivery, customers slide across half-star and full-star ratings and release to confirm."),
+      copy("课程评价表单中，学员悬停预览分数，点击时选中的星星弹起。", "Students preview a course rating on hover and see the selected star bounce on click."),
+      copy("餐厅桌边平板结账时，顾客轻点星星左半边或右半边，给出半星或整星评价。", "On a restaurant checkout tablet, tap the left or right half of a star to give a half or full point."),
+      copy("机场触屏满意度调查中，旅客松手后能核对刚提交的分数。", "Travelers can check the score they just selected on an airport feedback screen."),
+      copy("线上研讨会结束后，参会者用左右键以半星为单位调整评分。", "After a webinar, attendees can adjust their score in half-star steps with the arrow keys."),
     ],
     limit: copy("移出时恢复已确认分数，五颗星都能用键盘选择。", "Restore the committed rating on exit and allow all five choices by keyboard."),
     param: "duration",
     tip: copy("调短时长，连续操作两次，观察过渡能否在下一次操作前结束。", "Shorten the duration and try two quick presses to see whether the transition finishes between them."),
     notes: [
-      copy("按星星序号乘以 stagger 延迟填色和缩放。", "Delay fill and scale by the star index times stagger."),
+      copy("滑动时按半星预览，松手时只让选中的星星弹起。", "Preview half-star steps and pop just the chosen star on release."),
       copy("把操作绑定在原生按钮上，保留焦点环和空格键操作。", "Use native buttons and preserve focus rings and Space activation."),
     ],
     related: [
@@ -2696,7 +2696,7 @@ export const guides: Record<string, EffectGuide> = {
     param: "thickness",
     tip: copy("加宽色环，检查手柄是否仍对准色带中线。", "Widen the ring and check that the handle follows its midpoint."),
     notes: [
-      copy("以正上方为零，顺时针取 atan2(dx, −dy) 的整度数并对 360 取正余数。环宽为 thickness，中心显示 HSL(hue,82%,52%)。", "Start at the top. Round clockwise atan2(dx, −dy) in degrees modulo 360. Set the ring to thickness and show HSL(hue,82%,52%) in the center."),
+      copy("以正上方为零，顺时针取 atan2(dx, −dy) 的整度数并对 360 取正余数。环宽为 thickness，饱和度 82%，亮度 52%。显示可复制的十六进制色号和相差 30° 的两个邻色按钮。", "Measure clockwise from the top with atan2(dx, −dy) in whole degrees modulo 360. Use thickness for ring width, 82% saturation, and 52% lightness. Show a copyable hex value with adjacent hues 30° away on either side."),
       copy("距中心不足 4px 时保留原角度，松手才提交，Escape 撤销预览。", "Keep the original angle within 4px of center. Commit on release and cancel the preview with Escape."),
     ],
     related: [
@@ -2716,7 +2716,7 @@ export const guides: Record<string, EffectGuide> = {
     param: "step",
     tip: copy("把步长设为 1，用方向键逐级比较相邻色值。", "Set the step to 1 to compare adjacent levels with the arrow keys."),
     notes: [
-      copy("红绿蓝各用一个 0–255 的原生范围输入。每个数值转为两位大写十六进制，按 RGB 顺序拼接，色块渐变到目标色。", "Use three native ranges from 0 to 255. Pad uppercase hex pairs, join in RGB order, and fade the swatch to the target."),
+      copy("三个原生滑杆各控制 0 到 255 的一个通道。中央色块和可复制的十六进制色号立即更新，左右两侧按 25% 和 50% 混入白色和黑色。拖动时关闭色阶过渡。", "Use native sliders for the three channels from 0 to 255. Immediately update the center swatch and copyable hex code. Mix in white and black at 25% and 50% on either side. Disable shade transitions while dragging."),
       copy("拖动精确到 1，键盘越界时截断，其他两个通道保持原值。", "Drag in units of one. Clamp keyboard input and preserve the other channels."),
     ],
     related: [
@@ -2736,7 +2736,7 @@ export const guides: Record<string, EffectGuide> = {
     param: "zoom",
     tip: copy("放大倍率越高，镜片里覆盖的原图范围越小。", "Higher magnification shows a smaller region in the lens."),
     notes: [
-      copy("以指针百分比为缩放原点，在半径 38px 的圆内放大 zoom 倍。横向按 sRGB 从 #FFB440 插值到 #5040FF，纵向乘以 1 − y/100 取色。", "Scale by zoom around the pointer percentages inside a 38px radius. Interpolate sRGB from #FFB440 to #5040FF across x and multiply by 1 − y/100."),
+      copy("从同一份 501 × 301 纹理采样和绘制镜片。横纵整数百分比分别乘 5、3 得到像素坐标。以取色点为原点放大 zoom 倍。卡片和详情的镜片半径分别为 38px 和 54px。靠边时镜框留在图内，镜心仍对准取色点。", "Draw both views from the same 501 × 301 texture. Multiply the integer x and y percentages by 5 and 3 to get the pixel coordinates. Magnify by zoom around that sample. Use a 38px radius in cards and 54px in details. Keep the lens inside the frame and center it on the sampled pixel."),
       copy("中心点取整到百分比，松手提交，Escape 或指针取消时还原取色位置。", "Round coordinates to whole percentages. Commit on release and restore the sample on Escape or pointer cancellation."),
     ],
     related: [
@@ -2956,7 +2956,7 @@ export const guides: Record<string, EffectGuide> = {
     param: "size",
     tip: copy("放大手柄，对比触屏下的可见范围。", "Enlarge the handle to check its footprint on touchscreens."),
     notes: [
-      copy("两层图像共用尺寸和位置，底层去色，顶层右侧裁去 100% − 当前百分比。分界线使用同一百分比，圆形手柄直径为 size。", "Align equal image layers. Desaturate the base and clip 100% minus the current percentage from the right of the top layer. Center a size-diameter handle on the divider."),
+      copy("两幅图共用位置和尺寸，底层去色，顶层按百分比裁切。标签靠近分界线时淡出。手柄直径为 size，到达端点时手柄留在图内，分界线仍能到达边缘。", "Align the two layers and desaturate the base. Clip the top layer by percentage and fade labels near the divider. Keep the size-diameter handle inside even when the divider reaches either edge."),
       copy("横拖时允许纵向滚动，松手保留位置，Escape 和指针取消还原分界线。", "Allow vertical scrolling during horizontal drags. Release to keep the position or restore it on Escape or pointer cancellation."),
     ],
     related: [
@@ -3161,7 +3161,7 @@ export const guides: Record<string, EffectGuide> = {
     param: "size",
     tip: copy("拖动圆环尺寸滑块，从最小值调到最大值，检查圆环在 progressMs 内从 0 填到 100%，随后显示对勾并在 successMs 后复原。", "Move the Ring size slider from minimum to maximum and check that the ring fills from 0 to 100% over progressMs, then shows a check and resets after successMs."),
     notes: [
-      copy("圆环边长是 size，描边宽 5px，内部图标随状态变化，完成后对勾在圆环中心缩放出现。", "The ring is size pixels square with a 5px stroke. The inner icon changes by state, and the completion check scales in at its center."),
+      copy("圆环直径为 size，描边宽 5px。上传时照片从下往上恢复亮度，分界线、容量、百分比和圆环共用进度。完成时对勾弹出，按 Escape 或再次点按取消上传。", "Use a ring of diameter size with a 5px stroke. Reveal the photo from the bottom using the same progress as the byte count, percentage, and ring. Pop the check on completion. Escape or another press cancels an active upload."),
       copy("附件按钮需要展示上传中的进度", "an attachment button needs to show upload progress"),
       copy("示例用定时器模拟进度，不发出真实上传请求。", "The demo uses a timer to simulate progress and sends no real upload request."),
     ],
@@ -3371,7 +3371,7 @@ export const guides: Record<string, EffectGuide> = {
     param: "distance",
     tip: copy("拖动确认阈值滑块，从最小值调到最大值，检查手柄停到右端并显示已确认，一次手势只计数一次。", "Move the Confirm threshold slider from minimum to maximum and check that the knob rests at the right end with a confirmed label, counting one submission per gesture."),
     notes: [
-      copy("轨道宽度占舞台，高为 height，手柄直径等于轨道高度减 8px，可移动行程为轨道宽度减手柄直径，阈值按行程百分比计算。", "Fill the stage width with a track height high. The knob is height minus 8px wide, and its travel is track width minus knob width. Apply distance to that travel."),
+      copy("轨道高度为 height，手柄直径为 height 减 8px，两端各留 4px。有效行程为轨道宽度减 height。锁环跟手柄同步，达到 distance 百分比只提示松手，按松手位置确认，拉回则取消。", "Set the track height to height and the knob diameter to height minus 8px. Inset both ends by 4px. Travel equals track width minus height. Sync the lock ring with the knob. Show a release cue at distance percent and commit only if still past the threshold on release."),
       copy("删除项目前需要一次防误触确认", "deleting an item needs a deliberate confirmation"),
       copy("示例确认后只切换本地状态，不执行真实付款或删除。", "The demo switches local state only and performs no real payment or deletion."),
     ],

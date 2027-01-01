@@ -2,8 +2,8 @@ import { componentPrompt } from "../shared/component-prompt";
 import { rgbMixerSpec } from "./spec";
 export const buildRgbMixerPrompt = componentPrompt(rgbMixerSpec, {
   geometry: {
-    zh: "红绿蓝各用一个 0–255 的原生范围输入。每个数值转为两位大写十六进制，按 RGB 顺序拼接，色块渐变到目标色。",
-    en: "Use three native ranges from 0 to 255. Pad uppercase hex pairs, join in RGB order, and fade the swatch to the target.",
+    zh: "三个原生滑杆各控制 0 到 255 的一个通道。中央色块和可复制的十六进制色号立即更新，左右两侧按 25% 和 50% 混入白色和黑色。拖动时关闭色阶过渡。",
+    en: "Use native sliders for the three channels from 0 to 255. Immediately update the center swatch and copyable hex code. Mix in white and black at 25% and 50% on either side. Disable shade transitions while dragging.",
   },
   behavior: [
     {

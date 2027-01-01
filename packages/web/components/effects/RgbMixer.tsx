@@ -3,10 +3,11 @@
 // Interaction inspired by 夏夏的AI灵感 · 三色推子 (MIT).
 // https://github.com/xiaxia-motion/xiaxia-motion-library/blob/103848cea7d7d50855b9c1a82b88c2f981c32f24/source/39-color-rgb.js
 import { useState, type ReactElement } from "react";
+import { ColorCode } from "./ColorCode";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 export function rgbRamp(values: number[], channel: number) {
-  const end = (limit: number) => rgbHex(values.map((v, i) => i === channel ? limit : v));
+  const end = (limit: number) => rgbHex(values.map((v, i) => (i === channel ? limit : v)));
   return `linear-gradient(to right in srgb, ${end(0)}, ${end(255)})`;
 }
 
@@ -20,45 +21,77 @@ export function rgbHex(values: number[]) {
   );
 }
 type Props = {
+  compact?: boolean;
   step: number;
   duration: number;
   zh: boolean;
   value: number[];
   onChange: (rgb: number[]) => void;
 };
-export function RgbMixer({ zh, step, duration, value, onChange }: Props): ReactElement {
+export function RgbMixer({ zh, compact, step, duration, value, onChange }: Props): ReactElement {
   const ms = useReducedMotion() ? 0 : duration;
 
   const [dragging, setDragging] = useState(false);
   const hex = rgbHex(value);
   function change(channel: number, amount: number) {
     const next = Math.max(0, Math.min(255, amount));
-    if (next !== value[channel]) onChange(value.map((v, i) => i === channel ? next : v));
+    if (next !== value[channel]) onChange(value.map((v, i) => (i === channel ? next : v)));
   }
   return (
-    <div className="w-full rounded-3xl border border-line bg-surface p-4 shadow-lg">
+    <div
+      className="w-full rounded-[22px] border border-line bg-surface shadow-lg"
+      style={{ padding: compact ? 12 : 20 }}
+    >
       <div className="mb-2 flex items-center gap-3">
         <div
-          className="h-11 flex-1 rounded-xl border border-line"
-          style={{ backgroundColor: hex, transition: dragging || !ms ? "none" : `background-color ${ms}ms` }}
-        />
-        <output className="font-mono font-semibold">{hex}</output>
+          aria-hidden
+          className="flex flex-1 overflow-hidden rounded-xl"
+          style={{
+            height: compact ? 40 : 72,
+            backgroundColor: hex,
+            boxShadow: "inset 0 0 0 1px #90909044",
+          }}
+        >
+          {[0.5, 0.25, 0, 0, -0.25, -0.5].map((shade, i) => (
+            <span
+              key={i}
+              className="h-full flex-1"
+              style={{
+                transition: dragging || !shade ? "none" : "background-color " + ms + "ms",
+                backgroundColor:
+                  shade === 0
+                    ? hex
+                    : "color-mix(in srgb, " +
+                      hex +
+                      ", " +
+                      (shade > 0 ? "white" : "black") +
+                      " " +
+                      Math.abs(shade) * 100 +
+                      "%)",
+              }}
+            />
+          ))}
+        </div>
+        <ColorCode key={hex} zh={zh} hex={hex} />
       </div>
       <style>{`
         input[type="range"].fc-rgb-channel::-webkit-slider-runnable-track {
-          background: var(--channel-ramp);
-          height: 6px;
+          background: var(--channel-ramp); height: 12px; border-radius: 6px;
         }
-        input[type="range"].fc-rgb-channel::-webkit-slider-thumb { margin-top: -4px; }
-        input[type="range"].fc-rgb-channel::-moz-range-track { background: var(--channel-ramp); height: 6px; }
-        input[type="range"].fc-rgb-channel::-moz-range-progress { background: transparent; }
-        @media (prefers-reduced-motion: reduce) {
-          input[type="range"].fc-rgb-channel::-webkit-slider-thumb { transition: none; transform: none; }
-          input[type="range"].fc-rgb-channel::-moz-range-thumb { transition: none; transform: none; }
+        input[type="range"].fc-rgb-channel::-webkit-slider-thumb {
+          background:var(--mix);width:19px;height:19px;margin-top:-3.5px;border:3px solid white;
+          box-shadow:0 1px 5px #1011228c,0 0 0 1px #40405644;transition:none;
         }
+        input[type="range"].fc-rgb-channel::-moz-range-track { background: var(--channel-ramp); height: 12px; border-radius:6px }
+        input[type="range"].fc-rgb-channel::-moz-range-progress { background: transparent }
+        input[type="range"].fc-rgb-channel::-moz-range-thumb {background:var(--mix);border:3px solid white;box-shadow:0 1px 5px #1011228c}
       `}</style>
       {(zh ? ["红", "绿", "蓝"] : ["Red", "Green", "Blue"]).map((label, i) => (
-        <label key={i} className="flex h-9 items-center gap-2 font-mono text-xs">
+        <label
+          key={i}
+          className="flex items-center gap-2 font-mono text-xs font-semibold"
+          style={{ height: compact ? 36 : 44 }}
+        >
           <span className="w-4">{"RGB"[i]}</span>
           <input
             type="range"
@@ -70,6 +103,7 @@ export function RgbMixer({ zh, step, duration, value, onChange }: Props): ReactE
             className="fc-rgb-channel min-w-0 flex-1 cursor-pointer touch-pan-y focus-visible:outline-2 focus-visible:outline-offset-2"
             style={
               {
+                "--mix": hex,
                 "--accent": ["#e64b56", "#10aa76", "#427aff"][i],
                 "--channel-ramp": rgbRamp(value, i),
                 "--border-strong": "var(--color-surface-3)",

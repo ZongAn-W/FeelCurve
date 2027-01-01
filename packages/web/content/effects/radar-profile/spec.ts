@@ -13,8 +13,8 @@ export const { spec: radarProfileSpec, instructions } = interactiveSpec({
     en: "Change samples to move four vertices along their axes",
   },
   description: {
-    zh: "适用于能力对比和环境测量。按四项百分比分别计算上右下左的半径。",
-    en: "Use this for skill profiles and room measurements. Scale the top, right, bottom, and left radii by four percentages.",
+    zh: "比较三组环境读数。切换样本后，虚线保留上一次的轮廓，便于看出四项变化。",
+    en: "Compare three sets of room readings. A dashed outline keeps the previous profile visible as all four axes change.",
   },
   tags: ["data", "chart", "radar"],
   params: [
@@ -22,8 +22,8 @@ export const { spec: radarProfileSpec, instructions } = interactiveSpec({
     slider("duration", "动画时长", "Duration", "ms", 100, 1200, 20, defaults.duration),
   ],
   geometry: {
-    zh: "按四项百分比分别计算上右下左的半径。",
-    en: "Scale the top, right, bottom, and left radii by four percentages.",
+    zh: "按采光、湿度、静谧、通风的百分比分别计算上右下左的半径。顶点、填色轮廓与读数条同速变化。用虚线和短刻度标记上一组数值。",
+    en: "Map light, humidity, quiet, and airflow to the top, right, bottom, and left radii. Animate vertices, the filled profile, and bars in sync. Keep a dashed outline and ticks for the last sample.",
   },
   boundary: {
     zh: "第 2 组顶部从 80% 缩至 40%。",

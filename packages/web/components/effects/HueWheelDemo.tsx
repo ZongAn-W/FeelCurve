@@ -11,9 +11,10 @@ export const HueWheelDemo: EffectModule["Demo"] = ({ params, locale, compact }) 
     <div
       data-demo="hue-wheel"
       className="flex w-full items-center justify-center text-ink text-sm select-none"
-      style={{ maxWidth: compact ? 272 : 316 }}
+      style={{ maxWidth: compact ? 272 : 380 }}
     >
       <HueWheel
+        compact={compact}
         zh={locale === "zh"}
         thickness={readNumber(params, "thickness", defaults.thickness)}
         duration={readNumber(params, "duration", defaults.duration)}

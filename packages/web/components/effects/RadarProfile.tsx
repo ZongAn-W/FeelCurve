@@ -1,68 +1,150 @@
 "use client";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
-import { row, accent } from "./interaction-tools";
-import { Choices, box, tint } from "./control-parts";
+import { surface, Switcher, tone, ease } from "./motion-controls";
 
+const samples = [
+  [80, 42, 68, 86],
+  [40, 90, 48, 55],
+  [96, 75, 24, 62],
+];
+function contour([a, b, c, d]: number[]) {
+  return `M0 -${a} L${b} 0 L0 ${c} L-${d} 0 Z`;
+}
 export function RadarProfile({
   zh,
   thickness,
   duration,
+  compact,
 }: {
   zh: boolean;
   thickness: number;
   duration: number;
+  compact?: boolean;
 }) {
   const ms = useReducedMotion() ? 0 : duration;
-  const [n, set] = useState(0);
-  const [a, b, c, d] = [
-    [80, 42, 68, 86],
-    [40, 90, 48, 55],
-    [96, 75, 24, 62],
-  ][n];
+  const id = useId();
+  const [[n, previous], select] = useState([0, 0]);
+  const values = samples[n];
+  const ink = tone("#0a7469", "#66eed5");
+  const labels = zh ? ["采光", "湿度", "静谧", "通风"] : ["Light", "Humidity", "Quiet", "Air"];
+  const timing = ms + "ms " + ease;
   return (
-    <div style={box}>
-      <div style={row}>
-        <svg width="112" height="104" viewBox="-56 -52 112 104" aria-hidden>
-          {[16, 32, 48].map((r) => (
+    <div
+      className="flex flex-col gap-2"
+      style={{ ...surface, maxWidth: 376, padding: compact ? 10 : 16 }}
+    >
+      <div className="order-2">
+        <Switcher
+          labels={zh ? ["甲", "乙", "丙"] : ["A", "B", "C"]}
+          current={n}
+          select={(i) => {
+            if (n !== i) select([i, n]);
+          }}
+          ms={ms}
+          color={ink}
+        />
+      </div>
+      <div className="flex items-center justify-between gap-2">
+        <svg
+          className="min-w-0 flex-1 overflow-visible"
+          style={{ maxHeight: compact ? 114 : 188 }}
+          viewBox="-116 -116 232 232"
+          aria-hidden
+        >
+          <defs>
+            <linearGradient id={id} x1="0" x2=".85" y2="1">
+              <stop stopColor="#42e7cd" stopOpacity=".76" />
+              <stop offset="1" stopColor="#3871fd" stopOpacity=".23" />
+            </linearGradient>
+          </defs>
+          {[100, 75, 50, 25].map((r) => (
             <path
               key={r}
-              d={"M0 -" + r + " L" + r + " 0 0 " + r + " -" + r + " 0Z"}
-              fill={tint}
+              d={contour([r, r, r, r])}
               stroke="currentColor"
-              strokeOpacity=".26"
+              strokeOpacity=".22"
+              strokeWidth="1.4"
+              fill="#5ba9d6"
+              fillOpacity=".06"
             />
           ))}
           <path
-            style={{
-              d:
-                'path("M0 ' +
-                -a * 0.48 +
-                " L" +
-                b * 0.48 +
-                " 0 0 " +
-                c * 0.48 +
-                " " +
-                -d * 0.48 +
-                ' 0Z")',
-              transition: "d " + ms + "ms",
-            }}
-            d={"M0 " + -a * 0.48 + " L" + b * 0.48 + " 0 0 " + c * 0.48 + " " + -d * 0.48 + " 0Z"}
-            fill="#8272fc70"
-            stroke={accent}
-            strokeWidth={thickness}
+            d="M-100 0H100M0 -100V100"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeOpacity=".26"
+            strokeDasharray="3 5"
           />
-        </svg>
-        <output style={{ fontSize: 12 }}>
-          {[a, b, c, d].map((v, i) => (
-            <div key={i}>
-              {(zh ? ["采光", "湿度", "静谧", "通风"] : ["Light", "Humidity", "Quiet", "Air"])[i]}{" "}
-              {v}%
-            </div>
+          {previous !== n && (
+            <path
+              d={contour(samples[previous])}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeDasharray="5 5"
+              opacity=".4"
+            />
+          )}
+          <path
+            d={contour(values)}
+            style={{ d: 'path("' + contour(values) + '")', transition: "d " + timing }}
+            fill={`url(#${id})`}
+            stroke={ink}
+            strokeWidth={thickness}
+            vectorEffect="non-scaling-stroke"
+            strokeLinejoin="round"
+          />
+          {values.map((v, i) => (
+            <g key={i} transform={`rotate(${90 * i})`}>
+              <circle
+                r="6.5"
+                fill={ink}
+                stroke="var(--color-surface)"
+                strokeWidth="2.5"
+                style={{ transform: "translateY(-" + v + "px)", transition: "transform " + timing }}
+              />
+            </g>
           ))}
+        </svg>
+        <output className="grid w-[46%] shrink-0 gap-1.5 text-xs tabular-nums">
+          {values.map((v, i) => {
+            const delta = v - samples[previous][i];
+            return (
+              <span key={i} className="grid gap-1">
+                <span className="flex items-center justify-between">
+                  <span className="text-muted">{labels[i]}</span>
+                  <strong>
+                    {!compact && delta !== 0 && (
+                      <span className="mr-2 font-normal text-muted">
+                        {delta > 0 ? "+" : ""}
+                        {delta}
+                      </span>
+                    )}
+                    {v}%
+                  </strong>
+                </span>
+                <span className="relative h-1 overflow-hidden rounded-full bg-surface-3">
+                  <span
+                    className="absolute inset-0 origin-left rounded-full"
+                    style={{
+                      transform: "scaleX(" + v / 100 + ")",
+                      background: ink,
+                      transition: "transform " + timing,
+                    }}
+                  />
+                  {delta !== 0 && (
+                    <span
+                      className="absolute inset-y-0 w-0.5 bg-current"
+                      style={{ left: samples[previous][i] + "%" }}
+                    />
+                  )}
+                </span>
+              </span>
+            );
+          })}
         </output>
       </div>
-      <Choices labels={zh ? ["甲", "乙", "丙"] : ["A", "B", "C"]} value={n} change={set} ms={ms} />
     </div>
   );
 }

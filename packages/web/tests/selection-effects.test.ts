@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { countCharacters } from "../components/effects/CharacterCounter";
 import { edgeVector } from "../components/effects/DirectionalReveal";
-import { hueAt } from "../components/effects/HueWheel";
+import { hueAt, hueHex } from "../components/effects/HueWheel";
 import { sampleColor, samplePoint } from "../components/effects/ImageMagnifier";
 import { monthDays } from "../components/effects/MonthPicker";
 import { rgbHex, rgbRamp } from "../components/effects/RgbMixer";
@@ -26,6 +26,13 @@ test("the RGB swatch and magnifier preserve channel order and round once", () =>
   assert.equal(sampleColor({ x: 100, y: 0 }), "#5040FF");
   assert.equal(sampleColor({ x: 50, y: 50 }), "#543D50");
   assert.equal(sampleColor({ x: 100, y: 100 }), "#000000");
+});
+
+test("wheel swatches match the fixed HSL saturation and lightness across the seam", () => {
+  assert.equal(hueHex(0), "#E92020");
+  assert.equal(hueHex(210), "#2085E9");
+  assert.equal(hueHex(360), hueHex(0));
+  assert.equal(hueHex(-30), hueHex(330));
 });
 
 test("RGB tracks vary only the selected channel across the entire sRGB range", () => {

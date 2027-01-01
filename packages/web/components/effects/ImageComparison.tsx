@@ -51,14 +51,14 @@ export function ImageComparison({ zh, size, duration, image, onChange }: Props) 
             End: 100,
           } as Record<string, number>
         )[e.key];
-        if (next != null) {
+        if (typeof next === "number") {
           e.preventDefault();
           drag.cancel();
           set(Math.max(0, Math.min(100, next)));
           onChange?.(Math.max(0, Math.min(100, next)));
         }
       }}
-      className="relative h-44 w-full touch-pan-y cursor-ew-resize overflow-hidden rounded-2xl shadow-lg"
+      className="relative aspect-[8/5] w-full touch-pan-y cursor-ew-resize overflow-hidden rounded-[20px] shadow-lg outline-offset-4 select-none focus-visible:outline-2"
     >
       <div className="absolute inset-0" style={{ background: image, filter: "grayscale(1)" }} />
       <div
@@ -69,18 +69,48 @@ export function ImageComparison({ zh, size, duration, image, onChange }: Props) 
           transition: "clip-path " + speed + "ms",
         }}
       />
-      <div
-        className="absolute inset-y-0 grid w-0.5 -translate-x-1/2 place-content-center bg-white"
-        style={{ left: at, transition: "left " + speed + "ms" }}
+      <span
+        className="absolute top-3 left-3 rounded-full bg-black/60 px-2.5 py-1 text-xs font-medium text-white"
+        style={{ opacity: drag.current > 32 ? 1 : 0, transition: "opacity " + Math.min(ms, 120) + "ms" }}
       >
-        <div
-          className="grid place-content-center rounded-full bg-white text-lg text-slate-900 shadow-md"
-          style={{ width: size, height: size }}
+        {zh ? "原图" : "Original"}
+      </span>
+      <span
+        className="absolute top-3 right-3 rounded-full bg-black/60 px-2.5 py-1 text-xs font-medium text-white"
+        style={{ opacity: drag.current < 68 ? 1 : 0, transition: "opacity " + Math.min(ms, 120) + "ms" }}
+      >
+        {zh ? "黑白" : "B&W"}
+      </span>
+      <span
+        className="absolute inset-y-0 w-0.5 -translate-x-1/2 bg-white shadow-md"
+        style={{ left: at, transition: "left " + speed + "ms" }}
+      />
+      <span
+        className="absolute top-1/2 grid -translate-1/2 place-items-center rounded-full bg-white text-slate-900"
+        style={{
+          width: size,
+          height: size,
+          left: `clamp(${size / 2 + 3}px,${at},100% - ${size / 2 + 3}px)`,
+          transition: "left " + speed + "ms",
+          boxShadow: "0 2px 10px #07102060,inset 0 -2px 3px #74819445",
+        }}
+      >
+        <svg
+          width="65%"
+          viewBox="0 0 26 20"
+          fill="none"
+          stroke="currentColor"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth="2.3"
         >
-          ↔
-        </div>
-      </div>
-      <output className="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-slate-900/80 px-2 font-mono text-xs text-white">
+          <path d="m9 5-5 5 5 5m8-10 5 5-5 5" />
+        </svg>
+      </span>
+      <output
+        className="absolute bottom-2 -translate-x-1/2 rounded-lg bg-slate-950/75 px-2 py-0.5 font-mono text-xs text-white"
+        style={{ left: `clamp(32px,${at},100% - 32px)`, transition: "left " + speed + "ms" }}
+      >
         {at}
       </output>
     </div>

@@ -3,8 +3,8 @@ import { uploadProgressSpec } from "./spec";
 
 export const buildUploadProgressPrompt = componentPrompt(uploadProgressSpec, {
   geometry: {
-    zh: "圆环边长是 size，描边宽 5px，内部图标随状态变化，完成后对勾在圆环中心缩放出现。",
-    en: "The ring is size pixels square with a 5px stroke. The inner icon changes by state, and the completion check scales in at its center.",
+    zh: "圆环直径为 size，描边宽 5px。上传时照片从下往上恢复亮度，分界线、容量、百分比和圆环共用进度。完成时对勾弹出，按 Escape 或再次点按取消上传。",
+    en: "Use a ring of diameter size with a 5px stroke. Reveal the photo from the bottom using the same progress as the byte count, percentage, and ring. Pop the check on completion. Escape or another press cancels an active upload.",
   },
   behavior: [
     {
@@ -16,8 +16,8 @@ export const buildUploadProgressPrompt = componentPrompt(uploadProgressSpec, {
       en: "Start or cancel with Enter and Space, and update the accessible status with progress.",
     },
     {
-      zh: "根据上面的参数设置缓动时长与位移幅度。开启减少动态效果时跳过动画，直接显示结果。",
-      en: "Use the parameters above for timing and travel. Skip motion for reduced motion and show the result immediately.",
+      zh: "减少动态效果时保留进度更新，跳过照片位移和对勾回弹。",
+      en: "With reduced motion, keep progress updates but skip photo movement and check animation.",
     },
   ],
   avoid: {

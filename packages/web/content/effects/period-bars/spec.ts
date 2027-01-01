@@ -13,8 +13,8 @@ export const { spec: periodBarsSpec, instructions } = interactiveSpec({
     en: "Switch periods to resize the bars and update the total",
   },
   description: {
-    zh: "适用于访问统计和能耗汇总。六根柱共用固定上限，合计取当前数组之和。",
-    en: "Use this for visit reports and energy totals. Use a fixed maximum for six bars and sum the active series.",
+    zh: "按日、周或月比较六段用电量，点按柱子可保留高亮。",
+    en: "Compare six days, weeks, or months of energy use. Select a bar to keep it highlighted.",
   },
   tags: ["data", "chart", "period"],
   params: [
@@ -22,8 +22,8 @@ export const { spec: periodBarsSpec, instructions } = interactiveSpec({
     slider("duration", "动画时长", "Duration", "ms", 100, 1200, 20, defaults.duration),
   ],
   geometry: {
-    zh: "六根柱共用固定上限，合计取当前数组之和。",
-    en: "Use a fixed maximum for six bars and sum the active series.",
+    zh: "以 9 kWh 对应 height 像素。每根柱上方显示用量，下方显示时段。切换周期时重新计算合计并突出峰值。悬停或聚焦可预览，移出后恢复选择。",
+    en: "Scale 9 kWh to height pixels. Show values above each bar and period labels below. Recompute the sum and highlight the peak on period changes. Preview on hover or focus, then return to the selection.",
   },
   boundary: { zh: "切回第 1 组恢复原先的 21。", en: "Returning to the first series restores 21." },
 });

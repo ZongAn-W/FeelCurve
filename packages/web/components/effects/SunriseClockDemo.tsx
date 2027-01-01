@@ -8,7 +8,7 @@ export const SunriseClockDemo: EffectModule["Demo"] = ({ params, locale, compact
   <div
     data-demo="sunrise-clock"
     className="flex w-full justify-center text-sm text-ink"
-    style={{ maxWidth: compact ? 268 : 320 }}
+    style={{ maxWidth: compact ? 268 : 395 }}
   >
     <SunriseClock
       zh={locale === "zh"}

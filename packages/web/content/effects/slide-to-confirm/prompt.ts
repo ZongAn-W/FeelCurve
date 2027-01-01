@@ -3,8 +3,8 @@ import { slideToConfirmSpec } from "./spec";
 
 export const buildSlideToConfirmPrompt = componentPrompt(slideToConfirmSpec, {
   geometry: {
-    zh: "轨道宽度占舞台，高为 height，手柄直径等于轨道高度减 8px，可移动行程为轨道宽度减手柄直径，阈值按行程百分比计算。",
-    en: "Fill the stage width with a track height high. The knob is height minus 8px wide, and its travel is track width minus knob width. Apply distance to that travel.",
+    zh: "轨道高度为 height，手柄直径为 height 减 8px，两端各留 4px。有效行程为轨道宽度减 height。锁环跟手柄同步，达到 distance 百分比只提示松手，按松手位置确认，拉回则取消。",
+    en: "Set the track height to height and the knob diameter to height minus 8px. Inset both ends by 4px. Travel equals track width minus height. Sync the lock ring with the knob. Show a release cue at distance percent and commit only if still past the threshold on release.",
   },
   behavior: [
     {
@@ -16,8 +16,8 @@ export const buildSlideToConfirmPrompt = componentPrompt(slideToConfirmSpec, {
       en: "Focus the knob and press End or Right to confirm, Home to reset, keeping aria-valuenow in sync.",
     },
     {
-      zh: "根据上面的参数设置缓动时长与位移幅度。开启减少动态效果时跳过动画，直接显示结果。",
-      en: "Use the parameters above for timing and travel. Skip motion for reduced motion and show the result immediately.",
+      zh: "减少动态效果时关闭回弹和开锁过渡，保留位置与确认提示。",
+      en: "With reduced motion, skip snap and unlock animations but preserve position and confirmation.",
     },
   ],
   avoid: {

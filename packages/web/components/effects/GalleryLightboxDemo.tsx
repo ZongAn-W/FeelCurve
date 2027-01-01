@@ -8,7 +8,7 @@ export const GalleryLightboxDemo: EffectModule["Demo"] = ({ params, locale, comp
   <div
     data-demo="gallery-lightbox"
     className="flex w-full justify-center text-sm text-ink"
-    style={{ maxWidth: compact ? 268 : 320 }}
+    style={{ maxWidth: compact ? 268 : 372 }}
   >
     <GalleryLightbox
       zh={locale === "zh"}

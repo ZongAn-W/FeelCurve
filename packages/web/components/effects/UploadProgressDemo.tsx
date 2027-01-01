@@ -8,7 +8,7 @@ export const UploadProgressDemo: EffectModule["Demo"] = ({ params, locale, compa
   <div
     data-demo="upload-progress"
     className="flex w-full justify-center text-ink text-sm"
-    style={{ maxWidth: compact ? 272 : 316 }}
+    style={{ maxWidth: compact ? 272 : 356 }}
   >
     <UploadProgress
       zh={locale === "zh"}

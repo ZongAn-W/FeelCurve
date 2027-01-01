@@ -8,13 +8,13 @@ export const SlideToConfirmDemo: EffectModule["Demo"] = ({ params, locale, compa
   <div
     data-demo="slide-to-confirm"
     className="flex w-full justify-center text-ink text-sm"
-    style={{ maxWidth: compact ? 272 : 316 }}
+    style={{ maxWidth: compact ? 272 : 362 }}
   >
     <SlideToConfirm
       zh={locale === "zh"}
       distance={readNumber(params, "distance", defaults.distance)}
-        springMs={readNumber(params, "springMs", defaults.springMs)}
-        height={readNumber(params, "height", defaults.height)}
+      springMs={readNumber(params, "springMs", defaults.springMs)}
+      height={readNumber(params, "height", defaults.height)}
     />
   </div>
 );

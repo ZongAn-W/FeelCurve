@@ -144,10 +144,26 @@ async function exercise(page, slug, card) {
       await tap(2);
       await match(/5/);
       assert.equal((await demo.$$("[aria-pressed=true]")).length, 5);
+      await tap(8);
+      await tap(5);
+      await match(/^4/);
+      assert.equal((await demo.$$("[aria-pressed=true]")).length, 4);
+      await tap(13);
+      await page.keyboard.press("ArrowUp");
+      await match(/^8/);
+      await page.keyboard.press("Escape");
+      await match(/^4/);
       break;
     case "time-adjuster":
       await tap(2);
       await match(/07 00/);
+      await tap(3);
+      await match(/07 55/);
+      await (await demo.$("[role=spinbutton]")).focus();
+      await page.keyboard.press("End");
+      await match(/23 55/);
+      await page.keyboard.press("ArrowUp");
+      await match(/00 55/);
       break;
     case "file-dropzone":
       await tap();
@@ -199,6 +215,11 @@ async function exercise(page, slug, card) {
     case "period-bars":
       await tap(1);
       await match(/28/);
+      assert.match(await content(), /W6/);
+      await tap(2);
+      await match(/36/);
+      await tap(5);
+      await pressed(5);
       await tap();
       await match(/21/);
       break;
@@ -257,6 +278,9 @@ async function exercise(page, slug, card) {
       await match(/80%/);
       await tap(1);
       await match(/40%/);
+      await tap(2);
+      await match(/96%/);
+      assert.ok(await demo.$("svg path[stroke-dasharray]"));
       break;
     case "waveform-seek":
       await page.bringToFront();
@@ -321,11 +345,16 @@ async function exercise(page, slug, card) {
     }
     case "gallery-lightbox":
       await tap();
+      await page.waitForSelector(root + " dialog[open]");
+      await tap();
+      await pressed();
       await tap(1);
+      assert.equal(await (await button()).evaluate(n => n.ariaPressed), "false");
       await match(/^3/);
       await tap(2);
       await match(/^1/);
       await page.keyboard.press("Escape");
+      await page.waitForFunction(s => document.querySelector(s + " [aria-haspopup=dialog]") === document.activeElement, {}, root);
       assert.equal((await demo.$$("button")).length, 1);
       break;
     case "rating-distribution":
@@ -375,6 +404,15 @@ async function exercise(page, slug, card) {
     case "storage-quota":
       await tap(2);
       await match(/30GB/);
+      assert.ok(await (await button(4)).evaluate(n => n.disabled));
+      await tap(0);
+      for (let i = 0; i < 6; i++) await tap(4);
+      await match(/75GB/);
+      assert.ok(await (await button(4)).evaluate(n => n.disabled));
+      await tap(2);
+      await match(/\D0GB/);
+      await tap(5);
+      await match(/45GB/);
       break;
     case "highlight-search":
       await type(".");
@@ -390,6 +428,7 @@ async function exercise(page, slug, card) {
       break;
     case "scene-presets":
       await tap(1);
+      assert.equal(await demo.$eval("svg g[style*='animation-name']", n => n.style.animationPlayState), "paused");
       await tap(2);
       await match(/自定义|Custom/);
       await tap(1);
@@ -399,6 +438,8 @@ async function exercise(page, slug, card) {
       await tap();
       await tap(1);
       assert.match(await content(), /1:1.*(黄金|Golden)/);
+      await (await demo.$("[role=slider]")).press("End");
+      await page.waitForSelector(root + " [aria-valuenow='100']");
       break;
     case "edge-dock":
       await drag(150, 0, true);

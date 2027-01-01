@@ -22,8 +22,8 @@ export const { spec: lightPadSpec, instructions } = interactiveSpec({
     slider("duration", "动画时长", "Duration", "ms", 100, 1200, 20, defaults.duration),
   ],
   geometry: {
-    zh: "横坐标映射 2700 至 6500K，亮度取反向纵坐标。",
-    en: "Map x to 2700 through 6500K and invert y for brightness.",
+    zh: "横向从 2700K 调至 6500K，纵向向上调亮。拖动时标记、十字线、灯泡和读数直接跟手。方向键每次调 1%，回车回到中心。只在键盘调节和取消复位时用 duration 过渡。",
+    en: "Map horizontal travel to 2700–6500K and upward travel to brightness. Track the pointer directly with the marker, guides, bulb, and values. Use 1% arrow steps and Enter to reset. Apply duration to keyboard changes and cancellation only.",
   },
   boundary: {
     zh: "中心显示 4600K 和 50%，取消后回到拖前值。",
