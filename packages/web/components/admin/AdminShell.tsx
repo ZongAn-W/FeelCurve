@@ -15,6 +15,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/admin", icon: "overview", zh: "数据概览", en: "Overview" },
   { href: "/admin/growth", icon: "growth", zh: "增长分析", en: "Growth" },
   { href: "/admin/effects", icon: "effects", zh: "组件分析", en: "Effects" },
+  { href: "/admin/recommendations", icon: "sort", zh: "推荐排序", en: "Recommended order" },
   { href: "/admin/usage", icon: "usage", zh: "使用记录", en: "Usage records" },
   { href: "/admin/pages", icon: "pages", zh: "页面分析", en: "Pages" },
   { href: "/admin/regions", icon: "regions", zh: "地域分析", en: "Regions" },
@@ -24,7 +25,7 @@ const NAV_ITEMS: NavItem[] = [
 ];
 
 type IconName =
-  | "overview" | "growth" | "effects" | "usage" | "pages" | "regions" | "mcp" | "users" | "settings"
+  | "overview" | "growth" | "effects" | "sort" | "usage" | "pages" | "regions" | "mcp" | "users" | "settings"
   | "external" | "menu" | "collapse" | "expand" | "sun" | "moon" | "refresh" | "logout" | "lock" | "calendar" | "download";
 
 export function Icon({ name, size = 16 }: { name: IconName; size?: number }) {
@@ -32,6 +33,7 @@ export function Icon({ name, size = 16 }: { name: IconName; size?: number }) {
     overview: <><rect x="3.5" y="3.5" width="7" height="7" rx="1.2" /><rect x="13.5" y="3.5" width="7" height="7" rx="1.2" /><rect x="3.5" y="13.5" width="7" height="7" rx="1.2" /><rect x="13.5" y="13.5" width="7" height="7" rx="1.2" /></>,
     growth: <><path d="M4 19V5M4 19h16" /><path d="M7.5 15l3.5-4 3 2.5 4.5-6" /><path d="M15.5 7.5H18.5V10.5" /></>,
     effects: <><path d="M4 7h10M4 12h16M4 17h7" /><circle cx="18" cy="7" r="2" /><circle cx="14" cy="17" r="2" /></>,
+    sort: <><path d="M8 6h12M8 12h8M8 18h5" /><path d="M4 5v14M2 8l2-3 2 3M2 16l2 3 2-3" /></>,
     usage: <><path d="M4 6h16M4 12h16M4 18h16" /><path d="M8 4v4M15 10v4M10 16v4" /></>,
     pages: <><path d="M6 3.5h8l4 4v13H6z" /><path d="M14 3.5v4h4M9 12h6M9 16h6" /></>,
     regions: <><circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17M12 3.5c2.5 2.4 3.8 5.3 3.8 8.5s-1.3 6.1-3.8 8.5c-2.5-2.4-3.8-5.3-3.8-8.5S9.5 5.9 12 3.5z" /></>,
@@ -419,7 +421,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
               <button type="button" ref={menuButton} aria-expanded={drawerOpen} aria-controls="admin-menu" className="fc-icon-btn fc-mobile-only" onClick={() => setDrawerOpen(true)} aria-label={L(locale, "打开菜单", "Open menu")}>
                 <Icon name="menu" size={18} />
               </button>
-              {pathname === "/admin/settings" ? <span className="fc-muted">FeelCurve Admin</span> : <RangePicker locale={locale} />}
+              {pathname === "/admin/settings" || pathname === "/admin/recommendations" ? <span className="fc-muted">FeelCurve Admin</span> : <RangePicker locale={locale} />}
             </div>
             <div className="fc-topbar-right">
               <button type="button" className="fc-icon-btn fc-refresh" disabled={refreshing} aria-busy={refreshing} onClick={handleRefresh} aria-label={L(locale, "刷新数据", "Refresh data")} title={L(locale, "刷新数据", "Refresh data")}>

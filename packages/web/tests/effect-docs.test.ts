@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
+import { flagshipSlugs } from "../content/effects/recommendations";
 import { verificationSmokeChecks } from "../content/effects/verification-smoke";
 import { livePromptModules } from "../content/effects/prompt-modules";
 import {
@@ -43,6 +45,14 @@ test("craft and tuning limit grades without changing the weighted total", () => 
     assert.throws(() => rateEffect([5, 5, invalid, 5, 5, 5]));
   }
   assert.throws(() => rateEffect([5, 5, 5, 5]));
+});
+
+test("the flagship block matches the current S tier with Magnetic Button first", () => {
+  const review = readFileSync(new URL("../../../docs/effects/effect-product-review.md", import.meta.url), "utf8");
+  const top = [...review.matchAll(/\/effects\/([a-z0-9-]+)\/spec\.ts\)\s*\|\s*S\s*\|/g)]
+    .map(([, slug]) => slug);
+  assert.ok(top.includes("magnetic-button"));
+  assert.deepEqual(flagshipSlugs, ["magnetic-button", ...top.filter(slug => slug !== "magnetic-button")]);
 });
 
 test("effect index follows registry order with unique fixed archive ids", () => {

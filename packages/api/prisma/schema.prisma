@@ -405,3 +405,10 @@ model DailyMetric {
   @@index([scope, day])
   @@index([day])
 }
+
+// 管理员保存的效果库推荐顺序。slugs 是 JSON 数组，不保存其他设置。
+model EffectRecommendation {
+  id        Int      @id
+  slugs     String
+  updatedAt DateTime @updatedAt
+}

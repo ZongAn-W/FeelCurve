@@ -3,6 +3,7 @@ import test from "node:test";
 import { featuredModules } from "../content/effects/featured";
 import { guides } from "../content/effects/guides";
 import { livePromptModules } from "../content/effects/prompt-modules";
+import { flagshipSlugs, upgradedSlugs } from "../content/effects/recommendations";
 import { liveModules } from "../content/effects/registry";
 import { searchTerms } from "../content/effects/search-terms";
 import {
@@ -11,6 +12,7 @@ import {
   getCatalogResults,
   getEffectGroup,
   readCatalogParams,
+  resolveRecommendationOrder,
   type EffectGroup,
 } from "../lib/effect-catalog";
 
@@ -334,16 +336,74 @@ function results(search: string) {
   return getCatalogResults(liveModules, readCatalogParams(new URLSearchParams(search)), "en");
 }
 
-test("catalog links return all matches and ignore legacy pagination", () => {
-  assert.deepEqual(results(""), liveModules);
+test("recommended browsing pins Magnetic Button, then the rest of S, then both upgrade groups", () => {
+  const upgraded = [
+    "tear-off-ticket", "pull-cord-switch", "aperture-control", "color-fan",
+    "star-rating", "vinyl-player", "sunrise-clock", "bookmark-toggle",
+    "paper-plane-send", "upload-progress", "hold-to-like", "notification-bell",
+    "magnetic-knob", "waveform-seek", "slide-to-confirm", "light-pad",
+    "image-magnifier", "composition-grid", "gallery-lightbox", "image-comparison",
+    "hue-wheel", "rgb-mixer", "pixel-dissolve", "shared-element-transition",
+    "time-adjuster", "date-range-picker", "event-timeline", "scene-presets",
+    "period-bars", "radar-profile", "storage-quota", "radar-sweep",
+    "password-visibility", "status-badges", "shortcut-recorder", "revision-diff",
+    "gantt-schedule", "uptime-history", "page-jump", "transfer-list",
+    "rating-distribution", "unit-converter", "permission-matrix", "empty-library", "mute-memory",
+  ];
+  const original = slugs(liveModules);
+  const order = slugs(results(""));
+  const priority = [...new Set([...flagshipSlugs, ...upgradedSlugs])];
+  assert.equal(order[0], "magnetic-button");
+  assert.deepEqual(order.slice(0, flagshipSlugs.length), flagshipSlugs);
+  assert.deepEqual([...upgradedSlugs].sort(), upgraded.sort());
+  assert.deepEqual(order.slice(0, priority.length), priority);
+  assert.deepEqual(order.slice(priority.length), original.filter(slug => !priority.includes(slug)));
+  assert.equal(order.length, new Set(order).size);
+  assert.deepEqual(slugs(liveModules), original);
+  assert.deepEqual(slugs(results("q=%20%20&sort=recommended")), order);
+  assert.deepEqual(slugs(getCatalogResults(liveModules, readCatalogParams(new URLSearchParams()), "zh")), order);
+});
+
+test("a saved recommendation order leads, while new and missing effects fall back to the default", () => {
+  const custom = ["nav-indicator", "missing-effect", "nav-indicator", "magnetic-button"];
+  const order = resolveRecommendationOrder(liveModules, custom);
+  const expectedRest = resolveRecommendationOrder(liveModules).filter(
+    (slug) => slug !== "nav-indicator" && slug !== "magnetic-button",
+  );
+  assert.deepEqual(order, ["nav-indicator", "magnetic-button", ...expectedRest]);
+  assert.equal(order.length, liveModules.length);
+  assert.equal(new Set(order).size, order.length);
+  assert.deepEqual(resolveRecommendationOrder(liveModules, []), resolveRecommendationOrder(liveModules));
+});
+
+test("saved recommendation order only changes browse recommendations without a search", () => {
+  const saved = resolveRecommendationOrder(liveModules).slice().reverse();
+  const useOrder = (search: string, order: readonly string[] = saved) =>
+    slugs(getCatalogResults(liveModules, readCatalogParams(new URLSearchParams(search)), "en", {}, order));
+  const buttonSlugs = new Set(slugs(results("category=buttons")));
+
+  assert.deepEqual(useOrder(""), saved);
+  assert.deepEqual(useOrder("category=buttons"), saved.filter((slug) => buttonSlugs.has(slug)));
+  assert.deepEqual(useOrder("q=magnetic", saved), useOrder("q=magnetic", []));
+  assert.ok(useOrder("q=magnetic").includes("magnetic-button"));
+  assert.deepEqual(useOrder("q=%20%20"), saved);
+  for (const sort of ["recent", "uses", "name"]) {
+    assert.deepEqual(useOrder(`sort=${sort}`, saved), useOrder(`sort=${sort}`, []));
+  }
+  assert.deepEqual(slugs(results("")), resolveRecommendationOrder(liveModules));
+});
+
+test("catalog categories keep recommendation order and ignore legacy pagination", () => {
+  const recommended = results("");
   for (const { id } of effectGroups) {
-    const expected = filterEffectModules(liveModules, "", id);
+    const expected = filterEffectModules(recommended, "", id);
     assert.deepEqual(results(`category=${id}`), expected);
     assert.deepEqual(results(`category=${id}&batches=1`), expected);
   }
   assert.deepEqual(slugs(results("category=scroll&q=parallax")), ["scroll-parallax"]);
   assert.equal(results("category=text&q=parallax").length, 0);
-  assert.deepEqual(results("category=missing&sort=unknown&batches=NaN"), liveModules);
+  assert.deepEqual(results("category=missing&sort=unknown&batches=NaN"), recommended);
+  assert.deepEqual(slugs(results("q=magnetic&category=buttons")), ["magnetic-button", "magnetic-knob"]);
 });
 
 test("sort applies to all matches without reordering the registry", () => {

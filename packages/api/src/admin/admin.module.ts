@@ -8,9 +8,10 @@ import { UsageService } from "./usage.service";
 import { ContentService } from "./content.service";
 import { McpService } from "./mcp.service";
 import { ExportsService } from "./exports.service";
+import { RecommendationsModule } from "../recommendations/recommendations.module";
 
 @Module({
-  imports: [AuthModule],
+  imports: [AuthModule, RecommendationsModule],
   controllers: [AdminController],
   providers: [AdminGuard, AdminService, EffectsService, UsageService, ContentService, McpService, ExportsService],
   exports: [AdminService],

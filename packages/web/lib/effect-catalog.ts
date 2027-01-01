@@ -1,4 +1,5 @@
 import { searchTerms } from "@/content/effects/search-terms";
+import { flagshipSlugs, upgradedSlugs } from "@/content/effects/recommendations";
 import { guides } from "@/content/effects/guides";
 import type { EffectModule, EffectSpec } from "@/content/effects/types";
 
@@ -96,13 +97,48 @@ export function readCatalogParams(params: Pick<URLSearchParams, "get">) {
   } as const;
 }
 
+// Keep the higher placement if an upgraded effect is later promoted to S.
+const defaultPriority = [...new Set([...flagshipSlugs, ...upgradedSlugs])];
+
+/**
+ * Build the full recommended order for the effects currently on the site.
+ * Saved slugs come first; new or missing effects fall back to the default
+ * placement instead of disappearing from the list.
+ */
+export function resolveRecommendationOrder(
+  modules: readonly { spec: { slug: string } }[],
+  saved: readonly string[] = [],
+): string[] {
+  const known = new Set(modules.map(({ spec }) => spec.slug));
+  const seen = new Set<string>();
+  const order: string[] = [];
+  const append = (slug: string) => {
+    if (!known.has(slug) || seen.has(slug)) return;
+    seen.add(slug);
+    order.push(slug);
+  };
+  for (const slug of saved) append(slug);
+  for (const slug of defaultPriority) append(slug);
+  for (const { spec } of modules) append(spec.slug);
+  return order;
+}
+
 export function getCatalogResults(
   modules: readonly EffectModule[],
   { query, group, sort }: ReturnType<typeof readCatalogParams>,
   locale: "zh" | "en",
   uses: Readonly<Record<string, number>> = {},
+  savedRecommendationOrder: readonly string[] = [],
 ) {
   const matches = filterEffectModules(modules, query, group);
+  // Keep keyword results aligned with global search, including ties.
+  if (sort === "recommended" && !query.trim()) {
+    const order = resolveRecommendationOrder(modules, savedRecommendationOrder);
+    const ranks = new Map(order.map((slug, index) => [slug, index]));
+    matches.sort((a, b) => (
+      (ranks.get(a.spec.slug) ?? order.length) - (ranks.get(b.spec.slug) ?? order.length)
+    ));
+  }
   // New effects are appended to the registry. Specs have no publication date.
   if (sort === "recent") matches.reverse();
   if (sort === "uses") {
