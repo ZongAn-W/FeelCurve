@@ -4,15 +4,14 @@
 
 发布前把改动写在“未发布”下；发布成功后写日期。纯内部重构可以只记一行。发布与回退流程见[发布流程](docs/operations/release.md)。
 
-## 未发布
+## 2027-01-01
 
 ### 效果库推荐排序
 
 - 管理后台新增「推荐排序」，可拖动或使用移动按钮调整顺序并保存；恢复默认会删除自定义顺序。保存后效果库默认推荐（无搜索）与详情页推荐立即更新，新上架或缺失的动效按原默认顺序补齐，搜索和其他排序方式不变。
 - API 新增 `GET /api/effects/recommendations`，以及需要管理员权限的 `GET/PUT/DELETE /api/admin/recommendations`；新增 `EffectRecommendation` 表与增量脚本 `20270101_effect_recommendations.sql`，没有记录时沿用内置顺序。
-- 验证：Web 类型检查、178 项 Web 测试、54 项 API 测试和 Web 生产构建通过。字体子集已重建，本地 SQLite 已执行增量迁移。
-
-## 2027-01-01
+- 验证：Web 类型检查、178 项 Web 测试、54 项 API 测试和 Web 生产构建通过。字体子集已重建，本地 SQLite 已执行增量迁移。已合并 [#70](https://github.com/ZongAn-W/FeelCurve/pull/70)。
+- 发布：北京时间 1 月 1 日上线 Web 版本 `20270101-032300-7a00919f`（构建 `UPnfSpSdujt9F7Ur_q0lL`），并更新 API 源码、Prisma Client 和 `EffectRecommendation` 表。线上核对健康接口、首页、效果库、后台推荐排序路由和构建资源、公开推荐接口，以及管理接口未登录返回 401。旧版 Web 和 API 已保留以便回退。
 
 ### 发布与验证
 
