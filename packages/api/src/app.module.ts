@@ -6,6 +6,7 @@ import { ReactionsModule } from './reactions/reactions.module';
 import { CopiesModule } from './copies/copies.module';
 import { AnalyticsModule } from './analytics/analytics.module';
 import { AdminModule } from './admin/admin.module';
+import { RecommendationsModule } from './recommendations/recommendations.module';
 import { HealthController } from './health/health.controller';
 
 @Module({
@@ -15,6 +16,7 @@ import { HealthController } from './health/health.controller';
     AuthModule,
     ReactionsModule,
     CopiesModule,
+    RecommendationsModule,
     AnalyticsModule,
     AdminModule,
   ],

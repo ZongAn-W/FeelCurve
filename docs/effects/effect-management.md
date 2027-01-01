@@ -47,6 +47,14 @@
 
 ### 重排顺序
 
+**效果库的默认推荐顺序**由 [recommendations.ts](../../packages/web/content/effects/recommendations.ts) 管理。磁吸按钮固定第一，其余 S 级按[评级表](effect-product-review.md#s-级旗舰)的次序展示。接着交错展示四批改版的 32 项和原 D 级升级的 13 项，其余按注册顺序排列。重复入选时只保留靠前的位置。
+
+管理员可在后台「推荐排序」页面调整完整顺序，保存后立即应用到效果库分类页和详情页侧栏的默认推荐浏览，不需要重新构建前端。恢复默认会删除已保存的自定义顺序。已保存顺序中没有的新增动效按上述默认规则补在后面，已下线动效不会展示。
+
+输入关键词后按搜索相关性排列。最近添加、使用次数、名称排序、首页精选和公开目录保持各自的顺序。复评改变 S 级名单或次序时同步更新 `flagshipSlugs`，由[文档测试](../../packages/web/tests/effect-docs.test.ts)核对。调整优化组时更新 `upgradedSlugs` 和[目录测试](../../packages/web/tests/effect-catalog.test.ts)。
+
+**调整注册顺序**会影响目录位次、最近添加和验收范围。需要调整时按以下步骤操作。
+
 1. 同时调整 `registry.ts` 和 `prompt-modules.ts`，保持两个列表顺序一致。
 2. 运行 `npm run docs:effects --workspace @feelcurve/web`。索引位次、README 分类列表和验收范围会按新顺序重建。
 3. 固定档案号不变；评审文档、Effect Atlas 等历史文章里的旧位次也不回写。

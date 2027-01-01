@@ -51,6 +51,7 @@ npx prisma db push
 | `20261229_email_codes.sql` | 新建 `EmailCode` | 邮箱验证码 |
 | `20261230_growth_analytics.sql` | 为 `UsageEvent`、`PageViewEvent`、`VisitSession` 增加归因与匿名标记字段，新建 `VisitorAttribution`、`UserAttribution`、`GrowthEvent`、`AccountEvent`、`DailyMetric` | 增长统计与长期汇总 |
 | `20261230_mcp_search_telemetry.sql` | 为 `McpCallEvent` 增加 `resultCount`、`clientVersion` | MCP 搜索漏斗与客户端版本 |
+| `20270101_effect_recommendations.sql` | 新建 `EffectRecommendation` | 后台自定义效果库推荐顺序 |
 
 只执行当前库缺少的步骤。例如已经按新版 schema 建库，或已经执行过 `20261228_admin_analytics.sql` 的库，直接跳过对应文件。不要在现有生产库上重新执行会报“表或列已存在”的加列语句。执行前先停写或按下一节在线备份；把需要执行的文件放在同一个事务里，失败则回滚：
 

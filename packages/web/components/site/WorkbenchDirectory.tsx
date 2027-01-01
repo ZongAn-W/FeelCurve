@@ -5,6 +5,7 @@ import { useLocale } from "@/components/providers/Providers";
 import { liveModules } from "@/content/effects/registry";
 import { getCatalogResults, readCatalogParams } from "@/lib/effect-catalog";
 import { useUsageCounts } from "@/lib/prompt-copies";
+import { useRecommendationOrder } from "@/lib/effect-recommendations";
 import { CatalogControls, type CatalogChanges } from "./CatalogControls";
 import { getSearchContext, registerWorkbench, takeCatalog, type CatalogFilters } from "./catalogNavigation";
 import { useLibraryLayout } from "./useLibraryLayout";
@@ -15,7 +16,8 @@ export const WorkbenchDirectory = memo(function WorkbenchDirectory({ slug }: { s
   const { locale } = useLocale();
   const [filters, setFilters] = useState<CatalogFilters>({ group: "all", query: "", sort: "recommended" });
   const { counts } = useUsageCounts();
-  const results = getCatalogResults(liveModules, filters, locale, counts);
+  const recommendationOrder = useRecommendationOrder();
+  const results = getCatalogResults(liveModules, filters, locale, counts, recommendationOrder);
   const searchRef = useRef<HTMLInputElement>(null);
   const { listRef, prepareCategoryChange } = useLibraryLayout(locale, filters.group, "workbench");
 

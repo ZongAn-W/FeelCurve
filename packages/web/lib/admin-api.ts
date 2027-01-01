@@ -41,17 +41,22 @@ async function toError(response: Response): Promise<AdminApiError> {
 export async function adminFetch<T>(
   path: string,
   params?: Record<string, QueryValue>,
-  init?: { signal?: AbortSignal },
+  init?: { signal?: AbortSignal; method?: string; body?: unknown },
 ): Promise<T> {
   const qs = toQueryString(params);
   const url = API_ORIGIN + "/api/admin/" + path + (qs ? "?" + qs : "");
+  const hasBody = init?.body !== undefined;
+  const headers: Record<string, string> = { Accept: "application/json" };
+  if (hasBody) headers["Content-Type"] = "application/json";
   let response: Response;
   try {
     response = await fetch(url, {
       credentials: "include",
       cache: "no-store",
+      method: init?.method ?? (hasBody ? "POST" : "GET"),
+      body: hasBody ? JSON.stringify(init.body) : undefined,
       signal: init?.signal,
-      headers: { Accept: "application/json" },
+      headers,
     });
   } catch (error) {
     if (error instanceof DOMException && error.name === "AbortError") throw error;

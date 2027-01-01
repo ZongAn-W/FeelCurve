@@ -9,6 +9,12 @@ export type Starts = {
   collectionStartAt: string | null; collectionStartDay: number | null; collectionStartSource: "marker" | "archive" | null;
 };
 
+export type RecommendationOrderResponse = {
+  order: string[];
+  updatedAt: string | null;
+  customized: boolean;
+};
+
 export type OverviewMessage = { zh: string; en: string };
 export type OverviewCompleteness = "complete" | "partial" | "unavailable";
 export type MetricSource = "detail" | "rollup" | "mixed" | "none" | "cumulative";

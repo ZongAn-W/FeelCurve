@@ -9,6 +9,7 @@ import {
   readCatalogParams,
 } from "@/lib/effect-catalog";
 import { useUsageCounts } from "@/lib/prompt-copies";
+import { useRecommendationOrder } from "@/lib/effect-recommendations";
 import { CatalogControls, catalogCopy, type CatalogChanges } from "./CatalogControls";
 import { EffectGrid } from "./EffectGrid";
 import { getSearchContext } from "./catalogNavigation";
@@ -21,7 +22,8 @@ export function EffectLibrary() {
   const filters = readCatalogParams(useSearchParams());
   const { group } = filters;
   const { counts, mcp } = useUsageCounts();
-  const results = getCatalogResults(liveModules, filters, locale, counts);
+  const recommendationOrder = useRecommendationOrder();
+  const results = getCatalogResults(liveModules, filters, locale, counts, recommendationOrder);
   const total = results.length;
   const searchContext = getSearchContext(filters, total);
   const searchRef = useRef<HTMLInputElement>(null);

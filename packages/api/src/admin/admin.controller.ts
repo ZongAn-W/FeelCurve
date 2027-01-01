@@ -1,4 +1,4 @@
-import { Controller, Get, Header, Param, Post, Query, Res, UseGuards } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Header, Param, Post, Put, Query, Res, UseGuards } from "@nestjs/common";
 import { assertKnownQuery } from "./range";
 import type { Response } from "express";
 import { AdminGuard } from "./admin.guard";
@@ -10,6 +10,7 @@ import { McpService } from "./mcp.service";
 import { ExportsService } from "./exports.service";
 import { csvResponseHeaders } from "./csv";
 import { GrowthService } from "../analytics/growth.service";
+import { RecommendationsService } from "../recommendations/recommendations.service";
 
 const NO_STORE = "private, no-store";
 
@@ -24,6 +25,7 @@ export class AdminController {
     private readonly mcp: McpService,
     private readonly exports: ExportsService,
     private readonly growth: GrowthService,
+    private readonly recommendations: RecommendationsService,
   ) {}
 
   @Get("overview")
@@ -122,6 +124,24 @@ export class AdminController {
   @Header("Cache-Control", NO_STORE)
   growthRollup(@Query() query: Record<string, unknown>) {
     return this.growth.rebuild(query);
+  }
+
+  @Get("recommendations")
+  @Header("Cache-Control", NO_STORE)
+  recommendationOrder() {
+    return this.recommendations.get();
+  }
+
+  @Put("recommendations")
+  @Header("Cache-Control", NO_STORE)
+  saveRecommendationOrder(@Body() body: unknown) {
+    return this.recommendations.save(body);
+  }
+
+  @Delete("recommendations")
+  @Header("Cache-Control", NO_STORE)
+  resetRecommendationOrder() {
+    return this.recommendations.reset();
   }
 
   private async sendCsv(res: Response, result: { csv: string; filename: string; truncated: boolean; count: number; total: number }) {

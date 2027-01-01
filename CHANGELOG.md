@@ -6,6 +6,12 @@
 
 ## 未发布
 
+### 效果库推荐排序
+
+- 管理后台新增「推荐排序」，可拖动或使用移动按钮调整顺序并保存；恢复默认会删除自定义顺序。保存后效果库默认推荐（无搜索）与详情页推荐立即更新，新上架或缺失的动效按原默认顺序补齐，搜索和其他排序方式不变。
+- API 新增 `GET /api/effects/recommendations`，以及需要管理员权限的 `GET/PUT/DELETE /api/admin/recommendations`；新增 `EffectRecommendation` 表与增量脚本 `20270101_effect_recommendations.sql`，没有记录时沿用内置顺序。
+- 验证：Web 类型检查、178 项 Web 测试、54 项 API 测试和 Web 生产构建通过。字体子集已重建，本地 SQLite 已执行增量迁移。
+
 ## 2027-01-01
 
 ### 发布与验证
