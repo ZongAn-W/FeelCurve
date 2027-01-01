@@ -8,6 +8,7 @@ import { SiteFooter } from "@/components/site/SiteFooter";
 import { BrandMark } from "@/components/ui/BrandMark";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { BURST } from "@/content/effects/like-burst/constants";
+import { useCatalog } from "@/components/providers/CatalogProvider";
 import { likeBurstSpec } from "@/content/effects/like-burst/spec";
 import { buildEffectPath } from "@/lib/effect-url";
 import { clients, clientSettings, installInstructions, setupOrigin, toolNames } from "@/lib/mcp/setup";
@@ -119,6 +120,7 @@ const params = { ...BURST, radius: 64 };
 
 function Conversation() {
   const { locale, t: { mcp } } = useLocale();
+  const showPreview=useCatalog().modules.some(m=>m.spec.slug===likeBurstSpec.slug);
   const href = buildEffectPath("/effects/" + likeBurstSpec.slug, likeBurstSpec, {
     params, stack: "auto", variant: "retrofit", promptLang: locale,
   });
@@ -133,7 +135,7 @@ function Conversation() {
       <p className={styles.answer}>{mcp.answer}</p>
       <div className={styles.stage}>
         <LikeBurstDemo params={params} locale={locale} />
-        <Link href={href}>{mcp.preview}<Arrow /></Link>
+        {showPreview&&<Link href={href}>{mcp.preview}<Arrow /></Link>}
       </div>
       <div className={styles.footer}>
         <span>{mcp.try}</span>

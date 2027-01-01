@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { useLocale } from "@/components/providers/Providers";
-import { livePromptModules } from "@/content/effects/prompt-modules";
+import { useCatalog } from "@/components/providers/CatalogProvider";
 import { effectGroups, filterEffectModules, getEffectGroup } from "@/lib/effect-catalog";
 import styles from "./CommandPalette.module.css";
 
@@ -18,6 +18,7 @@ function SearchIcon({ size = 14 }: { size?: number }) {
 }
 
 export function CommandPalette() {
+  const {modules:livePromptModules}=useCatalog();
   const { locale, t } = useLocale();
   const router = useRouter();
   const [mounted, setMounted] = useState(false);
@@ -32,7 +33,7 @@ export function CommandPalette() {
 
   const results = useMemo(
     () => filterEffectModules(livePromptModules, query, "all"),
-    [query],
+    [query,livePromptModules],
   );
 
   useEffect(() => setMounted(true), []);

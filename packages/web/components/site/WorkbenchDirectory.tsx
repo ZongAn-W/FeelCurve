@@ -2,7 +2,7 @@
 
 import { memo, useLayoutEffect, useRef, useState } from "react";
 import { useLocale } from "@/components/providers/Providers";
-import { liveModules } from "@/content/effects/registry";
+import { useEffects } from "./useEffects";
 import { getCatalogResults, readCatalogParams } from "@/lib/effect-catalog";
 import { useUsageCounts } from "@/lib/prompt-copies";
 import { useRecommendationOrder } from "@/lib/effect-recommendations";
@@ -13,6 +13,7 @@ import styles from "./EffectLibrary.module.css";
 
 // Keep catalog updates independent of the demo and its parameter URL.
 export const WorkbenchDirectory = memo(function WorkbenchDirectory({ slug }: { slug: string }) {
+  const liveModules=useEffects();
   const { locale } = useLocale();
   const [filters, setFilters] = useState<CatalogFilters>({ group: "all", query: "", sort: "recommended" });
   const { counts } = useUsageCounts();

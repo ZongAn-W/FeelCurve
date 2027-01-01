@@ -4,7 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useLocale } from "@/components/providers/Providers";
-import { adminEffectName, adminGroupOptions, adminEffectBySlug } from "@/lib/admin-effects";
+import {useAdminEffects} from "../useAdminEffects";
+import { adminGroupOptions } from "@/lib/admin-effects";
 import { effectReportHref, matchingEffectSlugs } from "@/lib/admin-effect-search";
 import { fmtDateTime, fmtNum } from "@/lib/admin-format";
 import { L, pick, SOURCE_LABELS, type LText } from "@/lib/admin-i18n";
@@ -60,6 +61,7 @@ function fmtRankingValue(type: RankingKey, raw: RankingItem["value"] | string | 
 
 export function EffectsView() {
   const { locale } = useLocale();
+  const {adminEffects,adminEffectName}=useAdminEffects();
   const filter = useRangeFilter();
   const router = useRouter();
   const pathname = usePathname();
@@ -130,7 +132,7 @@ export function EffectsView() {
   }
 
   const columns = availableColumns.filter((column) => visibleColumns.includes(column.key));
-  const slugs = useMemo(() => matchingEffectSlugs(qParam, group), [qParam, group]);
+  const slugs = useMemo(() => matchingEffectSlugs(qParam, group,adminEffects), [qParam, group,adminEffects]);
   const params = { ...filter.params, source, sort, order, slugs };
   const effects = useAdminQuery<EffectListResponse>("effects", { ...params, page, pageSize });
   const exporter = useCsvExport("effects");
@@ -319,6 +321,7 @@ export function EffectsView() {
 }
 
 function EffectRowView({ row, columns, locale, href }: { href: string; row: EffectRow; columns: ColumnDef[]; locale: "zh" | "en" }) {
+  const {adminEffectBySlug,adminEffectName}=useAdminEffects();
   const meta = adminEffectBySlug[row.slug];
   const group = meta ? meta.group : "";
   const groupLabel = adminGroupOptions.find((item) => item.id === group);

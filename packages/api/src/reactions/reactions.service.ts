@@ -6,6 +6,7 @@ import {
 } from "@nestjs/common";
 import { Prisma } from "@prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
+import { liveSlugs,catalogActive } from "../copies/catalog";
 import { GrowthService } from "../analytics/growth.service";
 
 type ReactionTracking = { visitorId?: string; sessionId?: string; locale?: string };
@@ -26,7 +27,7 @@ export interface EffectReactions {
 }
 
 function assertSlug(slug: string): string {
-  if (slug.length > MAX_SLUG_LENGTH || !SLUG_PATTERN.test(slug)) {
+  if ((catalogActive&&!liveSlugs.has(slug)) || slug.length > MAX_SLUG_LENGTH || !SLUG_PATTERN.test(slug)) {
     throw new BadRequestException("INVALID_EFFECT_SLUG");
   }
   return slug;
@@ -141,7 +142,7 @@ export class ReactionsService {
       orderBy: { createdAt: "desc" },
       select: { slug: true },
     });
-    return rows.map((row) => row.slug);
+    return rows.map((row) => row.slug).filter(slug=>!catalogActive||liveSlugs.has(slug));
   }
 
   async listLikeSlugs(userId: string): Promise<string[]> {
@@ -150,6 +151,6 @@ export class ReactionsService {
       orderBy: { createdAt: "desc" },
       select: { slug: true },
     });
-    return rows.map((row) => row.slug);
+    return rows.map((row) => row.slug).filter(slug=>!catalogActive||liveSlugs.has(slug));
   }
 }

@@ -12,7 +12,7 @@ import {
 } from "@/components/providers/Providers";
 import { BrandMark } from "@/components/ui/BrandMark";
 import { GithubIcon } from "@/components/ui/GithubIcon";
-import { livePromptModules } from "@/content/effects/prompt-modules";
+import { useCatalog } from "@/components/providers/CatalogProvider";
 import { REPO_URL } from "@/lib/site-info";
 import { recordGrowth } from "@/lib/growth";
 import { beginSharedPreview } from "@/lib/shared-preview-transition";
@@ -24,7 +24,7 @@ import { CommandPalette } from "./CommandPalette";
 import { prepareLibraryReturn } from "./catalogNavigation";
 import styles from "./TopBar.module.css";
 
-const FIRST_EFFECT = livePromptModules[0]?.spec.slug ?? "magnetic-button";
+
 
 function SunIcon() {
   return (
@@ -80,7 +80,8 @@ export function TopBar({
         },
       }
     : {};
-  const actionHref = returnToLibrary ? "/effects" : `/effects/${FIRST_EFFECT}`;
+  const FIRST_EFFECT = useCatalog().modules[0]?.spec.slug;
+  const actionHref = returnToLibrary || !FIRST_EFFECT ? "/effects" : `/effects/${FIRST_EFFECT}`;
   const actionLabel = returnToLibrary ? t.detail.back : t.nav.cta;
   const actionShortLabel = returnToLibrary ? t.nav.effects : t.effects.tune;
   const themeToggleLabel =

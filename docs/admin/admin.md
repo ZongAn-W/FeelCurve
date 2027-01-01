@@ -1,5 +1,7 @@
 # 管理员手册与统计口径
 
+[动效管理、源码上传与评级导入导出](catalog.md)
+
 [接口参考](../backend/api.md) · [数据流与统计链路](../architecture/data-flow.md) · [部署手册](../../deploy/README.md) · [数据库维护](../backend/database.md) · [本地启动 API](../../packages/api/README.md)
 
 后台入口为 `/admin`。页面复用站点的邮箱登录，未登录时跳到 `/login?next=/admin`，普通账号会看到无访问权限的提示。管理权限来自数据库的 `User.isAdmin`，每个 `/api/admin/*` 请求都会重新检查 JWT、用户是否存在、`sessionVersion` 和管理员标记。

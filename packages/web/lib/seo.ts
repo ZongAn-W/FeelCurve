@@ -22,7 +22,7 @@ export const mcpPage: SearchPage = {
 };
 
 export function effectPage(spec: EffectSpec): SearchPage {
-  const copy = effectCopy[spec.slug];
+  const copy = spec.catalog?.seo ?? effectCopy[spec.slug];
   if (!copy) throw new Error("Missing search copy for " + spec.slug);
   return { url: libraryPage.url + "/" + spec.slug, name: spec.name.zh, copy };
 }

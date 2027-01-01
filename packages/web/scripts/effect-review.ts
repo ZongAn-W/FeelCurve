@@ -1,13 +1,7 @@
 import { livePromptModules } from "../content/effects/prompt-modules";
 
-export const dimensions = [
-  ["应用广度", "Versatility", 25],
-  ["制作精良度", "Craft", 25],
-  ["调参丰富度", "Tunability", 20],
-  ["视觉吸引力", "Visual appeal", 15],
-  ["创意与辨识度", "Originality", 10],
-  ["接入便利性", "Ease of integration", 5],
-] as const;
+import { dimensions, rateEffect } from "../../api/src/catalog/ratings";
+export { dimensions, rateEffect };
 
 const bands = [
   ["S", 90, "旗舰", "Flagship"],
@@ -16,19 +10,6 @@ const bands = [
   ["C", 60, "待打磨", "Needs polish"],
   ["D", 0, "优先复评", "Revisit first"],
 ] as const;
-
-export function rateEffect(scores: number[]) {
-  if (scores.length !== dimensions.length ||
-      scores.some((n) => !Number.isInteger(n) || n < 1 || n > 5)) {
-    throw new Error("Expected six integer ratings from 1 to 5");
-  }
-  const total = scores.reduce((sum, n, i) => sum + n * dimensions[i][2] / 5, 0);
-  const [, craft, tuning] = scores;
-  const raw = bands.findIndex(([, min]) => total >= min);
-  // Craft 1, 2, 3, 4, 5 permits D, C, B, A, S respectively.
-  const rank = Math.max(raw, 5 - craft, tuning < 4 ? 1 : 0);
-  return { total, grade: bands[rank][0], capped: rank > raw };
-}
 
 function replaceRegion(source: string, name: string, body: string) {
   const start = `<!-- review:${name} -->`;
@@ -47,12 +28,13 @@ export function buildReview(markdown: string, page: string) {
   const retired = [];
   const [current, history] = markdown.split("## 历史评分");
   if (!history) throw new Error("Missing review history");
-  // The before/after table records the original V2 scores, independent of later reviews.
-  const previous = new Map<string, number>();
-  const upgrades = /\]\(effect-product-review\.html#r(\d{3})\)\s*\|\s*D\s+(\d+)\s*\|/g;
-  for (const [, id, score] of current.matchAll(upgrades)) {
+  // The comparison tables preserve the grade at the time of each redesign.
+  const previous = new Map<string, { previous: number; previousGrade: string; series?: string }>();
+  const upgrades = /\]\(effect-product-review\.html#r(\d{3})\)\s*\|\s*([SABCD])\s+(\d+)\s*\|([^\n]*)/g;
+  for (const [, id, grade, score, rest] of current.matchAll(upgrades)) {
     if (previous.has(id)) throw new Error(`Duplicate upgrade record for ${id}`);
-    previous.set(id, Number(score));
+    const series = /\(\.\.\/design\/([a-z-]+)\.md\)/.exec(rest)?.[1];
+    previous.set(id, { previous: Number(score), previousGrade: grade, series });
   }
   for (const line of markdown.split("\n")) {
     const id = /^\|\s*(\d{3})\s*\|/.exec(line)?.[1];
@@ -82,13 +64,16 @@ export function buildReview(markdown: string, page: string) {
     ];
     rows.push({
       id, slug: spec.slug, name: spec.name, scores, ...result, params, scene: cells[11],
-      previous: previous.get(id), notes, line: `| ${row.join(" | ")} |`,
+      ...previous.get(id), notes, line: `| ${row.join(" | ")} |`,
     });
   }
   if (specs.size) throw new Error(`Missing reviews for ${[...specs.keys()].join(", ")}`);
   const filmstrip = page.match(/<script id="frames" type="application\/json">([\s\S]*?)<\/script>/);
   if (!filmstrip) throw new Error("Missing comparison frames in the offline review");
   const frames: Record<string, string[]> = JSON.parse(filmstrip[1]);
+  for (const id of previous.keys()) {
+    if (!ids.has(id)) throw new Error(`Unknown comparison record ${id}`);
+  }
   for (const row of rows) {
     const strip = frames[row.slug];
     if (row.previous == null && !strip) continue;

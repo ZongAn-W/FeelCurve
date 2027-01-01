@@ -10,7 +10,7 @@ import {
 } from "react";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useLocale } from "@/components/providers/Providers";
-import { getEffectModule } from "@/content/effects/registry";
+import { useEffects } from "./useEffects";
 import { AuthApiError } from "@/lib/auth";
 import {
   effectGroups,
@@ -31,6 +31,7 @@ const TABS: SavedReactionList[] = ["favorites", "likes"];
 const SORTS: SavedSort[] = ["recent", "name", "category"];
 
 export function FavoritesView() {
+  const liveModules=useEffects();
   const { locale, t } = useLocale();
   const { user, loading: authLoading, refresh } = useAuth();
   const [list, setList] = useState<SavedReactionList>("favorites");
@@ -84,10 +85,10 @@ export function FavoritesView() {
   const modules = useMemo(
     () =>
       (slugs ?? []).flatMap((slug) => {
-        const module = getEffectModule(slug);
+        const module = liveModules.find(m=>m.spec.slug===slug);
         return module ? [module] : [];
       }),
-    [slugs],
+    [slugs,liveModules],
   );
   const categoryCounts = useMemo(() => {
     const counts = Object.fromEntries(

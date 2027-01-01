@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useLocale } from "@/components/providers/Providers";
-import { adminEffectName, adminEffects } from "@/lib/admin-effects";
+import {useAdminEffects} from "../useAdminEffects";
 import { effectReportHref } from "@/lib/admin-effect-search";
 import { fmtDateTime, fmtNum, shortId } from "@/lib/admin-format";
 import {
@@ -25,6 +25,7 @@ const LANGS = ["zh", "en"];
 
 export function UsageView() {
   const { locale } = useLocale();
+  const {adminEffects,adminEffectName}=useAdminEffects();
   const filter = useRangeFilter();
   const router = useRouter();
   const pathname = usePathname();

@@ -60,6 +60,7 @@ export type VerifyInfo = {
 export type SpecRow = { label: string; value: string; mono?: boolean };
 
 export type EffectSpec = {
+  catalog?: Pick<import("@/lib/catalog-runtime").Content, "guide" | "presets" | "search" | "seo" | "packageId">;
   slug: string;
   status: "live" | "building";
   category: "pointer" | "scroll" | "text" | "layout";

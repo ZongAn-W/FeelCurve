@@ -7,6 +7,7 @@
     "packages/*"
   ],
   "scripts": {
+    "effect": "tsx --tsconfig packages/web/tsconfig.json packages/web/scripts/effect-pack.ts",
     "dev:web": "npm run dev --workspace @feelcurve/web",
     "dev:api": "npm run start:dev --workspace @feelcurve/api",
     "build:web": "npm run build --workspace @feelcurve/web",

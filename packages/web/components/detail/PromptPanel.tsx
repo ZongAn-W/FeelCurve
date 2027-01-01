@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  useId,
-  useMemo,
-  useRef,
-  type KeyboardEvent,
-} from "react";
+import { useId, useMemo, useRef, type KeyboardEvent } from "react";
 import { useLocale } from "@/components/providers/Providers";
 import { promptStats } from "@/content/effects/shared/prompt";
 import type { EffectModule } from "@/content/effects/types";
@@ -38,10 +33,9 @@ function highlightNumbers(segment: string, keyPrefix: string) {
   const tokens = segment.split(pattern);
   return tokens.map((tok, i) => {
     if (!tok) return null;
-    const prefixMatch =
-      /^(刚度\s+|阻尼\s+|质量\s+|stiffness\s+|damping\s+|mass\s+)(\d+(?:\.\d+)?)$/i.exec(
-        tok,
-      );
+    const prefixMatch = /^(刚度\s+|阻尼\s+|质量\s+|stiffness\s+|damping\s+|mass\s+)(\d+(?:\.\d+)?)$/i.exec(
+      tok,
+    );
     if (prefixMatch) {
       return (
         <span key={`${keyPrefix}-p-${i}`}>
@@ -50,11 +44,7 @@ function highlightNumbers(segment: string, keyPrefix: string) {
         </span>
       );
     }
-    if (
-      /^(?:\d+\.\d+(?:px|ms|s|deg|%|rem|em|×|x)?|\d+(?:px|ms|s|deg|%|rem|em|×))$/i.test(
-        tok,
-      )
-    ) {
+    if (/^(?:\d+\.\d+(?:px|ms|s|deg|%|rem|em|×|x)?|\d+(?:px|ms|s|deg|%|rem|em|×))$/i.test(tok)) {
       return (
         <span key={`${keyPrefix}-n-${i}`} className="prompt-num">
           {tok}
@@ -78,9 +68,7 @@ function Inline(line: string) {
   );
 }
 
-type PromptBlock =
-  | { kind: "text"; lines: string[] }
-  | { kind: "code"; lang: string; code: string };
+type PromptBlock = { kind: "text"; lines: string[] } | { kind: "code"; lang: string; code: string };
 
 function parsePrompt(text: string): PromptBlock[] {
   const lines = text.split("\n");
@@ -140,9 +128,7 @@ function PromptBody({ text }: { text: string }) {
             );
           }
           if (line.trim().length === 0) {
-            return (
-              <p key={key} className={styles.blankLine} aria-hidden="true" />
-            );
+            return <p key={key} className={styles.blankLine} aria-hidden="true" />;
           }
           return <p key={key}>{Inline(line)}</p>;
         });
@@ -173,15 +159,11 @@ export function PromptPanel({
   const stats = useMemo(() => promptStats(prompt), [prompt]);
   const hasExistingSource = existingSource.trim().length > 0;
 
-  function handleTabKeyDown(
-    event: KeyboardEvent<HTMLButtonElement>,
-    current: Tab,
-  ) {
+  function handleTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, current: Tab) {
     const index = TABS.indexOf(current);
     let next: Tab;
     if (event.key === "ArrowRight") next = TABS[(index + 1) % TABS.length];
-    else if (event.key === "ArrowLeft")
-      next = TABS[(index + TABS.length - 1) % TABS.length];
+    else if (event.key === "ArrowLeft") next = TABS[(index + TABS.length - 1) % TABS.length];
     else if (event.key === "Home") next = TABS[0];
     else if (event.key === "End") next = TABS[TABS.length - 1];
     else return;
@@ -199,9 +181,7 @@ export function PromptPanel({
       <header className={styles.header}>
         <div
           role="tablist"
-          aria-label={
-            locale === "zh" ? "查看提示词或源码" : "View prompt or source"
-          }
+          aria-label={locale === "zh" ? "查看提示词或源码" : "View prompt or source"}
           className={styles.tabs}
         >
           {TABS.map((item) => (
@@ -225,9 +205,7 @@ export function PromptPanel({
         </div>
 
         <div className={styles.actions}>
-          {tab === "prompt" && (
-            <ExportMenu module={module} state={state} hasSource={hasExistingSource} />
-          )}
+          {tab === "prompt" && <ExportMenu module={module} state={state} hasSource={hasExistingSource} />}
           <CopyButton
             key={tab}
             text={tab === "prompt" ? prompt : demoSourceCode}
@@ -256,8 +234,7 @@ export function PromptPanel({
               <label htmlFor={sourceInputId}>{t.detail.retrofitSource}</label>
               <div className={styles.sourceActions}>
                 <span>
-                  {existingSource.length.toLocaleString()}{" "}
-                  {t.detail.retrofitSourceChars}
+                  {existingSource.length.toLocaleString()} {t.detail.retrofitSourceChars}
                 </span>
                 {existingSource.length > 0 && (
                   <button
@@ -285,13 +262,8 @@ export function PromptPanel({
               placeholder={t.detail.retrofitSourcePlaceholder}
             />
             <p id={sourceHintId}>{t.detail.retrofitSourceHint}</p>
-            <p
-              className={hasExistingSource ? styles.sourceReady : ""}
-              role="status"
-            >
-              {hasExistingSource
-                ? t.detail.retrofitSourceReady
-                : t.detail.retrofitSourceEmpty}
+            <p className={hasExistingSource ? styles.sourceReady : ""} role="status">
+              {hasExistingSource ? t.detail.retrofitSourceReady : t.detail.retrofitSourceEmpty}
             </p>
           </div>
         )}
@@ -299,9 +271,7 @@ export function PromptPanel({
           className={`prompt-scroll ${styles.scroll}`}
           tabIndex={0}
           role="region"
-          aria-label={
-            locale === "zh" ? "完整提示词内容" : "Full prompt content"
-          }
+          aria-label={locale === "zh" ? "完整提示词内容" : "Full prompt content"}
         >
           <PromptBody text={prompt} />
         </div>
@@ -328,28 +298,45 @@ export function PromptPanel({
             {t.detail.demoDependencies}
             <code>{spec.sourcePath}</code>
           </summary>
-          <p>{t.detail.demoStack}</p>
-          <dl>
-            <dt>{t.detail.directFiles}</dt>
-            <dd>{dependencies.direct.join(", ") || t.detail.none}</dd>
-            <dt>{t.detail.indirectFiles}</dt>
-            <dd>{dependencies.indirect.join(", ") || t.detail.none}</dd>
-            <dt>{t.detail.packages}</dt>
-            <dd>{dependencies.packages.join(", ")}</dd>
-            <dt>{t.detail.styles}</dt>
-            <dd>
-              Tailwind CSS v4
-              {dependencies.theme && <p>{t.detail.themeStyles}</p>}
-              {dependencies.stageLight && <p>{t.detail.stageLight}</p>}
-            </dd>
-            {dependencies.alias && (
-              <>
-                <dt>{t.detail.alias}</dt>
-                <dd>{t.detail.aliasConfig}</dd>
-              </>
-            )}
-          </dl>
-          {dependencies.localeType && <p>{t.detail.localeType}</p>}
+          {dependencies.packageInfo ? (
+            <>
+              <p>
+                {dependencies.packageInfo.runtime === "react" ? "React" : "DOM"} · v
+                {dependencies.packageInfo.version}
+              </p>
+              <dl>
+                <dt>{locale === "zh" ? "演示入口" : "Demo entry"}</dt>
+                <dd>{dependencies.packageInfo.entry}</dd>
+                <dt>{locale === "zh" ? "包内依赖" : "Bundled libraries"}</dt>
+                <dd>{Object.keys(dependencies.packageInfo.imports).join(", ") || t.detail.none}</dd>
+              </dl>
+            </>
+          ) : (
+            <>
+              <p>{t.detail.demoStack}</p>
+              <dl>
+                <dt>{t.detail.directFiles}</dt>
+                <dd>{dependencies.direct.join(", ") || t.detail.none}</dd>
+                <dt>{t.detail.indirectFiles}</dt>
+                <dd>{dependencies.indirect.join(", ") || t.detail.none}</dd>
+                <dt>{t.detail.packages}</dt>
+                <dd>{dependencies.packages.join(", ")}</dd>
+                <dt>{t.detail.styles}</dt>
+                <dd>
+                  Tailwind CSS v4
+                  {dependencies.theme && <p>{t.detail.themeStyles}</p>}
+                  {dependencies.stageLight && <p>{t.detail.stageLight}</p>}
+                </dd>
+                {dependencies.alias && (
+                  <>
+                    <dt>{t.detail.alias}</dt>
+                    <dd>{t.detail.aliasConfig}</dd>
+                  </>
+                )}
+              </dl>
+              {dependencies.localeType && <p>{t.detail.localeType}</p>}
+            </>
+          )}
         </details>
         <div
           className={`prompt-scroll ${styles.scroll}`}
@@ -359,7 +346,13 @@ export function PromptPanel({
         >
           <pre className={styles.sourceCode}>{demoSourceCode}</pre>
         </div>
-        <p className={styles.sourceNote}>{t.detail.sourceNote}</p>
+        <p className={styles.sourceNote}>
+          {dependencies.packageInfo
+            ? locale === "zh"
+              ? "这里展示组件源码。完整文件和许可见下方的源码包。"
+              : "This is the component source. Download the ZIP below for all files and license details."
+            : t.detail.sourceNote}
+        </p>
       </div>
     </section>
   );

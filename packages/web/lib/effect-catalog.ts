@@ -46,11 +46,11 @@ function matchScore(spec: EffectSpec, terms: string[]) {
     spec.description.zh,
     spec.description.en,
     ...spec.tags,
-    ...(searchTerms[spec.slug] ?? []),
+    ...(spec.catalog?.search ?? searchTerms[spec.slug] ?? []),
   ]
     .join(" ")
     .toLowerCase();
-  const scenarios = (guides[spec.slug]?.scenarios.flatMap(({ zh, en }) => [zh, en]) ?? [])
+  const scenarios = ((spec.catalog?.guide ?? guides[spec.slug])?.scenarios.flatMap(({ zh, en }) => [zh, en]) ?? [])
     .join(" ")
     .toLowerCase();
   let score = 0;

@@ -2,6 +2,7 @@ import type { EffectSpec } from "@/content/effects/types";
 import manifest from "@/content/effects/source-dependencies.json";
 
 export type SourceDependencies = {
+  packageInfo?: import("../../api/src/catalog/archive").PackageInfo;
   direct: string[];
   indirect: string[];
   packages: string[];

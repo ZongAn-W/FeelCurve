@@ -1,6 +1,6 @@
 # 第二批动效改版 · 操控与反馈
 
-[设计与验收标准](motion-quality.md) · [第一批改版](motion-rework.md) · [动效评级](../effects/effect-product-review.md)
+[设计与验收标准](motion-quality.md) · [第一批改版](motion-rework.md) · [动效评级](../effects/effect-product-review.md) · [本批复评与画面对照](../effects/effect-product-review.html#tactile-controls)
 
 在效果库搜索「操控与反馈」或 `Tactile controls`，可以在一页操作这八张卡片。详情页保留原参数和分享链接。下图每行依次展示改前、改后默认画面、操作中途和结果。第三、四列有时取自不同手势，用来比较取消、再次操作和完成状态。
 
@@ -32,6 +32,6 @@
 
 在桌面 Edge 检查中文深色详情、英文浅色卡片与窄屏详情。效果库检查宽度为 320、390、561、821、1201、1440px，未发现控件裁切。逐项切换预设、数值参数上下限和重置。触控与减少动态效果使用浏览器模拟。波形柱高取整后复测，没有再出现服务端和浏览器初始样式不一致的警告。
 
-本批参考[清晨方白晓的 DawnUI](https://github.com/csuyincs-creator/dawnui/tree/8fd35e2f2f5aabe669dff3bb50e35258b23e8105)对应演示的构图和反馈方式，用现有 React 组件实现。发送、上传、订阅和确认都只在本地演示，波形不播放音频。未测手机真机、其他浏览器内核和外部项目接入。更新截图和双语评语，保留原评级与实测状态。
+本批参考[清晨方白晓的 DawnUI](https://github.com/csuyincs-creator/dawnui/tree/8fd35e2f2f5aabe669dff3bb50e35258b23e8105)对应演示的构图和反馈方式，用现有 React 组件实现。发送、上传、订阅和确认都只在本地演示，波形不播放音频。未测手机真机、其他浏览器内核和外部项目接入。更新截图和双语评语，改版时保留了原评级与实测状态。
 
 启动 Web 后，在仓库根目录设置 `VERIFY_BASE` 指向预览地址，执行 `node packages/web/scripts/verify-tactile.mjs` 可复查同页交互。该脚本覆盖默认卡片的主要操作，关键帧、预设和不同视口仍需单独检查。

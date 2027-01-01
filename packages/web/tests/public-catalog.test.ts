@@ -14,7 +14,7 @@ test("catalog exposes only selected live metadata in registration order", async 
   const data = publicCatalog();
   const serialized = JSON.stringify(data);
   assert.equal(serialized, JSON.stringify(publicCatalog()));
-  assert.equal(await GET().text(), serialized);
+  assert.equal(await (await GET()).text(), serialized);
   assert.equal(data.schemaVersion, 1);
   assert.equal(data.siteUrl, SITE_URL);
   assert.deepEqual(data.promptStacks, PROMPT_STACKS);

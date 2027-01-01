@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useLocale } from "@/components/providers/Providers";
-import { adminEffectName } from "@/lib/admin-effects";
+import {useAdminEffects} from "../useAdminEffects";
 import { effectReportHref } from "@/lib/admin-effect-search";
 import { toQueryString } from "@/lib/admin-api";
 import { fmtDate, fmtDateTime, fmtDuration, fmtNum, fmtRatio } from "@/lib/admin-format";
@@ -23,6 +23,7 @@ function callFilter(value: string | null, labels: Record<string, unknown>) {
 
 export function McpView() {
   const { locale } = useLocale();
+  const {adminEffectName}=useAdminEffects();
   const filter = useRangeFilter();
   const router = useRouter();
   const { data, loading, error, reload } = useAdminQuery<McpResponse>("mcp", filter.params);

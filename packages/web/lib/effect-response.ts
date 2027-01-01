@@ -14,9 +14,9 @@ function presetOrigin(request: Request, url: URL) {
   return SITE_URL;
 }
 
-export function effectResponse(request: Request, slug: string, format: ExportFormat) {
+export function effectResponse(request: Request, slug: string, format: ExportFormat, modules = livePromptModules) {
   const headers = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" };
-  const module = livePromptModules.find(({ spec }) => spec.slug === slug);
+  const module = modules.find(({ spec }) => spec.slug === slug);
   if (!module) return new Response(null, { status: 404, headers });
 
   const url = new URL(request.url);

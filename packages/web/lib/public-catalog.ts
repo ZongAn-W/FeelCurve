@@ -39,20 +39,20 @@ function publicParam(def: ParamDef): ParamDef {
   return { key, label, kind: def.kind, default: def.default, min, max, step, unit };
 }
 
-export function publicCatalog(): PublicCatalog {
+export function publicCatalog(modules = livePromptModules): PublicCatalog {
   const groups = effectGroups.flatMap(({ id, label }) => id === "all" ? [] : [{ id, label }]);
   const seen = new Set<string>();
-  const effects = livePromptModules.map(({ spec }): CatalogEntry => {
+  const effects = modules.map(({ spec }): CatalogEntry => {
     const { slug, name, tagline, category, tags } = spec;
     const group = getEffectGroup(spec);
-    if (seen.has(slug) || !groups.some(g => g.id === group) || !searchTerms[slug]?.length) {
+    if (seen.has(slug) || !groups.some(g => g.id === group) || !(spec.catalog?.search ?? searchTerms[slug])?.length) {
       throw new Error("Invalid catalog entry " + slug);
     }
     seen.add(slug);
-    const guide = effectGuide(slug);
+    const guide = effectGuide(slug,modules);
     return {
       slug, name, tagline, category, group, tags,
-      searchTerms: searchTerms[slug],
+      searchTerms: spec.catalog?.search ?? searchTerms[slug],
       scenario: guide.scenarios[0],
       params: spec.params.map(publicParam),
       presets: effectPresets(spec),

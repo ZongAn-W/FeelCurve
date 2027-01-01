@@ -1,3 +1,6 @@
+import { CatalogService } from "../catalog/catalog.service";
+import { CatalogController, PublicCatalogController } from "../catalog/catalog.controller";
+import { ReviewsService } from "../catalog/reviews.service";
 import { Module } from "@nestjs/common";
 import { AuthModule } from "../auth/auth.module";
 import { AdminController } from "./admin.controller";
@@ -12,8 +15,8 @@ import { RecommendationsModule } from "../recommendations/recommendations.module
 
 @Module({
   imports: [AuthModule, RecommendationsModule],
-  controllers: [AdminController],
-  providers: [AdminGuard, AdminService, EffectsService, UsageService, ContentService, McpService, ExportsService],
+  controllers: [AdminController, CatalogController, PublicCatalogController],
+  providers: [CatalogService, ReviewsService, AdminGuard, AdminService, EffectsService, UsageService, ContentService, McpService, ExportsService],
   exports: [AdminService],
 })
 export class AdminModule {}

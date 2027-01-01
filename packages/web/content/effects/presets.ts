@@ -662,7 +662,7 @@ export const presetOverrides: Record<string, Pair> = {
   ],
 };
 
-export function effectPresets(spec: EffectSpec, pair = presetOverrides[spec.slug]): EffectPreset[] {
+export function effectPresets(spec: EffectSpec, pair = spec.catalog?.presets ?? presetOverrides[spec.slug]): EffectPreset[] {
   if (!pair || pair.length !== 2) throw new Error("Missing presets for " + spec.slug);
   const defaults = defaultParams(spec);
   const ids = new Set(["default"]);

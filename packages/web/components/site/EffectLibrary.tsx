@@ -3,7 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { useRef } from "react";
 import { useLocale } from "@/components/providers/Providers";
-import { liveModules } from "@/content/effects/registry";
+import { useEffects } from "./useEffects";
 import {
   getCatalogResults,
   readCatalogParams,
@@ -17,6 +17,7 @@ import { useLibraryLayout, useLibraryReturn } from "./useLibraryLayout";
 import styles from "./EffectLibrary.module.css";
 
 export function EffectLibrary() {
+  const liveModules=useEffects();
   const { locale, t } = useLocale();
   const content = catalogCopy[locale];
   const filters = readCatalogParams(useSearchParams());
