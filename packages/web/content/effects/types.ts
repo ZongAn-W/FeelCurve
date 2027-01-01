@@ -60,6 +60,8 @@ export type VerifyInfo = {
 export type SpecRow = { label: string; value: string; mono?: boolean };
 
 export type EffectSpec = {
+  /** The catalog grid only needs the artifact ID for unchanged built-in cards. */
+  previewPackage?: string;
   catalog?: Pick<import("@/lib/catalog-runtime").Content, "guide" | "presets" | "search" | "seo" | "packageId">;
   slug: string;
   status: "live" | "building";

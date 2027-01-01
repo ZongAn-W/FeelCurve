@@ -228,6 +228,11 @@
   transform-origin: center;
 }
 
+/* Give packaged previews the same stage area as built-in components. */
+.preview .demo:has(> iframe) {
+  height: calc(100% / var(--preview-scale, 1));
+}
+
 /* Swap costly live demos for a quiet label while cards move between layouts. */
 .previewPlaceholder {
   position: absolute;

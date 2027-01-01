@@ -27,14 +27,19 @@ export function Frame({
   compact,
   preview,
   hold,
+  onReplayClick,
 }: Props & { slug: string; id: string; admin: boolean }) {
   const ref = useRef<HTMLIFrameElement>(null);
   const [html, setHTML] = useState("");
   const [error, fail] = useState(false);
   const state = { params, locale, stageTheme: stageTheme ?? "dark", compact, preview, hold };
+  const replayCallback = useRef(onReplayClick);
+  useEffect(() => {
+    replayCallback.current = onReplayClick;
+  }, [onReplayClick]);
   const port = useRef<MessagePort | null>(null);
   useEffect(() => {
-    port.current?.postMessage(state);
+    port.current?.postMessage({ ...state, canReplay: !!onReplayClick });
   });
   useEffect(() => {
     let disposed = false;
@@ -71,9 +76,12 @@ export function Frame({
         const channel = new MessageChannel();
         port.current?.close();
         port.current = channel.port1;
-        port.current.onmessage = () => fail(true);
+        port.current.onmessage = ({ data }) => {
+          if (data === "replay") replayCallback.current?.();
+          else if (data === "error") fail(true);
+        };
         ref.current?.contentWindow?.postMessage("init", "*", [channel.port2]);
-        port.current.postMessage(state);
+        port.current.postMessage({ ...state, canReplay: !!onReplayClick });
       }}
     />
   ) : null;

@@ -13,7 +13,8 @@ import styles from "./EffectView.module.css";
 import { WorkbenchDirectory } from "@/components/site/WorkbenchDirectory";
 import { prepareLibraryReturn } from "@/components/site/catalogNavigation";
 import { SiteFooter } from "@/components/site/SiteFooter";
-import { useEffects } from "@/components/site/useEffects";
+import { useEffects,withDemo } from "@/components/site/useEffects";
+import {moduleFromContent,type Content} from "@/lib/catalog-runtime";
 import {
   defaultParams,
   STACKS,
@@ -49,6 +50,7 @@ const CATEGORY_LABELS: Record<string, { zh: string; en: string }> = {
 };
 
 type EffectViewProps = {
+  content?:Content|null;
   slug: string;
   sourceCode: string;
   license?: string;
@@ -56,8 +58,9 @@ type EffectViewProps = {
   guide: PageGuide | null;
 };
 
-export function EffectView({ slug, ...source }: EffectViewProps) {
-  const module = useEffects().find(m=>m.spec.slug===slug);
+export function EffectView({ slug,content, ...source }: EffectViewProps) {
+  const listing=useEffects();
+  const module = useMemo(()=>content?withDemo(moduleFromContent(content)):listing.find(m=>m.spec.slug===slug),[content,listing,slug]);
   if (!module) return null;
   return <EffectWorkbench key={slug} module={module} {...source} />;
 }

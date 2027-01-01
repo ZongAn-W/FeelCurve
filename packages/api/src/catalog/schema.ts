@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { portablePromptSchema } from "./prompt-data";
 export const slug = z
   .string()
   .max(80)
@@ -86,6 +87,7 @@ function schema(draft: boolean) {
       z.string().regex(/^(zh|en)\.(auto|react|vanilla|gsap|vue|all)\.(full|compact|retrofit|all)$/),
       text,
     ),
+    promptData: portablePromptSchema.optional(),
     packageId: z
       .string()
       .regex(/^[a-z0-9]+$/)
@@ -164,6 +166,20 @@ export function validatePackageContent(
     });
     if (rest.includes("{{") || rest.includes("}}")) fail("templates");
   }
-  if (c.packageId && !c.instructions) fail("instructions");
+  if (c.promptData) {
+    for (const g of c.promptData.grids) {
+      const param = s.params.find((p) => p.key === g.key);
+      if (
+        !param ||
+        param.kind !== "number" ||
+        param.min !== g.min ||
+        param.max !== g.max ||
+        param.step !== g.step
+      )
+        fail("promptData.grids");
+    }
+    if (c.promptData.flags.some((k) => !s.params.some((p) => p.key === k))) fail("promptData.flags");
+  }
+  if (c.packageId && !c.instructions && !c.promptData) fail("instructions");
   return c;
 }

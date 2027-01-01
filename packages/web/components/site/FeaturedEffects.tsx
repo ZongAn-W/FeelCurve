@@ -29,7 +29,7 @@ export function FeaturedEffects() {
   const featuredModules = useMemo(()=>(featured??defaults.map(m=>m.spec.slug)).flatMap(slug=>{
     const item=modules.find(m=>m.spec.slug===slug);
     if(!item)return [];
-    const id=item.spec.catalog?.packageId;
+    const id=item.spec.catalog?.packageId??item.spec.previewPackage;
     // Only load the full registry for a non-default, built-in pick.
     const Demo = id?function Package(props:ComponentProps<EffectModule["Demo"]>){
       return <Frame {...props} slug={slug} id={id!} admin={false}/>;

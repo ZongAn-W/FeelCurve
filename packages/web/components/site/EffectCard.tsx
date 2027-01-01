@@ -67,6 +67,7 @@ export function EffectCard({
   const { ref, ready, preview, replay, canReplay } = usePreviewPlayback({
     slug: spec.slug,
     playedRef,
+    recycle: Boolean(spec.catalog?.packageId || spec.previewPackage),
     deferDemo,
   });
 

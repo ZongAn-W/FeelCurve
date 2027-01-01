@@ -5,7 +5,7 @@ import "../(site)/fonts.css";
 import "../(site)/globals.css";
 import "./admin.css";
 import { CatalogProvider } from "@/components/providers/CatalogProvider";
-import { catalogSnapshot } from "@/lib/catalog-server";
+import { listingSnapshot } from "@/lib/catalog-server";
 import { Providers } from "@/components/providers/Providers";
 import { AdminShell } from "@/components/admin/AdminShell";
 
@@ -42,7 +42,7 @@ export default async function AdminRootLayout({ children }: Readonly<{ children:
             </div>
           }
         >
-          <Providers><CatalogProvider value={await catalogSnapshot()}>
+          <Providers><CatalogProvider value={await listingSnapshot()}>
             <AdminShell>{children}</AdminShell>
           </CatalogProvider></Providers>
         </Suspense>

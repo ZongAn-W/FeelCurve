@@ -16,7 +16,7 @@ type Instructions = {
 };
 
 export function componentPrompt(effect: EffectSpec, instructions: Instructions) {
-  return ({ lang, params, variant, stack, existingSource = "" }: PromptArgs): string => {
+  const build = ({ lang, params, variant, stack, existingSource = "" }: PromptArgs): string => {
     const en = lang === "en";
     const formula = `- ${instructions.geometry[lang]}`;
     const behavior = instructions.behavior.map((item) => `- ${item[lang]}`);
@@ -79,4 +79,5 @@ export function componentPrompt(effect: EffectSpec, instructions: Instructions) 
       implementation: target.notes[lang].map((note) => `- ${note}`),
     });
   };
+  return Object.assign(build, { instructions });
 }
