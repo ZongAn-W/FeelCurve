@@ -2,21 +2,29 @@
 
 [发布流程](release.md) · [本地启动 API](../../packages/api/README.md) · [部署手册](../../deploy/README.md) · [文案规范](../design/copywriting.md)
 
-验收分三层：每次提交都要跑的类型检查和单元测试，改动公开契约时补跑的构建与协议脚本，以及发布后手动检查的页面和后台流程。
+验收分三层：本地按改动范围执行的快速检查、Pull Request 自动检查，以及发布前和线上手动检查的页面与后台流程。
 
 ## 必备检查
 
 控件视觉改动另按[底色与边框验收](../design/control-surfaces.md#验收与交付)复查站内卡片、详情页和离线包。输入组件要在沙箱内分别试按钮和回车。
 
-先在仓库根目录安装依赖并生成 Prisma Client。API 测试会先执行 `nest build`，再启动真实 Nest 应用访问临时 SQLite 文件，因此构建失败也会让测试失败。
+先在仓库根目录安装依赖（`npm install`）。日常运行 `npm run check`，它会比较 `origin/main` 与当前分支、工作区并检查未跟踪文件，根据改动内容选择检查；API 检查会自动生成 Prisma Client：
 
 ```sh
-npm install
-npm run prisma:generate --workspace @feelcurve/api
-npm run typecheck --workspace @feelcurve/web
-npm test --workspace @feelcurve/web
-npm test --workspace @feelcurve/api
+npm run check
 ```
+
+| 改动范围 | 检查入口 | 内容 |
+| --- | --- | --- |
+| `packages/web/**`、共享目录模型或依赖清单 | `npm run check:web` | Web 类型检查与全部测试 |
+| `packages/api/**`、Prisma schema | `npm run check:api` | 生成 Prisma Client，构建并运行 API 测试 |
+| `docs/**` 或 Markdown | `npm run check:docs` | 生成文档一致性 |
+| 官方快照、加载入口与生成器 | `npm run check:official` | 快照摘要与入口指纹 |
+| 路由、构建配置、共享运行时、官方入口、锁文件 | `npm run build:web`（`check` 会追加） | Next.js 生产构建 |
+
+`npm run check -- --dry-run` 只列出命令，`--base <ref>` 更换比较基准，`npm run check:all` 手动运行全部范围。Pull Request 和 main 推送由 `.github/workflows/ci.yml` 执行同一套范围判断并并行检查；本地不用在每次提交前重复跑全量 API 测试与完整构建。
+
+API 测试会先执行 `nest build`，再启动真实 Nest 应用访问临时 SQLite 文件，因此构建失败也会让测试失败。Web 测试不需要数据库。
 
 Web 测试由 `tsx --test tests/*.test.ts` 执行，覆盖面包括：
 
@@ -40,13 +48,13 @@ API 测试在 `packages/api/tests/` 下，按功能分组。
 
 测试使用一次性 SQLite 数据库，通过增量 SQL 或最小表结构建表。需要 HTTP 的用例在回环地址上使用随机端口。测试不读写 `packages/api/.env` 指向的库，也不需要先执行 `prisma db push`。请确保 Prisma Client 与 SQL 文件保持同步。
 
-修改 API 后还应执行：
+需要单独验证 API 生产构建时执行：
 
 ```sh
 npm run build --workspace @feelcurve/api
 ```
 
-Web 的 `npm run build --workspace @feelcurve/web` 会生成源码清单并运行 Next.js 构建，修改路由、客户端边界、字体或导出时至少执行一次。
+Web 的 `npm run build --workspace @feelcurve/web` 会生成源码清单并运行 Next.js 构建。`check` 只在路由、构建配置、共享运行时和官方入口变化时追加这一项；发布前仍按[发布流程](release.md)执行完整构建。
 
 ## 字体子集、演示视频和文案
 
@@ -127,7 +135,18 @@ VERIFY_BASE=http://localhost:3000 VERIFY_API_LOG=<临时库 API 日志路径> VE
 
 脚本先以游客身份从带 `utm_source`、`utm_medium`、`utm_campaign` 和广告点击编号的地址进入组件库，打开磁吸按钮详情并复制提示词，再注册账号、登录、再次复制并访问后台增长分析页。成功时输出活动渠道、注册、7 日内激活和 cohort（注册人群分组）数据，核对一次性管理员能看到对应渠道和落地页、未保存搜索词等原始内容，并等待页面显示格式化后的转化率百分比。脚本按本地主机检查地址，浏览器用户代理会去掉无头标记；需要设置 `CHROME_PATH` 时指定本机 Edge、Chrome 或 Chromium。`VERIFY_ADMIN_EMAIL`、`VERIFY_ADMIN_PASSWORD` 与 `VERIFY_API_LOG` 必填，`VERIFY_OUT` 用于保存截图。
 
-其他浏览器验收脚本都在 `packages/web/scripts/` 下，按改动范围选用：`verify.mjs` 是最大的一套站点流程检查，`verify-interactive.mjs` 检查可交互动效，`verify-existing-effects.mjs` 覆盖早期动效，`verify-p0.mjs`、`verify-p1.mjs`、`verify-p1-http.mjs`、`verify-scroll.mjs`、`verify-xiaxia.mjs` 分别对应升级计划里的不同批次。它们不属于 `npm test` 的一部分，通常会启动本地构建并写入截图到 `output/` 或 `VERIFY_OUT`，运行前阅读脚本顶部的默认地址和变量。
+浏览器验收不属于每次提交的必跑项。`packages/web/scripts/` 中的脚本按改动范围选最小集合，不要全部运行：
+
+| 改动范围 | 常用入口 |
+| --- | --- |
+| 后台、登录或统计 | `verify-admin.mjs`；需要真实写入链路时再用 `verify-e2e.mjs`（一次性临时库） |
+| MCP 协议 | `verify-mcp.mjs` |
+| 复制提示词计数 | `verify-copies.mjs` |
+| 官方直出与用户包 | `verify-catalog.mjs`、`verify-architecture.mjs`（一次性临时库） |
+| 某一批视觉改版 | `verify-atlas.mjs`、`verify-xiaxia.mjs`、`verify-expansion.mjs`、`verify-tactile.mjs`、`verify-xiaxia-4.mjs` 中只运行涉及的那组 |
+| 早期动效的特定交互 | `verify-existing-effects.mjs`、`verify-interactive.mjs`、`verify-scroll.mjs` 中按覆盖范围选择 |
+
+`verify.mjs`、`verify-p0.mjs`、`verify-p1.mjs`、`verify-p1-http.mjs`、`verify-polish.mjs`、`verify-library-layout.mjs`、`verify-packages.mjs` 等保留为历史批次或专项调查脚本，不再作为日常门禁；只有改动正好落在它们覆盖的流程时才运行。浏览器脚本都会启动或访问本地服务并写入截图到 `output/` 或 `VERIFY_OUT`，运行前先看脚本顶部的默认地址和变量。
 
 ## 官方直出与用户沙箱验收
 

@@ -7,6 +7,12 @@
     "packages/*"
   ],
   "scripts": {
+    "check": "node scripts/ci/check-changed.mjs",
+    "check:all": "node scripts/ci/check-changed.mjs --all",
+    "check:web": "node scripts/ci/prepare-web-runtimes.mjs && npm run typecheck --workspace @feelcurve/web && npm test --workspace @feelcurve/web",
+    "check:api": "npm run prisma:generate --workspace @feelcurve/api && npm test --workspace @feelcurve/api",
+    "check:docs": "npm run docs:effects:check --workspace @feelcurve/web",
+    "check:official": "node packages/web/scripts/official-snapshot.mjs && node packages/web/scripts/check-official-loaders.mjs",
     "effect": "tsx --tsconfig packages/web/tsconfig.json packages/web/scripts/effect-pack.ts",
     "dev:web": "npm run dev --workspace @feelcurve/web",
     "dev:api": "npm run start:dev --workspace @feelcurve/api",

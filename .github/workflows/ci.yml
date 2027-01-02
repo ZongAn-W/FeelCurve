@@ -1,0 +1,73 @@
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Classify changed files
+        id: scopes
+        env:
+          GITHUB_BEFORE: ${{ github.event.before }}
+        run: node scripts/ci/scopes.mjs --github-output
+
+      - name: Install dependencies
+        if: steps.scopes.outputs.web == 'true' || steps.scopes.outputs.api == 'true' || steps.scopes.outputs.docs == 'true' || steps.scopes.outputs.official == 'true' || steps.scopes.outputs.build == 'true'
+        run: npm ci
+
+      - name: Generate Prisma Client
+        if: steps.scopes.outputs.api == 'true' || steps.scopes.outputs.build == 'true'
+        run: npm run prisma:generate --workspace @feelcurve/api
+
+      - name: Prepare web runtimes
+        if: steps.scopes.outputs.web == 'true' || steps.scopes.outputs.build == 'true'
+        run: node scripts/ci/prepare-web-runtimes.mjs
+
+      - name: Web typecheck
+        if: steps.scopes.outputs.web == 'true'
+        run: npm run typecheck --workspace @feelcurve/web
+
+      - name: Web tests
+        if: steps.scopes.outputs.web == 'true'
+        run: npm test --workspace @feelcurve/web
+
+      - name: Effect docs check
+        if: steps.scopes.outputs.docs == 'true'
+        run: npm run docs:effects:check --workspace @feelcurve/web
+
+      - name: Official snapshot and loaders
+        if: steps.scopes.outputs.official == 'true'
+        run: |
+          node packages/web/scripts/official-snapshot.mjs
+          node packages/web/scripts/check-official-loaders.mjs
+
+      - name: API tests
+        if: steps.scopes.outputs.api == 'true'
+        run: npm test --workspace @feelcurve/api
+
+      - name: Web build
+        if: steps.scopes.outputs.build == 'true'
+        run: npm run build --workspace @feelcurve/web

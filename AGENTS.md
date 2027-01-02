@@ -27,12 +27,13 @@
    ```bash
    npm run record:hero-demo --workspace @feelcurve/web
    ```
-3. **提交前必跑检查**（含 `tests/copywriting.test.ts` 文案回归门禁）。改动后端时先生成 Prisma Client，再运行 API 测试：
+3. **按改动范围运行检查**（含 `tests/copywriting.test.ts` 文案回归门禁）。先运行 `npm run check`，它会比较当前分支和工作区改动并选择必要检查；`--dry-run` 只列出命令，`npm run check:all` 运行全部范围。也可以按范围单独运行：
    ```bash
-   npm run prisma:generate --workspace @feelcurve/api
-   npm run typecheck --workspace @feelcurve/web
-   npm test --workspace @feelcurve/web
-   npm test --workspace @feelcurve/api
+   npm run check:web      # Web 类型检查与测试
+   npm run check:api      # 生成 Prisma Client 并运行 API 测试
+   npm run check:docs     # 生成文档一致性
+   npm run check:official # 官方快照与加载入口
    ```
+   Pull Request 和 main 推送由 `.github/workflows/ci.yml` 按同样范围自动检查。完整 Web 构建只在路由、构建配置、共享运行时和官方入口变化时运行。纯文档改动不需要跑 API 测试和浏览器验收；普通视觉微调也不需要为每个参数组合补完整截图矩阵。范围说明见 `docs/operations/verification.md`。
 
 文档入口、浏览器验收和发布检查见 `docs/index.md`、`docs/operations/verification.md` 与 `docs/operations/release.md`。
