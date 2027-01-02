@@ -315,8 +315,8 @@
   "templates": {},
   "instructions": {
     "geometry": {
-      "zh": "行高 height，操作区宽 96px 固定在右侧，内容最大位移 96px，阈值按 96px 的 threshold 百分比计算，回弹与吸附均在 snapMs 内完成。",
-      "en": "Set row height to height and fix a 96px action area on the right. Content travel caps at 96px, and threshold is a percentage of that 96px. Return and snap both take snapMs."
+      "zh": "每行独立使用圆角底色，行间留 5px 空隙，左滑露出红色删除区。行高 height，操作区宽 96px 固定在右侧，内容最大位移 96px，阈值按 96px 的 threshold 百分比计算，回弹与吸附均在 snapMs 内完成。",
+      "en": "Give each row a rounded fill with 5px between rows. Swiping left reveals a red delete action. Set row height to height and fix a 96px action area on the right. Content travel caps at 96px, and threshold is a percentage of that 96px. Return and snap both take snapMs."
     },
     "behavior": [
       {

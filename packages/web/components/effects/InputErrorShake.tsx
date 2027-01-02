@@ -3,16 +3,19 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { focusRing, Icon } from "./motion-kit";
+import { controlSurface, fieldColors, fieldText } from "./control-surfaces";
 
 type Props = { zh: boolean; shakes: number; amp: number; duration: number };
 
 export function InputErrorShake({ zh, shakes, amp, duration }: Props) {
   const reduced = useReducedMotion();
   const [value, setValue] = useState("");
+  const [focused, setFocused] = useState(false);
   const id = useId();
   const [status, setStatus] = useState<"idle" | "error" | "valid">("idle");
   const error = status === "error";
   const valid = status === "valid";
+  const state = status === "idle" && focused ? "focused" : status;
   const shell = useRef<HTMLDivElement>(null);
   const animation = useRef<Animation | null>(null);
   useEffect(() => () => animation.current?.cancel(), []);
@@ -39,13 +42,8 @@ export function InputErrorShake({ zh, shakes, amp, duration }: Props) {
     animation.current = shell.current.animate(frames, { duration, easing: "ease-out" });
   };
   return (
-    <form
+    <div
       className="w-full px-2 py-4"
-      noValidate
-      onSubmit={(event) => {
-        event.preventDefault();
-        submit();
-      }}
       onKeyDown={(event) => {
         if (event.key === "Escape") {
           setStatus("idle");
@@ -58,12 +56,13 @@ export function InputErrorShake({ zh, shakes, amp, duration }: Props) {
       </label>
       <div
         ref={shell}
-        className="flex h-14 items-center gap-2 rounded-2xl bg-surface text-muted focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-blue-400"
+        className="flex h-14 items-center gap-2 rounded-2xl"
         style={{
-          padding: "0 7px 0 12px",
-          border: `1.5px solid ${error ? "#ec5266" : valid ? "#20ad80" : "var(--color-line)"}`,
-          boxShadow: error ? "0 0 0 4px #ec526620" : "0 5px 16px -10px #12213955",
-          transition: reduced ? "none" : "border-color 140ms, box-shadow 140ms",
+          ...controlSurface,
+          padding: "0 8px 0 14px",
+          color: fieldText[state],
+          backgroundColor: fieldColors[state],
+          transition: reduced ? "none" : "background-color 140ms ease, color 140ms ease",
         }}
       >
         <svg aria-hidden width="19" height="19" viewBox="0 0 24 24" fill="none"
@@ -78,23 +77,33 @@ export function InputErrorShake({ zh, shakes, amp, duration }: Props) {
           aria-invalid={error}
           aria-describedby={error ? `${id}-error` : undefined}
           placeholder="you@mail.com"
-          className="h-full min-w-0 flex-1 bg-transparent outline-none"
+          className="h-full min-w-0 flex-1 bg-transparent placeholder:text-muted outline-none! forced-colors:focus-visible:outline-solid!"
           style={{ color: "var(--color-ink)", fontSize: 14 }}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          onKeyDown={(event) => {
+            if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+            event.preventDefault();
+            submit();
+          }}
           onChange={(event) => {
             setValue(event.target.value);
             setStatus("idle");
             stopShake();
           }}
         />
-        <button type="submit" aria-label={zh ? "提交" : "Submit"}
+        <button type="button" onClick={submit} aria-label={zh ? "提交" : "Submit"}
           className={`grid size-10 shrink-0 place-items-center rounded-xl motion-safe:transition-transform motion-safe:active:scale-90 ${focusRing}`}
-          style={{ color: "white", background: error ? "#c33549" : valid ? "#047857" : "#4055cf" }}>
+          style={{
+            color: error || valid ? "white" : "light-dark(#292a30, #f5f5f3)",
+            background: error ? "#c33549" : valid ? "#047857" : "light-dark(#eceef2, #414249)",
+          }}>
           <Icon name={valid ? "check" : "arrow"} size={20} />
         </button>
       </div>
-      <p id={`${id}-error`} role="alert" className="mt-2 h-5 text-xs text-rose-400 stage-light:text-rose-700">
+      <p id={`${id}-error`} role="alert" className="h-5 text-xs" style={{ color: fieldText.error, marginTop: 8 }}>
         {error && (zh ? "请输入包含 @ 的邮箱地址" : "Enter an address that includes @")}
       </p>
-    </form>
+    </div>
   );
 }

@@ -289,6 +289,11 @@
   border-color: rgba(9, 9, 11, 0.08);
 }
 
+/* Match the library preview backdrop so white controls stay distinct in light mode. */
+.stage[data-effect-preview][data-stage-theme="light"] {
+  background-color: #e8e9eb;
+}
+
 .stage > iframe {
   min-height: clamp(290px, 32vw, 420px) !important;
 }

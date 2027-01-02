@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { motion } from "motion/react";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { focusRing, Icon } from "./motion-kit";
+import { controlSurface, fieldColors } from "./control-surfaces";
 
 type Props = { zh: boolean; maxTags: number; enterMs: number; gap: number };
 
@@ -13,6 +14,7 @@ export function AnimatedTagInput({ zh, maxTags, enterMs, gap }: Props) {
   const [tags, setTags] = useState<{ id: number; text?: string }[]>([{ id: 0 }, { id: 1 }]);
   const sample = zh ? ["动效", "交互"] : ["Motion", "Interaction"];
   const [value, setValue] = useState("");
+  const [focused, setFocused] = useState(false);
   const [limitReached, setLimitReached] = useState(false);
   const full = tags.length >= maxTags;
   const add = () => {
@@ -33,8 +35,13 @@ export function AnimatedTagInput({ zh, maxTags, enterMs, gap }: Props) {
         {zh ? "标签" : "Tags"}<span className="text-xs tabular-nums text-muted">{tags.length}/{maxTags}</span>
       </div>
       <div
-        className="flex max-h-[130px] min-h-14 overflow-y-auto w-full flex-wrap items-center rounded-[14px] border border-line bg-surface p-2 focus-within:border-indigo-400"
-        style={{ gap }}
+        className="flex max-h-[130px] min-h-14 overflow-y-auto w-full flex-wrap items-center rounded-[14px] p-2.5"
+        style={{
+          ...controlSurface,
+          gap,
+          backgroundColor: limitReached && full ? fieldColors.error : focused ? fieldColors.focused : fieldColors.idle,
+          transition: reduced ? "none" : "background-color 160ms ease",
+        }}
       >
         {tags.map((entry, index) => {
           const tag = entry.text ?? sample[entry.id];
@@ -68,9 +75,11 @@ export function AnimatedTagInput({ zh, maxTags, enterMs, gap }: Props) {
           transition={{ duration: reduced ? 0 : enterMs / 1000 }}
           value={value}
           style={{ minWidth: 76, fontSize: 13 }}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
           aria-label={zh ? "输入标签后按 Enter 添加" : "Type a tag and press Enter to add"}
           placeholder={full ? (zh ? "已达上限" : "Limit reached") : zh ? "添加标签…" : "Add a tag..."}
-          className={`h-8 min-w-16 flex-1 bg-transparent px-1 text-xs outline-none ${focusRing}`}
+          className="h-8 flex-1 bg-transparent px-1 placeholder:text-muted outline-none! forced-colors:focus-visible:outline-solid!"
           onChange={(event) => {
             setValue(event.target.value);
             setLimitReached(false);

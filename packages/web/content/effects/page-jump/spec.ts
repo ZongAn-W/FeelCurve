@@ -24,8 +24,8 @@ export const { spec: pageJumpSpec, instructions } = interactiveSpec({
     slider("tilt", "翻页角度", "Turn angle", "°", 0, 40, 2, defaults.tilt),
   ],
   geometry: {
-    zh: "页码取整后限制在 1 至 12，用 size 设置页标大小，落在对应刻度中心。根据新旧页码决定方向，缩略图从 travel 像素外带着 tilt 度转入。",
-    en: "Truncate and clamp the page to 1–12. Center the size marker on its tick. Use page direction to slide the thumbnail by travel pixels and rotate it by tilt degrees.",
+    zh: "用底色区分翻页键、页码输入区和面板，保留刻度。页码取整后限制在 1 至 12，用 size 设置页标大小，落在对应刻度中心。根据新旧页码决定方向，缩略图从 travel 像素外带着 tilt 度转入。",
+    en: "Give the arrow keys, page field, and panel distinct fills. Keep the tick marks visible. Truncate and clamp the page to 1–12. Center the size marker on its tick. Use page direction to slide the thumbnail by travel pixels and rotate it by tilt degrees.",
   },
   boundary: {
     zh: "输入 15 停在 12，输入 0 回到 1。",

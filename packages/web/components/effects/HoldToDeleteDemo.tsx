@@ -10,12 +10,14 @@ type HoldToDeleteDemoProps = {
   params: Params;
   locale: Locale;
   compact?: boolean;
+  stageTheme?: "light" | "dark";
 };
 
 export function HoldToDeleteDemo({
   params,
   locale,
   compact = false,
+  stageTheme,
 }: HoldToDeleteDemoProps) {
   const holdMs = readNumber(params, "holdMs", HOLD.defaults.holdMs);
   const resetMs = readNumber(params, "resetMs", HOLD.defaults.resetMs);
@@ -35,33 +37,33 @@ export function HoldToDeleteDemo({
           : "mx-auto flex min-h-[280px] w-full max-w-[360px] flex-col items-center justify-center gap-7 px-6 py-10"
       }
     >
-      <span className="demoControl rounded-[14px]">
-        <HoldToDelete
-          holdMs={holdMs}
-          resetMs={resetMs}
-          ringWidth={ringWidth}
-          label={zh ? "按住删除" : "Hold to delete"}
-          deletedLabel={zh ? "已删除" : "Deleted"}
-          ariaLabel={
-            zh
-              ? `按住 ${seconds} 秒删除项目`
-              : `Hold ${seconds} seconds to delete the project`
-          }
-          messages={{
-            holding: zh ? "按住中，松开取消" : "Holding. Release to cancel.",
-            cancelled: zh ? "已取消" : "Canceled",
-            deleted: zh ? "已删除" : "Deleted",
-          }}
-          deleted={deleted}
-          onConfirm={() => setDeleted(true)}
-        />
-      </span>
+      <HoldToDelete
+        light={stageTheme === "light"}
+        holdMs={holdMs}
+        resetMs={resetMs}
+        ringWidth={ringWidth}
+        label={zh ? "按住删除" : "Hold to delete"}
+        deletedLabel={zh ? "已删除" : "Deleted"}
+        ariaLabel={
+          zh
+            ? `按住 ${seconds} 秒删除项目`
+            : `Hold ${seconds} seconds to delete the project`
+        }
+        messages={{
+          holding: zh ? "按住中，松开取消" : "Holding. Release to cancel.",
+          cancelled: zh ? "已取消" : "Canceled",
+          deleted: zh ? "已删除" : "Deleted",
+        }}
+        deleted={deleted}
+        onConfirm={() => setDeleted(true)}
+      />
 
       {deleted ? (
         <button
           type="button"
           onClick={() => setDeleted(false)}
-          className="demoAction"
+          className="rounded-full text-xs font-medium"
+          style={{ padding: "7px 14px", background: "light-dark(#eceef2, #414249)" }}
           aria-label={zh ? "撤销删除" : "Undo delete"}
         >
           {zh ? "撤销" : "Undo"}

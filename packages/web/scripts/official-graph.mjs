@@ -16,7 +16,8 @@ export async function officialGraphFingerprint(snapshotDigest, web) {
   const hash = createHash("sha256").update(snapshotDigest);
   for (const input of inputs) {
     hash.update("\0" + input + "\0");
-    hash.update(await readFile(join(web, input)));
+    const source = await readFile(join(web, input), "utf8");
+    hash.update(source.replaceAll("\r\n", "\n"));
   }
   return hash.digest("hex");
 }

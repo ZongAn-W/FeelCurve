@@ -143,24 +143,8 @@ export function SubmitButton({
             : "提交失败"
           : "";
 
-  const colors =
-    phase === "success"
-      ? {
-          backgroundColor: SUBMIT.success.background,
-          borderColor: SUBMIT.success.border,
-          color: light ? "#126738" : SUBMIT.success.color,
-        }
-      : phase === "error"
-        ? {
-            backgroundColor: SUBMIT.failure.background,
-            borderColor: SUBMIT.failure.border,
-            color: light ? "#b42318" : SUBMIT.failure.color,
-          }
-        : {
-            backgroundColor: SUBMIT.idle.background,
-            borderColor: SUBMIT.idle.border,
-            color: light ? "#192232" : SUBMIT.idle.color,
-          };
+  const idle = light ? SUBMIT.lightIdle : SUBMIT.idle;
+  const palette = phase === "success" ? SUBMIT.success : phase === "error" ? SUBMIT.failure : idle;
 
   return (
     <motion.button
@@ -171,7 +155,8 @@ export function SubmitButton({
       aria-disabled={phase !== "idle"}
       aria-label={locale === "en" ? "Submit form" : "提交表单"}
       data-phase={phase}
-      className={`relative inline-flex select-none items-center justify-center overflow-hidden border outline-none focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[#C9F45A] ${className}`}
+      className={`relative inline-flex select-none items-center justify-center overflow-hidden outline-none focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[var(--color-accent)] ${className}`}
+      initial={false}
       style={{
         width: SUBMIT.button.width,
         height: SUBMIT.button.height,
@@ -180,10 +165,11 @@ export function SubmitButton({
         fontWeight: SUBMIT.button.fontWeight,
         letterSpacing: SUBMIT.button.letterSpacing,
         paddingInline: SUBMIT.button.paddingX,
-        boxShadow: phase === "success" ? SUBMIT.success.glow : "none",
+        cursor: phase === "idle" ? "pointer" : "default",
       }}
       animate={{
-        ...colors,
+        backgroundColor: palette.background,
+        color: palette.color,
         scale: phase === "success" && !instant ? [...SUBMIT.success.scale] : 1,
       }}
       transition={
@@ -191,7 +177,6 @@ export function SubmitButton({
           ? { duration: 0 }
           : {
               backgroundColor: { duration: 0.18 },
-              borderColor: { duration: 0.18 },
               color: { duration: 0.18 },
               scale:
                 phase === "success"
@@ -206,7 +191,7 @@ export function SubmitButton({
       }
       whileHover={
         phase === "idle" && !instant
-          ? { borderColor: SUBMIT.idle.hoverBorder }
+          ? { backgroundColor: idle.hover }
           : undefined
       }
       whileTap={phase === "idle" && !instant ? { scale: 0.985 } : undefined}
@@ -259,14 +244,15 @@ export function SubmitButton({
               cx={RING_CENTER}
               cy={RING_CENTER}
               r={RING_RADIUS}
-              stroke={light ? "#dbe5d2" : SUBMIT.ring.track}
+              stroke={SUBMIT.ring.track}
+              strokeOpacity={0.16}
               strokeWidth={SUBMIT.ring.stroke}
             />
             <circle
               cx={RING_CENTER}
               cy={RING_CENTER}
               r={RING_RADIUS}
-              stroke={light ? "#407317" : "#c9f45a"}
+              stroke="currentColor"
               strokeWidth={SUBMIT.ring.stroke}
               strokeLinecap="round"
               strokeDasharray={`${SUBMIT.ring.dash} ${SUBMIT.ring.gap}`}

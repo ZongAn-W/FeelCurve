@@ -24,8 +24,8 @@ export const { spec: shortcutRecorderSpec, instructions } = interactiveSpec({
     slider("tilt", "键帽倾角", "Key tilt", "°", 0, 24, 2, defaults.tilt),
   ],
   geometry: {
-    zh: "只在录制按钮聚焦且已开始录制时接收修饰键加字母。按按下顺序显示键帽，按 stagger 错开，倾斜 tilt 度并落下 travel 像素。忽略重复，失焦或 Escape 保留旧组合。",
-    en: "Only capture modifiers plus a letter while the focused button is recording. Render keys in press order with stagger delays, tilt degrees of rotation, and travel pixels of drop. Ignore repeats and keep the previous chord on blur or Escape.",
+    zh: "用不同底色区分面板、录制区与键帽，录制时点亮录制区。只在录制按钮聚焦且已开始录制时接收修饰键加字母。按按下顺序显示键帽，按 stagger 错开，倾斜 tilt 度并落下 travel 像素。忽略重复，失焦或 Escape 保留旧组合。",
+    en: "Use distinct fills for the panel, recording area, and keycaps. Highlight the recording area while listening. Only capture modifiers plus a letter while the focused button is recording. Render keys in press order with stagger delays, tilt degrees of rotation, and travel pixels of drop. Ignore repeats and keep the previous chord on blur or Escape.",
   },
   boundary: {
     zh: "单按 Shift 不录入，Escape 撤销本次录制。",

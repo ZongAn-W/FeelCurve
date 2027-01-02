@@ -70,7 +70,7 @@
       "react"
     ],
     "alias": true,
-    "theme": false,
+    "theme": true,
     "stageLight": false,
     "localeType": true
   },
@@ -98,7 +98,7 @@
       "react"
     ],
     "alias": true,
-    "theme": true,
+    "theme": false,
     "stageLight": false,
     "localeType": false
   },
@@ -255,6 +255,7 @@
   },
   "components/effects/LikeBurst.tsx": {
     "direct": [
+      "components/effects/control-surfaces.ts",
       "content/effects/like-burst/constants.ts",
       "lib/use-reduced-motion.ts"
     ],
@@ -668,6 +669,7 @@
   },
   "components/effects/SpringCheckbox.tsx": {
     "direct": [
+      "components/effects/control-surfaces.ts",
       "lib/use-reduced-motion.ts"
     ],
     "indirect": [],
@@ -758,7 +760,7 @@
       "react"
     ],
     "alias": true,
-    "theme": true,
+    "theme": false,
     "stageLight": false,
     "localeType": false
   },
@@ -932,6 +934,7 @@
   },
   "components/effects/InputErrorShake.tsx": {
     "direct": [
+      "components/effects/control-surfaces.ts",
       "components/effects/motion-kit.tsx",
       "lib/use-reduced-motion.ts"
     ],
@@ -941,7 +944,7 @@
     ],
     "alias": true,
     "theme": true,
-    "stageLight": true,
+    "stageLight": false,
     "localeType": false
   },
   "components/effects/FlyToCart.tsx": {
@@ -1084,6 +1087,7 @@
   },
   "components/effects/AnimatedTagInput.tsx": {
     "direct": [
+      "components/effects/control-surfaces.ts",
       "components/effects/motion-kit.tsx",
       "lib/use-reduced-motion.ts"
     ],
@@ -1142,6 +1146,7 @@
   },
   "components/effects/SegmentedSlider.tsx": {
     "direct": [
+      "components/effects/control-surfaces.ts",
       "components/effects/motion-kit.tsx",
       "lib/use-reduced-motion.ts"
     ],
@@ -1198,6 +1203,7 @@
   },
   "components/effects/SwipeToDelete.tsx": {
     "direct": [
+      "components/effects/control-surfaces.ts",
       "components/effects/motion-kit.tsx",
       "lib/use-reduced-motion.ts"
     ],
@@ -1541,6 +1547,7 @@
   },
   "components/effects/FloatingLabelInput.tsx": {
     "direct": [
+      "components/effects/control-surfaces.ts",
       "components/effects/motion-kit.tsx",
       "lib/use-reduced-motion.ts"
     ],
@@ -2330,6 +2337,7 @@
   },
   "components/effects/StatusBadges.tsx": {
     "direct": [
+      "components/effects/control-surfaces.ts",
       "components/effects/interaction-tools.ts",
       "components/effects/motion-controls.tsx",
       "lib/use-reduced-motion.ts"
@@ -2398,6 +2406,7 @@
   },
   "components/effects/ShortcutRecorder.tsx": {
     "direct": [
+      "components/effects/control-surfaces.ts",
       "components/effects/motion-controls.tsx",
       "lib/use-reduced-motion.ts"
     ],
@@ -2615,6 +2624,7 @@
   },
   "components/effects/PageJump.tsx": {
     "direct": [
+      "components/effects/control-surfaces.ts",
       "components/effects/interaction-tools.ts",
       "components/effects/motion-controls.tsx",
       "lib/use-reduced-motion.ts"
@@ -2714,6 +2724,7 @@
   },
   "components/effects/UnitConverter.tsx": {
     "direct": [
+      "components/effects/control-surfaces.ts",
       "components/effects/interaction-tools.ts",
       "components/effects/motion-controls.tsx",
       "lib/use-reduced-motion.ts"

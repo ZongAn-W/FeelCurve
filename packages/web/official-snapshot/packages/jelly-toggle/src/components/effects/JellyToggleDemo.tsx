@@ -36,17 +36,15 @@ export function JellyToggleDemo({
       }
     >
       <div className="flex flex-col items-center gap-5">
-        <span className="demoControl rounded-full">
-          <JellyToggle
-            checked={on}
-            onChange={setOn}
-            label={zh ? "通知提醒" : "Notifications"}
-            duration={duration}
-            stretch={stretch}
-            maxStretch={maxStretch}
-            dragSlop={dragSlop}
-          />
-        </span>
+        <JellyToggle
+          checked={on}
+          onChange={setOn}
+          label={zh ? "通知提醒" : "Notifications"}
+          duration={duration}
+          stretch={stretch}
+          maxStretch={maxStretch}
+          dragSlop={dragSlop}
+        />
         <p className="text-xs font-medium text-ink" aria-live="polite">
           {on ? (zh ? "已开启" : "On") : zh ? "已关闭" : "Off"}
         </p>

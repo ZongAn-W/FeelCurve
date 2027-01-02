@@ -3,8 +3,8 @@ import { likeBurstSpec } from "./spec";
 
 export const buildLikeBurstPrompt = componentPrompt(likeBurstSpec, {
   geometry: {
-    zh: "从爱心中心发射，θ = 2πi / count − π/2。偶数项 r = radius，奇数项 r = 0.76 × radius，位移为 (r cos θ, r sin θ)。爱心在 duration 的 0%、12%、36%、70%、100% 处缩放为 1、0.82、bounce、0.96、1。",
-    en: "Emit from the heart center at θ = 2πi / count − π/2. Use r = radius for even indices or 0.76 × radius for odd ones. Move by (r cos θ, r sin θ). Scale the heart through 1, 0.82, bounce, 0.96, and 1 at 0%, 12%, 36%, 70%, and 100% of duration.",
+    zh: "按钮用无边框的白色或炭灰色胶囊，点赞后底色转为玫瑰色，取消后复原。从爱心中心发射，θ = 2πi / count − π/2。偶数项 r = radius，奇数项 r = 0.76 × radius，位移为 (r cos θ, r sin θ)。爱心在 duration 的 0%、12%、36%、70%、100% 处缩放为 1、0.82、bounce、0.96、1。",
+    en: "Use a borderless white or charcoal pill. Tint it rose on like and restore the original fill on unlike. Emit from the heart center at θ = 2πi / count − π/2. Use r = radius for even indices or 0.76 × radius for odd ones. Move by (r cos θ, r sin θ). Scale the heart through 1, 0.82, bounce, 0.96, and 1 at 0%, 12%, 36%, 70%, and 100% of duration.",
   },
   behavior: [
     {

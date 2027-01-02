@@ -3,8 +3,8 @@ import { animatedTagInputSpec } from "./spec";
 
 export const buildAnimatedTagInputPrompt = componentPrompt(animatedTagInputSpec, {
   geometry: {
-    zh: "输入容器宽占舞台，标签在 32px 高的行内换行排列，间距为 gap，单个标签最大宽度 140px 并裁切过长文字。",
-    en: "Fill the stage width. Tags wrap in a 32px-tall flow with a gap between them, cap each tag at 140px, and truncate longer text.",
+    zh: "用底色区分标签和输入区，聚焦时输入区变为淡蓝紫色，超过上限时变为柔和的红色。输入容器宽占舞台，标签在 32px 高的行内换行排列，间距为 gap，单个标签最大宽度 140px 并裁切过长文字。",
+    en: "Separate tags from the field with solid fills. Tint the field indigo on focus and red on an attempt to exceed the limit. Fill the stage width. Tags wrap in a 32px-tall flow with a gap between them, cap each tag at 140px, and truncate longer text.",
   },
   behavior: [
     {

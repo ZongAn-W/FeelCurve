@@ -26,23 +26,20 @@ export const HOLD = {
   },
   colors: {
     idle: {
-      border: "rgba(237, 238, 240, 0.16)",
-      background: "rgba(237, 238, 240, 0.04)",
-      text: "#edeef0",
+      background: "light-dark(#fff, #412a2a)",
+      text: "light-dark(#09090b, #ffb6a4)",
     },
     holding: {
-      border: "rgba(201, 244, 90, 0.55)",
-      background: "rgba(201, 244, 90, 0.10)",
-      text: "#edeef0",
+      background: "light-dark(#ffdcd4, #63332e)",
+      text: "light-dark(#92291e, #ffe0d9)",
     },
     deleted: {
-      border: "rgba(74, 222, 128, 0.55)",
-      background: "rgba(74, 222, 128, 0.12)",
-      text: "#4ade80",
+      background: "light-dark(#def4e8, #203b31)",
+      text: "light-dark(#116747, #86ebbd)",
     },
-    ringTrack: "rgba(201, 244, 90, 0.14)",
-    ringProgress: "#c9f45a",
-    ringComplete: "#4ade80",
+    ringProgress: "light-dark(#ba3f30, #ff917d)",
+    durationBackground: "#eceef2",
+    durationText: "#292a30",
   },
   defaults: {
     holdMs: 1500,

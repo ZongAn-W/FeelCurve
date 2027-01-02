@@ -24,8 +24,8 @@ export const { spec: unitConverterSpec, instructions } = interactiveSpec({
     slider("precision", "小数位上限", "Decimal places", "", 1, 6, 1, defaults.precision),
   ],
   geometry: {
-    zh: "保留输入原文，按 1 英寸等于 2.54 厘米即时换算，结果最多保留 precision 位小数。标尺只显示 0 至 30 厘米，超出后停在端点。停笔 pause 毫秒后仅抬升结果一侧，lift 控制幅度。",
-    en: "Keep the typed value and convert immediately at 2.54 cm per inch with at most precision decimal places. Clamp only the ruler to 0–30 cm. After the configured pause, lift only the result by the configured amplitude.",
+    zh: "面板不加边框，输入侧用中性底色，换算结果用青绿色底。保留输入原文，按 1 英寸等于 2.54 厘米即时换算，结果最多保留 precision 位小数。标尺只显示 0 至 30 厘米，超出后停在端点。停笔 pause 毫秒后仅抬升结果一侧，lift 控制幅度。",
+    en: "Use a borderless panel with a neutral input fill and a teal fill for the result. Keep the typed value and convert immediately at 2.54 cm per inch with at most precision decimal places. Clamp only the ruler to 0–30 cm. After the configured pause, lift only the result by the configured amplitude.",
   },
   boundary: {
     zh: "输入 25.4 厘米显示 10 英寸，清空后两侧都空。",

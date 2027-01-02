@@ -115,12 +115,12 @@
         "notes": {
           "zh": [
             "在文件顶部声明 'use client'。导出 PasswordVisibility，为参数声明类型。",
-            "用 state 保存交互状态，用 ref 访问控件。仅用 Lake4826 作示例。斜线旋转 angle 度，字符按 stagger 间隔升起 rise 像素，timeout 秒后反向遮住。失焦或按 Escape 重新隐藏，隐藏时读屏只读状态。",
+            "用 state 保存交互状态，用 ref 访问控件。面板、密码区和眼睛按钮用不同底色区分，不加边框。仅用 Lake4826 作示例。斜线旋转 angle 度，字符按 stagger 间隔升起 rise 像素，timeout 秒后反向遮住。失焦或按 Escape 重新隐藏，隐藏时读屏只读状态。",
             "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
           ],
           "en": [
             "Start with 'use client' and export PasswordVisibility with typed props.",
-            "Use state for interaction and refs for controls. Use only the sample Lake4826. Rotate the slash by angle and raise each character by rise pixels at stagger intervals. Mask in reverse after timeout seconds. Hide on blur or Escape and announce only the status when masked.",
+            "Use state for interaction and refs for controls. Use distinct fills for the panel, password field, and eye button without borders. Use only the sample Lake4826. Rotate the slash by angle and raise each character by rise pixels at stagger intervals. Mask in reverse after timeout seconds. Hide on blur or Escape and announce only the status when masked.",
             "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
           ]
         }
@@ -142,12 +142,12 @@
         "notes": {
           "zh": [
             "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
-            "用 ref 保存状态，从 computed 派生显示值。仅用 Lake4826 作示例。斜线旋转 angle 度，字符按 stagger 间隔升起 rise 像素，timeout 秒后反向遮住。失焦或按 Escape 重新隐藏，隐藏时读屏只读状态。",
+            "用 ref 保存状态，从 computed 派生显示值。面板、密码区和眼睛按钮用不同底色区分，不加边框。仅用 Lake4826 作示例。斜线旋转 angle 度，字符按 stagger 间隔升起 rise 像素，timeout 秒后反向遮住。失焦或按 Escape 重新隐藏，隐藏时读屏只读状态。",
             "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
           ],
           "en": [
             "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
-            "Store state in refs and derive display values with computed. Use only the sample Lake4826. Rotate the slash by angle and raise each character by rise pixels at stagger intervals. Mask in reverse after timeout seconds. Hide on blur or Escape and announce only the status when masked.",
+            "Store state in refs and derive display values with computed. Use distinct fills for the panel, password field, and eye button without borders. Use only the sample Lake4826. Rotate the slash by angle and raise each character by rise pixels at stagger intervals. Mask in reverse after timeout seconds. Hide on blur or Escape and announce only the status when masked.",
             "Read elements after onMounted and use template refs scoped to the component instance."
           ]
         }
@@ -170,12 +170,12 @@
         "notes": {
           "zh": [
             "导出 passwordVisibility(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
-            "在实例闭包中保存状态，更新时保留焦点节点。仅用 Lake4826 作示例。斜线旋转 angle 度，字符按 stagger 间隔升起 rise 像素，timeout 秒后反向遮住。失焦或按 Escape 重新隐藏，隐藏时读屏只读状态。",
+            "在实例闭包中保存状态，更新时保留焦点节点。面板、密码区和眼睛按钮用不同底色区分，不加边框。仅用 Lake4826 作示例。斜线旋转 angle 度，字符按 stagger 间隔升起 rise 像素，timeout 秒后反向遮住。失焦或按 Escape 重新隐藏，隐藏时读屏只读状态。",
             "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
           ],
           "en": [
             "Export passwordVisibility(element, options). Return an object with destroy() to unbind events and restore the element.",
-            "Keep state in the instance closure and preserve focused nodes on updates. Use only the sample Lake4826. Rotate the slash by angle and raise each character by rise pixels at stagger intervals. Mask in reverse after timeout seconds. Hide on blur or Escape and announce only the status when masked.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Use distinct fills for the panel, password field, and eye button without borders. Use only the sample Lake4826. Rotate the slash by angle and raise each character by rise pixels at stagger intervals. Mask in reverse after timeout seconds. Hide on blur or Escape and announce only the status when masked.",
             "Scope selectors and styles to the given element so instances stay independent."
           ]
         }
@@ -199,12 +199,12 @@
         "notes": {
           "zh": [
             "声明 'use client'，导出 PasswordVisibility。用 gsap.context() 限定作用域，卸载时调用 revert()。",
-            "新输入打断旧动画时用 overwrite 替换过渡。仅用 Lake4826 作示例。斜线旋转 angle 度，字符按 stagger 间隔升起 rise 像素，timeout 秒后反向遮住。失焦或按 Escape 重新隐藏，隐藏时读屏只读状态。",
+            "新输入打断旧动画时用 overwrite 替换过渡。面板、密码区和眼睛按钮用不同底色区分，不加边框。仅用 Lake4826 作示例。斜线旋转 angle 度，字符按 stagger 间隔升起 rise 像素，timeout 秒后反向遮住。失焦或按 Escape 重新隐藏，隐藏时读屏只读状态。",
             "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
           ],
           "en": [
             "Start with 'use client' and export PasswordVisibility. Scope animations with gsap.context() and call revert() on unmount.",
-            "Use overwrite when new input interrupts a tween. Use only the sample Lake4826. Rotate the slash by angle and raise each character by rise pixels at stagger intervals. Mask in reverse after timeout seconds. Hide on blur or Escape and announce only the status when masked.",
+            "Use overwrite when new input interrupts a tween. Use distinct fills for the panel, password field, and eye button without borders. Use only the sample Lake4826. Rotate the slash by angle and raise each character by rise pixels at stagger intervals. Mask in reverse after timeout seconds. Hide on blur or Escape and announce only the status when masked.",
             "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
           ]
         }
@@ -342,8 +342,8 @@
   "templates": {},
   "instructions": {
     "geometry": {
-      "zh": "仅用 Lake4826 作示例。斜线旋转 angle 度，字符按 stagger 间隔升起 rise 像素，timeout 秒后反向遮住。失焦或按 Escape 重新隐藏，隐藏时读屏只读状态。",
-      "en": "Use only the sample Lake4826. Rotate the slash by angle and raise each character by rise pixels at stagger intervals. Mask in reverse after timeout seconds. Hide on blur or Escape and announce only the status when masked."
+      "zh": "面板、密码区和眼睛按钮用不同底色区分，不加边框。仅用 Lake4826 作示例。斜线旋转 angle 度，字符按 stagger 间隔升起 rise 像素，timeout 秒后反向遮住。失焦或按 Escape 重新隐藏，隐藏时读屏只读状态。",
+      "en": "Use distinct fills for the panel, password field, and eye button without borders. Use only the sample Lake4826. Rotate the slash by angle and raise each character by rise pixels at stagger intervals. Mask in reverse after timeout seconds. Hide on blur or Escape and announce only the status when masked."
     },
     "behavior": [
       {

@@ -1,7 +1,7 @@
 {
   "formatVersion": 2,
   "slug": "animated-tag-input",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "runtime": "react",
   "entry": "Demo.tsx",
   "source": "src/components/effects/AnimatedTagInput.tsx",

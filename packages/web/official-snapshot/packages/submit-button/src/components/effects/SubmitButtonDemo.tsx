@@ -39,30 +39,21 @@ export function SubmitButtonDemo({
       className={
         compact
           ? "relative mx-auto flex w-full max-w-[300px] flex-col items-center justify-center gap-4 px-4 py-4"
-          : "relative mx-auto flex min-h-[280px] w-full max-w-[360px] flex-col items-center justify-center gap-7 overflow-hidden rounded-2xl border border-line bg-surface px-6 py-10"
+          : "relative mx-auto flex min-h-[280px] w-full max-w-[360px] flex-col items-center justify-center gap-7 px-4 py-10"
       }
     >
-      {!compact && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-10 top-0 h-24 bg-[radial-gradient(ellipse_at_top,rgba(201,244,90,0.09),rgba(201,244,90,0)_70%)]"
-        />
-      )}
-
       <div className="relative flex flex-col items-center gap-3">
-        <span className="demoControl rounded-[16px]">
-          <SubmitButton
-            locale={locale}
-            light={stageTheme === "light"}
-            shrinkMs={shrinkMs}
-            checkMs={checkMs}
-            bounceMs={bounceMs}
-            successMs={successMs}
-            breathe={breathe}
-            simulateError={simulateError}
-            onSettled={setLastResult}
-          />
-        </span>
+        <SubmitButton
+          locale={locale}
+          light={stageTheme === "light"}
+          shrinkMs={shrinkMs}
+          checkMs={checkMs}
+          bounceMs={bounceMs}
+          successMs={successMs}
+          breathe={breathe}
+          simulateError={simulateError}
+          onSettled={setLastResult}
+        />
         {!compact && bounceMs > successMs && (
           <p className="text-center text-xs text-muted">
             {zh ? "回弹时长受成功停留时间限制" : "The success hold limits the bounce duration."}
@@ -86,17 +77,12 @@ export function SubmitButtonDemo({
             />
             <span
               aria-hidden="true"
-              className={`relative h-[18px] w-[32px] rounded-full border transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#C9F45A] ${
-                simulateError
-                  ? "border-[#f87171]/50 bg-[#f87171]/20"
-                  : "border-line bg-surface-2"
-              }`}
+              className="relative h-[18px] w-[32px] rounded-full transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent"
+              style={{ backgroundColor: simulateError ? "#ca443b" : "light-dark(#747c8b, #606875)" }}
             >
               <span
-                className={`absolute left-[3px] top-1/2 h-[10px] w-[10px] -translate-y-1/2 rounded-full transition-transform ${
-                  simulateError
-                    ? "translate-x-[14px] bg-[#f87171]"
-                    : "translate-x-0 bg-muted"
+                className={`absolute left-[3px] top-1/2 h-3 w-3 -translate-y-1/2 rounded-full bg-white transition-transform ${
+                  simulateError ? "translate-x-[14px]" : "translate-x-0"
                 }`}
               />
             </span>

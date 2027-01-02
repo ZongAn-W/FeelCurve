@@ -11,6 +11,7 @@ export function DrawCheckbox({ zh, size, drawMs, bounce }: Props) {
   const [checked, setChecked] = useState(false);
   const box = useRef<HTMLSpanElement>(null);
   const animation = useRef<Animation | null>(null);
+  const accent = "light-dark(#08765c, #65dfb7)";
   const toggle = () => {
     const next = !checked;
     setChecked(next);
@@ -31,28 +32,33 @@ export function DrawCheckbox({ zh, size, drawMs, bounce }: Props) {
         type="button"
         role="checkbox"
         aria-checked={checked}
-        style={{ background: "var(--color-surface)", border: "1px solid var(--color-line)", padding: "18px 20px", boxShadow: "0 6px 16px -10px #0004" }}
+        style={{
+          padding: 17,
+          backgroundColor: checked ? "light-dark(#e0f5ec, #203a34)" : "light-dark(#fff, #303137)",
+          transition: reduced ? "none" : "background-color 180ms ease",
+        }}
         aria-label={zh ? "完成设计评审" : "Finish design review"}
-        className={`inline-flex w-full items-center gap-4 rounded-[16px] px-2 py-1 text-sm ${focusRing}`}
+        className={`inline-flex w-full items-center gap-3.5 rounded-[18px] text-sm shadow-[0_8px_20px_#11182712] ${focusRing}`}
         onClick={toggle}
       >
         <span
           ref={box}
-          className="grid shrink-0 place-items-center rounded-[8px] border-2"
+          className="grid shrink-0 place-items-center rounded-[10px]"
           style={{
             width: size,
             height: size,
-            borderColor: checked ? "#128063" : "var(--color-muted)",
-            backgroundColor: checked ? "#128063" : "transparent",
-            transition: `background-color ${reduced ? 0 : drawMs}ms ease ${checked || reduced ? 0 : drawMs}ms, border-color ${reduced ? 0 : drawMs}ms ease`,
+            color: "light-dark(#fff, #103d33)",
+            backgroundColor: checked ? accent : "light-dark(#e2e5eb, #16171b)",
+            boxShadow: checked ? "none" : "inset 0 2px 4px light-dark(#1014230d, #09091444)",
+            transition: reduced ? "none" : `background-color 160ms ease ${checked ? 0 : drawMs}ms`,
           }}
         >
-          <svg width={size * 0.62} height={size * 0.62} viewBox="0 0 36 36" aria-hidden>
+          <svg width={size * 0.86} height={size * 0.86} viewBox="0 0 36 36" aria-hidden>
             <path
               d="M8 18.5 15.2 25.5 28 10.5"
               fill="none"
-              stroke="white"
-              strokeWidth="3"
+              stroke="currentColor"
+              strokeWidth="3.5"
               strokeLinecap="round"
               strokeLinejoin="round"
               pathLength={1}
@@ -64,9 +70,19 @@ export function DrawCheckbox({ zh, size, drawMs, bounce }: Props) {
             />
           </svg>
         </span>
-        <span className="text-left">
-          <span className="block font-semibold" style={{ textDecoration: checked ? "line-through" : "none", opacity: checked ? .6 : 1 }}>{zh ? "完成设计评审" : "Finish design review"}</span>
-          <span className="mt-0.5 block text-[11px] text-muted" aria-live="polite">
+        <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-left">
+          <span className="relative font-semibold" style={{ opacity: checked ? 0.68 : 1 }}>
+            {zh ? "完成设计评审" : "Finish design review"}
+            <span
+              aria-hidden
+              className="absolute inset-x-0 top-1/2 h-px origin-left bg-current"
+              style={{
+                transform: `scaleX(${checked ? 1 : 0})`,
+                transition: reduced ? "none" : `transform ${drawMs * 0.6}ms ease ${checked ? drawMs * 0.4 : 0}ms`,
+              }}
+            />
+          </span>
+          <span className="text-xs text-muted" style={{ color: checked ? accent : undefined }} aria-live="polite">
             {checked ? (zh ? "已完成" : "Done") : zh ? "待办" : "To do"}
           </span>
         </span>

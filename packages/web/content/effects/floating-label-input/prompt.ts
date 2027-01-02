@@ -3,8 +3,8 @@ import { floatingLabelInputSpec } from "./spec";
 
 export const buildFloatingLabelInputPrompt = componentPrompt(floatingLabelInputSpec, {
   geometry: {
-    zh: "输入框高 62px 占满舞台宽，未浮动标签垂直居中且字号 15px，浮动态字号为 labelSize、上移 offset 像素，聚焦时边框高亮。",
-    en: "Use a 62px-tall input across the stage. The resting label is 15px and vertically centered. Floated, it becomes labelSize and lifts offset pixels, while the border highlights on focus.",
+    zh: "输入框高 62px 占满舞台宽，未浮动标签垂直居中且字号 15px，浮动态字号为 labelSize、上移 offset 像素，聚焦时用蓝紫色底和同色系标签提示输入位置。保存成功时底色转绿，空值提交时转红。",
+    en: "Use a 62px-tall input across the stage. The resting label is 15px and vertically centered. Floated, it becomes labelSize and lifts offset pixels, with an indigo fill and label on focus. Tint the field green on save and red on empty submission.",
   },
   behavior: [
     {

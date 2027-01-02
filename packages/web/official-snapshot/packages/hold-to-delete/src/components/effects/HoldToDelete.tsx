@@ -12,6 +12,7 @@ type HoldToDeleteMessages = {
 };
 
 type HoldToDeleteProps = {
+  light?: boolean;
   holdMs?: number;
   resetMs?: number;
   ringWidth?: number;
@@ -64,6 +65,7 @@ type ActiveHold =
   | { source: "keyboard"; key: string };
 
 export function HoldToDelete({
+  light = false,
   holdMs = HOLD.defaults.holdMs,
   resetMs = HOLD.defaults.resetMs,
   ringWidth = HOLD.defaults.ringWidth,
@@ -98,6 +100,8 @@ export function HoldToDelete({
     el.style.transition =
       transitionMs === null ? "none" : `stroke-dashoffset ${transitionMs}ms linear`;
     el.style.strokeDashoffset = String(offset);
+    // A zero-length stroke with round caps can still paint a dot at rest.
+    el.style.visibility = offset === FULL && !transitionMs ? "hidden" : "visible";
     const shown = 1 - offset / FULL;
     el.style.filter =
       shown > 0.85
@@ -235,8 +239,6 @@ export function HoldToDelete({
     if (deleted || completedRef.current) return;
     if (event.pointerType === "mouse" && event.button !== 0) return;
     if (!event.isPrimary) return;
-    event.preventDefault();
-    buttonRef.current?.focus({ preventScroll: true });
     start({ source: "pointer", pointerId: event.pointerId });
   }
 
@@ -322,13 +324,14 @@ export function HoldToDelete({
       data-demo="hold-to-delete"
       aria-label={accessibleName}
       aria-disabled={deleted}
-      className={`relative inline-flex select-none items-center justify-center gap-[10px] rounded-[14px] border bg-transparent px-4 text-[13px] font-medium outline-none transition-[background-color,border-color,color] duration-200 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[#c9f45a] ${className}`}
+      className={`relative inline-flex select-none items-center justify-center gap-[10px] rounded-[14px] px-4 text-[13px] font-medium outline-none transition-[background-color,color] duration-200 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-[3px] ${className}`}
       style={{
         width: HOLD.button.width,
         height: HOLD.button.height,
-        borderColor: palette.border,
         backgroundColor: palette.background,
-        color: deleted ? `var(--demo-green, ${palette.text})` : `var(--demo-text, ${palette.text})`,
+        boxShadow: light ? "0 4px 14px #0e11230d" : undefined,
+        color: palette.text,
+        outlineColor: "light-dark(#407317, #c9f45a)",
         fontSize: HOLD.button.fontSize,
       }}
       onPointerDown={handlePointerDown}
@@ -346,8 +349,8 @@ export function HoldToDelete({
         aria-hidden="true"
         className="pointer-events-none absolute transition-opacity duration-[160ms] ease-linear motion-reduce:transition-none"
         style={{
-          left: -HOLD.ring.outset - 1,
-          top: -HOLD.ring.outset - 1,
+          left: -HOLD.ring.outset,
+          top: -HOLD.ring.outset,
           width: ringBox.width,
           maxWidth: "none",
           height: ringBox.height,
@@ -356,16 +359,6 @@ export function HoldToDelete({
         viewBox={`0 0 ${ringBox.width} ${ringBox.height}`}
       >
         <rect
-          x={HOLD.ring.outset}
-          y={HOLD.ring.outset}
-          width={HOLD.button.width}
-          height={HOLD.button.height}
-          rx={HOLD.button.radius}
-          fill="none"
-          stroke={`var(--demo-border, ${HOLD.colors.ringTrack})`}
-          strokeWidth={ringWidth}
-        />
-        <rect
           ref={ringRef}
           x={HOLD.ring.outset}
           y={HOLD.ring.outset}
@@ -373,12 +366,12 @@ export function HoldToDelete({
           height={HOLD.button.height}
           rx={HOLD.button.radius}
           fill="none"
-          stroke={`var(--demo-green, ${HOLD.colors.ringProgress})`}
+          stroke={HOLD.colors.ringProgress}
           strokeWidth={ringWidth}
           strokeLinecap="round"
           pathLength={100}
           strokeDasharray={100}
-          style={{ strokeDashoffset: FULL }}
+          style={{ strokeDashoffset: FULL, visibility: "hidden" }}
         />
       </svg>
 
@@ -419,7 +412,16 @@ export function HoldToDelete({
       )}
 
       <span className="relative truncate">{deleted ? deletedLabel : label}</span>
-      <span className="relative font-mono text-[10px] tracking-wide opacity-60">
+      <span
+        className="relative font-mono text-[10px] tracking-wide"
+        style={light && !deleted ? {
+          padding: "4px 8px",
+          borderRadius: 8,
+          fontSize: 12,
+          backgroundColor: HOLD.colors.durationBackground,
+          color: HOLD.colors.durationText,
+        } : { opacity: 0.6 }}
+      >
         {deleted ? "" : `${seconds}s`}
       </span>
       <span aria-live="polite" className="sr-only">

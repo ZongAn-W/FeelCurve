@@ -8,7 +8,6 @@ export const JELLY = {
     width: 104,
     height: 48,
     radius: 24,
-    border: 1,
     /** horizontal distance the knob travels; derived from width - knob - 2 * inset */
     travel: 56,
   },
@@ -21,18 +20,16 @@ export const JELLY = {
       "0 6px 18px rgba(201, 244, 90, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.55)",
   },
   trackOff: {
-    background: "rgba(237, 238, 240, 0.055)",
-    border: "rgba(237, 238, 240, 0.14)",
+    background: "light-dark(#bec4ce, #42434b)",
   },
   trackOn: {
-    background: "rgba(201, 244, 90, 0.17)",
-    border: "rgba(201, 244, 90, 0.48)",
+    background: "light-dark(#e4f4d7, #344126)",
   },
   knobOff: {
-    background: "#d9dbdf",
+    background: "light-dark(#fff, #f2f0e9)",
   },
   knobOn: {
-    background: "#c9f45a",
+    background: "light-dark(#407317, #c9f45a)",
   },
   /** track / knob colour cross-fade length */
   colorMs: 220,

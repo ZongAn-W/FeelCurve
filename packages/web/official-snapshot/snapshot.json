@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "source": {
     "repository": "feelcurve-effects",
-    "commit": "820b46736641233ec5181d1066a71e65642e37df"
+    "commit": "719e6059df9d809a2504b5abefb19b8ec18d0a4d"
   },
   "limits": {
     "maxPackageBytes": 2000000
@@ -380,7 +380,7 @@
     },
     {
       "slug": "animated-tag-input",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "formatVersion": 2,
       "runtime": "react",
       "entry": "Demo.tsx",
@@ -391,8 +391,8 @@
       "files": [
         {
           "path": "content.json",
-          "sha256": "16a89a66b541470eba2b851c7d34f208812cc75ee470aa8930c371f896c40766",
-          "size": 17050
+          "sha256": "c836ffaa02f87cf77bcac70de3b67cb3332daccc3e98de3b9b3749fffeca021b",
+          "size": 17285
         },
         {
           "path": "Demo.tsx",
@@ -406,18 +406,23 @@
         },
         {
           "path": "manifest.json",
-          "sha256": "f7faaf497e2587c400b14b9e34a8bf76fea1c57bf6bd7772dd4410426fbbd2b7",
+          "sha256": "4cf18b08975e3f56fc1b518484f1ed72a6651d3e402b2ccea09edc9083b790b2",
           "size": 229
         },
         {
           "path": "src/components/effects/AnimatedTagInput.tsx",
-          "sha256": "d234a707832f51ff6e40eaf518dc954981f254cac014f6be18b7217db017df5a",
-          "size": 4140
+          "sha256": "90d3bdd97e7025008d1e712fc458195e7f56558fa8ba4ed76aac40ca5c68f6fa",
+          "size": 4557
         },
         {
           "path": "src/components/effects/AnimatedTagInputDemo.tsx",
           "sha256": "9894210a6139cec3cf1fbb3ce05c12e3d2bc8ae3a321100991815f8aeff31f48",
           "size": 724
+        },
+        {
+          "path": "src/components/effects/control-surfaces.ts",
+          "sha256": "b7581ef8341841b6073b0ff446b4136b90e87dea85b779ce9aa7d6915eac58f9",
+          "size": 951
         },
         {
           "path": "src/components/effects/motion-kit.tsx",
@@ -446,11 +451,11 @@
         },
         {
           "path": "styles.css",
-          "sha256": "26434cc64c28ba20250eb0b8bd803d43e81a4c1b6e2de9372133a8ce98f3debc",
-          "size": 23463
+          "sha256": "ed80437ef5aecaf1782f2428d462ca7b132d6c3426c3149bfc7887c364fe76e8",
+          "size": 23543
         }
       ],
-      "digest": "e6652a342a82f4814ae3142fc6fee346e987fc5596279efdc8aa5c0e434eeb49"
+      "digest": "542974645d5da019b0bdb4a590b8973b081e7093c6566bb1790ab1049aa3afa2"
     },
     {
       "slug": "aperture-control",
@@ -2872,7 +2877,7 @@
     },
     {
       "slug": "draw-checkbox",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "formatVersion": 2,
       "runtime": "react",
       "entry": "Demo.tsx",
@@ -2883,8 +2888,8 @@
       "files": [
         {
           "path": "content.json",
-          "sha256": "8f57b40b1929a4eab20e26fa93a2821b6fe1b7f85be97014cac0b77bc4291b49",
-          "size": 16936
+          "sha256": "7cd6e8e17ce5ef9175f2bc0da6be9d0c4838402fc075930e28c07d2c8464f171",
+          "size": 17192
         },
         {
           "path": "Demo.tsx",
@@ -2898,13 +2903,13 @@
         },
         {
           "path": "manifest.json",
-          "sha256": "3d9ea30b24f238711da64b63fd36a196d260ec49ef17bbcae89521157d309f72",
+          "sha256": "1ef4401b86ae89ebea207ceaff97927e6ffd1e0c37d6a58eaf7dae4da257f488",
           "size": 220
         },
         {
           "path": "src/components/effects/DrawCheckbox.tsx",
-          "sha256": "5fe7aac549c0e11db6c97fc39d1a798e1825152ebce757f16549cac688297d9c",
-          "size": 3040
+          "sha256": "85c1176df8d0793a5ccaa3e217a401a2c66164e73ebe4f413095536aeda95bbf",
+          "size": 3649
         },
         {
           "path": "src/components/effects/DrawCheckboxDemo.tsx",
@@ -2938,11 +2943,11 @@
         },
         {
           "path": "styles.css",
-          "sha256": "140c2bc4137babf3a15e5b2916874cebd81fa104b9a1f56dd2cc2329d1a0f24a",
-          "size": 21431
+          "sha256": "aea01cf6018b2de78337286aa8173b161504d84ea27f698646fff01a073d4bd6",
+          "size": 22071
         }
       ],
-      "digest": "434486b1098d223d94371894cd93d0cd47e2022648929914dfc1664c1c38bd73"
+      "digest": "4a48d0edbd73a6b64db309ffc9dcba12a1e7a97b172479dfa968ac30ebd57716"
     },
     {
       "slug": "edge-dock",
@@ -4175,7 +4180,7 @@
     },
     {
       "slug": "floating-label-input",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "formatVersion": 2,
       "runtime": "react",
       "entry": "Demo.tsx",
@@ -4186,8 +4191,8 @@
       "files": [
         {
           "path": "content.json",
-          "sha256": "abc09c07512344c8dd1f98fa0f1ef57238986dbcc09fc8730a19e1e75478d5d9",
-          "size": 18839
+          "sha256": "38cb2da536b6b180587e5267a828f6f96b0fad924c91829dcfd9f52c6376b9bc",
+          "size": 18992
         },
         {
           "path": "Demo.tsx",
@@ -4201,13 +4206,18 @@
         },
         {
           "path": "manifest.json",
-          "sha256": "fa9297104a6487549437b86788390da0a66095eac299c138edd67a990de1b97a",
+          "sha256": "b117f8c00857a74f1b9dcc7d38cdaa6113930c5fb06661350e26c80c01853992",
           "size": 233
         },
         {
+          "path": "src/components/effects/control-surfaces.ts",
+          "sha256": "b7581ef8341841b6073b0ff446b4136b90e87dea85b779ce9aa7d6915eac58f9",
+          "size": 951
+        },
+        {
           "path": "src/components/effects/FloatingLabelInput.tsx",
-          "sha256": "0a8731a3ba313c7791a0183adccce056833a55e92c6f62586c4550ef3ad50f00",
-          "size": 4057
+          "sha256": "8a2acaaed670cd96b2f9cd41aee18d5789eeebc9c05d1c9ad904c96d024f342c",
+          "size": 4032
         },
         {
           "path": "src/components/effects/FloatingLabelInputDemo.tsx",
@@ -4241,11 +4251,11 @@
         },
         {
           "path": "styles.css",
-          "sha256": "156be7d4265a11c8318836470a6bdb221c98bc5fac6cfa0f03a64458b5ddd545",
-          "size": 23713
+          "sha256": "00aa6201c32ee71de9d2ed2aa53278ce690d224a000651034a963a4b304cd38a",
+          "size": 22655
         }
       ],
-      "digest": "2d69a6eb2824490ffcf5ffde040ef32fec1619b17ca99f49a5e8660a16b55823"
+      "digest": "f2169534e99b83441056bbaefdcf19dd9887387e314ace09099e4fb46ac91102"
     },
     {
       "slug": "floating-toolbar",
@@ -5261,7 +5271,7 @@
     },
     {
       "slug": "hold-to-delete",
-      "version": "1.0.0",
+      "version": "1.0.2",
       "formatVersion": 2,
       "runtime": "react",
       "entry": "Demo.tsx",
@@ -5272,8 +5282,8 @@
       "files": [
         {
           "path": "content.json",
-          "sha256": "1c8b060d6ce8200e8a121d84bd364fa439b338bb450453275d3f17efcf04e1b2",
-          "size": 81242
+          "sha256": "abfb85acb17fb2bae295873654b85d2fa649843255b646ac3d366d905ee3e29c",
+          "size": 81610
         },
         {
           "path": "Demo.tsx",
@@ -5287,23 +5297,23 @@
         },
         {
           "path": "manifest.json",
-          "sha256": "363cf34f0ff1f10754c2e87251641d97bdb1508ee981ba2abf05051a91a3e1c8",
+          "sha256": "818780b5fcc119fff8577902ed1829b84ec1ad34f013f84644a470fa5b8f24e8",
           "size": 221
         },
         {
           "path": "src/components/effects/HoldToDelete.tsx",
-          "sha256": "8f173b6e6ee2c83a13c5cce60a1ef71f7724e3c15c0a2dec27fe810dde868b23",
-          "size": 13385
+          "sha256": "b48ac7d28d59a289d9ab4742b6fcd726dd0a61973e6745f1fbbb42d723bbbcb4",
+          "size": 13364
         },
         {
           "path": "src/components/effects/HoldToDeleteDemo.tsx",
-          "sha256": "3f37854d0164dc9385a47d97a865e764610d2cd8d113e80facac6f2926fb24f0",
-          "size": 2559
+          "sha256": "491e5dacf9fbd05a54e532b2adca6438e4dbb94d01278251ea85be694842343d",
+          "size": 2649
         },
         {
           "path": "src/content/effects/hold-to-delete/constants.ts",
-          "sha256": "04ddb84239cc1202fc76cb7c3a67dcb7a0894e464b0765618eb69e449817fb9a",
-          "size": 1251
+          "sha256": "11be587d7efa8caaf5e0e8bb54ca6426e4b70d7cde428c50b9160a7ab496efcd",
+          "size": 1208
         },
         {
           "path": "src/content/effects/types.ts",
@@ -5317,11 +5327,11 @@
         },
         {
           "path": "styles.css",
-          "sha256": "b8a053d7ebaa58e2a00750059520154ca1521019e87d424455944793ec91f81d",
-          "size": 24175
+          "sha256": "5d43ccec8b3f79ecf269de076964fb5e77cf189101fccb2849915f61c7e78dba",
+          "size": 23824
         }
       ],
-      "digest": "975b6de8c839cec90da7310bebe4cf3e2a5703c02f4be0c928c1cdd3f21d284c"
+      "digest": "fb0ab8b8e5f727916cf6705ed4d165cd3ec659f9da9c2c04922d40a2d1b952b0"
     },
     {
       "slug": "hold-to-like",
@@ -6105,7 +6115,7 @@
     },
     {
       "slug": "input-error-shake",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "formatVersion": 2,
       "runtime": "react",
       "entry": "Demo.tsx",
@@ -6116,8 +6126,8 @@
       "files": [
         {
           "path": "content.json",
-          "sha256": "e5f9e9a08fec2da1f6599e13a0c58af6026038c0ce72b845317bfccc61886b7b",
-          "size": 16362
+          "sha256": "29ac480136ab797109c29eb7cfad87347a73b045e61f746254a9e5f79acfa04f",
+          "size": 16580
         },
         {
           "path": "Demo.tsx",
@@ -6131,13 +6141,18 @@
         },
         {
           "path": "manifest.json",
-          "sha256": "8731381475d1af4f47bd27d0c3f99501d8a0d205c4c5b72ee15639da566b2b19",
+          "sha256": "5cd290c9b53774d51728b64ebabb1889e3599f615227f15df6cf6acb8a12ea57",
           "size": 227
         },
         {
+          "path": "src/components/effects/control-surfaces.ts",
+          "sha256": "b7581ef8341841b6073b0ff446b4136b90e87dea85b779ce9aa7d6915eac58f9",
+          "size": 951
+        },
+        {
           "path": "src/components/effects/InputErrorShake.tsx",
-          "sha256": "5fce981627855ae5067b9b6c06c43d6485440fcde538424ebe675e7d081eb13c",
-          "size": 3918
+          "sha256": "9fafc7b9772e8061f615ba224720433f7d29771ae221d51f7c584e716c7b5c53",
+          "size": 4305
         },
         {
           "path": "src/components/effects/InputErrorShakeDemo.tsx",
@@ -6171,15 +6186,15 @@
         },
         {
           "path": "styles.css",
-          "sha256": "9e4ccd63119c1755958dc647001e240661b324fccb5cc98b08a1365455024854",
-          "size": 23698
+          "sha256": "7ae384ba6d5c7d72531dcd3662cc2aef7d965344334268d98dd6204205fb120b",
+          "size": 23812
         }
       ],
-      "digest": "ba79dbc2f212a3963a3b9f67742650b86dd270b1f9c4c07daa37a66bf26615a6"
+      "digest": "2cee96e7e80bd94654f0fe3b99dea738f3382327b24f950f41e6972bc7fd9675"
     },
     {
       "slug": "jelly-toggle",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "formatVersion": 2,
       "runtime": "react",
       "entry": "Demo.tsx",
@@ -6190,8 +6205,8 @@
       "files": [
         {
           "path": "content.json",
-          "sha256": "69f2ab141627a36c23a56285285f2a1afa7ce807d23204e3353b2dec3ffcccbd",
-          "size": 94111
+          "sha256": "abfaa80f94b44998541d36b52e349f075887e2da9aa8c1bb43fc42e85b3f4e26",
+          "size": 94329
         },
         {
           "path": "Demo.tsx",
@@ -6205,23 +6220,23 @@
         },
         {
           "path": "manifest.json",
-          "sha256": "5eccb9164500e4e6e6d2789eac8db64a401a1fce70f498326d7d9acd3c43ef9c",
+          "sha256": "848373816c252e1a86c6d915bc222d54411bf17bc3990e30963a8ce5da5dc4a4",
           "size": 218
         },
         {
           "path": "src/components/effects/JellyToggle.tsx",
-          "sha256": "4c7c75bfc7f74703933609332c3a722f75006e6d18f74c876c22b32438235977",
-          "size": 12376
+          "sha256": "fec1bc112c626357c445ba27e964f082cc3698b0190ad6f4dc82c8611f31212a",
+          "size": 11991
         },
         {
           "path": "src/components/effects/JellyToggleDemo.tsx",
-          "sha256": "12e6a9de5442f475839a3b72e3b227502a6b8d7cf34a6c595b0673507f364bf8",
-          "size": 1978
+          "sha256": "e913a32e2ea747c3dd6b2ef3a03c86893941e99363b4f396c2a83b31331bf149",
+          "size": 1892
         },
         {
           "path": "src/content/effects/jelly-toggle/constants.ts",
-          "sha256": "ce97b6d528ce0cc34c367a47c4d086809eebefcf5cf6682934fa9431dfdd4832",
-          "size": 1533
+          "sha256": "88b5343e03c2ba6df379c5d5dcf27cc7e7219059c652aaeda3758d95d4b8d655",
+          "size": 1482
         },
         {
           "path": "src/content/effects/types.ts",
@@ -6240,11 +6255,11 @@
         },
         {
           "path": "styles.css",
-          "sha256": "c4f51de90a470e4620606b43f9fa0d28f28df3bebc4df2f5099a37369af4d32d",
-          "size": 21073
+          "sha256": "091fd6ba7c387ff1edb4d11462e27f26412dc5c96d5823d19e82c78c4ab603c4",
+          "size": 20842
         }
       ],
-      "digest": "e4fd7e1d79f83c1487e61de4fd2b0399e134b1c49023017b1fa8609307723f5f"
+      "digest": "db8ffa2268e782076aad215466842824a1f7750c64414cfa536672716a64eca7"
     },
     {
       "slug": "kanban-drag-drop",
@@ -6406,7 +6421,7 @@
     },
     {
       "slug": "like-burst",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "formatVersion": 2,
       "runtime": "react",
       "entry": "Demo.tsx",
@@ -6417,8 +6432,8 @@
       "files": [
         {
           "path": "content.json",
-          "sha256": "37a5fd3854533335daf86d01eb0a0410235b1889c901ca9e28b2a38a1b894d78",
-          "size": 14944
+          "sha256": "bd1ce59e24e8a3000d996e1b3deeef6eda298dffdf35c441fcf9597ee47b2f82",
+          "size": 15146
         },
         {
           "path": "Demo.tsx",
@@ -6432,13 +6447,18 @@
         },
         {
           "path": "manifest.json",
-          "sha256": "f4a51c4ac2a3e535da2bbc642e5175ad152fddcdfe41aa146d99e2acf86e6a8a",
+          "sha256": "d7d7e64d359cfcf7b638f2855e462ab594df50753393d6179b9f8437dc39e030",
           "size": 214
         },
         {
+          "path": "src/components/effects/control-surfaces.ts",
+          "sha256": "b7581ef8341841b6073b0ff446b4136b90e87dea85b779ce9aa7d6915eac58f9",
+          "size": 951
+        },
+        {
           "path": "src/components/effects/LikeBurst.tsx",
-          "sha256": "8d81038b6758f01a2c6f744b6a0135cc1a47027b04c4ac448ae8e37f37cc7379",
-          "size": 4350
+          "sha256": "5b0b7eda0de4799bed6d4073299020ae72181d431f34d766a003c449aa535558",
+          "size": 4591
         },
         {
           "path": "src/components/effects/LikeBurstDemo.tsx",
@@ -6467,11 +6487,11 @@
         },
         {
           "path": "styles.css",
-          "sha256": "01cf2fb07eb6ddaf1a6b8c217ecc5588128c6b129e20c952941591ac9718b7b4",
-          "size": 20502
+          "sha256": "464387d8eff6d36897fb053015f135591380ae36fc712e9809653a9f1dfa31d5",
+          "size": 18503
         }
       ],
-      "digest": "25e236fb39d66756b234f2297cce37f8a967521a9f91714be7d6f0902b833fef"
+      "digest": "284a4f8057bb906cc0172a31be6ece03928cf710646de0d8d2514ab403d47973"
     },
     {
       "slug": "liquid-glass-button",
@@ -7678,7 +7698,7 @@
     },
     {
       "slug": "number-stepper",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "formatVersion": 2,
       "runtime": "react",
       "entry": "Demo.tsx",
@@ -7689,8 +7709,8 @@
       "files": [
         {
           "path": "content.json",
-          "sha256": "80e61c9579ef22e4eb38a3e8a7321d9ae4a1e9fd22bdc7cdc46a8b3116664a29",
-          "size": 13486
+          "sha256": "e20f1b65be3cc6303f85153fc4ec1dd760eac2c0501fd8957a03d4f7b1f70061",
+          "size": 14151
         },
         {
           "path": "Demo.tsx",
@@ -7704,7 +7724,7 @@
         },
         {
           "path": "manifest.json",
-          "sha256": "610cebc96b964ce94346e2a77f3c1f75326ab8119fb0f68caa5769909257495c",
+          "sha256": "8972891fbd0d1f0808bc007d8fe1c93c43601d771839c729b18b0eb73b186746",
           "size": 222
         },
         {
@@ -7719,8 +7739,8 @@
         },
         {
           "path": "src/components/effects/NumberStepper.tsx",
-          "sha256": "948e064f2d9f217f7e59ac24e79a29321f15bf371b583fe514f8f0b6218577a2",
-          "size": 1430
+          "sha256": "0e47636ad2adc28a4f963f6775d78bdf9fa8baab8afa610e620d77d02b97d919",
+          "size": 1895
         },
         {
           "path": "src/components/effects/NumberStepperDemo.tsx",
@@ -7749,15 +7769,15 @@
         },
         {
           "path": "styles.css",
-          "sha256": "2f1cc3c84d46a598578b1966c767f9124dc7de5dc24119dd93d0570056427af5",
-          "size": 21023
+          "sha256": "763c79cfc42339fa8309391e87c038b46bce4ec86c1da17e9a4c5c47a55828d9",
+          "size": 22640
         }
       ],
-      "digest": "2314a43edffdf9e224b98330bdd90a3d878c92f5788aa01405988039bc019931"
+      "digest": "abf7ba21f55148c73b90f9f3028362fd86cfb8a71aa0e7d1d28207436ab85ef7"
     },
     {
       "slug": "page-jump",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "formatVersion": 2,
       "runtime": "react",
       "entry": "Demo.tsx",
@@ -7768,8 +7788,8 @@
       "files": [
         {
           "path": "content.json",
-          "sha256": "ffdab7fb3c18b5f3df57782f495376b147cc2c39195215d6d96463a71170d928",
-          "size": 15200
+          "sha256": "f537cf356343df193c6beac58f7e38839d90bef61cd71a2168d5c44e47e5f8cb",
+          "size": 15985
         },
         {
           "path": "Demo.tsx",
@@ -7783,8 +7803,13 @@
         },
         {
           "path": "manifest.json",
-          "sha256": "59ffaad8c400da22daf6319f2ed51d4e0415420f764d1146f16edf5e4c05f615",
+          "sha256": "030e017b92908753eb7d7a25aa88e557e0574d26924135b9788125a955d6e060",
           "size": 212
+        },
+        {
+          "path": "src/components/effects/control-surfaces.ts",
+          "sha256": "b7581ef8341841b6073b0ff446b4136b90e87dea85b779ce9aa7d6915eac58f9",
+          "size": 951
         },
         {
           "path": "src/components/effects/interaction-tools.ts",
@@ -7793,8 +7818,8 @@
         },
         {
           "path": "src/components/effects/motion-controls.tsx",
-          "sha256": "865572ee34a8f0ee808408ee0a1e33aa644045de7aaf8a773e368adb654eb83e",
-          "size": 3307
+          "sha256": "8ff33a55881616735992e2813724f9569663258048e011b65854764fcd670e35",
+          "size": 3413
         },
         {
           "path": "src/components/effects/motion-kit.tsx",
@@ -7803,8 +7828,8 @@
         },
         {
           "path": "src/components/effects/PageJump.tsx",
-          "sha256": "3e8fc739ddd0e26b3219334cfe249076b793cafcae413e527ce832ec86f89990",
-          "size": 4592
+          "sha256": "7db8f3979b607a87c079c871dc675607b37b141abfbe358f606a33f52adf1891",
+          "size": 4873
         },
         {
           "path": "src/components/effects/PageJumpDemo.tsx",
@@ -7833,11 +7858,11 @@
         },
         {
           "path": "styles.css",
-          "sha256": "b46184a5cbfb045be646fbc14883ba82e77772217141e8069897caf56f1f6f8a",
-          "size": 22036
+          "sha256": "68d6c86912b9f3c8568f50f4c7c05ccf506312428f09453908daa03a92ed9e7b",
+          "size": 22113
         }
       ],
-      "digest": "c72094558c3051f53add1a1c939e501254aaafa3577f046dae25c78adef9d981"
+      "digest": "39c14e67b973eb5cc125c33f226bc73a5b802d37ff38a3428da2c427aa0ef060"
     },
     {
       "slug": "page-slide",
@@ -8305,7 +8330,7 @@
     },
     {
       "slug": "password-visibility",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "formatVersion": 2,
       "runtime": "react",
       "entry": "Demo.tsx",
@@ -8316,8 +8341,8 @@
       "files": [
         {
           "path": "content.json",
-          "sha256": "954f958fcb9d265d44ee51ad18bec4faf93c273ad87f8081c15eaba3736216da",
-          "size": 16359
+          "sha256": "1c6894f54a2e50a29ebd9f813b3ea559015fd876c57eeaf32980637d504dcf27",
+          "size": 17129
         },
         {
           "path": "Demo.tsx",
@@ -8331,7 +8356,7 @@
         },
         {
           "path": "manifest.json",
-          "sha256": "40cffda669eef233e75096c7adf9ef4b63c40a8b3bcca030a47ec059d7797756",
+          "sha256": "a5b74c469ab779153e0adccf49e924bc08b6b33f41389685ca09bfc8c6d2d290",
           "size": 232
         },
         {
@@ -8351,8 +8376,8 @@
         },
         {
           "path": "src/components/effects/PasswordVisibility.tsx",
-          "sha256": "9a76090ab9b41a6618de7e25e3073235d60465bbe8005723cad9713f0c6b756e",
-          "size": 4965
+          "sha256": "dec225f6b748ebd67b3e1ada1d8c8749b730c3678e98825deea1fe5761f67ed6",
+          "size": 5290
         },
         {
           "path": "src/components/effects/PasswordVisibilityDemo.tsx",
@@ -8385,7 +8410,7 @@
           "size": 22239
         }
       ],
-      "digest": "8cd0ab80dbe059e833bb7a7ded25f36a6159922e519f9990aaaa658004bdcd3f"
+      "digest": "f12881485efd45badd22a3317feabdcbd8f6a95f531121da7c81451984f34140"
     },
     {
       "slug": "period-bars",
@@ -11656,7 +11681,7 @@
     },
     {
       "slug": "segmented-slider",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "formatVersion": 2,
       "runtime": "react",
       "entry": "Demo.tsx",
@@ -11667,8 +11692,8 @@
       "files": [
         {
           "path": "content.json",
-          "sha256": "70cf159e3ba66198440bcbf677a6991efecd093ce21dea1686812b4b393df3c3",
-          "size": 16893
+          "sha256": "b308f282f7f5a94f5501a6b52f2ded955bc20a6ab8c2ea58009b75a962409c55",
+          "size": 17106
         },
         {
           "path": "Demo.tsx",
@@ -11682,8 +11707,13 @@
         },
         {
           "path": "manifest.json",
-          "sha256": "ebcd93f53f90995a1e63b1ecb007002d977356dbd97394dea88c2e9aaf04682d",
+          "sha256": "524b0243db6d8c7838813f8a51ee0f96416f08189f6e4a49803ad8c427319aac",
           "size": 226
+        },
+        {
+          "path": "src/components/effects/control-surfaces.ts",
+          "sha256": "b7581ef8341841b6073b0ff446b4136b90e87dea85b779ce9aa7d6915eac58f9",
+          "size": 951
         },
         {
           "path": "src/components/effects/motion-kit.tsx",
@@ -11692,8 +11722,8 @@
         },
         {
           "path": "src/components/effects/SegmentedSlider.tsx",
-          "sha256": "b1d59bf2e515716a7c5057c0a9d7a87f70aecfa0b0c6146bab8ecdcdcf75e7a8",
-          "size": 5036
+          "sha256": "2dd16c3490b437e60fff49b533935fa72fe25089b03a032de32eeca48e6bb5f1",
+          "size": 5155
         },
         {
           "path": "src/components/effects/SegmentedSliderDemo.tsx",
@@ -11722,11 +11752,11 @@
         },
         {
           "path": "styles.css",
-          "sha256": "fea1a2a7952c64b7d4ca3ec02350d945b20b696e1811eb14c71e044fbe75ff93",
-          "size": 21986
+          "sha256": "50622aaacb62c9751502202e43169b4a3b49fe1b0dd6456af640d0b9d4adf443",
+          "size": 22258
         }
       ],
-      "digest": "518eaf93d9d02288a75f1dda581d9f701c777b2c03e19e52a197f2b34593bfcb"
+      "digest": "0c7b4aeb1c9d57d4aa4ff80428abee209aef46ba4e54dbc7ea822e6673ac7de7"
     },
     {
       "slug": "shared-element-transition",
@@ -11804,7 +11834,7 @@
     },
     {
       "slug": "shortcut-recorder",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "formatVersion": 2,
       "runtime": "react",
       "entry": "Demo.tsx",
@@ -11815,8 +11845,8 @@
       "files": [
         {
           "path": "content.json",
-          "sha256": "3f7ee6c4220ab19036fc109ed943befbaf718148c9bb3faa681bb9ee190af6f9",
-          "size": 15982
+          "sha256": "73c6115f06152e333dfeb533330d59f0b63629dbeb01cdb70e865a75e8b3e529",
+          "size": 16917
         },
         {
           "path": "Demo.tsx",
@@ -11830,8 +11860,13 @@
         },
         {
           "path": "manifest.json",
-          "sha256": "7e7f2b30e2d254f6154d87ca168a75090818e2cc1e633779620e68a149f4c827",
+          "sha256": "25dc7c97554cb90d67635123e19f3a77492d277091a8365f87f2d01209d0931e",
           "size": 228
+        },
+        {
+          "path": "src/components/effects/control-surfaces.ts",
+          "sha256": "b7581ef8341841b6073b0ff446b4136b90e87dea85b779ce9aa7d6915eac58f9",
+          "size": 951
         },
         {
           "path": "src/components/effects/interaction-tools.ts",
@@ -11840,8 +11875,8 @@
         },
         {
           "path": "src/components/effects/motion-controls.tsx",
-          "sha256": "865572ee34a8f0ee808408ee0a1e33aa644045de7aaf8a773e368adb654eb83e",
-          "size": 3307
+          "sha256": "8ff33a55881616735992e2813724f9569663258048e011b65854764fcd670e35",
+          "size": 3413
         },
         {
           "path": "src/components/effects/motion-kit.tsx",
@@ -11850,8 +11885,8 @@
         },
         {
           "path": "src/components/effects/ShortcutRecorder.tsx",
-          "sha256": "92267f3483a22251a3b3d63060431946dcabede9667483a83482de3cb2052ef2",
-          "size": 5012
+          "sha256": "bb0cb7b3670b00debda8a1c6cea1b2d1d62e718be44c03fa28e0cc41e47cf585",
+          "size": 5147
         },
         {
           "path": "src/components/effects/ShortcutRecorderDemo.tsx",
@@ -11884,7 +11919,7 @@
           "size": 22036
         }
       ],
-      "digest": "a2bc1616aa990c5d6d9c615bb7a61b48b5a94ad4e6bfcb72752b4624fad9ccf8"
+      "digest": "6445549d83c34454c1ca319aeecdcf5b3ef453b2804047db0407795d0ecd2c9b"
     },
     {
       "slug": "skeleton-shimmer",
@@ -12732,7 +12767,7 @@
     },
     {
       "slug": "spring-checkbox",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "formatVersion": 2,
       "runtime": "react",
       "entry": "Demo.tsx",
@@ -12743,8 +12778,8 @@
       "files": [
         {
           "path": "content.json",
-          "sha256": "c2210b6fa3bd1b7f659ce1de3c8ed6c06669ef3b9f6062db0caae963d2eec696",
-          "size": 14262
+          "sha256": "cc5ab2e6a90069b04e9350dff7ea076ef1fe1417f9dc8e30dd03b74f2fca0800",
+          "size": 14473
         },
         {
           "path": "Demo.tsx",
@@ -12758,13 +12793,18 @@
         },
         {
           "path": "manifest.json",
-          "sha256": "80e9cc62e907bcc2ce006904944b681d57bbb03f123033e00ab859eb39508722",
+          "sha256": "091ff76ed124ffc12f40fd916a98e8f0952577971205d60fa2aa79f2d37e1690",
           "size": 224
         },
         {
+          "path": "src/components/effects/control-surfaces.ts",
+          "sha256": "b7581ef8341841b6073b0ff446b4136b90e87dea85b779ce9aa7d6915eac58f9",
+          "size": 951
+        },
+        {
           "path": "src/components/effects/SpringCheckbox.tsx",
-          "sha256": "cacc039e4c89457a2ec7846a7f006a1364e957bfcff892ead7a4c0be5fe298a0",
-          "size": 4063
+          "sha256": "3726462d20ad28f7161532682a37ba023ef042f7e7429308321c029f429806dc",
+          "size": 4449
         },
         {
           "path": "src/components/effects/SpringCheckboxDemo.tsx",
@@ -12793,11 +12833,11 @@
         },
         {
           "path": "styles.css",
-          "sha256": "c9267e4c01297e5a083ebdbabd6bca581a2f0b775f525ecb7d907f40ea7ad94a",
-          "size": 23117
+          "sha256": "5e890f3d5a2da903af871a1f367d08b388632edb23c67a503d1496226411b96c",
+          "size": 19887
         }
       ],
-      "digest": "564be6d7c3591d86bc704a9819dff822f2c654d7bf647791773c0aecb1d8ccec"
+      "digest": "4434df75b6ade1ed3460cb728f9b78309d5315226f18a069a107c7d977419268"
     },
     {
       "slug": "spring-rope",
@@ -13250,7 +13290,7 @@
     },
     {
       "slug": "status-badges",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "formatVersion": 2,
       "runtime": "react",
       "entry": "Demo.tsx",
@@ -13261,8 +13301,8 @@
       "files": [
         {
           "path": "content.json",
-          "sha256": "242f9d1a55e96b0f915bbb689de9b695ca131eccc0b3b14d6a21b896daa483ac",
-          "size": 15574
+          "sha256": "ae138374b6522ddd999382984d7d84ae61749ce9e5f0da6fe8fd7de33774a9e9",
+          "size": 16474
         },
         {
           "path": "Demo.tsx",
@@ -13276,8 +13316,13 @@
         },
         {
           "path": "manifest.json",
-          "sha256": "6e4f1958117ff83a4db5177fa999c216275ccb0ea146a95ef6ae14fae7a587a1",
+          "sha256": "ff130bae797e3a825d565c69b2e31e182cc986e631a52d7fdd779ea20edd9e2f",
           "size": 220
+        },
+        {
+          "path": "src/components/effects/control-surfaces.ts",
+          "sha256": "b7581ef8341841b6073b0ff446b4136b90e87dea85b779ce9aa7d6915eac58f9",
+          "size": 951
         },
         {
           "path": "src/components/effects/interaction-tools.ts",
@@ -13286,8 +13331,8 @@
         },
         {
           "path": "src/components/effects/motion-controls.tsx",
-          "sha256": "865572ee34a8f0ee808408ee0a1e33aa644045de7aaf8a773e368adb654eb83e",
-          "size": 3307
+          "sha256": "8ff33a55881616735992e2813724f9569663258048e011b65854764fcd670e35",
+          "size": 3413
         },
         {
           "path": "src/components/effects/motion-kit.tsx",
@@ -13296,8 +13341,8 @@
         },
         {
           "path": "src/components/effects/StatusBadges.tsx",
-          "sha256": "0ecfcd8613fc206cc7450aedbb09e7cda8fdb246dff5264a03305b37da931f3c",
-          "size": 3582
+          "sha256": "29840c66518ee5c5583a251c099aaf63cda49896582f24e88410840dce13dec5",
+          "size": 3704
         },
         {
           "path": "src/components/effects/StatusBadgesDemo.tsx",
@@ -13330,7 +13375,7 @@
           "size": 22071
         }
       ],
-      "digest": "7426daf6612ed924c52c09c313b34c89ef343364bc0dc1eb7585acdefbc511e0"
+      "digest": "ecaa79a1db3722b8a2007fba0221c4937b2a84421bdb86a5c2925be51872dd0b"
     },
     {
       "slug": "storage-quota",
@@ -13418,7 +13463,7 @@
     },
     {
       "slug": "submit-button",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "formatVersion": 2,
       "runtime": "react",
       "entry": "Demo.tsx",
@@ -13429,8 +13474,8 @@
       "files": [
         {
           "path": "content.json",
-          "sha256": "090732c906974f13849cff3c95bcb469eea375bb6e4655cab77bf9859883c519",
-          "size": 91202
+          "sha256": "0f2e0da356e24f0107f819c3ebfb21672d3af62277071b06213419de2302bb1a",
+          "size": 90892
         },
         {
           "path": "Demo.tsx",
@@ -13444,23 +13489,23 @@
         },
         {
           "path": "manifest.json",
-          "sha256": "0c2e33224c0accccba4288aa3d80a665798ef8d8442f573ac7fa715b808d4f42",
+          "sha256": "af5efa159ba9176d08c8631fad65f2fe681f1d5b08d9b08c29a14c8498d1eb8c",
           "size": 220
         },
         {
           "path": "src/components/effects/SubmitButton.tsx",
-          "sha256": "02aefc666dc65814f252369deb3bd0ad9b7966c7d2360f7e98a04376f868da29",
-          "size": 10849
+          "sha256": "3ffbe948f595a8cfcecfbfb02e6c8e1c72e94be74257d9be9110661739b25817",
+          "size": 10400
         },
         {
           "path": "src/components/effects/SubmitButtonDemo.tsx",
-          "sha256": "6639e201a974b2aa0ba7af3c99fa47bc7fc6a2174c84935453e18ec726df594a",
-          "size": 4356
+          "sha256": "5e7edf9f5c5b6bb7ab54a363fce44bdf71446dfabf3ce92b2d24b60863b11380",
+          "size": 3840
         },
         {
           "path": "src/content/effects/submit-button/constants.ts",
-          "sha256": "7191098bb20633ca4cf70ccc0b6bda7a74958d4a56df5b5c860c555383cace41",
-          "size": 1727
+          "sha256": "c243e7c03664523c055df2da0e4b7f84a33ace33a7ac60de149fd8f4217686e9",
+          "size": 1558
         },
         {
           "path": "src/content/effects/types.ts",
@@ -13479,11 +13524,11 @@
         },
         {
           "path": "styles.css",
-          "sha256": "b806ce09d19ed6a115fd4a50a4862d00ac9debe022f652f5c3bfec0f405dd579",
-          "size": 23582
+          "sha256": "cb85a0bee487492ab6493f830a99080639361fd0fda728815b258533b3b6bda5",
+          "size": 22469
         }
       ],
-      "digest": "fde7835dcf777a9cc0b90abeca1f3c561130c7d6f952f475d89696bdfb98d5b8"
+      "digest": "44d72076708eb105f3370a7853cd22c13bbc884283bd74e99d1dd55533ea1a67"
     },
     {
       "slug": "sunrise-clock",
@@ -13635,7 +13680,7 @@
     },
     {
       "slug": "swipe-to-delete",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "formatVersion": 2,
       "runtime": "react",
       "entry": "Demo.tsx",
@@ -13646,8 +13691,8 @@
       "files": [
         {
           "path": "content.json",
-          "sha256": "0886cbf60136811ce24369539427130aa0624ee35c2b13c982e4f8cebc0a7131",
-          "size": 17256
+          "sha256": "95162c6de81ed87d3a6b3b154978cb48af8e60acd2c5a2f83a3e5db19c685119",
+          "size": 17436
         },
         {
           "path": "Demo.tsx",
@@ -13661,8 +13706,13 @@
         },
         {
           "path": "manifest.json",
-          "sha256": "a3d2e8de3f2796850cf869115d79b36f6cdd4d5b25f4c5de388983a3013f8b2e",
+          "sha256": "4ce082d1f8afa7e80cf7f0e1c0a8b5276b0d8a1a2749ec565fd8bd547eefe22d",
           "size": 223
+        },
+        {
+          "path": "src/components/effects/control-surfaces.ts",
+          "sha256": "b7581ef8341841b6073b0ff446b4136b90e87dea85b779ce9aa7d6915eac58f9",
+          "size": 951
         },
         {
           "path": "src/components/effects/motion-kit.tsx",
@@ -13671,8 +13721,8 @@
         },
         {
           "path": "src/components/effects/SwipeToDelete.tsx",
-          "sha256": "8f0db5b8c3d106a79f935384753c27d45d113076de9bbe76394c033236396428",
-          "size": 7369
+          "sha256": "3b9bbdf5c110f343ca05467d8eea333a40c8eb58de870ba195bada58346a0d08",
+          "size": 8485
         },
         {
           "path": "src/components/effects/SwipeToDeleteDemo.tsx",
@@ -13701,11 +13751,11 @@
         },
         {
           "path": "styles.css",
-          "sha256": "8c148ff5cad9e43e1f81e8a6df95450739d273e82a1bf64c6f7a4f1f00e2d46f",
-          "size": 22332
+          "sha256": "b35f45fcba711055f8b671f24a0b237f83add4df4e46f7bfa804aafb27fdb501",
+          "size": 22908
         }
       ],
-      "digest": "495f47c1142de289594ce146f39313451cbd110f52b5a7e3e67c88561454b57b"
+      "digest": "fcfa1ab8c6483dc3a769db7904b0e584a8271f3f1efa7bb047836cf7292dd6af"
     },
     {
       "slug": "tear-off-ticket",
@@ -14681,7 +14731,7 @@
     },
     {
       "slug": "undo-delete",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "formatVersion": 2,
       "runtime": "react",
       "entry": "Demo.tsx",
@@ -14692,8 +14742,8 @@
       "files": [
         {
           "path": "content.json",
-          "sha256": "0dd92479608cda7984c912b8435bf9e88be83b766304ab594487771b88c9372d",
-          "size": 14025
+          "sha256": "399f55958c923c7e518b9280ba35ee58c4d9540279aaec6ec733c4d3fa950bda",
+          "size": 14855
         },
         {
           "path": "Demo.tsx",
@@ -14707,7 +14757,7 @@
         },
         {
           "path": "manifest.json",
-          "sha256": "f18b0b749a9b4b481864af86e5f4e3f0ce70294b6846eb7809244659e67263f8",
+          "sha256": "23d4ee7dffd78d2808735f4d4bbbface2a68e2e032627672541916d07f3c9ac1",
           "size": 216
         },
         {
@@ -14722,8 +14772,8 @@
         },
         {
           "path": "src/components/effects/UndoDelete.tsx",
-          "sha256": "60a8c3dc4d9019c525d6a70f6a25a599984e001084aeced5c67a53fb72d91000",
-          "size": 1228
+          "sha256": "88bcaac4f7b33db8518bc1bb2ef5541e2f5d81346a68c8bff7b40850a058b95e",
+          "size": 1774
         },
         {
           "path": "src/components/effects/UndoDeleteDemo.tsx",
@@ -14756,11 +14806,11 @@
           "size": 20829
         }
       ],
-      "digest": "7dca55b6dadb347ed2032e60ffc97c32fc33719b99bab1ec7c21d7c511fc5818"
+      "digest": "8d1cc40aabde45d02a4da38574dd7fd64ce5f75165795cf654833a077a31f639"
     },
     {
       "slug": "unit-converter",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "formatVersion": 2,
       "runtime": "react",
       "entry": "Demo.tsx",
@@ -14771,8 +14821,8 @@
       "files": [
         {
           "path": "content.json",
-          "sha256": "e80a7f3958ca091b730c31ff4f1552fa7c325b2aef77fb7cf289c963b432df20",
-          "size": 16175
+          "sha256": "94ef30151fd6c9eb3a1c552d53f0d0d3a4a03a2c87829f6eddff063500ad9ea8",
+          "size": 16970
         },
         {
           "path": "Demo.tsx",
@@ -14786,8 +14836,13 @@
         },
         {
           "path": "manifest.json",
-          "sha256": "c3050316db56b8d1eed307be2a81a7cc480fb4eb4c8ffca6bc0b2528e4afaafa",
+          "sha256": "cc6e935d1ba013d3b22c33f30739989304aca85c7f5059b01bbfe240399fa539",
           "size": 222
+        },
+        {
+          "path": "src/components/effects/control-surfaces.ts",
+          "sha256": "b7581ef8341841b6073b0ff446b4136b90e87dea85b779ce9aa7d6915eac58f9",
+          "size": 951
         },
         {
           "path": "src/components/effects/interaction-tools.ts",
@@ -14796,8 +14851,8 @@
         },
         {
           "path": "src/components/effects/motion-controls.tsx",
-          "sha256": "865572ee34a8f0ee808408ee0a1e33aa644045de7aaf8a773e368adb654eb83e",
-          "size": 3307
+          "sha256": "8ff33a55881616735992e2813724f9569663258048e011b65854764fcd670e35",
+          "size": 3413
         },
         {
           "path": "src/components/effects/motion-kit.tsx",
@@ -14806,8 +14861,8 @@
         },
         {
           "path": "src/components/effects/UnitConverter.tsx",
-          "sha256": "fdba6efb8204e63e142fc455e5b9eb0a6c100abb45c335e21a492d8566d447ae",
-          "size": 4198
+          "sha256": "0d436f90fde1b123389d3b0a190e14a0697606ede05bd93b6317ef554af7dfc1",
+          "size": 4305
         },
         {
           "path": "src/components/effects/UnitConverterDemo.tsx",
@@ -14840,7 +14895,7 @@
           "size": 22244
         }
       ],
-      "digest": "3df31c9d3e4ee944d16e3ec6d086937835f96e269650ae342e276e1b3872e351"
+      "digest": "e11d1dc052f6743559706badf0e7cac49917b2030bccbfb2242ab67ccf410de4"
     },
     {
       "slug": "upload-progress",
@@ -15076,7 +15131,7 @@
     },
     {
       "slug": "verification-code-input",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "formatVersion": 2,
       "runtime": "react",
       "entry": "Demo.tsx",
@@ -15087,8 +15142,8 @@
       "files": [
         {
           "path": "content.json",
-          "sha256": "3ffc1c2bbdf2ed2fbb56f964a2496dc979a6c4bcc8fac25d0a5bf106ade9af47",
-          "size": 14177
+          "sha256": "d08a956bc91e3f2392383e3f257429c2996194cbc979fe8cb881a793171ae82f",
+          "size": 14295
         },
         {
           "path": "Demo.tsx",
@@ -15102,13 +15157,13 @@
         },
         {
           "path": "manifest.json",
-          "sha256": "cf9a77bcc61d7e816553cb5eb783b3cc7ad6553a9c8a5369ae52b902d188143a",
+          "sha256": "c599b11ed897436c9c17b803fbdb77df247316059ccb235eb7343475ceea0d70",
           "size": 239
         },
         {
           "path": "src/components/effects/VerificationCodeInput.tsx",
-          "sha256": "baaf79ae2491d25e2d5cd13e264a824dbc700088891e0473e88ddbd4c8842a21",
-          "size": 2205
+          "sha256": "b2693410e91366f1919e0a21f9d7163dd0be6dd9fa04113783564e9dabbeae2f",
+          "size": 2620
         },
         {
           "path": "src/components/effects/VerificationCodeInputDemo.tsx",
@@ -15137,11 +15192,11 @@
         },
         {
           "path": "styles.css",
-          "sha256": "47e09099fda485b4078cec1d7bd2438fa21148218571d37923bdb071dd927162",
-          "size": 20549
+          "sha256": "10249c76dbdff29eaedbbd3d4ea022d7f88bd6f272b891b59f1512a3f5ae8c96",
+          "size": 17828
         }
       ],
-      "digest": "c8ac434d349f49c64f580ea6393d3668eec17081710d08aafc3f1f6f6982bf9f"
+      "digest": "362864d2cf1fea8b9b1b7d22d2f420a1c1933a22193626caeaaa3c78a62ebc7c"
     },
     {
       "slug": "view-flip",
@@ -15450,5 +15505,5 @@
       "digest": "cab68b9384b4a913b647e0f3cdd1d82289c50d51c3fcb10ea5153b6c79c4ee73"
     }
   ],
-  "digest": "c0591c6cd59a1d6bb9c7363209f558d6c6b80345b9751ed075ac153ab99e542c"
+  "digest": "49d3e0618955664c59de9bcca4122e3ca253b2850b8dc3e810eaf6dca202e5fc"
 }

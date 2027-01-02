@@ -315,8 +315,8 @@
   "templates": {},
   "instructions": {
     "geometry": {
-      "zh": "方框边长 size，圆角 8px，勾号路径在约 18×14px 区域内以 3px 圆头描边绘制，勾选时方框先放大约 bounce 倍再回到 1。",
-      "en": "Use a square of size with 8px corners. Draw a 3px round check within about 18×14px, and on check scale the box to bounce before returning to 1."
+      "zh": "待办行留出 17px 内边距，左侧方框用较深的底色，不加边框，状态文字靠右。方框边长 size，圆角 10px。勾选时方框放大到 bounce 倍再回到 1，画出圆头对勾，标题上的删除线从左向右展开。",
+      "en": "Give the task row 17px of padding. Use a darker fill for the borderless checkbox on the left and align the status to the right. Use size for the side length and 10px corners. On selection, scale the box to bounce and back to 1, draw a round-capped check, and strike through the title from left to right."
     },
     "behavior": [
       {

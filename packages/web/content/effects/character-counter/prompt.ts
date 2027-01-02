@@ -2,8 +2,8 @@ import { componentPrompt } from "../shared/component-prompt";
 import { characterCounterSpec } from "./spec";
 export const buildCharacterCounterPrompt = componentPrompt(characterCounterSpec, {
   geometry: {
-    zh: "用 Intl.Segmenter 的 grapheme 模式计数，进度为 min(1, 字数 / limit)。超出后标记 aria-invalid，保留全文。",
-    en: "Count graphemes with Intl.Segmenter and set progress to min(1, count / limit). Mark overflow with aria-invalid and preserve the full text.",
+    zh: "用 Intl.Segmenter 的 grapheme 模式计数，进度为 min(1, 字数 / limit)。输入区不加边框，用填充底色区分默认、聚焦和超限；进度条为 5px 圆角实心条，超过 80% 后向暖色过渡，超出后标记 aria-invalid 并保留全文。",
+    en: "Count graphemes with Intl.Segmenter and set progress to min(1, count / limit). Use a borderless filled surface for the default, focused, and over-limit states. Draw a 5px rounded solid bar that warms past 80% and mark overflow with aria-invalid while preserving the full text.",
   },
   behavior: [
     {
@@ -15,8 +15,8 @@ export const buildCharacterCounterPrompt = componentPrompt(characterCounterSpec,
       en: "Allow exactly the limit. Flag one extra character and clear the warning when back at the limit.",
     },
     {
-      zh: "过渡使用 duration 毫秒，开启减少动态效果时跳过过渡。",
-      en: "Use duration in milliseconds for transitions and skip them for reduced motion.",
+      zh: "进度条、背景和字数颜色共用 duration 毫秒过渡，开启减少动态效果时跳过过渡。",
+      en: "Transition the bar, background, and count for duration milliseconds, and skip transitions for reduced motion.",
     },
   ],
   avoid: {

@@ -18,8 +18,9 @@ export function VerificationCodeInput({ zh, lift, duration, value, onChange }: P
   const ms = useReducedMotion() ? 0 : duration;
 
   const [focused, focus] = useState(false);
+  const active = focused ? Math.min(value.length, 5) : -1;
   return (
-    <label className="relative grid w-full cursor-text grid-cols-6 gap-1 rounded-xl focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-indigo-500">
+    <label className="relative grid w-full cursor-text grid-cols-6 gap-1">
       <input
         aria-label={zh ? "六位验证码" : "Six-digit code"}
         type="text"
@@ -40,16 +41,25 @@ export function VerificationCodeInput({ zh, lift, duration, value, onChange }: P
             duration: ms / 1000,
             delay: ms && value.length === 6 ? (i * ms) / 5000 : 0,
           }}
-          className={
-            "grid h-14 place-items-center rounded-xl border-2 bg-surface font-mono text-xl shadow-sm " +
-            (value.length === 6
-              ? "border-teal-500"
-              : focused && i === value.length
-                ? "border-indigo-500"
-                : "border-line")
-          }
+          className="relative grid h-14 place-items-center rounded-[12px] font-mono text-xl"
+          style={{
+            backgroundColor: value.length === 6
+              ? "light-dark(#d7f4ea, #20423c)"
+              : i === active
+                ? "light-dark(#dce2ff, #454c77)"
+                : "light-dark(#fff, #303138)",
+            color: value.length === 6
+              ? "light-dark(#096650, #82f2cf)"
+              : value[i] || i === active
+                ? "var(--color-ink)"
+                : "light-dark(#767781, #b3b4be)",
+            transition: ms ? "background-color 140ms ease, color 140ms ease" : "none",
+          }}
         >
           {value[i] || "·"}
+          {i === active && (
+            <span className="absolute bottom-1.5 h-0.5 w-4 rounded-full bg-current" />
+          )}
         </motion.span>
       ))}
       <span role="status" className="sr-only">

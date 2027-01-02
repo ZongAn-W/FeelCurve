@@ -3,8 +3,8 @@ import { inputErrorShakeSpec } from "./spec";
 
 export const buildInputErrorShakePrompt = componentPrompt(inputErrorShakeSpec, {
   geometry: {
-    zh: "输入框高 56px，右侧放提交按钮。错误文字放在下方 8px 处，抖动只应用在输入框外壳上。",
-    en: "Use a 56px field with the submit button on the right. Place the error message 8px below it and shake only the field shell.",
+    zh: "输入区不加边框，聚焦时用蓝紫色底，错误时转红，通过时转绿并显示对勾。输入框高 56px，右侧放提交按钮。错误文字放在下方 8px 处，抖动只应用在输入框外壳上。",
+    en: "Use a borderless field with an indigo tint on focus, a red tint on error, and a green tint with a check on success. Use a 56px field with the submit button on the right. Place the error message 8px below it and shake only the field shell.",
   },
   behavior: [
     {

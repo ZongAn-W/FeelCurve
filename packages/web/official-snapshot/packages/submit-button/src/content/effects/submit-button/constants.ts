@@ -19,7 +19,7 @@ export const SUBMIT = {
     /** dash + gap of the rotating dashed ring, in px of stroke length */
     dash: 3.2,
     gap: 7,
-    track: "rgba(237, 238, 240, 0.18)",
+    track: "currentColor",
   },
   check: {
     size: 22,
@@ -46,21 +46,22 @@ export const SUBMIT = {
   },
   success: {
     scale: [1, 1.05, 1] as const,
-    color: "#4ade80",
-    border: "rgba(74, 222, 128, 0.55)",
-    background: "rgba(74, 222, 128, 0.16)",
-    glow: "0 0 0 4px rgba(74, 222, 128, 0.08)",
+    color: "#075137",
+    background: "#91ebbf",
   },
   failure: {
-    color: "#f87171",
-    border: "rgba(248, 113, 113, 0.45)",
-    background: "rgba(248, 113, 113, 0.12)",
+    color: "#942218",
+    background: "#ffb9af",
   },
   idle: {
-    color: "#edeef0",
-    border: "rgba(237, 238, 240, 0.16)",
-    background: "rgba(237, 238, 240, 0.04)",
-    hoverBorder: "rgba(237, 238, 240, 0.32)",
+    color: "#0b0c0e",
+    background: "#f2f0e9",
+    hover: "#ffffff",
+  },
+  lightIdle: {
+    color: "#ffffff",
+    background: "#24272e",
+    hover: "#393e48",
   },
   ease: [0.2, 0.8, 0.2, 1] as const,
   defaults: {
