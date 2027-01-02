@@ -27,21 +27,19 @@ FeelCurve 由两个 npm workspace 组成：`packages/web`（Next.js 16 前端）
 
 ## 提交前检查
 
-在仓库根目录安装依赖并生成 Prisma Client，然后运行类型检查和两套单元测试：
+在仓库根目录执行 `npm install` 后，运行：
 
 ```bash
-npm install
-npm run prisma:generate --workspace @feelcurve/api
-npm run typecheck --workspace @feelcurve/web
-npm test --workspace @feelcurve/web
-npm test --workspace @feelcurve/api
+npm run check
 ```
 
-根据改动范围补跑：
+它会比较 `origin/main` 与本地工作区，只选择改动涉及的检查。`npm run check -- --dry-run` 可以预览命令，`npm run check:web`、`npm run check:api`、`npm run check:docs`、`npm run check:official` 可单独运行。Pull Request 和 main 推送由 GitHub Actions 运行同一套范围判断；完整 Web 构建只在路由、构建配置、共享运行时和官方入口变化时执行。
+
+按实际改动补做：
 
 - **任何中文文案**：阅读 [文案规范](docs/design/copywriting.md)，运行 `python packages/web/scripts/subset-fonts.py` 并提交更新后的字体子集。
 - **首页工作台或磁吸按钮演示**：运行 `npm run record:hero-demo --workspace @feelcurve/web`，确认四套视频重录完成且日志显示 `loop delta 0.000px`。
-- **公开接口、MCP 或复制计数**：运行 API 测试、相关构建和[验收说明](docs/operations/verification.md)中的 MCP 与复制冒烟脚本。
+- **公开接口、MCP 或复制计数**：运行 `npm run check:api`，涉及构建或协议时再按[验收说明](docs/operations/verification.md)选择对应的冒烟脚本。
 - **API 或数据库结构**：更新 `packages/api/prisma/changes/*.sql` 时说明顺序和回退方式，按[数据库维护](docs/backend/database.md)验证迁移、备份和旧数据兼容性。
 - **发布相关**：按[发布流程](docs/operations/release.md)核对构建、代理和回退步骤。
 
