@@ -7,7 +7,7 @@ import { searchTerms } from "../content/effects/search-terms";
 import { presetOverrides } from "../content/effects/presets";
 import { effectCopy } from "../content/seo";
 import { parseReviews, rateEffect } from "../../api/src/catalog/ratings";
-import { installedOfficialContent } from "../content/effects/official-installed.generated";
+import { publicInstalledOfficialContent } from "../content/effects/official-visibility";
 
 async function main() {
   const source = readFileSync(
@@ -60,7 +60,7 @@ async function main() {
   // original 201 live entries and 11 retired archives keep their identifiers.
   const usedNumbers = new Set([...seed, ...retired].map((item) => item.number));
   let nextNumber = Math.max(...usedNumbers) + 1;
-  const installed = installedOfficialContent
+  const installed = publicInstalledOfficialContent
     .filter(({ spec }) => !nativeSlugs.has(spec.slug))
     .map((content) => {
       while (usedNumbers.has(nextNumber)) nextNumber += 1;

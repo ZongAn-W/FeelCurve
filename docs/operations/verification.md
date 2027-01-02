@@ -154,7 +154,7 @@ VERIFY_BASE=http://localhost:3000 VERIFY_API_LOG=<临时库 API 日志路径> VE
 
 先准备一个空的临时目录，分别用于 SQLite、`CATALOG_DIR` 和 `CATALOG_PUBLIC_DIR`。把 API 和 Web 都指向这些路径，不要在终端或 `.env` 中留存生产数据库地址、真实管理员密码或生产密钥。示例端口分别是 Web `3417` 和 API `3418`：
 
-1. 设置临时 `DATABASE_URL`、`CATALOG_DIR`、`CATALOG_PUBLIC_DIR`，运行 `npm run prisma:generate --workspace @feelcurve/api` 和 `npm run prisma:push --workspace @feelcurve/api`，再运行 `node packages/api/scripts/init-catalog.cjs`。初始化会写入当前 201 个官方条目、11 条历史记录和快照内新增的官方示例。
+1. 设置临时 `DATABASE_URL`、`CATALOG_DIR`、`CATALOG_PUBLIC_DIR`，运行 `npm run prisma:generate --workspace @feelcurve/api` 和 `npm run prisma:push --workspace @feelcurve/api`，再运行 `node packages/api/scripts/init-catalog.cjs`。初始化会写入当前 202 个公开官方条目（201 个原生动效和星轨宝石）、11 条历史记录。`native-switch`、`react-switch` 不进入种子；需要本地验收这两个示例时，构建前设置 `NEXT_PUBLIC_INCLUDE_OFFICIAL_SAMPLES=1`。
 2. 用 `node packages/api/scripts/admin-account.cjs create --out <临时凭据文件>` 创建一次性管理员，把邮箱和密码写入临时目录的 `account.json`，结构为 `{"email":"…","password":"…"}`。只用临时密码登录本地页面。
 3. 以这些临时环境变量启动 API 和 `npm run build --workspace @feelcurve/web` 生成的生产 Web。构建 Web 时把 API 地址指向 `http://127.0.0.1:3418`，并设置 `REVALIDATE_SECRET` 和 `WEB_REVALIDATE_URL=http://127.0.0.1:3417/api/revalidate` 验证通知。API 和 Web 的密钥必须相同。不要把该内部地址暴露给公网。
 4. 在仓库根目录设置以下变量，然后依次运行两个浏览器脚本。脚本只接受回环地址；`VERIFY_DISPOSABLE=1` 和 `VERIFY_CATALOG_TEMP` 用于拒绝误连非临时环境。

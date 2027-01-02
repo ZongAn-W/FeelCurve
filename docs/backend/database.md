@@ -80,6 +80,8 @@ sqlite> PRAGMA integrity_check;
 
 `20270102_effect_origin.sql` 只能执行一次，重复执行会让 `ALTER TABLE` 报列已存在；`init-catalog.cjs` 会先检查新增列是否齐全，避免重复应用。新库可以直接用 schema 建立。当前双轨浏览器验收使用 `verify-catalog.mjs` 和 `verify-architecture.mjs`，环境与步骤见[验收说明](../operations/verification.md#官方直出与用户沙箱验收)。
 
+新增官方快照条目不需要改表。已有目录通过 `init-catalog.cjs --sync-official=<slug>` 增量补入，已有条目和档案号保持不变，操作步骤见[动效管理](../admin/catalog.md#已有目录新增官方快照条目)。
+
 回退顺序是先恢复上一版 API，再备份当前库，最后按需执行 `20270102_effect_origin.rollback.sql`。回滚 SQL 只删除本迁移新增的列和索引，不删除目录记录、包归档或公开静态文件。旧版 API 会忽略新增列，通常不需要执行回滚 SQL。已经写入内容寻址文件的包，在回退后可能无法由旧版 API 记录引用；文件本身保留，重新升级或从归档恢复时可以复用。
 
 ## 备份、恢复和回退

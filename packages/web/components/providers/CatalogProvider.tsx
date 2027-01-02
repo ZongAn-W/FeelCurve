@@ -26,35 +26,57 @@ export function CatalogProvider({ value, children }: { value: Snapshot; children
   useEffect(() => {
     let stopped = false;
     let controller: AbortController | undefined;
+    let inFlight: Promise<void> | null = null;
     async function load() {
-      controller?.abort();
-      controller = new AbortController();
+      // Coalesce focus, visibility and interval refreshes into one request.
+      // Aborting an in-flight catalog download would discard it and restart
+      // the whole transfer whenever the user switches tabs.
+      if (stopped || inFlight || document.visibilityState === "hidden") return;
+      const current = new AbortController();
+      controller = current;
+      const request = (async () => {
+        const timeout = window.setTimeout(() => current.abort(), 30_000);
+        try {
+          const response = await fetch("/api/catalog", {
+            headers: etag ? { "If-None-Match": etag } : {},
+            // Store the response for conditional revalidation. The server keeps
+            // ETag freshness authoritative without resending unchanged bytes.
+            cache: "no-cache",
+            signal: current.signal,
+          });
+          if (response.status === 304) return;
+          if (!response.ok) return;
+          etag = response.headers.get("etag");
+          const next = (await response.json()) as Snapshot;
+          if (!stopped && next.initialized && Array.isArray(next.items)) setSnapshot(next);
+        } catch {
+          // The build-time official catalog is already usable when the API is down.
+        } finally {
+          window.clearTimeout(timeout);
+          if (controller === current) controller = undefined;
+        }
+      })();
+      inFlight = request;
       try {
-        const response = await fetch("/api/catalog", {
-          headers: etag ? { "If-None-Match": etag } : {},
-          cache: "no-store",
-          signal: controller.signal,
-        });
-        if (response.status === 304) return;
-        if (!response.ok) return;
-        etag = response.headers.get("etag");
-        const next = (await response.json()) as Snapshot;
-        if (!stopped && next.initialized && Array.isArray(next.items)) setSnapshot(next);
-      } catch {
-        // The build-time official catalog is already usable when the API is down.
+        await request;
+      } finally {
+        if (inFlight === request) inFlight = null;
       }
     }
-    const timer = window.setInterval(load, 60_000);
+    const timer = window.setInterval(() => void load(), 60_000);
     const onFocus = () => void load();
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") void load();
+    };
     window.addEventListener("focus", onFocus);
-    document.addEventListener("visibilitychange", onFocus);
+    document.addEventListener("visibilitychange", onVisibility);
     void load();
     return () => {
       stopped = true;
       controller?.abort();
       window.clearInterval(timer);
       window.removeEventListener("focus", onFocus);
-      document.removeEventListener("visibilitychange", onFocus);
+      document.removeEventListener("visibilitychange", onVisibility);
     };
   }, []);
   const data = useMemo(() => resolve(snapshot), [snapshot]);

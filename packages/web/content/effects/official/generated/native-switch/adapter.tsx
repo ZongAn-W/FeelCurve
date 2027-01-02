@@ -91,7 +91,7 @@ export function Demo(props: Props) {
     );
   }
   return (
-    <div ref={hostRef} data-official-scope="native-switch" style={{width:"100%",height:props.compact?"100%":"clamp(290px, 26vw, 360px)",containerType:"size",position:"relative",overflow:"hidden",isolation:"isolate"}} />
+    <div ref={hostRef} data-official-scope="native-switch" data-official-native="" style={{width:"100%",height:props.compact?"100%":"clamp(290px, 26vw, 360px)",containerType:"size",position:"relative",overflow:"hidden",isolation:"isolate"}} />
   );
 }
 export const officialModule: Pick<EffectModule, "Demo"> = { Demo };

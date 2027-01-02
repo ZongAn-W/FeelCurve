@@ -219,7 +219,7 @@ for (const pkg of snapshot.packages.filter((entry) => !nativeSlugs.has(entry.slu
           "    );",
           "  }",
           "  return (",
-          `    <div ref={hostRef} data-official-scope=${JSON.stringify(pkg.slug)} style={{width:"100%",height:props.compact?"100%":"clamp(290px, 26vw, 360px)",containerType:"size",position:"relative",overflow:"hidden",isolation:"isolate"}} />`,
+          `    <div ref={hostRef} data-official-scope=${JSON.stringify(pkg.slug)} data-official-native="" style={{width:"100%",height:props.compact?"100%":"clamp(290px, 26vw, 360px)",containerType:"size",position:"relative",overflow:"hidden",isolation:"isolate"}} />`,
           "  );",
           "}",
           'export const officialModule: Pick<EffectModule, "Demo"> = { Demo };',

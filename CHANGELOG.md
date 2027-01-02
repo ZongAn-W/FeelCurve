@@ -4,11 +4,27 @@
 
 发布前把改动写在“未发布”下；发布成功后写日期。纯内部重构可以只记一行。发布与回退流程见[发布流程](docs/operations/release.md)。
 
+## 未发布
+
+### 首页精选加载
+
+- 首页精选不再因为官方条目携带的历史 `packageId` 创建沙箱 iframe。官方条目继续使用与首屏一致的静态 Demo，只有 `codeSource: "user"` 的上传包（包括替换官方 slug 的包）走沙箱；后台精选顺序和用户替换包保持生效。
+- 目录刷新合并 `focus`、`visibilitychange` 和 60 秒轮询，同一时间只保留一个请求；切到后台不发起新请求，单个请求 30 秒超时，并允许浏览器按 ETag 条件复用未变化的目录响应。
+- 验证：Web 类型检查与 198 项 Web 测试通过；本地开发页面注入线上目录后，8 张精选保持原有 Demo DOM，没有创建 iframe，也没有请求数据包或旧运行时。
+
 ## 2027-01-02
 
 ### 发布与验证
 
 - Web 版本 `20270102-114229-cac7c105`（构建 `vcKVLqC8TsGdYgS6Wl4jb`）于北京时间 1 月 2 日上线。本次仅切换 Web，未更新 API、数据库结构或 Nginx。Web 类型检查、196 项 Web 测试、官方快照与加载入口检查、文档一致性检查、Linux 生产构建和发布包启动检查通过。线上健康接口正常，首页及抽查的 6 个改动动效详情页返回 200 并引用新构建 ID。旧版 Web 保留在 `/opt/feelcurve-backup-20270102-114229-cac7c105`。
+- 星轨宝石于北京时间 1 月 2 日完成 API 与 Web 上线。API 目录从 201 项增量同步为 202 项，新增 `prism-orbit`（档案号 213，官方来源）；已有 212 条目录记录与目录布局校验哈希保持不变，数据库完整性检查为 `ok`。API 备份保留在 `/opt/feelcurve-api-backup-prism-20270102-201757`，同步前数据库备份为 `/opt/feelcurve-data/backups/feelcurve-pre-prism-20270102-201757.db`。Web 版本 `20270102-121854-6bdd8835`（构建 `sAj1LP8Mx-8JHkieVS2hP`）上线，旧版保留在 `/opt/feelcurve-backup-20270102-121854-6bdd8835`。线上 `/api/effects/catalog`、`/catalog.json` 和效果库均为 202 项，两个本地开关示例直接访问返回 404；浏览器核对星轨卡片与详情高度正常、可拖动，`/api/health` 返回 `ok`。
+
+### 星轨宝石上线
+
+- 「星轨宝石」（`prism-orbit`）作为第 202 个公开动效进入效果库、公开目录、MCP 和提示词页面。快照中的 `native-switch`、`react-switch` 继续用于本地验收，默认不进入公开目录、种子数据、站点地图和静态详情页；本地构建可显式设置 `NEXT_PUBLIC_INCLUDE_OFFICIAL_SAMPLES=1` 打开。
+- 生成的原生适配器为宿主节点增加 `data-official-native`，效果库卡片据此给 `.demo` 一个有确定高度的 4:3 舞台，修复 `prism-orbit` 和 `native-switch` 卡片高度为 0px、详情页正常的问题。
+- `packages/api/scripts/init-catalog.cjs` 新增 `--sync-official=<slug>`，用于在已有目录数据库中只补入指定的新官方快照条目。已有条目的文案、评分、推荐和版本保持不变；种子档案号被占用时拒绝写入。API 同时预留三个快照 slug，避免用户包占用后无法上线。
+- 验证：Web 类型检查、197 项 Web 测试、65 项 API 测试、Web 生产构建与官方入口校验通过。本地和线上浏览器均确认效果库展示 202 项，星轨宝石卡片和详情的宿主、画布均为实际高度，拖动后角度发生变化；两个本地开关示例不出现卡片，直接访问返回 404。
 
 ### 控件底色与操作反馈
 

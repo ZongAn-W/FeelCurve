@@ -1,5 +1,5 @@
 import { livePromptModules, type PromptModule } from "@/content/effects/prompt-modules";
-import { installedOfficialContent } from "@/content/effects/official-installed.generated";
+import { publicInstalledOfficialContent } from "@/content/effects/official-visibility";
 import type { PortablePrompt } from "../../api/src/catalog/prompt-data";
 import { portablePrompt, portableRows } from "./portable-prompt";
 import { componentPrompt } from "@/content/effects/shared/component-prompt";
@@ -138,7 +138,7 @@ export function moduleFromContent(content: Content, runtime?: SnapshotItem): Pro
   };
 }
 const installed = new Map(
-  installedOfficialContent.map((content) => [
+  publicInstalledOfficialContent.map((content) => [
     content.spec.slug,
     moduleFromContent(content, { slug: content.spec.slug, content, codeSource: "official" }),
   ]),
