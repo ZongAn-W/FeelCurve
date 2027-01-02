@@ -57,7 +57,7 @@ mkdir -p "$build_dir" "$prod_dir"
 log 'Copying the worktree into WSL without local dependencies, build output, or secrets.'
 rsync -a --delete \
   --exclude node_modules --exclude .next --exclude .git --exclude output \
-  --exclude /packages/api/catalog-data --exclude /packages/web/public/demo-runtime \
+  --exclude /packages/api/catalog-data \
   --exclude .secrets --exclude '.env*' \
   --exclude '*.db' --exclude '*.db-journal' --exclude '*.db-wal' --exclude '*.db-shm' \
   --exclude '*.pem' --exclude '*.key' --exclude '*.pfx' --exclude '*.p12' \
@@ -65,7 +65,7 @@ rsync -a --delete \
   "$project_root"/ "$build_dir"/
 rsync -a --delete \
   --exclude node_modules --exclude .next --exclude .git --exclude output \
-  --exclude /packages/api/catalog-data --exclude /packages/web/public/demo-runtime \
+  --exclude /packages/api/catalog-data \
   --exclude .secrets --exclude '.env*' \
   --exclude '*.db' --exclude '*.db-journal' --exclude '*.db-wal' --exclude '*.db-shm' \
   --exclude '*.pem' --exclude '*.key' --exclude '*.pfx' --exclude '*.p12' \
@@ -133,7 +133,8 @@ if [[ $ready != 1 ]]; then
   tail -60 "$smoke_log" >&2 || true
   fail 'The packaged Next.js server did not become healthy.'
 fi
-for path in / /admin/growth /admin/mcp /admin/catalog /demo-runtime/react.js /demo-runtime/esbuild.wasm; do
+runtime_path=$(node -e 'const fs=require("node:fs");const m=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));process.stdout.write(m.versions[m.current].url)' "$prod_dir/packages/web/public/demo-runtime/runtime-manifest.json")
+for path in / /admin/growth /admin/mcp /admin/catalog "$runtime_path" /demo-runtime/esbuild.wasm; do
   status=$(curl --silent --output /dev/null --max-time 15 --write-out '%{http_code}' "http://127.0.0.1:$smoke_port$path")
   [[ $status == 200 ]] || { tail -60 "$smoke_log" >&2 || true; fail "Smoke test failed for $path (HTTP $status)."; }
 done

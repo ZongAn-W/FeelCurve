@@ -4,7 +4,7 @@
 // package's committed snapshot. No timestamp or absolute path enters it.
 import { createHash } from "node:crypto";
 import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
-import { dirname, extname, join, relative, resolve, sep } from "node:path";
+import { basename, dirname, extname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 
@@ -13,7 +13,18 @@ const web = resolve(here, "..");
 const target = join(web, "official-snapshot");
 const skipDirs = new Set(["out", "dist", "node_modules", ".git", ".next"]);
 const skipExt = new Set([".zip", ".tgz", ".map"]);
+// Git checkouts use LF or CRLF depending on the machine. Digest the reviewed
+// text as LF so a snapshot generated on Windows verifies in a Linux build and
+// vice versa. Binary assets keep their exact bytes.
+const textExt = new Set([
+  ".json", ".ts", ".tsx", ".js", ".mjs", ".cjs", ".css", ".md", ".txt",
+  ".svg", ".html", ".yml", ".yaml",
+]);
 const sha = (data) => createHash("sha256").update(data).digest("hex");
+function canonicalBytes(path, data) {
+  if (!textExt.has(extname(path).toLowerCase()) && basename(path) !== "LICENSE") return data;
+  return Buffer.from(data.toString("utf8").replaceAll("\r\n", "\n"), "utf8");
+}
 const posix = (path) => path.split(sep).join("/");
 function packagePath(value, label) {
   if (
@@ -45,7 +56,7 @@ async function files(root, current = root, result = []) {
 export async function digestPackage(directory) {
   const entries = [];
   for (const item of await files(directory)) {
-    const data = await readFile(item.file);
+    const data = canonicalBytes(item.path, await readFile(item.file));
     entries.push({ path: item.path, sha256: sha(data), size: data.length });
   }
   return {
@@ -91,7 +102,7 @@ export async function verifySnapshot(root = target) {
       throw Error("Snapshot entry, source, content or license " + pkg.slug);
     const content = JSON.parse(await readFile(join(directory, ...contentPath.split("/")), "utf8"));
     if (content?.spec?.slug !== pkg.slug) throw Error("Snapshot content slug " + pkg.slug);
-    const license = await readFile(join(directory, "LICENSE"));
+    const license = canonicalBytes("LICENSE", await readFile(join(directory, "LICENSE")));
     if (!license.toString("utf8").trim() || sha(license) !== pkg.licenseDigest)
       throw Error("Snapshot license " + pkg.slug);
     const total = actual.files.reduce((sum, f) => sum + f.size, 0);
@@ -140,7 +151,7 @@ export async function createSnapshot(source, destination = target) {
       await mkdir(dirname(destinationFile), { recursive: true });
       await cp(item.file, destinationFile);
     }
-    const license = await readFile(join(to, "LICENSE"));
+    const license = canonicalBytes("LICENSE", await readFile(join(to, "LICENSE")));
     const digest = await digestPackage(to);
     packages.push({
       slug,
