@@ -1,0 +1,325 @@
+{
+  "spec": {
+    "slug": "file-dropzone",
+    "category": "layout",
+    "name": {
+      "zh": "文件拖放区",
+      "en": "File Drop Zone"
+    },
+    "tagline": {
+      "zh": "拖入文件或点按添加示例，文件名浮入列表",
+      "en": "Drop a file or tap to add a sample and reveal its name"
+    },
+    "description": {
+      "zh": "适用于附件预览和选稿。仅保留最近两个文件名，撤回时移除末项。",
+      "en": "Use this for attachment previews and sample selection. Keep the last two names locally and undo the last addition."
+    },
+    "tags": [
+      "list",
+      "upload",
+      "drop"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "lift",
+        "label": {
+          "zh": "上浮距离",
+          "en": "Lift"
+        },
+        "unit": "px",
+        "min": 4,
+        "max": 16,
+        "step": 2,
+        "default": 10
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 320
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/FileDropzone.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/FileDropzone.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 FileDropzone，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。仅保留最近两个文件名，撤回时移除末项。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export FileDropzone with typed props.",
+            "Use state for interaction and refs for controls. Keep the last two names locally and undo the last addition.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/FileDropzone.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。仅保留最近两个文件名，撤回时移除末项。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Keep the last two names locally and undo the last addition.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "file-dropzone.js",
+          "file-dropzone.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 fileDropzone(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。仅保留最近两个文件名，撤回时移除末项。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export fileDropzone(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Keep the last two names locally and undo the last addition.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/FileDropzone.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 FileDropzone。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。仅保留最近两个文件名，撤回时移除末项。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export FileDropzone. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Keep the last two names locally and undo the last addition.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "拖入文件或点按添加示例，文件名浮入列表",
+      "en": "Drop a file or tap to add a sample and reveal its name"
+    },
+    "checklist": {
+      "zh": [
+        "拖入文件或点按添加示例，文件名浮入列表。",
+        "添加 2 次再撤回剩 1 项，不读取或上传内容。",
+        "上浮距离取两端值（4px – 16px）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Drop a file or tap to add a sample and reveal its name.",
+        "Two additions and one undo leave one name without reading or uploading contents.",
+        "The control works at both ends of the lift range (4px – 16px).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端设计审稿或招聘系统上传附件与作品集，拖入或点选文件后预览最近两个文件名，放错时可以撤回最后一项，适合收集多份候选稿。",
+        "en": "In a desktop design review or recruiting system, drag or select attachments, preview the last two filenames, and undo the most recent addition when a file was dropped by mistake."
+      },
+      {
+        "zh": "移动端 H5 保险理赔或作业提交页的附件区，点按选择照片与文档，列表只显示最新两个文件名并允许撤掉最后一个，适合手机上分批补充材料。",
+        "en": "Use it for attachments in a mobile H5 insurance claim or homework submission, picking photos and documents, showing the last two names, and removing the latest one before submitting."
+      },
+      {
+        "zh": "桌面网页版建筑设计院的招标文件上传区，设计师拖入图纸和资质扫描件，列表显示最近两个文件名，传错时可撤回最后一项，适合核对整套投标资料。",
+        "en": "On a desktop web bid portal for an architecture firm, a designer drags in drawings and qualification scans, sees the last two filenames in the list, and can undo the latest addition when a file is wrong."
+      },
+      {
+        "zh": "平板端口腔诊所的分诊登记页，前台点按添加医保卡照片和转诊单，列表只显示最新两个文件名，误选时撤回末项，适合接待台快速补全病历附件。",
+        "en": "On a tablet at a dental clinic reception desk, staff tap to add insurance card photos and referral letters, with the latest two filenames shown and the last addition undoable before the record is saved."
+      },
+      {
+        "zh": "家电售后小程序的上门维修预约页，用户点按添加购买凭证和故障视频，附件区保留最近两个文件名，选错时可撤回最后一项，适合出门前补交材料。",
+        "en": "In a home appliance service mini program, a customer adds a purchase receipt and a video of the fault, sees the latest two filenames, and removes the last one if the wrong clip was picked before booking a visit."
+      }
+    ],
+    "limit": {
+      "zh": "添加 2 次再撤回剩 1 项，不读取或上传内容。",
+      "en": "Two additions and one undo leave one name without reading or uploading contents."
+    },
+    "param": "lift",
+    "tip": {
+      "zh": "把上浮距离从 4px 调到 16px，对比两次操作的变化。",
+      "en": "Compare the same action with lift set to 4px and 16px."
+    },
+    "notes": [
+      {
+        "zh": "仅保留最近两个文件名，撤回时移除末项。",
+        "en": "Keep the last two names locally and undo the last addition."
+      },
+      {
+        "zh": "拖入文件或点按添加示例，文件名浮入列表。",
+        "en": "Drop a file or tap to add a sample and reveal its name."
+      }
+    ],
+    "related": [
+      {
+        "slug": "empty-library",
+        "reason": {
+          "zh": "载入示例让文件夹翻开，两张照片依次展开。",
+          "en": "Load samples to open the folder and fan out two photos."
+        }
+      },
+      {
+        "slug": "split-save",
+        "reason": {
+          "zh": "点主键保存，展开箭头选择另存方式。",
+          "en": "Save directly or open the arrow menu for other options."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100
+      }
+    },
+    {
+      "id": "relaxed",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 460
+      }
+    }
+  ],
+  "search": [
+    "附件预览",
+    "Attachment previews",
+    "选稿",
+    "Sample selection",
+    "夏夏第四批",
+    "Xiaxia 4",
+    "样稿拖放区"
+  ],
+  "seo": {
+    "zh": {
+      "title": "文件拖放区 动效演示与源码 | FeelCurve",
+      "description": "拖入文件或点按添加示例，文件名浮入列表。调节上浮距离和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "File Drop Zone Demo and Source Code | FeelCurve",
+      "description": "Drop a file or tap to add a sample and reveal its name. Adjust lift and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "仅保留最近两个文件名，撤回时移除末项。",
+      "en": "Keep the last two names locally and undo the last addition."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "en": "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "添加 2 次再撤回剩 1 项，不读取或上传内容。",
+      "en": "Two additions and one undo leave one name without reading or uploading contents."
+    }
+  }
+}

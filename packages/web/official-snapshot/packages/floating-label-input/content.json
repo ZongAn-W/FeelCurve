@@ -1,0 +1,340 @@
+{
+  "spec": {
+    "slug": "floating-label-input",
+    "status": "live",
+    "category": "layout",
+    "name": {
+      "zh": "浮动标签输入框",
+      "en": "Floating Label Input"
+    },
+    "tagline": {
+      "zh": "聚焦输入框时标签向上浮起并缩小，输入内容后保持浮动，清空失焦后落回原位",
+      "en": "Focusing lifts the label, typing keeps it up, and clearing then blurring returns it to rest"
+    },
+    "stageHint": {
+      "zh": "点按输入框并输入文字，再清空并移开焦点",
+      "en": "Press the field, type, clear it, then move focus away"
+    },
+    "description": {
+      "zh": "用于登录和订阅表单。标签同时充当占位文字，聚焦或已有内容时上移到输入框上缘，输入框高度不跳动，错误提示在下方预留稳定位置。",
+      "en": "For sign-in and signup forms. The label doubles as a placeholder. Focus or existing content moves it to the top edge while input height stays fixed and the error area keeps reserved space."
+    },
+    "tags": [
+      "input",
+      "label",
+      "form",
+      "focus"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "offset",
+        "label": {
+          "zh": "上浮距离",
+          "en": "Lift distance"
+        },
+        "unit": "px",
+        "min": 10,
+        "max": 20,
+        "step": 2,
+        "default": 14
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "浮动时长",
+          "en": "Float duration"
+        },
+        "unit": "ms",
+        "min": 140,
+        "max": 360,
+        "step": 20,
+        "default": 220
+      },
+      {
+        "kind": "number",
+        "key": "labelSize",
+        "label": {
+          "zh": "标签字号",
+          "en": "Floated size"
+        },
+        "unit": "px",
+        "min": 11,
+        "max": 14,
+        "step": 1,
+        "default": 12
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/FloatingLabelInput.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 FloatingLabelInput，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。输入框可用 Tab 聚焦，Enter 切换保存状态，标签通过 label for 关联，错误信息用 aria-describedby 关联并在状态变化时播报。输入为空时失焦，标签落回；输入非空时失焦，标签留在上方。快速聚焦失焦不出现重影或文字重叠。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export FloatingLabelInput with typed props.",
+            "Use state for interaction and refs for controls. Reach the field with Tab, toggle saved state with Enter, bind the label through for, and connect errors through aria-describedby with announced changes. An empty field returns its label on blur while a filled field keeps it up. Quick focus changes create no ghost labels or overlap.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/FloatingLabelInput.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。输入框可用 Tab 聚焦，Enter 切换保存状态，标签通过 label for 关联，错误信息用 aria-describedby 关联并在状态变化时播报。输入为空时失焦，标签落回；输入非空时失焦，标签留在上方。快速聚焦失焦不出现重影或文字重叠。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Reach the field with Tab, toggle saved state with Enter, bind the label through for, and connect errors through aria-describedby with announced changes. An empty field returns its label on blur while a filled field keeps it up. Quick focus changes create no ghost labels or overlap.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "floating-label-input.js",
+          "floating-label-input.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 floatingLabelInput(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。输入框可用 Tab 聚焦，Enter 切换保存状态，标签通过 label for 关联，错误信息用 aria-describedby 关联并在状态变化时播报。输入为空时失焦，标签落回；输入非空时失焦，标签留在上方。快速聚焦失焦不出现重影或文字重叠。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export floatingLabelInput(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Reach the field with Tab, toggle saved state with Enter, bind the label through for, and connect errors through aria-describedby with announced changes. An empty field returns its label on blur while a filled field keeps it up. Quick focus changes create no ghost labels or overlap.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/FloatingLabelInput.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 FloatingLabelInput。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。输入框可用 Tab 聚焦，Enter 切换保存状态，标签通过 label for 关联，错误信息用 aria-describedby 关联并在状态变化时播报。输入为空时失焦，标签落回；输入非空时失焦，标签留在上方。快速聚焦失焦不出现重影或文字重叠。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export FloatingLabelInput. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Reach the field with Tab, toggle saved state with Enter, bind the label through for, and connect errors through aria-describedby with announced changes. An empty field returns its label on blur while a filled field keeps it up. Quick focus changes create no ghost labels or overlap.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/FloatingLabelInput.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "点按输入框并输入文字，再清空并移开焦点，聚焦时标签上移并缩到 labelSize，输入期间保持浮动；清空失焦后标签在 duration 内回到框内原位置。",
+        "输入为空时失焦，标签落回；输入非空时失焦，标签留在上方。快速聚焦失焦不出现重影或文字重叠。",
+        "输入框可用 Tab 聚焦，Enter 切换保存状态，标签通过 label for 关联，错误信息用 aria-describedby 关联并在状态变化时播报。",
+        "把 offset 设为 20px、labelSize 设为 14px 时浮起标签不超出输入框顶部边界，窄舞台不裁切，减少动态效果时直接切换标签位置。",
+        "点按输入框并输入文字，再清空并移开焦点后快速重复操作，以最后一次输入为准，画面不叠加残影，焦点保持可见。",
+        "开启 prefers-reduced-motion 后跳过多余动画，聚焦时标签上移并缩到 labelSize，输入期间保持浮动；清空失焦后标签在 duration 内回到框内原位置。",
+        "切换浅色与深色主题并缩到窄屏，主体完整可见，文字按当前语言显示。"
+      ],
+      "en": [
+        "Press the field, type, clear it, then move focus away: on focus the label lifts and scales down to labelSize, stays up while filled, then returns within duration after clearing and blurring.",
+        "An empty field returns its label on blur while a filled field keeps it up. Quick focus changes create no ghost labels or overlap.",
+        "Reach the field with Tab, toggle saved state with Enter, bind the label through for, and connect errors through aria-describedby with announced changes.",
+        "At 20px lift and 14px label text, the floated label stays above the field inside the stage, and reduced motion changes its position immediately.",
+        "Repeat the action quickly after press the field, type, clear it, then move focus away. The latest input wins, no artifacts stack up, and focus stays visible.",
+        "With prefers-reduced-motion, skip extra animation and on focus the label lifts and scales down to labelSize, stays up while filled, then returns within duration after clearing and blurring.",
+        "The subject stays visible in light and dark themes on a narrow screen, with text in the active language."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端 SaaS 订阅或登录表单的邮箱字段，空框内显示标签，聚焦或已有内容时标签上移到输入框上缘，高度不跳动，错误提示在下方预留稳定位置。",
+        "en": "On a desktop SaaS signup or login form, keep the email label inside the empty field and float it to the top edge on focus or when filled without changing field height or the reserved error area."
+      },
+      {
+        "zh": "移动端 H5 报名或结账联系信息表单，标签同时充当占位文字，点按后上浮让输入内容可见，键盘弹起时布局不会因标签变化而抖动。",
+        "en": "Use it in a mobile H5 registration or checkout contact form, where the label also acts as a placeholder and floats above the entered text without jostling the layout when the keyboard opens."
+      },
+      {
+        "zh": "小程序会员注册表单的手机号字段，点按聚焦后标签上浮并缩小，输入后保持浮动，错误提示在下方固定区域显示，适合字段较少的注册表单。",
+        "en": "On a mini program member signup form, tapping the phone field floats and shrinks its label, keeps it raised once filled, and leaves the error message in a reserved area below for short forms."
+      },
+      {
+        "zh": "平板端酒店自助入住页的证件号码输入框，旅客输入时标签上移到框顶，清空并离开输入框后标签落回原位，让标签变化不引起页面抖动。",
+        "en": "On a tablet hotel self check-in page, the ID number label moves to the top edge while typing and drops back inside the empty field after the guest clears it and leaves, so the page never jolts."
+      },
+      {
+        "zh": "嵌入式页面里的活动报名表，填写姓名和邮箱时标签上浮且输入框高度不变，下方预留的错误位置不会推挤布局，适合嵌在外部网站里收集报名。",
+        "en": "An embedded event signup form floats the name and email labels without changing field height, so the reserved error area below never shifts the layout when collecting signups on a host site."
+      }
+    ],
+    "limit": {
+      "zh": "示例只校验是否为空，不提交真实账号或邮箱。",
+      "en": "The demo only checks for empty input and submits no real account or email."
+    },
+    "param": "offset",
+    "tip": {
+      "zh": "拖动上浮距离滑块，从最小值调到最大值，检查聚焦时标签上移并缩到 labelSize，输入期间保持浮动；清空失焦后标签在 duration 内回到框内原位置。",
+      "en": "Move the Lift distance slider from minimum to maximum and check that on focus the label lifts and shrinks to labelSize, stays up while filled, then returns within duration after clearing and blurring."
+    },
+    "notes": [
+      {
+        "zh": "输入框高 52px 占满舞台宽，未浮动标签垂直居中且字号 15px，浮动态字号为 labelSize、上移 offset 像素，聚焦时边框高亮。",
+        "en": "Use a 52px-tall input across the stage. The resting label is 15px and vertically centered. Floated, it becomes labelSize and lifts offset pixels, while the border highlights on focus."
+      },
+      {
+        "zh": "订阅表单需要在空输入框中显示邮箱标签",
+        "en": "a signup form should label an empty email field inside the box"
+      },
+      {
+        "zh": "示例只校验是否为空，不提交真实账号或邮箱。",
+        "en": "The demo only checks for empty input and submits no real account or email."
+      }
+    ],
+    "related": [
+      {
+        "slug": "spring-bottom-sheet",
+        "reason": {
+          "zh": "弹性底部抽屉提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Spring Bottom Sheet offers another pacing and hands-on feedback pattern to compare next."
+        }
+      },
+      {
+        "slug": "reorder-list",
+        "reason": {
+          "zh": "列表拖拽排序提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Drag to Reorder List offers another pacing and hands-on feedback pattern to compare next."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "tight",
+      "label": {
+        "zh": "紧凑",
+        "en": "Tight"
+      },
+      "params": {
+        "offset": 10
+      }
+    },
+    {
+      "id": "loose",
+      "label": {
+        "zh": "舒展",
+        "en": "Loose"
+      },
+      "params": {
+        "offset": 20
+      }
+    }
+  ],
+  "search": [
+    "浮动标签输入框",
+    "Floating Label Input",
+    "input",
+    "label"
+  ],
+  "seo": {
+    "zh": {
+      "title": "浮动标签输入框 动效演示与源码 | FeelCurve",
+      "description": "聚焦输入框时标签向上浮起并缩小，输入内容后保持浮动，清空失焦后落回原位。调节上浮距离和浮动时长，查看可交互演示、组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Floating Label Input Demo and Source Code | FeelCurve",
+      "description": "Focusing lifts and shrinks the label, typing keeps it up, and clearing then blurring drops it back. Adjust lift distance and float duration, then inspect the live demo, source code, and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "输入框高 62px 占满舞台宽，未浮动标签垂直居中且字号 15px，浮动态字号为 labelSize、上移 offset 像素，聚焦时边框高亮。",
+      "en": "Use a 62px-tall input across the stage. The resting label is 15px and vertically centered. Floated, it becomes labelSize and lifts offset pixels, while the border highlights on focus."
+    },
+    "behavior": [
+      {
+        "zh": "输入为空时失焦，标签落回；输入非空时失焦，标签留在上方。快速聚焦失焦不出现重影或文字重叠。",
+        "en": "An empty field drops its label on blur while a filled field keeps it up. Quick focus changes create no ghost labels or overlap."
+      },
+      {
+        "zh": "输入框可用 Tab 聚焦，Enter 切换保存状态，标签通过 label for 关联，错误信息用 aria-describedby 关联并在状态变化时播报。",
+        "en": "Reach the field with Tab, toggle saved state with Enter, bind the label through for, and connect errors through aria-describedby with announced changes."
+      },
+      {
+        "zh": "根据上面的参数设置缓动时长与位移幅度。开启减少动态效果时跳过动画，直接显示结果。",
+        "en": "Use the parameters above for timing and travel. Skip motion for reduced motion and show the result immediately."
+      }
+    ],
+    "avoid": {
+      "zh": "示例不改输入框高度来容纳标签，也不在聚焦时移除输入框的可见标签。示例只校验是否为空，不提交真实账号或邮箱。",
+      "en": "The demo does not change input height for the label and never removes the visible label on focus. The demo only checks for empty input and submits no real account or email."
+    }
+  }
+}

@@ -1,0 +1,344 @@
+{
+  "spec": {
+    "slug": "scroll-gallery-drift",
+    "status": "live",
+    "category": "scroll",
+    "name": {
+      "zh": "滚动驱动横向画廊",
+      "en": "Scroll-Driven Gallery Drift"
+    },
+    "tagline": {
+      "zh": "上下滚动纵向面板时，下方卡片轨道按滚动进度横向平移",
+      "en": "Scroll a vertical panel and its horizontal card track drifts in proportion to progress"
+    },
+    "stageHint": {
+      "zh": "在面板中从上向下滚动",
+      "en": "Scroll downward through the panel"
+    },
+    "description": {
+      "zh": "用于作品展示和章节插图。纵向滚动距离映射为横向位移，卡片轨道两端由遮罩裁切，回到顶部时画廊回到起始位置。",
+      "en": "For showcases and chapter art. Vertical scroll maps to horizontal travel, masks clip both ends of the track, and the gallery returns to its start at the top."
+    },
+    "tags": [
+      "scroll",
+      "horizontal",
+      "gallery",
+      "drift"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "drift",
+        "label": {
+          "zh": "横移比例",
+          "en": "Drift ratio"
+        },
+        "unit": "%",
+        "min": 20,
+        "max": 70,
+        "step": 5,
+        "default": 45
+      },
+      {
+        "kind": "number",
+        "key": "gap",
+        "label": {
+          "zh": "卡片间距",
+          "en": "Card gap"
+        },
+        "unit": "px",
+        "min": 6,
+        "max": 14,
+        "step": 2,
+        "default": 8
+      },
+      {
+        "kind": "number",
+        "key": "cards",
+        "label": {
+          "zh": "卡片数量",
+          "en": "Card count"
+        },
+        "unit": "",
+        "min": 4,
+        "max": 7,
+        "step": 1,
+        "default": 5
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/ScrollGalleryDrift.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 ScrollGalleryDrift，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。面板可聚焦，方向键滚动纵向内容，Home 与 End 到首尾，焦点进入卡片时其边缘保持可见。滚回顶部时轨道回到起点，卡片两端由遮罩裁切且不穿出面板圆角。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export ScrollGalleryDrift with typed props.",
+            "Use state for interaction and refs for controls. Make the panel focusable, scroll it with arrow keys and Home or End, and keep a focused card visible within the mask. At the top the track returns to its start, and masks clip cards without letting them leave the rounded panel.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/ScrollGalleryDrift.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。面板可聚焦，方向键滚动纵向内容，Home 与 End 到首尾，焦点进入卡片时其边缘保持可见。滚回顶部时轨道回到起点，卡片两端由遮罩裁切且不穿出面板圆角。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Make the panel focusable, scroll it with arrow keys and Home or End, and keep a focused card visible within the mask. At the top the track returns to its start, and masks clip cards without letting them leave the rounded panel.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "scroll-gallery-drift.js",
+          "scroll-gallery-drift.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 scrollGalleryDrift(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。面板可聚焦，方向键滚动纵向内容，Home 与 End 到首尾，焦点进入卡片时其边缘保持可见。滚回顶部时轨道回到起点，卡片两端由遮罩裁切且不穿出面板圆角。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export scrollGalleryDrift(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Make the panel focusable, scroll it with arrow keys and Home or End, and keep a focused card visible within the mask. At the top the track returns to its start, and masks clip cards without letting them leave the rounded panel.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/ScrollGalleryDrift.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 ScrollGalleryDrift。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。面板可聚焦，方向键滚动纵向内容，Home 与 End 到首尾，焦点进入卡片时其边缘保持可见。滚回顶部时轨道回到起点，卡片两端由遮罩裁切且不穿出面板圆角。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export ScrollGalleryDrift. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Make the panel focusable, scroll it with arrow keys and Home or End, and keep a focused card visible within the mask. At the top the track returns to its start, and masks clip cards without letting them leave the rounded panel.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/ScrollGalleryDrift.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "在面板中从上向下滚动，画廊轨道随纵向进度向左平移，越接近底部横向位移越大，卡片不被拉伸变形。",
+        "滚回顶部时轨道回到起点，卡片两端由遮罩裁切且不穿出面板圆角。",
+        "面板可聚焦，方向键滚动纵向内容，Home 与 End 到首尾，焦点进入卡片时其边缘保持可见。",
+        "把 drift 设为 70%、cards 设为 7 时轨道位移不超过自身溢出宽度，窄舞台内卡片可辨认，减少动态效果时不随滚动平移并保留首屏卡片。",
+        "在面板中从上向下滚动后快速重复操作，以最后一次输入为准，画面不叠加残影，焦点保持可见。",
+        "开启 prefers-reduced-motion 后跳过多余动画，画廊轨道随纵向进度向左平移，越接近底部横向位移越大，卡片不被拉伸变形。",
+        "切换浅色与深色主题并缩到窄屏，主体完整可见，文字按当前语言显示。"
+      ],
+      "en": [
+        "Scroll downward through the panel: the gallery track drifts left with vertical progress, traveling farther near the bottom while card proportions stay intact.",
+        "At the top the track returns to its start, and masks clip cards without letting them leave the rounded panel.",
+        "Make the panel focusable, scroll it with arrow keys and Home or End, and keep a focused card visible within the mask.",
+        "At 70% drift and seven cards, travel stays within the track overflow, cards remain recognizable in the compact stage, and reduced motion keeps the first screen of cards still.",
+        "Repeat the action quickly after scroll downward through the panel. The latest input wins, no artifacts stack up, and focus stays visible.",
+        "With prefers-reduced-motion, skip extra animation and the gallery track drifts left with vertical progress, traveling farther near the bottom while card proportions stay intact.",
+        "The subject stays visible in light and dark themes on a narrow screen, with text in the active language."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端建筑事务所或摄影师作品集的项目章节，纵向滚动时横向项目轨道缓慢左移，两端由渐隐遮罩裁切，滚回顶部画廊回到起点。",
+        "en": "On a desktop architecture or photography portfolio, map vertical scroll to horizontal travel along a project rail, clipping both ends with masks and returning to the start at the top."
+      },
+      {
+        "zh": "移动端 H5 艺术展专题或杂志章节页的配图轨，向下阅读正文时横向切换图片卡片，适合在窄屏中依次展示一组作品。",
+        "en": "Use it for an illustration rail in a mobile H5 exhibition feature or magazine chapter, shifting cards sideways as the text scrolls down to show a series on a narrow screen."
+      },
+      {
+        "zh": "微信小程序陶艺工作室的器物图鉴，访客下滑阅读工艺说明时，上方一列作品照片随纵向进度向左移出，两端渐隐裁切。",
+        "en": "In a ceramics studio's catalog on WeChat mini program, a row of work photos drifts left with vertical progress as visitors scroll through the craft notes, clipped by fading masks at both ends."
+      },
+      {
+        "zh": "汽车展厅触屏的车漆色卡页，顾客下滑查看涂装工艺时，横向色卡轨道随进度左移，卡片比例保持不变。",
+        "en": "On a touchscreen paint swatch page in a car showroom, the horizontal swatch rail drifts left with progress as customers scroll through finish details while card proportions stay intact."
+      },
+      {
+        "zh": "桌面客户端播客软件内嵌的年度专题页，听友向下滚动时横向节目封面轨道缓缓左移，滚回顶部时回到起点。",
+        "en": "In the annual feature embedded in a desktop podcast app, a horizontal rail of episode covers drifts left as listeners scroll down and returns to the start at the top."
+      }
+    ],
+    "limit": {
+      "zh": "示例只映射内嵌面板的纵向滚动，不接管页面滚轮做全屏横向滚动。",
+      "en": "The demo maps embedded vertical scroll only and does not hijack page wheels for full-screen horizontal scrolling."
+    },
+    "param": "drift",
+    "tip": {
+      "zh": "拖动横移比例滑块，从最小值调到最大值，检查画廊轨道随纵向进度向左平移，越接近底部横向位移越大，卡片不被拉伸变形。",
+      "en": "Move the Drift ratio slider from minimum to maximum and check that the gallery track drifts left with vertical progress, traveling farther near the bottom while card proportions stay intact."
+    },
+    "notes": [
+      {
+        "zh": "面板约 320×180px，画廊轨道位于上半部，每张卡宽约 110px、高 72px，间距 gap，最多 cards 张，位移最大为轨道溢出宽度乘 drift 百分比，纵向内容高约 420px。",
+        "en": "Use a 320×180px panel with the gallery track in its upper half. Cards are about 110×72px with gap spacing, up to cards wide. Cap travel at the overflow width times drift percent, with roughly 420px of vertical content."
+      },
+      {
+        "zh": "作品集需要在纵向滚动中展示横向项目轨",
+        "en": "a portfolio should reveal a horizontal project rail during vertical scroll"
+      },
+      {
+        "zh": "示例只映射内嵌面板的纵向滚动，不接管页面滚轮做全屏横向滚动。",
+        "en": "The demo maps embedded vertical scroll only and does not hijack page wheels for full-screen horizontal scrolling."
+      }
+    ],
+    "related": [
+      {
+        "slug": "scroll-curtain-reveal",
+        "reason": {
+          "zh": "滚动开幕帘提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Scroll Curtain Reveal offers another pacing and hands-on feedback pattern to compare next."
+        }
+      },
+      {
+        "slug": "scroll-number-steps",
+        "reason": {
+          "zh": "滚动数字步骤提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Scroll-Linked Numbered Steps offers another pacing and hands-on feedback pattern to compare next."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "tight",
+      "label": {
+        "zh": "紧凑",
+        "en": "Tight"
+      },
+      "params": {
+        "drift": 20
+      }
+    },
+    {
+      "id": "loose",
+      "label": {
+        "zh": "舒展",
+        "en": "Loose"
+      },
+      "params": {
+        "drift": 70
+      }
+    }
+  ],
+  "search": [
+    "滚动驱动横向画廊",
+    "滚动驱动",
+    "横向漂移",
+    "Scroll-Driven Gallery Drift",
+    "scroll",
+    "horizontal",
+    "scroll driven gallery",
+    "gallery drift"
+  ],
+  "seo": {
+    "zh": {
+      "title": "滚动驱动横向画廊 动效演示与源码 | FeelCurve",
+      "description": "上下滚动纵向面板时，下方卡片轨道按滚动进度横向平移。调节横移比例和卡片间距，查看可交互演示、组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Scroll-Driven Gallery Drift Demo and Source Code | FeelCurve",
+      "description": "Scroll a vertical panel and its horizontal card track drifts in proportion to progress. Adjust drift ratio and card gap, then inspect the live demo, source code, and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "在约 320×186px 的面板中固定画廊轨道。每张卡片约 110×152px，间距 gap，共 cards 张。最大横向位移为轨道溢出宽度乘以 drift 百分比。",
+      "en": "Keep the track in view inside a 320×186px scroll panel. Set the number of tiles to cards. Size them at 110×152px with gap pixels between them. Cap horizontal travel at drift percent of the overflow width."
+    },
+    "behavior": [
+      {
+        "zh": "滚回顶部时轨道回到起点，卡片两端由遮罩裁切且不穿出面板圆角。",
+        "en": "At the top the track returns to its start, and masks clip cards without letting them leave the rounded panel."
+      },
+      {
+        "zh": "面板可聚焦，方向键滚动纵向内容，Home 与 End 到首尾，焦点进入卡片时其边缘保持可见。",
+        "en": "Make the panel focusable, scroll it with arrow keys and Home or End, and keep a focused card visible within the mask."
+      },
+      {
+        "zh": "根据上面的参数设置缓动时长与位移幅度。开启减少动态效果时跳过动画，直接显示结果。",
+        "en": "Use the parameters above for timing and travel. Skip motion for reduced motion and show the result immediately."
+      }
+    ],
+    "avoid": {
+      "zh": "示例不依赖第三方轮播库，也不把横向轨道改成可独立横向滚动的容器。示例只映射内嵌面板的纵向滚动，不接管页面滚轮做全屏横向滚动。",
+      "en": "The demo needs no carousel library and does not make the horizontal track a separate scroller. The demo maps embedded vertical scroll only and does not hijack page wheels for full-screen horizontal scrolling."
+    }
+  }
+}

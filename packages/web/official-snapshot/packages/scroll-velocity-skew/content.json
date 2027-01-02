@@ -1,0 +1,345 @@
+{
+  "spec": {
+    "slug": "scroll-velocity-skew",
+    "status": "live",
+    "category": "scroll",
+    "name": {
+      "zh": "滚动速度倾斜",
+      "en": "Scroll Velocity Skew"
+    },
+    "tagline": {
+      "zh": "快速滚动列表时行内容随速度轻微倾斜，停下后回正",
+      "en": "Fast scrolling tilts list rows slightly in proportion to speed, and they straighten after stopping"
+    },
+    "stageHint": {
+      "zh": "在面板中快速上下滚动",
+      "en": "Scroll quickly up and down inside the panel"
+    },
+    "description": {
+      "zh": "用于作品清单和文字列表。滚动速度决定倾斜角和水平错位，每行单独变换，不改变布局位置，速度归零后按阻尼回正。",
+      "en": "For work indexes and text lists. Scroll velocity drives tilt and sideways offset per row with independent transforms. Layout positions stay fixed, and rows level out after velocity falls."
+    },
+    "tags": [
+      "scroll",
+      "velocity",
+      "skew",
+      "list"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "maxSkew",
+        "label": {
+          "zh": "最大倾斜",
+          "en": "Max tilt"
+        },
+        "unit": "°",
+        "min": 1,
+        "max": 8,
+        "step": 1,
+        "default": 4
+      },
+      {
+        "kind": "number",
+        "key": "damping",
+        "label": {
+          "zh": "速度衰减",
+          "en": "Velocity damping"
+        },
+        "unit": "",
+        "min": 0.08,
+        "max": 0.3,
+        "step": 0.02,
+        "default": 0.16
+      },
+      {
+        "kind": "number",
+        "key": "items",
+        "label": {
+          "zh": "条目数量",
+          "en": "Row count"
+        },
+        "unit": "",
+        "min": 4,
+        "max": 8,
+        "step": 1,
+        "default": 6
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/ScrollVelocitySkew.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 ScrollVelocitySkew，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。滚动面板可聚焦，方向键与 PageDown 可滚动，Home 与 End 到首尾，键盘滚动同样触发倾斜后回正。滚回顶部或底部后倾斜归零，快速反向滚动时从当前角度平滑转向，不突跳。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export ScrollVelocitySkew with typed props.",
+            "Use state for interaction and refs for controls. Make the panel focusable, support arrow keys, PageDown, Home, and End, and let keyboard scrolling trigger the same tilt and settle. At either end tilt reaches zero, and reversing direction turns smoothly from the current angle without a jump.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/ScrollVelocitySkew.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。滚动面板可聚焦，方向键与 PageDown 可滚动，Home 与 End 到首尾，键盘滚动同样触发倾斜后回正。滚回顶部或底部后倾斜归零，快速反向滚动时从当前角度平滑转向，不突跳。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Make the panel focusable, support arrow keys, PageDown, Home, and End, and let keyboard scrolling trigger the same tilt and settle. At either end tilt reaches zero, and reversing direction turns smoothly from the current angle without a jump.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "scroll-velocity-skew.js",
+          "scroll-velocity-skew.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 scrollVelocitySkew(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。滚动面板可聚焦，方向键与 PageDown 可滚动，Home 与 End 到首尾，键盘滚动同样触发倾斜后回正。滚回顶部或底部后倾斜归零，快速反向滚动时从当前角度平滑转向，不突跳。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export scrollVelocitySkew(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Make the panel focusable, support arrow keys, PageDown, Home, and End, and let keyboard scrolling trigger the same tilt and settle. At either end tilt reaches zero, and reversing direction turns smoothly from the current angle without a jump.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/ScrollVelocitySkew.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 ScrollVelocitySkew。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。滚动面板可聚焦，方向键与 PageDown 可滚动，Home 与 End 到首尾，键盘滚动同样触发倾斜后回正。滚回顶部或底部后倾斜归零，快速反向滚动时从当前角度平滑转向，不突跳。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export ScrollVelocitySkew. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Make the panel focusable, support arrow keys, PageDown, Home, and End, and let keyboard scrolling trigger the same tilt and settle. At either end tilt reaches zero, and reversing direction turns smoothly from the current angle without a jump.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/ScrollVelocitySkew.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "在面板中快速上下滚动，条目随滚动方向轻微倾斜，速度越快角度越接近 maxSkew，停止滚动后在阻尼作用下回正。",
+        "滚回顶部或底部后倾斜归零，快速反向滚动时从当前角度平滑转向，不突跳。",
+        "滚动面板可聚焦，方向键与 PageDown 可滚动，Home 与 End 到首尾，键盘滚动同样触发倾斜后回正。",
+        "把 maxSkew 设为 8°、items 设为 8 时行内容不超出舞台裁切，停止滚动 1s 内角度回到 0，减少动态效果时保持不倾斜。",
+        "在面板中快速上下滚动后快速重复操作，以最后一次输入为准，画面不叠加残影，焦点保持可见。",
+        "开启 prefers-reduced-motion 后跳过多余动画，条目随滚动方向轻微倾斜，速度越快角度越接近 maxSkew，停止滚动后在阻尼作用下回正。",
+        "切换浅色与深色主题并缩到窄屏，主体完整可见，文字按当前语言显示。"
+      ],
+      "en": [
+        "Scroll quickly up and down inside the panel: rows tilt with scroll direction, approaching maxSkew at higher speed, then level out under damping after scrolling stops.",
+        "At either end tilt reaches zero, and reversing direction turns smoothly from the current angle without a jump.",
+        "Make the panel focusable, support arrow keys, PageDown, Home, and End, and let keyboard scrolling trigger the same tilt and settle.",
+        "At 8 degrees and eight rows, content stays inside the stage clip, tilt returns to zero within one second of stopping, and reduced motion keeps rows level.",
+        "Repeat the action quickly after scroll quickly up and down inside the panel. The latest input wins, no artifacts stack up, and focus stays visible.",
+        "With prefers-reduced-motion, skip extra animation and rows tilt with scroll direction, approaching maxSkew at higher speed, then level out under damping after scrolling stops.",
+        "The subject stays visible in light and dark themes on a narrow screen, with text in the active language."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端设计工作室或创意机构作品集的文字项目清单，快速滚动时每行按速度产生倾斜和横向错位，减速后依靠阻尼回正。",
+        "en": "On a desktop design studio or agency work index, let each row tilt and shift sideways with scroll velocity, then settle back through damping as speed falls."
+      },
+      {
+        "zh": "移动端 H5 音乐节阵容或播客节目清单，滚动时行文字轻微倾斜呼应节奏，每行独立变换且不改变原有布局位置。",
+        "en": "Use it for a mobile H5 music festival lineup or podcast episode list, where rows tilt lightly with scroll rhythm in independent transforms without shifting layout positions."
+      },
+      {
+        "zh": "桌面端票务平台的演出列表，用户快速滚轮浏览时演出名称行随速度轻微倾斜，停下后靠阻尼回正。",
+        "en": "On a desktop ticketing site's show list, each title row tilts lightly with scroll speed as users spin the wheel and levels out through damping when scrolling stops."
+      },
+      {
+        "zh": "平板端独立电影节的排片表，观众快速滑动时每行片名产生倾斜和横向错位，减速后逐渐回正。",
+        "en": "On a tablet schedule for an independent film festival, each film row tilts and shifts sideways with quick swipes and settles back as speed drops."
+      },
+      {
+        "zh": "微信小程序健身工作室的课程价目表，会员快速滑过时各课程行随速度倾斜，停住后恢复原位，布局位置保持不变。",
+        "en": "In a fitness studio's class price list on WeChat mini program, class rows tilt with scroll velocity and settle in place when motion stops without shifting the layout."
+      }
+    ],
+    "limit": {
+      "zh": "示例只倾斜内嵌滚动面板中的行，不旋转整个页面。",
+      "en": "The demo tilts rows inside its scroll panel only and never rotates the page."
+    },
+    "param": "maxSkew",
+    "tip": {
+      "zh": "拖动最大倾斜滑块，从最小值调到最大值，检查条目随滚动方向轻微倾斜，速度越快角度越接近 maxSkew，停止滚动后在阻尼作用下回正。",
+      "en": "Move the Max tilt slider from minimum to maximum and check that rows tilt with scroll direction, approaching maxSkew at higher speed, then level out under damping after scrolling stops."
+    },
+    "notes": [
+      {
+        "zh": "面板约 320×170px，包含 items 行 44px 高的条目，行间留 6px，倾斜以每行中心为原点，最大角度为 maxSkew，滚动速度每帧按 damping 衰减。",
+        "en": "Use a 320×170px panel with items rows 44px tall and 6px gaps. Tilt around each row's center up to maxSkew degrees and decay velocity by damping each frame."
+      },
+      {
+        "zh": "作品清单需要随滚动速度出现的速度感",
+        "en": "a work index should convey speed through quick scroll response"
+      },
+      {
+        "zh": "示例只倾斜内嵌滚动面板中的行，不旋转整个页面。",
+        "en": "The demo tilts rows inside its scroll panel only and never rotates the page."
+      }
+    ],
+    "related": [
+      {
+        "slug": "scroll-gallery-drift",
+        "reason": {
+          "zh": "滚动驱动横向画廊提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Scroll-Driven Gallery Drift offers another pacing and hands-on feedback pattern to compare next."
+        }
+      },
+      {
+        "slug": "scroll-curtain-reveal",
+        "reason": {
+          "zh": "滚动开幕帘提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Scroll Curtain Reveal offers another pacing and hands-on feedback pattern to compare next."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "tight",
+      "label": {
+        "zh": "紧凑",
+        "en": "Tight"
+      },
+      "params": {
+        "maxSkew": 1
+      }
+    },
+    {
+      "id": "loose",
+      "label": {
+        "zh": "舒展",
+        "en": "Loose"
+      },
+      "params": {
+        "maxSkew": 8
+      }
+    }
+  ],
+  "search": [
+    "滚动速度倾斜",
+    "速度倾斜",
+    "滚动拉伸",
+    "速度变形",
+    "Scroll Velocity Skew",
+    "scroll",
+    "velocity",
+    "scroll velocity skew",
+    "motion skew"
+  ],
+  "seo": {
+    "zh": {
+      "title": "滚动速度倾斜 动效演示与源码 | FeelCurve",
+      "description": "快速滚动列表时行内容随速度轻微倾斜，停下后回正。调节最大倾斜和速度衰减，查看可交互演示、组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Scroll Velocity Skew Demo and Source Code | FeelCurve",
+      "description": "Fast scrolling tilts list rows slightly in proportion to speed, and they straighten after stopping. Adjust max tilt and velocity damping, then inspect the live demo, source code, and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "面板约 320×170px，包含 items 行 52px 高的条目，行间留 6px，倾斜以每行中心为原点，最大角度为 maxSkew，滚动速度每帧按 damping 衰减。",
+      "en": "Use a 320×170px panel with items rows 52px tall and 6px gaps. Tilt around each row's center up to maxSkew degrees and decay velocity by damping each frame."
+    },
+    "behavior": [
+      {
+        "zh": "滚回顶部或底部后倾斜归零，快速反向滚动时从当前角度平滑转向，不突跳。",
+        "en": "At either end tilt reaches zero, and reversing direction turns smoothly from the current angle without a jump."
+      },
+      {
+        "zh": "滚动面板可聚焦，方向键与 PageDown 可滚动，Home 与 End 到首尾，键盘滚动同样触发倾斜后回正。",
+        "en": "Make the panel focusable, support arrow keys, PageDown, Home, and End, and let keyboard scrolling trigger the same tilt and settle."
+      },
+      {
+        "zh": "根据上面的参数设置缓动时长与位移幅度。开启减少动态效果时跳过动画，直接显示结果。",
+        "en": "Use the parameters above for timing and travel. Skip motion for reduced motion and show the result immediately."
+      }
+    ],
+    "avoid": {
+      "zh": "示例不改变行高与滚动容器尺寸，也不在倾斜时触发布局重排。示例只倾斜内嵌滚动面板中的行，不旋转整个页面。",
+      "en": "The demo never changes row height or scroller size and triggers no reflow for tilt. The demo tilts rows inside its scroll panel only and never rotates the page."
+    }
+  }
+}

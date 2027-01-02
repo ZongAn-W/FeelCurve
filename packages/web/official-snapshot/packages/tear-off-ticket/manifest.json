@@ -1,0 +1,10 @@
+{
+  "formatVersion": 2,
+  "slug": "tear-off-ticket",
+  "version": "1.0.0",
+  "runtime": "react",
+  "entry": "Demo.tsx",
+  "source": "src/components/effects/TearOffTicket.tsx",
+  "content": "content.json",
+  "imports": {}
+}

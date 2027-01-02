@@ -1,0 +1,340 @@
+{
+  "spec": {
+    "slug": "variable-font-hover",
+    "status": "live",
+    "category": "text",
+    "name": {
+      "zh": "可变字体跟随",
+      "en": "Variable Font Hover"
+    },
+    "tagline": {
+      "zh": "指针靠近时附近字符逐渐变粗变宽，移开后恢复原字重",
+      "en": "Characters near the pointer grow heavier and wider, then return to their original weight"
+    },
+    "stageHint": {
+      "zh": "把指针从左到右扫过标题",
+      "en": "Sweep the pointer across the word"
+    },
+    "description": {
+      "zh": "用于展示字体的标题或导航。按字符与指针的距离插值字重和宽度，渐变的字重不会挤动相邻行，聚焦后也能用方向键体验。",
+      "en": "For type specimens and display headings. Distance from the pointer drives weight and width per character, changes never reflow neighboring lines, and keyboard arrows work after focus."
+    },
+    "tags": [
+      "text",
+      "variable-font",
+      "hover",
+      "type"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "weight",
+        "label": {
+          "zh": "最大字重",
+          "en": "Peak weight"
+        },
+        "unit": "",
+        "min": 300,
+        "max": 800,
+        "step": 10,
+        "default": 720
+      },
+      {
+        "kind": "number",
+        "key": "stretch",
+        "label": {
+          "zh": "最大字宽",
+          "en": "Peak width"
+        },
+        "unit": "%",
+        "min": 70,
+        "max": 130,
+        "step": 5,
+        "default": 110
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "过渡时长",
+          "en": "Transition duration"
+        },
+        "unit": "ms",
+        "min": 200,
+        "max": 700,
+        "step": 20,
+        "default": 420
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/VariableFontHover.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 VariableFontHover，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。标题可聚焦，左右方向键移动影响中心，每个字符仍按正常顺序被朗读。指针离开标题后所有字符在 duration 内恢复，标题不换行。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export VariableFontHover with typed props.",
+            "Use state for interaction and refs for controls. Focus the headline, move the influence with Left and Right, and keep the word readable in normal order. After the pointer leaves, every character returns within duration and the headline never wraps.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/VariableFontHover.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。标题可聚焦，左右方向键移动影响中心，每个字符仍按正常顺序被朗读。指针离开标题后所有字符在 duration 内恢复，标题不换行。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Focus the headline, move the influence with Left and Right, and keep the word readable in normal order. After the pointer leaves, every character returns within duration and the headline never wraps.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "variable-font-hover.js",
+          "variable-font-hover.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 variableFontHover(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。标题可聚焦，左右方向键移动影响中心，每个字符仍按正常顺序被朗读。指针离开标题后所有字符在 duration 内恢复，标题不换行。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export variableFontHover(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Focus the headline, move the influence with Left and Right, and keep the word readable in normal order. After the pointer leaves, every character returns within duration and the headline never wraps.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/VariableFontHover.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 VariableFontHover。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。标题可聚焦，左右方向键移动影响中心，每个字符仍按正常顺序被朗读。指针离开标题后所有字符在 duration 内恢复，标题不换行。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export VariableFontHover. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Focus the headline, move the influence with Left and Right, and keep the word readable in normal order. After the pointer leaves, every character returns within duration and the headline never wraps.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/VariableFontHover.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "把指针从左到右扫过标题，靠近指针的字符逐渐加粗并变宽，后方字符回落到默认样式。",
+        "指针离开标题后所有字符在 duration 内恢复，标题不换行。",
+        "标题可聚焦，左右方向键移动影响中心，每个字符仍按正常顺序被朗读。",
+        "把 weight 设为 800、stretch 设为 130%，悬停最宽字符时相邻字不重叠，标题整体宽度不变。",
+        "把指针从左到右扫过标题后快速重复操作，以最后一次输入为准，画面不叠加残影，焦点保持可见。",
+        "开启 prefers-reduced-motion 后跳过多余动画，靠近指针的字符逐渐加粗并变宽，后方字符回落到默认样式。",
+        "切换浅色与深色主题并缩到窄屏，主体完整可见，文字按当前语言显示。"
+      ],
+      "en": [
+        "Sweep the pointer across the word: characters near the pointer grow heavier and wider while those left behind ease back to normal.",
+        "After the pointer leaves, every character returns within duration and the headline never wraps.",
+        "Focus the headline, move the influence with Left and Right, and keep the word readable in normal order.",
+        "At 800 weight and 130% width, hovered characters do not overlap neighbors and the headline width stays fixed.",
+        "Repeat the action quickly after sweep the pointer across the word. The latest input wins, no artifacts stack up, and focus stays visible.",
+        "With prefers-reduced-motion, skip extra animation and characters near the pointer grow heavier and wider while those left behind ease back to normal.",
+        "The subject stays visible in light and dark themes on a narrow screen, with text in the active language."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端字体商店或设计工作室官网的大标题，鼠标靠近某个字母时按距离插值字重与宽度，变化不会挤动相邻行。",
+        "en": "On a desktop type foundry or design studio headline, vary weight and width by pointer distance per character without reflowing neighboring lines."
+      },
+      {
+        "zh": "平板外接键盘与指针的字形互动展页或品牌字体试玩区，指针经过时局部字体变化，聚焦后也能用方向键逐字体验。",
+        "en": "Use it for an interactive type exhibit or brand font preview on a tablet with a keyboard and pointer, where focus enables arrow-key exploration too."
+      },
+      {
+        "zh": "桌面端演示文稿应用的字体选择面板，鼠标移过标题预览时附近字符逐渐变粗变宽，预览字号不变，相邻行也不会被挤动。",
+        "en": "In a desktop presentation app's font picker, move the pointer over the title preview so nearby characters grow heavier and wider while the sample size holds and neighboring rows stay put."
+      },
+      {
+        "zh": "嵌入在品牌规范评审门户里的字标展示页，评审人用鼠标划过字母查看粗细与宽度变化，网格排版保持稳定。",
+        "en": "On a wordmark showcase embedded in a brand review portal, let reviewers sweep the pointer over letters to see weight and width shift while the layout grid stays steady."
+      },
+      {
+        "zh": "桌面端网页的招聘官网字标区，鼠标靠近字母时字重和宽度按距离变化，方便求职者看清字体风格，同时不推动下方职位列表。",
+        "en": "On a desktop web recruiting site, let the employer wordmark thicken and widen near the pointer so candidates notice the typeface without the job list moving."
+      }
+    ],
+    "limit": {
+      "zh": "示例用字重和水平缩放模拟可变轴，未加载可变的宽度轴。",
+      "en": "The demo simulates variable axes with weight and horizontal scaling, without loading a width-axis font."
+    },
+    "param": "weight",
+    "tip": {
+      "zh": "拖动最大字重滑块，从最小值调到最大值，检查靠近指针的字符逐渐加粗并变宽，后方字符回落到默认样式。",
+      "en": "Move the Peak weight slider from minimum to maximum and check that characters near the pointer grow heavier and wider while those left behind ease back to normal."
+    },
+    "notes": [
+      {
+        "zh": "标题占满舞台一行，每个字符用独立内联块包裹，布局宽度不变，水平缩放以字符中心为原点，影响半径约 70px。",
+        "en": "Set the word across one stage row. Wrap each character in its own inline block, preserve layout width, scale horizontally from the character center, and use a 70px influence radius."
+      },
+      {
+        "zh": "字体展示页要让每个字符对指针作出反应",
+        "en": "a type specimen should react character by character to the pointer"
+      },
+      {
+        "zh": "示例用字重和水平缩放模拟可变轴，未加载可变的宽度轴。",
+        "en": "The demo simulates variable axes with weight and horizontal scaling, without loading a width-axis font."
+      }
+    ],
+    "related": [
+      {
+        "slug": "elastic-tabs",
+        "reason": {
+          "zh": "弹性标签指示条提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Elastic Tabs offers another pacing and hands-on feedback pattern to compare next."
+        }
+      },
+      {
+        "slug": "segmented-slider",
+        "reason": {
+          "zh": "分段滑块提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Segmented Slider offers another pacing and hands-on feedback pattern to compare next."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "tight",
+      "label": {
+        "zh": "紧凑",
+        "en": "Tight"
+      },
+      "params": {
+        "weight": 300
+      }
+    },
+    {
+      "id": "loose",
+      "label": {
+        "zh": "舒展",
+        "en": "Loose"
+      },
+      "params": {
+        "weight": 800
+      }
+    }
+  ],
+  "search": [
+    "可变字体跟随",
+    "Variable Font Hover",
+    "text",
+    "variable-font"
+  ],
+  "seo": {
+    "zh": {
+      "title": "可变字体跟随 动效演示与源码 | FeelCurve",
+      "description": "指针靠近时附近字符逐渐变粗变宽，移开后恢复原字重。调节最大字重和最大字宽，查看可交互演示、组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Variable Font Hover Demo and Source Code | FeelCurve",
+      "description": "Characters near the pointer grow heavier and wider, then return to their original weight. Adjust peak weight and peak width, then inspect the live demo, source code, and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "标题占满舞台一行，每个字符用独立内联块包裹，布局宽度不变，水平缩放以字符中心为原点，影响半径约 70px。",
+      "en": "Set the word across one stage row. Wrap each character in its own inline block, preserve layout width, scale horizontally from the character center, and use a 70px influence radius."
+    },
+    "behavior": [
+      {
+        "zh": "指针离开标题后所有字符在 duration 内恢复，标题不换行。",
+        "en": "After the pointer leaves, every character returns within duration and the headline never wraps."
+      },
+      {
+        "zh": "标题可聚焦，左右方向键移动影响中心，每个字符仍按正常顺序被朗读。",
+        "en": "Focus the headline, move the influence with Left and Right, and keep the word readable in normal order."
+      },
+      {
+        "zh": "根据上面的参数设置缓动时长与位移幅度。开启减少动态效果时跳过动画，直接显示结果。",
+        "en": "Use the parameters above for timing and travel. Skip motion for reduced motion and show the result immediately."
+      }
+    ],
+    "avoid": {
+      "zh": "示例不改变字符间距和行高，也不加载额外字体文件。示例用字重和水平缩放模拟可变轴，未加载可变的宽度轴。",
+      "en": "Never change tracking or line height, and load no extra font files. The demo simulates variable axes with weight and horizontal scaling, without loading a width-axis font."
+    }
+  }
+}

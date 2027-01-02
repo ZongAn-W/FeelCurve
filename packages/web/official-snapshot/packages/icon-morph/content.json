@@ -1,0 +1,322 @@
+{
+  "spec": {
+    "slug": "icon-morph",
+    "category": "pointer",
+    "name": {
+      "zh": "图标形态切换",
+      "en": "Icon Morph"
+    },
+    "tagline": {
+      "zh": "点按菜单图标，三条横线合成关闭符号",
+      "en": "Tap the menu icon to fold three lines into a close symbol"
+    },
+    "description": {
+      "zh": "适用于菜单开关和筛选面板。上下两条线移到中心后分别旋转正负 angle 度，隐藏中线。",
+      "en": "Use this for menu controls and filter panels. Center the outer strokes, rotate them in opposite directions by angle, and hide the middle stroke."
+    },
+    "tags": [
+      "button",
+      "menu",
+      "lines"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "angle",
+        "label": {
+          "zh": "交叉角度",
+          "en": "Cross angle"
+        },
+        "unit": "°",
+        "min": 30,
+        "max": 60,
+        "step": 5,
+        "default": 45
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 320
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/IconMorph.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/IconMorph.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 IconMorph，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。上下两条线移到中心后分别旋转正负 angle 度，隐藏中线。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export IconMorph with typed props.",
+            "Use state for interaction and refs for controls. Center the outer strokes, rotate them in opposite directions by angle, and hide the middle stroke.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/IconMorph.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。上下两条线移到中心后分别旋转正负 angle 度，隐藏中线。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Center the outer strokes, rotate them in opposite directions by angle, and hide the middle stroke.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "icon-morph.js",
+          "icon-morph.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 iconMorph(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。上下两条线移到中心后分别旋转正负 angle 度，隐藏中线。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export iconMorph(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Center the outer strokes, rotate them in opposite directions by angle, and hide the middle stroke.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/IconMorph.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 IconMorph。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。上下两条线移到中心后分别旋转正负 angle 度，隐藏中线。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export IconMorph. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Center the outer strokes, rotate them in opposite directions by angle, and hide the middle stroke.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "点按菜单图标，三条横线合成关闭符号",
+      "en": "Tap the menu icon to fold three lines into a close symbol"
+    },
+    "checklist": {
+      "zh": [
+        "点按菜单图标，三条横线合成关闭符号。",
+        "再次点按还原三条平行线，按钮大小保持不变。",
+        "交叉角度取两端值（30° – 60°）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Tap the menu icon to fold three lines into a close symbol.",
+        "Restore three parallel strokes on the next tap without resizing the button.",
+        "The control works at both ends of the cross angle range (30° – 60°).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "移动端 H5 导航站的汉堡菜单按钮，点按后上下两条线移向中心并旋转成关闭图标，适合在手机网页打开筛选、目录或侧边导航。",
+        "en": "Use it for a hamburger menu on a mobile H5 site, where the outer lines move to the center and rotate into a close icon when opening filters, categories, or side navigation."
+      },
+      {
+        "zh": "桌面端数据工具或电商后台的筛选面板开关，点击按钮展开或收起筛选条件，形态变化比普通文字按钮更节省工具栏空间。",
+        "en": "Use it as the filter panel toggle in a desktop data tool or e-commerce admin, where morphing between menu and close saves toolbar space while showing the panel state."
+      },
+      {
+        "zh": "桌面端 Markdown 编辑器的侧栏开关，点击三横线图标后上下两条线移向中心并旋转成关闭符号，收起目录时形态变化清楚。",
+        "en": "In a desktop Markdown editor, clicking the three-line sidebar toggle folds the outer lines into a close symbol so the state of the outline panel is obvious."
+      },
+      {
+        "zh": "平板端在线课程应用的目录按钮，点按后汉堡图标变成叉号并展开章节抽屉，学生一眼能看出侧边目录已经打开。",
+        "en": "In a tablet course app, the menu button morphs from hamburger lines into a close icon as the chapter drawer opens, showing at a glance that the outline is expanded."
+      },
+      {
+        "zh": "酒店预订小程序的筛选按钮，点按后图标从三横线折成关闭符号并拉起筛选面板，游客能清楚判断筛选区是否展开。",
+        "en": "In a hotel booking mini program, the filter button folds its three lines into a close icon as the filter panel opens, making the panel state easy to read."
+      }
+    ],
+    "limit": {
+      "zh": "再次点按还原三条平行线，按钮大小保持不变。",
+      "en": "Restore three parallel strokes on the next tap without resizing the button."
+    },
+    "param": "duration",
+    "tip": {
+      "zh": "调短时长，连续操作两次，观察过渡能否在下一次操作前结束。",
+      "en": "Shorten the duration and try two quick presses to see whether the transition finishes between them."
+    },
+    "notes": [
+      {
+        "zh": "上下两条线移到中心后分别旋转正负 angle 度，隐藏中线。",
+        "en": "Center the outer strokes, rotate them in opposite directions by angle, and hide the middle stroke."
+      },
+      {
+        "zh": "把操作绑定在原生按钮上，保留焦点环和空格键操作。",
+        "en": "Use native buttons and preserve focus rings and Space activation."
+      }
+    ],
+    "related": [
+      {
+        "slug": "collapsible-sidebar",
+        "reason": {
+          "zh": "点按侧栏开关，文字收起后只保留图标。",
+          "en": "Press the sidebar control to hide labels and leave the icons in place."
+        }
+      },
+      {
+        "slug": "notification-bell",
+        "reason": {
+          "zh": "开启提醒时铃铛左右摇动，关闭后提示点消失。",
+          "en": "Turn alerts on to ring the bell and off to remove the dot."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "short",
+      "label": {
+        "zh": "快速",
+        "en": "Quick"
+      },
+      "params": {
+        "duration": 160
+      }
+    },
+    {
+      "id": "long",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 960
+      }
+    }
+  ],
+  "search": [
+    "菜单开关",
+    "Menu controls",
+    "筛选面板",
+    "Filter panels"
+  ],
+  "seo": {
+    "zh": {
+      "title": "图标形态切换 动效演示与源码 | FeelCurve",
+      "description": "点按菜单图标，三条横线合成关闭符号。调节交叉角度和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Icon Morph Demo and Source Code | FeelCurve",
+      "description": "Tap the menu icon to fold three lines into a close symbol. Adjust cross angle and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "上下两条线移到中心后分别旋转正负 angle 度，隐藏中线。",
+      "en": "Center the outer strokes, rotate them in opposite directions by angle, and hide the middle stroke."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "en": "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "再次点按还原三条平行线，按钮大小保持不变。",
+      "en": "Restore three parallel strokes on the next tap without resizing the button."
+    }
+  }
+}

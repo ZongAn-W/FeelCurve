@@ -1,0 +1,327 @@
+{
+  "spec": {
+    "slug": "storage-quota",
+    "category": "layout",
+    "name": {
+      "zh": "分段存储配额",
+      "en": "Storage Quota"
+    },
+    "tagline": {
+      "zh": "点容量图例，对应色段抬起并显示占用",
+      "en": "Pick a legend item to lift its segment and show usage"
+    },
+    "description": {
+      "zh": "选择图片或文稿，每次增减 5GB。可用空间随之更新，点复位按钮恢复初始分配。",
+      "en": "Select photos or documents and change usage in 5GB steps. Free space updates as you go. Reset restores the original allocation."
+    },
+    "tags": [
+      "data",
+      "chart",
+      "storage"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "lift",
+        "label": {
+          "zh": "上浮距离",
+          "en": "Lift"
+        },
+        "unit": "px",
+        "min": 4,
+        "max": 16,
+        "step": 2,
+        "default": 10
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 320
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/StorageQuota.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/StorageQuota.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 StorageQuota，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。总容量 100GB，初始图片 45GB、文稿 25GB。剩余量实时计算。每次调整 5GB，限制在零和剩余容量内。三段同时变宽或变窄，选中段上移 lift 像素。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export StorageQuota with typed props.",
+            "Use state for interaction and refs for controls. Start with 45GB of photos and 25GB of documents out of 100GB. Derive free space, change usage in 5GB steps, and prevent negative values and overflow. Resize segments together and lift the selection by lift pixels.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/StorageQuota.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。总容量 100GB，初始图片 45GB、文稿 25GB。剩余量实时计算。每次调整 5GB，限制在零和剩余容量内。三段同时变宽或变窄，选中段上移 lift 像素。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Start with 45GB of photos and 25GB of documents out of 100GB. Derive free space, change usage in 5GB steps, and prevent negative values and overflow. Resize segments together and lift the selection by lift pixels.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "storage-quota.js",
+          "storage-quota.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 storageQuota(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。总容量 100GB，初始图片 45GB、文稿 25GB。剩余量实时计算。每次调整 5GB，限制在零和剩余容量内。三段同时变宽或变窄，选中段上移 lift 像素。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export storageQuota(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Start with 45GB of photos and 25GB of documents out of 100GB. Derive free space, change usage in 5GB steps, and prevent negative values and overflow. Resize segments together and lift the selection by lift pixels.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/StorageQuota.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 StorageQuota。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。总容量 100GB，初始图片 45GB、文稿 25GB。剩余量实时计算。每次调整 5GB，限制在零和剩余容量内。三段同时变宽或变窄，选中段上移 lift 像素。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export StorageQuota. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Start with 45GB of photos and 25GB of documents out of 100GB. Derive free space, change usage in 5GB steps, and prevent negative values and overflow. Resize segments together and lift the selection by lift pixels.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "点容量图例，对应色段抬起并显示占用",
+      "en": "Pick a legend item to lift its segment and show usage"
+    },
+    "checklist": {
+      "zh": [
+        "点容量图例，对应色段抬起并显示占用。",
+        "总量 100GB，用掉 45GB 和 25GB 后剩 30GB。",
+        "上浮距离取两端值（4px – 16px）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Pick a legend item to lift its segment and show usage.",
+        "Using 45GB and 25GB out of 100GB leaves 30GB.",
+        "The control works at both ends of the lift range (4px – 16px).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端云盘或创意资产管理器的存储配额条，按文档、媒体两类用量与剩余空间的比例分段显示，可用量由总量减去两类用量得出，适合团队管理员分配空间。",
+        "en": "In a desktop cloud drive or creative asset manager, show quota as proportional segments for documents, media, and free space, deriving available room from the total minus both used amounts."
+      },
+      {
+        "zh": "移动端 H5 手机云备份或团队工作区容量页，三段色条按容量比例排列，清楚标出已用空间和剩余额度，适合在手机上快速判断是否需要清理。",
+        "en": "Use it in a mobile H5 phone backup or team workspace capacity page, drawing three proportional segments so used space and remaining quota are easy to judge for cleanup."
+      },
+      {
+        "zh": "桌面端备份软件的磁盘概览，用户查看文档、媒体和剩余空间三段配额条，点按图例让对应色段抬起并显示占用，适合决定先清理哪类文件。",
+        "en": "In a desktop backup app's disk overview, a user views segments for documents, media, and free space and taps a legend item to lift that segment and show its usage before cleaning files."
+      },
+      {
+        "zh": "摄影工作室的平板资产面板，前台按“RAW 原片、精修成片、剩余空间”查看共享存储配额，点按图例色段抬起显示占用，适合接单前确认容量。",
+        "en": "On a photo studio's tablet asset dashboard, staff check shared storage split into RAW files, edited exports, and free space, tapping a legend segment to lift it and read the usage before taking new shoots."
+      },
+      {
+        "zh": "行车记录仪小程序里的云空间页，车主查看循环录像、紧急片段和剩余额度三段容量条，点选图例抬起对应色段并显示占用，适合出行前判断是否需要清理。",
+        "en": "In a dashcam mini program's cloud storage page, a driver compares loop recordings, emergency clips, and free space in three segments and taps a legend item to lift it and read usage before a trip."
+      }
+    ],
+    "limit": {
+      "zh": "总量 100GB，用掉 45GB 和 25GB 后剩 30GB。",
+      "en": "Using 45GB and 25GB out of 100GB leaves 30GB."
+    },
+    "param": "lift",
+    "tip": {
+      "zh": "把上浮距离从 4px 调到 16px，对比两次操作的变化。",
+      "en": "Compare the same action with lift set to 4px and 16px."
+    },
+    "notes": [
+      {
+        "zh": "总容量 100GB，初始图片 45GB、文稿 25GB。剩余量实时计算。每次调整 5GB，限制在零和剩余容量内。三段同时变宽或变窄，选中段上移 lift 像素。",
+        "en": "Start with 45GB of photos and 25GB of documents out of 100GB. Derive free space, change usage in 5GB steps, and prevent negative values and overflow. Resize segments together and lift the selection by lift pixels."
+      },
+      {
+        "zh": "点容量图例，对应色段抬起并显示占用。",
+        "en": "Pick a legend item to lift its segment and show usage."
+      }
+    ],
+    "related": [
+      {
+        "slug": "rating-distribution",
+        "reason": {
+          "zh": "点星级筛选评论预览，再点恢复总览。",
+          "en": "Select a star rating to preview a matching review or tap again to reset."
+        }
+      },
+      {
+        "slug": "period-bars",
+        "reason": {
+          "zh": "切换周期，柱高和合计一起更新。",
+          "en": "Switch periods to resize the bars and update the total."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100
+      }
+    },
+    {
+      "id": "relaxed",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 460
+      }
+    }
+  ],
+  "search": [
+    "时间与数据",
+    "Time and telemetry",
+    "云盘用量",
+    "Drive usage",
+    "空间分配",
+    "Space allocation",
+    "夏夏第四批",
+    "Xiaxia 4",
+    "存储配额条"
+  ],
+  "seo": {
+    "zh": {
+      "title": "分段存储配额 动效演示与源码 | FeelCurve",
+      "description": "点容量图例，对应色段抬起并显示占用。调节上浮距离和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Storage Quota Demo and Source Code | FeelCurve",
+      "description": "Pick a legend item to lift its segment and show usage. Adjust lift and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "总容量 100GB，初始图片 45GB、文稿 25GB。剩余量实时计算。每次调整 5GB，限制在零和剩余容量内。三段同时变宽或变窄，选中段上移 lift 像素。",
+      "en": "Start with 45GB of photos and 25GB of documents out of 100GB. Derive free space, change usage in 5GB steps, and prevent negative values and overflow. Resize segments together and lift the selection by lift pixels."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "en": "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "总量 100GB，用掉 45GB 和 25GB 后剩 30GB。",
+      "en": "Using 45GB and 25GB out of 100GB leaves 30GB."
+    }
+  }
+}

@@ -1,0 +1,344 @@
+{
+  "spec": {
+    "slug": "flip-card-reveal",
+    "status": "live",
+    "category": "pointer",
+    "name": {
+      "zh": "点击翻面卡片",
+      "en": "Flip Card Reveal"
+    },
+    "tagline": {
+      "zh": "点按卡片向前翻转 180°，背面信息滑入，再点一次翻回",
+      "en": "Tap a card to flip it 180 degrees and reveal the back, then tap again to turn it over"
+    },
+    "stageHint": {
+      "zh": "点按卡片正面",
+      "en": "Tap the front face"
+    },
+    "description": {
+      "zh": "适合人物、套餐和卡片详情。翻转使用透视和预旋转的背面层，键盘与读屏只接触当前可见的一面，卡片高度保持不变。",
+      "en": "For profiles, plans, and card details. A perspective flip and pre-rotated back layer present the new side. Keyboard and screen reader users reach only the visible face, and card height stays fixed."
+    },
+    "tags": [
+      "card",
+      "flip",
+      "3d",
+      "click"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "flipMs",
+        "label": {
+          "zh": "翻转时长",
+          "en": "Flip duration"
+        },
+        "unit": "ms",
+        "min": 300,
+        "max": 800,
+        "step": 20,
+        "default": 520
+      },
+      {
+        "kind": "number",
+        "key": "perspective",
+        "label": {
+          "zh": "透视距离",
+          "en": "Perspective"
+        },
+        "unit": "px",
+        "min": 700,
+        "max": 1400,
+        "step": 100,
+        "default": 1000
+      },
+      {
+        "kind": "number",
+        "key": "lift",
+        "label": {
+          "zh": "翻起高度",
+          "en": "Lift"
+        },
+        "unit": "px",
+        "min": 2,
+        "max": 12,
+        "step": 2,
+        "default": 6
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/FlipCardReveal.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 FlipCardReveal，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。卡片用按钮语义承载，Enter 与空格可翻转，用说明文字标明当前面或同步 aria-pressed。翻转中再次点按或按 Escape 时，从当前角度转向最新一面，不跳回起点或出现两面重叠。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export FlipCardReveal with typed props.",
+            "Use state for interaction and refs for controls. Use button semantics, flip with Enter and Space, and indicate the current face through a label or aria-pressed. Tapping again mid-turn or pressing Escape turns from the current angle toward the newest face without jumping back or overlapping faces.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/FlipCardReveal.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。卡片用按钮语义承载，Enter 与空格可翻转，用说明文字标明当前面或同步 aria-pressed。翻转中再次点按或按 Escape 时，从当前角度转向最新一面，不跳回起点或出现两面重叠。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Use button semantics, flip with Enter and Space, and indicate the current face through a label or aria-pressed. Tapping again mid-turn or pressing Escape turns from the current angle toward the newest face without jumping back or overlapping faces.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "flip-card-reveal.js",
+          "flip-card-reveal.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 flipCardReveal(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。卡片用按钮语义承载，Enter 与空格可翻转，用说明文字标明当前面或同步 aria-pressed。翻转中再次点按或按 Escape 时，从当前角度转向最新一面，不跳回起点或出现两面重叠。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export flipCardReveal(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Use button semantics, flip with Enter and Space, and indicate the current face through a label or aria-pressed. Tapping again mid-turn or pressing Escape turns from the current angle toward the newest face without jumping back or overlapping faces.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/FlipCardReveal.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 FlipCardReveal。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。卡片用按钮语义承载，Enter 与空格可翻转，用说明文字标明当前面或同步 aria-pressed。翻转中再次点按或按 Escape 时，从当前角度转向最新一面，不跳回起点或出现两面重叠。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export FlipCardReveal. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Use button semantics, flip with Enter and Space, and indicate the current face through a label or aria-pressed. Tapping again mid-turn or pressing Escape turns from the current angle toward the newest face without jumping back or overlapping faces.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/FlipCardReveal.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "点按卡片正面，卡片在 flipMs 内绕垂直轴翻到背面，背面文字在翻转后半段保持正向可读。",
+        "翻转中再次点按或按 Escape 时，从当前角度转向最新一面，不跳回起点或出现两面重叠。",
+        "卡片用按钮语义承载，Enter 与空格可翻转，用说明文字标明当前面或同步 aria-pressed。",
+        "把 perspective 设为 700px、flipMs 设为 800ms 时，卡片四角不穿出舞台，减少动态效果下直接切换面。",
+        "点按卡片正面后快速重复操作，以最后一次输入为准，画面不叠加残影，焦点保持可见。",
+        "开启 prefers-reduced-motion 后跳过多余动画，卡片在 flipMs 内绕垂直轴翻到背面，背面文字在翻转后半段保持正向可读。",
+        "切换浅色与深色主题并缩到窄屏，主体完整可见，文字按当前语言显示。"
+      ],
+      "en": [
+        "Tap the front face: within flipMs the card turns to the back, where text stays upright and readable during the second half of the turn.",
+        "Tapping again mid-turn or pressing Escape turns from the current angle toward the newest face without jumping back or overlapping faces.",
+        "Use button semantics, flip with Enter and Space, and indicate the current face through a label or aria-pressed.",
+        "At 700px perspective and 800ms flips, corners stay inside the stage, and reduced motion switches faces immediately.",
+        "Repeat the action quickly after tap the front face. The latest input wins, no artifacts stack up, and focus stays visible.",
+        "With prefers-reduced-motion, skip extra animation and within flipMs the card turns to the back, where text stays upright and readable during the second half of the turn.",
+        "The subject stays visible in light and dark themes on a narrow screen, with text in the active language."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "移动端 H5 活动票务或航空 App 的电子票卡，点按翻面查看入场须知和座位信息，卡片高度保持不变，读屏只读取当前朝上的内容。",
+        "en": "On a mobile H5 event ticket or airline app card, tap to flip to entry instructions and seat details while the height stays fixed and screen readers expose only the visible face."
+      },
+      {
+        "zh": "桌面端 SaaS 定价页的套餐卡片或团队官网成员卡，点击翻到背面查看权益清单、联系方式，适合信息较多但首屏需要保持整洁的页面。",
+        "en": "Use it for SaaS pricing plan cards or team profile cards on desktop, where a click reveals benefits or contact details without cluttering the first view."
+      },
+      {
+        "zh": "平板端博物馆导览应用的展品卡，点按翻面查看年代与出土地点，卡片高度保持不变，读屏只读取当前朝上的说明。",
+        "en": "In a tablet museum guide app, tap an exhibit card to flip to its date and provenance while the card height stays fixed and screen readers read only the visible face."
+      },
+      {
+        "zh": "日语学习小程序的单词卡，点按卡片翻面查看释义和例句，键盘和读屏用户只接触到当前朝上的一面，卡片高度不变。",
+        "en": "In a Japanese learning mini program, tap a vocabulary card to flip for meaning and example sentences while keyboard and screen reader users reach only the visible face."
+      },
+      {
+        "zh": "桌面端咖啡师培训应用的配方卡，点击翻到背面查看萃取步骤，适合在吧台培训时交替查看豆种和冲煮参数。",
+        "en": "In a desktop barista training app, click a recipe card to flip to brew steps so trainees can switch between bean details and brewing parameters at the bar."
+      }
+    ],
+    "limit": {
+      "zh": "示例使用两段本地文案，不加载头像或外部素材。",
+      "en": "The demo uses two local text blocks and loads no portraits or external assets."
+    },
+    "param": "flipMs",
+    "tip": {
+      "zh": "拖动翻转时长滑块，从最小值调到最大值，检查卡片在 flipMs 内绕垂直轴翻到背面，背面文字在翻转后半段保持正向可读。",
+      "en": "Move the Flip duration slider from minimum to maximum and check that within flipMs the card turns to the back, where text stays upright and readable during the second half of the turn."
+    },
+    "notes": [
+      {
+        "zh": "卡片约 300×170px，翻转轴为垂直中线，透视距离 perspective，翻起时上移 lift 像素后回落，背面层预旋转 180° 以保持文字正向。",
+        "en": "Use a card of about 300×170px around a vertical center axis with perspective as its depth. Lift by lift pixels mid-turn and come back down. Pre-rotate the back layer 180 degrees so its text reads upright."
+      },
+      {
+        "zh": "团队介绍卡片要在背面显示联系方式",
+        "en": "a team card should show contact details on its back"
+      },
+      {
+        "zh": "示例使用两段本地文案，不加载头像或外部素材。",
+        "en": "The demo uses two local text blocks and loads no portraits or external assets."
+      }
+    ],
+    "related": [
+      {
+        "slug": "confetti-burst",
+        "reason": {
+          "zh": "彩纸爆发提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Confetti Burst offers another pacing and hands-on feedback pattern to compare next."
+        }
+      },
+      {
+        "slug": "progress-steps",
+        "reason": {
+          "zh": "步骤条推进提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Progress Steps offers another pacing and hands-on feedback pattern to compare next."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "tight",
+      "label": {
+        "zh": "紧凑",
+        "en": "Tight"
+      },
+      "params": {
+        "flipMs": 300
+      }
+    },
+    {
+      "id": "loose",
+      "label": {
+        "zh": "舒展",
+        "en": "Loose"
+      },
+      "params": {
+        "flipMs": 800
+      }
+    }
+  ],
+  "search": [
+    "点击翻面卡片",
+    "翻面揭示",
+    "翻转卡片",
+    "Flip Card Reveal",
+    "card",
+    "flip",
+    "card flip",
+    "flip reveal"
+  ],
+  "seo": {
+    "zh": {
+      "title": "点击翻面卡片 动效演示与源码 | FeelCurve",
+      "description": "点按卡片向前翻转 180°，背面信息滑入，再点一次翻回。调节翻转时长和透视距离，查看可交互演示、组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Flip Card Reveal Demo and Source Code | FeelCurve",
+      "description": "Tap a card to flip it 180 degrees and reveal the back, then tap again to turn it over. Adjust flip duration and perspective, then inspect the live demo, source code, and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "卡片约 300×170px，翻转轴为垂直中线，透视距离 perspective，翻起时上移 lift 像素后回落，背面层预旋转 180° 以保持文字正向。",
+      "en": "Use a card of about 300×170px around a vertical center axis with perspective as its depth. Lift by lift pixels mid-turn and come back down. Pre-rotate the back layer 180 degrees so its text reads upright."
+    },
+    "behavior": [
+      {
+        "zh": "翻转中再次点按或按 Escape 时，从当前角度转向最新一面，不跳回起点或出现两面重叠。",
+        "en": "Tapping again mid-turn or pressing Escape turns from the current angle toward the newest face without jumping back or overlapping faces."
+      },
+      {
+        "zh": "卡片用按钮语义承载，Enter 与空格可翻转，用说明文字标明当前面或同步 aria-pressed。",
+        "en": "Use button semantics, flip with Enter and Space, and indicate the current face through a label or aria-pressed."
+      },
+      {
+        "zh": "根据上面的参数设置缓动时长与位移幅度。开启减少动态效果时跳过动画，直接显示结果。",
+        "en": "Use the parameters above for timing and travel. Skip motion for reduced motion and show the result immediately."
+      }
+    ],
+    "avoid": {
+      "zh": "示例不把两面同时暴露给辅助技术，也不在翻转中改变卡片布局高度。示例使用两段本地文案，不加载头像或外部素材。",
+      "en": "The demo does not expose both faces to assistive tech and keeps declared card height unchanged during flips. The demo uses two local text blocks and loads no portraits or external assets."
+    }
+  }
+}

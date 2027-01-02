@@ -1,0 +1,322 @@
+{
+  "spec": {
+    "slug": "animated-contours",
+    "category": "layout",
+    "name": {
+      "zh": "流动等高线",
+      "en": "Animated Contours"
+    },
+    "tagline": {
+      "zh": "多条等高线连续起伏，点按可停住画面",
+      "en": "Contour lines undulate together and stop on tap"
+    },
+    "description": {
+      "zh": "适用于地图封面和数据背景。等距采样横坐标，叠加两组正弦波并逐行偏移相位。",
+      "en": "Use this for map covers and data backdrops. Sample evenly across the width and combine two sine waves with a phase shift per row."
+    },
+    "tags": [
+      "contour",
+      "lines",
+      "svg"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "height",
+        "label": {
+          "zh": "起伏高度",
+          "en": "Wave height"
+        },
+        "unit": "px",
+        "min": 6,
+        "max": 36,
+        "step": 3,
+        "default": 21
+      },
+      {
+        "kind": "number",
+        "key": "period",
+        "label": {
+          "zh": "单圈时长",
+          "en": "Cycle duration"
+        },
+        "unit": "ms",
+        "min": 1200,
+        "max": 12000,
+        "step": 200,
+        "default": 6000
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/AnimatedContours.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/AnimatedContours.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 AnimatedContours，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。等距采样横坐标，叠加两组正弦波并逐行偏移相位。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export AnimatedContours with typed props.",
+            "Use state for interaction and refs for controls. Sample evenly across the width and combine two sine waves with a phase shift per row.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/AnimatedContours.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。等距采样横坐标，叠加两组正弦波并逐行偏移相位。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Sample evenly across the width and combine two sine waves with a phase shift per row.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "animated-contours.js",
+          "animated-contours.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 animatedContours(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。等距采样横坐标，叠加两组正弦波并逐行偏移相位。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export animatedContours(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Sample evenly across the width and combine two sine waves with a phase shift per row.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/AnimatedContours.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 AnimatedContours。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。等距采样横坐标，叠加两组正弦波并逐行偏移相位。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export AnimatedContours. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Sample evenly across the width and combine two sine waves with a phase shift per row.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "多条等高线连续起伏，点按可停住画面",
+      "en": "Contour lines undulate together and stop on tap"
+    },
+    "checklist": {
+      "zh": [
+        "多条等高线连续起伏，点按可停住画面。",
+        "曲线覆盖整个宽度，周期接缝处位置连续。",
+        "起伏高度取两端值（6px – 36px）时，控件都能完成操作。",
+        "每个周期用时 period 毫秒，暂停期间不累计时间。",
+        "用带可访问名称的按钮切换播放，离开视口暂停计时，卸载时取消动画帧。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Contour lines undulate together and stop on tap.",
+        "Span the width and keep the lines continuous across cycles.",
+        "The control works at both ends of the wave height range (6px – 36px).",
+        "Each cycle lasts period milliseconds. Exclude time spent paused.",
+        "Use a named playback button, pause the clock offscreen, and cancel the frame on unmount.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端地图服务或户外装备品牌的专题封面，流动等高线表达地形与路线，叠加两组正弦波后逐行错开相位，适合登山与探索主题。",
+        "en": "On a desktop map service or outdoor gear brand feature cover, animate contour lines with two sine waves offset per row to suggest terrain and routes for exploration themes."
+      },
+      {
+        "zh": "移动端 H5 地理科普或能源数据报告的背景页，等高线在标题后方缓慢流动，适合把抽象数据与地形、海拔等概念联系起来。",
+        "en": "Use it as a mobile H5 geography explainer or energy report backdrop, letting flowing contours connect abstract data with terrain and elevation ideas."
+      },
+      {
+        "zh": "滑雪场触摸屏的雪道导览背景，等高线在海拔图例后方起伏流动，游客点按画面可停住动画细看路线，适合雪场大厅里的路线查询。",
+        "en": "On a ski resort touchscreen trail guide, contour lines ripple behind the elevation legend and visitors can tap to stop the motion while reading the routes in the lodge."
+      },
+      {
+        "zh": "平板端地理课堂应用的板块构造课件背景，流动等高线铺在标题后方，老师点按屏幕可停住画面讲解，适合课堂演示。",
+        "en": "Behind the title of a tablet geography lesson on plate tectonics, flowing contour lines run across the backdrop and the teacher can tap to stop them while explaining."
+      },
+      {
+        "zh": "嵌入式页面里的海洋观测数据周报，波动的等高线铺在页头背景，点按可停住动画，适合外部网站引用的数据专题。",
+        "en": "In an embedded ocean monitoring data brief, undulating contour lines fill the header backdrop and a tap stops the motion for a data feature hosted on partner sites."
+      }
+    ],
+    "limit": {
+      "zh": "曲线覆盖整个宽度，周期接缝处位置连续。",
+      "en": "Span the width and keep the lines continuous across cycles."
+    },
+    "param": "period",
+    "tip": {
+      "zh": "拉长周期，比较每一轮的移动速度。",
+      "en": "Lengthen the cycle to slow the motion."
+    },
+    "notes": [
+      {
+        "zh": "等距采样横坐标，叠加两组正弦波并逐行偏移相位。",
+        "en": "Sample evenly across the width and combine two sine waves with a phase shift per row."
+      },
+      {
+        "zh": "离屏时暂停计时，回到视口后从当前进度继续。",
+        "en": "Pause the clock offscreen and resume at the same point on return."
+      }
+    ],
+    "related": [
+      {
+        "slug": "floating-bokeh",
+        "reason": {
+          "zh": "光斑沿不同轨迹漂移，点按可定格。",
+          "en": "Soft lights drift along distinct paths and freeze on tap."
+        }
+      },
+      {
+        "slug": "scroll-path-drawing",
+        "reason": {
+          "zh": "滚动时沿曲线描线，回滚时逐段擦除。",
+          "en": "Scroll to trace the curve and reverse to erase it."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "short",
+      "label": {
+        "zh": "快速",
+        "en": "Quick"
+      },
+      "params": {
+        "period": 1200
+      }
+    },
+    {
+      "id": "long",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "period": 12000
+      }
+    }
+  ],
+  "search": [
+    "地图封面",
+    "Map covers",
+    "数据背景",
+    "Data backdrops"
+  ],
+  "seo": {
+    "zh": {
+      "title": "流动等高线 动效演示与源码 | FeelCurve",
+      "description": "多条等高线连续起伏，点按可停住画面。调节起伏高度和单圈时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Animated Contours Demo and Source Code | FeelCurve",
+      "description": "Contour lines undulate together and stop on tap. Adjust wave height and cycle duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "等距采样横坐标，叠加两组正弦波并逐行偏移相位。",
+      "en": "Sample evenly across the width and combine two sine waves with a phase shift per row."
+    },
+    "behavior": [
+      {
+        "zh": "每个周期用时 period 毫秒，暂停期间不累计时间。",
+        "en": "Each cycle lasts period milliseconds. Exclude time spent paused."
+      },
+      {
+        "zh": "用带可访问名称的按钮切换播放，离开视口暂停计时，卸载时取消动画帧。",
+        "en": "Use a named playback button, pause the clock offscreen, and cancel the frame on unmount."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "曲线覆盖整个宽度，周期接缝处位置连续。",
+      "en": "Span the width and keep the lines continuous across cycles."
+    }
+  }
+}

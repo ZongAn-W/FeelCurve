@@ -1,0 +1,343 @@
+{
+  "spec": {
+    "slug": "accordion",
+    "status": "live",
+    "category": "layout",
+    "name": {
+      "zh": "手风琴展开",
+      "en": "Accordion Disclosure"
+    },
+    "tagline": {
+      "zh": "点按标题展开不定高内容，后续条目平滑下移",
+      "en": "Press a header to reveal variable-height content and push later rows down smoothly"
+    },
+    "stageHint": {
+      "zh": "点按任一标题",
+      "en": "Press any header"
+    },
+    "description": {
+      "zh": "适合常见问题与设置分组。一次只展开一项，内容高度由文本决定，收起后的正文退出键盘顺序。",
+      "en": "For FAQ sections and grouped settings. One item opens at a time, heights follow the content, and collapsed answers leave the tab order."
+    },
+    "tags": [
+      "accordion",
+      "disclosure",
+      "layout"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "itemCount",
+        "label": {
+          "zh": "条目数量",
+          "en": "Item count"
+        },
+        "unit": "",
+        "min": 2,
+        "max": 5,
+        "step": 1,
+        "default": 3
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "过渡时长",
+          "en": "Transition duration"
+        },
+        "unit": "ms",
+        "min": 200,
+        "max": 700,
+        "step": 20,
+        "default": 360
+      },
+      {
+        "kind": "number",
+        "key": "gap",
+        "label": {
+          "zh": "条目间距",
+          "en": "Item gap"
+        },
+        "unit": "px",
+        "min": 0,
+        "max": 12,
+        "step": 2,
+        "default": 6
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/Accordion.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 Accordion，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。用 Tab 聚焦标题并按 Enter 或空格开合，收起后的正文不能聚焦。连续点按不同标题时，以最后一次选择为准且不叠加中间高度。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export Accordion with typed props.",
+            "Use state for interaction and refs for controls. Tab to a header and use Enter or Space to toggle it. Collapsed content must not receive focus. When headers are pressed quickly, the last choice wins without stacking intermediate heights.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/Accordion.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。用 Tab 聚焦标题并按 Enter 或空格开合，收起后的正文不能聚焦。连续点按不同标题时，以最后一次选择为准且不叠加中间高度。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Tab to a header and use Enter or Space to toggle it. Collapsed content must not receive focus. When headers are pressed quickly, the last choice wins without stacking intermediate heights.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "accordion.js",
+          "accordion.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 accordion(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。用 Tab 聚焦标题并按 Enter 或空格开合，收起后的正文不能聚焦。连续点按不同标题时，以最后一次选择为准且不叠加中间高度。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export accordion(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Tab to a header and use Enter or Space to toggle it. Collapsed content must not receive focus. When headers are pressed quickly, the last choice wins without stacking intermediate heights.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/Accordion.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 Accordion。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。用 Tab 聚焦标题并按 Enter 或空格开合，收起后的正文不能聚焦。连续点按不同标题时，以最后一次选择为准且不叠加中间高度。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export Accordion. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Tab to a header and use Enter or Space to toggle it. Collapsed content must not receive focus. When headers are pressed quickly, the last choice wins without stacking intermediate heights.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/Accordion.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "点按任一标题，该项正文展开，之前打开的项目收起且下方条目平滑移动。",
+        "连续点按不同标题时，以最后一次选择为准且不叠加中间高度。",
+        "用 Tab 聚焦标题并按 Enter 或空格开合，收起后的正文不能聚焦。",
+        "把条目数量设为 5 并连续开合，箭头旋转后仍与标题对齐。",
+        "点按任一标题后快速重复操作，以最后一次输入为准，画面不叠加残影，焦点保持可见。",
+        "开启 prefers-reduced-motion 后跳过多余动画，该项正文展开，之前打开的项目收起且下方条目平滑移动。",
+        "切换浅色与深色主题并缩到窄屏，主体完整可见，文字按当前语言显示。"
+      ],
+      "en": [
+        "Press any header: that answer opens while the previous one closes and later rows shift smoothly.",
+        "When headers are pressed quickly, the last choice wins without stacking intermediate heights.",
+        "Tab to a header and use Enter or Space to toggle it. Collapsed content must not receive focus.",
+        "At five items, repeated toggles keep each chevron aligned with its header after rotation.",
+        "Repeat the action quickly after press any header. The latest input wins, no artifacts stack up, and focus stays visible.",
+        "With prefers-reduced-motion, skip extra animation and that answer opens while the previous one closes and later rows shift smoothly.",
+        "The subject stays visible in light and dark themes on a narrow screen, with text in the active language."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端 SaaS 定价页的常见问题或设置页的高级选项，一次只展开一项，正文高度随文字变化，收起后的答案退出键盘顺序，适合需要逐条阅读的说明。",
+        "en": "Use it for pricing FAQs or advanced settings in desktop SaaS, opening one item at a time with content-driven height and removing collapsed answers from the tab order."
+      },
+      {
+        "zh": "移动端 H5 课程目录或帮助中心的问答列表，点按标题逐条展开答案，向下翻看时不会被多项同时展开撑得很长。",
+        "en": "In a mobile H5 course outline or help center FAQ, tap a heading to open one answer at a time so the page does not grow unwieldy while scrolling."
+      },
+      {
+        "zh": "桌面端视频剪辑应用的快捷键帮助面板，点击分类标题一次只展开一组快捷键，收起后的内容退出 Tab 顺序，剪辑师查找组合键时不会被多组面板挤满。",
+        "en": "In a desktop video editor's keyboard shortcut panel, clicking a category title opens one group at a time and collapsed groups leave the tab order, keeping the panel compact while an editor looks up shortcuts."
+      },
+      {
+        "zh": "平板端 H5 博物馆导览的展区说明列表，观众点按展区标题只展开当前介绍，正文高度随文字长短变化，向下浏览时不会因为多项同时展开而找不到下一展厅。",
+        "en": "On a tablet H5 museum guide, a visitor taps an exhibit hall title to open one description at a time while the height follows the text, keeping the list easy to scan toward the next hall."
+      },
+      {
+        "zh": "嵌入式页面：银行 App 内嵌入的旅行险条款页，用户点按保障项目逐条展开条款，前一项自动收起，每次只展开一条，快速核对保障范围时页面不会越拉越长。",
+        "en": "On an embedded travel insurance policy page inside a banking app, tapping a coverage heading opens one clause at a time and closes the previous one, so the long terms do not push the rest of the page far down."
+      }
+    ],
+    "limit": {
+      "zh": "示例正文为固定文案，真实项目可替换成任意内容。",
+      "en": "The demo uses fixed answer text. Replace it with arbitrary content in production."
+    },
+    "param": "itemCount",
+    "tip": {
+      "zh": "拖动条目数量滑块，从最小值调到最大值，检查该项正文展开，之前打开的项目收起且下方条目平滑移动。",
+      "en": "Move the Item count slider from minimum to maximum and check that that answer opens while the previous one closes and later rows shift smoothly."
+    },
+    "notes": [
+      {
+        "zh": "每个标题高 38px，正文区域用可测高度的内层容器包住，外层从 0 过渡到内容高度，间距为 gap。",
+        "en": "Each header is 38px tall. Wrap the answer in a measurable inner element and transition the outer height from 0 to its content height, separated by gap."
+      },
+      {
+        "zh": "常见问题列表需要逐条展开回答",
+        "en": "an FAQ list reveals one answer at a time"
+      },
+      {
+        "zh": "示例正文为固定文案，真实项目可替换成任意内容。",
+        "en": "The demo uses fixed answer text. Replace it with arbitrary content in production."
+      }
+    ],
+    "related": [
+      {
+        "slug": "spring-carousel",
+        "reason": {
+          "zh": "弹性轮播提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Spring Carousel offers another pacing and hands-on feedback pattern to compare next."
+        }
+      },
+      {
+        "slug": "copy-confirmation",
+        "reason": {
+          "zh": "复制成功变形提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Copy Confirmation Button offers another pacing and hands-on feedback pattern to compare next."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "tight",
+      "label": {
+        "zh": "紧凑",
+        "en": "Tight"
+      },
+      "params": {
+        "itemCount": 2
+      }
+    },
+    {
+      "id": "loose",
+      "label": {
+        "zh": "舒展",
+        "en": "Loose"
+      },
+      "params": {
+        "itemCount": 5
+      }
+    }
+  ],
+  "search": [
+    "手风琴展开",
+    "高度过渡",
+    "折叠展开",
+    "Accordion Disclosure",
+    "accordion",
+    "disclosure",
+    "accordion collapse",
+    "height transition"
+  ],
+  "seo": {
+    "zh": {
+      "title": "手风琴展开 动效演示与源码 | FeelCurve",
+      "description": "点按标题展开不定高内容，后续条目平滑下移。调节条目数量和过渡时长，查看可交互演示、组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Accordion Disclosure Demo and Source Code | FeelCurve",
+      "description": "Press a header to reveal variable-height content and push later rows down smoothly. Adjust item count and transition duration, then inspect the live demo, source code, and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "标题高度随条目数和可用空间调整，最高 48px。展开时正文区域从 0 过渡到内容高度，条目间距为 gap。",
+      "en": "Fit headers to the item count and available height, up to 48px each. Animate the answer from zero to its content height and leave gap between items."
+    },
+    "behavior": [
+      {
+        "zh": "连续点按不同标题时，以最后一次选择为准且不叠加中间高度。",
+        "en": "When headers are pressed quickly, the last choice wins without stacking intermediate heights."
+      },
+      {
+        "zh": "用 Tab 聚焦标题并按 Enter 或空格开合，收起后的正文不能聚焦。",
+        "en": "Tab to a header and use Enter or Space to toggle it. Collapsed content must not receive focus."
+      },
+      {
+        "zh": "根据上面的参数设置缓动时长与位移幅度。开启减少动态效果时跳过动画，直接显示结果。",
+        "en": "Use the parameters above for timing and travel. Skip motion for reduced motion and show the result immediately."
+      }
+    ],
+    "avoid": {
+      "zh": "示例不加入路由切换，也不依赖固定的正文高度。示例正文为固定文案，真实项目可替换成任意内容。",
+      "en": "The demo adds no routing and assumes no fixed answer height. The demo uses fixed answer text. Replace it with arbitrary content in production."
+    }
+  }
+}

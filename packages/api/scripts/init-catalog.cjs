@@ -8,12 +8,33 @@ async function init(file, { items, history, featured }) {
     throw Error("Invalid catalog seed");
   const db = new PrismaClient({ datasourceUrl: "file:" + resolve(file) });
   try {
-    const ddl = readFileSync(join(__dirname, "../prisma/changes/20270101_catalog.sql"), "utf8");
     await db.$transaction(
       async (tx) => {
-        for (const sql of ddl.split(";")) if (sql.trim()) await tx.$executeRawUnsafe(sql);
+        // A database created with `prisma db push` already has the current
+        // schema, while an older database may still need the incremental
+        // columns. Apply each add-column statement only when it is missing so
+        // initializing from either starting point is safe and repeatable.
+        for (const name of ["20270101_catalog.sql", "20270102_effect_origin.sql"]) {
+          const ddl = readFileSync(join(__dirname, "../prisma/changes", name), "utf8");
+          for (const statement of ddl.split(";")) {
+            const sql = statement
+              .split(/\r?\n/)
+              .filter((line) => !line.trimStart().startsWith("--"))
+              .join("\n")
+              .trim();
+            if (!sql) continue;
+            const add = /^ALTER TABLE "(\w+)" ADD COLUMN "(\w+)"/i.exec(sql);
+            if (add) {
+              const columns = await tx.$queryRawUnsafe(`PRAGMA table_info("${add[1]}")`);
+              if (columns.some((column) => column.name === add[2])) continue;
+            }
+            await tx.$executeRawUnsafe(sql);
+          }
+        }
         if (await tx.catalogItem.count()) throw Error("Catalog already initialized. No data changed.");
-        await tx.catalogItem.createMany({ data: items });
+        await tx.catalogItem.createMany({
+          data: items.map((item) => ({ ...item, origin: item.builtin ? "official" : "user" })),
+        });
         await tx.catalogLayout.create({ data: { id: 1, featured: JSON.stringify(featured) } });
         await tx.catalogEvent.createMany({ data: history });
       },

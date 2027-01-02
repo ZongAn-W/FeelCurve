@@ -1,0 +1,322 @@
+{
+  "spec": {
+    "slug": "image-blinds",
+    "category": "layout",
+    "name": {
+      "zh": "图片百叶窗切换",
+      "en": "Image Blinds"
+    },
+    "tagline": {
+      "zh": "点按图片，竖条依次翻到下一张风景",
+      "en": "Tap the image to flip vertical strips to the next scene"
+    },
+    "description": {
+      "zh": "适用于图集切换和封面轮换。把画面等分成 count 条，每条延后 35ms 绕纵轴翻转。",
+      "en": "Use this for gallery transitions and cover rotations. Divide the scene into count strips and stagger their vertical-axis flips by 35ms."
+    },
+    "tags": [
+      "image",
+      "blinds",
+      "strips"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "count",
+        "label": {
+          "zh": "条带数量",
+          "en": "Strip count"
+        },
+        "unit": "",
+        "min": 4,
+        "max": 14,
+        "step": 1,
+        "default": 8
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 640
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/ImageBlinds.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/ImageBlinds.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 ImageBlinds，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。把画面等分成 count 条，每条延后 35ms 绕纵轴翻转。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export ImageBlinds with typed props.",
+            "Use state for interaction and refs for controls. Divide the scene into count strips and stagger their vertical-axis flips by 35ms.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/ImageBlinds.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。把画面等分成 count 条，每条延后 35ms 绕纵轴翻转。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Divide the scene into count strips and stagger their vertical-axis flips by 35ms.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "image-blinds.js",
+          "image-blinds.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 imageBlinds(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。把画面等分成 count 条，每条延后 35ms 绕纵轴翻转。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export imageBlinds(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Divide the scene into count strips and stagger their vertical-axis flips by 35ms.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/ImageBlinds.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 ImageBlinds。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。把画面等分成 count 条，每条延后 35ms 绕纵轴翻转。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export ImageBlinds. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Divide the scene into count strips and stagger their vertical-axis flips by 35ms.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "点按图片，竖条依次翻到下一张风景",
+      "en": "Tap the image to flip vertical strips to the next scene"
+    },
+    "checklist": {
+      "zh": [
+        "点按图片，竖条依次翻到下一张风景。",
+        "背面图片方向正确，翻转结束后拼出完整画面。",
+        "条带数量取两端值（4 – 14）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Tap the image to flip vertical strips to the next scene.",
+        "Keep the reverse image upright and align every strip at rest.",
+        "The control works at both ends of the strip count range (4 – 14).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端酒店或旅行社官网的封面轮换，主图被等分成多条百叶窗叶片，每条延后 35ms 绕纵轴翻转，适合展示客房、景点与套餐。",
+        "en": "On a desktop hotel or travel agency cover rotator, divide the hero into blinds strips that flip around their vertical axes 35ms apart to reveal rooms, destinations, or packages."
+      },
+      {
+        "zh": "移动端 H5 艺术展图集或音乐专辑封面切换，点按下一张时百叶窗逐条翻面，适合在窄屏中呈现一组相关作品。",
+        "en": "Use it in a mobile H5 art gallery or album cover switch, flipping blinds one after another to reveal the next image in a related set."
+      },
+      {
+        "zh": "平板端厨具品牌的锅具图集，用户点按主图时百叶窗竖条依次翻到下一种配色，方便逐张比较产品。",
+        "en": "On a tablet cookware brand gallery, users tap the main image as vertical blinds flip in sequence to the next color option for comparing products one at a time."
+      },
+      {
+        "zh": "汽车展厅触摸屏的车型图册，顾客点按图片后百叶窗逐条翻面，展示不同车身颜色和内饰场景，方便比较不同配色。",
+        "en": "On an auto showroom touchscreen catalog, customers tap the photo as the blinds flip strip by strip to reveal different paint colors and interior scenes for comparing paint and cabin options."
+      },
+      {
+        "zh": "嵌入式页面里的民宿房型展示，访客点按封面图切换客厅与卧室场景，竖条依次翻转露出下一张照片，适合在窄页面里展示室内照片。",
+        "en": "In an embedded homestay room showcase, visitors tap the cover to switch between living room and bedroom views while vertical strips flip in sequence to the next photo in a compact page."
+      }
+    ],
+    "limit": {
+      "zh": "背面图片方向正确，翻转结束后拼出完整画面。",
+      "en": "Keep the reverse image upright and align every strip at rest."
+    },
+    "param": "duration",
+    "tip": {
+      "zh": "调短时长，连续操作两次，观察过渡能否在下一次操作前结束。",
+      "en": "Shorten the duration and try two quick presses to see whether the transition finishes between them."
+    },
+    "notes": [
+      {
+        "zh": "把画面等分成 count 条，每条延后 35ms 绕纵轴翻转。",
+        "en": "Divide the scene into count strips and stagger their vertical-axis flips by 35ms."
+      },
+      {
+        "zh": "把操作绑定在原生按钮上，保留焦点环和空格键操作。",
+        "en": "Use native buttons and preserve focus rings and Space activation."
+      }
+    ],
+    "related": [
+      {
+        "slug": "pixel-dissolve",
+        "reason": {
+          "zh": "点按图片让像素块散开，再点一次拼回原图。",
+          "en": "Tap to scatter the image into tiles and tap again to rebuild it."
+        }
+      },
+      {
+        "slug": "page-slide",
+        "reason": {
+          "zh": "点按进入下一页，当前页缩小滑出，返回时反向播放。",
+          "en": "Tap to slide in a new page as the old one shrinks and reverse on return."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "short",
+      "label": {
+        "zh": "快速",
+        "en": "Quick"
+      },
+      "params": {
+        "duration": 160
+      }
+    },
+    {
+      "id": "long",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 960
+      }
+    }
+  ],
+  "search": [
+    "图集切换",
+    "Gallery transitions",
+    "封面轮换",
+    "Cover rotations"
+  ],
+  "seo": {
+    "zh": {
+      "title": "图片百叶窗切换 动效演示与源码 | FeelCurve",
+      "description": "点按图片，竖条依次翻到下一张风景。调节条带数量和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Image Blinds Demo and Source Code | FeelCurve",
+      "description": "Tap the image to flip vertical strips to the next scene. Adjust strip count and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "把画面等分成 count 条，每条延后 35ms 绕纵轴翻转。",
+      "en": "Divide the scene into count strips and stagger their vertical-axis flips by 35ms."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "en": "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "背面图片方向正确，翻转结束后拼出完整画面。",
+      "en": "Keep the reverse image upright and align every strip at rest."
+    }
+  }
+}

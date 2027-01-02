@@ -1,0 +1,322 @@
+{
+  "spec": {
+    "slug": "card-shuffle",
+    "category": "layout",
+    "name": {
+      "zh": "卡片洗牌",
+      "en": "Card Shuffle"
+    },
+    "tagline": {
+      "zh": "点按牌堆，顶牌滑到侧面再插入底部",
+      "en": "Tap the deck to slide the top card out and tuck it underneath"
+    },
+    "description": {
+      "zh": "适用于随机推荐和记忆卡复习。顶牌向右移动 travel 像素，在最远处调整层级后回到牌底。",
+      "en": "Use this for random picks and flashcard reviews. Move the top card right by travel pixels and lower its stacking order at the farthest point."
+    },
+    "tags": [
+      "deck",
+      "shuffle",
+      "cards"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "travel",
+        "label": {
+          "zh": "抽出距离",
+          "en": "Slide distance"
+        },
+        "unit": "px",
+        "min": 60,
+        "max": 108,
+        "step": 6,
+        "default": 84
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 640
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/CardShuffle.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/CardShuffle.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 CardShuffle，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。顶牌向右移动 travel 像素，在最远处调整层级后回到牌底。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export CardShuffle with typed props.",
+            "Use state for interaction and refs for controls. Move the top card right by travel pixels and lower its stacking order at the farthest point.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/CardShuffle.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。顶牌向右移动 travel 像素，在最远处调整层级后回到牌底。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Move the top card right by travel pixels and lower its stacking order at the farthest point.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "card-shuffle.js",
+          "card-shuffle.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 cardShuffle(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。顶牌向右移动 travel 像素，在最远处调整层级后回到牌底。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export cardShuffle(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Move the top card right by travel pixels and lower its stacking order at the farthest point.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/CardShuffle.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 CardShuffle。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。顶牌向右移动 travel 像素，在最远处调整层级后回到牌底。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export CardShuffle. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Move the top card right by travel pixels and lower its stacking order at the farthest point.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "点按牌堆，顶牌滑到侧面再插入底部",
+      "en": "Tap the deck to slide the top card out and tuck it underneath"
+    },
+    "checklist": {
+      "zh": [
+        "点按牌堆，顶牌滑到侧面再插入底部。",
+        "每次只换一张，三次后回到初始牌序。",
+        "抽出距离取两端值（60px – 108px）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Tap the deck to slide the top card out and tuck it underneath.",
+        "Move one card at a time and restore the order after three turns.",
+        "The control works at both ends of the slide distance range (60px – 108px).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端音乐或影视平台的随机推荐卡组，点按下一张时顶牌向右移出设定距离，在最远处换到牌底再滑回，适合为新用户抽取推荐内容。",
+        "en": "On a desktop music or video platform, click for the next recommendation while the top card slides right, drops to the bottom at the far point, and returns to form a shuffled deck."
+      },
+      {
+        "zh": "移动端 H5 背单词或记忆卡复习应用，点按翻到下一张卡并把当前卡放回牌底，随机顺序帮助复习，适合语言学习与考试背诵。",
+        "en": "Use it in a mobile H5 vocabulary or flashcard review app, moving the top card to the bottom after a tap so randomized order supports language study and exam memorization."
+      },
+      {
+        "zh": "平板端课堂互动应用的随机点名卡组，老师点按牌堆后顶牌向右滑出再插入底部，抽出下一位回答问题的学生，适合课堂上公开随机点名。",
+        "en": "On a tablet classroom app, the teacher taps a deck of name cards so the top card slides right and drops to the bottom to pick the next student to answer for an open, visibly random pick."
+      },
+      {
+        "zh": "小程序家庭菜谱的今日推荐卡组，用户点按牌堆换下一道菜，顶牌滑到侧面后回到牌底，帮助一家人快速决定晚饭。",
+        "en": "In a mini program family recipe picker, users tap the deck to see the next dish as the top card slides aside and tucks under at the bottom to help the family settle on dinner."
+      },
+      {
+        "zh": "嵌入式页面里的团建抽签组件，主持人点按牌堆抽取下一位表演者，当前卡抽出后插入底部，适合顺序随机且不重复的现场抽签。",
+        "en": "In an embedded team event drawing widget, the host taps the deck to draw the next performer while the current card slides out and rejoins at the bottom for random, non-repeating picks on site."
+      }
+    ],
+    "limit": {
+      "zh": "每次只换一张，三次后回到初始牌序。",
+      "en": "Move one card at a time and restore the order after three turns."
+    },
+    "param": "duration",
+    "tip": {
+      "zh": "调短时长，连续操作两次，观察过渡能否在下一次操作前结束。",
+      "en": "Shorten the duration and try two quick presses to see whether the transition finishes between them."
+    },
+    "notes": [
+      {
+        "zh": "顶牌向右移动 travel 像素，在最远处调整层级后回到牌底。",
+        "en": "Move the top card right by travel pixels and lower its stacking order at the farthest point."
+      },
+      {
+        "zh": "把操作绑定在原生按钮上，保留焦点环和空格键操作。",
+        "en": "Use native buttons and preserve focus rings and Space activation."
+      }
+    ],
+    "related": [
+      {
+        "slug": "color-fan",
+        "reason": {
+          "zh": "切换扑克牌模式，展开或收拢手牌。",
+          "en": "Switch to playing cards to fan out or close the hand."
+        }
+      },
+      {
+        "slug": "ring-gallery",
+        "reason": {
+          "zh": "横拖图片环，松手后最近的图片转到正面。",
+          "en": "Drag the ring sideways and release to center the nearest picture."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "short",
+      "label": {
+        "zh": "快速",
+        "en": "Quick"
+      },
+      "params": {
+        "duration": 160
+      }
+    },
+    {
+      "id": "long",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 960
+      }
+    }
+  ],
+  "search": [
+    "随机推荐",
+    "Random picks",
+    "记忆卡复习",
+    "Flashcard reviews"
+  ],
+  "seo": {
+    "zh": {
+      "title": "卡片洗牌 动效演示与源码 | FeelCurve",
+      "description": "点按牌堆，顶牌滑到侧面再插入底部。调节抽出距离和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Card Shuffle Demo and Source Code | FeelCurve",
+      "description": "Tap the deck to slide the top card out and tuck it underneath. Adjust slide distance and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "顶牌向右移动 travel 像素，在最远处调整层级后回到牌底。",
+      "en": "Move the top card right by travel pixels and lower its stacking order at the farthest point."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "en": "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "每次只换一张，三次后回到初始牌序。",
+      "en": "Move one card at a time and restore the order after three turns."
+    }
+  }
+}

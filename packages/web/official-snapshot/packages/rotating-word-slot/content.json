@@ -1,0 +1,340 @@
+{
+  "spec": {
+    "slug": "rotating-word-slot",
+    "status": "live",
+    "category": "text",
+    "name": {
+      "zh": "轮换词槽",
+      "en": "Rotating Word Slot"
+    },
+    "tagline": {
+      "zh": "词槽按固定间隔向上滑出旧词并滑入新词，悬停或点按可暂停轮换",
+      "en": "A fixed-height slot slides out the old word and slides in the next, and hovering or pressing pauses the cycle"
+    },
+    "stageHint": {
+      "zh": "等待自动轮换，或点按词槽暂停",
+      "en": "Wait for the automatic cycle or press the slot to pause"
+    },
+    "description": {
+      "zh": "用于标题中的动词轮换。词槽高度固定，当前词与下一词在同一轨道上错位排列，暂停时计时器停止，恢复时从当前词继续并重新计数。",
+      "en": "For rotating verbs in a headline. The slot height is fixed, and current and next words sit offset on one track. Pausing stops the timer. Resuming continues from the current word with a fresh interval."
+    },
+    "tags": [
+      "text",
+      "rotate",
+      "word",
+      "carousel"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "holdMs",
+        "label": {
+          "zh": "停留时长",
+          "en": "Hold time"
+        },
+        "unit": "ms",
+        "min": 1200,
+        "max": 3000,
+        "step": 200,
+        "default": 1800
+      },
+      {
+        "kind": "number",
+        "key": "slideMs",
+        "label": {
+          "zh": "滑动时长",
+          "en": "Slide duration"
+        },
+        "unit": "ms",
+        "min": 200,
+        "max": 600,
+        "step": 40,
+        "default": 360
+      },
+      {
+        "kind": "number",
+        "key": "count",
+        "label": {
+          "zh": "词条数量",
+          "en": "Word count"
+        },
+        "unit": "",
+        "min": 2,
+        "max": 4,
+        "step": 1,
+        "default": 3
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/RotatingWordSlot.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 RotatingWordSlot，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。词槽可聚焦，按 Enter 或空格切换暂停，aria-live=polite 在当前词变化后朗读一次，不让读屏读到隐藏词。快速连续点按只切换一次暂停状态，组件卸载或页面隐藏时清除计时器，回到页面后不补播遗漏轮次。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export RotatingWordSlot with typed props.",
+            "Use state for interaction and refs for controls. Focus the slot, toggle with Enter and Space, announce each new word once through aria-live=polite, and hide offscreen words from screen readers. Rapid presses toggle once per press, timers clear on unmount or when the page hides, and missed rounds are not replayed on return.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/RotatingWordSlot.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。词槽可聚焦，按 Enter 或空格切换暂停，aria-live=polite 在当前词变化后朗读一次，不让读屏读到隐藏词。快速连续点按只切换一次暂停状态，组件卸载或页面隐藏时清除计时器，回到页面后不补播遗漏轮次。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Focus the slot, toggle with Enter and Space, announce each new word once through aria-live=polite, and hide offscreen words from screen readers. Rapid presses toggle once per press, timers clear on unmount or when the page hides, and missed rounds are not replayed on return.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "rotating-word-slot.js",
+          "rotating-word-slot.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 rotatingWordSlot(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。词槽可聚焦，按 Enter 或空格切换暂停，aria-live=polite 在当前词变化后朗读一次，不让读屏读到隐藏词。快速连续点按只切换一次暂停状态，组件卸载或页面隐藏时清除计时器，回到页面后不补播遗漏轮次。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export rotatingWordSlot(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Focus the slot, toggle with Enter and Space, announce each new word once through aria-live=polite, and hide offscreen words from screen readers. Rapid presses toggle once per press, timers clear on unmount or when the page hides, and missed rounds are not replayed on return.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/RotatingWordSlot.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 RotatingWordSlot。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。词槽可聚焦，按 Enter 或空格切换暂停，aria-live=polite 在当前词变化后朗读一次，不让读屏读到隐藏词。快速连续点按只切换一次暂停状态，组件卸载或页面隐藏时清除计时器，回到页面后不补播遗漏轮次。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export RotatingWordSlot. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Focus the slot, toggle with Enter and Space, announce each new word once through aria-live=polite, and hide offscreen words from screen readers. Rapid presses toggle once per press, timers clear on unmount or when the page hides, and missed rounds are not replayed on return.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/RotatingWordSlot.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "等待自动轮换，或点按词槽暂停，旧词在 slideMs 内向上滑出、新词从下方滑入，随后停留 holdMs；点按后轮换停住，再点按从当前词恢复。",
+        "快速连续点按只切换一次暂停状态，组件卸载或页面隐藏时清除计时器，回到页面后不补播遗漏轮次。",
+        "词槽可聚焦，按 Enter 或空格切换暂停，aria-live=polite 在当前词变化后朗读一次，不让读屏读到隐藏词。",
+        "把 holdMs 设为 3000ms、slideMs 设为 600ms、count 设为 4 时，词槽高度不变，最长词在窄舞台不换行，减少动态效果时直接切换。",
+        "等待自动轮换，或点按词槽暂停后快速重复操作，以最后一次输入为准，画面不叠加残影，焦点保持可见。",
+        "开启 prefers-reduced-motion 后跳过多余动画，旧词在 slideMs 内向上滑出、新词从下方滑入，随后停留 holdMs；点按后轮换停住，再点按从当前词恢复。",
+        "切换浅色与深色主题并缩到窄屏，主体完整可见，文字按当前语言显示。"
+      ],
+      "en": [
+        "Wait for the automatic cycle or press the slot to pause: the old word exits upward and the next enters from below within slideMs, then holds for holdMs. A press pauses, and another resumes from the current word.",
+        "Rapid presses toggle once per press, timers clear on unmount or when the page hides, and missed rounds are not replayed on return.",
+        "Focus the slot, toggle with Enter and Space, announce each new word once through aria-live=polite, and hide offscreen words from screen readers.",
+        "At a 3000ms hold, 600ms slide, and four words, slot height stays fixed, the longest word fits without wrapping, and reduced motion switches immediately.",
+        "Repeat the action quickly after wait for the automatic cycle or press the slot to pause. The latest input wins, no artifacts stack up, and focus stays visible.",
+        "With prefers-reduced-motion, skip extra animation and the old word exits upward and the next enters from below within slideMs, then holds for holdMs. A press pauses, and another resumes from the current word.",
+        "The subject stays visible in light and dark themes on a narrow screen, with text in the active language."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端 SaaS 或 AI 产品官网首屏标题，在“整理、分析、生成”等动词之间轮换，展示同一工具能完成的不同任务。",
+        "en": "On a desktop SaaS or AI product hero, rotate verbs such as organize, analyze, and generate to show the different tasks one tool can handle."
+      },
+      {
+        "zh": "移动端 H5 个人作品集或招聘专题页的副标题，轮换展示三项技能或岗位关键词，暂停后从当前词继续并重新计时。",
+        "en": "Use it in a mobile H5 portfolio or recruiting page, rotating three skills or role keywords and resuming from the current word with a fresh interval after a pause."
+      },
+      {
+        "zh": "桌面端视频转码应用的状态标题，在 import、analyze、export 三个短词之间轮换，鼠标悬停可暂停，恢复后从当前词继续计时。",
+        "en": "In a desktop video transcoding app, rotate three short status words, import, analyze, and export, in a fixed slot and pause on hover while resuming from the current word."
+      },
+      {
+        "zh": "平板端健身房前台的课程招牌，在 yoga、cycling、strength 三个词之间轮换，点按可暂停，方便前台给顾客介绍。",
+        "en": "On a tablet at a gym front desk, rotate class types like yoga, cycling, and strength in the fixed slot, with a tap to pause while staff describe the schedule."
+      },
+      {
+        "zh": "商场导览触摸屏的副标题，在 dining、shopping、cinema 三个词之间轮换，点按暂停后停在当前词，高度固定不挤动下方楼层按钮。",
+        "en": "On a mall directory touchscreen, rotate sub-headline words for dining, shopping, and cinema and pause on tap without shifting the floor buttons below."
+      }
+    ],
+    "limit": {
+      "zh": "示例只轮换不超过 12 个字符的拉丁词，不处理换行。",
+      "en": "The demo rotates Latin words up to 12 characters and does not wrap them."
+    },
+    "param": "holdMs",
+    "tip": {
+      "zh": "拖动停留时长滑块，从最小值调到最大值，检查旧词在 slideMs 内向上滑出、新词从下方滑入，随后停留 holdMs；点按后轮换停住，再点按从当前词恢复。",
+      "en": "Move the Hold time slider from minimum to maximum and check that the old word exits upward and the next enters from below within slideMs, then holds for holdMs. A press pauses, and another resumes from the current word."
+    },
+    "notes": [
+      {
+        "zh": "词槽高 1.25em，宽占舞台约 220px，最多 count 个词循环，每个词占满槽宽并居中，动画期间不改变行高。",
+        "en": "Set the slot to 1.25em tall and about 220px wide across the stage. Cycle up to count centered words at full slot width and keep the line height fixed during motion."
+      },
+      {
+        "zh": "首页标题需要轮换三个动词",
+        "en": "a home headline should rotate three verbs"
+      },
+      {
+        "zh": "示例只轮换不超过 12 个字符的拉丁词，不处理换行。",
+        "en": "The demo rotates Latin words up to 12 characters and does not wrap them."
+      }
+    ],
+    "related": [
+      {
+        "slug": "text-sticker-highlight",
+        "reason": {
+          "zh": "荧光笔高亮提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Marker Highlight offers another pacing and hands-on feedback pattern to compare next."
+        }
+      },
+      {
+        "slug": "spring-tooltip",
+        "reason": {
+          "zh": "弹性跟随提示提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Spring Tooltip offers another pacing and hands-on feedback pattern to compare next."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "tight",
+      "label": {
+        "zh": "紧凑",
+        "en": "Tight"
+      },
+      "params": {
+        "holdMs": 1200
+      }
+    },
+    {
+      "id": "loose",
+      "label": {
+        "zh": "舒展",
+        "en": "Loose"
+      },
+      "params": {
+        "holdMs": 3000
+      }
+    }
+  ],
+  "search": [
+    "轮换词槽",
+    "Rotating Word Slot",
+    "text",
+    "rotate"
+  ],
+  "seo": {
+    "zh": {
+      "title": "轮换词槽 动效演示与源码 | FeelCurve",
+      "description": "词槽按固定间隔向上滑出旧词并滑入新词，悬停或点按可暂停轮换。调节停留时长和滑动时长，查看可交互演示、组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Rotating Word Slot Demo and Source Code | FeelCurve",
+      "description": "A fixed-height slot slides out the old word and slides in the next, and hovering or pressing pauses the cycle. Adjust hold time and slide duration, then inspect the live demo, source code, and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "词槽高 78px，宽占舞台约 208px，最多 count 个词循环，每个词占满槽宽并居中，动画期间不改变行高。",
+      "en": "Set the slot to 78px tall and about 208px wide across the stage. Cycle up to count centered words at full slot width and keep the line height fixed during motion."
+    },
+    "behavior": [
+      {
+        "zh": "快速连续点按只切换一次暂停状态，组件卸载或页面隐藏时清除计时器，回到页面后不补播遗漏轮次。",
+        "en": "Rapid presses toggle once per press, timers clear on unmount or when the page hides, and missed rounds are not replayed on return."
+      },
+      {
+        "zh": "词槽可聚焦，按 Enter 或空格切换暂停，aria-live=polite 在当前词变化后朗读一次，不让读屏读到隐藏词。",
+        "en": "Focus the slot, toggle with Enter and Space, announce each new word once through aria-live=polite, and hide offscreen words from screen readers."
+      },
+      {
+        "zh": "根据上面的参数设置缓动时长与位移幅度。开启减少动态效果时跳过动画，直接显示结果。",
+        "en": "Use the parameters above for timing and travel. Skip motion for reduced motion and show the result immediately."
+      }
+    ],
+    "avoid": {
+      "zh": "示例不在轮换时朗读所有隐藏词，也不用定时器链补播离屏期间的轮次。示例只轮换不超过 12 个字符的拉丁词，不处理换行。",
+      "en": "The demo does not read all hidden words aloud and does not chain timers to replay rounds missed offscreen. The demo rotates Latin words up to 12 characters and does not wrap them."
+    }
+  }
+}

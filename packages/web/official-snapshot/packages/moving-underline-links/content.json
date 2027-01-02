@@ -1,0 +1,340 @@
+{
+  "spec": {
+    "slug": "moving-underline-links",
+    "status": "live",
+    "category": "text",
+    "name": {
+      "zh": "滑动下划线链接",
+      "en": "Moving Underline Links"
+    },
+    "tagline": {
+      "zh": "在三项链接间移动指针或焦点，下划线会从旧项滑向新项",
+      "en": "Hover or focus among three links and a single underline slides from the old item to the new one"
+    },
+    "stageHint": {
+      "zh": "把指针从第一项移到第三项",
+      "en": "Move the pointer from the first link to the third"
+    },
+    "description": {
+      "zh": "用于页脚导航和文章目录。下划线记录上一项的位置和宽度，悬停或聚焦另一项时按 duration 平移和缩放，指针离开后回到当前焦点项。",
+      "en": "For footer navigation and article menus. The underline records the previous position and width. Hover or focus moves and resizes it within duration, and it returns to the focused item when the pointer leaves."
+    },
+    "tags": [
+      "text",
+      "underline",
+      "link",
+      "hover"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "thickness",
+        "label": {
+          "zh": "下划线粗细",
+          "en": "Underline thickness"
+        },
+        "unit": "px",
+        "min": 1,
+        "max": 4,
+        "step": 1,
+        "default": 2
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "滑动时长",
+          "en": "Slide duration"
+        },
+        "unit": "ms",
+        "min": 160,
+        "max": 480,
+        "step": 20,
+        "default": 280
+      },
+      {
+        "kind": "number",
+        "key": "offset",
+        "label": {
+          "zh": "下划线间距",
+          "en": "Underline offset"
+        },
+        "unit": "px",
+        "min": 2,
+        "max": 10,
+        "step": 2,
+        "default": 4
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/MovingUnderlineLinks.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 MovingUnderlineLinks，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。链接可用 Tab 聚焦，聚焦时下划线跟到该项，Enter 触发当前链接的本地点击计数，聚焦样式清晰可见。指针移出导航后下划线回到最近获得键盘焦点的一项，若没有焦点项则停在最后激活项，不来回跳动。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export MovingUnderlineLinks with typed props.",
+            "Use state for interaction and refs for controls. Make links reachable by Tab, move the underline on focus, trigger the local click count with Enter, and keep a clear focus style. When the pointer leaves, the underline returns to the keyboard-focused item or stays on the last active item if none is focused, without bouncing.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/MovingUnderlineLinks.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。链接可用 Tab 聚焦，聚焦时下划线跟到该项，Enter 触发当前链接的本地点击计数，聚焦样式清晰可见。指针移出导航后下划线回到最近获得键盘焦点的一项，若没有焦点项则停在最后激活项，不来回跳动。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Make links reachable by Tab, move the underline on focus, trigger the local click count with Enter, and keep a clear focus style. When the pointer leaves, the underline returns to the keyboard-focused item or stays on the last active item if none is focused, without bouncing.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "moving-underline-links.js",
+          "moving-underline-links.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 movingUnderlineLinks(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。链接可用 Tab 聚焦，聚焦时下划线跟到该项，Enter 触发当前链接的本地点击计数，聚焦样式清晰可见。指针移出导航后下划线回到最近获得键盘焦点的一项，若没有焦点项则停在最后激活项，不来回跳动。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export movingUnderlineLinks(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Make links reachable by Tab, move the underline on focus, trigger the local click count with Enter, and keep a clear focus style. When the pointer leaves, the underline returns to the keyboard-focused item or stays on the last active item if none is focused, without bouncing.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/MovingUnderlineLinks.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 MovingUnderlineLinks。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。链接可用 Tab 聚焦，聚焦时下划线跟到该项，Enter 触发当前链接的本地点击计数，聚焦样式清晰可见。指针移出导航后下划线回到最近获得键盘焦点的一项，若没有焦点项则停在最后激活项，不来回跳动。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export MovingUnderlineLinks. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Make links reachable by Tab, move the underline on focus, trigger the local click count with Enter, and keep a clear focus style. When the pointer leaves, the underline returns to the keyboard-focused item or stays on the last active item if none is focused, without bouncing.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/MovingUnderlineLinks.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "把指针从第一项移到第三项，下划线从第一项平滑滑到第三项并匹配其宽度，原下划线同时离开。",
+        "指针移出导航后下划线回到最近获得键盘焦点的一项，若没有焦点项则停在最后激活项，不来回跳动。",
+        "链接可用 Tab 聚焦，聚焦时下划线跟到该项，Enter 触发当前链接的本地点击计数，聚焦样式清晰可见。",
+        "把 thickness 设为 4px、offset 设为 10px 时下划线不遮住文字，窄舞台三项不换行，减少动态效果时直接到位。",
+        "把指针从第一项移到第三项后快速重复操作，以最后一次输入为准，画面不叠加残影，焦点保持可见。",
+        "开启 prefers-reduced-motion 后跳过多余动画，下划线从第一项平滑滑到第三项并匹配其宽度，原下划线同时离开。",
+        "切换浅色与深色主题并缩到窄屏，主体完整可见，文字按当前语言显示。"
+      ],
+      "en": [
+        "Move the pointer from the first link to the third: the underline slides from the first label to the third, matching its width, with no leftover line behind.",
+        "When the pointer leaves, the underline returns to the keyboard-focused item or stays on the last active item if none is focused, without bouncing.",
+        "Make links reachable by Tab, move the underline on focus, trigger the local click count with Enter, and keep a clear focus style.",
+        "At 4px thickness and 10px offset, the underline clears the labels, all three stay on one line in the compact stage, and reduced motion jumps directly.",
+        "Repeat the action quickly after move the pointer from the first link to the third. The latest input wins, no artifacts stack up, and focus stays visible.",
+        "With prefers-reduced-motion, skip extra animation and the underline slides from the first label to the third, matching its width, with no leftover line behind.",
+        "The subject stays visible in light and dark themes on a narrow screen, with text in the active language."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端 SaaS 文档站或品牌官网页脚的三项导航，悬停或键盘聚焦时共享下划线平移并贴合当前项，指针离开后回到焦点项。",
+        "en": "In a desktop SaaS docs or brand footer with three links, one shared underline moves to the hovered or focused item and returns to the focused link when the pointer leaves."
+      },
+      {
+        "zh": "移动端 H5 帮助中心或长文详情页的章节目录，点按切换三个入口时下划线滑到当前章节，窄屏下也能看清阅读位置。",
+        "en": "Use it for section links in a mobile H5 help center or long article, sliding the underline under the active chapter so the reading position stays clear on a small screen."
+      },
+      {
+        "zh": "桌面端写作应用大纲栏的三项视图切换，鼠标悬停或键盘聚焦时共享下划线滑到当前项，切换后停在选中视图上。",
+        "en": "In a desktop writing app, slide one shared underline among three outline tabs on hover or keyboard focus so the active view is easy to track."
+      },
+      {
+        "zh": "平板端电子教材的单元标签页，手指点按三个单元标签时下划线滑到所选项，边框窄也能看清当前单元。",
+        "en": "On a tablet textbook reader, tap among three unit tabs and let the underline slide to the selected one so the current unit stays clear on a narrow screen."
+      },
+      {
+        "zh": "政务大厅自助查询机的三项服务入口，点按后下划线滑到对应入口，办事人能确认当前所在栏目。",
+        "en": "On a government service hall touchscreen, tap one of three service entries and move the underline to that item so visitors can confirm which section they are in."
+      }
+    ],
+    "limit": {
+      "zh": "示例只更新本地点击计数，不跳转到其他页面。",
+      "en": "The demo updates a local click count and navigates nowhere."
+    },
+    "param": "thickness",
+    "tip": {
+      "zh": "拖动下划线粗细滑块，从最小值调到最大值，检查下划线从第一项平滑滑到第三项并匹配其宽度，原下划线同时离开。",
+      "en": "Move the Underline thickness slider from minimum to maximum and check that the underline slides from the first label to the third, matching its width, with no leftover line behind."
+    },
+    "notes": [
+      {
+        "zh": "三项链接水平均分舞台，行高 40px，下划线高 thickness，位于文字下方 offset 像素，宽度贴合当前项，初始停在第一项。",
+        "en": "Share the stage across three links in a 40px row. The underline is thickness wide, offset pixels under the labels, matches the active item width, and starts on the first item."
+      },
+      {
+        "zh": "页脚导航需要统一的下划线指示",
+        "en": "a footer nav needs one shared underline indicator"
+      },
+      {
+        "zh": "示例只更新本地点击计数，不跳转到其他页面。",
+        "en": "The demo updates a local click count and navigates nowhere."
+      }
+    ],
+    "related": [
+      {
+        "slug": "rotating-word-slot",
+        "reason": {
+          "zh": "轮换词槽提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Rotating Word Slot offers another pacing and hands-on feedback pattern to compare next."
+        }
+      },
+      {
+        "slug": "text-sticker-highlight",
+        "reason": {
+          "zh": "荧光笔高亮提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Marker Highlight offers another pacing and hands-on feedback pattern to compare next."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "tight",
+      "label": {
+        "zh": "紧凑",
+        "en": "Tight"
+      },
+      "params": {
+        "thickness": 1
+      }
+    },
+    {
+      "id": "loose",
+      "label": {
+        "zh": "舒展",
+        "en": "Loose"
+      },
+      "params": {
+        "thickness": 4
+      }
+    }
+  ],
+  "search": [
+    "滑动下划线链接",
+    "Moving Underline Links",
+    "text",
+    "underline"
+  ],
+  "seo": {
+    "zh": {
+      "title": "滑动下划线链接 动效演示与源码 | FeelCurve",
+      "description": "在三项链接间移动指针或焦点，下划线会从旧项滑向新项。调节下划线粗细和滑动时长，查看可交互演示、组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Moving Underline Links Demo and Source Code | FeelCurve",
+      "description": "Hover or focus among three links and a single underline slides from the old item to the new one. Adjust underline thickness and slide duration, then inspect the live demo, source code, and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "三项链接水平排布，间距相等，行高 40px，下划线高 thickness，位于文字下方 offset 像素，宽度贴合当前项，初始停在第一项。",
+      "en": "Share the stage across three links in a 40px row. Match the underline to the active label width. Set its height to thickness and place it offset pixels below the label, starting with the first link."
+    },
+    "behavior": [
+      {
+        "zh": "指针移出导航后下划线回到最近获得键盘焦点的一项，若没有焦点项则停在最后激活项，不来回跳动。",
+        "en": "When the pointer leaves, the underline returns to the keyboard-focused item or stays on the last active item if none is focused, without bouncing."
+      },
+      {
+        "zh": "链接可用 Tab 聚焦，聚焦时下划线跟到该项，Enter 触发当前链接的本地点击计数，聚焦样式清晰可见。",
+        "en": "Make links reachable by Tab, move the underline on focus, trigger the local click count with Enter, and keep a clear focus style."
+      },
+      {
+        "zh": "根据上面的参数设置缓动时长与位移幅度。开启减少动态效果时跳过动画，直接显示结果。",
+        "en": "Use the parameters above for timing and travel. Skip motion for reduced motion and show the result immediately."
+      }
+    ],
+    "avoid": {
+      "zh": "示例不为每项渲染独立下划线，也不在快速切换时叠加多条线。示例只更新本地点击计数，不跳转到其他页面。",
+      "en": "The demo renders one shared underline, not one per item, and never stacks lines during rapid movement. The demo updates a local click count and navigates nowhere."
+    }
+  }
+}

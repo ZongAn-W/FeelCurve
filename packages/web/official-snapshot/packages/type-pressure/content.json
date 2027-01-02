@@ -1,0 +1,325 @@
+{
+  "spec": {
+    "slug": "type-pressure",
+    "category": "text",
+    "name": {
+      "zh": "字面受压",
+      "en": "Type Pressure"
+    },
+    "tagline": {
+      "zh": "沿文字移动，靠近指针的字被压扁",
+      "en": "Move along the line to compress letters near the pointer"
+    },
+    "description": {
+      "zh": "适用于互动标题和字形实验。按水平距离衰减压缩比例，底边固定。",
+      "en": "Use this for interactive headlines and type experiments. Reduce compression with horizontal distance and anchor each baseline."
+    },
+    "tags": [
+      "text",
+      "letters",
+      "pressure"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "depth",
+        "label": {
+          "zh": "压缩幅度",
+          "en": "Compression"
+        },
+        "unit": "%",
+        "min": 20,
+        "max": 70,
+        "step": 5,
+        "default": 50
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 320
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/TypePressure.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/TypePressure.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 TypePressure，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。按水平距离衰减压缩比例，底边固定。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export TypePressure with typed props.",
+            "Use state for interaction and refs for controls. Reduce compression with horizontal distance and anchor each baseline.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/TypePressure.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。按水平距离衰减压缩比例，底边固定。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Reduce compression with horizontal distance and anchor each baseline.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "type-pressure.js",
+          "type-pressure.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 typePressure(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。按水平距离衰减压缩比例，底边固定。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export typePressure(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Reduce compression with horizontal distance and anchor each baseline.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/TypePressure.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 TypePressure。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。按水平距离衰减压缩比例，底边固定。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export TypePressure. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Reduce compression with horizontal distance and anchor each baseline.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "沿文字移动，靠近指针的字被压扁",
+      "en": "Move along the line to compress letters near the pointer"
+    },
+    "checklist": {
+      "zh": [
+        "沿文字移动，靠近指针的字被压扁。",
+        "移出后所有字的纵向比例回到 1。",
+        "压缩幅度取两端值（20% – 70%）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Move along the line to compress letters near the pointer.",
+        "All vertical scales return to one on exit.",
+        "The control works at both ends of the compression range (20% – 70%).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端字体工作室或创意海报网站的互动标题，鼠标靠近时附近字符按水平距离压缩，底边固定并保持行内对齐。",
+        "en": "On a desktop type studio or creative poster site, compress nearby characters by horizontal pointer distance while keeping each baseline aligned within the line."
+      },
+      {
+        "zh": "平板端互动展览或博物馆数字导览页的章节标题，指针扫过时字面局部受压，适合展示字形实验和视觉主题。",
+        "en": "Use it for chapter titles in a tablet interactive exhibition or museum guide, compressing glyphs near the pointer to showcase typographic experiments and visual themes."
+      },
+      {
+        "zh": "桌面端电子杂志制作应用的封面标题预览，鼠标沿标题移动时附近字形被压扁，底边固定保持行内对齐。",
+        "en": "In a desktop magazine layout app, move the pointer along a cover title to compress nearby glyphs while baselines stay aligned."
+      },
+      {
+        "zh": "桌面端网页的电影节排片页章节标题，指针横向划过时邻近字符纵向压缩，字形实验风格适合专题页。",
+        "en": "On a desktop web film festival schedule page, sweep the pointer across a section heading so characters near it flatten vertically while the baseline holds."
+      },
+      {
+        "zh": "嵌入在音乐流媒体网页里的专辑专题标题，鼠标划过文字时局部受压，字符底边始终对齐。",
+        "en": "On an album feature embedded in a music streaming site, let the pointer squeeze glyphs along the title while each character keeps its baseline."
+      }
+    ],
+    "limit": {
+      "zh": "移出后所有字的纵向比例回到 1。",
+      "en": "All vertical scales return to one on exit."
+    },
+    "param": "depth",
+    "tip": {
+      "zh": "把压缩幅度从 20% 调到 70%，对比两次操作的变化。",
+      "en": "Compare the same action with compression set to 20% and 70%."
+    },
+    "notes": [
+      {
+        "zh": "按水平距离衰减压缩比例，底边固定。",
+        "en": "Reduce compression with horizontal distance and anchor each baseline."
+      },
+      {
+        "zh": "沿文字移动，靠近指针的字被压扁。",
+        "en": "Move along the line to compress letters near the pointer."
+      }
+    ],
+    "related": [
+      {
+        "slug": "gaze-tracking",
+        "reason": {
+          "zh": "移动指针，两只眼睛跟随目标，移出后回正。",
+          "en": "Move the pointer to direct both eyes and leave to recenter."
+        }
+      },
+      {
+        "slug": "highlight-search",
+        "reason": {
+          "zh": "输入关键词，匹配文字逐处亮起。",
+          "en": "Type a query to illuminate matching phrases."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100
+      }
+    },
+    {
+      "id": "relaxed",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 460
+      }
+    }
+  ],
+  "search": [
+    "互动标题",
+    "Interactive headlines",
+    "字形实验",
+    "Type experiments",
+    "夏夏第四批",
+    "Xiaxia 4",
+    "字面受压"
+  ],
+  "seo": {
+    "zh": {
+      "title": "字面受压 动效演示与源码 | FeelCurve",
+      "description": "沿文字移动，靠近指针的字被压扁。调节压缩幅度和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Type Pressure Demo and Source Code | FeelCurve",
+      "description": "Move along the line to compress letters near the pointer. Adjust compression and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "按水平距离衰减压缩比例，底边固定。",
+      "en": "Reduce compression with horizontal distance and anchor each baseline."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "en": "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "移出后所有字的纵向比例回到 1。",
+      "en": "All vertical scales return to one on exit."
+    }
+  }
+}

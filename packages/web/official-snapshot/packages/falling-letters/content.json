@@ -1,0 +1,322 @@
+{
+  "spec": {
+    "slug": "falling-letters",
+    "category": "text",
+    "name": {
+      "zh": "文字重力掉落",
+      "en": "Falling Letters"
+    },
+    "tagline": {
+      "zh": "点按单词，字母依次掉落并在底部弹起",
+      "en": "Tap a word to drop its letters in sequence and bounce them off the baseline"
+    },
+    "description": {
+      "zh": "适用于标题退场和单词拼读。按索引延迟 35ms，加速下落 drop 像素，再回弹四分之一高度。",
+      "en": "Use this for title exits and spelling practice. Delay each letter by 35ms, accelerate through drop pixels, and bounce a quarter of the distance."
+    },
+    "tags": [
+      "gravity",
+      "letters",
+      "drop"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "drop",
+        "label": {
+          "zh": "下落距离",
+          "en": "Drop distance"
+        },
+        "unit": "px",
+        "min": 20,
+        "max": 64,
+        "step": 4,
+        "default": 44
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 640
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/FallingLetters.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/FallingLetters.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 FallingLetters，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。按索引延迟 35ms，加速下落 drop 像素，再回弹四分之一高度。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export FallingLetters with typed props.",
+            "Use state for interaction and refs for controls. Delay each letter by 35ms, accelerate through drop pixels, and bounce a quarter of the distance.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/FallingLetters.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。按索引延迟 35ms，加速下落 drop 像素，再回弹四分之一高度。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Delay each letter by 35ms, accelerate through drop pixels, and bounce a quarter of the distance.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "falling-letters.js",
+          "falling-letters.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 fallingLetters(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。按索引延迟 35ms，加速下落 drop 像素，再回弹四分之一高度。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export fallingLetters(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Delay each letter by 35ms, accelerate through drop pixels, and bounce a quarter of the distance.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/FallingLetters.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 FallingLetters。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。按索引延迟 35ms，加速下落 drop 像素，再回弹四分之一高度。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export FallingLetters. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Delay each letter by 35ms, accelerate through drop pixels, and bounce a quarter of the distance.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "点按单词，字母依次掉落并在底部弹起",
+      "en": "Tap a word to drop its letters in sequence and bounce them off the baseline"
+    },
+    "checklist": {
+      "zh": [
+        "点按单词，字母依次掉落并在底部弹起。",
+        "再次点按恢复整行，字符顺序不变。",
+        "下落距离取两端值（20px – 64px）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Tap a word to drop its letters in sequence and bounce them off the baseline.",
+        "Restore the row in its original order on the next tap.",
+        "The control works at both ends of the drop distance range (20px – 64px).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端儿童英语学习或在线拼读课堂网页的单词卡，字母按索引延迟依次加速下落再回弹，帮助练习单词拼写。",
+        "en": "On a desktop children's English or phonics lesson page, let letters fall in sequence with a delayed bounce so learners can practice spelling a word."
+      },
+      {
+        "zh": "移动端 H5 活动倒计时或章节退场页的标题，文字逐个下落并回弹四分之一高度，适合轻量游戏开场和页面转场。",
+        "en": "Use it for a title leaving a mobile H5 countdown or chapter transition, dropping each letter with a quarter-height bounce for a light game intro or page change."
+      },
+      {
+        "zh": "平板端小学课堂的拼读练习页，老师点按单词卡让字母依次掉落再弹起，再点一下恢复整行，孩子能看清拼写顺序。",
+        "en": "On a tablet in an elementary classroom, let the teacher tap a spelling card so letters drop in order and bounce, with another tap restoring the row."
+      },
+      {
+        "zh": "儿童科技馆的触摸屏单词游戏，小朋友点按单词时字母逐个掉落并回弹，再次点按恢复整行。",
+        "en": "On a kids' science museum touchscreen, let children tap a word to watch each letter fall and bounce off the baseline and tap again to reset it."
+      },
+      {
+        "zh": "桌面端小游戏大厅的关卡开始标题，点击后字母依次掉落再回弹，营造开跑前的等待节奏。",
+        "en": "In a desktop arcade game hub, click the level-start title to drop its letters in sequence with a small bounce before the round begins."
+      }
+    ],
+    "limit": {
+      "zh": "再次点按恢复整行，字符顺序不变。",
+      "en": "Restore the row in its original order on the next tap."
+    },
+    "param": "duration",
+    "tip": {
+      "zh": "调短时长，连续操作两次，观察过渡能否在下一次操作前结束。",
+      "en": "Shorten the duration and try two quick presses to see whether the transition finishes between them."
+    },
+    "notes": [
+      {
+        "zh": "按索引延迟 35ms，加速下落 drop 像素，再回弹四分之一高度。",
+        "en": "Delay each letter by 35ms, accelerate through drop pixels, and bounce a quarter of the distance."
+      },
+      {
+        "zh": "把操作绑定在原生按钮上，保留焦点环和空格键操作。",
+        "en": "Use native buttons and preserve focus rings and Space activation."
+      }
+    ],
+    "related": [
+      {
+        "slug": "rotating-word-slot",
+        "reason": {
+          "zh": "在固定位置轮换短语。",
+          "en": "Cycle through phrases in a fixed space."
+        }
+      },
+      {
+        "slug": "text-repulsion",
+        "reason": {
+          "zh": "划过文字，靠近指针的字符向两侧让开。",
+          "en": "Move across the word to push nearby characters aside."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "short",
+      "label": {
+        "zh": "快速",
+        "en": "Quick"
+      },
+      "params": {
+        "duration": 160
+      }
+    },
+    {
+      "id": "long",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 960
+      }
+    }
+  ],
+  "search": [
+    "标题退场",
+    "Title exits",
+    "单词拼读",
+    "Spelling practice"
+  ],
+  "seo": {
+    "zh": {
+      "title": "文字重力掉落 动效演示与源码 | FeelCurve",
+      "description": "点按单词，字母依次掉落并在底部弹起。调节下落距离和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Falling Letters Demo and Source Code | FeelCurve",
+      "description": "Tap a word to drop its letters in sequence and bounce them off the baseline. Adjust drop distance and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "按索引延迟 35ms，加速下落 drop 像素，再回弹四分之一高度。",
+      "en": "Delay each letter by 35ms, accelerate through drop pixels, and bounce a quarter of the distance."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "en": "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "再次点按恢复整行，字符顺序不变。",
+      "en": "Restore the row in its original order on the next tap."
+    }
+  }
+}

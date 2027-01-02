@@ -1,0 +1,325 @@
+{
+  "spec": {
+    "slug": "magnetic-knob",
+    "status": "live",
+    "category": "pointer",
+    "name": {
+      "zh": "磁吸旋钮",
+      "en": "Magnetic Knob"
+    },
+    "tagline": {
+      "zh": "沿刻度转动旋钮，松手时指针吸到最近一档",
+      "en": "Turn the dial and release to snap the pointer to the nearest tick"
+    },
+    "description": {
+      "zh": "用旋钮选择增益档位。拖动时指针跟手，数字预览最近一档。调整刻度跨度可以改变相邻两档之间的转角。",
+      "en": "Set the gain in discrete steps. The pointer follows your drag while the number previews the nearest level. Adjust the sweep to change the angle between ticks."
+    },
+    "stageHint": {
+      "zh": "沿圆周转动，或用方向键逐档调整",
+      "en": "Drag around the dial or press an arrow key to move one level"
+    },
+    "tags": [
+      "knob",
+      "dial",
+      "detent",
+      "磁吸换挡",
+      "旋转"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "arc",
+        "label": {
+          "zh": "刻度跨度",
+          "en": "Dial sweep"
+        },
+        "unit": "°",
+        "min": 180,
+        "max": 300,
+        "step": 10,
+        "default": 270
+      },
+      {
+        "kind": "number",
+        "key": "snapMs",
+        "label": {
+          "zh": "吸附时长",
+          "en": "Snap duration"
+        },
+        "unit": "ms",
+        "min": 0,
+        "max": 400,
+        "step": 20,
+        "default": 180
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/MagneticKnob.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 MagneticKnob，为参数声明类型。",
+            "用 ref 记录前一角度和指针编号，松手才调用 onChange。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export MagneticKnob with typed props.",
+            "Store the previous angle and pointer ID in a ref and call onChange on release.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/MagneticKnob.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 computed 计算最近一档，松手更新绑定值。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Compute the nearest level and update the bound value on release.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "magnetic-knob.js",
+          "magnetic-knob.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 magneticKnob(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "按实例读取圆心坐标，只旋转指针。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export magneticKnob(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Measure each dial center separately and rotate only the needle.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/MagneticKnob.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 MagneticKnob。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "拖动时直接设置角度，松手补间到目标角。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export MagneticKnob. Scope animations with gsap.context() and call revert() on unmount.",
+            "Set rotation directly while dragging and tween to the target on release.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/MagneticKnob.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "初始为第 6 档，指针朝上，左右各有 6 档。",
+        "顺时针转过两格松手到第 8 档，逆时针两格回到第 6 档。",
+        "从两边经过底部时停在相应边界，不能从 12 跳到 0。",
+        "拖动时预览，松手确认一次，Escape、失焦或取消指针后恢复原档。",
+        "焦点可见，方向键调一档，Home 和 End 直达 0 和 12。",
+        "读屏能获取档位和名称，触屏在旋钮外仍可滚动页面。",
+        "改变跨度后各档均匀分布，开启 prefers-reduced-motion 时立即吸附。"
+      ],
+      "en": [
+        "Start at level 6 with the pointer upright and six levels on each side.",
+        "Move two ticks clockwise to reach 8 and two back to return to 6.",
+        "Crossing the bottom holds the corresponding limit without jumping from 12 to 0.",
+        "Preview while dragging and commit once on release. Escape, blur, or a canceled pointer restores the previous level.",
+        "Show focus. Arrows move one level and Home and End select 0 and 12.",
+        "Expose the name and level to screen readers and preserve scrolling outside the dial.",
+        "Changing the sweep keeps ticks evenly spaced. Snap immediately with prefers-reduced-motion."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端音频插件网页界面或硬件设备的增益配置页，旋钮拖动时指针跟手并预览最近档位，松手吸附后消除停在两档之间的不确定。",
+        "en": "In a desktop audio plug-in page or hardware gain configurator, let the dial follow the pointer while previewing the nearest step, then snap on release so the chosen level is unambiguous."
+      },
+      {
+        "zh": "移动端或平板智能家居 H5 控制面板的风速与亮度档位旋钮，触屏拖动后用吸附确认档位，数字预览让用户看到离最高档还有多远。",
+        "en": "Use it for fan speed or brightness steps in a mobile or tablet smart home H5 panel, where touch drag previews a level and release snaps to a clear value."
+      },
+      {
+        "zh": "桌面端吉他效果器软件的失真度旋钮，拖动时指针跟随并预览最近档位，松手后吸附到该档，帮助乐手快速复现满意的音色。",
+        "en": "In a desktop guitar amp simulation app, the distortion dial follows the pointer while previewing the nearest step, then snaps on release so guitarists can recall a tone reliably."
+      },
+      {
+        "zh": "工厂车间触控终端的传送带速度旋钮，操作员拖动后松手吸附到整数档位，数字预览显示当前速度，减少停在两档之间的情况。",
+        "en": "On a factory floor touchscreen terminal, the conveyor speed dial previews the nearest tick during a drag and snaps on release so operators land on a whole speed step."
+      },
+      {
+        "zh": "平板端智能热水器的温度档位旋钮，手指拖动查看预览数值，松手吸附到选定档位，家里老人也能清楚知道当前设定。",
+        "en": "In a tablet smart water heater panel, drag the temperature dial to preview a level and release to snap it, so every household member can see the exact setting."
+      }
+    ],
+    "limit": {
+      "zh": "角度不便精确操作时，提供方向键或明确列出的档位。",
+      "en": "Offer arrow keys or a labeled list when precise rotation is difficult."
+    },
+    "param": "snapMs",
+    "tip": {
+      "zh": "延长吸附时间，在相邻刻度之间松手，观察指针落到最近一档。",
+      "en": "Increase snap time and release between ticks to watch the pointer settle."
+    },
+    "notes": [
+      {
+        "zh": "传入 0 到 12 的整数档位。转动只预览，松手把最近一档交给变更回调。",
+        "en": "Supply an integer from 0 through 12. Preview while turning and send the nearest level to the change handler on release."
+      },
+      {
+        "zh": "检查底部两侧不会跨越上下限。方向键逐档调整，Home 和 End 到两端，取消时恢复原档。",
+        "en": "Check that the dial never wraps across the bottom. Step with arrows, jump with Home and End, and restore the prior level on cancellation."
+      }
+    ],
+    "related": [
+      {
+        "slug": "elastic-slider",
+        "reason": {
+          "zh": "需要连续调整百分比时，直线滑轨更容易定位。",
+          "en": "Use a straight track to position a percentage along a continuous range."
+        }
+      },
+      {
+        "slug": "drag-stepper",
+        "reason": {
+          "zh": "只想加减一档时，短拖或按钮点击就能完成。",
+          "en": "Step once with a short drag or a button press."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "fast-snap",
+      "label": {
+        "zh": "快速吸附",
+        "en": "Fast snap"
+      },
+      "params": {
+        "snapMs": 60
+      }
+    },
+    {
+      "id": "slow-snap",
+      "label": {
+        "zh": "缓慢吸附",
+        "en": "Slow snap"
+      },
+      "params": {
+        "snapMs": 340
+      }
+    }
+  ],
+  "search": [
+    "操控与反馈",
+    "Tactile controls",
+    "夏夏",
+    "xiaxia",
+    "档位选择",
+    "旋转调节",
+    "刻度吸附",
+    "旋钮吸附",
+    "旋转档位",
+    "rotary control",
+    "snap dial",
+    "rotary snap",
+    "knob detent"
+  ],
+  "seo": {
+    "zh": {
+      "title": "磁吸旋钮 · 旋转选档与吸附动画 | FeelCurve",
+      "description": "旋转增益旋钮，观察指针如何吸到最近一档。调整刻度跨度与吸附时长，复制支持键盘调节的旋钮提示词。"
+    },
+    "en": {
+      "title": "Magnetic Knob with Snap Points | FeelCurve",
+      "description": "Turn the gain knob to preview a level and release to snap to a tick. Adjust the sweep and snap duration and copy a keyboard-accessible dial prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "把 0 至 12 档均分在 arc 度内，用 atan2(dx, -dy) 计算角度。累加相邻指针的最短角差，限制在 ±arc/2。指针连续跟手，刻度、数字和底部 12 段指示灯同步预览最近一档。",
+      "en": "Space levels 0 through 12 across arc degrees. Use atan2(dx, -dy), accumulate the shortest angular change, and clamp to ±arc/2. Track the pointer continuously and preview the nearest level on the ticks, number, and 12 lights."
+    },
+    "behavior": [
+      {
+        "zh": "仅在旋钮上捕获主指针。用 round((角度 / arc + 0.5) × 12) 预览，松手用 snapMs 毫秒吸附。用 role=slider、aria-valuenow 和上下限描述档位。",
+        "en": "Capture the primary pointer on the dial only. Preview round((angle / arc + 0.5) × 12) and snap over snapMs milliseconds on release. Use role=slider, aria-valuenow, and both limits."
+      }
+    ],
+    "avoid": {
+      "zh": "不要把跨过 ±180° 的角度差当成转了一整圈。",
+      "en": "Never treat crossing ±180° as a full turn."
+    }
+  }
+}

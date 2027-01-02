@@ -1,0 +1,324 @@
+{
+  "spec": {
+    "slug": "notification-bell",
+    "category": "pointer",
+    "name": {
+      "zh": "订阅铃铛",
+      "en": "Notification Bell"
+    },
+    "tagline": {
+      "zh": "开启提醒时铃铛左右摇动，关闭后提示点消失",
+      "en": "Turn alerts on to ring the bell and off to remove the dot"
+    },
+    "description": {
+      "zh": "适用于到货提醒和更新订阅。以铃铛顶部为轴，在正负 angle 之间逐次减小摆幅。",
+      "en": "Use this for stock alerts and update subscriptions. Pivot at the top and decay the swing between positive and negative angle."
+    },
+    "tags": [
+      "toggle",
+      "bell",
+      "subscribe"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "angle",
+        "label": {
+          "zh": "摇摆角度",
+          "en": "Swing angle"
+        },
+        "unit": "°",
+        "min": 8,
+        "max": 36,
+        "step": 4,
+        "default": 20
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 320
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/NotificationBell.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/NotificationBell.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 NotificationBell，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。铃身从顶部左右摆动，最大摆角为 angle，逐次衰减。铃舌稍后反向摆动，弧线消散后保留金色铃身和红点。关闭时恢复银色。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export NotificationBell with typed props.",
+            "Use state for interaction and refs for controls. Swing the bell from its top with a peak angle of angle degrees. Let the clapper trail in the opposite direction. Fade the arcs and keep the gold bell and red dot until the user switches back to silver.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/NotificationBell.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。铃身从顶部左右摆动，最大摆角为 angle，逐次衰减。铃舌稍后反向摆动，弧线消散后保留金色铃身和红点。关闭时恢复银色。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Swing the bell from its top with a peak angle of angle degrees. Let the clapper trail in the opposite direction. Fade the arcs and keep the gold bell and red dot until the user switches back to silver.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "notification-bell.js",
+          "notification-bell.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 notificationBell(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。铃身从顶部左右摆动，最大摆角为 angle，逐次衰减。铃舌稍后反向摆动，弧线消散后保留金色铃身和红点。关闭时恢复银色。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export notificationBell(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Swing the bell from its top with a peak angle of angle degrees. Let the clapper trail in the opposite direction. Fade the arcs and keep the gold bell and red dot until the user switches back to silver.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/NotificationBell.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 NotificationBell。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。铃身从顶部左右摆动，最大摆角为 angle，逐次衰减。铃舌稍后反向摆动，弧线消散后保留金色铃身和红点。关闭时恢复银色。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export NotificationBell. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Swing the bell from its top with a peak angle of angle degrees. Let the clapper trail in the opposite direction. Fade the arcs and keep the gold bell and red dot until the user switches back to silver.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "开启提醒时铃铛左右摇动，关闭后提示点消失",
+      "en": "Turn alerts on to ring the bell and off to remove the dot"
+    },
+    "checklist": {
+      "zh": [
+        "开启提醒时铃铛左右摇动，关闭后提示点消失。",
+        "关闭提醒时停止摇摆，不申请系统通知权限。",
+        "摇摆角度取两端值（8° – 36°）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Turn alerts on to ring the bell and off to remove the dot.",
+        "Stop the swing when alerts are off and never request device permissions.",
+        "The control works at both ends of the swing angle range (8° – 36°).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "移动端电商 App 的商品详情页到货提醒铃铛，点按订阅后轻轻摆动，缺货商品恢复库存时可用同一铃铛承接提醒设置。",
+        "en": "Use it for a back-in-stock bell on a mobile e-commerce product page, where tapping subscribes and the bell swings briefly before the reminder setting takes effect."
+      },
+      {
+        "zh": "桌面端内容平台、SaaS 更新日志或课程网站的订阅铃铛，点击开启更新通知后摆动确认，适合发布提醒和版本订阅入口。",
+        "en": "Use it as a subscription bell on a desktop content site, SaaS changelog, or course page, swinging after a click to confirm that release or update alerts are enabled."
+      },
+      {
+        "zh": "社区医院小程序的疫苗到苗提醒页，居民点按铃铛开启通知后铃铛轻轻摆动，再次点按取消并移除红点，方便预约接种。",
+        "en": "In a community clinic mini program, residents tap the bell to enable vaccine arrival alerts and it swings briefly, and tapping again turns them off and removes the dot."
+      },
+      {
+        "zh": "平板端图书馆座位预约应用的提醒铃铛，读者点按开启空位释放通知后铃身摆动，中途再点可关闭，方便安排到馆时间。",
+        "en": "In a tablet library seat booking app, readers tap the bell to enable seat release alerts and see it swing, and can tap again to stop them before heading to the library."
+      },
+      {
+        "zh": "桌面端股票自选应用的股价提醒铃铛，点击后铃铛摆动并开启该股票的价位通知，再次点击关闭并去掉提示红点。",
+        "en": "In a desktop stock watchlist app, clicking the bell swings it and enables a price alert for the ticker, while a second click turns the alert off and clears the dot."
+      }
+    ],
+    "limit": {
+      "zh": "关闭提醒时停止摇摆，不申请系统通知权限。",
+      "en": "Stop the swing when alerts are off and never request device permissions."
+    },
+    "param": "duration",
+    "tip": {
+      "zh": "调短时长，连续操作两次，观察过渡能否在下一次操作前结束。",
+      "en": "Shorten the duration and try two quick presses to see whether the transition finishes between them."
+    },
+    "notes": [
+      {
+        "zh": "铃身从顶部左右摆动，最大摆角为 angle，逐次衰减。铃舌稍后反向摆动，弧线消散后保留金色铃身和红点。关闭时恢复银色。",
+        "en": "Swing the bell from its top with a peak angle of angle degrees. Let the clapper trail in the opposite direction. Fade the arcs and keep the gold bell and red dot until the user switches back to silver."
+      },
+      {
+        "zh": "把操作绑定在原生按钮上，保留焦点环和空格键操作。",
+        "en": "Use native buttons and preserve focus rings and Space activation."
+      }
+    ],
+    "related": [
+      {
+        "slug": "bookmark-toggle",
+        "reason": {
+          "zh": "点按书签，图标向上弹起并切换填色。",
+          "en": "Tap the bookmark to pop it upward and toggle the fill."
+        }
+      },
+      {
+        "slug": "paper-plane-send",
+        "reason": {
+          "zh": "点按发送，纸飞机向右上方飞出后归位。",
+          "en": "Press Send to launch a paper plane up and to the right before it returns."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "short",
+      "label": {
+        "zh": "快速",
+        "en": "Quick"
+      },
+      "params": {
+        "duration": 160
+      }
+    },
+    {
+      "id": "long",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 960
+      }
+    }
+  ],
+  "search": [
+    "操控与反馈",
+    "Tactile controls",
+    "到货提醒",
+    "Stock alerts",
+    "更新订阅",
+    "Update subscriptions"
+  ],
+  "seo": {
+    "zh": {
+      "title": "订阅铃铛 动效演示与源码 | FeelCurve",
+      "description": "开启提醒时铃铛左右摇动，关闭后提示点消失。调节摇摆角度和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Notification Bell Demo and Source Code | FeelCurve",
+      "description": "Turn alerts on to ring the bell and off to remove the dot. Adjust swing angle and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "铃身从顶部左右摆动，最大摆角为 angle，逐次衰减。铃舌稍后反向摆动，弧线消散后保留金色铃身和红点。关闭时恢复银色。",
+      "en": "Swing the bell from its top with a peak angle of angle degrees. Let the clapper trail in the opposite direction. Fade the arcs and keep the gold bell and red dot until the user switches back to silver."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "en": "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "关闭提醒时停止摇摆，不申请系统通知权限。",
+      "en": "Stop the swing when alerts are off and never request device permissions."
+    }
+  }
+}

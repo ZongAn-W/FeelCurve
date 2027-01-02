@@ -1,0 +1,325 @@
+{
+  "spec": {
+    "slug": "gaze-tracking",
+    "category": "layout",
+    "name": {
+      "zh": "目光追踪",
+      "en": "Gaze Tracking"
+    },
+    "tagline": {
+      "zh": "移动指针，两只眼睛跟随目标，移出后回正",
+      "en": "Move the pointer to direct both eyes and leave to recenter"
+    },
+    "description": {
+      "zh": "适用于互动插画和引导角色。按各眼中心计算方向，将瞳孔偏移限制在半径内。",
+      "en": "Use this for interactive illustrations and guide characters. Compute direction from each eye center and cap pupil travel at the radius."
+    },
+    "tags": [
+      "layout",
+      "eyes",
+      "pointer"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "reach",
+        "label": {
+          "zh": "追踪半径",
+          "en": "Tracking radius"
+        },
+        "unit": "px",
+        "min": 4,
+        "max": 16,
+        "step": 2,
+        "default": 10
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 320
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/GazeTracking.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/GazeTracking.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 GazeTracking，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。按各眼中心计算方向，将瞳孔偏移限制在半径内。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export GazeTracking with typed props.",
+            "Use state for interaction and refs for controls. Compute direction from each eye center and cap pupil travel at the radius.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/GazeTracking.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。按各眼中心计算方向，将瞳孔偏移限制在半径内。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Compute direction from each eye center and cap pupil travel at the radius.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "gaze-tracking.js",
+          "gaze-tracking.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 gazeTracking(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。按各眼中心计算方向，将瞳孔偏移限制在半径内。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export gazeTracking(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Compute direction from each eye center and cap pupil travel at the radius.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/GazeTracking.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 GazeTracking。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。按各眼中心计算方向，将瞳孔偏移限制在半径内。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export GazeTracking. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Compute direction from each eye center and cap pupil travel at the radius.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "移动指针，两只眼睛跟随目标，移出后回正",
+      "en": "Move the pointer to direct both eyes and leave to recenter"
+    },
+    "checklist": {
+      "zh": [
+        "移动指针，两只眼睛跟随目标，移出后回正。",
+        "移出后两个瞳孔偏移都回到 0。",
+        "追踪半径取两端值（4px – 16px）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Move the pointer to direct both eyes and leave to recenter.",
+        "Both offsets return to zero on exit.",
+        "The control works at both ends of the tracking radius range (4px – 16px).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端互动绘本或儿童教育网站的引导角色，插画角色的眼睛按各眼中心计算方向，瞳孔追随鼠标并限制在半径内，适合做阅读引导和品牌吉祥物。",
+        "en": "On a desktop interactive storybook or children's education site, make a guide character's pupils follow the pointer within a capped radius, ideal for reading guides and mascots."
+      },
+      {
+        "zh": "平板端 H5 博物馆语音导览或企业展厅的互动插画，手指在屏幕上移动时角色目光跟随，适合在触屏展项里吸引观众注意下一步说明。",
+        "en": "Use it in a tablet H5 museum audio guide or showroom illustration, where a guide character's eyes follow finger movement to draw attention to the next instruction."
+      },
+      {
+        "zh": "桌面网页版流浪动物领养站的首屏，等待领养的猫咪插画眼睛追随鼠标，移开指针后瞳孔回正，适合给领养页增加亲和力。",
+        "en": "On a desktop web adoption site for rescue animals, an illustration of a waiting cat follows the pointer with its eyes and recenters when the cursor leaves, adding a friendly touch to the adoption page."
+      },
+      {
+        "zh": "火车站服务台的触摸屏问询页，卡通站务员的视线跟随观众手指移动，手指离开屏幕后目光回正，适合在候车厅引导旅客注意问询页。",
+        "en": "On a touchscreen at a train station help desk, a cartoon attendant's eyes follow a visitor's finger across the screen and recenter when the hand leaves, adding a friendly touch to the waiting hall inquiry page."
+      },
+      {
+        "zh": "茶饮品牌移动端 H5 活动页里的杯子吉祥物，手指在手机屏幕上滑动时两只眼睛跟着转动，离开后回正，适合节庆活动时增加页面趣味。",
+        "en": "On a milk tea brand's mobile H5 campaign page, a cup mascot's eyes follow a finger moving across the phone screen and recenter when it leaves, adding playfulness to the holiday promotion."
+      }
+    ],
+    "limit": {
+      "zh": "移出后两个瞳孔偏移都回到 0。",
+      "en": "Both offsets return to zero on exit."
+    },
+    "param": "reach",
+    "tip": {
+      "zh": "把追踪半径从 4px 调到 16px，对比两次操作的变化。",
+      "en": "Compare the same action with tracking radius set to 4px and 16px."
+    },
+    "notes": [
+      {
+        "zh": "按各眼中心计算方向，将瞳孔偏移限制在半径内。",
+        "en": "Compute direction from each eye center and cap pupil travel at the radius."
+      },
+      {
+        "zh": "移动指针，两只眼睛跟随目标，移出后回正。",
+        "en": "Move the pointer to direct both eyes and leave to recenter."
+      }
+    ],
+    "related": [
+      {
+        "slug": "type-pressure",
+        "reason": {
+          "zh": "沿文字移动，靠近指针的字被压扁。",
+          "en": "Move along the line to compress letters near the pointer."
+        }
+      },
+      {
+        "slug": "light-pad",
+        "reason": {
+          "zh": "在色盘上拖动，横向调色温，纵向调亮度。",
+          "en": "Drag across the pad for warmth and vertically for brightness."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100
+      }
+    },
+    {
+      "id": "relaxed",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 460
+      }
+    }
+  ],
+  "search": [
+    "互动插画",
+    "Interactive illustrations",
+    "引导角色",
+    "Guide characters",
+    "夏夏第四批",
+    "Xiaxia 4",
+    "目光追踪"
+  ],
+  "seo": {
+    "zh": {
+      "title": "目光追踪 动效演示与源码 | FeelCurve",
+      "description": "移动指针，两只眼睛跟随目标，移出后回正。调节追踪半径和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Gaze Tracking Demo and Source Code | FeelCurve",
+      "description": "Move the pointer to direct both eyes and leave to recenter. Adjust tracking radius and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "按各眼中心计算方向，将瞳孔偏移限制在半径内。",
+      "en": "Compute direction from each eye center and cap pupil travel at the radius."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "en": "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "移出后两个瞳孔偏移都回到 0。",
+      "en": "Both offsets return to zero on exit."
+    }
+  }
+}

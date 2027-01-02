@@ -1,0 +1,323 @@
+{
+  "spec": {
+    "slug": "reading-progress-ring",
+    "category": "scroll",
+    "name": {
+      "zh": "滚动进度环",
+      "en": "Reading Progress Ring"
+    },
+    "tagline": {
+      "zh": "滚动时圆环逐渐闭合，中心显示阅读百分比",
+      "en": "Scroll to fill a ring around the reading percentage"
+    },
+    "description": {
+      "zh": "适用于阅读位置和教程进度。从正上方顺时针绘制，圆周长乘以剩余比例得到描边偏移。",
+      "en": "Use this for reading positions and tutorial progress. Draw clockwise from noon and multiply circumference by the remaining fraction for the dash offset."
+    },
+    "tags": [
+      "scroll",
+      "progress",
+      "circle"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "width",
+        "label": {
+          "zh": "环形线宽",
+          "en": "Ring width"
+        },
+        "unit": "px",
+        "min": 2,
+        "max": 10,
+        "step": 1,
+        "default": 6
+      },
+      {
+        "kind": "number",
+        "key": "distance",
+        "label": {
+          "zh": "滚动行程",
+          "en": "Scroll distance"
+        },
+        "unit": "px",
+        "min": 200,
+        "max": 1000,
+        "step": 50,
+        "default": 400
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/ReadingProgressRing.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/ReadingProgressRing.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 ReadingProgressRing，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。从正上方顺时针绘制，圆周长乘以剩余比例得到描边偏移。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export ReadingProgressRing with typed props.",
+            "Use state for interaction and refs for controls. Draw clockwise from noon and multiply circumference by the remaining fraction for the dash offset.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/ReadingProgressRing.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。从正上方顺时针绘制，圆周长乘以剩余比例得到描边偏移。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Draw clockwise from noon and multiply circumference by the remaining fraction for the dash offset.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "reading-progress-ring.js",
+          "reading-progress-ring.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 readingProgressRing(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。从正上方顺时针绘制，圆周长乘以剩余比例得到描边偏移。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export readingProgressRing(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Draw clockwise from noon and multiply circumference by the remaining fraction for the dash offset.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/ReadingProgressRing.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 ReadingProgressRing。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。从正上方顺时针绘制，圆周长乘以剩余比例得到描边偏移。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export ReadingProgressRing. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Draw clockwise from noon and multiply circumference by the remaining fraction for the dash offset.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "滚动时圆环逐渐闭合，中心显示阅读百分比",
+      "en": "Scroll to fill a ring around the reading percentage"
+    },
+    "checklist": {
+      "zh": [
+        "滚动时圆环逐渐闭合，中心显示阅读百分比。",
+        "顶部显示 0%，底部显示 100%，回滚时同步递减。",
+        "环形线宽取两端值（2px – 10px）时，控件都能完成操作。",
+        "用滚动距离除以 distance 得到进度，限制在 0 到 1 之间。",
+        "滚动区可用 Tab 聚焦，方向键能滚动，到达边界时允许页面继续滚动。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Scroll to fill a ring around the reading percentage.",
+        "Show 0% at the top and 100% at the bottom and decrease on reverse.",
+        "The control works at both ends of the ring width range (2px – 10px).",
+        "Divide scroll distance by distance and clamp progress to the range from zero to one.",
+        "Give the scroll region a name and a tab stop. Allow arrow keys to scroll and let the page scroll at either boundary.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "移动端 H5 在线课程或教程页的悬浮进度环，从正上方顺时针绘制，随着滚动显示已经读到的比例，方便学习者在长教程中掌握剩余内容。",
+        "en": "On a mobile H5 course or tutorial page, float a progress ring that draws clockwise from the top and reflects how much has been read, helping learners gauge what remains."
+      },
+      {
+        "zh": "桌面端技术文档或杂志长文的阅读位置指示环，圆环留在标题旁或侧栏，滚到文末时完整走满一圈，适合需要分步阅读的教程。",
+        "en": "Use it as a reading position indicator in desktop technical docs or a long magazine article, placed beside the heading or sidebar and completing a full circle at the end."
+      },
+      {
+        "zh": "微信小程序园艺品牌的植物养护长页，养花人滚动查看浇水与换盆步骤时，悬浮圆环显示已读比例，方便判断还剩多少内容。",
+        "en": "In a gardening brand's long plant care page on WeChat mini program, a floating progress ring shows how much has been read as plant owners scroll through watering and repotting steps."
+      },
+      {
+        "zh": "平板端医院的患者须知长页，家属滑动阅读术后护理说明时，侧栏圆环从顶部顺时针填满，走到文末正好一圈。",
+        "en": "On a hospital's long patient instructions page viewed on a tablet, the sidebar ring fills clockwise from the top as family members scroll through aftercare notes and completes a full circle at the end."
+      },
+      {
+        "zh": "政务大厅触屏的办事流程长页，市民滑动查看所需材料时，圆环显示当前读到的位置，回滚时同步减少。",
+        "en": "On a government service kiosk's long process page, the ring shows how far citizens have read as they scroll through required documents and decreases on reverse scroll."
+      }
+    ],
+    "limit": {
+      "zh": "顶部显示 0%，底部显示 100%，回滚时同步递减。",
+      "en": "Show 0% at the top and 100% at the bottom and decrease on reverse."
+    },
+    "param": "distance",
+    "tip": {
+      "zh": "缩短滚动行程，相同的滚动距离就能推进更多内容。",
+      "en": "Shorten the range to cover more of the scene with each scroll."
+    },
+    "notes": [
+      {
+        "zh": "从正上方顺时针绘制，圆周长乘以剩余比例得到描边偏移。",
+        "en": "Draw clockwise from noon and multiply circumference by the remaining fraction for the dash offset."
+      },
+      {
+        "zh": "使用单独的可聚焦滚动区，保留滚轮和方向键操作。",
+        "en": "Use a focusable region with native wheel and arrow key scrolling."
+      }
+    ],
+    "related": [
+      {
+        "slug": "scroll-path-drawing",
+        "reason": {
+          "zh": "滚动时沿曲线描线，回滚时逐段擦除。",
+          "en": "Scroll to trace the curve and reverse to erase it."
+        }
+      },
+      {
+        "slug": "collapsing-header",
+        "reason": {
+          "zh": "向下滚动时，大标题缩进顶栏，回滚时展开。",
+          "en": "Scroll down to shrink a large heading into the top bar and back up to expand it."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "short",
+      "label": {
+        "zh": "短程",
+        "en": "Short"
+      },
+      "params": {
+        "distance": 200
+      }
+    },
+    {
+      "id": "long",
+      "label": {
+        "zh": "长程",
+        "en": "Long"
+      },
+      "params": {
+        "distance": 800
+      }
+    }
+  ],
+  "search": [
+    "阅读位置",
+    "Reading positions",
+    "教程进度",
+    "Tutorial progress",
+    "滚动"
+  ],
+  "seo": {
+    "zh": {
+      "title": "滚动进度环 动效演示与源码 | FeelCurve",
+      "description": "滚动时圆环逐渐闭合，中心显示阅读百分比。调节环形线宽和滚动行程，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Reading Progress Ring Demo and Source Code | FeelCurve",
+      "description": "Scroll to fill a ring around the reading percentage. Adjust ring width and scroll distance, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "从正上方顺时针绘制，圆周长乘以剩余比例得到描边偏移。",
+      "en": "Draw clockwise from noon and multiply circumference by the remaining fraction for the dash offset."
+    },
+    "behavior": [
+      {
+        "zh": "用滚动距离除以 distance 得到进度，限制在 0 到 1 之间。",
+        "en": "Divide scroll distance by distance and clamp progress to the range from zero to one."
+      },
+      {
+        "zh": "滚动区可用 Tab 聚焦，方向键能滚动，到达边界时允许页面继续滚动。",
+        "en": "Give the scroll region a name and a tab stop. Allow arrow keys to scroll and let the page scroll at either boundary."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "顶部显示 0%，底部显示 100%，回滚时同步递减。",
+      "en": "Show 0% at the top and 100% at the bottom and decrease on reverse."
+    }
+  }
+}

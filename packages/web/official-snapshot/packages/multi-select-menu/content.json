@@ -1,0 +1,325 @@
+{
+  "spec": {
+    "slug": "multi-select-menu",
+    "category": "layout",
+    "name": {
+      "zh": "多选下拉框",
+      "en": "Multi-Select Menu"
+    },
+    "tagline": {
+      "zh": "展开选单，勾选多项让汇总数字更新",
+      "en": "Open the list and check several items to update the count"
+    },
+    "description": {
+      "zh": "适用于筛选条件和收件人分组。用唯一选项集合计算总数，勾选时保持展开。",
+      "en": "Use this for filter options and recipient groups. Count distinct choices and keep the menu open during selection."
+    },
+    "tags": [
+      "layout",
+      "select",
+      "options"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "lift",
+        "label": {
+          "zh": "上浮距离",
+          "en": "Lift"
+        },
+        "unit": "px",
+        "min": 4,
+        "max": 16,
+        "step": 2,
+        "default": 10
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 320
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/MultiSelectMenu.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/MultiSelectMenu.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 MultiSelectMenu，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。用唯一选项集合计算总数，勾选时保持展开。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export MultiSelectMenu with typed props.",
+            "Use state for interaction and refs for controls. Count distinct choices and keep the menu open during selection.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/MultiSelectMenu.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。用唯一选项集合计算总数，勾选时保持展开。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Count distinct choices and keep the menu open during selection.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "multi-select-menu.js",
+          "multi-select-menu.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 multiSelectMenu(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。用唯一选项集合计算总数，勾选时保持展开。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export multiSelectMenu(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Count distinct choices and keep the menu open during selection.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/MultiSelectMenu.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 MultiSelectMenu。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。用唯一选项集合计算总数，勾选时保持展开。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export MultiSelectMenu. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Count distinct choices and keep the menu open during selection.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "展开选单，勾选多项让汇总数字更新",
+      "en": "Open the list and check several items to update the count"
+    },
+    "checklist": {
+      "zh": [
+        "展开选单，勾选多项让汇总数字更新。",
+        "选中 2 项后取消 1 项，收起仍显示 1。",
+        "上浮距离取两端值（4px – 16px）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Open the list and check several items to update the count.",
+        "Check two and uncheck one to keep a count of one when closed.",
+        "The control works at both ends of the lift range (4px – 16px).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端 SaaS 数据报表的筛选条件菜单，勾选多个地区、渠道或产品线时保持菜单展开，顶部总数按唯一选项计算，方便连续调整多维条件。",
+        "en": "In a desktop SaaS report filter, keep the menu open while checking multiple regions, channels, or product lines and count distinct selected options for handling several filters in a row."
+      },
+      {
+        "zh": "移动端 H5 邮件或消息应用的收件人分组选择，勾选多个部门或联系人组时菜单不收起，选中数量实时更新，适合群发通知前确认名单。",
+        "en": "Use it in a mobile H5 mail or messaging recipient picker, keeping the menu open while selecting departments or groups and updating the distinct count before sending a group notice."
+      },
+      {
+        "zh": "桌面端播客制作软件的发布面板，主播勾选多个分发平台时菜单保持展开，顶部按唯一平台数计数，方便一次调整整期节目的分发范围。",
+        "en": "In a desktop podcast app's publishing panel, a host checks several distribution platforms while the menu stays open and the distinct count updates above, making it easy to set an episode's reach."
+      },
+      {
+        "zh": "平板端二手房经纪的房源搜索页，经纪人勾选“带车位、有电梯、南北通透”等条件时菜单不收起，选中总数实时累加，适合带客户看房前缩小范围。",
+        "en": "On a tablet used by a real estate agent, a property search menu stays open while parking, elevator, and south-facing windows are checked, with the count updating before showing homes to a client."
+      },
+      {
+        "zh": "活动搭建小程序的设备清单里，策划勾选多组桁架、桌椅和灯光时下拉菜单保持展开，顶部显示已选组数，适合婚礼前一次配齐物料。",
+        "en": "In an event rental mini program, a planner checks multiple truss, table, and lighting add-ons while the menu stays open and the count of distinct items updates before a wedding order is confirmed."
+      }
+    ],
+    "limit": {
+      "zh": "选中 2 项后取消 1 项，收起仍显示 1。",
+      "en": "Check two and uncheck one to keep a count of one when closed."
+    },
+    "param": "lift",
+    "tip": {
+      "zh": "把上浮距离从 4px 调到 16px，对比两次操作的变化。",
+      "en": "Compare the same action with lift set to 4px and 16px."
+    },
+    "notes": [
+      {
+        "zh": "用唯一选项集合计算总数，勾选时保持展开。",
+        "en": "Count distinct choices and keep the menu open during selection."
+      },
+      {
+        "zh": "展开选单，勾选多项让汇总数字更新。",
+        "en": "Open the list and check several items to update the count."
+      }
+    ],
+    "related": [
+      {
+        "slug": "transfer-list",
+        "reason": {
+          "zh": "选中成员后点箭头，沿弧线移入另一栏。",
+          "en": "Select members and use an arrow to move them along an arc."
+        }
+      },
+      {
+        "slug": "permission-matrix",
+        "reason": {
+          "zh": "点列名批量切换权限，或逐格勾选。",
+          "en": "Toggle a permission column or change one cell at a time."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100
+      }
+    },
+    {
+      "id": "relaxed",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 460
+      }
+    }
+  ],
+  "search": [
+    "筛选条件",
+    "Filter options",
+    "收件人分组",
+    "Recipient groups",
+    "夏夏第四批",
+    "Xiaxia 4",
+    "材质多选下拉框"
+  ],
+  "seo": {
+    "zh": {
+      "title": "多选下拉框 动效演示与源码 | FeelCurve",
+      "description": "展开选单，勾选多项让汇总数字更新。调节上浮距离和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Multi-Select Menu Demo and Source Code | FeelCurve",
+      "description": "Open the list and check several items to update the count. Adjust lift and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "用唯一选项集合计算总数，勾选时保持展开。",
+      "en": "Count distinct choices and keep the menu open during selection."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "en": "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "选中 2 项后取消 1 项，收起仍显示 1。",
+      "en": "Check two and uncheck one to keep a count of one when closed."
+    }
+  }
+}

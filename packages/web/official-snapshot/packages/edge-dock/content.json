@@ -1,0 +1,325 @@
+{
+  "spec": {
+    "slug": "edge-dock",
+    "category": "pointer",
+    "name": {
+      "zh": "靠边悬浮键",
+      "en": "Edge Dock"
+    },
+    "tagline": {
+      "zh": "横拖悬浮键，松手后滑到最近一侧",
+      "en": "Drag sideways and release to dock at the nearer edge"
+    },
+    "description": {
+      "zh": "适用于悬浮导航和地图定位。按按钮中心与舞台中线的相对位置决定停靠边，轻点换边。",
+      "en": "Use this for floating navigation and map shortcuts. Compare the button center with the stage midpoint on release and tap to swap sides."
+    },
+    "tags": [
+      "button",
+      "drag",
+      "dock"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "inset",
+        "label": {
+          "zh": "边缘留白",
+          "en": "Edge inset"
+        },
+        "unit": "px",
+        "min": 6,
+        "max": 30,
+        "step": 2,
+        "default": 12
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 320
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/EdgeDock.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/EdgeDock.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 EdgeDock，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。按按钮中心与舞台中线的相对位置决定停靠边，轻点换边。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export EdgeDock with typed props.",
+            "Use state for interaction and refs for controls. Compare the button center with the stage midpoint on release and tap to swap sides.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/EdgeDock.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。按按钮中心与舞台中线的相对位置决定停靠边，轻点换边。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Compare the button center with the stage midpoint on release and tap to swap sides.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "edge-dock.js",
+          "edge-dock.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 edgeDock(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。按按钮中心与舞台中线的相对位置决定停靠边，轻点换边。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export edgeDock(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Compare the button center with the stage midpoint on release and tap to swap sides.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/EdgeDock.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 EdgeDock。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。按按钮中心与舞台中线的相对位置决定停靠边，轻点换边。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export EdgeDock. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Compare the button center with the stage midpoint on release and tap to swap sides.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "横拖悬浮键，松手后滑到最近一侧",
+      "en": "Drag sideways and release to dock at the nearer edge"
+    },
+    "checklist": {
+      "zh": [
+        "横拖悬浮键，松手后滑到最近一侧。",
+        "拖过中线按 Escape 回到原侧，单击只换边 1 次。",
+        "边缘留白取两端值（6px – 30px）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "用指针捕获跟踪拖动，取消或按 Escape 时复位。按钮保留键盘操作和焦点环。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Drag sideways and release to dock at the nearer edge.",
+        "Escape restores the original side and a click swaps sides once.",
+        "The control works at both ends of the edge inset range (6px – 30px).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Capture the pointer during a drag and reset on cancellation or Escape. Keep the button keyboard accessible with a visible focus ring.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "移动端 H5 地图或景点导览 App 的悬浮定位按钮，手指轻拖后松手自动停靠左边缘或右边缘，轻点可换边，减少遮挡地图内容。",
+        "en": "In a mobile H5 map or attraction guide, a floating locate button docks to the left or right edge after a drag and swaps sides on a tap to keep the map readable."
+      },
+      {
+        "zh": "桌面端室内地图、仓储拣货或大屏导航网页的快捷入口，拖动到边缘后贴边停靠，适合展示平面图中需要避让路线的操作。",
+        "en": "Use it for shortcuts on a desktop indoor map, warehouse picking page, or large navigation display, where dragging docks the button to an edge so it stays clear of routes."
+      },
+      {
+        "zh": "桌面端客服应用的悬浮快捷回复按钮，客服拖动到左边缘或右边缘后自动停靠，轻点即可换边，避免遮住对话内容。",
+        "en": "In a desktop support app, the agent drags the floating quick reply button sideways and releases it to dock at the nearer edge, with a tap swapping sides so chat stays readable."
+      },
+      {
+        "zh": "平板端电子书阅读器的悬浮笔记按钮，读者拖动后松手停靠在较近的一侧，轻点按钮换到另一边，减少遮挡正文。",
+        "en": "In a tablet ebook reader, drag the floating notes button and release to dock at the nearer edge, then tap it to swap sides so the page stays clear."
+      },
+      {
+        "zh": "商场导览触摸屏上的悬浮无障碍入口，工作人员拖动后停靠在屏幕边缘，轻点可换边，方便不同身高的访客操作。",
+        "en": "On a mall directory touchscreen, staff drag the floating accessibility shortcut and release to dock at the nearer edge, with a tap swapping sides for visitors of different heights."
+      }
+    ],
+    "limit": {
+      "zh": "拖过中线按 Escape 回到原侧，单击只换边 1 次。",
+      "en": "Escape restores the original side and a click swaps sides once."
+    },
+    "param": "inset",
+    "tip": {
+      "zh": "把边缘留白从 6px 调到 30px，对比两次操作的变化。",
+      "en": "Compare the same action with edge inset set to 6px and 30px."
+    },
+    "notes": [
+      {
+        "zh": "按按钮中心与舞台中线的相对位置决定停靠边，轻点换边。",
+        "en": "Compare the button center with the stage midpoint on release and tap to swap sides."
+      },
+      {
+        "zh": "横拖悬浮键，松手后滑到最近一侧。",
+        "en": "Drag sideways and release to dock at the nearer edge."
+      }
+    ],
+    "related": [
+      {
+        "slug": "expanding-search",
+        "reason": {
+          "zh": "点图标展开输入框，关闭后收回。",
+          "en": "Expand an icon into a search field and close it again."
+        }
+      },
+      {
+        "slug": "view-flip",
+        "reason": {
+          "zh": "点翻面键，内容在列表和网格之间换位。",
+          "en": "Flip the control to rearrange a list into a grid."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100
+      }
+    },
+    {
+      "id": "relaxed",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 460
+      }
+    }
+  ],
+  "search": [
+    "悬浮导航",
+    "Floating navigation",
+    "地图定位",
+    "Map shortcuts",
+    "夏夏第四批",
+    "Xiaxia 4",
+    "靠边吸附"
+  ],
+  "seo": {
+    "zh": {
+      "title": "靠边悬浮键 动效演示与源码 | FeelCurve",
+      "description": "横拖悬浮键，松手后滑到最近一侧。调节边缘留白和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Edge Dock Demo and Source Code | FeelCurve",
+      "description": "Drag sideways and release to dock at the nearer edge. Adjust edge inset and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "按按钮中心与舞台中线的相对位置决定停靠边，轻点换边。",
+      "en": "Compare the button center with the stage midpoint on release and tap to swap sides."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "用指针捕获跟踪拖动，取消或按 Escape 时复位。按钮保留键盘操作和焦点环。",
+        "en": "Capture the pointer during a drag and reset on cancellation or Escape. Keep the button keyboard accessible with a visible focus ring."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "拖过中线按 Escape 回到原侧，单击只换边 1 次。",
+      "en": "Escape restores the original side and a click swaps sides once."
+    }
+  }
+}

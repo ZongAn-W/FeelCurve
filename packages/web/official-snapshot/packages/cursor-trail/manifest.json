@@ -1,0 +1,10 @@
+{
+  "formatVersion": 2,
+  "slug": "cursor-trail",
+  "version": "1.0.0",
+  "runtime": "react",
+  "entry": "Demo.tsx",
+  "source": "src/components/effects/CursorTrail.tsx",
+  "content": "content.json",
+  "imports": {}
+}

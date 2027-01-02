@@ -1,0 +1,340 @@
+{
+  "spec": {
+    "slug": "gradient-text-sweep",
+    "status": "live",
+    "category": "text",
+    "name": {
+      "zh": "渐变扫光文字",
+      "en": "Gradient Text Sweep"
+    },
+    "tagline": {
+      "zh": "指针经过标题时一条高亮带从左向右扫过，移开后回到初始色",
+      "en": "A highlight band sweeps across the headline on hover and settles back to its base color when the pointer leaves"
+    },
+    "stageHint": {
+      "zh": "把指针移入标题或聚焦标题",
+      "en": "Move the pointer onto the headline or focus it"
+    },
+    "description": {
+      "zh": "用于落地页标题和品牌词。文字使用渐变裁切，高亮带从进入方向推进一次，结束后停在完整基础渐变上，减少动态效果时只保留静态渐变。",
+      "en": "For landing page headlines and brand words. The text is clipped to a gradient, one highlight band advances from the entry side, and it ends on the complete base gradient. Reduced motion keeps the gradient still."
+    },
+    "tags": [
+      "text",
+      "gradient",
+      "shine",
+      "hover"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "sweepMs",
+        "label": {
+          "zh": "扫光时长",
+          "en": "Sweep duration"
+        },
+        "unit": "ms",
+        "min": 500,
+        "max": 1800,
+        "step": 100,
+        "default": 1100
+      },
+      {
+        "kind": "number",
+        "key": "angle",
+        "label": {
+          "zh": "渐变角度",
+          "en": "Gradient angle"
+        },
+        "unit": "°",
+        "min": 0,
+        "max": 45,
+        "step": 1,
+        "default": 18
+      },
+      {
+        "kind": "number",
+        "key": "width",
+        "label": {
+          "zh": "高亮带宽度",
+          "en": "Band width"
+        },
+        "unit": "%",
+        "min": 20,
+        "max": 50,
+        "step": 1,
+        "default": 32
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/GradientTextSweep.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 GradientTextSweep，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。标题可聚焦，使用 Enter 重播扫光，按 Escape 立即回到基础色，正文仍按一个完整词被朗读。扫光中移出且失去焦点时，从当前位置退回左侧起点，不循环播放或闪烁。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export GradientTextSweep with typed props.",
+            "Use state for interaction and refs for controls. Make the headline focusable, replay with Enter, reset to the base color with Escape, and keep it readable as one word. Leaving and losing focus mid-sweep rewinds from the current position to the left edge without looping or flashing.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/GradientTextSweep.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。标题可聚焦，使用 Enter 重播扫光，按 Escape 立即回到基础色，正文仍按一个完整词被朗读。扫光中移出且失去焦点时，从当前位置退回左侧起点，不循环播放或闪烁。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Make the headline focusable, replay with Enter, reset to the base color with Escape, and keep it readable as one word. Leaving and losing focus mid-sweep rewinds from the current position to the left edge without looping or flashing.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "gradient-text-sweep.js",
+          "gradient-text-sweep.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 gradientTextSweep(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。标题可聚焦，使用 Enter 重播扫光，按 Escape 立即回到基础色，正文仍按一个完整词被朗读。扫光中移出且失去焦点时，从当前位置退回左侧起点，不循环播放或闪烁。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export gradientTextSweep(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Make the headline focusable, replay with Enter, reset to the base color with Escape, and keep it readable as one word. Leaving and losing focus mid-sweep rewinds from the current position to the left edge without looping or flashing.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/GradientTextSweep.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 GradientTextSweep。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。标题可聚焦，使用 Enter 重播扫光，按 Escape 立即回到基础色，正文仍按一个完整词被朗读。扫光中移出且失去焦点时，从当前位置退回左侧起点，不循环播放或闪烁。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export GradientTextSweep. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Make the headline focusable, replay with Enter, reset to the base color with Escape, and keep it readable as one word. Leaving and losing focus mid-sweep rewinds from the current position to the left edge without looping or flashing.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/GradientTextSweep.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "把指针移入标题或聚焦标题，高亮带在 sweepMs 内从左侧扫到右侧，结束后文字停在完整基础渐变上。",
+        "扫光中移出且失去焦点时，从当前位置退回左侧起点，不循环播放或闪烁。",
+        "标题可聚焦，使用 Enter 重播扫光，按 Escape 立即回到基础色，正文仍按一个完整词被朗读。",
+        "把 sweepMs 设为 1800ms、width 设为 50%，窄舞台内标题不换行，文字区域不超出舞台，减少动态效果时不移动高亮带。",
+        "把指针移入标题或聚焦标题后快速重复操作，以最后一次输入为准，画面不叠加残影，焦点保持可见。",
+        "开启 prefers-reduced-motion 后跳过多余动画，高亮带在 sweepMs 内从左侧扫到右侧，结束后文字停在完整基础渐变上。",
+        "切换浅色与深色主题并缩到窄屏，主体完整可见，文字按当前语言显示。"
+      ],
+      "en": [
+        "Move the pointer onto the headline or focus it: the band crosses from left to right within sweepMs and the word settles on its full base gradient.",
+        "Leaving and losing focus mid-sweep rewinds from the current position to the left edge without looping or flashing.",
+        "Make the headline focusable, replay with Enter, reset to the base color with Escape, and keep it readable as one word.",
+        "At 1800ms and 50% width, the headline stays on one line inside the compact stage, and reduced motion keeps the band still.",
+        "Repeat the action quickly after move the pointer onto the headline or focus it. The latest input wins, no artifacts stack up, and focus stays visible.",
+        "With prefers-reduced-motion, skip extra animation and the band crosses from left to right within sweepMs and the word settles on its full base gradient.",
+        "The subject stays visible in light and dark themes on a narrow screen, with text in the active language."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端 SaaS 落地页或 AI 产品官网的首屏主标题，鼠标悬停时一道高亮沿品牌词扫过，结束后停在完整的基础渐变上。",
+        "en": "On a desktop SaaS or AI product hero headline, sweep one highlight across the brand word on hover and end on the complete base gradient."
+      },
+      {
+        "zh": "移动端 H5 新品发布或音乐节活动海报页的品牌词，进入视口时扫光一次，减少动态效果时只保留静态渐变，不干扰阅读。",
+        "en": "Use it for a brand word on a mobile H5 launch or music festival poster, sweeping once on entry and keeping a still gradient for reduced motion."
+      },
+      {
+        "zh": "桌面端演示文稿应用的模板封面，鼠标移过活动短语时一道高亮从左向右扫过，结束后停在完整的基础渐变上。",
+        "en": "In a desktop presentation app's template cover, sweep a highlight across the campaign phrase on hover and settle on the full base gradient."
+      },
+      {
+        "zh": "嵌入在合作伙伴门户里的联名活动页眉，鼠标悬停时高亮带扫过品牌词一次，结束后停在完整的基础渐变上。",
+        "en": "On a co-branded header embedded in a partner portal, sweep one highlight across the brand word on hover and end on the complete base gradient."
+      },
+      {
+        "zh": "平板外接触控板的电子杂志封面，指针划过刊名时扫光一次，减少动态效果时只保留静态渐变，不干扰阅读。",
+        "en": "On a tablet magazine reader with a trackpad, sweep the highlight across the cover title when the pointer enters and keep a still gradient for reduced motion."
+      }
+    ],
+    "limit": {
+      "zh": "示例使用单行拉丁词，中文等宽变化需要调整字号。",
+      "en": "The demo uses one Latin word. Chinese copy with different widths needs a different font size."
+    },
+    "param": "sweepMs",
+    "tip": {
+      "zh": "拖动扫光时长滑块，从最小值调到最大值，检查高亮带在 sweepMs 内从左侧扫到右侧，结束后文字停在完整基础渐变上。",
+      "en": "Move the Sweep duration slider from minimum to maximum and check that the band crosses from left to right within sweepMs and the word settles on its full base gradient."
+    },
+    "notes": [
+      {
+        "zh": "单行标题居中，字号约 44px、字重 700，使用 background-clip:text，高亮带宽度占文字宽度 width，从左向右移动一次，渐变角度由 angle 决定。",
+        "en": "Center one 44px line at weight 700 with background-clip:text. Let the highlight band span width percent of the word, move once from left to right, and use angle for the gradient direction."
+      },
+      {
+        "zh": "落地页主标题需要悬停时的金属光泽",
+        "en": "a landing page headline should catch a metallic sheen on hover"
+      },
+      {
+        "zh": "示例使用单行拉丁词，中文等宽变化需要调整字号。",
+        "en": "The demo uses one Latin word. Chinese copy with different widths needs a different font size."
+      }
+    ],
+    "related": [
+      {
+        "slug": "typewriter-dialog",
+        "reason": {
+          "zh": "打字机对话提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Typewriter Dialog offers another pacing and hands-on feedback pattern to compare next."
+        }
+      },
+      {
+        "slug": "split-flap-board",
+        "reason": {
+          "zh": "翻页字牌提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Split-Flap Board offers another pacing and hands-on feedback pattern to compare next."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "tight",
+      "label": {
+        "zh": "紧凑",
+        "en": "Tight"
+      },
+      "params": {
+        "sweepMs": 500
+      }
+    },
+    {
+      "id": "loose",
+      "label": {
+        "zh": "舒展",
+        "en": "Loose"
+      },
+      "params": {
+        "sweepMs": 1800
+      }
+    }
+  ],
+  "search": [
+    "渐变扫光文字",
+    "Gradient Text Sweep",
+    "text",
+    "gradient"
+  ],
+  "seo": {
+    "zh": {
+      "title": "渐变扫光文字 动效演示与源码 | FeelCurve",
+      "description": "指针经过标题时一条高亮带从左向右扫过，移开后回到初始色。调节扫光时长和渐变角度，查看可交互演示、组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Gradient Text Sweep Demo and Source Code | FeelCurve",
+      "description": "A highlight band sweeps across the headline on hover and settles back to its base color when the pointer leaves. Adjust sweep duration and gradient angle, then inspect the live demo, source code, and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "单行标题居中，字号约 44px、字重 700，使用 background-clip:text，高亮带宽度占文字宽度 width，从左向右移动一次，渐变角度由 angle 决定。",
+      "en": "Center one 44px line at weight 700 with background-clip:text. Let the highlight band span width percent of the word, move once from left to right, and use angle for the gradient direction."
+    },
+    "behavior": [
+      {
+        "zh": "扫光中移出且失去焦点时，从当前位置退回左侧起点，不循环播放或闪烁。",
+        "en": "Leaving and losing focus mid-sweep rewinds from the current position to the left edge without looping or flashing."
+      },
+      {
+        "zh": "标题可聚焦，使用 Enter 重播扫光，按 Escape 立即回到基础色，正文仍按一个完整词被朗读。",
+        "en": "Make the headline focusable, replay with Enter, reset to the base color with Escape, and keep it readable as one word."
+      },
+      {
+        "zh": "根据上面的参数设置缓动时长与位移幅度。开启减少动态效果时跳过动画，直接显示结果。",
+        "en": "Use the parameters above for timing and travel. Skip motion for reduced motion and show the result immediately."
+      }
+    ],
+    "avoid": {
+      "zh": "示例不在扫光时改变文字内容或字体加载，也不用额外的伪元素覆盖可读文本。示例使用单行拉丁词，中文等宽变化需要调整字号。",
+      "en": "The demo changes no copy or font loading during the sweep and adds no pseudo-element over the readable text. The demo uses one Latin word. Chinese copy with different widths needs a different font size."
+    }
+  }
+}

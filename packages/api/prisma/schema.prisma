@@ -418,6 +418,9 @@ model CatalogItem {
   number       Int      @id @default(autoincrement())
   slug         String   @unique
   builtin      Boolean  @default(false)
+  // "official" is reserved for rows created by the official catalog seed.
+  // Uploaded code never changes this field.
+  origin       String   @default("user")
   status       String   @default("draft")
   revision     Int      @default(1)
   published    String?
@@ -447,7 +450,16 @@ model CatalogPackage {
   slug      String
   digest    String
   actor     String
+  origin    String @default("user")
+  runtimeVersion String @default("legacy-1")
+  jsDigest  String?
+  cssDigest String?
+  jsBytes   Int?
+  cssBytes  Int?
+  coverDigest String?
+  coverStatus String @default("none")
   createdAt DateTime @default(now())
+  @@index([slug, createdAt])
 }
 
 model CatalogLayout {

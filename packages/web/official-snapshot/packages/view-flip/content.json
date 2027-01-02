@@ -1,0 +1,325 @@
+{
+  "spec": {
+    "slug": "view-flip",
+    "category": "pointer",
+    "name": {
+      "zh": "视图翻面键",
+      "en": "View Flip"
+    },
+    "tagline": {
+      "zh": "点翻面键，内容在列表和网格之间换位",
+      "en": "Flip the control to rearrange a list into a grid"
+    },
+    "description": {
+      "zh": "适用于图库浏览和列表布局。翻面半圈，同时按两种坐标排列四个缩略图。",
+      "en": "Use this for gallery browsing and list layouts. Rotate a half turn and move four thumbnails between two sets of coordinates."
+    },
+    "tags": [
+      "button",
+      "view",
+      "switch"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "radius",
+        "label": {
+          "zh": "圆角半径",
+          "en": "Corner radius"
+        },
+        "unit": "px",
+        "min": 2,
+        "max": 14,
+        "step": 2,
+        "default": 8
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 320
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/ViewFlip.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/ViewFlip.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 ViewFlip，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。翻面半圈，同时按两种坐标排列四个缩略图。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export ViewFlip with typed props.",
+            "Use state for interaction and refs for controls. Rotate a half turn and move four thumbnails between two sets of coordinates.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/ViewFlip.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。翻面半圈，同时按两种坐标排列四个缩略图。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Rotate a half turn and move four thumbnails between two sets of coordinates.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "view-flip.js",
+          "view-flip.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 viewFlip(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。翻面半圈，同时按两种坐标排列四个缩略图。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export viewFlip(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Rotate a half turn and move four thumbnails between two sets of coordinates.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/ViewFlip.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 ViewFlip。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。翻面半圈，同时按两种坐标排列四个缩略图。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export ViewFlip. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Rotate a half turn and move four thumbnails between two sets of coordinates.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "点翻面键，内容在列表和网格之间换位",
+      "en": "Flip the control to rearrange a list into a grid"
+    },
+    "checklist": {
+      "zh": [
+        "点翻面键，内容在列表和网格之间换位。",
+        "连切 2 次，四张图回到原位置。",
+        "圆角半径取两端值（2px – 14px）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Flip the control to rearrange a list into a grid.",
+        "Two switches restore all four positions.",
+        "The control works at both ends of the corner radius range (2px – 14px).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "移动端 H5 相册或笔记 App 的图库视图切换，点按后四个缩略图随翻面从网格重排为列表，适合在手机上快速切换浏览密度。",
+        "en": "Use it in a mobile H5 gallery or notes app, where a tap flips four thumbnails from a grid to a list so people can change browsing density on a small screen."
+      },
+      {
+        "zh": "桌面端设计素材管理器或电商后台的商品视图切换，点击翻面按钮在画廊网格和列表布局之间转换，方便比较图片与信息密度。",
+        "en": "Use it in a desktop asset manager or e-commerce admin to flip between gallery grid and list layouts, making it easy to compare image previews and information density."
+      },
+      {
+        "zh": "平板端票据扫描应用的报销单列表，点按翻面按钮后在缩略图网格与明细列表之间切换，方便核对每张发票的金额和日期。",
+        "en": "In a tablet receipt scanning app, tap the flip control to switch between a thumbnail grid and a detail list so users can check each invoice amount and date."
+      },
+      {
+        "zh": "桌面端邮件客户端的附件面板，点击视图切换按钮让四个附件缩略图随翻面从网格变成列表，便于比较文件名与大小。",
+        "en": "In a desktop email client attachment panel, clicking the view flip rearranges four attachment thumbnails from grid to list so filenames and sizes are easier to compare."
+      },
+      {
+        "zh": "二手书交易小程序的书籍浏览页，点按视图切换后书籍缩略图在网格和列表之间翻面重排，方便按品相筛选。",
+        "en": "In a used book mini program, tapping the view flip rearranges book thumbnails from grid to list so buyers can sort through condition notes."
+      }
+    ],
+    "limit": {
+      "zh": "连切 2 次，四张图回到原位置。",
+      "en": "Two switches restore all four positions."
+    },
+    "param": "radius",
+    "tip": {
+      "zh": "把圆角半径从 2px 调到 14px，对比两次操作的变化。",
+      "en": "Compare the same action with corner radius set to 2px and 14px."
+    },
+    "notes": [
+      {
+        "zh": "翻面半圈，同时按两种坐标排列四个缩略图。",
+        "en": "Rotate a half turn and move four thumbnails between two sets of coordinates."
+      },
+      {
+        "zh": "点翻面键，内容在列表和网格之间换位。",
+        "en": "Flip the control to rearrange a list into a grid."
+      }
+    ],
+    "related": [
+      {
+        "slug": "edge-dock",
+        "reason": {
+          "zh": "横拖悬浮键，松手后滑到最近一侧。",
+          "en": "Drag sideways and release to dock at the nearer edge."
+        }
+      },
+      {
+        "slug": "gallery-lightbox",
+        "reason": {
+          "zh": "点缩略图打开灯箱，切换照片后再点图放大。",
+          "en": "Open a thumbnail, browse the gallery, and tap to zoom."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100
+      }
+    },
+    {
+      "id": "relaxed",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 460
+      }
+    }
+  ],
+  "search": [
+    "图库浏览",
+    "Gallery browsing",
+    "列表布局",
+    "List layouts",
+    "夏夏第四批",
+    "Xiaxia 4",
+    "翻面切换"
+  ],
+  "seo": {
+    "zh": {
+      "title": "视图翻面键 动效演示与源码 | FeelCurve",
+      "description": "点翻面键，内容在列表和网格之间换位。调节圆角半径和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "View Flip Demo and Source Code | FeelCurve",
+      "description": "Flip the control to rearrange a list into a grid. Adjust corner radius and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "翻面半圈，同时按两种坐标排列四个缩略图。",
+      "en": "Rotate a half turn and move four thumbnails between two sets of coordinates."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "en": "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "连切 2 次，四张图回到原位置。",
+      "en": "Two switches restore all four positions."
+    }
+  }
+}

@@ -80,7 +80,9 @@ async function install(db, input, dir, apply = false) {
     async (tx) => {
       for (const { row, digest, data } of changes) {
         const { slug, revision } = row;
-        const pkg = await tx.catalogPackage.create({ data: { actor, slug, digest } });
+        const pkg = await tx.catalogPackage.create({
+          data: { actor, slug, digest, origin: "official", runtimeVersion: "legacy-1" },
+        });
         const published = JSON.stringify({ ...data, packageId: pkg.id });
         const changed = await tx.catalogItem.updateMany({
           where: { slug, revision, status: "live", custom: false, draft: null },

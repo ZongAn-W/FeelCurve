@@ -1,0 +1,340 @@
+{
+  "spec": {
+    "slug": "fly-to-cart",
+    "status": "live",
+    "category": "pointer",
+    "name": {
+      "zh": "购物车飞入",
+      "en": "Fly to Cart"
+    },
+    "tagline": {
+      "zh": "点按商品卡片，小缩略图沿弧线飞进右下角购物车",
+      "en": "Press a product card to send a thumbnail along an arc into the cart at lower right"
+    },
+    "stageHint": {
+      "zh": "点按商品卡上的加入购物车",
+      "en": "Press add to cart on the product card"
+    },
+    "description": {
+      "zh": "用于商品列表的加购反馈。临时图层从卡片位置出发，沿抬高的弧线缩小飞向购物车，落点后计数加一并移除图层。",
+      "en": "For add-to-cart feedback in product lists. A temporary layer leaves the card, arcs upward while shrinking into the cart, then increments the count and unmounts."
+    },
+    "tags": [
+      "cart",
+      "motion",
+      "commerce",
+      "layout"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "flyMs",
+        "label": {
+          "zh": "飞行时长",
+          "en": "Flight duration"
+        },
+        "unit": "ms",
+        "min": 400,
+        "max": 1200,
+        "step": 20,
+        "default": 700
+      },
+      {
+        "kind": "number",
+        "key": "lift",
+        "label": {
+          "zh": "弧线高度",
+          "en": "Arc height"
+        },
+        "unit": "px",
+        "min": 30,
+        "max": 110,
+        "step": 5,
+        "default": 70
+      },
+      {
+        "kind": "number",
+        "key": "itemSize",
+        "label": {
+          "zh": "缩略图尺寸",
+          "en": "Thumbnail size"
+        },
+        "unit": "px",
+        "min": 8,
+        "max": 20,
+        "step": 2,
+        "default": 12
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/FlyToCart.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 FlyToCart，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。按钮可用 Enter 和空格加购，计数变化通过 aria-live 播报。点按时若购物车不在视口内，跳过飞行动画但仍只增加一次计数。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export FlyToCart with typed props.",
+            "Use state for interaction and refs for controls. Buttons add to cart with Enter and Space, and aria-live announces the count change. If the cart is outside the viewport, skip the flight and still increment the count once.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/FlyToCart.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。按钮可用 Enter 和空格加购，计数变化通过 aria-live 播报。点按时若购物车不在视口内，跳过飞行动画但仍只增加一次计数。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Buttons add to cart with Enter and Space, and aria-live announces the count change. If the cart is outside the viewport, skip the flight and still increment the count once.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "fly-to-cart.js",
+          "fly-to-cart.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 flyToCart(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。按钮可用 Enter 和空格加购，计数变化通过 aria-live 播报。点按时若购物车不在视口内，跳过飞行动画但仍只增加一次计数。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export flyToCart(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Buttons add to cart with Enter and Space, and aria-live announces the count change. If the cart is outside the viewport, skip the flight and still increment the count once.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/FlyToCart.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 FlyToCart。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。按钮可用 Enter 和空格加购，计数变化通过 aria-live 播报。点按时若购物车不在视口内，跳过飞行动画但仍只增加一次计数。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export FlyToCart. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Buttons add to cart with Enter and Space, and aria-live announces the count change. If the cart is outside the viewport, skip the flight and still increment the count once.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/FlyToCart.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "点按商品卡上的加入购物车，缩略图沿向上弧线飞入购物车，到达后计数加一并移除临时节点。",
+        "点按时若购物车不在视口内，跳过飞行动画但仍只增加一次计数。",
+        "按钮可用 Enter 和空格加购，计数变化通过 aria-live 播报。",
+        "把 flyMs 设为 400ms 连续点按三次，三个临时缩略图不重叠残留且计数为三。",
+        "点按商品卡上的加入购物车后快速重复操作，以最后一次输入为准，画面不叠加残影，焦点保持可见。",
+        "开启 prefers-reduced-motion 后跳过多余动画，缩略图沿向上弧线飞入购物车，到达后计数加一并移除临时节点。",
+        "切换浅色与深色主题并缩到窄屏，主体完整可见，文字按当前语言显示。"
+      ],
+      "en": [
+        "Press add to cart on the product card: a thumbnail arcs upward into the cart, increments the count on arrival, and removes its temporary node.",
+        "If the cart is outside the viewport, skip the flight and still increment the count once.",
+        "Buttons add to cart with Enter and Space, and aria-live announces the count change.",
+        "At a 400ms flight, three rapid presses leave no stray thumbnails and produce a count of three.",
+        "Repeat the action quickly after press add to cart on the product card. The latest input wins, no artifacts stack up, and focus stays visible.",
+        "With prefers-reduced-motion, skip extra animation and a thumbnail arcs upward into the cart, increments the count on arrival, and removes its temporary node.",
+        "The subject stays visible in light and dark themes on a narrow screen, with text in the active language."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "移动端 H5 电商或外卖 App 的商品列表，点按加购后商品缩略图沿弧线飞向固定在页面角落的购物车图标，落点后计数加一。",
+        "en": "In a mobile H5 shop or food delivery list, tap add to cart and send a shrinking thumbnail along an arc to the cart icon in the corner, incrementing the count on arrival."
+      },
+      {
+        "zh": "桌面端文具、生鲜或礼品商城的产品卡片列表，购物车入口固定在页面右侧时，飞入动画能明确告诉用户商品去了哪里，适合一次加购多件商品。",
+        "en": "On a desktop stationery, grocery, or gift store product grid with a fixed cart entry, the flight animation shows where an item went, especially when adding several products in a row."
+      },
+      {
+        "zh": "平板端酒店客房点餐页上，客人点按加购后菜品缩略图沿弧线飞向右下角固定的购物车图标，落点后数量加一，方便一次点齐早餐。",
+        "en": "On a tablet hotel room service menu, tapping add sends a dish thumbnail along an arc into the cart icon at the lower right, incrementing the count as guests order breakfast."
+      },
+      {
+        "zh": "面包店预订小程序的商品列表里，顾客点按加购时面包缩略图飞向页面右下角的购物车，落点后数量更新，帮助确认选好的面包已加入。",
+        "en": "In a bakery preorder mini program product list, a bread thumbnail flies from the card to the cart at the lower right on tap and the count updates on arrival."
+      },
+      {
+        "zh": "影院自助点餐机的触控屏上，观众加购爆米花套餐时商品图沿弧线飞入右下角购物车，计数加一，让排队点单的过程更直观。",
+        "en": "On a cinema concession kiosk touchscreen, adding a popcorn combo sends its photo along an arc into the cart at the lower right and bumps the count so the order feels tangible."
+      }
+    ],
+    "limit": {
+      "zh": "示例只演示单个商品和本地计数，不实现结算。",
+      "en": "The demo covers one product and a local count without checkout."
+    },
+    "param": "flyMs",
+    "tip": {
+      "zh": "拖动飞行时长滑块，从最小值调到最大值，检查缩略图沿向上弧线飞入购物车，到达后计数加一并移除临时节点。",
+      "en": "Move the Flight duration slider from minimum to maximum and check that a thumbnail arcs upward into the cart, increments the count on arrival, and removes its temporary node."
+    },
+    "notes": [
+      {
+        "zh": "商品卡位于舞台左侧，购物车位于右下角，飞行起点取卡片中心，终点取购物车图标中心，缩略图从 itemSize 缩到 40%。",
+        "en": "Place the product card on the left and the cart at lower right. Fly from the card center to the cart icon center, scaling the thumbnail from itemSize to 40%."
+      },
+      {
+        "zh": "商品列表要把加购结果指向购物车",
+        "en": "a product list should point add-to-cart feedback at the cart"
+      },
+      {
+        "zh": "示例只演示单个商品和本地计数，不实现结算。",
+        "en": "The demo covers one product and a local count without checkout."
+      }
+    ],
+    "related": [
+      {
+        "slug": "gooey-menu",
+        "reason": {
+          "zh": "液态融合菜单提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Gooey Menu offers another pacing and hands-on feedback pattern to compare next."
+        }
+      },
+      {
+        "slug": "moving-border-button",
+        "reason": {
+          "zh": "流光边框按钮提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Moving Border Button offers another pacing and hands-on feedback pattern to compare next."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "tight",
+      "label": {
+        "zh": "紧凑",
+        "en": "Tight"
+      },
+      "params": {
+        "flyMs": 400
+      }
+    },
+    {
+      "id": "loose",
+      "label": {
+        "zh": "舒展",
+        "en": "Loose"
+      },
+      "params": {
+        "flyMs": 1200
+      }
+    }
+  ],
+  "search": [
+    "购物车飞入",
+    "Fly to Cart",
+    "cart",
+    "motion"
+  ],
+  "seo": {
+    "zh": {
+      "title": "购物车飞入 动效演示与源码 | FeelCurve",
+      "description": "点按商品卡片，小缩略图沿弧线飞进右下角购物车。调节飞行时长和弧线高度，查看可交互演示、组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Fly to Cart Demo and Source Code | FeelCurve",
+      "description": "Press a product card to send a thumbnail along an arc into the cart at lower right. Adjust flight duration and arc height, then inspect the live demo, source code, and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "商品卡位于舞台左侧，购物车位于右下角，飞行起点取卡片中心，终点取购物车图标中心，缩略图从 itemSize 缩到 40%。",
+      "en": "Place the product card on the left and the cart at lower right. Fly from the card center to the cart icon center, scaling the thumbnail from itemSize to 40%."
+    },
+    "behavior": [
+      {
+        "zh": "点按时若购物车不在视口内，跳过飞行动画但仍只增加一次计数。",
+        "en": "If the cart is outside the viewport, skip the flight and still increment the count once."
+      },
+      {
+        "zh": "按钮可用 Enter 和空格加购，计数变化通过 aria-live 播报。",
+        "en": "Buttons add to cart with Enter and Space, and aria-live announces the count change."
+      },
+      {
+        "zh": "根据上面的参数设置缓动时长与位移幅度。开启减少动态效果时跳过动画，直接显示结果。",
+        "en": "Use the parameters above for timing and travel. Skip motion for reduced motion and show the result immediately."
+      }
+    ],
+    "avoid": {
+      "zh": "示例不固定页面坐标，也用真实元素边界计算起终点。示例只演示单个商品和本地计数，不实现结算。",
+      "en": "The demo uses live element bounds instead of hardcoded page coordinates. The demo covers one product and a local count without checkout."
+    }
+  }
+}

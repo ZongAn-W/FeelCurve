@@ -1,0 +1,325 @@
+{
+  "spec": {
+    "slug": "sunrise-clock",
+    "category": "pointer",
+    "name": {
+      "zh": "日出时钟",
+      "en": "Sunrise Clock"
+    },
+    "tagline": {
+      "zh": "向上拖动升起太阳，让时钟走到正午",
+      "en": "Drag upward to raise the sun and advance to noon"
+    },
+    "description": {
+      "zh": "适用于日照预览和清晨闹钟。把向上位移映射到 6 至 12 时，同时降低天空暗度。",
+      "en": "Use this for sunlight previews and morning alarms. Map upward travel to hours 6 through 12 and brighten the sky."
+    },
+    "tags": [
+      "button",
+      "sky",
+      "time"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "travel",
+        "label": {
+          "zh": "移动距离",
+          "en": "Travel"
+        },
+        "unit": "px",
+        "min": 6,
+        "max": 30,
+        "step": 2,
+        "default": 16
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 320
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/SunriseClock.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/SunriseClock.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 SunriseClock，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。从 07:00 开始，每向上移动 travel 像素前进一小时，范围 06:00 至 12:00。太阳沿弧线连续移动，云层、天色和水面倒影同步变化。松手吸附到最近整点，取消时恢复原时间。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export SunriseClock with typed props.",
+            "Use state for interaction and refs for controls. Start at 07:00. Advance an hour per travel pixels upward and clamp to 06:00–12:00. Move the sun along an arc and sync the clouds, sky, and reflection. Snap to the nearest hour on release and restore the previous time on cancellation.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/SunriseClock.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。从 07:00 开始，每向上移动 travel 像素前进一小时，范围 06:00 至 12:00。太阳沿弧线连续移动，云层、天色和水面倒影同步变化。松手吸附到最近整点，取消时恢复原时间。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Start at 07:00. Advance an hour per travel pixels upward and clamp to 06:00–12:00. Move the sun along an arc and sync the clouds, sky, and reflection. Snap to the nearest hour on release and restore the previous time on cancellation.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "sunrise-clock.js",
+          "sunrise-clock.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 sunriseClock(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。从 07:00 开始，每向上移动 travel 像素前进一小时，范围 06:00 至 12:00。太阳沿弧线连续移动，云层、天色和水面倒影同步变化。松手吸附到最近整点，取消时恢复原时间。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export sunriseClock(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Start at 07:00. Advance an hour per travel pixels upward and clamp to 06:00–12:00. Move the sun along an arc and sync the clouds, sky, and reflection. Snap to the nearest hour on release and restore the previous time on cancellation.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/SunriseClock.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 SunriseClock。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。从 07:00 开始，每向上移动 travel 像素前进一小时，范围 06:00 至 12:00。太阳沿弧线连续移动，云层、天色和水面倒影同步变化。松手吸附到最近整点，取消时恢复原时间。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export SunriseClock. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Start at 07:00. Advance an hour per travel pixels upward and clamp to 06:00–12:00. Move the sun along an arc and sync the clouds, sky, and reflection. Snap to the nearest hour on release and restore the previous time on cancellation.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "向上拖动升起太阳，让时钟走到正午",
+      "en": "Drag upward to raise the sun and advance to noon"
+    },
+    "checklist": {
+      "zh": [
+        "向上拖动升起太阳，让时钟走到正午。",
+        "到达 12 点后继续向上不再增加。",
+        "移动距离取两端值（6px – 30px）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "用指针捕获跟踪拖动，取消或按 Escape 时复位。按钮保留键盘操作和焦点环。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Drag upward to raise the sun and advance to noon.",
+        "Dragging higher after noon keeps the time at 12.",
+        "The control works at both ends of the travel range (6px – 30px).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Capture the pointer during a drag and reset on cancellation or Escape. Keep the button keyboard accessible with a visible focus ring.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "移动端 H5 闹钟或睡眠 App 的清晨唤醒预览，手指向上拖动太阳从地平线升起，时间从 6 时走到 12 时，天空也逐渐变亮。",
+        "en": "In a mobile H5 alarm or sleep app, drag the sun upward to preview a wake-up light while the time moves from 6 to 12 and the sky brightens."
+      },
+      {
+        "zh": "桌面端天气网站或智能家居日程面板的日照预览，用鼠标调整日出后的时段，适合展示窗帘、灯光和温度随清晨推进的联动。",
+        "en": "Use it on a desktop weather site or smart home schedule panel to preview daylight hours, such as curtains, lights, and temperature changing through the morning."
+      },
+      {
+        "zh": "平板端智能家居墙面板的卧室日程，用户向上拖动太阳预览 6 时到 12 时的日光变化，天空逐渐变亮，用来安排日出唤醒灯。",
+        "en": "On a tablet smart home wall panel, drag the sun upward to preview sunrise from 6 to 12 while the sky brightens, planning a wake-up light schedule."
+      },
+      {
+        "zh": "桌面端智能窗帘控制应用的清晨预览，鼠标向上拖动太阳查看不同时段的进光变化，方便设置工作日自动开帘时间。",
+        "en": "In a desktop smart curtain app, drag the sun upward to preview morning light through the hours and set an automatic weekday curtain opening."
+      },
+      {
+        "zh": "露营天气小程序的日出预览，用户向上拖动太阳查看从 6 时到 12 时的光线变化，为看日出安排起床时间。",
+        "en": "In a camping weather mini program, drag the sun upward to preview light from 6 to 12 and pick a wake-up time for watching the sunrise."
+      }
+    ],
+    "limit": {
+      "zh": "到达 12 点后继续向上不再增加。",
+      "en": "Dragging higher after noon keeps the time at 12."
+    },
+    "param": "travel",
+    "tip": {
+      "zh": "把移动距离从 6px 调到 30px，对比两次操作的变化。",
+      "en": "Compare the same action with travel set to 6px and 30px."
+    },
+    "notes": [
+      {
+        "zh": "把向上位移映射到 6 至 12 时，同时降低天空暗度。",
+        "en": "Map upward travel to hours 6 through 12 and brighten the sky."
+      },
+      {
+        "zh": "向上拖动升起太阳，让时钟走到正午。",
+        "en": "Drag upward to raise the sun and advance to noon."
+      }
+    ],
+    "related": [
+      {
+        "slug": "light-pad",
+        "reason": {
+          "zh": "在色盘上拖动，横向调色温，纵向调亮度。",
+          "en": "Drag across the pad for warmth and vertically for brightness."
+        }
+      },
+      {
+        "slug": "time-adjuster",
+        "reason": {
+          "zh": "点按箭头，时分数字分别滚动。",
+          "en": "Tap an arrow to roll hours or minutes independently."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100
+      }
+    },
+    {
+      "id": "relaxed",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 460
+      }
+    }
+  ],
+  "search": [
+    "日照预览",
+    "Sunlight previews",
+    "清晨闹钟",
+    "Morning alarms",
+    "夏夏第四批",
+    "Xiaxia 4",
+    "日出时钟"
+  ],
+  "seo": {
+    "zh": {
+      "title": "日出时钟 动效演示与源码 | FeelCurve",
+      "description": "向上拖动升起太阳，让时钟走到正午。调节移动距离和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Sunrise Clock Demo and Source Code | FeelCurve",
+      "description": "Drag upward to raise the sun and advance to noon. Adjust travel and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "从 07:00 开始，每向上移动 travel 像素前进一小时，范围 06:00 至 12:00。太阳沿弧线连续移动，云层、天色和水面倒影同步变化。松手吸附到最近整点，取消时恢复原时间。",
+      "en": "Start at 07:00. Advance an hour per travel pixels upward and clamp to 06:00–12:00. Move the sun along an arc and sync the clouds, sky, and reflection. Snap to the nearest hour on release and restore the previous time on cancellation."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "用指针捕获跟踪拖动，取消或按 Escape 时复位。按钮保留键盘操作和焦点环。",
+        "en": "Capture the pointer during a drag and reset on cancellation or Escape. Keep the button keyboard accessible with a visible focus ring."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "到达 12 点后继续向上不再增加。",
+      "en": "Dragging higher after noon keeps the time at 12."
+    }
+  }
+}

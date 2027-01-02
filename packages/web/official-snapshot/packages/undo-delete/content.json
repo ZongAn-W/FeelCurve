@@ -1,0 +1,322 @@
+{
+  "spec": {
+    "slug": "undo-delete",
+    "category": "layout",
+    "name": {
+      "zh": "可撤销删除",
+      "en": "Undo Delete"
+    },
+    "tagline": {
+      "zh": "删除时条目滑出收起，点按撤销后在原位恢复",
+      "en": "Delete to slide out a row and collapse it, then undo to restore it in place"
+    },
+    "description": {
+      "zh": "适用于草稿清理和文件移除。条目向左滑出 travel 像素并收起行高，保留原索引和内容。",
+      "en": "Use this for note cleanup and file removal. Slide left by travel pixels and collapse the row while retaining its index and content."
+    },
+    "tags": [
+      "list",
+      "undo",
+      "restore"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "travel",
+        "label": {
+          "zh": "滑出距离",
+          "en": "Exit distance"
+        },
+        "unit": "px",
+        "min": 12,
+        "max": 72,
+        "step": 6,
+        "default": 36
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 320
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/UndoDelete.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/UndoDelete.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 UndoDelete，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。条目向左滑出 travel 像素并收起行高，保留原索引和内容。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export UndoDelete with typed props.",
+            "Use state for interaction and refs for controls. Slide left by travel pixels and collapse the row while retaining its index and content.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/UndoDelete.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。条目向左滑出 travel 像素并收起行高，保留原索引和内容。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Slide left by travel pixels and collapse the row while retaining its index and content.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "undo-delete.js",
+          "undo-delete.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 undoDelete(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。条目向左滑出 travel 像素并收起行高，保留原索引和内容。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export undoDelete(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Slide left by travel pixels and collapse the row while retaining its index and content.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/UndoDelete.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 UndoDelete。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。条目向左滑出 travel 像素并收起行高，保留原索引和内容。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export UndoDelete. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Slide left by travel pixels and collapse the row while retaining its index and content.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "删除时条目滑出收起，点按撤销后在原位恢复",
+      "en": "Delete to slide out a row and collapse it, then undo to restore it in place"
+    },
+    "checklist": {
+      "zh": [
+        "删除时条目滑出收起，点按撤销后在原位恢复。",
+        "仅修改演示列表，撤销不会插入重复条目。",
+        "滑出距离取两端值（12px – 72px）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Delete to slide out a row and collapse it, then undo to restore it in place.",
+        "Change only the demo list and never duplicate the restored row.",
+        "The control works at both ends of the exit distance range (12px – 72px).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端笔记应用或文件管理器的草稿删除，条目向左滑出并收起行高，同时保留原索引与内容，用户点撤销就能放回原位置，适合误删恢复。",
+        "en": "In a desktop notes app or file manager, delete a draft by sliding the row left and collapsing its height while retaining index and content so undo can restore it in place."
+      },
+      {
+        "zh": "移动端 H5 待办清单或记账条目移除，点按删除后项目滑出并收起，随后可在撤销提示中恢复，适合手指操作时避免误删重要事项。",
+        "en": "Use it in a mobile H5 to-do list or expense log, sliding and collapsing a removed entry with an undo option so accidental deletions can be restored after a tap."
+      },
+      {
+        "zh": "桌面端管理后台的收件箱列表，管理员删除一条通知后该行向左滑出并收起行高，点按撤销可在原位置恢复，适合误删通知后的恢复。",
+        "en": "In a desktop admin console inbox, an administrator deletes a notice so the row slides left and collapses, and an undo click restores it in its original spot for safe clean-up."
+      },
+      {
+        "zh": "平板端阅读应用的收藏清单，读者点按删除一条书签后条目收起，随后点按撤销就能放回原位置，适合整理收藏时纠正误删。",
+        "en": "On a tablet reading app's saved list, a reader deletes a bookmark so the entry collapses, and tapping undo returns it to the same place to correct mistakes while organizing."
+      },
+      {
+        "zh": "微信小程序购物车的商品清单，用户点按删除某件商品后条目滑出并收起，点按撤销可恢复且保留原顺序，避免误删后重新查找。",
+        "en": "In a WeChat mini program shopping cart, deleting an item slides the row out and collapses it, and tapping undo restores the item in its original order so no one has to search for it again."
+      }
+    ],
+    "limit": {
+      "zh": "仅修改演示列表，撤销不会插入重复条目。",
+      "en": "Change only the demo list and never duplicate the restored row."
+    },
+    "param": "duration",
+    "tip": {
+      "zh": "调短时长，连续操作两次，观察过渡能否在下一次操作前结束。",
+      "en": "Shorten the duration and try two quick presses to see whether the transition finishes between them."
+    },
+    "notes": [
+      {
+        "zh": "条目向左滑出 travel 像素并收起行高，保留原索引和内容。",
+        "en": "Slide left by travel pixels and collapse the row while retaining its index and content."
+      },
+      {
+        "zh": "把操作绑定在原生按钮上，保留焦点环和空格键操作。",
+        "en": "Use native buttons and preserve focus rings and Space activation."
+      }
+    ],
+    "related": [
+      {
+        "slug": "bulk-action-bar",
+        "reason": {
+          "zh": "选中条目后操作栏升起，清空选择后落下。",
+          "en": "Select rows to raise an action bar and clear the selection to lower it."
+        }
+      },
+      {
+        "slug": "kanban-drag-drop",
+        "reason": {
+          "zh": "拖动任务跨过中线，松手后任务落入另一列。",
+          "en": "Drag a task past the midpoint and release to move it to the other column."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "short",
+      "label": {
+        "zh": "快速",
+        "en": "Quick"
+      },
+      "params": {
+        "duration": 160
+      }
+    },
+    {
+      "id": "long",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 960
+      }
+    }
+  ],
+  "search": [
+    "草稿清理",
+    "Note cleanup",
+    "文件移除",
+    "File removal"
+  ],
+  "seo": {
+    "zh": {
+      "title": "可撤销删除 动效演示与源码 | FeelCurve",
+      "description": "删除时条目滑出收起，点按撤销后在原位恢复。调节滑出距离和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Undo Delete Demo and Source Code | FeelCurve",
+      "description": "Delete to slide out a row and collapse it, then undo to restore it in place. Adjust exit distance and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "条目向左滑出 travel 像素并收起行高，保留原索引和内容。",
+      "en": "Slide left by travel pixels and collapse the row while retaining its index and content."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "en": "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "仅修改演示列表，撤销不会插入重复条目。",
+      "en": "Change only the demo list and never duplicate the restored row."
+    }
+  }
+}

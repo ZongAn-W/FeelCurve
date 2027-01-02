@@ -1,0 +1,345 @@
+{
+  "spec": {
+    "slug": "mesh-gradient",
+    "status": "live",
+    "category": "layout",
+    "name": {
+      "zh": "流体渐变背景",
+      "en": "Mesh Gradient Backdrop"
+    },
+    "tagline": {
+      "zh": "多团色块缓慢漂移并彼此融合，点按画面暂停或继续",
+      "en": "Several color clouds drift and blend slowly. Tap the panel to pause or resume"
+    },
+    "stageHint": {
+      "zh": "点按渐变背景暂停，再次点按继续",
+      "en": "Tap the backdrop to pause and tap again to resume"
+    },
+    "description": {
+      "zh": "用于登录页和内容封面的背景层。多个柔和径向色团按不同周期移动，容器裁切溢出，文字放在独立的清晰层上。",
+      "en": "For sign-in pages and cover backdrops. Soft radial color clouds move on different cycles, overflow stays clipped, and foreground text sits on a separate layer."
+    },
+    "tags": [
+      "background",
+      "gradient",
+      "mesh",
+      "canvas"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "speed",
+        "label": {
+          "zh": "漂移周期",
+          "en": "Drift period"
+        },
+        "unit": "s",
+        "min": 4,
+        "max": 24,
+        "step": 1,
+        "default": 10
+      },
+      {
+        "kind": "number",
+        "key": "scale",
+        "label": {
+          "zh": "色块缩放",
+          "en": "Color scale"
+        },
+        "unit": "",
+        "min": 1.2,
+        "max": 3,
+        "step": 0.1,
+        "default": 1.8
+      },
+      {
+        "kind": "number",
+        "key": "blur",
+        "label": {
+          "zh": "模糊半径",
+          "en": "Blur radius"
+        },
+        "unit": "px",
+        "min": 24,
+        "max": 80,
+        "step": 4,
+        "default": 48
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/MeshGradient.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 MeshGradient，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。舞台可通过 Tab 聚焦，按 Enter 或空格切换暂停并更新可访问名称。页面隐藏时停止帧循环，回到前台后不补算离屏期间的时间。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export MeshGradient with typed props.",
+            "Use state for interaction and refs for controls. Make the stage tabbable, toggle pause with Enter or Space, and update its accessible label. Stop the frame loop while the page is hidden and do not replay elapsed hidden time on return.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/MeshGradient.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。舞台可通过 Tab 聚焦，按 Enter 或空格切换暂停并更新可访问名称。页面隐藏时停止帧循环，回到前台后不补算离屏期间的时间。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Make the stage tabbable, toggle pause with Enter or Space, and update its accessible label. Stop the frame loop while the page is hidden and do not replay elapsed hidden time on return.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "mesh-gradient.js",
+          "mesh-gradient.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 meshGradient(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。舞台可通过 Tab 聚焦，按 Enter 或空格切换暂停并更新可访问名称。页面隐藏时停止帧循环，回到前台后不补算离屏期间的时间。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export meshGradient(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Make the stage tabbable, toggle pause with Enter or Space, and update its accessible label. Stop the frame loop while the page is hidden and do not replay elapsed hidden time on return.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/MeshGradient.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 MeshGradient。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。舞台可通过 Tab 聚焦，按 Enter 或空格切换暂停并更新可访问名称。页面隐藏时停止帧循环，回到前台后不补算离屏期间的时间。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export MeshGradient. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Make the stage tabbable, toggle pause with Enter or Space, and update its accessible label. Stop the frame loop while the page is hidden and do not replay elapsed hidden time on return.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/MeshGradient.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "点按渐变背景暂停，再次点按继续，色团停在当前坐标，恢复时从同一位置继续漂移。",
+        "页面隐藏时停止帧循环，回到前台后不补算离屏期间的时间。",
+        "舞台可通过 Tab 聚焦，按 Enter 或空格切换暂停并更新可访问名称。",
+        "把 speed 设为 4s、blur 设为 80px，圆角边缘外不出现色块，暂停前后颜色位置一致。",
+        "点按渐变背景暂停，再次点按继续后快速重复操作，以最后一次输入为准，画面不叠加残影，焦点保持可见。",
+        "开启 prefers-reduced-motion 后跳过多余动画，色团停在当前坐标，恢复时从同一位置继续漂移。",
+        "切换浅色与深色主题并缩到窄屏，主体完整可见，文字按当前语言显示。"
+      ],
+      "en": [
+        "Tap the backdrop to pause and tap again to resume: the color clouds freeze in place and continue from the same positions on resume.",
+        "Stop the frame loop while the page is hidden and do not replay elapsed hidden time on return.",
+        "Make the stage tabbable, toggle pause with Enter or Space, and update its accessible label.",
+        "At a 4s period and 80px blur, color stays clipped by the rounded edges and pause holds positions exactly.",
+        "Repeat the action quickly after tap the backdrop to pause and tap again to resume. The latest input wins, no artifacts stack up, and focus stays visible.",
+        "With prefers-reduced-motion, skip extra animation and the color clouds freeze in place and continue from the same positions on resume.",
+        "The subject stays visible in light and dark themes on a narrow screen, with text in the active language."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端 SaaS 登录或注册页的背景层，多个柔和径向色团缓慢移动，表单与标题放在独立的清晰层上，适合需要低干扰氛围的品牌入口。",
+        "en": "Use it behind a desktop SaaS sign-in or signup form, moving soft radial color clouds on separate cycles while the heading and form sit on a clear layer for a calm brand entry."
+      },
+      {
+        "zh": "移动端 H5 新品引导或活动封面卡片背景，色团被圆角舞台裁切并缓慢漂移，标题放在前方不受影响，适合营造空间感而不抢主文案。",
+        "en": "Use it behind a mobile H5 onboarding card or campaign cover, clipping drifting color clouds inside the rounded stage while foreground copy stays clear and readable."
+      },
+      {
+        "zh": "桌面端冥想应用的欢迎页背景，几团柔和径向色块缓慢漂移，计时设置表单放在独立清晰层上，适合在打开应用时先营造安静氛围。",
+        "en": "In a desktop meditation app, soft radial color clouds drift slowly behind the welcome page while the session setup form sits on a clear layer, giving the app a calm opening screen."
+      },
+      {
+        "zh": "小程序年度听歌报告的封面卡片背景，多组色团在圆角卡片内缓慢漂移，前景的年度关键词保持清晰，适合做可分享的总结页而不干扰文字。",
+        "en": "In a mini program year-in-music report, soft color clouds drift inside a rounded cover card while the year's keyword stays legible in front, making a shareable summary that keeps the text clear."
+      },
+      {
+        "zh": "触屏一体机咖啡品牌展台的新品介绍屏背景，色团以不同周期缓慢移动并在圆角舞台内裁切，标题与按钮放在前方不受影响，适合排队时让画面有轻微动感又不抢信息。",
+        "en": "On a coffee brand booth touchscreen kiosk, slow color clouds move on separate cycles inside a rounded stage behind the launch title and buttons, adding gentle motion without competing with the product copy."
+      }
+    ],
+    "limit": {
+      "zh": "示例只提供背景，正文和对比度由宿主容器决定。",
+      "en": "The demo supplies only the backdrop. The host container owns foreground contrast."
+    },
+    "param": "speed",
+    "tip": {
+      "zh": "拖动漂移周期滑块，从最小值调到最大值，检查色团停在当前坐标，恢复时从同一位置继续漂移。",
+      "en": "Move the Drift period slider from minimum to maximum and check that the color clouds freeze in place and continue from the same positions on resume."
+    },
+    "notes": [
+      {
+        "zh": "画布占满约 320×200px 的圆角舞台，色团中心彼此错开并始终留在画布内缩 15% 的范围内，整体应用 blur 像素的模糊。",
+        "en": "Fill a rounded stage of about 320×200px. Keep color centers staggered and inside a 15% inset, then blur the layer by blur pixels."
+      },
+      {
+        "zh": "产品引导页需要低干扰的渐变背景",
+        "en": "an onboarding page needs a calm gradient backdrop"
+      },
+      {
+        "zh": "示例只提供背景，正文和对比度由宿主容器决定。",
+        "en": "The demo supplies only the backdrop. The host container owns foreground contrast."
+      }
+    ],
+    "related": [
+      {
+        "slug": "aurora-background",
+        "reason": {
+          "zh": "极光背景提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Aurora Background offers another pacing and hands-on feedback pattern to compare next."
+        }
+      },
+      {
+        "slug": "particle-network",
+        "reason": {
+          "zh": "粒子连线背景提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Particle Network offers another pacing and hands-on feedback pattern to compare next."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "tight",
+      "label": {
+        "zh": "紧凑",
+        "en": "Tight"
+      },
+      "params": {
+        "speed": 4
+      }
+    },
+    {
+      "id": "loose",
+      "label": {
+        "zh": "舒展",
+        "en": "Loose"
+      },
+      "params": {
+        "speed": 24
+      }
+    }
+  ],
+  "search": [
+    "流体渐变",
+    "流体渐变背景",
+    "网格渐变",
+    "色彩流动",
+    "Mesh Gradient Backdrop",
+    "background",
+    "gradient",
+    "mesh gradient",
+    "fluid gradient"
+  ],
+  "seo": {
+    "zh": {
+      "title": "流体渐变背景 动效演示与源码 | FeelCurve",
+      "description": "多团色块缓慢漂移并彼此融合，点按画面暂停或继续。调节漂移周期和色块缩放，查看可交互演示、组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Mesh Gradient Backdrop Demo and Source Code | FeelCurve",
+      "description": "Several color clouds drift and blend slowly. Tap the panel to pause or resume. Adjust drift period and color scale, then inspect the live demo, source code, and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "舞台约 320×200px，圆角裁切。将四个色团错开放置，各放大 scale 倍，模糊半径设为 blur / scale 像素，让它们以不同相位漂移。",
+      "en": "Clip four overlapping colors to a rounded 320×200px stage. Scale each by scale, blur it by blur / scale pixels, and stagger the drift cycles."
+    },
+    "behavior": [
+      {
+        "zh": "页面隐藏时停止帧循环，回到前台后不补算离屏期间的时间。",
+        "en": "Stop the frame loop while the page is hidden and do not replay elapsed hidden time on return."
+      },
+      {
+        "zh": "舞台可通过 Tab 聚焦，按 Enter 或空格切换暂停并更新可访问名称。",
+        "en": "Make the stage tabbable, toggle pause with Enter or Space, and update its accessible label."
+      },
+      {
+        "zh": "根据上面的参数设置缓动时长与位移幅度。开启减少动态效果时跳过动画，直接显示结果。",
+        "en": "Use the parameters above for timing and travel. Skip motion for reduced motion and show the result immediately."
+      }
+    ],
+    "avoid": {
+      "zh": "示例不绘制文字，也不在帧循环中重新创建渐变对象。示例只提供背景，正文和对比度由宿主容器决定。",
+      "en": "The demo renders no text and avoids recreating gradients inside the frame loop. The demo supplies only the backdrop. The host container owns foreground contrast."
+    }
+  }
+}

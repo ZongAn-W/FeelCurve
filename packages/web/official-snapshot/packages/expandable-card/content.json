@@ -1,0 +1,328 @@
+{
+  "spec": {
+    "slug": "expandable-card",
+    "status": "live",
+    "category": "layout",
+    "name": {
+      "zh": "卡片展开详情",
+      "en": "Expandable Card"
+    },
+    "tagline": {
+      "zh": "点按封面，卡片横向展开，标题移到简介上方",
+      "en": "Press the cover to widen the card and move its title above the summary"
+    },
+    "description": {
+      "zh": "在旅行列表里就地查看路线简介。点按封面，卡片横向展开，标题移到简介上方。",
+      "en": "Preview a route within a travel list. Press the cover to widen the card and move its title above the summary."
+    },
+    "stageHint": {
+      "zh": "点按封面展开，再点一次或按 Escape 收起",
+      "en": "Press the cover to expand. Press again or use Escape to close"
+    },
+    "tags": [
+      "cover",
+      "details",
+      "共享展开"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "width",
+        "label": {
+          "zh": "详情宽度",
+          "en": "Detail width"
+        },
+        "unit": "px",
+        "min": 220,
+        "max": 292,
+        "step": 8,
+        "default": 260
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "过渡时长",
+          "en": "Transition duration"
+        },
+        "unit": "ms",
+        "min": 0,
+        "max": 600,
+        "step": 20,
+        "default": 240
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/ExpandableCard.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 ExpandableCard，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。复用同一封面和标题节点，收起后简介从辅助技术中隐藏。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export ExpandableCard with typed props.",
+            "Use state for interaction and refs for controls. Reuse the cover and title nodes. Hide the collapsed description from assistive technology.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/ExpandableCard.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。复用同一封面和标题节点，收起后简介从辅助技术中隐藏。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Reuse the cover and title nodes. Hide the collapsed description from assistive technology.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "expandable-card.js",
+          "expandable-card.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 expandableCard(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。复用同一封面和标题节点，收起后简介从辅助技术中隐藏。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export expandableCard(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Reuse the cover and title nodes. Hide the collapsed description from assistive technology.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/ExpandableCard.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 ExpandableCard。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。复用同一封面和标题节点，收起后简介从辅助技术中隐藏。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export ExpandableCard. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Reuse the cover and title nodes. Hide the collapsed description from assistive technology.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/ExpandableCard.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "展开 1 张封面，按 Escape 收回，标题与封面回到原位。",
+        "Enter 或空格切换展开状态，aria-expanded 同步。",
+        "复用同一封面和标题节点，收起后简介从辅助技术中隐藏。",
+        "详情宽度调到 220px 后，标题和简介仍在封面右侧。",
+        "快速重复操作后以最后一次输入为准，焦点仍可见。",
+        "开启 prefers-reduced-motion 后跳过过渡，结果立即可见。",
+        "在窄屏切换深浅主题，控件不被裁切，操作不会打开详情。"
+      ],
+      "en": [
+        "Expand one cover. Press Escape to restore the title and cover to their original positions.",
+        "Enter or Space toggles the card and updates aria-expanded.",
+        "Reuse the cover and title nodes. Hide the collapsed description from assistive technology.",
+        "Set the open width to 220px. The title and summary stay to the right of the cover.",
+        "Repeat the action quickly. The latest input wins and focus stays visible.",
+        "With prefers-reduced-motion the result appears without a transition.",
+        "Switch themes on a narrow screen. Controls stay visible and interacting with the card never opens the detail page."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端旅行攻略或路线预订列表，点按封面后卡片从 146px 横向展开为 260px 左右，标题移到摘要上方，方便在原地看完路线简介再决定是否进入详情。",
+        "en": "In a desktop travel guide or route list, click a cover to widen the card in place and move its title above the summary so the route can be previewed before opening details."
+      },
+      {
+        "zh": "平板端 H5 设计作品集或项目相册，点按缩略图卡片横向展开显示项目说明，高度保持不变，方便浏览多个案例时逐张查看摘要。",
+        "en": "Use it in a tablet H5 design portfolio or project album, expanding a thumbnail card sideways to reveal its summary while height stays fixed for browsing several cases."
+      },
+      {
+        "zh": "桌面网页端 SaaS 应用市场的模板卡片，用户点击开店周报模板后卡片从窄卡横向展开，标题移到右侧并淡入适用场景简介，高度保持不变，方便连续浏览模板而不跳行。",
+        "en": "On a desktop web SaaS template marketplace, clicking the Weekly Store Report card widens it from its compact width, moves the title to the right column, and fades in a short use-case summary while the row height stays fixed."
+      },
+      {
+        "zh": "平板端 H5 房产平台的户型卡片，购房者点按缩略图后卡片横向展开显示面积与朝向摘要，高度保持不变，方便逐套对比房源。",
+        "en": "On a tablet H5 real estate listing, a buyer taps a floor-plan card to widen it sideways for an area and orientation summary while the card height stays constant for comparing homes."
+      },
+      {
+        "zh": "小程序读书会的书单卡片，读者点按封面展开横向卡片，标题移到右侧并显示一句话简介，收起后只保留封面与标题，方便在手机上快速挑选下一本书。",
+        "en": "In a mini program book club list, tapping a cover expands the card sideways, moves the title right, and shows a one-line summary that collapses back to cover and title, helping members pick the next book on a phone."
+      }
+    ],
+    "limit": {
+      "zh": "卡片本身是按钮，内部不应再放链接。",
+      "en": "The card is a button. Keep links outside it."
+    },
+    "param": "width",
+    "tip": {
+      "zh": "按最长的简介调整宽度，确保文字不盖住封面。",
+      "en": "Tune the width against the longest summary to keep it clear of the cover."
+    },
+    "notes": [
+      {
+        "zh": "卡片保持 156px 高，宽度从 146px 过渡到 width。封面从 128×102px 变为 84×138px，标题移到右栏并淡入简介。",
+        "en": "Keep the card 156px high and widen from 146px to width. Resize the cover from 128×102px to 84×138px. Shift the title right and fade in the summary."
+      },
+      {
+        "zh": "复用同一封面和标题节点，收起后简介从辅助技术中隐藏。",
+        "en": "Reuse the cover and title nodes. Hide the collapsed description from assistive technology."
+      }
+    ],
+    "related": [
+      {
+        "slug": "modal-entrance",
+        "reason": {
+          "zh": "打开独立对话框展示长内容。",
+          "en": "Show longer content in a dialog."
+        }
+      },
+      {
+        "slug": "directional-reveal",
+        "reason": {
+          "zh": "从哪一侧移入，说明层就从哪一侧滑入。",
+          "en": "Enter from any edge to slide the caption in from that side."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100
+      }
+    },
+    {
+      "id": "relaxed",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 460
+      }
+    }
+  ],
+  "search": [
+    "共享展开",
+    "封面详情",
+    "原位展开",
+    "卡片展开",
+    "共享元素展开",
+    "cover details",
+    "in-place expand",
+    "shared expand",
+    "夏夏第三批",
+    "Xiaxia 3"
+  ],
+  "seo": {
+    "zh": {
+      "title": "卡片展开详情 · 交互演示与源码 | FeelCurve",
+      "description": "点按封面，卡片横向展开，标题移到简介上方。调节详情宽度和过渡时长，查看组件源码与提示词。"
+    },
+    "en": {
+      "title": "Expandable Card Demo and Source Code | FeelCurve",
+      "description": "Press the cover to widen the card and move its title above the summary. Adjust detail width and transition duration, then inspect the code and prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "卡片保持 156px 高，宽度从 146px 过渡到 width。封面从 128×102px 变为 84×138px，标题移到右栏并淡入简介。",
+      "en": "Keep the card 156px high and widen from 146px to width. Resize the cover from 128×102px to 84×138px. Shift the title right and fade in the summary."
+    },
+    "behavior": [
+      {
+        "zh": "Enter 或空格切换展开状态，aria-expanded 同步。",
+        "en": "Enter or Space toggles the card and updates aria-expanded."
+      },
+      {
+        "zh": "复用同一封面和标题节点，收起后简介从辅助技术中隐藏。",
+        "en": "Reuse the cover and title nodes. Hide the collapsed description from assistive technology."
+      },
+      {
+        "zh": "过渡使用 duration 毫秒，开启减少动态效果时跳过过渡。",
+        "en": "Use duration in milliseconds for transitions and skip them for reduced motion."
+      }
+    ],
+    "avoid": {
+      "zh": "卡片本身是按钮，内部不应再放链接。",
+      "en": "The card is a button. Keep links outside it."
+    }
+  }
+}

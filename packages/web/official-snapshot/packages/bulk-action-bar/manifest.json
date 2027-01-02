@@ -1,0 +1,10 @@
+{
+  "formatVersion": 2,
+  "slug": "bulk-action-bar",
+  "version": "1.0.0",
+  "runtime": "react",
+  "entry": "Demo.tsx",
+  "source": "src/components/effects/BulkActionBar.tsx",
+  "content": "content.json",
+  "imports": {}
+}

@@ -1,0 +1,355 @@
+{
+  "spec": {
+    "slug": "permission-matrix",
+    "category": "pointer",
+    "name": {
+      "zh": "权限矩阵",
+      "en": "Permission Matrix"
+    },
+    "tagline": {
+      "zh": "点列名批量切换权限，或逐格勾选",
+      "en": "Toggle a permission column or change one cell at a time"
+    },
+    "description": {
+      "zh": "在访客和成员之间分配查看、编辑权限。点列名时勾号逐行出现，列头会标出部分选中的状态。",
+      "en": "Assign view and edit access to guests and members. Column actions draw checks in sequence and show partial selection in the header."
+    },
+    "tags": [
+      "button",
+      "permissions",
+      "matrix"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "size",
+        "label": {
+          "zh": "标记直径",
+          "en": "Marker diameter"
+        },
+        "unit": "px",
+        "min": 10,
+        "max": 24,
+        "step": 2,
+        "default": 16
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 320
+      },
+      {
+        "kind": "number",
+        "key": "stagger",
+        "label": {
+          "zh": "逐行间隔",
+          "en": "Row delay"
+        },
+        "unit": "ms",
+        "min": 0,
+        "max": 180,
+        "step": 10,
+        "default": 80
+      },
+      {
+        "kind": "number",
+        "key": "burst",
+        "label": {
+          "zh": "波纹半径",
+          "en": "Ripple radius"
+        },
+        "unit": "px",
+        "min": 10,
+        "max": 32,
+        "step": 2,
+        "default": 20
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/PermissionMatrix.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/PermissionMatrix.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 PermissionMatrix，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。保留两行两列，列头区分未选、部分和全部。整列操作时依次描出勾号，撤销时反向收回。size 控制标记大小，stagger 控制行间延迟，burst 决定波纹能扩散多远。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export PermissionMatrix with typed props.",
+            "Use state for interaction and refs for controls. Keep two roles and two permissions. Distinguish empty, mixed, and full columns. Draw checks in order and clear in reverse. Use size for the marks, stagger for row delay, and burst for ripple radius.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/PermissionMatrix.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。保留两行两列，列头区分未选、部分和全部。整列操作时依次描出勾号，撤销时反向收回。size 控制标记大小，stagger 控制行间延迟，burst 决定波纹能扩散多远。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Keep two roles and two permissions. Distinguish empty, mixed, and full columns. Draw checks in order and clear in reverse. Use size for the marks, stagger for row delay, and burst for ripple radius.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "permission-matrix.js",
+          "permission-matrix.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 permissionMatrix(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。保留两行两列，列头区分未选、部分和全部。整列操作时依次描出勾号，撤销时反向收回。size 控制标记大小，stagger 控制行间延迟，burst 决定波纹能扩散多远。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export permissionMatrix(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Keep two roles and two permissions. Distinguish empty, mixed, and full columns. Draw checks in order and clear in reverse. Use size for the marks, stagger for row delay, and burst for ripple radius.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/PermissionMatrix.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 PermissionMatrix。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。保留两行两列，列头区分未选、部分和全部。整列操作时依次描出勾号，撤销时反向收回。size 控制标记大小，stagger 控制行间延迟，burst 决定波纹能扩散多远。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export PermissionMatrix. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Keep two roles and two permissions. Distinguish empty, mixed, and full columns. Draw checks in order and clear in reverse. Use size for the marks, stagger for row delay, and burst for ripple radius.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "点列名批量切换权限，或逐格勾选",
+      "en": "Toggle a permission column or change one cell at a time"
+    },
+    "checklist": {
+      "zh": [
+        "点列名批量切换权限，或逐格勾选。",
+        "空列点 1 次增加 2 项，再点回到 0。",
+        "标记直径取两端值（10px – 24px）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Toggle a permission column or change one cell at a time.",
+        "An empty column adds two grants and a second press returns to zero.",
+        "The control works at both ends of the marker diameter range (10px – 24px).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端团队协作 SaaS 的角色权限配置矩阵，管理员按成员或角色勾选查看、编辑等权限，整列全选后再次点击即可清空。",
+        "en": "In a desktop team collaboration SaaS, let admins set view and edit permissions per role in a matrix, selecting or clearing a whole column with a click."
+      },
+      {
+        "zh": "桌面端或平板共享文档、网盘文件夹的协作授权面板，用紧凑矩阵控制不同成员的访问级别，适合项目组和外部合作伙伴的权限分配。",
+        "en": "Use it in a desktop or tablet sharing panel for documents or cloud folders, where a compact matrix assigns access levels to project teams and external partners."
+      },
+      {
+        "zh": "桌面端代码托管平台的团队权限页，负责人按角色勾选查看与合并权限，整列全选后再次点击即可清空，方便项目交接时快速调整。",
+        "en": "In a desktop code hosting platform's team permissions page, the owner toggles view and merge permissions per role, and a full column clears on a second click during handoffs."
+      },
+      {
+        "zh": "平板端 H5 医院科室的设备使用权限表，护士长按角色勾选预约和操作权限，点选整列可一次授予或收回，适合在科室会议上确认。",
+        "en": "On a tablet H5 hospital department access page, the head nurse toggles booking and operation permissions per role and can grant or clear a whole column during a staff meeting."
+      },
+      {
+        "zh": "物业公司管理小程序的楼宇门禁权限页，管理员按岗位勾选大门和车库的通行权限，紧凑矩阵让值班人员一眼核对。",
+        "en": "In a property management mini program, admins toggle gate and garage access per role in a compact matrix so duty staff can audit permissions at a glance."
+      }
+    ],
+    "limit": {
+      "zh": "空列点 1 次增加 2 项，再点回到 0。",
+      "en": "An empty column adds two grants and a second press returns to zero."
+    },
+    "param": "size",
+    "tip": {
+      "zh": "把标记直径从 10px 调到 24px，对比两次操作的变化。",
+      "en": "Compare the same action with marker diameter set to 10px and 24px."
+    },
+    "notes": [
+      {
+        "zh": "保留两行两列，列头区分未选、部分和全部。整列操作时依次描出勾号，撤销时反向收回。size 控制标记大小，stagger 控制行间延迟，burst 决定波纹能扩散多远。",
+        "en": "Keep two roles and two permissions. Distinguish empty, mixed, and full columns. Draw checks in order and clear in reverse. Use size for the marks, stagger for row delay, and burst for ripple radius."
+      },
+      {
+        "zh": "点列名批量切换权限，或逐格勾选。",
+        "en": "Toggle a permission column or change one cell at a time."
+      }
+    ],
+    "related": [
+      {
+        "slug": "multi-select-menu",
+        "reason": {
+          "zh": "展开选单，勾选多项让汇总数字更新。",
+          "en": "Open the list and check several items to update the count."
+        }
+      },
+      {
+        "slug": "transfer-list",
+        "reason": {
+          "zh": "选中成员后点箭头，沿弧线移入另一栏。",
+          "en": "Select members and use an arrow to move them along an arc."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100,
+        "stagger": 20,
+        "burst": 12
+      }
+    },
+    {
+      "id": "relaxed",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 460,
+        "stagger": 150,
+        "burst": 30
+      }
+    }
+  ],
+  "search": [
+    "角色配置",
+    "Role settings",
+    "协作授权",
+    "Sharing controls",
+    "夏夏第四批",
+    "Xiaxia 4",
+    "角色权限矩阵"
+  ],
+  "seo": {
+    "zh": {
+      "title": "权限矩阵 动效演示与源码 | FeelCurve",
+      "description": "逐格勾选或整列切换，统计数字同步变化。调节标记直径和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Permission Matrix Demo and Source Code | FeelCurve",
+      "description": "Toggle a cell or an entire column to update the total. Adjust marker diameter and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "保留两行两列，列头区分未选、部分和全部。整列操作时依次描出勾号，撤销时反向收回。size 控制标记大小，stagger 控制行间延迟，burst 决定波纹能扩散多远。",
+      "en": "Keep two roles and two permissions. Distinguish empty, mixed, and full columns. Draw checks in order and clear in reverse. Use size for the marks, stagger for row delay, and burst for ripple radius."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "en": "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "空列点 1 次增加 2 项，再点回到 0。",
+      "en": "An empty column adds two grants and a second press returns to zero."
+    }
+  }
+}

@@ -552,6 +552,12 @@ export function CatalogView() {
                   <small>
                     {String(r.number).padStart(3, "0")} · {r.slug}
                   </small>
+                  <small>
+                    {r.builtin ? t("官方", "Official") : t("用户", "User")} ·{" "}
+                    {r.codeSource === "user"
+                      ? t("当前运行上传包", "Runs the uploaded package")
+                      : t("当前运行官方组件", "Runs the official component")}
+                  </small>
                 </td>
                 <td>
                   <b className="cm-letter" data-grade={r.result?.grade}>

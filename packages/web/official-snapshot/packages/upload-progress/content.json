@@ -1,0 +1,342 @@
+{
+  "spec": {
+    "slug": "upload-progress",
+    "status": "live",
+    "category": "pointer",
+    "name": {
+      "zh": "文件上传进度",
+      "en": "Upload Progress Ring"
+    },
+    "tagline": {
+      "zh": "点按上传后圆环填满，结束时切换到完成图标",
+      "en": "Press upload to fill a progress ring, then switch to a completion icon"
+    },
+    "stageHint": {
+      "zh": "点按上传按钮",
+      "en": "Press the upload button"
+    },
+    "description": {
+      "zh": "用于附件上传入口。演示用定时进度模拟传输，过程中可取消，完成后短暂显示结果再回到可上传状态。",
+      "en": "For attachment upload controls. A timed simulation drives progress, cancellation is available mid-flight, and completion briefly shows a result before resetting."
+    },
+    "tags": [
+      "button",
+      "progress",
+      "upload",
+      "async"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "size",
+        "label": {
+          "zh": "圆环尺寸",
+          "en": "Ring size"
+        },
+        "unit": "px",
+        "min": 56,
+        "max": 96,
+        "step": 4,
+        "default": 72
+      },
+      {
+        "kind": "number",
+        "key": "progressMs",
+        "label": {
+          "zh": "进度时长",
+          "en": "Progress duration"
+        },
+        "unit": "ms",
+        "min": 1200,
+        "max": 4000,
+        "step": 100,
+        "default": 2400
+      },
+      {
+        "kind": "number",
+        "key": "successMs",
+        "label": {
+          "zh": "完成停留",
+          "en": "Success hold"
+        },
+        "unit": "ms",
+        "min": 500,
+        "max": 1600,
+        "step": 100,
+        "default": 1000
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/UploadProgress.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 UploadProgress，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。按钮可用 Enter 和空格开始或取消，状态名称随进度更新。上传中再次点按会取消并马上回到初始图标，旧计时不能改回完成状态。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export UploadProgress with typed props.",
+            "Use state for interaction and refs for controls. Start or cancel with Enter and Space, and update the accessible status with progress. Pressing again mid-upload cancels and restores the starting icon, and the old timer cannot re-enter the completed state.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/UploadProgress.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。按钮可用 Enter 和空格开始或取消，状态名称随进度更新。上传中再次点按会取消并马上回到初始图标，旧计时不能改回完成状态。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Start or cancel with Enter and Space, and update the accessible status with progress. Pressing again mid-upload cancels and restores the starting icon, and the old timer cannot re-enter the completed state.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "upload-progress.js",
+          "upload-progress.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 uploadProgress(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。按钮可用 Enter 和空格开始或取消，状态名称随进度更新。上传中再次点按会取消并马上回到初始图标，旧计时不能改回完成状态。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export uploadProgress(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Start or cancel with Enter and Space, and update the accessible status with progress. Pressing again mid-upload cancels and restores the starting icon, and the old timer cannot re-enter the completed state.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/UploadProgress.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 UploadProgress。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。按钮可用 Enter 和空格开始或取消，状态名称随进度更新。上传中再次点按会取消并马上回到初始图标，旧计时不能改回完成状态。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export UploadProgress. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Start or cancel with Enter and Space, and update the accessible status with progress. Pressing again mid-upload cancels and restores the starting icon, and the old timer cannot re-enter the completed state.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/UploadProgress.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "点按上传按钮，圆环在 progressMs 内从 0 填到 100%，随后显示对勾并在 successMs 后复原。",
+        "上传中再次点按会取消并马上回到初始图标，旧计时不能改回完成状态。",
+        "按钮可用 Enter 和空格开始或取消，状态名称随进度更新。",
+        "把 size 设为 96px 并快速开始再取消，圆环和对勾始终居中且不溢出边框。",
+        "点按上传按钮后快速重复操作，以最后一次输入为准，画面不叠加残影，焦点保持可见。",
+        "开启 prefers-reduced-motion 后跳过多余动画，圆环在 progressMs 内从 0 填到 100%，随后显示对勾并在 successMs 后复原。",
+        "切换浅色与深色主题并缩到窄屏，主体完整可见，文字按当前语言显示。"
+      ],
+      "en": [
+        "Press the upload button: the ring fills from 0 to 100% over progressMs, then shows a check and resets after successMs.",
+        "Pressing again mid-upload cancels and restores the starting icon, and the old timer cannot re-enter the completed state.",
+        "Start or cancel with Enter and Space, and update the accessible status with progress.",
+        "At 96px, starting and canceling quickly keeps the ring and check centered inside the border.",
+        "Repeat the action quickly after press the upload button. The latest input wins, no artifacts stack up, and focus stays visible.",
+        "With prefers-reduced-motion, skip extra animation and the ring fills from 0 to 100% over progressMs, then shows a check and resets after successMs.",
+        "The subject stays visible in light and dark themes on a narrow screen, with text in the active language."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端 SaaS 工单、财务报销或协作平台的附件上传入口，上传时圆环显示进度并可取消，完成后短暂显示对勾再恢复可上传状态。",
+        "en": "On a desktop SaaS attachment button for support tickets, expenses, or collaboration, show a progress ring with cancel during upload, then a brief check before returning to idle."
+      },
+      {
+        "zh": "移动端 H5 招聘报名、保险理赔或医疗问诊表单的附件上传按钮，窄屏里用圆环图标区分上传中与已完成，失败或取消后允许重新选择文件。",
+        "en": "Use it in mobile H5 forms for job applications, insurance claims, or telehealth, where a compact ring distinguishes uploading from done and lets people retry after canceling or failing."
+      },
+      {
+        "zh": "桌面端邮件客户端的附件上传按钮，选择文件后圆环显示进度并允许中途取消，上传完成后短暂显示对勾再恢复可上传状态。",
+        "en": "In a desktop email client, the attachment upload button fills a progress ring after a file is chosen, allows canceling mid-flight, and shows a brief check before returning to idle."
+      },
+      {
+        "zh": "社保补贴申请小程序的材料上传入口，居民上传证明材料时圆环显示进度，可取消后重新选择文件，失败时会给出重试提示。",
+        "en": "In a social benefit subsidy mini program, residents upload supporting documents through a progress ring, cancel and reselect if needed, and retry after a failure cue."
+      },
+      {
+        "zh": "医院自助服务机触控屏上的医保卡照片上传按钮，指尖点按后圆环开始转动并显示进度，上传完成后出现对勾，失败时允许重新拍摄上传。",
+        "en": "On a hospital self-service kiosk touchscreen, the insurance card photo upload button spins up a progress ring on tap, shows a check when done, and lets patients retake or retry after an error."
+      }
+    ],
+    "limit": {
+      "zh": "示例用定时器模拟进度，不发出真实上传请求。",
+      "en": "The demo uses a timer to simulate progress and sends no real upload request."
+    },
+    "param": "size",
+    "tip": {
+      "zh": "拖动圆环尺寸滑块，从最小值调到最大值，检查圆环在 progressMs 内从 0 填到 100%，随后显示对勾并在 successMs 后复原。",
+      "en": "Move the Ring size slider from minimum to maximum and check that the ring fills from 0 to 100% over progressMs, then shows a check and resets after successMs."
+    },
+    "notes": [
+      {
+        "zh": "圆环直径为 size，描边宽 5px。上传时照片从下往上恢复亮度，分界线、容量、百分比和圆环共用进度。完成时对勾弹出，按 Escape 或再次点按取消上传。",
+        "en": "Use a ring of diameter size with a 5px stroke. Reveal the photo from the bottom using the same progress as the byte count, percentage, and ring. Pop the check on completion. Escape or another press cancels an active upload."
+      },
+      {
+        "zh": "附件按钮需要展示上传中的进度",
+        "en": "an attachment button needs to show upload progress"
+      },
+      {
+        "zh": "示例用定时器模拟进度，不发出真实上传请求。",
+        "en": "The demo uses a timer to simulate progress and sends no real upload request."
+      }
+    ],
+    "related": [
+      {
+        "slug": "input-error-shake",
+        "reason": {
+          "zh": "输入错误抖动提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Input Error Shake offers another pacing and hands-on feedback pattern to compare next."
+        }
+      },
+      {
+        "slug": "fly-to-cart",
+        "reason": {
+          "zh": "购物车飞入提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Fly to Cart offers another pacing and hands-on feedback pattern to compare next."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "tight",
+      "label": {
+        "zh": "紧凑",
+        "en": "Tight"
+      },
+      "params": {
+        "size": 56
+      }
+    },
+    {
+      "id": "loose",
+      "label": {
+        "zh": "舒展",
+        "en": "Loose"
+      },
+      "params": {
+        "size": 96
+      }
+    }
+  ],
+  "search": [
+    "操控与反馈",
+    "Tactile controls",
+    "文件上传进度",
+    "Upload Progress Ring",
+    "button",
+    "progress"
+  ],
+  "seo": {
+    "zh": {
+      "title": "文件上传进度 动效演示与源码 | FeelCurve",
+      "description": "点按上传后圆环填满，结束时切换到完成图标。调节圆环尺寸和进度时长，查看可交互演示、组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Upload Progress Ring Demo and Source Code | FeelCurve",
+      "description": "Press upload to fill a progress ring, then switch to a completion icon. Adjust ring size and progress duration, then inspect the live demo, source code, and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "圆环直径为 size，描边宽 5px。上传时照片从下往上恢复亮度，分界线、容量、百分比和圆环共用进度。完成时对勾弹出，按 Escape 或再次点按取消上传。",
+      "en": "Use a ring of diameter size with a 5px stroke. Reveal the photo from the bottom using the same progress as the byte count, percentage, and ring. Pop the check on completion. Escape or another press cancels an active upload."
+    },
+    "behavior": [
+      {
+        "zh": "上传中再次点按会取消并马上回到初始图标，旧计时不能改回完成状态。",
+        "en": "Pressing again mid-upload cancels and restores the starting icon, and the old timer cannot re-enter the completed state."
+      },
+      {
+        "zh": "按钮可用 Enter 和空格开始或取消，状态名称随进度更新。",
+        "en": "Start or cancel with Enter and Space, and update the accessible status with progress."
+      },
+      {
+        "zh": "减少动态效果时保留进度更新，跳过照片位移和对勾回弹。",
+        "en": "With reduced motion, keep progress updates but skip photo movement and check animation."
+      }
+    ],
+    "avoid": {
+      "zh": "示例不读取真实文件，也不保留旧上传的回调。示例用定时器模拟进度，不发出真实上传请求。",
+      "en": "The demo reads no real file and never keeps callbacks from a stale upload. The demo uses a timer to simulate progress and sends no real upload request."
+    }
+  }
+}

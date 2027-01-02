@@ -1,0 +1,355 @@
+{
+  "spec": {
+    "slug": "page-jump",
+    "category": "text",
+    "name": {
+      "zh": "快速跳页",
+      "en": "Page Jump"
+    },
+    "tagline": {
+      "zh": "点刻度或输入页码，缩略图按翻页方向滑入",
+      "en": "Select a tick or enter a page to slide in the matching thumbnail"
+    },
+    "description": {
+      "zh": "输入页码、点刻度或逐页浏览。页标落在对应刻度上，缩略图随前进和后退改变入场方向。",
+      "en": "Enter a page, tap a tick, or browse one page at a time. The marker follows the page, and the thumbnail turns in the direction of travel."
+    },
+    "tags": [
+      "text",
+      "pagination",
+      "jump"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "size",
+        "label": {
+          "zh": "标记直径",
+          "en": "Marker diameter"
+        },
+        "unit": "px",
+        "min": 10,
+        "max": 24,
+        "step": 2,
+        "default": 16
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 320
+      },
+      {
+        "kind": "number",
+        "key": "travel",
+        "label": {
+          "zh": "翻页行程",
+          "en": "Page travel"
+        },
+        "unit": "px",
+        "min": 8,
+        "max": 64,
+        "step": 4,
+        "default": 36
+      },
+      {
+        "kind": "number",
+        "key": "tilt",
+        "label": {
+          "zh": "翻页角度",
+          "en": "Turn angle"
+        },
+        "unit": "°",
+        "min": 0,
+        "max": 40,
+        "step": 2,
+        "default": 18
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/PageJump.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/PageJump.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 PageJump，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。页码取整后限制在 1 至 12，用 size 设置页标大小，落在对应刻度中心。根据新旧页码决定方向，缩略图从 travel 像素外带着 tilt 度转入。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export PageJump with typed props.",
+            "Use state for interaction and refs for controls. Truncate and clamp the page to 1–12. Center the size marker on its tick. Use page direction to slide the thumbnail by travel pixels and rotate it by tilt degrees.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/PageJump.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。页码取整后限制在 1 至 12，用 size 设置页标大小，落在对应刻度中心。根据新旧页码决定方向，缩略图从 travel 像素外带着 tilt 度转入。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Truncate and clamp the page to 1–12. Center the size marker on its tick. Use page direction to slide the thumbnail by travel pixels and rotate it by tilt degrees.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "page-jump.js",
+          "page-jump.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 pageJump(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。页码取整后限制在 1 至 12，用 size 设置页标大小，落在对应刻度中心。根据新旧页码决定方向，缩略图从 travel 像素外带着 tilt 度转入。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export pageJump(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Truncate and clamp the page to 1–12. Center the size marker on its tick. Use page direction to slide the thumbnail by travel pixels and rotate it by tilt degrees.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/PageJump.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 PageJump。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。页码取整后限制在 1 至 12，用 size 设置页标大小，落在对应刻度中心。根据新旧页码决定方向，缩略图从 travel 像素外带着 tilt 度转入。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export PageJump. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Truncate and clamp the page to 1–12. Center the size marker on its tick. Use page direction to slide the thumbnail by travel pixels and rotate it by tilt degrees.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "点刻度或输入页码，缩略图按翻页方向滑入",
+      "en": "Select a tick or enter a page to slide in the matching thumbnail"
+    },
+    "checklist": {
+      "zh": [
+        "点刻度或输入页码，缩略图按翻页方向滑入。",
+        "输入 15 停在 12，输入 0 回到 1。",
+        "标记直径取两端值（10px – 24px）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "控件有可访问名称和清晰的焦点环，Tab 可进入和离开，键盘输入后结果同步更新。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Select a tick or enter a page to slide in the matching thumbnail.",
+        "Entering 15 stops at 12 and entering 0 returns to 1.",
+        "The control works at both ends of the marker diameter range (10px – 24px).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Name each control, show its focus ring, allow Tab to enter and leave, and update results after keyboard input.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端 SaaS 后台的长数据表格分页，输入目标页码后快速跳转，按页码计算标记位置并限制在 1 至 12 页，适合运营核对记录。",
+        "en": "In a desktop SaaS data table, jump to a page by number and position the marker accordingly, clamped between pages 1 and 12 for operations reviews."
+      },
+      {
+        "zh": "移动端 H5 文档目录或活动名单列表的翻页控件，快速跳到指定页码，适合条目较多但单页内容较短的场景。",
+        "en": "Use it as a pagination control in a mobile H5 document index or event attendee list, jumping to a page when there are many entries but short pages."
+      },
+      {
+        "zh": "桌面端设备说明书阅读应用的页码跳转框，输入页码并确认后页标滑到对应位置，12 页的样例手册里能直接翻到目标页。",
+        "en": "In a desktop manual reader app, type a page number and confirm so the marker slides into place across the 12-page device guide."
+      },
+      {
+        "zh": "平板端护理规范手册的章节页跳转，输入 7 并确认，页标滑到第七页，方便值班护士快速定位。",
+        "en": "On a tablet nursing handbook, enter section 7 and confirm to slide the page marker there out of 12."
+      },
+      {
+        "zh": "政务大厅自助查询机的办事指南翻页控件，输入页码确认后页标滑到对应位置，老人也能直接找到指定章节。",
+        "en": "On a government hall self-service kiosk, let visitors type a page number and confirm so the marker slides to that page of the service guide."
+      }
+    ],
+    "limit": {
+      "zh": "输入 15 停在 12，输入 0 回到 1。",
+      "en": "Entering 15 stops at 12 and entering 0 returns to 1."
+    },
+    "param": "size",
+    "tip": {
+      "zh": "把标记直径从 10px 调到 24px，对比两次操作的变化。",
+      "en": "Compare the same action with marker diameter set to 10px and 24px."
+    },
+    "notes": [
+      {
+        "zh": "页码取整后限制在 1 至 12，用 size 设置页标大小，落在对应刻度中心。根据新旧页码决定方向，缩略图从 travel 像素外带着 tilt 度转入。",
+        "en": "Truncate and clamp the page to 1–12. Center the size marker on its tick. Use page direction to slide the thumbnail by travel pixels and rotate it by tilt degrees."
+      },
+      {
+        "zh": "点刻度或输入页码，缩略图按翻页方向滑入。",
+        "en": "Select a tick or enter a page to slide in the matching thumbnail."
+      }
+    ],
+    "related": [
+      {
+        "slug": "folding-breadcrumb",
+        "reason": {
+          "zh": "点开省略号，选择上级目录让路径缩短。",
+          "en": "Expand the hidden path and choose a parent to shorten it."
+        }
+      },
+      {
+        "slug": "command-palette",
+        "reason": {
+          "zh": "输入关键词筛选命令，用方向键移动高亮并回车执行。",
+          "en": "Filter commands and use arrow keys and Enter to run one."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100,
+        "travel": 16,
+        "tilt": 6
+      }
+    },
+    {
+      "id": "relaxed",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 460,
+        "travel": 56,
+        "tilt": 34
+      }
+    }
+  ],
+  "search": [
+    "长列表翻页",
+    "List pagination",
+    "文档跳转",
+    "Document navigation",
+    "夏夏第四批",
+    "Xiaxia 4",
+    "分页与快速跳页"
+  ],
+  "seo": {
+    "zh": {
+      "title": "快速跳页 动效演示与源码 | FeelCurve",
+      "description": "输入页码并确认，页标滑到新位置。调节标记直径和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Page Jump Demo and Source Code | FeelCurve",
+      "description": "Enter a page number to slide the marker into place. Adjust marker diameter and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "页码取整后限制在 1 至 12，用 size 设置页标大小，落在对应刻度中心。根据新旧页码决定方向，缩略图从 travel 像素外带着 tilt 度转入。",
+      "en": "Truncate and clamp the page to 1–12. Center the size marker on its tick. Use page direction to slide the thumbnail by travel pixels and rotate it by tilt degrees."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "控件有可访问名称和清晰的焦点环，Tab 可进入和离开，键盘输入后结果同步更新。",
+        "en": "Name each control, show its focus ring, allow Tab to enter and leave, and update results after keyboard input."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "输入 15 停在 12，输入 0 回到 1。",
+      "en": "Entering 15 stops at 12 and entering 0 returns to 1."
+    }
+  }
+}

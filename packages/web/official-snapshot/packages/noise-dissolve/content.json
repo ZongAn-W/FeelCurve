@@ -1,0 +1,326 @@
+{
+  "spec": {
+    "slug": "noise-dissolve",
+    "category": "pointer",
+    "name": {
+      "zh": "噪声溶解",
+      "en": "Noise Dissolve"
+    },
+    "tagline": {
+      "zh": "点按画面，昼夜沿不规则边缘从触点交替展开",
+      "en": "Tap to switch between day and night along a rippling edge"
+    },
+    "description": {
+      "zh": "适合对照两种光照或切换场景。噪声改变每个像素切换的时间，中途再次点按可以看见边缘原路退回。",
+      "en": "Compare lighting or switch scenes. Noise changes when each pixel switches. Tap again during the transition to retrace the same edge."
+    },
+    "tags": [
+      "image",
+      "noise",
+      "canvas"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "roughness",
+        "label": {
+          "zh": "边缘起伏",
+          "en": "Edge roughness"
+        },
+        "unit": "%",
+        "min": 10,
+        "max": 100,
+        "step": 5,
+        "default": 50
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "溶解时长",
+          "en": "Dissolve duration"
+        },
+        "unit": "ms",
+        "min": 400,
+        "max": 2200,
+        "step": 100,
+        "default": 1000
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/NoiseDissolve.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/NoiseDissolve.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 NoiseDissolve，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。把像素到触点的距离除以最远角的距离得到 d。用固定的三层噪声 n 和权重 r = roughness / 100，按 (d + r × n) / (1 + r) 从小到大替换像素。边缘留一条细亮线。键盘从中心触发。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export NoiseDissolve with typed props.",
+            "Use state for interaction and refs for controls. Normalize each pixel’s distance to the tap by the distance to the farthest corner. With distance d, fixed three-scale noise n, and r = roughness / 100, switch pixels in order of (d + r × n) / (1 + r). Light a thin rim along the boundary. Use the center for keyboard input.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/NoiseDissolve.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。把像素到触点的距离除以最远角的距离得到 d。用固定的三层噪声 n 和权重 r = roughness / 100，按 (d + r × n) / (1 + r) 从小到大替换像素。边缘留一条细亮线。键盘从中心触发。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Normalize each pixel’s distance to the tap by the distance to the farthest corner. With distance d, fixed three-scale noise n, and r = roughness / 100, switch pixels in order of (d + r × n) / (1 + r). Light a thin rim along the boundary. Use the center for keyboard input.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "noise-dissolve.js",
+          "noise-dissolve.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 noiseDissolve(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。把像素到触点的距离除以最远角的距离得到 d。用固定的三层噪声 n 和权重 r = roughness / 100，按 (d + r × n) / (1 + r) 从小到大替换像素。边缘留一条细亮线。键盘从中心触发。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export noiseDissolve(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Normalize each pixel’s distance to the tap by the distance to the farthest corner. With distance d, fixed three-scale noise n, and r = roughness / 100, switch pixels in order of (d + r × n) / (1 + r). Light a thin rim along the boundary. Use the center for keyboard input.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/NoiseDissolve.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 NoiseDissolve。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。把像素到触点的距离除以最远角的距离得到 d。用固定的三层噪声 n 和权重 r = roughness / 100，按 (d + r × n) / (1 + r) 从小到大替换像素。边缘留一条细亮线。键盘从中心触发。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export NoiseDissolve. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Normalize each pixel’s distance to the tap by the distance to the farthest corner. With distance d, fixed three-scale noise n, and r = roughness / 100, switch pixels in order of (d + r × n) / (1 + r). Light a thin rim along the boundary. Use the center for keyboard input.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "点按画面，昼夜沿不规则边缘从触点交替展开",
+      "en": "Tap to switch between day and night along a rippling edge"
+    },
+    "checklist": {
+      "zh": [
+        "点按画面，昼夜沿不规则边缘从触点交替展开。",
+        "中途再点沿原边缘反向播放。按 Escape 恢复原图，结束后画面没有残留亮边。",
+        "边缘起伏取两端值（10% – 100%）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Tap to switch between day and night along a rippling edge.",
+        "Tap mid-transition to reverse along the same edge. Escape restores the original scene. No bright rim remains at either endpoint.",
+        "The control works at both ends of the edge roughness range (10% – 100%).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端智能照明或室内设计网站的场景对比区，点击在白天暖光与夜晚冷光之间溶解切换，适合展示同一空间两种灯光方案。",
+        "en": "Use it on a desktop smart lighting or interior design site to dissolve between warm daylight and cool evening scenes, comparing two lighting schemes in one room."
+      },
+      {
+        "zh": "移动端 H5 修图或家居 App 的光照预览，点按切换两张场景图，中途再次点按可以看到边缘原路退回，适合对比滤镜和日夜照片。",
+        "en": "In a mobile H5 photo editor or home app, tap to switch two lighting versions and tap during the transition to watch the edge retrace, useful for filters and day-night photos."
+      },
+      {
+        "zh": "桌面端建筑可视化软件的方案对比，点击在日景与夜景之间以不规则边缘完成溶解切换，方便向客户展示同一建筑的两种光照。",
+        "en": "In a desktop architectural visualization app, click to dissolve between day and night along a rippling edge so clients can compare two lighting schemes for one building."
+      },
+      {
+        "zh": "平板端酒店预订 H5 的房型预览页，点按切换白天与夜景照片，过渡中再次点按可以看到边缘沿原路退回，帮助住客确认窗外景色。",
+        "en": "On a tablet H5 hotel booking room preview, tap to switch between day and night photos and tap again during the transition to retrace the edge along the same path."
+      },
+      {
+        "zh": "售楼处触摸屏的样板间光照对比，购房者点按切换日景和夜景并沿不规则边缘溶解，比较同一户型的采光效果。",
+        "en": "On a sales office touchscreen, buyers tap to dissolve between daytime and evening views of a model apartment along a rippling edge to compare natural light."
+      }
+    ],
+    "limit": {
+      "zh": "两幅画要对齐，主体错位会在边缘出现重影。",
+      "en": "Align both scenes to avoid double edges around the subject."
+    },
+    "param": "roughness",
+    "tip": {
+      "zh": "用 15% 保留圆形轮廓，调到 90% 让边缘散成小块。",
+      "en": "Use 15% for a round outline or 90% to break the edge into clusters."
+    },
+    "notes": [
+      {
+        "zh": "提前准备两张图，点击后只更新过渡区域的颜色。",
+        "en": "Prepare both images before the first tap and blend along the moving edge."
+      },
+      {
+        "zh": "中途反向时保留同一张噪声图和起点。",
+        "en": "Reuse the noise field and origin when reversing."
+      }
+    ],
+    "related": [
+      {
+        "slug": "pixel-dissolve",
+        "reason": {
+          "zh": "让像素块向外飞散。",
+          "en": "Scatter blocks of pixels outward."
+        }
+      },
+      {
+        "slug": "crosshair-reveal",
+        "reason": {
+          "zh": "用十字线手动控制揭开的范围。",
+          "en": "Drag a crosshair to control the reveal area."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "soft",
+      "label": {
+        "zh": "平缓",
+        "en": "Subtle"
+      },
+      "params": {
+        "roughness": 15,
+        "duration": 600
+      }
+    },
+    {
+      "id": "rugged",
+      "label": {
+        "zh": "碎裂",
+        "en": "Ragged"
+      },
+      "params": {
+        "roughness": 90,
+        "duration": 1700
+      }
+    }
+  ],
+  "search": [
+    "Effect Atlas",
+    "昼夜切换",
+    "Day and night",
+    "光照对比",
+    "Lighting comparison",
+    "噪声溶解揭开"
+  ],
+  "seo": {
+    "zh": {
+      "title": "噪声溶解 动效演示与源码 | FeelCurve",
+      "description": "点按画面，昼夜沿不规则边缘从触点交替展开。调节边缘起伏和溶解时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Noise Dissolve Demo and Source Code | FeelCurve",
+      "description": "Tap to switch between day and night along a rippling edge. Adjust edge roughness and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "把像素到触点的距离除以最远角的距离得到 d。用固定的三层噪声 n 和权重 r = roughness / 100，按 (d + r × n) / (1 + r) 从小到大替换像素。边缘留一条细亮线。键盘从中心触发。",
+      "en": "Normalize each pixel’s distance to the tap by the distance to the farthest corner. With distance d, fixed three-scale noise n, and r = roughness / 100, switch pixels in order of (d + r × n) / (1 + r). Light a thin rim along the boundary. Use the center for keyboard input."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "en": "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "中途再点沿原边缘反向播放。按 Escape 恢复原图，结束后画面没有残留亮边。",
+      "en": "Tap mid-transition to reverse along the same edge. Escape restores the original scene. No bright rim remains at either endpoint."
+    }
+  }
+}

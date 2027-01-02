@@ -1,0 +1,325 @@
+{
+  "spec": {
+    "slug": "command-palette",
+    "category": "text",
+    "name": {
+      "zh": "多状态命令面板",
+      "en": "Command Palette"
+    },
+    "tagline": {
+      "zh": "输入关键词筛选命令，用方向键移动高亮并回车执行",
+      "en": "Filter commands and use arrow keys and Enter to run one"
+    },
+    "description": {
+      "zh": "适用于快捷指令和工具检索。过滤后重置索引，方向键循环，Escape 清空。",
+      "en": "Use this for quick commands and tool search. Reset the index on filtering, wrap arrow navigation, and clear on Escape."
+    },
+    "tags": [
+      "text",
+      "command",
+      "filter"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "travel",
+        "label": {
+          "zh": "移动距离",
+          "en": "Travel"
+        },
+        "unit": "px",
+        "min": 6,
+        "max": 30,
+        "step": 2,
+        "default": 16
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 320
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/CommandPalette.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/CommandPalette.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 CommandPalette，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。过滤后重置索引，方向键循环，Escape 清空。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export CommandPalette with typed props.",
+            "Use state for interaction and refs for controls. Reset the index on filtering, wrap arrow navigation, and clear on Escape.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/CommandPalette.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。过滤后重置索引，方向键循环，Escape 清空。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Reset the index on filtering, wrap arrow navigation, and clear on Escape.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "command-palette.js",
+          "command-palette.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 commandPalette(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。过滤后重置索引，方向键循环，Escape 清空。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export commandPalette(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Reset the index on filtering, wrap arrow navigation, and clear on Escape.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/CommandPalette.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 CommandPalette。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。过滤后重置索引，方向键循环，Escape 清空。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export CommandPalette. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Reset the index on filtering, wrap arrow navigation, and clear on Escape.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "输入关键词筛选命令，用方向键移动高亮并回车执行",
+      "en": "Filter commands and use arrow keys and Enter to run one"
+    },
+    "checklist": {
+      "zh": [
+        "输入关键词筛选命令，用方向键移动高亮并回车执行。",
+        "结果为 0 时回车不执行命令。",
+        "移动距离取两端值（6px – 30px）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "控件有可访问名称和清晰的焦点环，Tab 可进入和离开，键盘输入后结果同步更新。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Filter commands and use arrow keys and Enter to run one.",
+        "Enter does nothing with zero matches.",
+        "The control works at both ends of the travel range (6px – 30px).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Name each control, show its focus ring, allow Tab to enter and leave, and update results after keyboard input.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端 SaaS 后台或开发者文档站的命令菜单，输入关键词过滤常用操作与页面入口，方向键循环选择，Escape 清空查询。",
+        "en": "In a desktop SaaS admin or developer docs site, filter common actions and pages from a command menu, wrap arrow-key selection, and clear the query on Escape."
+      },
+      {
+        "zh": "桌面端效率工具或项目管理应用的全局快捷面板，输入时重置选中索引，快速跳转到任务、项目和设置。",
+        "en": "Use it as a global quick panel in a desktop productivity tool or project management app, resetting the selected index while typing so tasks, projects, and settings are quick to reach."
+      },
+      {
+        "zh": "桌面端代码编辑应用的命令面板，输入“主题”筛选命令，方向键循环移动高亮，回车执行选中的命令，Escape 清空查询。",
+        "en": "In a desktop code editing app, open the command palette, type a keyword to filter commands, cycle the highlight with arrow keys, and press Enter to run the selected one."
+      },
+      {
+        "zh": "桌面端浏览器扩展的侧边栏命令面板，输入关键词筛选客服操作，方向键循环选择，回车运行高亮项。",
+        "en": "In a customer support browser extension's side panel, filter help actions by keyword, wrap arrow-key selection, and run the highlighted action with Enter."
+      },
+      {
+        "zh": "平板外接键盘的在线文档应用，呼出命令面板后输入关键词筛选插入表格等操作，回车执行，零匹配时不会误触发。",
+        "en": "On a tablet with a keyboard in an online docs app, open the command palette, filter actions such as insert table, and press Enter to run a match while zero matches do nothing."
+      }
+    ],
+    "limit": {
+      "zh": "结果为 0 时回车不执行命令。",
+      "en": "Enter does nothing with zero matches."
+    },
+    "param": "travel",
+    "tip": {
+      "zh": "把移动距离从 6px 调到 30px，对比两次操作的变化。",
+      "en": "Compare the same action with travel set to 6px and 30px."
+    },
+    "notes": [
+      {
+        "zh": "过滤后重置索引，方向键循环，Escape 清空。",
+        "en": "Reset the index on filtering, wrap arrow navigation, and clear on Escape."
+      },
+      {
+        "zh": "输入关键词筛选命令，用方向键移动高亮并回车执行。",
+        "en": "Filter commands and use arrow keys and Enter to run one."
+      }
+    ],
+    "related": [
+      {
+        "slug": "shortcut-recorder",
+        "reason": {
+          "zh": "点录制后按组合键，或点试按查看键帽落下。",
+          "en": "Record a shortcut or tap Try to see the keys land."
+        }
+      },
+      {
+        "slug": "highlight-search",
+        "reason": {
+          "zh": "输入关键词，匹配文字逐处亮起。",
+          "en": "Type a query to illuminate matching phrases."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100
+      }
+    },
+    {
+      "id": "relaxed",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 460
+      }
+    }
+  ],
+  "search": [
+    "快捷指令",
+    "Quick commands",
+    "工具检索",
+    "Tool search",
+    "夏夏第四批",
+    "Xiaxia 4",
+    "命令检索面板"
+  ],
+  "seo": {
+    "zh": {
+      "title": "多状态命令面板 动效演示与源码 | FeelCurve",
+      "description": "输入关键词筛选命令，用方向键移动高亮并回车执行。调节移动距离和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Command Palette Demo and Source Code | FeelCurve",
+      "description": "Filter commands and use arrow keys and Enter to run one. Adjust travel and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "过滤后重置索引，方向键循环，Escape 清空。",
+      "en": "Reset the index on filtering, wrap arrow navigation, and clear on Escape."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "控件有可访问名称和清晰的焦点环，Tab 可进入和离开，键盘输入后结果同步更新。",
+        "en": "Name each control, show its focus ring, allow Tab to enter and leave, and update results after keyboard input."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "结果为 0 时回车不执行命令。",
+      "en": "Enter does nothing with zero matches."
+    }
+  }
+}

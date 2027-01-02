@@ -1,0 +1,372 @@
+{
+  "spec": {
+    "slug": "tilt-card",
+    "status": "live",
+    "category": "pointer",
+    "name": {
+      "zh": "3D 倾斜卡片",
+      "en": "3D Tilt Card"
+    },
+    "tagline": {
+      "zh": "移过卡片，热气球随卡面倾斜，在山谷前方移动",
+      "en": "Move across the card to tilt the landscape and shift the balloon in front of it"
+    },
+    "description": {
+      "zh": "适用于封面和产品预览。背景和前景处在不同深度，转动卡片时能看到两层之间的位置变化。松开后卡面弹回原位。",
+      "en": "Give a cover or product preview depth by placing its foreground in front of the artwork. The layers shift relative to each other as the card rotates, then spring back to rest."
+    },
+    "stageHint": {
+      "zh": "移动指针、在卡面上滑动或按住方向键",
+      "en": "Move the pointer, slide across the card, or hold an arrow key"
+    },
+    "tags": [
+      "3d",
+      "tilt",
+      "card",
+      "parallax",
+      "perspective",
+      "spring",
+      "视差"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "angle",
+        "label": {
+          "zh": "倾斜上限",
+          "en": "Max tilt"
+        },
+        "unit": "°",
+        "min": 0,
+        "max": 32,
+        "step": 1,
+        "default": 16
+      },
+      {
+        "kind": "number",
+        "key": "perspective",
+        "label": {
+          "zh": "透视距离",
+          "en": "Perspective"
+        },
+        "unit": "px",
+        "min": 400,
+        "max": 1600,
+        "step": 50,
+        "default": 800
+      },
+      {
+        "kind": "number",
+        "key": "depth",
+        "label": {
+          "zh": "前景深度",
+          "en": "Foreground depth"
+        },
+        "unit": "px",
+        "min": 0,
+        "max": 90,
+        "step": 2,
+        "default": 48
+      },
+      {
+        "kind": "number",
+        "key": "stiffness",
+        "label": {
+          "zh": "弹簧刚度",
+          "en": "Stiffness"
+        },
+        "unit": "",
+        "min": 80,
+        "max": 600,
+        "step": 10,
+        "default": 260
+      },
+      {
+        "kind": "number",
+        "key": "damping",
+        "label": {
+          "zh": "阻尼",
+          "en": "Damping"
+        },
+        "unit": "",
+        "min": 8,
+        "max": 50,
+        "step": 1,
+        "default": 22
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/TiltCard.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 TiltCard，为参数声明类型。",
+            "用两个 useSpring 接收归一化坐标，useTransform 映射到 rotateX 和 rotateY。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export TiltCard with typed props.",
+            "Drive two useSpring values with normalized coordinates. Map them to rotateX and rotateY with useTransform.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/TiltCard.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用模板引用测量外框，在逐帧回调中推进两轴弹簧，把角度写入卡面的样式。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Measure a template ref and advance both springs per frame. Write the angles to the face styles.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "tilt-card.js",
+          "tilt-card.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 tiltCard(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "监听外框的指针和键盘事件。用 requestAnimationFrame 更新 CSS 旋转变量，静止时停止。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export tiltCard(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Listen for pointer and keyboard events on the wrapper. Update CSS rotation variables with requestAnimationFrame and stop at rest.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/TiltCard.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 TiltCard。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "用 gsap.ticker 推进两轴弹簧，通过 quickSetter 更新角度，清理时移除回调。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export TiltCard. Scope animations with gsap.context() and call revert() on unmount.",
+            "Advance the two springs with gsap.ticker and set angles with quickSetter. Remove the ticker on cleanup.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/TiltCard.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "指针在中心静止时两轴为 0°，移到边缘不超过配置角度。",
+        "卡面旋转前后，外框尺寸和位置不变。",
+        "前景深度为 0 时两层同步，调高后能看出视差。",
+        "指针离开、触摸取消或焦点移出后，两轴都回到 0°。",
+        "按住方向键能向对应方向倾斜，松开回正。",
+        "在卡面上纵向滑动仍能滚动网页。",
+        "开启 prefers-reduced-motion 后卡面静止，两层保持可见。"
+      ],
+      "en": [
+        "The center settles at 0° on both axes. Neither axis exceeds the configured angle at the edges.",
+        "The hit area keeps its size and position throughout rotation.",
+        "Both layers move together at zero depth. Increasing depth introduces parallax.",
+        "Both axes return to 0° on pointer leave, touch cancellation, or blur.",
+        "Holding an arrow key tilts in that direction. Releasing it restores the card.",
+        "Vertical touch gestures over the card still scroll the page.",
+        "With prefers-reduced-motion enabled, the card stays still and both layers remain visible."
+      ]
+    },
+    "previewWidth": 222
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端潮玩、游戏周边或数码产品电商的商品卡片，把名称和价格放在前景、产品图放在底层，鼠标倾斜时能看出两层之间的纵深。",
+        "en": "On desktop e-commerce cards for collectibles, games, or electronics, float the name and price above the product image so tilt reveals the distance between layers."
+      },
+      {
+        "zh": "桌面端设计作品集或平板外接鼠标浏览的房产展示页，用倾斜封面突出项目标题或户型标签，返回静止后仍保持清晰的阅读对比度。",
+        "en": "Use it for portfolio covers on desktop or property listings viewed on a tablet with a mouse, keeping the title or floor-plan badge legible when the card returns to rest."
+      },
+      {
+        "zh": "桌面端网页的精品咖啡豆商店里，商品卡片把豆种与价格放在前景，咖啡豆包装图放在底层，鼠标倾斜卡片时能看出两层之间的距离。",
+        "en": "On a desktop web specialty coffee shop, lift the roast name and price above the bag photo on product cards so the pointer tilt shows the distance between layers."
+      },
+      {
+        "zh": "桌面端卡牌收藏管理应用的卡册页，鼠标移过每张卡牌时封面与稀有度标签产生相对位移，帮助玩家在整理卡组时快速看清卡牌信息。",
+        "en": "In a desktop trading card collection app, move the card frame and rarity label at different depths on tilt so players can read binder entries while organizing decks."
+      },
+      {
+        "zh": "平板连接触控板浏览民宿预订页时，房型卡片上的价格和床型标签位于前景，室内照片位于底层，光标倾斜卡片能突出房型差异。",
+        "en": "On a tablet with a trackpad viewing a bed and breakfast booking page, put the price and bed type above the room photo so tilt separates the room details from the image."
+      }
+    ],
+    "limit": {
+      "zh": "阅读长段文字时透视会影响辨认，保持卡面平直更稳妥。",
+      "en": "Keep longer passages flat so perspective does not distort the text."
+    },
+    "param": "depth",
+    "tip": {
+      "zh": "提高前景深度，比较同一倾角下两层的相对位移。",
+      "en": "Increase depth and compare the layers at the same angle."
+    },
+    "notes": [
+      {
+        "zh": "在外层设置透视，分开背景和前景。把链接放在可聚焦的交互层，装饰层忽略点击。",
+        "en": "Set perspective on the wrapper and separate the background and foreground. Keep links focusable and let clicks pass through decoration."
+      },
+      {
+        "zh": "触屏允许纵向滚动，取消触摸、指针离开或失焦后恢复正面。",
+        "en": "Allow vertical scrolling on touch and reset on cancellation, pointer exit, or blur."
+      }
+    ],
+    "related": [
+      {
+        "slug": "spotlight-card",
+        "reason": {
+          "zh": "希望保留平面布局时，可以只让光斑移动。",
+          "en": "Move just a highlight to keep the layout flat."
+        }
+      },
+      {
+        "slug": "scroll-parallax",
+        "reason": {
+          "zh": "想在没有鼠标时展示纵深，可以用滚动驱动多层位移。",
+          "en": "Show depth without a mouse by moving layers on scroll."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "subtle",
+      "label": {
+        "zh": "轻微",
+        "en": "Subtle"
+      },
+      "params": {
+        "angle": 7,
+        "depth": 20,
+        "perspective": 1200
+      }
+    },
+    {
+      "id": "bold",
+      "label": {
+        "zh": "强烈",
+        "en": "Bold"
+      },
+      "params": {
+        "angle": 24,
+        "depth": 66,
+        "perspective": 650
+      }
+    }
+  ],
+  "search": [
+    "悬停倾斜",
+    "立体卡片",
+    "商品展示",
+    "透视倾斜",
+    "三维倾斜",
+    "景深视差",
+    "3D hover",
+    "product card",
+    "perspective tilt",
+    "3d tilt"
+  ],
+  "seo": {
+    "zh": {
+      "title": "3D 倾斜卡片动效 · 鼠标悬停透视与分层视差 | FeelCurve",
+      "description": "移动指针转动卡片，观察前景和背景的相对位移。调节倾斜上限、透视距离和前景深度，再试试不同阻尼下的回弹效果。"
+    },
+    "en": {
+      "title": "3D Tilt Card with Layered Hover Parallax | FeelCurve",
+      "description": "Move the cursor to tilt the card and shift the foreground against the background. Adjust perspective, layer depth, tilt limits, and spring damping."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "在不旋转的外框上计算 u = clamp(2x / width − 1, −1, 1)，v 同理。两轴用质量为 1 的弹簧跟随 u、v，按配置的 stiffness 和 damping 求解。把结果限制在 [−1, 1]，再映射为 rotateY = u × angle，rotateX = −v × angle。",
+      "en": "Measure u = clamp(2x / width − 1, −1, 1) on the fixed wrapper and compute v the same way. Track each with a unit-mass spring using stiffness and damping. Clamp the outputs to [−1, 1], then use rotateY = u × angle and rotateX = −v × angle."
+    },
+    "behavior": [
+      {
+        "zh": "外框设置 perspective，内部卡面用 preserve-3d。前景使用 translateZ(depth) scale(1 − depth / perspective)，静止时与背景对齐。",
+        "en": "Apply perspective to the wrapper and preserve-3d to the face. Use translateZ(depth) scale(1 − depth / perspective) to align the foreground at rest."
+      },
+      {
+        "zh": "卡面可聚焦且有可读名称。方向键对应四个边缘，松键、离开、失焦或 pointercancel 时回正。用 pan-y 保留纵向滚动。减少动态效果时禁用旋转。",
+        "en": "Give the card a focus target and an accessible name. Map arrows to edges. Reset on keyup, leave, blur, or pointercancel. Keep pan-y and disable rotation for reduced motion."
+      }
+    ],
+    "avoid": {
+      "zh": "不要从旋转后的卡面读取坐标，也不要在 preserve-3d 的卡面上裁切子层。",
+      "en": "Never measure the rotating face or clip children on the preserve-3d layer."
+    }
+  }
+}

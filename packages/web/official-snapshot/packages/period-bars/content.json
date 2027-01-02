@@ -1,0 +1,327 @@
+{
+  "spec": {
+    "slug": "period-bars",
+    "category": "layout",
+    "name": {
+      "zh": "周期柱状图",
+      "en": "Period Bars"
+    },
+    "tagline": {
+      "zh": "切换周期，柱高和合计一起更新",
+      "en": "Switch periods to resize the bars and update the total"
+    },
+    "description": {
+      "zh": "按日、周或月比较六段用电量，点按柱子可保留高亮。",
+      "en": "Compare six days, weeks, or months of energy use. Select a bar to keep it highlighted."
+    },
+    "tags": [
+      "data",
+      "chart",
+      "period"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "height",
+        "label": {
+          "zh": "柱高上限",
+          "en": "Maximum height"
+        },
+        "unit": "px",
+        "min": 42,
+        "max": 80,
+        "step": 2,
+        "default": 60
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 320
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/PeriodBars.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/PeriodBars.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 PeriodBars，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。以 9 kWh 对应 height 像素。每根柱上方显示用量，下方显示时段。切换周期时重新计算合计并突出峰值。悬停或聚焦可预览，移出后恢复选择。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export PeriodBars with typed props.",
+            "Use state for interaction and refs for controls. Scale 9 kWh to height pixels. Show values above each bar and period labels below. Recompute the sum and highlight the peak on period changes. Preview on hover or focus, then return to the selection.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/PeriodBars.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。以 9 kWh 对应 height 像素。每根柱上方显示用量，下方显示时段。切换周期时重新计算合计并突出峰值。悬停或聚焦可预览，移出后恢复选择。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Scale 9 kWh to height pixels. Show values above each bar and period labels below. Recompute the sum and highlight the peak on period changes. Preview on hover or focus, then return to the selection.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "period-bars.js",
+          "period-bars.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 periodBars(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。以 9 kWh 对应 height 像素。每根柱上方显示用量，下方显示时段。切换周期时重新计算合计并突出峰值。悬停或聚焦可预览，移出后恢复选择。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export periodBars(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Scale 9 kWh to height pixels. Show values above each bar and period labels below. Recompute the sum and highlight the peak on period changes. Preview on hover or focus, then return to the selection.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/PeriodBars.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 PeriodBars。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。以 9 kWh 对应 height 像素。每根柱上方显示用量，下方显示时段。切换周期时重新计算合计并突出峰值。悬停或聚焦可预览，移出后恢复选择。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export PeriodBars. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Scale 9 kWh to height pixels. Show values above each bar and period labels below. Recompute the sum and highlight the peak on period changes. Preview on hover or focus, then return to the selection.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "切换周期，柱高和合计一起更新",
+      "en": "Switch periods to resize the bars and update the total"
+    },
+    "checklist": {
+      "zh": [
+        "切换周期，柱高和合计一起更新。",
+        "切回第 1 组恢复原先的 21。",
+        "柱高上限取两端值（42px – 80px）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Switch periods to resize the bars and update the total.",
+        "Returning to the first series restores 21.",
+        "The control works at both ends of the maximum height range (42px – 80px).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端 SaaS 访问统计或运营周报的六根柱状图，所有柱共用固定上限，合计取当前序列之和，适合比较六段周期的访问量并了解总量。",
+        "en": "Use it for six visit periods in a desktop SaaS report, scaling all bars against one fixed maximum and summing the active series so period sizes and total are easy to compare."
+      },
+      {
+        "zh": "移动端 H5 家庭能耗或门店用电汇总，六根柱展示连续六天或六周的用量，切换数据后柱高与合计同步更新，适合节能回顾。",
+        "en": "On a mobile H5 home energy or store electricity summary, show six days or weeks as bars against a shared range with the total updating alongside the active series."
+      },
+      {
+        "zh": "桌面端工厂排产软件的班组看板，主管在六根柱上对比连续六个班次的产量，切换生产线时柱高与合计同步更新，适合早会复盘产能。",
+        "en": "In a desktop factory planning app, a supervisor compares output across six shifts as six bars and switches production lines to update the bars and total together during morning reviews."
+      },
+      {
+        "zh": "平板端连锁餐厅的店长日报，店长查看六天营业额柱状图和合计，切换午市与晚市序列，适合打烊后快速总结一周经营。",
+        "en": "On a tablet dashboard for a restaurant manager, six daily revenue bars share one scale and the total updates when switching between lunch and dinner series at closing time."
+      },
+      {
+        "zh": "博物馆大厅触摸屏上的展厅人流看板，观众切换六个展厅查看过去六天的参观人数，柱高按统一上限绘制并显示合计，适合了解各展厅热度。",
+        "en": "On a museum lobby touchscreen, visitors switch among six galleries to compare six days of visitor counts, with bar heights on a shared scale and the total shown alongside."
+      }
+    ],
+    "limit": {
+      "zh": "切回第 1 组恢复原先的 21。",
+      "en": "Returning to the first series restores 21."
+    },
+    "param": "height",
+    "tip": {
+      "zh": "把柱高上限从 42px 调到 80px，对比两次操作的变化。",
+      "en": "Compare the same action with maximum height set to 42px and 80px."
+    },
+    "notes": [
+      {
+        "zh": "以 9 kWh 对应 height 像素。每根柱上方显示用量，下方显示时段。切换周期时重新计算合计并突出峰值。悬停或聚焦可预览，移出后恢复选择。",
+        "en": "Scale 9 kWh to height pixels. Show values above each bar and period labels below. Recompute the sum and highlight the peak on period changes. Preview on hover or focus, then return to the selection."
+      },
+      {
+        "zh": "切换周期，柱高和合计一起更新。",
+        "en": "Switch periods to resize the bars and update the total."
+      }
+    ],
+    "related": [
+      {
+        "slug": "uptime-history",
+        "reason": {
+          "zh": "切换设备查看七日在线率，点柱子核对告警。",
+          "en": "Switch devices and select a day to check uptime alerts."
+        }
+      },
+      {
+        "slug": "radar-profile",
+        "reason": {
+          "zh": "切换样本，四个顶点沿各自的轴移动。",
+          "en": "Change samples to move four vertices along their axes."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100
+      }
+    },
+    {
+      "id": "relaxed",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 460
+      }
+    }
+  ],
+  "search": [
+    "时间与数据",
+    "Time and telemetry",
+    "访问统计",
+    "Visit reports",
+    "能耗汇总",
+    "Energy totals",
+    "夏夏第四批",
+    "Xiaxia 4",
+    "采光时长统计"
+  ],
+  "seo": {
+    "zh": {
+      "title": "周期柱状图 动效演示与源码 | FeelCurve",
+      "description": "切换周期，柱高和合计一起更新。调节柱高上限和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Period Bars Demo and Source Code | FeelCurve",
+      "description": "Switch periods to resize the bars and update the total. Adjust maximum height and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "以 9 kWh 对应 height 像素。每根柱上方显示用量，下方显示时段。切换周期时重新计算合计并突出峰值。悬停或聚焦可预览，移出后恢复选择。",
+      "en": "Scale 9 kWh to height pixels. Show values above each bar and period labels below. Recompute the sum and highlight the peak on period changes. Preview on hover or focus, then return to the selection."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "en": "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "切回第 1 组恢复原先的 21。",
+      "en": "Returning to the first series restores 21."
+    }
+  }
+}

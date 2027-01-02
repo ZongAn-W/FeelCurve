@@ -1,0 +1,320 @@
+{
+  "spec": {
+    "slug": "range-slider",
+    "status": "live",
+    "category": "pointer",
+    "name": {
+      "zh": "双环区间",
+      "en": "Range Slider"
+    },
+    "tagline": {
+      "zh": "拖动两个圆环，选中区间和两端价格同步变化",
+      "en": "Drag either ring to update the highlighted range and price limits"
+    },
+    "description": {
+      "zh": "用两个手柄筛选价格。每个手柄都能单独聚焦，拖到最小间距时停下，另一端保持原位。",
+      "en": "Filter prices with two independently focusable handles. Each stops at the minimum gap without moving the other."
+    },
+    "stageHint": {
+      "zh": "拖动任一圆环，或用 Tab 切换上下限后按方向键",
+      "en": "Drag either ring or press Tab to choose a limit and adjust it with the arrow keys"
+    },
+    "tags": [
+      "slider",
+      "price",
+      "range",
+      "双头滑块",
+      "价格",
+      "区间滑块"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "minGap",
+        "label": {
+          "zh": "最小间距",
+          "en": "Minimum gap"
+        },
+        "unit": "",
+        "min": 120,
+        "max": 360,
+        "step": 60,
+        "default": 120
+      },
+      {
+        "kind": "number",
+        "key": "step",
+        "label": {
+          "zh": "价格步长",
+          "en": "Price step"
+        },
+        "unit": "",
+        "min": 10,
+        "max": 50,
+        "step": 10,
+        "default": 20
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/RangeSlider.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 RangeSlider，为参数声明类型。",
+            "用受控元组保存价格，拖动时只更新局部预览。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export RangeSlider with typed props.",
+            "Use a controlled pair of prices with local drag previews.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/RangeSlider.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 computed 派生两端的可用范围，松手更新 v-model。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Compute limits for each thumb and update v-model on release.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "range-slider.js",
+          "range-slider.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 rangeSlider(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "分别监听两个 range 输入，更新时保留焦点。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export rangeSlider(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Listen to each range input separately and preserve focus during updates.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/RangeSlider.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 RangeSlider。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "拖动时直接定位手柄，聚焦时只缩放圆环。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export RangeSlider. Scope animations with gsap.context() and call revert() on unmount.",
+            "Position handles directly on drag and scale only the focused ring.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/RangeSlider.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "初始范围为 300 到 900，选中部分和两端显示一致。",
+        "拖动任一端都按步长吸附，另一端不动。",
+        "两端不交叉，最小间距落在两格之间时向上取整到整格。",
+        "松手确认，按 Escape、失焦或收到 pointercancel 后两端回到原值。",
+        "Tab 依次聚焦上下限，方向键调整一步，Home 和 End 遵守当前边界。",
+        "两个输入分别提供名称和带货币符号的值，焦点轮廓可见。",
+        "纵向滑动可滚动页面，开启 prefers-reduced-motion 时聚焦不播放缩放动画。"
+      ],
+      "en": [
+        "Start at 300 to 900 with the highlighted segment aligned to both labels.",
+        "Drag either end to snap to a step without moving the other end.",
+        "Handles never cross. Round a fractional minimum gap up to a whole step.",
+        "Commit on release. Escape, blur, and pointercancel restore both values.",
+        "Tab visits both limits. Arrows move one step and Home and End respect the current bounds.",
+        "Give each input a distinct name, a value with currency, and a visible focus outline.",
+        "Vertical swipes scroll the page. Skip focus animation with prefers-reduced-motion."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端电商网站的商品筛选或酒店预订页的价格区间，用两个独立手柄同时调整最低价与最高价，方便比较预算跨度。",
+        "en": "On a desktop e-commerce filter or hotel booking page, adjust the minimum and maximum nightly rate with two separate handles to compare the budget range at a glance."
+      },
+      {
+        "zh": "移动端租房或二手车 App 的 H5 筛选面板，手指分别拖动上下限，两个手柄保持最小间距，窄屏里也能一眼看清所选范围。",
+        "en": "In a mobile H5 filter for rentals or used cars, drag the lower and upper bounds independently while the handles keep a minimum gap so the selected range stays clear on a narrow screen."
+      },
+      {
+        "zh": "桌面端招聘网站的职位搜索页，求职者拖动两个手柄设定月薪下限与上限，手柄保留最小间距，便于快速收窄职位范围。",
+        "en": "On a desktop job board search page, candidates drag two handles to set a monthly salary floor and ceiling while a minimum gap keeps the chosen range readable."
+      },
+      {
+        "zh": "平板端艺术品拍卖应用的筛选面板，藏家分别拖动估价区间的上下限，两个手柄不会相互越过，方便按预算查看拍品。",
+        "en": "In a tablet art auction app filter panel, collectors drag the low and high estimate handles independently without crossing so they can browse lots by budget."
+      },
+      {
+        "zh": "桌面端电商管理后台的订单列表页，运营人员用双头滑块筛选订单金额区间，两个手柄分别聚焦和用键盘调整，核对大额订单更省事。",
+        "en": "In a desktop e-commerce admin console order list, operations staff use a two-handle slider with separate keyboard focus to filter order totals and review large orders."
+      }
+    ],
+    "limit": {
+      "zh": "价格必须精确到分时，增加金额输入框，避免受刻度限制。",
+      "en": "Offer amount fields for exact cents that fall between ticks."
+    },
+    "param": "step",
+    "tip": {
+      "zh": "调大步长，按一次方向键，观察价格一次改变多少。",
+      "en": "Increase the step and press an arrow key once to compare the price change."
+    },
+    "notes": [
+      {
+        "zh": "传入价格对和变更回调。最小间距向上取整到步长的整数倍，两个手柄不能越过彼此。",
+        "en": "Supply a price pair and change handler. Round the minimum gap up to a whole number of steps and prevent the thumbs from crossing."
+      },
+      {
+        "zh": "上下限分别命名并允许单独聚焦。拖动只预览，松手再提交筛选，按 Esc 或失焦则取消。",
+        "en": "Name and focus each limit independently. Preview on drag, apply the filter on release, and cancel on Escape or blur."
+      }
+    ],
+    "related": [
+      {
+        "slug": "elastic-slider",
+        "reason": {
+          "zh": "只需要一个上限时，单滑块可以用回弹提示边界。",
+          "en": "Use a single slider with elastic feedback for one upper limit."
+        }
+      },
+      {
+        "slug": "drag-stepper",
+        "reason": {
+          "zh": "按固定数量增减时，单次拖动就能准确改一档。",
+          "en": "Move exactly one step per drag for fixed quantity changes."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "fine",
+      "label": {
+        "zh": "细调",
+        "en": "Fine"
+      },
+      "params": {
+        "step": 10
+      }
+    },
+    {
+      "id": "coarse",
+      "label": {
+        "zh": "粗调",
+        "en": "Coarse"
+      },
+      "params": {
+        "step": 30
+      }
+    }
+  ],
+  "search": [
+    "夏夏",
+    "xiaxia",
+    "价格筛选",
+    "区间选择",
+    "双端滑块",
+    "price filter",
+    "dual thumb slider"
+  ],
+  "seo": {
+    "zh": {
+      "title": "双环区间 · 双手柄价格滑块 | FeelCurve",
+      "description": "分别拖动价格上下限，试试不同的最小间距和价格步长。查看两个手柄的键盘操作和边界处理源码。"
+    },
+    "en": {
+      "title": "Dual-Handle Price Range Slider | FeelCurve",
+      "description": "Set a minimum gap and step size for a price range. Try both handles, test keyboard controls, and inspect how each limit constrains the other."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "价格范围为 0 到 1200。令 g = ceil(minGap / step) × step。价格按 round(x / 轨道宽度 × 1200 / step) × step 吸附。下限最多为上限减 g，上限至少为下限加 g。",
+      "en": "Use prices from 0 to 1200. Set g = ceil(minGap / step) × step. Snap to round(x / railWidth × 1200 / step) × step. Cap the lower price at high minus g and floor the upper price at low plus g."
+    },
+    "behavior": [
+      {
+        "zh": "用两个原生 range 输入，动态设置 min、max 和 aria-valuetext。按下时选最近一端并捕获主指针，保留 pan-y。松手前只预览，取消或丢失捕获时撤销。",
+        "en": "Use two native range inputs with dynamic min, max, and aria-valuetext. Capture the nearest handle on primary press and keep pan-y. Preview until release and revert on cancellation or lost capture."
+      }
+    ],
+    "avoid": {
+      "zh": "不要交换手柄身份或改变 Tab 顺序。",
+      "en": "Never swap handle identities or change the tab order."
+    }
+  }
+}

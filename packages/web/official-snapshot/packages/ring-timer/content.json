@@ -1,0 +1,325 @@
+{
+  "spec": {
+    "slug": "ring-timer",
+    "status": "live",
+    "category": "layout",
+    "name": {
+      "zh": "环形计时器",
+      "en": "Ring Timer"
+    },
+    "tagline": {
+      "zh": "转动外圈设定时长，按中央按钮开始或暂停",
+      "en": "Turn the dial to set a timer and press the center to start or pause"
+    },
+    "description": {
+      "zh": "给专注工作安排一段倒计时。转动外圈设定时长，按中央按钮开始或暂停。",
+      "en": "Set a countdown for focused work. Turn the dial to set a timer and press the center to start or pause."
+    },
+    "stageHint": {
+      "zh": "拖动外圈设定分钟数，点按中间开始或暂停",
+      "en": "Drag the ring to set minutes, then start or pause in the center"
+    },
+    "tags": [
+      "countdown",
+      "focus",
+      "环形计时器",
+      "timer"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "step",
+        "label": {
+          "zh": "分钟步长",
+          "en": "Minute step"
+        },
+        "unit": "min",
+        "min": 1,
+        "max": 5,
+        "step": 1,
+        "default": 5
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "过渡时长",
+          "en": "Transition duration"
+        },
+        "unit": "ms",
+        "min": 0,
+        "max": 600,
+        "step": 20,
+        "default": 240
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/RingTimer.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 RingTimer，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。拖过圆心保留上一个刻度，松手设定并暂停，Escape 取消。按截止时间更新秒数，暂停时保留剩余毫秒，离屏停更，卸载时清除定时器。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export RingTimer with typed props.",
+            "Use state for interaction and refs for controls. Hold the last dial setting across the center. Release to set and pause or press Escape to cancel. Update from a deadline, preserve milliseconds on pause, suspend offscreen updates, and clear timers on teardown.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/RingTimer.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。拖过圆心保留上一个刻度，松手设定并暂停，Escape 取消。按截止时间更新秒数，暂停时保留剩余毫秒，离屏停更，卸载时清除定时器。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Hold the last dial setting across the center. Release to set and pause or press Escape to cancel. Update from a deadline, preserve milliseconds on pause, suspend offscreen updates, and clear timers on teardown.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "ring-timer.js",
+          "ring-timer.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 ringTimer(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。拖过圆心保留上一个刻度，松手设定并暂停，Escape 取消。按截止时间更新秒数，暂停时保留剩余毫秒，离屏停更，卸载时清除定时器。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export ringTimer(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Hold the last dial setting across the center. Release to set and pause or press Escape to cancel. Update from a deadline, preserve milliseconds on pause, suspend offscreen updates, and clear timers on teardown.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/RingTimer.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 RingTimer。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。拖过圆心保留上一个刻度，松手设定并暂停，Escape 取消。按截止时间更新秒数，暂停时保留剩余毫秒，离屏停更，卸载时清除定时器。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export RingTimer. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Hold the last dial setting across the center. Release to set and pause or press Escape to cancel. Update from a deadline, preserve milliseconds on pause, suspend offscreen updates, and clear timers on teardown.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/RingTimer.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "从 25 分钟下调到 20，启动 1 秒显示 19:59，暂停后读数不变。",
+        "方向键按分钟步长调节，按空格触发中央按钮。",
+        "拖过圆心保留上一个刻度，松手设定并暂停，Escape 取消。按截止时间更新秒数，暂停时保留剩余毫秒，离屏停更，卸载时清除定时器。",
+        "步长设为 1 分钟，暂停在 25:00 时按一次左键，显示 24:00。",
+        "快速重复操作后以最后一次输入为准，焦点仍可见。",
+        "开启 prefers-reduced-motion 后跳过过渡，结果立即可见。",
+        "在窄屏切换深浅主题，控件不被裁切，操作不会打开详情。"
+      ],
+      "en": [
+        "Reduce 25 minutes to 20 and start. After one second, pause at 19:59 and check that the time holds.",
+        "Arrows change the time by the minute step. Space activates the center button.",
+        "Hold the last dial setting across the center. Release to set and pause or press Escape to cancel. Update from a deadline, preserve milliseconds on pause, suspend offscreen updates, and clear timers on teardown.",
+        "With a one-minute step and the timer paused at 25:00, press Left to get 24:00.",
+        "Repeat the action quickly. The latest input wins and focus stays visible.",
+        "With prefers-reduced-motion the result appears without a transition.",
+        "Switch themes on a narrow screen. Controls stay visible and interacting with the card never opens the detail page."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端专注工作网站或番茄钟应用的倒计时，拖动外圈到需要的分钟数并按中央按钮开始或暂停，圆环按剩余时间逐步收回，适合深度工作。",
+        "en": "On a desktop focus timer or Pomodoro web app, rotate the outer dial to set minutes and press the center to start or pause while the ring recedes with the remaining time."
+      },
+      {
+        "zh": "移动端 H5 冥想或课堂练习页的短时计时，手指转动表盘设定 60 分钟内的时长，适合考试模拟、呼吸练习和限时创作。",
+        "en": "Use it for timed meditation, classroom practice, or mock exams in a mobile H5 page, turning the dial to set a duration within an hour and controlling the countdown from the center."
+      },
+      {
+        "zh": "平板端 H5 烘焙课堂的计时器，学员用手指转动外圈设定八分钟揉面并由中央按钮开始或暂停，圆环随剩余时间收回，讲师演示时一眼能看到进度。",
+        "en": "On a tablet H5 baking class timer, students turn the outer dial to set eight minutes of kneading and press the center button to start or pause while the ring recedes with the time left."
+      },
+      {
+        "zh": "触屏一体机图书馆自习室门口的使用计时牌，管理员转动外圈设定单次自习时长，学生用中央按钮开始或暂停，圆环按剩余时间逐步收回。",
+        "en": "On a library study-room touchscreen kiosk, staff turn the dial to set the session length and students press the center button to start or pause while the ring shows the remaining time."
+      },
+      {
+        "zh": "桌面端考试备考应用的限时练习面板，考生拖动外圈设定单科练习时长并按中央按钮开始，圆环随剩余时间收回，适合模拟考场节奏。",
+        "en": "In a desktop exam prep app, a student drags the outer dial to set a timed practice block and presses the center button to begin, watching the ring recede during the section."
+      }
+    ],
+    "limit": {
+      "zh": "关闭页面后不提供到时提醒。",
+      "en": "There is no alert after the page closes."
+    },
+    "param": "step",
+    "tip": {
+      "zh": "设为 1 分钟可以更细地安排练习。",
+      "en": "Choose a one-minute step for finer control."
+    },
+    "notes": [
+      {
+        "zh": "以顶部为 60 分钟，顺时针将一圈映射到 60 分钟并按 step 取整。圆弧长度按剩余秒数除以 3600 计算。",
+        "en": "Map a clockwise turn to 60 minutes with 60 at the top. Round to step minutes. Divide remaining seconds by 3600 for the arc fraction."
+      },
+      {
+        "zh": "松手重新设定并暂停，Escape 取消。用截止时间校正读数，离屏停更，卸载时清除定时器。",
+        "en": "Release to set and pause or press Escape to cancel. Track a deadline, suspend offscreen updates, and clear timers on teardown."
+      }
+    ],
+    "related": [
+      {
+        "slug": "magnetic-knob",
+        "reason": {
+          "zh": "用有限角度选档。",
+          "en": "Pick a detent within a limited arc."
+        }
+      },
+      {
+        "slug": "month-picker",
+        "reason": {
+          "zh": "点箭头翻月，选中的日期在返回时重新亮起。",
+          "en": "Page through months and return to the highlighted date."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100
+      }
+    },
+    {
+      "id": "relaxed",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 460
+      }
+    }
+  ],
+  "search": [
+    "环形计时器",
+    "番茄钟",
+    "倒计时",
+    "countdown focus",
+    "夏夏第三批",
+    "Xiaxia 3"
+  ],
+  "seo": {
+    "zh": {
+      "title": "环形计时器 · 交互演示与源码 | FeelCurve",
+      "description": "转动外圈设定时长，按中央按钮开始或暂停。调节分钟步长和过渡时长，查看组件源码与提示词。"
+    },
+    "en": {
+      "title": "Ring Timer Demo and Source Code | FeelCurve",
+      "description": "Turn the dial to set a timer and press the center to start or pause. Adjust minute step and transition duration, then inspect the code and prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "绘制 60 个刻度，每 5 格加长一次。蓝绿色进度弧的末端用圆点标记。以顶部为 60 分钟，顺时针将一圈映射到 60 分钟并按 step 取整。圆弧长度按剩余秒数除以 3600 计算。",
+      "en": "Draw 60 ticks with a longer mark every five minutes. Place a dot at the tip of the blue-to-teal arc. Map a clockwise turn to 60 minutes with 60 at the top. Round to step minutes. Divide remaining seconds by 3600 for the arc fraction."
+    },
+    "behavior": [
+      {
+        "zh": "方向键按分钟步长调节，按空格触发中央按钮。",
+        "en": "Arrows change the time by the minute step. Space activates the center button."
+      },
+      {
+        "zh": "拖过圆心保留上一个刻度，松手设定并暂停，Escape 取消。按截止时间更新秒数，暂停时保留剩余毫秒，离屏停更，卸载时清除定时器。",
+        "en": "Hold the last dial setting across the center. Release to set and pause or press Escape to cancel. Update from a deadline, preserve milliseconds on pause, suspend offscreen updates, and clear timers on teardown."
+      },
+      {
+        "zh": "过渡使用 duration 毫秒，开启减少动态效果时跳过过渡。",
+        "en": "Use duration in milliseconds for transitions and skip them for reduced motion."
+      }
+    ],
+    "avoid": {
+      "zh": "关闭页面后不提供到时提醒。",
+      "en": "There is no alert after the page closes."
+    }
+  }
+}

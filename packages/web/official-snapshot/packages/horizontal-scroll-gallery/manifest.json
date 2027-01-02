@@ -1,0 +1,10 @@
+{
+  "formatVersion": 2,
+  "slug": "horizontal-scroll-gallery",
+  "version": "1.0.0",
+  "runtime": "react",
+  "entry": "Demo.tsx",
+  "source": "src/components/effects/HorizontalScrollGallery.tsx",
+  "content": "content.json",
+  "imports": {}
+}

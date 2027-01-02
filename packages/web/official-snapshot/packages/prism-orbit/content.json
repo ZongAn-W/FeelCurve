@@ -1,0 +1,340 @@
+{
+  "spec": {
+    "slug": "prism-orbit",
+    "status": "live",
+    "category": "pointer",
+    "name": {
+      "zh": "星轨宝石",
+      "en": "Orbit Gem"
+    },
+    "description": {
+      "zh": "用拖动和惯性旋转查看宝石切面，适用于收藏品和产品展示。",
+      "en": "Inspect a faceted gemstone by dragging and spinning it in a product or collection viewer."
+    },
+    "tagline": {
+      "zh": "拖动宝石，松手后切面随惯性掠过光线",
+      "en": "Drag the gem and release to see the facets catch the light"
+    },
+    "tags": [
+      "gem",
+      "canvas",
+      "3d",
+      "drag",
+      "orbit"
+    ],
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "sourcePath": "src/main.ts",
+    "params": [
+      {
+        "kind": "number",
+        "key": "decay",
+        "label": {
+          "zh": "惯性时间",
+          "en": "Coast time"
+        },
+        "min": 100,
+        "max": 900,
+        "step": 50,
+        "default": 400,
+        "unit": "ms"
+      },
+      {
+        "kind": "number",
+        "key": "size",
+        "label": {
+          "zh": "宝石大小",
+          "en": "Gem size"
+        },
+        "min": 65,
+        "max": 105,
+        "step": 5,
+        "default": 90,
+        "unit": "%"
+      },
+      {
+        "kind": "number",
+        "key": "hue",
+        "label": {
+          "zh": "宝石色相",
+          "en": "Gem hue"
+        },
+        "min": 0,
+        "max": 360,
+        "step": 5,
+        "default": 220,
+        "unit": "°"
+      },
+      {
+        "key": "orbit",
+        "kind": "boolean",
+        "label": {
+          "zh": "金色星轨",
+          "en": "Gold orbit"
+        },
+        "default": true
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/OrbitGem.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "用向量和欧拉角计算三维切面，在 Canvas 上做透视投影与光照。",
+            "用指针捕获保持拖动。"
+          ],
+          "en": [
+            "Project 3D facets onto Canvas with vector math, Euler angles, and directional lighting.",
+            "Use pointer capture during drags."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/OrbitGem.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "用向量和欧拉角计算三维切面，在 Canvas 上做透视投影与光照。",
+            "用指针捕获保持拖动。"
+          ],
+          "en": [
+            "Project 3D facets onto Canvas with vector math, Euler angles, and directional lighting.",
+            "Use pointer capture during drags."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "prism-orbit.js",
+          "prism-orbit.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "用向量和欧拉角计算三维切面，在 Canvas 上做透视投影与光照。",
+            "用指针捕获保持拖动。"
+          ],
+          "en": [
+            "Project 3D facets onto Canvas with vector math, Euler angles, and directional lighting.",
+            "Use pointer capture during drags."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/OrbitGem.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "用向量和欧拉角计算三维切面，在 Canvas 上做透视投影与光照。",
+            "用指针捕获保持拖动。"
+          ],
+          "en": [
+            "Project 3D facets onto Canvas with vector math, Euler angles, and directional lighting.",
+            "Use pointer capture during drags."
+          ]
+        }
+      }
+    },
+    "checklist": {
+      "zh": [
+        "左右拖动 50px 时旋转 0.7 弧度。",
+        "拖动结束后按设定时间指数减速。",
+        "停住超过 90ms 再松手时不继续转动。",
+        "按 Escape 或取消拖动时回到起始角度。",
+        "左右方向键可以控制旋转方向。",
+        "减少动态效果时轻点直接切换一个切面。",
+        "离屏时暂停，卸载后清理动画和事件。"
+      ],
+      "en": [
+        "A 50px horizontal drag rotates by 0.7 radians.",
+        "Coast with exponential decay using the specified time.",
+        "Release after a 90ms pause to stop in place.",
+        "Escape or cancellation restores the initial angle.",
+        "Arrow keys control spin direction.",
+        "A tap steps one facet with reduced motion.",
+        "Pause offscreen and clean up on unmount."
+      ]
+    },
+    "stageHint": {
+      "zh": "左右拖动，轻点旋转",
+      "en": "Drag sideways or tap to spin"
+    }
+  },
+  "templates": {},
+  "search": [
+    "珠宝",
+    "星轨",
+    "立体旋转",
+    "gemstone",
+    "jewelry",
+    "prism"
+  ],
+  "presets": [
+    {
+      "id": "amethyst",
+      "label": {
+        "zh": "紫晶",
+        "en": "Amethyst"
+      },
+      "params": {
+        "decay": 200,
+        "hue": 275,
+        "orbit": false
+      }
+    },
+    {
+      "id": "emerald",
+      "label": {
+        "zh": "绿宝石",
+        "en": "Emerald"
+      },
+      "params": {
+        "decay": 700,
+        "hue": 160,
+        "size": 100
+      }
+    }
+  ],
+  "seo": {
+    "zh": {
+      "title": "星轨宝石",
+      "description": "用拖动和惯性旋转查看宝石切面，适用于收藏品和产品展示。"
+    },
+    "en": {
+      "title": "Orbit Gem",
+      "description": "Inspect a faceted gemstone by dragging and spinning it in a product or collection viewer."
+    }
+  },
+  "guide": {
+    "param": "decay",
+    "tip": {
+      "zh": "增加惯性时间可让宝石转得更久。",
+      "en": "Increase coast time for a longer spin."
+    },
+    "limit": {
+      "zh": "采用简化的表面光照，无法模拟真实折射。",
+      "en": "Surface shading approximates highlights without physical refraction."
+    },
+    "scenarios": [
+      {
+        "zh": "珠宝试色",
+        "en": "Jewelry color picker"
+      },
+      {
+        "zh": "收藏品展示",
+        "en": "Collectibles showcase"
+      },
+      {
+        "zh": "成就勋章",
+        "en": "Achievement badges"
+      },
+      {
+        "zh": "宝石切割教学",
+        "en": "Gem cutting lesson"
+      },
+      {
+        "zh": "会员奖励页",
+        "en": "Member rewards"
+      }
+    ],
+    "notes": [
+      {
+        "zh": "用向量和欧拉角计算三维切面，在 Canvas 上做透视投影与光照。",
+        "en": "Project 3D facets onto Canvas with vector math, Euler angles, and directional lighting."
+      },
+      {
+        "zh": "用指针捕获保持拖动。",
+        "en": "Use pointer capture during drags."
+      }
+    ],
+    "related": [
+      {
+        "slug": "tilt-card",
+        "reason": {
+          "zh": "查看指针控制倾角。",
+          "en": "Compare pointer-driven tilt."
+        }
+      },
+      {
+        "slug": "ring-gallery",
+        "reason": {
+          "zh": "试试环形排列。",
+          "en": "Try a circular layout."
+        }
+      }
+    ]
+  },
+  "instructions": {
+    "geometry": {
+      "zh": "使用十边形台面、多圈三角切面和一个底尖，速度按 exp(-t/decay) 衰减。",
+      "en": "Use a decagonal table, rings of triangular facets, and a pointed base. Decay velocity by exp(-t/decay)."
+    },
+    "behavior": [
+      {
+        "zh": "用向量和欧拉角计算三维切面，在 Canvas 上做透视投影与光照。",
+        "en": "Project 3D facets onto Canvas with vector math, Euler angles, and directional lighting."
+      },
+      {
+        "zh": "用指针捕获保持拖动。",
+        "en": "Use pointer capture during drags."
+      }
+    ],
+    "avoid": {
+      "zh": "避免在后台持续绘制。",
+      "en": "Avoid drawing while the page is hidden."
+    }
+  },
+  "packageId": null
+}

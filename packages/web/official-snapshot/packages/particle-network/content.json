@@ -1,0 +1,345 @@
+{
+  "spec": {
+    "slug": "particle-network",
+    "status": "live",
+    "category": "layout",
+    "name": {
+      "zh": "粒子连线背景",
+      "en": "Particle Network"
+    },
+    "tagline": {
+      "zh": "粒子在画布中漂移，靠近的粒子自动连线，指针经过时轻轻推开",
+      "en": "Particles drift across the canvas, nearby points connect, and a passing pointer nudges them aside"
+    },
+    "stageHint": {
+      "zh": "把指针移入画布并靠近粒子",
+      "en": "Move the pointer into the canvas near particles"
+    },
+    "description": {
+      "zh": "用于科技主题的背景。任意两颗粒子只在 linkDistance 内画线，指针靠近时产生排斥，离开后恢复自由运动。",
+      "en": "For technology-themed backgrounds. Lines appear only between pairs within linkDistance, the pointer repels nearby particles, and they resume free drift after it leaves."
+    },
+    "tags": [
+      "background",
+      "particles",
+      "canvas",
+      "network"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "count",
+        "label": {
+          "zh": "粒子数量",
+          "en": "Particle count"
+        },
+        "unit": "",
+        "min": 14,
+        "max": 40,
+        "step": 2,
+        "default": 26
+      },
+      {
+        "kind": "number",
+        "key": "linkDistance",
+        "label": {
+          "zh": "连线距离",
+          "en": "Link distance"
+        },
+        "unit": "px",
+        "min": 40,
+        "max": 110,
+        "step": 5,
+        "default": 70
+      },
+      {
+        "kind": "number",
+        "key": "speed",
+        "label": {
+          "zh": "运动速度",
+          "en": "Drift speed"
+        },
+        "unit": "",
+        "min": 0.2,
+        "max": 1.6,
+        "step": 0.1,
+        "default": 0.7
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/ParticleNetwork.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 ParticleNetwork，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。画布不进入 Tab 顺序并提供静态文字说明，旁边的暂停按钮可用键盘操作。指针离开画布后粒子恢复自由漂移，不留下临时连线。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export ParticleNetwork with typed props.",
+            "Use state for interaction and refs for controls. Keep the canvas out of the tab order with a static description, and make the nearby pause button keyboard accessible. When the pointer leaves, particles resume free drift with no temporary links left behind.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/ParticleNetwork.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。画布不进入 Tab 顺序并提供静态文字说明，旁边的暂停按钮可用键盘操作。指针离开画布后粒子恢复自由漂移，不留下临时连线。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Keep the canvas out of the tab order with a static description, and make the nearby pause button keyboard accessible. When the pointer leaves, particles resume free drift with no temporary links left behind.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "particle-network.js",
+          "particle-network.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 particleNetwork(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。画布不进入 Tab 顺序并提供静态文字说明，旁边的暂停按钮可用键盘操作。指针离开画布后粒子恢复自由漂移，不留下临时连线。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export particleNetwork(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Keep the canvas out of the tab order with a static description, and make the nearby pause button keyboard accessible. When the pointer leaves, particles resume free drift with no temporary links left behind.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/ParticleNetwork.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 ParticleNetwork。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。画布不进入 Tab 顺序并提供静态文字说明，旁边的暂停按钮可用键盘操作。指针离开画布后粒子恢复自由漂移，不留下临时连线。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export ParticleNetwork. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Keep the canvas out of the tab order with a static description, and make the nearby pause button keyboard accessible. When the pointer leaves, particles resume free drift with no temporary links left behind.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/ParticleNetwork.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "把指针移入画布并靠近粒子，靠近的粒子缓慢避开指针，超出连线距离的线立即消失。",
+        "指针离开画布后粒子恢复自由漂移，不留下临时连线。",
+        "画布不进入 Tab 顺序并提供静态文字说明，旁边的暂停按钮可用键盘操作。",
+        "把 count 设为 40、linkDistance 设为 110px，每对粒子最多一条线，关闭页面后帧循环停止。",
+        "把指针移入画布并靠近粒子后快速重复操作，以最后一次输入为准，画面不叠加残影，焦点保持可见。",
+        "开启 prefers-reduced-motion 后跳过多余动画，靠近的粒子缓慢避开指针，超出连线距离的线立即消失。",
+        "切换浅色与深色主题并缩到窄屏，主体完整可见，文字按当前语言显示。"
+      ],
+      "en": [
+        "Move the pointer into the canvas near particles: nearby particles ease away from the pointer and links disappear as soon as a pair exceeds the link distance.",
+        "When the pointer leaves, particles resume free drift with no temporary links left behind.",
+        "Keep the canvas out of the tab order with a static description, and make the nearby pause button keyboard accessible.",
+        "At 40 particles and 110px links, each pair gets at most one line and the frame loop stops when the page is hidden.",
+        "Repeat the action quickly after move the pointer into the canvas near particles. The latest input wins, no artifacts stack up, and focus stays visible.",
+        "With prefers-reduced-motion, skip extra animation and nearby particles ease away from the pointer and links disappear as soon as a pair exceeds the link distance.",
+        "The subject stays visible in light and dark themes on a narrow screen, with text in the active language."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端数据平台或网络安全企业官网的首屏背景，粒子在设定距离内连线，鼠标靠近时会轻轻排斥附近节点，适合表达连接与实时网络。",
+        "en": "Behind a desktop data platform or cybersecurity hero, connect particles within the link distance and let the pointer gently repel nearby nodes to suggest a live network."
+      },
+      {
+        "zh": "平板端或移动端 H5 科技展会首页的封面区域，节点连线随触屏靠近产生避让，离开后恢复自由漂移，低对比度背景让展会标题保持突出。",
+        "en": "Use it as a cover backdrop for a tablet or mobile H5 tech conference, where nodes drift, move away from touch, and reconnect while the low-contrast scene keeps the title prominent."
+      },
+      {
+        "zh": "桌面端网络诊断应用的扫描等待页，粒子在连线距离内互相连接并随鼠标避让附近节点，技术员等待检测结果时页面保持低干扰动效，画面不承载真实网络状态。",
+        "en": "In a desktop network diagnostics app, a particle mesh connects nearby dots and eases them away from the pointer on the scan status screen, giving technicians a low-distraction backdrop while results load without representing live network state."
+      },
+      {
+        "zh": "触屏一体机智慧园区展厅的入口封面，参观者靠近触摸屏时附近粒子向旁边散开，离开后节点恢复漂移和连线，低对比度背景让展厅标题保持突出。",
+        "en": "On a smart campus exhibition hall touchscreen kiosk, nearby particles ease away from a visitor's touch and reconnect as they drift off, while the low-contrast scene keeps the entrance title prominent."
+      },
+      {
+        "zh": "平板端 H5 智能家居中控面板的待机背景，粒子在时钟与房间按钮后方漂移，手指靠近时附近节点轻轻避开，超出连线距离的线立即断开。",
+        "en": "On a tablet H5 smart home control panel, particles drift behind the clock and room buttons, ease away from a nearby finger, and drop links as soon as pairs move beyond the link distance."
+      }
+    ],
+    "limit": {
+      "zh": "示例只演示运动与连线，不表示真实网络状态。",
+      "en": "The demo visualizes motion and connections only, not real network state."
+    },
+    "param": "count",
+    "tip": {
+      "zh": "拖动粒子数量滑块，从最小值调到最大值，检查靠近的粒子缓慢避开指针，超出连线距离的线立即消失。",
+      "en": "Move the Particle count slider from minimum to maximum and check that nearby particles ease away from the pointer and links disappear as soon as a pair exceeds the link distance."
+    },
+    "notes": [
+      {
+        "zh": "画布占舞台宽度，高 200px，粒子半径 1.6px，速度按 speed 缩放，超出边界时从对侧进入。",
+        "en": "Fill the stage width at 200px tall with 1.6px particle radii. Scale velocity by speed and wrap particles at the edges."
+      },
+      {
+        "zh": "技术产品页需要低对比度的粒子网络",
+        "en": "a technical product page needs a low-contrast network of points"
+      },
+      {
+        "zh": "示例只演示运动与连线，不表示真实网络状态。",
+        "en": "The demo visualizes motion and connections only, not real network state."
+      }
+    ],
+    "related": [
+      {
+        "slug": "spotlight-grid",
+        "reason": {
+          "zh": "鼠标聚光网格提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Spotlight Grid offers another pacing and hands-on feedback pattern to compare next."
+        }
+      },
+      {
+        "slug": "ripple-distortion",
+        "reason": {
+          "zh": "水波扰动背景提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Ripple Distortion Backdrop offers another pacing and hands-on feedback pattern to compare next."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "tight",
+      "label": {
+        "zh": "紧凑",
+        "en": "Tight"
+      },
+      "params": {
+        "count": 14
+      }
+    },
+    {
+      "id": "loose",
+      "label": {
+        "zh": "舒展",
+        "en": "Loose"
+      },
+      "params": {
+        "count": 40
+      }
+    }
+  ],
+  "search": [
+    "粒子连线",
+    "粒子连线背景",
+    "连线网络",
+    "粒子聚合",
+    "Particle Network",
+    "background",
+    "particles",
+    "particle network",
+    "connecting particles"
+  ],
+  "seo": {
+    "zh": {
+      "title": "粒子连线背景 动效演示与源码 | FeelCurve",
+      "description": "粒子在画布中漂移，靠近的粒子自动连线，指针经过时轻轻推开。调节粒子数量和连线距离，查看可交互演示、组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Particle Network Demo and Source Code | FeelCurve",
+      "description": "Particles drift across the canvas, nearby points connect, and a passing pointer nudges them aside. Adjust particle count and link distance, then inspect the live demo, source code, and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "画布占舞台宽度，高 200px，粒子半径 2.3px，速度按 speed 缩放，超出边界时从对侧进入。",
+      "en": "Fill the stage width at 200px tall with 2.3px particle radii. Scale velocity by speed and wrap particles at the edges."
+    },
+    "behavior": [
+      {
+        "zh": "指针离开画布后粒子恢复自由漂移，不留下临时连线。",
+        "en": "When the pointer leaves, particles resume free drift with no temporary links left behind."
+      },
+      {
+        "zh": "画布不进入 Tab 顺序并提供静态文字说明，旁边的暂停按钮可用键盘操作。",
+        "en": "Keep the canvas out of the tab order with a static description, and make the nearby pause button keyboard accessible."
+      },
+      {
+        "zh": "根据上面的参数设置缓动时长与位移幅度。开启减少动态效果时跳过动画，直接显示结果。",
+        "en": "Use the parameters above for timing and travel. Skip motion for reduced motion and show the result immediately."
+      }
+    ],
+    "avoid": {
+      "zh": "示例不使用空间分区库，每帧只检查一次粒子对，避免重复连线。示例只演示运动与连线，不表示真实网络状态。",
+      "en": "The demo uses no spatial index, checks each pair once per frame, and draws a link only once. The demo visualizes motion and connections only, not real network state."
+    }
+  }
+}

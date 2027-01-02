@@ -1,0 +1,324 @@
+{
+  "spec": {
+    "slug": "holographic-card",
+    "status": "live",
+    "category": "layout",
+    "name": {
+      "zh": "全息镭射卡片",
+      "en": "Holographic Card"
+    },
+    "tagline": {
+      "zh": "横移指针，彩色反光扫过卡面，圆章反向转动",
+      "en": "Move across the pass to sweep the foil and rotate its seal in reverse"
+    },
+    "description": {
+      "zh": "给展览电子票加上随手势变化的反光。横移指针，彩色反光扫过卡面，圆章反向转动。",
+      "en": "Add responsive foil to a digital exhibition pass. Move across the pass to sweep the foil and rotate its seal in reverse."
+    },
+    "stageHint": {
+      "zh": "在票面左右滑动，或按左右方向键",
+      "en": "Swipe across the pass or use the left and right arrow keys"
+    },
+    "tags": [
+      "foil",
+      "iridescence",
+      "全息通行证"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "shine",
+        "label": {
+          "zh": "反光强度",
+          "en": "Glare opacity"
+        },
+        "unit": "%",
+        "min": 20,
+        "max": 100,
+        "step": 10,
+        "default": 60
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "过渡时长",
+          "en": "Transition duration"
+        },
+        "unit": "ms",
+        "min": 0,
+        "max": 600,
+        "step": 20,
+        "default": 240
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/HolographicCard.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 HolographicCard，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。移出、取消触摸或失焦后复位，文字层保持静止。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export HolographicCard with typed props.",
+            "Use state for interaction and refs for controls. Reset on exit, touch cancellation, or blur. Keep the text layer still.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/HolographicCard.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。移出、取消触摸或失焦后复位，文字层保持静止。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Reset on exit, touch cancellation, or blur. Keep the text layer still.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "holographic-card.js",
+          "holographic-card.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 holographicCard(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。移出、取消触摸或失焦后复位，文字层保持静止。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export holographicCard(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Reset on exit, touch cancellation, or blur. Keep the text layer still.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/HolographicCard.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 HolographicCard。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。移出、取消触摸或失焦后复位，文字层保持静止。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export HolographicCard. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Reset on exit, touch cancellation, or blur. Keep the text layer still.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/HolographicCard.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "从左侧移到右侧，彩色反光越过圆章，离开后回到 50% 中点。",
+        "左右键每次移动 10%，Escape 回到中心。",
+        "移出、取消触摸或失焦后复位，文字层保持静止。",
+        "反光强度调到 20% 时，票面文字的透明度保持不变。",
+        "快速重复操作后以最后一次输入为准，焦点仍可见。",
+        "开启 prefers-reduced-motion 后跳过过渡，结果立即可见。",
+        "在窄屏切换深浅主题，控件不被裁切，操作不会打开详情。"
+      ],
+      "en": [
+        "Move left to right. The foil reflection crosses the seal and returns to 50% on exit.",
+        "Arrow keys move 10% horizontally. Escape centers the reflection.",
+        "Reset on exit, touch cancellation, or blur. Keep the text layer still.",
+        "Lower glare to 20%. The pass text keeps its original opacity.",
+        "Repeat the action quickly. The latest input wins and focus stays visible.",
+        "With prefers-reduced-motion the result appears without a transition.",
+        "Switch themes on a narrow screen. Controls stay visible and interacting with the card never opens the detail page."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端博物馆或艺术展的电子票详情页，鼠标横向移动时彩色反光扫过票面，圆章朝相反方向转动，适合购票后的收藏展示和入场凭证。",
+        "en": "On a desktop museum or art exhibition digital pass, sweep foil color across the ticket as the pointer moves and rotate the seal in reverse, useful as a collectible entry credential."
+      },
+      {
+        "zh": "移动端 H5 音乐节电子通行证或品牌会员卡，手指横移查看随角度变化的反光与等级徽章，适合在入场核验前展示会员身份。",
+        "en": "Use it for a mobile H5 music festival pass or brand membership card, letting a finger swipe shift the foil around the tier badge before an entry check."
+      },
+      {
+        "zh": "桌面端卡牌游戏的数字典藏卡详情，玩家横向移动鼠标时彩色反光扫过卡面、圆章朝反方向转动，移出卡片后自动复位，适合查看抽到的限定卡面。",
+        "en": "In a desktop card game app, a player moves the pointer across a collectible card to sweep foil color over the artwork while the seal rotates in reverse, and the card resets when the pointer leaves."
+      },
+      {
+        "zh": "平板端 H5 主题乐园周年纪念卡的电子收藏册，游客用手指横向滑动查看卡面反光和徽章角度，离园后也能继续翻看纪念卡面。",
+        "en": "On a tablet H5 theme park anniversary card album, a visitor slides a finger across the card to shift the foil and rotate the emblem, keeping the souvenir interactive after leaving the park."
+      },
+      {
+        "zh": "触屏一体机汽车品牌发布会的电子纪念票展示屏，参观者用手指横向滑动查看票面反光和圆章角度，触摸取消后自动复位，适合作为展台互动的纪念展示。",
+        "en": "On a touchscreen kiosk at an automaker launch event, visitors slide a finger across a commemorative digital ticket to move the foil and seal, and it resets if the touch is canceled for a purely decorative keepsake."
+      }
+    ],
+    "limit": {
+      "zh": "反光仅作装饰，不能用来鉴别票据真伪。",
+      "en": "Decorative foil does not authenticate tickets."
+    },
+    "param": "shine",
+    "tip": {
+      "zh": "调低反光强度，检查浅色背景上的票面文字。",
+      "en": "Lower the glare and check the pass text on a light background."
+    },
+    "notes": [
+      {
+        "zh": "按卡面宽度将横坐标映射到 0–100%，用作双倍宽渐变的位置。反光层透明度为 shine/100，圆章转角为 −2 × (x − 50) 度。",
+        "en": "Map horizontal position to 0–100% across a double-width gradient. Set foil opacity to shine/100 and rotate the seal by −2 × (x − 50) degrees."
+      },
+      {
+        "zh": "移出、取消触摸或失焦后复位，文字层保持静止。",
+        "en": "Reset on exit, touch cancellation, or blur. Keep the text layer still."
+      }
+    ],
+    "related": [
+      {
+        "slug": "tilt-card",
+        "reason": {
+          "zh": "转动整个卡面。",
+          "en": "Tilt the whole card."
+        }
+      },
+      {
+        "slug": "spotlight-card",
+        "reason": {
+          "zh": "让局部光斑跟随指针。",
+          "en": "Track the pointer with a spotlight."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100
+      }
+    },
+    {
+      "id": "relaxed",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 460
+      }
+    }
+  ],
+  "search": [
+    "全息通行证",
+    "电子票",
+    "虹彩",
+    "foil iridescence",
+    "夏夏第三批",
+    "Xiaxia 3"
+  ],
+  "seo": {
+    "zh": {
+      "title": "全息镭射卡片 · 交互演示与源码 | FeelCurve",
+      "description": "横移指针，彩色反光扫过卡面，圆章反向转动。调节反光强度和过渡时长，查看组件源码与提示词。"
+    },
+    "en": {
+      "title": "Holographic Card Demo and Source Code | FeelCurve",
+      "description": "Move across the pass to sweep the foil and rotate its seal in reverse. Adjust glare opacity and transition duration, then inspect the code and prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "按卡面宽度将横坐标映射到 0–100%，用作双倍宽渐变的位置。反光层透明度为 shine/100，圆章转角为 −2 × (x − 50) 度。",
+      "en": "Map horizontal position to 0–100% across a double-width gradient. Set foil opacity to shine/100 and rotate the seal by −2 × (x − 50) degrees."
+    },
+    "behavior": [
+      {
+        "zh": "左右键每次移动 10%，Escape 回到中心。",
+        "en": "Arrow keys move 10% horizontally. Escape centers the reflection."
+      },
+      {
+        "zh": "移出、取消触摸或失焦后复位，文字层保持静止。",
+        "en": "Reset on exit, touch cancellation, or blur. Keep the text layer still."
+      },
+      {
+        "zh": "过渡使用 duration 毫秒，开启减少动态效果时跳过过渡。",
+        "en": "Use duration in milliseconds for transitions and skip them for reduced motion."
+      }
+    ],
+    "avoid": {
+      "zh": "反光仅作装饰，不能用来鉴别票据真伪。",
+      "en": "Decorative foil does not authenticate tickets."
+    }
+  }
+}

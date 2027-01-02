@@ -1,0 +1,10 @@
+{
+  "formatVersion": 2,
+  "version": "1.0.0",
+  "slug": "react-switch",
+  "runtime": "react",
+  "entry": "Demo.tsx",
+  "source": "Component.tsx",
+  "content": "content.json",
+  "imports": {}
+}

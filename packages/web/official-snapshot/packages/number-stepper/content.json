@@ -1,0 +1,322 @@
+{
+  "spec": {
+    "slug": "number-stepper",
+    "category": "text",
+    "name": {
+      "zh": "数字步进器",
+      "en": "Number Stepper"
+    },
+    "tagline": {
+      "zh": "点按加减号，数字按增减方向滚入",
+      "en": "Press plus or minus to roll the next number in from the matching direction"
+    },
+    "description": {
+      "zh": "适用于人数选择和页码调整。从 5 开始，每次增减 step，结果限制在 0 到 99。",
+      "en": "Use this for guest counts and page selection. Start at five, change by step, and clamp results between zero and 99."
+    },
+    "tags": [
+      "number",
+      "quantity",
+      "stepper"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "step",
+        "label": {
+          "zh": "数值步长",
+          "en": "Step size"
+        },
+        "unit": "",
+        "min": 1,
+        "max": 5,
+        "step": 1,
+        "default": 1
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 320
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/NumberStepper.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/NumberStepper.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 NumberStepper，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。从 5 开始，每次增减 step，结果限制在 0 到 99。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export NumberStepper with typed props.",
+            "Use state for interaction and refs for controls. Start at five, change by step, and clamp results between zero and 99.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/NumberStepper.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。从 5 开始，每次增减 step，结果限制在 0 到 99。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Start at five, change by step, and clamp results between zero and 99.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "number-stepper.js",
+          "number-stepper.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 numberStepper(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。从 5 开始，每次增减 step，结果限制在 0 到 99。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export numberStepper(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Start at five, change by step, and clamp results between zero and 99.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/NumberStepper.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 NumberStepper。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。从 5 开始，每次增减 step，结果限制在 0 到 99。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export NumberStepper. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Start at five, change by step, and clamp results between zero and 99.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "点按加减号，数字按增减方向滚入",
+      "en": "Press plus or minus to roll the next number in from the matching direction"
+    },
+    "checklist": {
+      "zh": [
+        "点按加减号，数字按增减方向滚入。",
+        "到达上下限后禁用对应按键，连续操作不漏计。",
+        "数值步长取两端值（1 – 5）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Press plus or minus to roll the next number in from the matching direction.",
+        "Disable the matching button at each bound and count rapid presses once each.",
+        "The control works at both ends of the step size range (1 – 5).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "移动端 H5 餐厅订座或酒店预订页的用餐人数、房间数选择，每次按设定步长增减，数量限制在 0 到 99，减少输入错误。",
+        "en": "In a mobile H5 restaurant or hotel booking page, step the party size or room count by a set amount clamped between 0 and 99 to reduce typing mistakes."
+      },
+      {
+        "zh": "桌面端 SaaS 数据表格或电商后台的页码与批量数量调整，通过加减按钮逐步改值，从 5 开始，适合表单中的小范围数字。",
+        "en": "Use it for page numbers or small batch counts in a desktop SaaS table or e-commerce admin, starting from five and changing by step within a clear range."
+      },
+      {
+        "zh": "平板端展会登记台的随行人数选择，点加号数字按方向滚入，到 99 后加号自动禁用，现场工作人员不用反复输入。",
+        "en": "On a tablet at a trade show booth, adjust the number of booth guests with plus and minus buttons so digits roll in by direction and disable plus at 99."
+      },
+      {
+        "zh": "园区访客自助登记机的随行人数栏，用大号加减按钮调整人数，到 0 后减号禁用，触屏点按不易出错。",
+        "en": "On a visitor registration kiosk in an office park, set the number of accompanying guests with large plus and minus buttons and disable minus at zero."
+      },
+      {
+        "zh": "桌面端印刷排版应用的印数选择框，点加减按钮按步长改值并滚入数字，到 99 时加号置灰。",
+        "en": "In a desktop print layout app, choose copies per page with a stepper that rolls digits in by direction and disables plus at 99."
+      }
+    ],
+    "limit": {
+      "zh": "到达上下限后禁用对应按键，连续操作不漏计。",
+      "en": "Disable the matching button at each bound and count rapid presses once each."
+    },
+    "param": "duration",
+    "tip": {
+      "zh": "调短时长，连续操作两次，观察过渡能否在下一次操作前结束。",
+      "en": "Shorten the duration and try two quick presses to see whether the transition finishes between them."
+    },
+    "notes": [
+      {
+        "zh": "从 5 开始，每次增减 step，结果限制在 0 到 99。",
+        "en": "Start at five, change by step, and clamp results between zero and 99."
+      },
+      {
+        "zh": "把操作绑定在原生按钮上，保留焦点环和空格键操作。",
+        "en": "Use native buttons and preserve focus rings and Space activation."
+      }
+    ],
+    "related": [
+      {
+        "slug": "star-rating",
+        "reason": {
+          "zh": "滑动预览半星分数，松手确认。",
+          "en": "Slide to preview half-star ratings and release to confirm."
+        }
+      },
+      {
+        "slug": "raised-tab-bar",
+        "reason": {
+          "zh": "点按底部导航，选中的图标抬起并带动底色移动。",
+          "en": "Select a tab to lift its icon and move the highlight underneath."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "short",
+      "label": {
+        "zh": "快速",
+        "en": "Quick"
+      },
+      "params": {
+        "duration": 160
+      }
+    },
+    {
+      "id": "long",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 960
+      }
+    }
+  ],
+  "search": [
+    "人数选择",
+    "Guest counts",
+    "页码调整",
+    "Page selection"
+  ],
+  "seo": {
+    "zh": {
+      "title": "数字步进器 动效演示与源码 | FeelCurve",
+      "description": "点按加减号，数字按增减方向滚入。调节数值步长和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Number Stepper Demo and Source Code | FeelCurve",
+      "description": "Press plus or minus to roll the next number in from the matching direction. Adjust step size and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "从 5 开始，每次增减 step，结果限制在 0 到 99。",
+      "en": "Start at five, change by step, and clamp results between zero and 99."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "en": "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "到达上下限后禁用对应按键，连续操作不漏计。",
+      "en": "Disable the matching button at each bound and count rapid presses once each."
+    }
+  }
+}

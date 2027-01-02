@@ -1,0 +1,324 @@
+{
+  "spec": {
+    "slug": "pull-to-refresh",
+    "status": "live",
+    "category": "scroll",
+    "name": {
+      "zh": "下拉刷新",
+      "en": "Pull to Refresh"
+    },
+    "tagline": {
+      "zh": "在列表顶部下拉，箭头翻转后松手刷新",
+      "en": "Pull at the top of the list and release when the arrow flips to refresh"
+    },
+    "description": {
+      "zh": "适合消息列表和动态。拉到一半可以推回去，松手后只发起一次更新。刷新完成时，箭头变成对勾。",
+      "en": "Update a feed or inbox. Push back up to cancel before releasing. A single refresh runs on release and a check mark confirms the update."
+    },
+    "stageHint": {
+      "zh": "在列表顶部向下拉，或按刷新按钮",
+      "en": "Pull down at the top of the list or use the refresh button"
+    },
+    "tags": [
+      "list",
+      "refresh",
+      "feed",
+      "scroll",
+      "滚动",
+      "果冻拉环",
+      "列表"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "threshold",
+        "label": {
+          "zh": "触发距离",
+          "en": "Pull threshold"
+        },
+        "unit": "px",
+        "min": 32,
+        "max": 112,
+        "step": 8,
+        "default": 64
+      },
+      {
+        "kind": "number",
+        "key": "returnMs",
+        "label": {
+          "zh": "复位时长",
+          "en": "Return duration"
+        },
+        "unit": "ms",
+        "min": 0,
+        "max": 480,
+        "step": 20,
+        "default": 240
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/PullToRefresh.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 PullToRefresh，为参数声明类型。",
+            "用 ref 锁定请求，向异步回调传入 AbortSignal。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export PullToRefresh with typed props.",
+            "Guard requests with a ref and pass an AbortSignal to the async callback.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/PullToRefresh.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存刷新状态，卸载时取消请求。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Use a ref for refresh state and abort on unmount.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "pull-to-refresh.js",
+          "pull-to-refresh.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 pullToRefresh(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "给列表绑定滚动与指针事件，销毁时解除绑定。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export pullToRefresh(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Bind scroll and pointer events to the list and remove them on teardown.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/PullToRefresh.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 PullToRefresh。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "只对列表位移做补间，异步任务独立完成。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export PullToRefresh. Scope animations with gsap.context() and call revert() on unmount.",
+            "Tween only the list offset and let the async task finish independently.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/PullToRefresh.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "列表滚动后下拉只滚动内容，回到顶部后下一次下拉才可刷新。",
+        "比触发距离少 1px 松手不刷新，刚好达到时松手刷新一次。",
+        "越线后推回、按 Escape、失焦或丢失指针捕获均不刷新。",
+        "刷新期间再次拖动或按按钮不会发起第二次请求。",
+        "按钮有可见焦点，Enter 和空格可刷新，读屏能听到成功或失败状态。",
+        "失败后能重试，卸载时取消请求，迟到的响应不改界面。",
+        "复位按设定时长完成，开启 prefers-reduced-motion 时立即归位。"
+      ],
+      "en": [
+        "A pull inside a scrolled list only scrolls. A new pull at the top can refresh.",
+        "Release 1px short to cancel or exactly at the threshold to refresh once.",
+        "Retreating, Escape, blur, and lost capture all cancel the pull.",
+        "Repeated pulls and button presses cannot start a second pending request.",
+        "The button shows focus, works with Enter and Space, and announces success or failure.",
+        "Retry after failure. Abort on unmount and ignore late responses.",
+        "Reset over the configured duration or immediately with prefers-reduced-motion."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "移动端 H5 收件箱、社交动态或新闻 App 的内嵌网页，列表在顶部时下拉查看新消息，未到阈值就松手则推回并取消这次刷新。",
+        "en": "In a mobile H5 inbox, social feed, or embedded news page, pull down at the top to check for new items; releasing before the threshold cancels and pushes the list back."
+      },
+      {
+        "zh": "平板端或移动端 H5 协作任务列表、股票自选观察页的顶部刷新入口，松手后只发起一次更新，完成时箭头变成对勾确认内容已更新。",
+        "en": "Use it at the top of a tablet or mobile H5 task list or stock watchlist, starting one refresh on release and showing a check mark when the new data is ready."
+      },
+      {
+        "zh": "微信小程序社区生鲜店的订单列表，顾客在顶部下拉查看最新配送状态，拉过阈值松手后才刷新一次，未到阈值松手则弹回。",
+        "en": "In the order list of a neighborhood grocery's WeChat mini program, customers pull down at the top to check the latest delivery status. Releasing past the threshold refreshes once, while an early release snaps back."
+      },
+      {
+        "zh": "商场触屏导览机的优惠券列表，顾客在顶部下拉获取刚发布的优惠，松手后只发起一次更新，完成后显示对勾。",
+        "en": "On a mall touchscreen kiosk's coupon list, shoppers pull down at the top to load newly published offers. Release starts a single refresh, and a check mark confirms the update."
+      },
+      {
+        "zh": "桌面端客服工作台内嵌的工单列表，客服在顶部用鼠标按住向下拖动刷新新工单，未达到距离松手会取消这次刷新。",
+        "en": "In the ticket list embedded in a desktop support console, agents press and drag downward at the top to refresh new tickets, and releasing before the threshold cancels the refresh."
+      }
+    ],
+    "limit": {
+      "zh": "页面已经有系统下拉刷新时，避免两个手势同时触发，保留刷新按钮即可。",
+      "en": "Use a refresh button when the browser already handles the same gesture."
+    },
+    "param": "returnMs",
+    "tip": {
+      "zh": "调长复位时间，轻拉后松手，观察列表回到原位的速度。",
+      "en": "Increase return time and release a short pull to see the list settle more slowly."
+    },
+    "notes": [
+      {
+        "zh": "列表到顶才接管下拉，达到阈值后松手刷新。提前松手或取消时不发请求。",
+        "en": "Handle pulls only at the top. Refresh on release at the threshold or beyond. Skip the request on a short pull or cancellation."
+      },
+      {
+        "zh": "让 onRefresh 返回 Promise 并接收取消信号。刷新期间阻止重复请求，保留键盘可用的刷新按钮。",
+        "en": "Return a promise from onRefresh and honor its abort signal. Prevent concurrent requests and keep a keyboard-accessible refresh button."
+      }
+    ],
+    "related": [
+      {
+        "slug": "auto-hide-nav",
+        "reason": {
+          "zh": "希望浏览时多显示几行内容，可以让顶栏随滚动收起。",
+          "en": "Hide the header during scrolling to make room for more rows."
+        }
+      },
+      {
+        "slug": "skeleton-shimmer",
+        "reason": {
+          "zh": "首次加载还没有内容时，用骨架块预留空间。",
+          "en": "Reserve space with placeholders on the first load."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "fast-reset",
+      "label": {
+        "zh": "快速复位",
+        "en": "Fast reset"
+      },
+      "params": {
+        "returnMs": 120
+      }
+    },
+    {
+      "id": "slow-reset",
+      "label": {
+        "zh": "缓慢复位",
+        "en": "Slow reset"
+      },
+      "params": {
+        "returnMs": 400
+      }
+    }
+  ],
+  "search": [
+    "夏夏",
+    "xiaxia",
+    "下拉更新",
+    "松手刷新",
+    "信息流",
+    "下拉回弹",
+    "refresh gesture",
+    "feed reload",
+    "pull to refresh",
+    "elastic pull"
+  ],
+  "seo": {
+    "zh": {
+      "title": "下拉刷新 · 列表手势与刷新反馈 | FeelCurve",
+      "description": "在列表顶部下拉并松手，试试不同的触发距离和复位时长。查看如何处理取消手势、重复刷新和键盘操作。"
+    },
+    "en": {
+      "title": "Pull to Refresh for Scrollable Lists | FeelCurve",
+      "description": "Try a pull gesture at the top of a list. Tune the threshold and return duration and see how to handle cancellations and repeated requests."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "在可滚动列表上方放状态箭头和刷新按钮。只在 scrollTop ≤ 0 时记录主指针起点。下拉距离 d 按实际像素计算，列表下移 min(62, 0.55 × max(0, d)) 像素。",
+      "en": "Place a status arrow and refresh button above a scrollable list. Start a primary pull only at scrollTop ≤ 0. Measure travel d in pixels and move the list down by min(62, 0.55 × max(0, d)) pixels."
+    },
+    "behavior": [
+      {
+        "zh": "达到 threshold 时翻转箭头。松手再检查最终距离，达标才调用异步 onRefresh。用 aria-busy 和 role=status 显示进度、对勾或错误，按 returnMs 毫秒复位。",
+        "en": "Flip the arrow at threshold. Recheck the final distance on release before calling async onRefresh. Use aria-busy and role=status for progress, success, or failure. Return over returnMs milliseconds."
+      }
+    ],
+    "avoid": {
+      "zh": "不要拦截向上滑动，不要用动画结束事件判断请求成功。",
+      "en": "Preserve upward swipes and never infer request success from an animation ending."
+    }
+  }
+}

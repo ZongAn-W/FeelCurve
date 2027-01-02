@@ -1,0 +1,340 @@
+{
+  "spec": {
+    "slug": "scroll-squiggle-progress",
+    "status": "live",
+    "category": "scroll",
+    "name": {
+      "zh": "波浪路径进度",
+      "en": "Squiggle Path Progress"
+    },
+    "tagline": {
+      "zh": "滚动面板时，一条波浪线从起点沿路径逐渐画出，线头的小圆点跟随端点",
+      "en": "Scroll the panel and a wavy line draws from its start while a small dot rides the current endpoint"
+    },
+    "stageHint": {
+      "zh": "在面板中向下滚动一半",
+      "en": "Scroll halfway down the panel"
+    },
+    "description": {
+      "zh": "用于引导步骤和故事线的进度反馈。路径由固定振幅与波长的平滑曲线生成，描边长度映射为滚动进度，线头圆点与路径端点保持重合。",
+      "en": "For guided steps and story progress. A smooth path uses fixed amplitude and wavelength. Stroke length maps to scroll progress, and a dot stays anchored to the current endpoint."
+    },
+    "tags": [
+      "scroll",
+      "progress",
+      "svg",
+      "path"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "amplitude",
+        "label": {
+          "zh": "波浪振幅",
+          "en": "Wave amplitude"
+        },
+        "unit": "px",
+        "min": 6,
+        "max": 18,
+        "step": 2,
+        "default": 10
+      },
+      {
+        "kind": "number",
+        "key": "wavelength",
+        "label": {
+          "zh": "波长",
+          "en": "Wavelength"
+        },
+        "unit": "px",
+        "min": 36,
+        "max": 84,
+        "step": 8,
+        "default": 60
+      },
+      {
+        "kind": "number",
+        "key": "stroke",
+        "label": {
+          "zh": "描边粗细",
+          "en": "Stroke width"
+        },
+        "unit": "px",
+        "min": 2,
+        "max": 6,
+        "step": 1,
+        "default": 3
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/ScrollSquiggleProgress.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 ScrollSquiggleProgress，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。滚动面板可聚焦，ArrowDown 与 PageUp 可滚动，Home 与 End 到首尾，进度百分比在可读状态区同步。滚回顶部时波浪线缩回起点且圆点回到起点，滚到底部时整条路径可见且圆点停在终点。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export ScrollSquiggleProgress with typed props.",
+            "Use state for interaction and refs for controls. Make the panel focusable, scroll with ArrowDown and PageUp, jump with Home and End, and sync progress percent to a readable status. At the top the line retracts and the dot returns to the start; at the bottom the whole path is visible and the dot rests at its end.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/ScrollSquiggleProgress.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。滚动面板可聚焦，ArrowDown 与 PageUp 可滚动，Home 与 End 到首尾，进度百分比在可读状态区同步。滚回顶部时波浪线缩回起点且圆点回到起点，滚到底部时整条路径可见且圆点停在终点。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Make the panel focusable, scroll with ArrowDown and PageUp, jump with Home and End, and sync progress percent to a readable status. At the top the line retracts and the dot returns to the start; at the bottom the whole path is visible and the dot rests at its end.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "scroll-squiggle-progress.js",
+          "scroll-squiggle-progress.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 scrollSquiggleProgress(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。滚动面板可聚焦，ArrowDown 与 PageUp 可滚动，Home 与 End 到首尾，进度百分比在可读状态区同步。滚回顶部时波浪线缩回起点且圆点回到起点，滚到底部时整条路径可见且圆点停在终点。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export scrollSquiggleProgress(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Make the panel focusable, scroll with ArrowDown and PageUp, jump with Home and End, and sync progress percent to a readable status. At the top the line retracts and the dot returns to the start; at the bottom the whole path is visible and the dot rests at its end.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/ScrollSquiggleProgress.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 ScrollSquiggleProgress。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。滚动面板可聚焦，ArrowDown 与 PageUp 可滚动，Home 与 End 到首尾，进度百分比在可读状态区同步。滚回顶部时波浪线缩回起点且圆点回到起点，滚到底部时整条路径可见且圆点停在终点。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export ScrollSquiggleProgress. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Make the panel focusable, scroll with ArrowDown and PageUp, jump with Home and End, and sync progress percent to a readable status. At the top the line retracts and the dot returns to the start; at the bottom the whole path is visible and the dot rests at its end.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/ScrollSquiggleProgress.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "在面板中向下滚动一半，波浪线露出约一半路径，线头圆点贴住当前端点，未露出的后半段保持隐藏。",
+        "滚回顶部时波浪线缩回起点且圆点回到起点，滚到底部时整条路径可见且圆点停在终点。",
+        "滚动面板可聚焦，ArrowDown 与 PageUp 可滚动，Home 与 End 到首尾，进度百分比在可读状态区同步。",
+        "把 amplitude 设为 18px、wavelength 设为 36px 时波浪不越出 SVG 区域，窄舞台内路径完整可见，减少动态效果时直接按进度显示整段描边。",
+        "在面板中向下滚动一半后快速重复操作，以最后一次输入为准，画面不叠加残影，焦点保持可见。",
+        "开启 prefers-reduced-motion 后跳过多余动画，波浪线露出约一半路径，线头圆点贴住当前端点，未露出的后半段保持隐藏。",
+        "切换浅色与深色主题并缩到窄屏，主体完整可见，文字按当前语言显示。"
+      ],
+      "en": [
+        "Scroll halfway down the panel: about half the path appears, the dot sits on the current endpoint, and the unrevealed half stays hidden.",
+        "At the top the line retracts and the dot returns to the start; at the bottom the whole path is visible and the dot rests at its end.",
+        "Make the panel focusable, scroll with ArrowDown and PageUp, jump with Home and End, and sync progress percent to a readable status.",
+        "At 18px amplitude and a 36px wavelength, the wave stays inside the SVG, fits the compact stage, and reduced motion displays the stroked portion directly.",
+        "Repeat the action quickly after scroll halfway down the panel. The latest input wins, no artifacts stack up, and focus stays visible.",
+        "With prefers-reduced-motion, skip extra animation and about half the path appears, the dot sits on the current endpoint, and the unrevealed half stays hidden.",
+        "The subject stays visible in light and dark themes on a narrow screen, with text in the active language."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "移动端 H5 互动品牌故事或年度回顾页，顶部波浪线随滚动逐步描出，线头圆点贴住路径终点，让读者感到故事在向前推进。",
+        "en": "On a mobile H5 brand story or annual review, trace a wavy line across the top as readers scroll, with a dot anchored to the endpoint to show the story moving forward."
+      },
+      {
+        "zh": "桌面端在线课程学习路径或公益项目故事线面板，用固定振幅和波长的路径显示已完成的阅读比例，适合多步骤引导内容。",
+        "en": "Use it in a desktop course learning path or nonprofit story panel, where a fixed-amplitude wave shows how much of a multi-step guide has been read."
+      },
+      {
+        "zh": "微信小程序野生动物保护机构的故事页，读者上滑阅读候鸟迁徙记录时，顶部波浪线随进度描出，圆点贴在路径末端。",
+        "en": "In a wildlife conservation group's story page on WeChat mini program, a wavy line traces across the top as readers scroll through a migration record, with a dot sitting at its endpoint."
+      },
+      {
+        "zh": "平板端亲子阅读 App 的睡前故事页，家长滑动查看章节时，顶部波浪线显示已读比例，方便判断还剩几页。",
+        "en": "In a bedtime story page of a family reading app on a tablet, the wavy line at the top shows how much has been read as parents scroll, making it easy to gauge the pages left."
+      },
+      {
+        "zh": "科技馆触屏的参观路线故事页，观众滑动阅读时，顶部波浪线随阅读进度延伸，线头圆点贴在当前终点。",
+        "en": "On a science museum touchscreen's visitor route story, the wavy line extends with reading progress as guests scroll, with a dot anchored at the current endpoint."
+      }
+    ],
+    "limit": {
+      "zh": "示例只绘制一条本地生成的装饰路径，不代表真实测量数据。",
+      "en": "The demo draws one locally generated decorative path and represents no measured data."
+    },
+    "param": "amplitude",
+    "tip": {
+      "zh": "拖动波浪振幅滑块，从最小值调到最大值，检查波浪线露出约一半路径，线头圆点贴住当前端点，未露出的后半段保持隐藏。",
+      "en": "Move the Wave amplitude slider from minimum to maximum and check that about half the path appears, the dot sits on the current endpoint, and the unrevealed half stays hidden."
+    },
+    "notes": [
+      {
+        "zh": "SVG 位于面板约 320×70px 的顶部，波浪线沿水平中线反复起伏，极差为 amplitude，一个完整波长为 wavelength，路径总长按滚动进度露出，端点圆点半径等于描边宽度。",
+        "en": "Place an SVG at the top of the panel, about 320×70px. The wave undulates around the midline by amplitude, repeats every wavelength, reveals in proportion to scroll, and carries an endpoint dot with a radius equal to stroke."
+      },
+      {
+        "zh": "故事线需要用波浪线显示阅读进度",
+        "en": "a story page should show reading progress as a wavy path"
+      },
+      {
+        "zh": "示例只绘制一条本地生成的装饰路径，不代表真实测量数据。",
+        "en": "The demo draws one locally generated decorative path and represents no measured data."
+      }
+    ],
+    "related": [
+      {
+        "slug": "animated-plan-cards",
+        "reason": {
+          "zh": "套餐单选卡片提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Animated Plan Cards offers another pacing and hands-on feedback pattern to compare next."
+        }
+      },
+      {
+        "slug": "progressive-image-blur",
+        "reason": {
+          "zh": "渐进清晰图片提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Progressive Image Blur offers another pacing and hands-on feedback pattern to compare next."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "tight",
+      "label": {
+        "zh": "紧凑",
+        "en": "Tight"
+      },
+      "params": {
+        "amplitude": 6
+      }
+    },
+    {
+      "id": "loose",
+      "label": {
+        "zh": "舒展",
+        "en": "Loose"
+      },
+      "params": {
+        "amplitude": 18
+      }
+    }
+  ],
+  "search": [
+    "波浪路径进度",
+    "Squiggle Path Progress",
+    "scroll",
+    "progress"
+  ],
+  "seo": {
+    "zh": {
+      "title": "波浪路径进度 动效演示与源码 | FeelCurve",
+      "description": "滚动面板时，一条波浪线从起点沿路径逐渐画出，线头的小圆点跟随端点。调节波浪振幅和波长，查看可交互演示、组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Squiggle Path Progress Demo and Source Code | FeelCurve",
+      "description": "Scroll the panel and a wavy line draws from its start while a small dot rides the current endpoint. Adjust wave amplitude and wavelength, then inspect the live demo, source code, and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "SVG 位于面板约 320×70px 的顶部，波浪线沿水平中线反复起伏，极差为 amplitude，一个完整波长为 wavelength，路径总长按滚动进度露出，端点圆点半径等于描边宽度。",
+      "en": "Place an SVG at the top of the panel, about 320×70px. The wave undulates around the midline by amplitude, repeats every wavelength, reveals in proportion to scroll, and carries an endpoint dot with a radius equal to stroke."
+    },
+    "behavior": [
+      {
+        "zh": "滚回顶部时波浪线缩回起点且圆点回到起点，滚到底部时整条路径可见且圆点停在终点。",
+        "en": "At the top the line retracts and the dot returns to the start; at the bottom the whole path is visible and the dot rests at its end."
+      },
+      {
+        "zh": "滚动面板可聚焦，ArrowDown 与 PageUp 可滚动，Home 与 End 到首尾，进度百分比在可读状态区同步。",
+        "en": "Make the panel focusable, scroll with ArrowDown and PageUp, jump with Home and End, and sync progress percent to a readable status."
+      },
+      {
+        "zh": "根据上面的参数设置缓动时长与位移幅度。开启减少动态效果时跳过动画，直接显示结果。",
+        "en": "Use the parameters above for timing and travel. Skip motion for reduced motion and show the result immediately."
+      }
+    ],
+    "avoid": {
+      "zh": "示例不使用路径测量库，也不在滚动时重建 SVG 元素。示例只绘制一条本地生成的装饰路径，不代表真实测量数据。",
+      "en": "The demo adds no path-measuring library and does not rebuild SVG elements during scroll. The demo draws one locally generated decorative path and represents no measured data."
+    }
+  }
+}

@@ -1,0 +1,342 @@
+{
+  "spec": {
+    "slug": "slide-to-confirm",
+    "status": "live",
+    "category": "pointer",
+    "name": {
+      "zh": "滑动确认按钮",
+      "en": "Slide to Confirm"
+    },
+    "tagline": {
+      "zh": "拖动手柄越过阈值完成确认，提前松手则弹回起点",
+      "en": "Drag the handle past the threshold to confirm. Releasing earlier springs it back"
+    },
+    "stageHint": {
+      "zh": "拖动圆形手柄越过 distance 阈值后松手",
+      "en": "Drag the round knob past distance and release"
+    },
+    "description": {
+      "zh": "拖动手柄时，锁环同步显示进度。到达阈值后松手确认，松手前拉回可取消。演示只切换本地状态。",
+      "en": "The ring around the lock tracks your drag. Release at or beyond the threshold to confirm, or pull back to cancel. The demo only changes local state."
+    },
+    "tags": [
+      "button",
+      "slider",
+      "confirm",
+      "drag"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "distance",
+        "label": {
+          "zh": "确认阈值",
+          "en": "Confirm threshold"
+        },
+        "unit": "%",
+        "min": 60,
+        "max": 100,
+        "step": 5,
+        "default": 90
+      },
+      {
+        "kind": "number",
+        "key": "springMs",
+        "label": {
+          "zh": "回弹时长",
+          "en": "Return duration"
+        },
+        "unit": "ms",
+        "min": 200,
+        "max": 700,
+        "step": 20,
+        "default": 420
+      },
+      {
+        "kind": "number",
+        "key": "height",
+        "label": {
+          "zh": "轨道高度",
+          "en": "Track height"
+        },
+        "unit": "px",
+        "min": 44,
+        "max": 64,
+        "step": 2,
+        "default": 52
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/SlideToConfirm.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 SlideToConfirm，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。聚焦手柄后按 End 或右方向键可完成确认，按 Home 复位，aria-valuenow 同步位置。未到阈值就松手，或拖动中按 Escape、触发 pointercancel 时，手柄在 springMs 内回弹到左端且不确认。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export SlideToConfirm with typed props.",
+            "Use state for interaction and refs for controls. Focus the knob and press End or Right to confirm, Home to reset, keeping aria-valuenow in sync. Releasing before the threshold, pressing Escape, or a pointercancel returns the knob to the left within springMs without confirming.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/SlideToConfirm.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。聚焦手柄后按 End 或右方向键可完成确认，按 Home 复位，aria-valuenow 同步位置。未到阈值就松手，或拖动中按 Escape、触发 pointercancel 时，手柄在 springMs 内回弹到左端且不确认。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Focus the knob and press End or Right to confirm, Home to reset, keeping aria-valuenow in sync. Releasing before the threshold, pressing Escape, or a pointercancel returns the knob to the left within springMs without confirming.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "slide-to-confirm.js",
+          "slide-to-confirm.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 slideToConfirm(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。聚焦手柄后按 End 或右方向键可完成确认，按 Home 复位，aria-valuenow 同步位置。未到阈值就松手，或拖动中按 Escape、触发 pointercancel 时，手柄在 springMs 内回弹到左端且不确认。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export slideToConfirm(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Focus the knob and press End or Right to confirm, Home to reset, keeping aria-valuenow in sync. Releasing before the threshold, pressing Escape, or a pointercancel returns the knob to the left within springMs without confirming.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/SlideToConfirm.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 SlideToConfirm。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。聚焦手柄后按 End 或右方向键可完成确认，按 Home 复位，aria-valuenow 同步位置。未到阈值就松手，或拖动中按 Escape、触发 pointercancel 时，手柄在 springMs 内回弹到左端且不确认。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export SlideToConfirm. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Focus the knob and press End or Right to confirm, Home to reset, keeping aria-valuenow in sync. Releasing before the threshold, pressing Escape, or a pointercancel returns the knob to the left within springMs without confirming.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/SlideToConfirm.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "拖动圆形手柄越过 distance 阈值后松手，手柄停到右端并显示已确认，一次手势只计数一次。",
+        "未到阈值就松手，或拖动中按 Escape、触发 pointercancel 时，手柄在 springMs 内回弹到左端且不确认。",
+        "聚焦手柄后按 End 或右方向键可完成确认，按 Home 复位，aria-valuenow 同步位置。",
+        "把 distance 设为 100% 时拖到头才确认，把 height 设为 64px 时手柄仍完全留在轨道内。",
+        "拖动圆形手柄越过 distance 阈值后松手后快速重复操作，以最后一次输入为准，画面不叠加残影，焦点保持可见。",
+        "开启 prefers-reduced-motion 后跳过多余动画，手柄停到右端并显示已确认，一次手势只计数一次。",
+        "切换浅色与深色主题并缩到窄屏，主体完整可见，文字按当前语言显示。"
+      ],
+      "en": [
+        "Drag the round knob past distance and release: the knob rests at the right end with a confirmed label, counting one submission per gesture.",
+        "Releasing before the threshold, pressing Escape, or a pointercancel returns the knob to the left within springMs without confirming.",
+        "Focus the knob and press End or Right to confirm, Home to reset, keeping aria-valuenow in sync.",
+        "At 100% distance only the far end confirms, and at 64px height the knob stays fully inside the track.",
+        "Repeat the action quickly after drag the round knob past distance and release. The latest input wins, no artifacts stack up, and focus stays visible.",
+        "With prefers-reduced-motion, skip extra animation and the knob rests at the right end with a confirmed label, counting one submission per gesture.",
+        "The subject stays visible in light and dark themes on a narrow screen, with text in the active language."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "移动端 iOS、Android App 或 H5 收银台的付款与订单确认，用户滑动手柄越过设定距离才提交一次，减少误触付款或重复下单。",
+        "en": "In a mobile iOS, Android, or H5 checkout, require the knob to cross a set distance before confirming a payment or order once, reducing accidental or duplicate submissions."
+      },
+      {
+        "zh": "桌面端 SaaS 后台删除工作区、移除成员或清理项目的危险操作，用鼠标滑动或键盘提交完成确认，比单次点击更能防止误删。",
+        "en": "Guard destructive actions in desktop SaaS admin panels, such as deleting a workspace, removing a member, or clearing a project, with a mouse or keyboard confirmation instead of one click."
+      },
+      {
+        "zh": "医院自助打印机触控屏上的病历代印确认，需要把滑块拖过设定距离才打印报告，提前松手则弹回原位，减少误取他人病历的风险。",
+        "en": "On a hospital self-service printer touchscreen, printing a medical record requires dragging the handle past the threshold while an early release springs back, reducing accidental pickups."
+      },
+      {
+        "zh": "银行小程序的转账确认页，用户滑动滑块越过阈值后只提交一次转账，松手未到阈值会弹回，避免误触造成重复汇款。",
+        "en": "In a banking mini program transfer page, the knob must cross the threshold to submit the transfer once, and releasing earlier springs back to prevent duplicate payments."
+      },
+      {
+        "zh": "桌面端设备管理应用的批量恢复出厂设置，管理员用鼠标滑动确认条或使用键盘提交，完成后不再响应第二次拖动，防止误操作。",
+        "en": "In a desktop device management app, resetting a batch of devices to factory settings requires a mouse drag or keyboard submit, confirming exactly once to prevent mistakes."
+      }
+    ],
+    "limit": {
+      "zh": "示例确认后只切换本地状态，不执行真实付款或删除。",
+      "en": "The demo switches local state only and performs no real payment or deletion."
+    },
+    "param": "distance",
+    "tip": {
+      "zh": "拖动确认阈值滑块，从最小值调到最大值，检查手柄停到右端并显示已确认，一次手势只计数一次。",
+      "en": "Move the Confirm threshold slider from minimum to maximum and check that the knob rests at the right end with a confirmed label, counting one submission per gesture."
+    },
+    "notes": [
+      {
+        "zh": "轨道高度为 height，手柄直径为 height 减 8px，两端各留 4px。有效行程为轨道宽度减 height。锁环跟手柄同步，达到 distance 百分比只提示松手，按松手位置确认，拉回则取消。",
+        "en": "Set the track height to height and the knob diameter to height minus 8px. Inset both ends by 4px. Travel equals track width minus height. Sync the lock ring with the knob. Show a release cue at distance percent and commit only if still past the threshold on release."
+      },
+      {
+        "zh": "删除项目前需要一次防误触确认",
+        "en": "deleting an item needs a deliberate confirmation"
+      },
+      {
+        "zh": "示例确认后只切换本地状态，不执行真实付款或删除。",
+        "en": "The demo switches local state only and performs no real payment or deletion."
+      }
+    ],
+    "related": [
+      {
+        "slug": "adaptive-dropdown",
+        "reason": {
+          "zh": "自适应导航下拉菜单提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Adaptive Dropdown Menu offers another pacing and hands-on feedback pattern to compare next."
+        }
+      },
+      {
+        "slug": "animated-tag-input",
+        "reason": {
+          "zh": "标签输入与删除提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Animated Tag Input offers another pacing and hands-on feedback pattern to compare next."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "tight",
+      "label": {
+        "zh": "紧凑",
+        "en": "Tight"
+      },
+      "params": {
+        "distance": 60
+      }
+    },
+    {
+      "id": "loose",
+      "label": {
+        "zh": "舒展",
+        "en": "Loose"
+      },
+      "params": {
+        "distance": 100
+      }
+    }
+  ],
+  "search": [
+    "操控与反馈",
+    "Tactile controls",
+    "滑动确认按钮",
+    "Slide to Confirm",
+    "button",
+    "slider"
+  ],
+  "seo": {
+    "zh": {
+      "title": "滑动确认按钮 动效演示与源码 | FeelCurve",
+      "description": "拖动手柄越过阈值完成确认，提前松手则弹回起点。调节确认阈值和回弹时长，查看可交互演示、组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Slide to Confirm Demo and Source Code | FeelCurve",
+      "description": "Drag the handle past the threshold to confirm. Releasing earlier springs it back. Adjust confirm threshold and return duration, then inspect the live demo, source code, and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "轨道高度为 height，手柄直径为 height 减 8px，两端各留 4px。有效行程为轨道宽度减 height。锁环跟手柄同步，达到 distance 百分比只提示松手，按松手位置确认，拉回则取消。",
+      "en": "Set the track height to height and the knob diameter to height minus 8px. Inset both ends by 4px. Travel equals track width minus height. Sync the lock ring with the knob. Show a release cue at distance percent and commit only if still past the threshold on release."
+    },
+    "behavior": [
+      {
+        "zh": "未到阈值就松手，或拖动中按 Escape、触发 pointercancel 时，手柄在 springMs 内回弹到左端且不确认。",
+        "en": "Releasing before the threshold, pressing Escape, or a pointercancel returns the knob to the left within springMs without confirming."
+      },
+      {
+        "zh": "聚焦手柄后按 End 或右方向键可完成确认，按 Home 复位，aria-valuenow 同步位置。",
+        "en": "Focus the knob and press End or Right to confirm, Home to reset, keeping aria-valuenow in sync."
+      },
+      {
+        "zh": "减少动态效果时关闭回弹和开锁过渡，保留位置与确认提示。",
+        "en": "With reduced motion, skip snap and unlock animations but preserve position and confirmation."
+      }
+    ],
+    "avoid": {
+      "zh": "示例不把确认绑定到单击，也不允许一次手势重复提交。示例确认后只切换本地状态，不执行真实付款或删除。",
+      "en": "Do not confirm on a plain click or allow one gesture to submit twice. The demo switches local state only and performs no real payment or deletion."
+    }
+  }
+}

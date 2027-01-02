@@ -127,6 +127,32 @@ VERIFY_BASE=http://localhost:3000 VERIFY_API_LOG=<临时库 API 日志路径> VE
 
 其他浏览器验收脚本都在 `packages/web/scripts/` 下，按改动范围选用：`verify.mjs` 是最大的一套站点流程检查，`verify-interactive.mjs` 检查可交互动效，`verify-existing-effects.mjs` 覆盖早期动效，`verify-p0.mjs`、`verify-p1.mjs`、`verify-p1-http.mjs`、`verify-scroll.mjs`、`verify-xiaxia.mjs` 分别对应升级计划里的不同批次。它们不属于 `npm test` 的一部分，通常会启动本地构建并写入截图到 `output/` 或 `VERIFY_OUT`，运行前阅读脚本顶部的默认地址和变量。
 
+## 官方直出与用户沙箱验收
+
+`packages/web/scripts/verify-catalog.mjs` 检查上传、编辑、发布、下载和替换官方条目，`verify-architecture.mjs` 继续检查官方直出、用户静态包、版本化运行时、覆盖官方与回滚，以及列表懒加载和预算。两个脚本都会写入数据，只能对一次性的本地库和目录运行。
+
+先准备一个空的临时目录，分别用于 SQLite、`CATALOG_DIR` 和 `CATALOG_PUBLIC_DIR`。把 API 和 Web 都指向这些路径，不要在终端或 `.env` 中留存生产数据库地址、真实管理员密码或生产密钥。示例端口分别是 Web `3417` 和 API `3418`：
+
+1. 设置临时 `DATABASE_URL`、`CATALOG_DIR`、`CATALOG_PUBLIC_DIR`，运行 `npm run prisma:generate --workspace @feelcurve/api` 和 `npm run prisma:push --workspace @feelcurve/api`，再运行 `node packages/api/scripts/init-catalog.cjs`。初始化会写入当前 201 个官方条目、11 条历史记录和快照内新增的官方示例。
+2. 用 `node packages/api/scripts/admin-account.cjs create --out <临时凭据文件>` 创建一次性管理员，把邮箱和密码写入临时目录的 `account.json`，结构为 `{"email":"…","password":"…"}`。只用临时密码登录本地页面。
+3. 以这些临时环境变量启动 API 和 `npm run build --workspace @feelcurve/web` 生成的生产 Web。构建 Web 时把 API 地址指向 `http://127.0.0.1:3418`，并设置 `REVALIDATE_SECRET` 和 `WEB_REVALIDATE_URL=http://127.0.0.1:3417/api/revalidate` 验证通知。API 和 Web 的密钥必须相同。不要把该内部地址暴露给公网。
+4. 在仓库根目录设置以下变量，然后依次运行两个浏览器脚本。脚本只接受回环地址；`VERIFY_DISPOSABLE=1` 和 `VERIFY_CATALOG_TEMP` 用于拒绝误连非临时环境。
+
+```powershell
+$env:VERIFY_BASE = "http://127.0.0.1:3417"
+$env:VERIFY_API = "http://127.0.0.1:3418"
+$env:VERIFY_CATALOG_TEMP = "<上一步的临时目录>"
+$env:VERIFY_DISPOSABLE = "1"
+$env:CHROME_PATH = "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"
+
+node packages/web/scripts/verify-catalog.mjs
+node packages/web/scripts/verify-architecture.mjs
+```
+
+`verify-catalog.mjs` 会发布并下架示例 `sliding-switch`，`verify-architecture.mjs` 会重新发布该版本，再测试用户包和覆盖官方条目。它会记录冷启动与暖缓存下的运行时和包文件请求，核对官方页没有 iframe、没有用户运行时和 demo 包接口，用户页只在懒加载后创建 iframe。运行结束后删除临时目录及对应后台进程。当前版本的包体预算与同屏 iframe 数通过构建前环境变量 `NEXT_PUBLIC_USER_PREVIEW_BUDGET_BYTES` 和 `NEXT_PUBLIC_USER_PREVIEW_MAX_FRAMES` 设置，公开文件基址通过 `NEXT_PUBLIC_PACKAGE_ASSET_BASE_URL` 设置。
+
+旧的 `verify-packages.mjs` 会自行建立迁移夹具，不读取当前目录服务，因此不能代替上面的双轨验收。脚本生成的 `account.json`、截图、数据库和日志都留在临时目录，不应提交。
+
 ## 管理后台浏览器回归
 
 先在空的临时库上跑通上面的增长分析流程，再保留同一个本地 Web、API 和测试账号。用相同的 `VERIFY_BASE`、`VERIFY_ADMIN_EMAIL`、`VERIFY_ADMIN_PASSWORD` 运行以下脚本。如果构建时的 API 地址与临时 API 不同，还要设置 `VERIFY_API` 指向本机临时服务。

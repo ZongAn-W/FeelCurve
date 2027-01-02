@@ -1,0 +1,10 @@
+{
+  "formatVersion": 2,
+  "slug": "skeleton-to-content",
+  "version": "1.0.0",
+  "runtime": "react",
+  "entry": "Demo.tsx",
+  "source": "src/components/effects/SkeletonToContent.tsx",
+  "content": "content.json",
+  "imports": {}
+}

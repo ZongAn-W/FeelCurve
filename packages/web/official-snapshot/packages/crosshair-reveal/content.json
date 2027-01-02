@@ -1,0 +1,326 @@
+{
+  "spec": {
+    "slug": "crosshair-reveal",
+    "category": "pointer",
+    "name": {
+      "zh": "十字线揭图",
+      "en": "Crosshair Reveal"
+    },
+    "tagline": {
+      "zh": "拖动十字线，给左上角的线稿上色",
+      "en": "Drag the crosshair to color the drawing from the upper left"
+    },
+    "description": {
+      "zh": "适合对照插画上色前后的细节。两层图保持对齐，拖动交点可同时改动彩色区域的宽和高，松手后吸附到网格。",
+      "en": "Compare line art with the finished illustration. Drag the handle to resize the color layer along both axes. Release to snap it to the grid."
+    },
+    "tags": [
+      "crosshair",
+      "image",
+      "clip-path"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "grid",
+        "label": {
+          "zh": "网格间距",
+          "en": "Grid spacing"
+        },
+        "unit": "%",
+        "min": 5,
+        "max": 25,
+        "step": 5,
+        "default": 10
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "吸附时长",
+          "en": "Snap duration"
+        },
+        "unit": "ms",
+        "min": 0,
+        "max": 500,
+        "step": 20,
+        "default": 180
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/CrosshairReveal.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/CrosshairReveal.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 CrosshairReveal，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。从横纵各 60% 开始。将指针坐标换算成图内百分比，用 inset 裁出左上矩形。拖动时实时跟随，松手后两轴分别吸附至最近的 grid 刻度，等距时向上取整。方向键每次移动一格，回车切换全图与初始位置。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export CrosshairReveal with typed props.",
+            "Use state for interaction and refs for controls. Start at 60% on both axes. Convert pointer coordinates to local percentages. Clip the upper left rectangle with inset. Track the pointer directly, then snap each axis to its nearest grid stop on release, rounding ties up. Move one stop per arrow key and toggle full color or reset with Enter.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/CrosshairReveal.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。从横纵各 60% 开始。将指针坐标换算成图内百分比，用 inset 裁出左上矩形。拖动时实时跟随，松手后两轴分别吸附至最近的 grid 刻度，等距时向上取整。方向键每次移动一格，回车切换全图与初始位置。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Start at 60% on both axes. Convert pointer coordinates to local percentages. Clip the upper left rectangle with inset. Track the pointer directly, then snap each axis to its nearest grid stop on release, rounding ties up. Move one stop per arrow key and toggle full color or reset with Enter.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "crosshair-reveal.js",
+          "crosshair-reveal.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 crosshairReveal(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。从横纵各 60% 开始。将指针坐标换算成图内百分比，用 inset 裁出左上矩形。拖动时实时跟随，松手后两轴分别吸附至最近的 grid 刻度，等距时向上取整。方向键每次移动一格，回车切换全图与初始位置。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export crosshairReveal(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Start at 60% on both axes. Convert pointer coordinates to local percentages. Clip the upper left rectangle with inset. Track the pointer directly, then snap each axis to its nearest grid stop on release, rounding ties up. Move one stop per arrow key and toggle full color or reset with Enter.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/CrosshairReveal.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 CrosshairReveal。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。从横纵各 60% 开始。将指针坐标换算成图内百分比，用 inset 裁出左上矩形。拖动时实时跟随，松手后两轴分别吸附至最近的 grid 刻度，等距时向上取整。方向键每次移动一格，回车切换全图与初始位置。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export CrosshairReveal. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Start at 60% on both axes. Convert pointer coordinates to local percentages. Clip the upper left rectangle with inset. Track the pointer directly, then snap each axis to its nearest grid stop on release, rounding ties up. Move one stop per arrow key and toggle full color or reset with Enter.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "拖动十字线，给左上角的线稿上色",
+      "en": "Drag the crosshair to color the drawing from the upper left"
+    },
+    "checklist": {
+      "zh": [
+        "拖动十字线，给左上角的线稿上色。",
+        "两轴都可到达 0% 和 100%。越界时限制在图内，取消或失焦时回到上次落点。",
+        "网格间距取两端值（5% – 25%）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "用指针捕获跟踪拖动，取消或按 Escape 时复位。按钮保留键盘操作和焦点环。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Drag the crosshair to color the drawing from the upper left.",
+        "Both axes reach 0% and 100%. Clamp to the image and restore the last position on cancellation or blur.",
+        "The control works at both ends of the grid spacing range (5% – 25%).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Capture the pointer during a drag and reset on cancellation or Escape. Keep the button keyboard accessible with a visible focus ring.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端插画教程或画师作品集的线稿与上色对照区，拖动十字交点同时改变彩色区域宽高，松手吸附网格，便于观察同一细节的前后差异。",
+        "en": "On a desktop illustration course or artist portfolio, drag the crosshair to resize a color layer over aligned line art and snap to the grid when comparing details."
+      },
+      {
+        "zh": "平板端 H5 摄影后期教学或图层蒙版演示，用手指拖动交点查看调色前后，适合课堂演示和客户审稿时局部对照。",
+        "en": "Use it in a tablet H5 photo editing lesson or layer mask demo, where dragging the handle compares before and after colors for classroom demos and client reviews."
+      },
+      {
+        "zh": "桌面端漫画上色软件的前后对照视图，画师拖动十字交点同时改变彩色区域的宽高，松手后吸附到网格，便于检查同一细节的上色差异。",
+        "en": "In a desktop comic coloring app, artists drag the crosshair to resize the colored layer over line art and release to snap to the grid when comparing details."
+      },
+      {
+        "zh": "美术馆修复展的触控对照屏，观众用手指拖动十字交点查看修复前后的局部，拖动两个轴向可以分别控制彩色区域的宽高。",
+        "en": "On an art restoration exhibit touchscreen, visitors drag the crosshair to compare before and after sections, resizing the color layer along both axes before it snaps to the grid."
+      },
+      {
+        "zh": "装修公司小程序的墙面翻新对比页，业主拖动十字交点查看旧墙与翻新后的差异，松手后吸附网格，方便和设计师确认方案。",
+        "en": "In a renovation company mini program, homeowners drag the crosshair to compare the old wall with the finished look and release to snap to the grid before approving the plan."
+      }
+    ],
+    "limit": {
+      "zh": "两层图需要相同的构图和宽高比。",
+      "en": "Match the framing and aspect ratio of both layers."
+    },
+    "param": "grid",
+    "tip": {
+      "zh": "用 5% 查看局部细节，改成 25% 可按四分之一幅图对照。",
+      "en": "Use 5% for detail work or 25% to compare quarters."
+    },
+    "notes": [
+      {
+        "zh": "裁切上层，保留底图的完整尺寸。",
+        "en": "Clip the top layer and keep the base at full size."
+      },
+      {
+        "zh": "只在交点接管双轴拖动，画面其余部分保留页面纵向滚动。",
+        "en": "Capture both axes on the handle and allow vertical page scrolling elsewhere."
+      }
+    ],
+    "related": [
+      {
+        "slug": "image-comparison",
+        "reason": {
+          "zh": "只沿一个方向对比两张图。",
+          "en": "Compare two images along one axis."
+        }
+      },
+      {
+        "slug": "image-magnifier",
+        "reason": {
+          "zh": "放大指针附近的细节。",
+          "en": "Inspect details under the pointer."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "fine",
+      "label": {
+        "zh": "细网格",
+        "en": "Fine grid"
+      },
+      "params": {
+        "grid": 5,
+        "duration": 80
+      }
+    },
+    {
+      "id": "coarse",
+      "label": {
+        "zh": "粗网格",
+        "en": "Coarse grid"
+      },
+      "params": {
+        "grid": 25,
+        "duration": 360
+      }
+    }
+  ],
+  "search": [
+    "Effect Atlas",
+    "插画上色",
+    "Illustration coloring",
+    "图层对照",
+    "Layer comparison",
+    "十字线揭图"
+  ],
+  "seo": {
+    "zh": {
+      "title": "十字线揭图 动效演示与源码 | FeelCurve",
+      "description": "拖动十字线，给左上角的线稿上色。调节网格间距和吸附时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Crosshair Reveal Demo and Source Code | FeelCurve",
+      "description": "Drag the crosshair to color the drawing from the upper left. Adjust grid spacing and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "从横纵各 60% 开始。将指针坐标换算成图内百分比，用 inset 裁出左上矩形。拖动时实时跟随，松手后两轴分别吸附至最近的 grid 刻度，等距时向上取整。方向键每次移动一格，回车切换全图与初始位置。",
+      "en": "Start at 60% on both axes. Convert pointer coordinates to local percentages. Clip the upper left rectangle with inset. Track the pointer directly, then snap each axis to its nearest grid stop on release, rounding ties up. Move one stop per arrow key and toggle full color or reset with Enter."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "用指针捕获跟踪拖动，取消或按 Escape 时复位。按钮保留键盘操作和焦点环。",
+        "en": "Capture the pointer during a drag and reset on cancellation or Escape. Keep the button keyboard accessible with a visible focus ring."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "两轴都可到达 0% 和 100%。越界时限制在图内，取消或失焦时回到上次落点。",
+      "en": "Both axes reach 0% and 100%. Clamp to the image and restore the last position on cancellation or blur."
+    }
+  }
+}

@@ -1,0 +1,356 @@
+{
+  "spec": {
+    "slug": "like-burst",
+    "status": "live",
+    "category": "pointer",
+    "name": {
+      "zh": "点赞粒子爆发",
+      "en": "Like Burst"
+    },
+    "tagline": {
+      "zh": "点亮爱心，彩色粒子向外散开，再点一次取消点赞",
+      "en": "Press the heart to send particles outward and press again to unlike"
+    },
+    "description": {
+      "zh": "适用于帖子和作品收藏。爱心先收紧再弹起，长短两圈粒子交错散开。点赞状态和计数即时更新，无需等动画播完。",
+      "en": "A reaction for posts and galleries. The heart contracts and springs back while alternating short and long particle trails spread outward. The count updates on the same click."
+    },
+    "stageHint": {
+      "zh": "点击爱心或按空格点赞，再按一次取消",
+      "en": "Click the heart or press Space to like. Press again to undo."
+    },
+    "tags": [
+      "reaction",
+      "heart",
+      "like",
+      "particles",
+      "爱心",
+      "粒子"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "count",
+        "label": {
+          "zh": "粒子数量",
+          "en": "Particles"
+        },
+        "unit": "",
+        "min": 4,
+        "max": 36,
+        "step": 2,
+        "default": 16
+      },
+      {
+        "kind": "number",
+        "key": "radius",
+        "label": {
+          "zh": "扩散半径",
+          "en": "Burst radius"
+        },
+        "unit": "px",
+        "min": 44,
+        "max": 128,
+        "step": 2,
+        "default": 92
+      },
+      {
+        "kind": "number",
+        "key": "bounce",
+        "label": {
+          "zh": "弹跳峰值",
+          "en": "Peak scale"
+        },
+        "unit": "×",
+        "min": 1,
+        "max": 1.8,
+        "step": 0.05,
+        "default": 1.35
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 240,
+        "max": 1200,
+        "step": 20,
+        "default": 640
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/LikeBurst.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 LikeBurst，为参数声明类型。",
+            "用受控 liked 和 onChange 切换状态，motion.svg 和 motion.span 播放关键帧，结束后卸载粒子层。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export LikeBurst with typed props.",
+            "Use controlled liked and onChange props. Animate motion.svg and motion.span keyframes, then unmount the particle layer.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/LikeBurst.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 v-model 管理点赞值，v-for 渲染粒子，调用元素的 animate() 并在结束后移除。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Use v-model for the like state and v-for for particles. Call animate() on the elements and remove them on completion.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "like-burst.js",
+          "like-burst.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 likeBurst(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "绑定一次 click。用 Web Animations API 创建关键帧，保存动画句柄供取消和清理。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export likeBurst(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Bind click once. Create keyframes with the Web Animations API and retain handles for cancellation and cleanup.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/LikeBurst.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 LikeBurst。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "用 gsap.timeline 同时驱动爱心和粒子，取消时 kill 并重置 scale。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export LikeBurst. Scope animations with gsap.context() and call revert() on unmount.",
+            "Run the heart and particles in a shared gsap.timeline. Kill it on cancellation and reset scale.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/LikeBurst.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "初次渲染没有粒子，只有从未点赞切到已点赞时播放。",
+        "粒子数量等于 count，相邻粒子的夹角为 360° / count。",
+        "长轨迹到达 radius，短轨迹到达 0.76 × radius。",
+        "爱心达到设定倍率后恢复原尺寸，按钮外框不变。",
+        "连续点击可立即取消，结束后没有残留粒子节点。",
+        "点击、Enter 和空格都能切换 aria-pressed，计数只更新一次。",
+        "开启 prefers-reduced-motion 时只切换填色和计数。"
+      ],
+      "en": [
+        "No particles appear on mount. Only a change from unliked to liked starts a burst.",
+        "Exactly count particles appear at 360° / count intervals.",
+        "Long paths reach radius and short paths reach 0.76 × radius.",
+        "The heart reaches the peak scale and returns to its original size without resizing the button.",
+        "A second click cancels immediately. No particle elements remain after completion.",
+        "Click, Enter, and Space toggle aria-pressed and update the count exactly once.",
+        "With prefers-reduced-motion enabled, only the fill and count change."
+      ]
+    },
+    "previewWidth": 250,
+    "previewParams": {
+      "radius": 76
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "移动端摄影社区或生活方式 App 的 H5 信息流，用户点按点赞时爱心与粒子在图标周围散开，计数同时更新，视线不必离开当前帖子。",
+        "en": "In a mobile H5 feed for a photo community or lifestyle app, react to a tap with a heart and particle burst around the icon while the count updates without pulling attention away."
+      },
+      {
+        "zh": "桌面端插画作品集或内容社区的收藏按钮，鼠标点击后播放一次短促爆发作为确认，失败时由宿主恢复原来的收藏状态和数量。",
+        "en": "On a desktop illustration gallery or content community, play one short burst after a mouse click confirms a save, with the host restoring state and count if the request fails."
+      },
+      {
+        "zh": "平板端博物馆导览应用的展品详情页，观众点按爱心时会有一圈粒子散开并同时更新点赞数，方便为喜欢的展品留下反馈。",
+        "en": "In a tablet museum guide app, tapping the heart on an exhibit page sends particles outward while the count updates, letting visitors leave quick feedback on works they enjoy."
+      },
+      {
+        "zh": "美食推荐小程序的菜品卡片上，用户点按点赞后爱心收缩再弹起，长短粒子沿图标周围散开，计数同步变化，点击第二次则取消点赞。",
+        "en": "On a dish card in a food recommendation mini program, a tap contracts and releases the heart with particles fanning out and the count changing in sync, and a second tap removes the like."
+      },
+      {
+        "zh": "桌面端播客客户端的单集播放页，点击“喜欢”会播放一次短促的粒子爆发并更新计数，听众不用离开当前播放界面就能收藏这期节目。",
+        "en": "In a desktop podcast client, clicking Like on an episode plays one short particle burst and updates the count so listeners can save the show without leaving now playing."
+      }
+    ],
+    "limit": {
+      "zh": "需要连续快速操作的管理列表里，保留静态选中标记更清楚。",
+      "en": "Use a static selection mark for rapid bulk actions in management lists."
+    },
+    "param": "count",
+    "tip": {
+      "zh": "增加粒子数，观察同一半径下轨迹之间的间隔。",
+      "en": "Add particles to narrow the gaps between paths at the same radius."
+    },
+    "notes": [
+      {
+        "zh": "由宿主保存点赞状态并处理请求，失败时回滚选中状态和计数。",
+        "en": "Let the host store the like and handle the request. Restore the state and count on failure."
+      },
+      {
+        "zh": "只在点赞时播放一次，取消时清理粒子。保留按钮的 aria-pressed，减少动态效果时只更新状态。",
+        "en": "Burst once on like and clear particles on unlike. Keep aria-pressed accurate and update state alone for reduced motion."
+      }
+    ],
+    "related": [
+      {
+        "slug": "jelly-toggle",
+        "reason": {
+          "zh": "长期偏好需要随时看清状态时，用开关显示选择。",
+          "en": "Show a lasting preference with a switch."
+        }
+      },
+      {
+        "slug": "animated-number",
+        "reason": {
+          "zh": "重点是累计点赞数时，让数字平滑更新。",
+          "en": "Animate the total when the changing like count matters most."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "subtle",
+      "label": {
+        "zh": "轻微",
+        "en": "Subtle"
+      },
+      "params": {
+        "count": 8,
+        "radius": 56,
+        "bounce": 1.15
+      }
+    },
+    {
+      "id": "bold",
+      "label": {
+        "zh": "强烈",
+        "en": "Bold"
+      },
+      "params": {
+        "count": 28,
+        "radius": 116,
+        "bounce": 1.55
+      }
+    }
+  ],
+  "search": [
+    "点赞动画",
+    "爱心爆炸",
+    "点赞反馈",
+    "heart animation",
+    "like button"
+  ],
+  "seo": {
+    "zh": {
+      "title": "点赞爱心动画 · 点击回弹与粒子爆发效果 | FeelCurve",
+      "description": "点击爱心，观察图标弹起、两圈粒子向外散开和点赞数更新。调节粒子数量、扩散半径、弹跳高度和动画时长。"
+    },
+    "en": {
+      "title": "Like Button with a Heart and Particle Burst | FeelCurve",
+      "description": "Click the heart to update the count and send two rings of particles outward. Tune the particle count, burst radius, bounce height, and duration."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "从爱心中心发射，θ = 2πi / count − π/2。偶数项 r = radius，奇数项 r = 0.76 × radius，位移为 (r cos θ, r sin θ)。爱心在 duration 的 0%、12%、36%、70%、100% 处缩放为 1、0.82、bounce、0.96、1。",
+      "en": "Emit from the heart center at θ = 2πi / count − π/2. Use r = radius for even indices or 0.76 × radius for odd ones. Move by (r cos θ, r sin θ). Scale the heart through 1, 0.82, bounce, 0.96, and 1 at 0%, 12%, 36%, 70%, and 100% of duration."
+    },
+    "behavior": [
+      {
+        "zh": "使用名称固定的原生切换按钮。点击同步更新 aria-pressed、计数和填色。仅点赞时播放，取消时立即清除动画。",
+        "en": "Use a named native toggle button with a stable label. Update aria-pressed, count, and fill together. Animate likes only and clear the animation immediately on unlike."
+      },
+      {
+        "zh": "粒子绝对定位，标记 aria-hidden 和 pointer-events: none。最后 32% 的时间淡出，结束后移除。减少动态效果时跳过弹跳和粒子。",
+        "en": "Absolutely position particles with aria-hidden and pointer-events: none. Fade over the last 32% and remove them on completion. Skip the bounce and particles for reduced motion."
+      }
+    ],
+    "avoid": {
+      "zh": "不要锁住按钮、重复绑定按键或让动画回调修改点赞状态。",
+      "en": "Do not lock the button, duplicate native key events, or change the like state in an animation callback."
+    }
+  }
+}

@@ -1,0 +1,326 @@
+{
+  "spec": {
+    "slug": "scroll-refraction",
+    "category": "scroll",
+    "name": {
+      "zh": "滚动边缘折射",
+      "en": "Scroll Refraction"
+    },
+    "tagline": {
+      "zh": "在画面内滚动，观察上下边缘的弯曲和彩边",
+      "en": "Scroll inside the image to see lines bend and colors split at both edges"
+    },
+    "description": {
+      "zh": "适合插画长卷和展览导览。上下边缘的色彩沿不同方向错开，画面中央保留原色。",
+      "en": "Frame a collection of illustrations or an exhibition guide. Colors split near the upper and lower edges while the center stays sharp."
+    },
+    "tags": [
+      "scroll",
+      "refraction",
+      "rgb"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "dispersion",
+        "label": {
+          "zh": "色散距离",
+          "en": "Color separation"
+        },
+        "unit": "px",
+        "min": 2,
+        "max": 32,
+        "step": 2,
+        "default": 14
+      },
+      {
+        "kind": "number",
+        "key": "distance",
+        "label": {
+          "zh": "滚动行程",
+          "en": "Scroll distance"
+        },
+        "unit": "px",
+        "min": 320,
+        "max": 1200,
+        "step": 40,
+        "default": 640
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/ScrollRefraction.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/ScrollRefraction.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 ScrollRefraction，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。将三幅画纵向拼接，按滚动进度移动两屏。画布为 560 × 336，上下各 100 行内取 t = 1−边距 / 100，权重 w = t²(3−2t)。采样点横向向中心收拢 24% × w，纵向朝内偏移 52w 像素。红蓝通道反向偏移，水平偏移量为 dispersion × w，垂直偏移量为其 55%。提供原图对比按钮，切换时保持位置。开启减少动态效果时默认展示原图。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export ScrollRefraction with typed props.",
+            "Use state for interaction and refs for controls. Stack three prints vertically and scroll across two screens. In the outer 100 rows of a 560 × 336 canvas, use t = 1−edge distance / 100 and w = t²(3−2t). Pull samples 24% × w toward the horizontal center and 52w pixels inward vertically. Offset red and blue in opposite directions by dispersion × w horizontally and 55% of that vertically. Allow comparison with the original at the same position. Default to the original for reduced motion.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/ScrollRefraction.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。将三幅画纵向拼接，按滚动进度移动两屏。画布为 560 × 336，上下各 100 行内取 t = 1−边距 / 100，权重 w = t²(3−2t)。采样点横向向中心收拢 24% × w，纵向朝内偏移 52w 像素。红蓝通道反向偏移，水平偏移量为 dispersion × w，垂直偏移量为其 55%。提供原图对比按钮，切换时保持位置。开启减少动态效果时默认展示原图。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Stack three prints vertically and scroll across two screens. In the outer 100 rows of a 560 × 336 canvas, use t = 1−edge distance / 100 and w = t²(3−2t). Pull samples 24% × w toward the horizontal center and 52w pixels inward vertically. Offset red and blue in opposite directions by dispersion × w horizontally and 55% of that vertically. Allow comparison with the original at the same position. Default to the original for reduced motion.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "scroll-refraction.js",
+          "scroll-refraction.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 scrollRefraction(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。将三幅画纵向拼接，按滚动进度移动两屏。画布为 560 × 336，上下各 100 行内取 t = 1−边距 / 100，权重 w = t²(3−2t)。采样点横向向中心收拢 24% × w，纵向朝内偏移 52w 像素。红蓝通道反向偏移，水平偏移量为 dispersion × w，垂直偏移量为其 55%。提供原图对比按钮，切换时保持位置。开启减少动态效果时默认展示原图。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export scrollRefraction(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Stack three prints vertically and scroll across two screens. In the outer 100 rows of a 560 × 336 canvas, use t = 1−edge distance / 100 and w = t²(3−2t). Pull samples 24% × w toward the horizontal center and 52w pixels inward vertically. Offset red and blue in opposite directions by dispersion × w horizontally and 55% of that vertically. Allow comparison with the original at the same position. Default to the original for reduced motion.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/ScrollRefraction.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 ScrollRefraction。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。将三幅画纵向拼接，按滚动进度移动两屏。画布为 560 × 336，上下各 100 行内取 t = 1−边距 / 100，权重 w = t²(3−2t)。采样点横向向中心收拢 24% × w，纵向朝内偏移 52w 像素。红蓝通道反向偏移，水平偏移量为 dispersion × w，垂直偏移量为其 55%。提供原图对比按钮，切换时保持位置。开启减少动态效果时默认展示原图。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export ScrollRefraction. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Stack three prints vertically and scroll across two screens. In the outer 100 rows of a 560 × 336 canvas, use t = 1−edge distance / 100 and w = t²(3−2t). Pull samples 24% × w toward the horizontal center and 52w pixels inward vertically. Offset red and blue in opposite directions by dispersion × w horizontally and 55% of that vertically. Allow comparison with the original at the same position. Default to the original for reduced motion.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "在画面内滚动，观察上下边缘的弯曲和彩边",
+      "en": "Scroll inside the image to see lines bend and colors split at both edges"
+    },
+    "checklist": {
+      "zh": [
+        "在画面内滚动，观察上下边缘的弯曲和彩边。",
+        "到达中点时正好显示第二幅，回滚到顶还原第一幅。调整行程时保留浏览进度，边界处可继续滚动页面。",
+        "色散距离取两端值（2px – 32px）时，控件都能完成操作。",
+        "用滚动距离除以 distance 得到进度，限制在 0 到 1 之间。",
+        "滚动区可用 Tab 聚焦，方向键能滚动，到达边界时允许页面继续滚动。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Scroll inside the image to see lines bend and colors split at both edges.",
+        "Show the second print at halfway and the first at the top. Preserve progress on distance changes and let the page scroll at either end.",
+        "The control works at both ends of the color separation range (2px – 32px).",
+        "Divide scroll distance by distance and clamp progress to the range from zero to one.",
+        "Give the scroll region a name and a tab stop. Allow arrow keys to scroll and let the page scroll at either boundary.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端插画长卷或博物馆线上展览的导览页，滚动时上下边缘的色彩朝不同方向错开，画面中央的角色和文字保持清晰原色。",
+        "en": "On a desktop illustrated scroll or museum online exhibition, split colors near the top and bottom edges while scrolling and keep the central figures and text sharp in their original colors."
+      },
+      {
+        "zh": "移动端 H5 艺术展导览或音乐节视觉长图，手指滑动时边缘出现轻微折射，主要信息留在画面中央，适合在手机上浏览横幅插画。",
+        "en": "Use it in a mobile H5 art exhibition guide or music festival visual story, letting edges refract slightly on scroll while important content stays centered and clear."
+      },
+      {
+        "zh": "微信小程序精酿啤酒品牌的新品长图，用户滑动浏览酒标故事时，上下边缘出现轻微色散，中央文字保持清晰。",
+        "en": "In a craft beer brand's launch story on WeChat mini program, the top and bottom edges shift colors slightly as users scroll while central text stays sharp."
+      },
+      {
+        "zh": "平板端水族馆的科普长页，游客滑动时画面边缘的珊瑚色彩轻微错开，中央的鱼群和解说文字保持原色。",
+        "en": "On an aquarium's long science page viewed on a tablet, colors near the edges separate slightly as visitors scroll while the central fish and captions stay sharp in their original colors."
+      },
+      {
+        "zh": "科技馆触屏的视觉艺术长图，观众滑动时边缘折射轻微，主要展品留在画面中央清晰可读。",
+        "en": "On a science museum touchscreen's visual art story, edges refract slightly as visitors scroll while the main artwork stays centered and readable."
+      }
+    ],
+    "limit": {
+      "zh": "尽量让正文避开有色散的上下边缘。",
+      "en": "Keep body text away from the refracted edges."
+    },
+    "param": "dispersion",
+    "tip": {
+      "zh": "先切换原图和折射，对比桥柱顶端的弯曲。再从 6px 调到 28px，观察彩边变宽。",
+      "en": "Toggle the original to compare the bridge towers. Then raise the separation from 6px to 28px to widen the color fringes."
+    },
+    "notes": [
+      {
+        "zh": "先绘制完整长卷，滚动时只重算边缘像素。",
+        "en": "Draw the full strip once and resample just the edges as it scrolls."
+      },
+      {
+        "zh": "保留可聚焦的原生滚动区，让页面在两端接着滚动。",
+        "en": "Keep a focusable native scroll region so scrolling can continue at either end."
+      }
+    ],
+    "related": [
+      {
+        "slug": "ripple-distortion",
+        "reason": {
+          "zh": "在触点周围产生局部折射。",
+          "en": "Refract the image around a tap."
+        }
+      },
+      {
+        "slug": "scroll-parallax",
+        "reason": {
+          "zh": "用不同速度移动前景与背景。",
+          "en": "Move the foreground and background at different speeds."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "clear",
+      "label": {
+        "zh": "轻微",
+        "en": "Subtle"
+      },
+      "params": {
+        "dispersion": 6,
+        "distance": 400
+      }
+    },
+    {
+      "id": "prism",
+      "label": {
+        "zh": "强烈",
+        "en": "Strong"
+      },
+      "params": {
+        "dispersion": 28,
+        "distance": 960
+      }
+    }
+  ],
+  "search": [
+    "Effect Atlas",
+    "插画长卷",
+    "Illustrated scrolls",
+    "展览导览",
+    "Exhibition guides",
+    "边缘折射色散"
+  ],
+  "seo": {
+    "zh": {
+      "title": "滚动边缘折射 动效演示与源码 | FeelCurve",
+      "description": "上下滚动画卷，经过边缘的图像折射出彩边。调节色散距离和滚动行程，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Scroll Refraction Demo and Source Code | FeelCurve",
+      "description": "Scroll the prints to bend and separate colors along the edges. Adjust color separation and scroll distance, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "将三幅画纵向拼接，按滚动进度移动两屏。画布为 560 × 336，上下各 100 行内取 t = 1−边距 / 100，权重 w = t²(3−2t)。采样点横向向中心收拢 24% × w，纵向朝内偏移 52w 像素。红蓝通道反向偏移，水平偏移量为 dispersion × w，垂直偏移量为其 55%。提供原图对比按钮，切换时保持位置。开启减少动态效果时默认展示原图。",
+      "en": "Stack three prints vertically and scroll across two screens. In the outer 100 rows of a 560 × 336 canvas, use t = 1−edge distance / 100 and w = t²(3−2t). Pull samples 24% × w toward the horizontal center and 52w pixels inward vertically. Offset red and blue in opposite directions by dispersion × w horizontally and 55% of that vertically. Allow comparison with the original at the same position. Default to the original for reduced motion."
+    },
+    "behavior": [
+      {
+        "zh": "用滚动距离除以 distance 得到进度，限制在 0 到 1 之间。",
+        "en": "Divide scroll distance by distance and clamp progress to the range from zero to one."
+      },
+      {
+        "zh": "滚动区可用 Tab 聚焦，方向键能滚动，到达边界时允许页面继续滚动。",
+        "en": "Give the scroll region a name and a tab stop. Allow arrow keys to scroll and let the page scroll at either boundary."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "到达中点时正好显示第二幅，回滚到顶还原第一幅。调整行程时保留浏览进度，边界处可继续滚动页面。",
+      "en": "Show the second print at halfway and the first at the top. Preserve progress on distance changes and let the page scroll at either end."
+    }
+  }
+}

@@ -52,6 +52,7 @@ npx prisma db push
 | `20261230_growth_analytics.sql` | 为 `UsageEvent`、`PageViewEvent`、`VisitSession` 增加归因与匿名标记字段，新建 `VisitorAttribution`、`UserAttribution`、`GrowthEvent`、`AccountEvent`、`DailyMetric` | 增长统计与长期汇总 |
 | `20261230_mcp_search_telemetry.sql` | 为 `McpCallEvent` 增加 `resultCount`、`clientVersion` | MCP 搜索漏斗与客户端版本 |
 | `20270101_effect_recommendations.sql` | 新建 `EffectRecommendation` | 后台自定义效果库推荐顺序 |
+| `20270102_effect_origin.sql` | 为 `CatalogItem`、`CatalogPackage` 增加来源，为包增加运行时、静态文件摘要与体积、封面状态和索引 | 双轨渲染、内容寻址公开文件和运行时版本 |
 
 只执行当前库缺少的步骤。例如已经按新版 schema 建库，或已经执行过 `20261228_admin_analytics.sql` 的库，直接跳过对应文件。不要在现有生产库上重新执行会报“表或列已存在”的加列语句。执行前先停写或按下一节在线备份；把需要执行的文件放在同一个事务里，失败则回滚：
 
@@ -64,6 +65,18 @@ sqlite> PRAGMA integrity_check;
 ```
 
 在 SQLite 交互提示符中，`.read` 是 sqlite3 命令，`BEGIN`、`COMMIT` 和 `PRAGMA` 是 SQL。也可以把同样的内容写进脚本文件执行。执行后核对 `PRAGMA table_info(...)` 或后台是否正常。升级 API 后不需要运行 `db push` 以外的自动迁移，`package.json` 中的 `prisma:push` 是手动命令，`prisma:migrate` 用于本地开发，只在内网库或新库使用。
+
+### 20270102 双轨字段迁移
+
+先备份 SQLite 和 `CATALOG_DIR`，停止写入后执行一次 `20270102_effect_origin.sql`。脚本只增加列和索引，不删除记录：
+
+- `CatalogItem.origin` 默认 `user`，再按 `builtin = 1` 把原有官方条目设为 `official`。原有 201 个官方条目、11 条历史退役记录、档案号、评分、收藏、推荐和首页精选保持不变。
+- `CatalogPackage.origin` 默认 `user`，迁移包的 `actor = 'catalog-migration'` 设为 `official`。普通上传包保持 `user`。
+- `CatalogPackage.runtimeVersion` 默认 `legacy-1`，旧包继续使用发布时的兼容运行时。新字段 `jsDigest`、`cssDigest`、`jsBytes`、`cssBytes`、`coverDigest` 和 `coverStatus` 允许为空，缺少静态文件的旧包在第一次读取或重新发布时补写。
+
+`20270102_effect_origin.sql` 只能执行一次，重复执行会让 `ALTER TABLE` 报列已存在；`init-catalog.cjs` 会先检查新增列是否齐全，避免重复应用。新库可以直接用 schema 建立。当前双轨浏览器验收使用 `verify-catalog.mjs` 和 `verify-architecture.mjs`，环境与步骤见[验收说明](../operations/verification.md#官方直出与用户沙箱验收)。
+
+回退顺序是先恢复上一版 API，再备份当前库，最后按需执行 `20270102_effect_origin.rollback.sql`。回滚 SQL 只删除本迁移新增的列和索引，不删除目录记录、包归档或公开静态文件。旧版 API 会忽略新增列，通常不需要执行回滚 SQL。已经写入内容寻址文件的包，在回退后可能无法由旧版 API 记录引用；文件本身保留，重新升级或从归档恢复时可以复用。
 
 ## 备份、恢复和回退
 

@@ -1,0 +1,340 @@
+{
+  "spec": {
+    "slug": "cursor-invert-text",
+    "status": "live",
+    "category": "text",
+    "name": {
+      "zh": "指针反色文字",
+      "en": "Cursor Invert Text"
+    },
+    "tagline": {
+      "zh": "指针滑过标题时圆形区域把文字和底色一起反相，移开后恢复",
+      "en": "A circular area inverts the headline and its backdrop as the pointer passes, then fades after it leaves"
+    },
+    "stageHint": {
+      "zh": "把指针移到标题文字上",
+      "en": "Move the pointer over the headline"
+    },
+    "description": {
+      "zh": "用于深色封面和大标题。圆形覆盖层使用差值混合模式，随指针移动露出反色字。圆形被舞台裁切，文字本身保持固定排版。",
+      "en": "For dark covers and large headings. A circular overlay uses difference blending to invert text as it moves with the pointer. The stage clips the circle while typography stays fixed."
+    },
+    "tags": [
+      "text",
+      "cursor",
+      "invert",
+      "blend"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "radius",
+        "label": {
+          "zh": "圆形半径",
+          "en": "Circle radius"
+        },
+        "unit": "px",
+        "min": 40,
+        "max": 100,
+        "step": 10,
+        "default": 70
+      },
+      {
+        "kind": "number",
+        "key": "softness",
+        "label": {
+          "zh": "边缘柔化",
+          "en": "Edge softness"
+        },
+        "unit": "px",
+        "min": 2,
+        "max": 16,
+        "step": 2,
+        "default": 6
+      },
+      {
+        "kind": "number",
+        "key": "ring",
+        "label": {
+          "zh": "外环宽度",
+          "en": "Ring width"
+        },
+        "unit": "px",
+        "min": 1,
+        "max": 4,
+        "step": 1,
+        "default": 2
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/CursorInvertText.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 CursorInvertText，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。标题可聚焦，聚焦时圆形出现在舞台中央，方向键移动位置，按 Escape 隐藏，文本只被朗读一次。指针离开舞台后圆形回到默认隐藏位置，不留下反色残影，按 Escape 也立即隐藏。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export CursorInvertText with typed props.",
+            "Use state for interaction and refs for controls. Focus the headline to reveal the circle at center, move it with arrow keys, hide it with Escape, and read the text once. When the pointer leaves, the circle returns to its hidden rest position with no residual inversion, and Escape hides it too.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/CursorInvertText.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。标题可聚焦，聚焦时圆形出现在舞台中央，方向键移动位置，按 Escape 隐藏，文本只被朗读一次。指针离开舞台后圆形回到默认隐藏位置，不留下反色残影，按 Escape 也立即隐藏。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Focus the headline to reveal the circle at center, move it with arrow keys, hide it with Escape, and read the text once. When the pointer leaves, the circle returns to its hidden rest position with no residual inversion, and Escape hides it too.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "cursor-invert-text.js",
+          "cursor-invert-text.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 cursorInvertText(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。标题可聚焦，聚焦时圆形出现在舞台中央，方向键移动位置，按 Escape 隐藏，文本只被朗读一次。指针离开舞台后圆形回到默认隐藏位置，不留下反色残影，按 Escape 也立即隐藏。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export cursorInvertText(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Focus the headline to reveal the circle at center, move it with arrow keys, hide it with Escape, and read the text once. When the pointer leaves, the circle returns to its hidden rest position with no residual inversion, and Escape hides it too.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/CursorInvertText.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 CursorInvertText。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。标题可聚焦，聚焦时圆形出现在舞台中央，方向键移动位置，按 Escape 隐藏，文本只被朗读一次。指针离开舞台后圆形回到默认隐藏位置，不留下反色残影，按 Escape 也立即隐藏。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export CursorInvertText. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Focus the headline to reveal the circle at center, move it with arrow keys, hide it with Escape, and read the text once. When the pointer leaves, the circle returns to its hidden rest position with no residual inversion, and Escape hides it too.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/CursorInvertText.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "把指针移到标题文字上，指针周围出现圆形反色区，区域内文字和背景同时反相，边缘按 softness 柔和过渡。",
+        "指针离开舞台后圆形回到默认隐藏位置，不留下反色残影，按 Escape 也立即隐藏。",
+        "标题可聚焦，聚焦时圆形出现在舞台中央，方向键移动位置，按 Escape 隐藏，文本只被朗读一次。",
+        "把 radius 设为 100px、softness 设为 16px 时圆形不超出舞台裁切，标题保持不换行，减少动态效果时保持静态反色区或隐藏圆形。",
+        "把指针移到标题文字上后快速重复操作，以最后一次输入为准，画面不叠加残影，焦点保持可见。",
+        "开启 prefers-reduced-motion 后跳过多余动画，指针周围出现圆形反色区，区域内文字和背景同时反相，边缘按 softness 柔和过渡。",
+        "切换浅色与深色主题并缩到窄屏，主体完整可见，文字按当前语言显示。"
+      ],
+      "en": [
+        "Move the pointer over the headline: a circular inverse appears around the pointer, inverting text and background together with a softness edge.",
+        "When the pointer leaves, the circle returns to its hidden rest position with no residual inversion, and Escape hides it too.",
+        "Focus the headline to reveal the circle at center, move it with arrow keys, hide it with Escape, and read the text once.",
+        "At a 100px radius and 16px softness, the circle stays clipped, the headline keeps one line, and reduced motion keeps the circle still or hides it.",
+        "Repeat the action quickly after move the pointer over the headline. The latest input wins, no artifacts stack up, and focus stays visible.",
+        "With prefers-reduced-motion, skip extra animation and a circular inverse appears around the pointer, inverting text and background together with a softness edge.",
+        "The subject stays visible in light and dark themes on a narrow screen, with text in the active language."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端创意工作室或摄影作品集的深色封面，鼠标移动时圆形聚光区域露出反色大标题，适合开场和章节封面。",
+        "en": "On a dark desktop creative studio or photography portfolio cover, move a circular spotlight to invert a large headline for an opening or chapter cover."
+      },
+      {
+        "zh": "展厅触控屏或桌面互动活动现场页的首屏大字，指针扫过时局部反色，圆形被舞台裁切，文字排版始终保持不动。",
+        "en": "Use it for a large interactive headline on an exhibition touchscreen or desktop event page, inverting text under the pointer while the stage clips the circle and typography stays fixed."
+      },
+      {
+        "zh": "桌面端音乐播放器的全屏歌词封面，鼠标移动时圆形聚光区域把歌名和深色背景一起反相，移开后恢复原样。",
+        "en": "In a desktop music player's full-screen lyric cover, move the pointer to invert the track title and dark backdrop inside a circular spotlight, then restore it when the pointer leaves."
+      },
+      {
+        "zh": "平板外接鼠标的摄影作品集封面，指针滑过深色章节标题时圆形区域局部反色，圆形被舞台裁切，文字排版不动。",
+        "en": "On a tablet photography portfolio cover with a mouse attached, sweep the pointer across a dark chapter title so the circular overlay inverts text and backdrop while the stage clips it."
+      },
+      {
+        "zh": "桌面端网页的独立游戏官网章节封面，鼠标扫过深色大标题时露出反色文字，离开后圆形淡出。",
+        "en": "On a desktop web game site, let the pointer reveal an inverted headline on a dark chapter cover and fade the circle after exit while the type stays fixed."
+      }
+    ],
+    "limit": {
+      "zh": "示例只反色舞台内的标题层，不读取页面底色。",
+      "en": "The demo inverts only the stage headline layer and does not sample the page background."
+    },
+    "param": "radius",
+    "tip": {
+      "zh": "拖动圆形半径滑块，从最小值调到最大值，检查指针周围出现圆形反色区，区域内文字和背景同时反相，边缘按 softness 柔和过渡。",
+      "en": "Move the Circle radius slider from minimum to maximum and check that a circular inverse appears around the pointer, inverting text and background together with a softness edge."
+    },
+    "notes": [
+      {
+        "zh": "标题占舞台中心，圆形覆盖层直径由 radius 决定，边缘羽化 softness 像素，外环宽 ring 像素，差值混合层被舞台圆角裁切。",
+        "en": "Center the headline. The circular overlay has a radius, a softness feather, and a ring-wide outline. A difference-blended layer stays clipped by the rounded stage."
+      },
+      {
+        "zh": "深色封面标题需要跟随指针的反色聚光",
+        "en": "a dark cover needs an inverting spotlight that follows the pointer"
+      },
+      {
+        "zh": "示例只反色舞台内的标题层，不读取页面底色。",
+        "en": "The demo inverts only the stage headline layer and does not sample the page background."
+      }
+    ],
+    "related": [
+      {
+        "slug": "moving-underline-links",
+        "reason": {
+          "zh": "滑动下划线链接提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Moving Underline Links offers another pacing and hands-on feedback pattern to compare next."
+        }
+      },
+      {
+        "slug": "rotating-word-slot",
+        "reason": {
+          "zh": "轮换词槽提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Rotating Word Slot offers another pacing and hands-on feedback pattern to compare next."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "tight",
+      "label": {
+        "zh": "紧凑",
+        "en": "Tight"
+      },
+      "params": {
+        "radius": 40
+      }
+    },
+    {
+      "id": "loose",
+      "label": {
+        "zh": "舒展",
+        "en": "Loose"
+      },
+      "params": {
+        "radius": 100
+      }
+    }
+  ],
+  "search": [
+    "指针反色文字",
+    "Cursor Invert Text",
+    "text",
+    "cursor"
+  ],
+  "seo": {
+    "zh": {
+      "title": "指针反色文字 动效演示与源码 | FeelCurve",
+      "description": "指针滑过标题时圆形区域把文字和底色一起反相，移开后恢复。调节圆形半径和边缘柔化，查看可交互演示、组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Cursor Invert Text Demo and Source Code | FeelCurve",
+      "description": "A circular area inverts the headline and its backdrop as the pointer passes, then fades after it leaves. Adjust circle radius and edge softness, then inspect the live demo, source code, and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "标题占舞台中心，圆形覆盖层直径由 radius 决定，边缘羽化 softness 像素，外环宽 ring 像素，差值混合层被舞台圆角裁切。",
+      "en": "Center the headline. The circular overlay has a radius, a softness feather, and a ring-wide outline. A difference-blended layer stays clipped by the rounded stage."
+    },
+    "behavior": [
+      {
+        "zh": "指针离开舞台后圆形回到默认隐藏位置，不留下反色残影，按 Escape 也立即隐藏。",
+        "en": "When the pointer leaves, the circle returns to its hidden rest position with no residual inversion, and Escape hides it too."
+      },
+      {
+        "zh": "标题可聚焦，聚焦时圆形出现在舞台中央，方向键移动位置，按 Escape 隐藏，文本只被朗读一次。",
+        "en": "Focus the headline to reveal the circle at center, move it with arrow keys, hide it with Escape, and read the text once."
+      },
+      {
+        "zh": "根据上面的参数设置缓动时长与位移幅度。开启减少动态效果时跳过动画，直接显示结果。",
+        "en": "Use the parameters above for timing and travel. Skip motion for reduced motion and show the result immediately."
+      }
+    ],
+    "avoid": {
+      "zh": "示例不依赖 SVG 滤镜，也不移动标题本身的排版位置。示例只反色舞台内的标题层，不读取页面底色。",
+      "en": "The demo needs no SVG filter and never moves the headline's layout position. The demo inverts only the stage headline layer and does not sample the page background."
+    }
+  }
+}

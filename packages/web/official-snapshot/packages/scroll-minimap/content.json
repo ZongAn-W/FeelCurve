@@ -1,0 +1,326 @@
+{
+  "spec": {
+    "slug": "scroll-minimap",
+    "category": "scroll",
+    "name": {
+      "zh": "滚动小地图",
+      "en": "Scroll Minimap"
+    },
+    "tagline": {
+      "zh": "滚动图集查看当前位置，点缩略图跳转",
+      "en": "Scroll to track your position or select a thumbnail to jump"
+    },
+    "description": {
+      "zh": "适合长页作品集和图文手册。右侧小地图按正文顺序排列缩略图，视窗框能跨越两张图，标出当前看到的部分。",
+      "en": "Navigate a portfolio or illustrated guide. Thumbnails follow the document order, and the frame spans adjacent prints when both are visible."
+    },
+    "tags": [
+      "scroll",
+      "minimap",
+      "navigation"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "width",
+        "label": {
+          "zh": "地图宽度",
+          "en": "Map width"
+        },
+        "unit": "px",
+        "min": 40,
+        "max": 80,
+        "step": 4,
+        "default": 56
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "跳转时长",
+          "en": "Jump duration"
+        },
+        "unit": "ms",
+        "min": 0,
+        "max": 1200,
+        "step": 40,
+        "default": 480
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/ScrollMinimap.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/ScrollMinimap.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 ScrollMinimap，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。四幅图各占一屏。小地图宽 width 像素，框高占四分之一。按 scrollTop / clientHeight 平移对应倍数的框高。用原生按钮跳到相应屏，按 1−(1−t)³ 缓出，用 aria-current 标出最接近的图。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export ScrollMinimap with typed props.",
+            "Use state for interaction and refs for controls. Give each of four prints one viewport. Set the map width to width pixels and its frame height to one quarter of the map. Translate the frame by scrollTop / clientHeight times its height. Use native buttons to jump with cubic ease-out and aria-current for the nearest print.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/ScrollMinimap.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。四幅图各占一屏。小地图宽 width 像素，框高占四分之一。按 scrollTop / clientHeight 平移对应倍数的框高。用原生按钮跳到相应屏，按 1−(1−t)³ 缓出，用 aria-current 标出最接近的图。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Give each of four prints one viewport. Set the map width to width pixels and its frame height to one quarter of the map. Translate the frame by scrollTop / clientHeight times its height. Use native buttons to jump with cubic ease-out and aria-current for the nearest print.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "scroll-minimap.js",
+          "scroll-minimap.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 scrollMinimap(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。四幅图各占一屏。小地图宽 width 像素，框高占四分之一。按 scrollTop / clientHeight 平移对应倍数的框高。用原生按钮跳到相应屏，按 1−(1−t)³ 缓出，用 aria-current 标出最接近的图。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export scrollMinimap(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Give each of four prints one viewport. Set the map width to width pixels and its frame height to one quarter of the map. Translate the frame by scrollTop / clientHeight times its height. Use native buttons to jump with cubic ease-out and aria-current for the nearest print.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/ScrollMinimap.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 ScrollMinimap。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。四幅图各占一屏。小地图宽 width 像素，框高占四分之一。按 scrollTop / clientHeight 平移对应倍数的框高。用原生按钮跳到相应屏，按 1−(1−t)³ 缓出，用 aria-current 标出最接近的图。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export ScrollMinimap. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Give each of four prints one viewport. Set the map width to width pixels and its frame height to one quarter of the map. Translate the frame by scrollTop / clientHeight times its height. Use native buttons to jump with cubic ease-out and aria-current for the nearest print.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "滚动图集查看当前位置，点缩略图跳转",
+      "en": "Scroll to track your position or select a thumbnail to jump"
+    },
+    "checklist": {
+      "zh": [
+        "滚动图集查看当前位置，点缩略图跳转。",
+        "首尾两屏分别对齐地图顶端和底端。滚轮、按下指针或按 Escape 立即中止跳转，卸载时取消动画帧。",
+        "地图宽度取两端值（40px – 80px）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "滚动区可用 Tab 聚焦，方向键能滚动，到达边界时允许页面继续滚动。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Scroll to track your position or select a thumbnail to jump.",
+        "Align the first and last screens with the top and bottom. A wheel event, pointer press, or Escape interrupts the jump. Cancel animation frames on unmount.",
+        "The control works at both ends of the map width range (40px – 80px).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Give the scroll region a name and a tab stop. Allow arrow keys to scroll and let the page scroll at either boundary.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端长页作品集或交互式图文手册，右侧小地图按正文顺序列出缩略图，视窗框高亮当前段落，同时看到相邻的下一张图。",
+        "en": "On a desktop long-form portfolio or illustrated manual, show thumbnails in document order along the right side and highlight the current section with a frame that can span adjacent images."
+      },
+      {
+        "zh": "平板端 H5 数字展览导览或家居画册，小地图用实际内容比例分配缩略图空间，帮助观众在长页面中快速定位正在观看的展品。",
+        "en": "Use it in a tablet H5 digital exhibition guide or furniture catalog, scaling thumbnail space to actual content height so visitors can locate the work currently in view."
+      },
+      {
+        "zh": "微信小程序房产中介的楼盘详情长页，看房者滚动时右侧缩略图小地图的视窗框标出当前户型段落。",
+        "en": "In a real estate agency's long property listing on WeChat mini program, the viewport frame on the right-hand thumbnail minimap marks the current floor plan section as buyers scroll."
+      },
+      {
+        "zh": "桌面客户端在线课堂的电子教材长页，学生滚动时右侧小地图按章节顺序排列缩略图，框出当前页。",
+        "en": "In the e-textbook embedded in a desktop learning app, a minimap on the right lists thumbnails in chapter order and frames the current section as students scroll."
+      },
+      {
+        "zh": "城市规划展览馆触屏的展区图录，观众滑动长页时侧边缩略图框随当前展区移动，同时露出相邻展区。",
+        "en": "On a city planning exhibition hall's touchscreen gallery guide, the thumbnail frame moves with the current zone as visitors scroll the long page and shows the neighboring zone alongside."
+      }
+    ],
+    "limit": {
+      "zh": "示例中四幅画各占一屏。",
+      "en": "Each of the four prints takes one screen."
+    },
+    "param": "width",
+    "tip": {
+      "zh": "从 40px 加宽到 80px，看看窄屏上能否分辨每幅缩略图。",
+      "en": "Try 40px and 80px to check thumbnail clarity on narrow screens."
+    },
+    "notes": [
+      {
+        "zh": "内容高度不同时，按实际高度分配缩略图空间。",
+        "en": "Size thumbnails in proportion to the height of each section."
+      },
+      {
+        "zh": "用实际滚动位置更新视窗框，中途打断也能对齐。",
+        "en": "Read the scroll offset to keep the frame aligned during interruptions."
+      }
+    ],
+    "related": [
+      {
+        "slug": "reading-progress-ring",
+        "reason": {
+          "zh": "用圆环节省导航空间。",
+          "en": "Save space with a reading progress ring."
+        }
+      },
+      {
+        "slug": "scroll-card-stack",
+        "reason": {
+          "zh": "用层叠展示相邻作品。",
+          "en": "Stack neighboring pieces as you scroll."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "narrow",
+      "label": {
+        "zh": "紧凑",
+        "en": "Compact"
+      },
+      "params": {
+        "width": 40,
+        "duration": 200
+      }
+    },
+    {
+      "id": "wide",
+      "label": {
+        "zh": "宽幅",
+        "en": "Wide"
+      },
+      "params": {
+        "width": 80,
+        "duration": 880
+      }
+    }
+  ],
+  "search": [
+    "Effect Atlas",
+    "长页作品集",
+    "Portfolio navigation",
+    "图文手册",
+    "Illustrated guides",
+    "滚动小地图"
+  ],
+  "seo": {
+    "zh": {
+      "title": "滚动小地图 动效演示与源码 | FeelCurve",
+      "description": "滚动图集查看当前位置，点缩略图跳转。调节地图宽度和跳转时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Scroll Minimap Demo and Source Code | FeelCurve",
+      "description": "Scroll to track your position or select a thumbnail to jump. Adjust map width and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "四幅图各占一屏。小地图宽 width 像素，框高占四分之一。按 scrollTop / clientHeight 平移对应倍数的框高。用原生按钮跳到相应屏，按 1−(1−t)³ 缓出，用 aria-current 标出最接近的图。",
+      "en": "Give each of four prints one viewport. Set the map width to width pixels and its frame height to one quarter of the map. Translate the frame by scrollTop / clientHeight times its height. Use native buttons to jump with cubic ease-out and aria-current for the nearest print."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "滚动区可用 Tab 聚焦，方向键能滚动，到达边界时允许页面继续滚动。",
+        "en": "Give the scroll region a name and a tab stop. Allow arrow keys to scroll and let the page scroll at either boundary."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "首尾两屏分别对齐地图顶端和底端。滚轮、按下指针或按 Escape 立即中止跳转，卸载时取消动画帧。",
+      "en": "Align the first and last screens with the top and bottom. A wheel event, pointer press, or Escape interrupts the jump. Cancel animation frames on unmount."
+    }
+  }
+}

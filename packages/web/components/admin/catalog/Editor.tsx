@@ -95,7 +95,23 @@ function Workspace({ initial }: { initial: Detail }) {
   const result = rating.scores.every(Boolean) ? rateEffect(rating.scores) : null;
   const params = normalizeParams(s, { ...defaultParams(s), ...(compact ? s.previewParams : {}), ...tuned });
   const prompts = moduleFromContent(c);
-  const Demo = useMemo(() => withDemo(moduleFromContent(c), true).Demo, [c.packageId, slug]);
+  // A package chosen in this draft is a fresh user upload. Keep the published
+  // official implementation for historical migration package IDs, but preview
+  // the newly selected package immediately instead of waiting for a reload.
+  const contentSource = initial.contentCodeSource ?? initial.codeSource;
+  const previewSource =
+    c.packageId &&
+    (contentSource === "user" || c.packageId !== initial.content.packageId)
+      ? "user"
+      : "official";
+  const Demo = useMemo(
+    () =>
+      withDemo(
+        moduleFromContent(c, { slug, content: c, codeSource: previewSource }),
+        true,
+      ).Demo,
+    [c.packageId, initial.content.packageId, contentSource, slug],
+  );
   const scopeKey = [
     lang + ".all.all",
     lang + "." + stack + ".all",
@@ -321,6 +337,16 @@ function Workspace({ initial }: { initial: Detail }) {
           {busy ? t("处理中…", "Working…") : note}
         </div>
       ) : null}
+      <div className="cm-notice" role="status">
+        {initial.codeSource === "user"
+          ? t("当前发布版本使用上传包，在独立沙箱中运行。", "This published version uses an uploaded package in a separate sandbox.")
+          : t("当前发布版本使用站点官方组件。", "This published version uses the site’s official component.")}
+        {row.builtin && initial.codeSource === "user" && (
+          <button type="button" className="fc-btn fc-btn-sm" onClick={() => section(5)}>
+            {t("查看回滚入口", "Open rollback controls")}
+          </button>
+        )}
+      </div>
       <div className="cm-work">
         <fieldset className="fc-card cm-section" disabled={busy || state === "deleted"}>
           <h2>{tabs[tab]}</h2>
@@ -870,6 +896,16 @@ function Workspace({ initial }: { initial: Detail }) {
                   const f = e.target.files?.[0];
                   e.target.value = "";
                   if (!f) return;
+                  if (
+                    row.builtin &&
+                    !confirm(
+                      t(
+                        "上传包会在发布后替换官方组件的显示。可在“源码”页恢复内置组件，再发布回滚。",
+                        "This upload replaces the official component when published. Restore the built-in component under Source and publish to roll back.",
+                      ),
+                    )
+                  )
+                    return;
                   void run(async () => {
                     const { upload, manifest } = await compile(f);
                     if (manifest.slug !== slug) throw Error("INVALID_ZIP");

@@ -26,6 +26,15 @@ npm run build --workspace @feelcurve/web
 
 Web 的 `typecheck`、`test` 和 `build` 在 `packages/web` 下运行，API 的测试会先构建再执行 `node --test`。`record:hero-demo`、浏览器验收和 MCP 冒烟脚本不属于每次提交的必需门禁，发布涉及首页演示、登录、复制统计或 MCP 时按[验收说明](verification.md)额外执行。
 
+官方包变更先按[官方快照与发布流程](../effects/official-snapshot.md)更新提交内的快照，再运行上面的检查。Web 构建只读取提交内的快照和已安装依赖，不会访问相邻仓库。新增官方或修改运行时后，确认构建日志生成了独立动效 chunk，并核对完整页面不请求用户运行时。
+
+发布环境还需要核对：
+
+- API 的 `WEB_REVALIDATE_URL` 指向 Web 内部地址的 `/api/revalidate`，API 与 Web 使用相同的 `REVALIDATE_SECRET`。Web 未配置密钥时接口返回未授权，不会开放匿名刷新。
+- 用 `CATALOG_PUBLIC_DIR` 指定公开静态文件目录，再用 `NEXT_PUBLIC_PACKAGE_ASSET_BASE_URL` 指向同内容的静态服务或对象存储地址。默认地址由 API 提供，静态服务和对象存储都需要读取同一批按 SHA-256 命名的文件。静态服务上的目录和文件要禁止目录列表与符号链接逃逸。
+- `NEXT_PUBLIC_USER_PREVIEW_MAX_FRAMES` 和 `NEXT_PUBLIC_USER_PREVIEW_BUDGET_BYTES` 在 Web 构建前设置；未设置时使用默认的两个预览框和 900000 字节预算。
+- Nginx 只让 API 主机访问 `/api/revalidate`，不要把这个路径放到公网匿名入口。`/demo-runtime/` 和公开包文件的不可变缓存规则应保留 `Cache-Control`、`nosniff`、CORS 和 `Cross-Origin-Resource-Policy`。
+
 ## 发布顺序
 
 公开 API 与 Web 的契约以可添加字段为优先。需要两个组件一起变化的改动，先发布向后兼容的一方：新增动效时先更新 API 的动效目录并发布 API，再发布 Web；删除或改名接口、字段时先保留旧版本，在下一个发布周期再清理。
@@ -37,6 +46,7 @@ Web 的 `typecheck`、`test` 和 `build` 在 `packages/web` 下运行，API 的�
 5. **Nginx**：只有新增路由或 HTTP 头要求变化时才需要改 `/etc/nginx/conf.d/feelcurve.conf`。必须保证 `/api/auth/`、`/api/effects/`、`/api/admin/`、`/api/analytics/` 转到 3001 并覆盖 `X-Real-IP`，`/api/internal/` 只允许本机访问；其他请求转到 3000。HTTPS 证书由 certbot 管理，不要直接用仓库里的首次部署 HTTP 模板覆盖线上配置。
 6. **验收**：检查首页、一个动效详情页、登录注册、收藏与点赞、提示词复制、`/admin` 登录与报表、`/mcp` 客户端调用和 `/api/health` 返回。后台数据在事件发生后异步出现，留有正常延迟。
 7. **维护检查**：运行 `node scripts/analytics-preflight.cjs` 确认表结构、最近 90 天 `DailyMetric` 覆盖和清理状态；查看 `systemctl list-timers feelcurve-analytics-maintenance.timer` 与最近一次 service 日志。发布前先按部署手册备份，维护脚本不会替代数据库备份。
+8. **内容刷新**：发布、下架、评级、推荐、首页或文案更新后，检查 API 的刷新通知是否返回成功。通知未配置或短暂失败时，官方详情和列表会在最多 60 秒后台刷新后更新。移除条目不会删除浏览器或 CDN 已缓存的旧直链，需要另行清理静态文件与 CDN。
 
 ## 验证与冒烟
 

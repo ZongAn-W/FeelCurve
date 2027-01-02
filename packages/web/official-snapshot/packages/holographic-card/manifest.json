@@ -1,0 +1,10 @@
+{
+  "formatVersion": 2,
+  "slug": "holographic-card",
+  "version": "1.0.0",
+  "runtime": "react",
+  "entry": "Demo.tsx",
+  "source": "src/components/effects/HolographicCard.tsx",
+  "content": "content.json",
+  "imports": {}
+}

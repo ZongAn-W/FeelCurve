@@ -58,6 +58,9 @@ export const liveSlugs = new Set([
   "curtain-menu", "scissor-reveal", "scroll-refraction",
 ]);
 
+// Keep the reserved official namespace separate from the mutable live catalog.
+export const officialSlugs = new Set(liveSlugs);
+
 // The deployed API uses one process. Preserve legacy slug handling until the initial import.
 export let catalogActive=false;
 export function installCatalog(slugs:string[]){

@@ -1,0 +1,340 @@
+{
+  "spec": {
+    "slug": "spotlight-grid",
+    "status": "live",
+    "category": "layout",
+    "name": {
+      "zh": "鼠标聚光网格",
+      "en": "Spotlight Grid"
+    },
+    "tagline": {
+      "zh": "指针附近的网格点依次点亮，移开后逐渐复原",
+      "en": "Grid dots light up near the pointer and fade back after it leaves"
+    },
+    "stageHint": {
+      "zh": "把指针移过点阵",
+      "en": "Move the pointer across the dot grid"
+    },
+    "description": {
+      "zh": "用于功能矩阵和仪表盘背景。网格点保持静止，聚光只改变范围内点的亮度和尺寸，离开后按距离衰减回默认值。",
+      "en": "For feature matrices and dashboard backdrops. Dots stay still while a spotlight changes the brightness and size of nearby points, then decays back to rest."
+    },
+    "tags": [
+      "background",
+      "grid",
+      "pointer",
+      "spotlight"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "cell",
+        "label": {
+          "zh": "网格间距",
+          "en": "Grid cell"
+        },
+        "unit": "px",
+        "min": 14,
+        "max": 28,
+        "step": 2,
+        "default": 20
+      },
+      {
+        "kind": "number",
+        "key": "radius",
+        "label": {
+          "zh": "聚光半径",
+          "en": "Spotlight radius"
+        },
+        "unit": "px",
+        "min": 50,
+        "max": 140,
+        "step": 10,
+        "default": 90
+      },
+      {
+        "kind": "number",
+        "key": "intensity",
+        "label": {
+          "zh": "高光强度",
+          "en": "Highlight strength"
+        },
+        "unit": "",
+        "min": 0.2,
+        "max": 0.9,
+        "step": 0.05,
+        "default": 0.55
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/SpotlightGrid.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 SpotlightGrid，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。舞台可聚焦，左右方向键移动聚光中心，按 Escape 回到中央。指针离开舞台后高光平滑衰减回默认亮度，不留下固定亮点。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export SpotlightGrid with typed props.",
+            "Use state for interaction and refs for controls. Make the stage focusable, move the spotlight with arrow keys, and center it with Escape. After the pointer leaves, the highlight fades back to rest with no fixed bright spot.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/SpotlightGrid.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。舞台可聚焦，左右方向键移动聚光中心，按 Escape 回到中央。指针离开舞台后高光平滑衰减回默认亮度，不留下固定亮点。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Make the stage focusable, move the spotlight with arrow keys, and center it with Escape. After the pointer leaves, the highlight fades back to rest with no fixed bright spot.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "spotlight-grid.js",
+          "spotlight-grid.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 spotlightGrid(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。舞台可聚焦，左右方向键移动聚光中心，按 Escape 回到中央。指针离开舞台后高光平滑衰减回默认亮度，不留下固定亮点。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export spotlightGrid(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Make the stage focusable, move the spotlight with arrow keys, and center it with Escape. After the pointer leaves, the highlight fades back to rest with no fixed bright spot.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/SpotlightGrid.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 SpotlightGrid。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。舞台可聚焦，左右方向键移动聚光中心，按 Escape 回到中央。指针离开舞台后高光平滑衰减回默认亮度，不留下固定亮点。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export SpotlightGrid. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Make the stage focusable, move the spotlight with arrow keys, and center it with Escape. After the pointer leaves, the highlight fades back to rest with no fixed bright spot.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/SpotlightGrid.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "把指针移过点阵，距指针 radius 内的点变亮变大，越靠外越弱。",
+        "指针离开舞台后高光平滑衰减回默认亮度，不留下固定亮点。",
+        "舞台可聚焦，左右方向键移动聚光中心，按 Escape 回到中央。",
+        "把 cell 设为 14px、radius 设为 140px，点阵铺满圆角舞台且移动时不跳动。",
+        "把指针移过点阵后快速重复操作，以最后一次输入为准，画面不叠加残影，焦点保持可见。",
+        "开启 prefers-reduced-motion 后跳过多余动画，距指针 radius 内的点变亮变大，越靠外越弱。",
+        "切换浅色与深色主题并缩到窄屏，主体完整可见，文字按当前语言显示。"
+      ],
+      "en": [
+        "Move the pointer across the dot grid: dots within radius grow brighter and larger, fading toward the edge.",
+        "After the pointer leaves, the highlight fades back to rest with no fixed bright spot.",
+        "Make the stage focusable, move the spotlight with arrow keys, and center it with Escape.",
+        "At 14px cells and a 140px radius, dots cover the rounded stage without jumping during movement.",
+        "Repeat the action quickly after move the pointer across the dot grid. The latest input wins, no artifacts stack up, and focus stays visible.",
+        "With prefers-reduced-motion, skip extra animation and dots within radius grow brighter and larger, fading toward the edge.",
+        "The subject stays visible in light and dark themes on a narrow screen, with text in the active language."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端 SaaS 数据看板或财务后台的背景区域，点阵保持静止，鼠标移动只点亮范围内点的亮度与尺寸，帮助用户把注意力停在当前指标区域。",
+        "en": "Behind a desktop SaaS analytics or finance dashboard, keep the dot grid still while the pointer brightens and enlarges nearby dots so attention stays on the current metric area."
+      },
+      {
+        "zh": "桌面端产品官网的功能矩阵或仪表盘演示区，指针靠近哪组功能，哪里的网格高光增强，适合在深色界面中强调可交互区域。",
+        "en": "Use it in a desktop product feature matrix or dashboard demo, strengthening the dot grid near the pointer to emphasize actionable areas on a dark interface."
+      },
+      {
+        "zh": "桌面端代码编辑器的空状态欢迎区，点阵保持静止，鼠标移到新建项目和打开仓库附近时周围点变亮，帮助开发者在深色界面里找到当前操作区域。",
+        "en": "In a desktop code editor, a still dot grid brightens and enlarges near the pointer behind the New Project and Open Repository actions, helping developers locate the active area on a dark welcome screen."
+      },
+      {
+        "zh": "桌面网页端独立游戏工作室官网的团队介绍区背景，点阵随鼠标移动在半径内变亮变大，越靠外越弱，人物头像和文字放在前方不被网格抢走注意力。",
+        "en": "On a desktop web team section for an indie game studio, a decorative dot grid brightens and grows within a radius around the pointer and fades outward, keeping portraits and bios readable in front."
+      },
+      {
+        "zh": "桌面端管理后台中医院排班系统的周视图背景，点阵只作装饰，鼠标移动时在半径内点亮附近圆点，帮助值班主管在深色界面中看清当前查看的排班行。",
+        "en": "In a desktop admin console for hospital scheduling, a decorative dot grid lights up near the pointer behind the weekly roster, drawing the eye toward the row being reviewed without carrying schedule data."
+      }
+    ],
+    "limit": {
+      "zh": "示例只演示装饰网格，不承载可点击的数据点。",
+      "en": "The demo is a decorative grid and carries no clickable data points."
+    },
+    "param": "cell",
+    "tip": {
+      "zh": "拖动网格间距滑块，从最小值调到最大值，检查距指针 radius 内的点变亮变大，越靠外越弱。",
+      "en": "Move the Grid cell slider from minimum to maximum and check that dots within radius grow brighter and larger, fading toward the edge."
+    },
+    "notes": [
+      {
+        "zh": "点阵覆盖整个舞台，点间距为 cell，点半径 2px，聚光半径 radius 内的点按距离线性映射到 intensity。",
+        "en": "Cover the stage with dots spaced by cell at a 2px radius. Within radius, map distance linearly into intensity."
+      },
+      {
+        "zh": "仪表盘背景需要跟随指针的聚光效果",
+        "en": "a dashboard backdrop should track the pointer with a spotlight"
+      },
+      {
+        "zh": "示例只演示装饰网格，不承载可点击的数据点。",
+        "en": "The demo is a decorative grid and carries no clickable data points."
+      }
+    ],
+    "related": [
+      {
+        "slug": "ripple-distortion",
+        "reason": {
+          "zh": "水波扰动背景提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Ripple Distortion Backdrop offers another pacing and hands-on feedback pattern to compare next."
+        }
+      },
+      {
+        "slug": "slide-to-confirm",
+        "reason": {
+          "zh": "滑动确认按钮提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Slide to Confirm offers another pacing and hands-on feedback pattern to compare next."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "tight",
+      "label": {
+        "zh": "紧凑",
+        "en": "Tight"
+      },
+      "params": {
+        "cell": 14
+      }
+    },
+    {
+      "id": "loose",
+      "label": {
+        "zh": "舒展",
+        "en": "Loose"
+      },
+      "params": {
+        "cell": 28
+      }
+    }
+  ],
+  "search": [
+    "鼠标聚光网格",
+    "Spotlight Grid",
+    "background",
+    "grid"
+  ],
+  "seo": {
+    "zh": {
+      "title": "鼠标聚光网格 动效演示与源码 | FeelCurve",
+      "description": "指针附近的网格点依次点亮，移开后逐渐复原。调节网格间距和聚光半径，查看可交互演示、组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Spotlight Grid Demo and Source Code | FeelCurve",
+      "description": "Grid dots light up near the pointer and fade back after it leaves. Adjust grid cell and spotlight radius, then inspect the live demo, source code, and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "点阵覆盖整个舞台，点间距为 cell，点半径 3px，聚光半径 radius 内的点按距离线性映射到 intensity。",
+      "en": "Cover the stage with dots spaced by cell at a 3px radius. Within radius, map distance linearly into intensity."
+    },
+    "behavior": [
+      {
+        "zh": "指针离开舞台后高光平滑衰减回默认亮度，不留下固定亮点。",
+        "en": "After the pointer leaves, the highlight fades back to rest with no fixed bright spot."
+      },
+      {
+        "zh": "舞台可聚焦，左右方向键移动聚光中心，按 Escape 回到中央。",
+        "en": "Make the stage focusable, move the spotlight with arrow keys, and center it with Escape."
+      },
+      {
+        "zh": "根据上面的参数设置缓动时长与位移幅度。开启减少动态效果时跳过动画，直接显示结果。",
+        "en": "Use the parameters above for timing and travel. Skip motion for reduced motion and show the result immediately."
+      }
+    ],
+    "avoid": {
+      "zh": "示例不为每个点绑定事件，只用一次指针移动更新聚光中心。示例只演示装饰网格，不承载可点击的数据点。",
+      "en": "The demo attaches no per-dot events and updates one spotlight center on pointer move. The demo is a decorative grid and carries no clickable data points."
+    }
+  }
+}

@@ -1,0 +1,325 @@
+{
+  "spec": {
+    "slug": "trend-inspector",
+    "status": "live",
+    "category": "layout",
+    "name": {
+      "zh": "趋势图查数",
+      "en": "Trend Inspector"
+    },
+    "tagline": {
+      "zh": "沿折线横拖，标记吸附到最近一天并显示读数",
+      "en": "Drag across the line to inspect the nearest daily value"
+    },
+    "description": {
+      "zh": "在周报里逐日核对访问量。沿折线横拖，标记吸附到最近一天并显示读数。",
+      "en": "Inspect daily visits in a weekly report. Drag across the line to inspect the nearest daily value."
+    },
+    "stageHint": {
+      "zh": "沿折线横拖，或按左右方向键逐日查看",
+      "en": "Drag across the line or use arrow keys to inspect each day"
+    },
+    "tags": [
+      "chart",
+      "tooltip",
+      "七日趋势描线与查数",
+      "chart"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "radius",
+        "label": {
+          "zh": "标记半径",
+          "en": "Marker radius"
+        },
+        "unit": "px",
+        "min": 3,
+        "max": 9,
+        "step": 1,
+        "default": 5
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "过渡时长",
+          "en": "Transition duration"
+        },
+        "unit": "ms",
+        "min": 0,
+        "max": 600,
+        "step": 20,
+        "default": 240
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/TrendInspector.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 TrendInspector，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。越界停在首尾，松手选中，Escape 恢复按下前的日期。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export TrendInspector with typed props.",
+            "Use state for interaction and refs for controls. Clamp at both ends. Release to select or press Escape to restore the previous day.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/TrendInspector.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。越界停在首尾，松手选中，Escape 恢复按下前的日期。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Clamp at both ends. Release to select or press Escape to restore the previous day.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "trend-inspector.js",
+          "trend-inspector.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 trendInspector(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。越界停在首尾，松手选中，Escape 恢复按下前的日期。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export trendInspector(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Clamp at both ends. Release to select or press Escape to restore the previous day.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/TrendInspector.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 TrendInspector。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。越界停在首尾，松手选中，Escape 恢复按下前的日期。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export TrendInspector. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Clamp at both ends. Release to select or press Escape to restore the previous day.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/TrendInspector.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "从第 1 天移到第 2 天，读数从 34 变为 52，标记与折线相交。",
+        "左右键按天移动，Home 和 End 跳到首尾，读出日期和数值。",
+        "越界停在首尾，松手选中，Escape 恢复按下前的日期。",
+        "标记半径调到 9px 后，第 1 天和第 7 天的圆点仍完整可见。",
+        "快速重复操作后以最后一次输入为准，焦点仍可见。",
+        "开启 prefers-reduced-motion 后跳过过渡，结果立即可见。",
+        "在窄屏切换深浅主题，控件不被裁切，操作不会打开详情。"
+      ],
+      "en": [
+        "Move from day 1 to day 2. The value changes from 34 to 52 and the marker meets the line.",
+        "Use arrows for daily steps and Home or End for the limits. Announce the day and value.",
+        "Clamp at both ends. Release to select or press Escape to restore the previous day.",
+        "At a radius of 9px, the dots for days 1 and 7 stay fully visible.",
+        "Repeat the action quickly. The latest input wins and focus stays visible.",
+        "With prefers-reduced-motion the result appears without a transition.",
+        "Switch themes on a narrow screen. Controls stay visible and interacting with the card never opens the detail page."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端 SaaS 周报或运营分析后台的折线图，鼠标沿折线横向拖动时标记吸附到最近一天并显示访问量读数，方便逐日核对异常。",
+        "en": "In a desktop SaaS weekly report or analytics dashboard, drag across a line chart so the marker snaps to the nearest day and shows the visit count for checking spikes."
+      },
+      {
+        "zh": "移动端 H5 运动健康或记账应用的最近七天趋势图，手指在曲线上滑动查看每天的运动时长或支出，适合窄屏下精细读数。",
+        "en": "Use it for a seven-day activity or spending chart in a mobile H5 health or budgeting app, sliding along the curve to read each day's value precisely on a small screen."
+      },
+      {
+        "zh": "桌面端家庭能耗监测应用的七日用电曲线，用户横向拖动查看每天的电量读数，松手选中当天，按 Esc 可恢复到拖动前的日期。",
+        "en": "In a desktop home energy monitoring app, a user drags across a seven-day electricity curve to read daily usage, releases to select that day, and can press Escape to restore the previous day."
+      },
+      {
+        "zh": "平板端 H5 连锁门店的七日客流看板，店长用手指在折线上滑动查看每天进店人数，标记吸附到最近一天，窄屏上也能逐日核对周末峰值。",
+        "en": "On a tablet H5 seven-day foot traffic dashboard for a retail chain, a manager slides a finger along the line to read each day's visitor count while the marker snaps to the nearest day."
+      },
+      {
+        "zh": "嵌入式页面：农场管理后台中嵌入的温室七日温度曲线，技术员用鼠标沿曲线拖动查看每天的最高温读数，松手确认异常日期，方便安排通风。",
+        "en": "On an embedded page in a farm admin portal, a technician drags across the greenhouse's seven-day temperature line to read each day's high temperature, then releases on an outlier to schedule ventilation."
+      }
+    ],
+    "limit": {
+      "zh": "横轴假设每天一条数据，缺失日期要先补齐。",
+      "en": "The scale assumes one sample per day. Account for missing dates first."
+    },
+    "param": "radius",
+    "tip": {
+      "zh": "增大标记半径，确认端点没有被图表裁掉。",
+      "en": "Increase the marker radius and check that both endpoints remain visible."
+    },
+    "notes": [
+      {
+        "zh": "在 240×112 的 SVG 中给两侧各留 12 单位。把横坐标映射到 0–6 后四舍五入，圆点半径取 radius，竖线与圆点同移。",
+        "en": "Inset a 240×112 SVG by 12 units per side. Map x to 0–6 and round to the nearest sample. Move a vertical guide with the radius-sized dot."
+      },
+      {
+        "zh": "越界停在首尾，松手选中，Escape 恢复按下前的日期。",
+        "en": "Clamp at both ends. Release to select or press Escape to restore the previous day."
+      }
+    ],
+    "related": [
+      {
+        "slug": "animated-number",
+        "reason": {
+          "zh": "平滑过渡到新的读数。",
+          "en": "Ease into the next value."
+        }
+      },
+      {
+        "slug": "month-picker",
+        "reason": {
+          "zh": "点箭头翻月，选中的日期在返回时重新亮起。",
+          "en": "Page through months and return to the highlighted date."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100
+      }
+    },
+    {
+      "id": "relaxed",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 460
+      }
+    }
+  ],
+  "search": [
+    "七日趋势描线与查数",
+    "折线图",
+    "访问量",
+    "chart tooltip",
+    "夏夏第三批",
+    "Xiaxia 3"
+  ],
+  "seo": {
+    "zh": {
+      "title": "趋势图查数 · 交互演示与源码 | FeelCurve",
+      "description": "沿折线横拖，标记吸附到最近一天并显示读数。调节标记半径和过渡时长，查看组件源码与提示词。"
+    },
+    "en": {
+      "title": "Trend Inspector Demo and Source Code | FeelCurve",
+      "description": "Drag across the line to inspect the nearest daily value. Adjust marker radius and transition duration, then inspect the code and prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "在 240×112 的 SVG 中给两侧各留 12 单位。把横坐标映射到 0–6 后四舍五入，圆点半径取 radius，竖线与圆点同移。",
+      "en": "Inset a 240×112 SVG by 12 units per side. Map x to 0–6 and round to the nearest sample. Move a vertical guide with the radius-sized dot."
+    },
+    "behavior": [
+      {
+        "zh": "左右键按天移动，Home 和 End 跳到首尾，读出日期和数值。",
+        "en": "Use arrows for daily steps and Home or End for the limits. Announce the day and value."
+      },
+      {
+        "zh": "越界停在首尾，松手选中，Escape 恢复按下前的日期。",
+        "en": "Clamp at both ends. Release to select or press Escape to restore the previous day."
+      },
+      {
+        "zh": "过渡使用 duration 毫秒，开启减少动态效果时跳过过渡。",
+        "en": "Use duration in milliseconds for transitions and skip them for reduced motion."
+      }
+    ],
+    "avoid": {
+      "zh": "横轴假设每天一条数据，缺失日期要先补齐。",
+      "en": "The scale assumes one sample per day. Account for missing dates first."
+    }
+  }
+}

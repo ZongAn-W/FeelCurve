@@ -1,0 +1,327 @@
+{
+  "spec": {
+    "slug": "light-pad",
+    "category": "pointer",
+    "name": {
+      "zh": "色温亮度盘",
+      "en": "Light Pad"
+    },
+    "tagline": {
+      "zh": "在色盘上拖动，横向调色温，纵向调亮度",
+      "en": "Drag across the pad for warmth and vertically for brightness"
+    },
+    "description": {
+      "zh": "适用于灯光设置和照片校色。横坐标映射 2700 至 6500K，亮度取反向纵坐标。",
+      "en": "Use this for lighting controls and photo correction. Map x to 2700 through 6500K and invert y for brightness."
+    },
+    "tags": [
+      "button",
+      "lighting",
+      "temperature"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "size",
+        "label": {
+          "zh": "标记直径",
+          "en": "Marker diameter"
+        },
+        "unit": "px",
+        "min": 10,
+        "max": 24,
+        "step": 2,
+        "default": 16
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 320
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/LightPad.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/LightPad.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 LightPad，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。横向从 2700K 调至 6500K，纵向向上调亮。拖动时标记、十字线、灯泡和读数直接跟手。方向键每次调 1%，回车回到中心。只在键盘调节和取消复位时用 duration 过渡。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export LightPad with typed props.",
+            "Use state for interaction and refs for controls. Map horizontal travel to 2700–6500K and upward travel to brightness. Track the pointer directly with the marker, guides, bulb, and values. Use 1% arrow steps and Enter to reset. Apply duration to keyboard changes and cancellation only.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/LightPad.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。横向从 2700K 调至 6500K，纵向向上调亮。拖动时标记、十字线、灯泡和读数直接跟手。方向键每次调 1%，回车回到中心。只在键盘调节和取消复位时用 duration 过渡。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Map horizontal travel to 2700–6500K and upward travel to brightness. Track the pointer directly with the marker, guides, bulb, and values. Use 1% arrow steps and Enter to reset. Apply duration to keyboard changes and cancellation only.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "light-pad.js",
+          "light-pad.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 lightPad(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。横向从 2700K 调至 6500K，纵向向上调亮。拖动时标记、十字线、灯泡和读数直接跟手。方向键每次调 1%，回车回到中心。只在键盘调节和取消复位时用 duration 过渡。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export lightPad(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Map horizontal travel to 2700–6500K and upward travel to brightness. Track the pointer directly with the marker, guides, bulb, and values. Use 1% arrow steps and Enter to reset. Apply duration to keyboard changes and cancellation only.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/LightPad.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 LightPad。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。横向从 2700K 调至 6500K，纵向向上调亮。拖动时标记、十字线、灯泡和读数直接跟手。方向键每次调 1%，回车回到中心。只在键盘调节和取消复位时用 duration 过渡。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export LightPad. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Map horizontal travel to 2700–6500K and upward travel to brightness. Track the pointer directly with the marker, guides, bulb, and values. Use 1% arrow steps and Enter to reset. Apply duration to keyboard changes and cancellation only.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "在色盘上拖动，横向调色温，纵向调亮度",
+      "en": "Drag across the pad for warmth and vertically for brightness"
+    },
+    "checklist": {
+      "zh": [
+        "在色盘上拖动，横向调色温，纵向调亮度。",
+        "中心显示 4600K 和 50%，取消后回到拖前值。",
+        "标记直径取两端值（10px – 24px）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "用指针捕获跟踪拖动，取消或按 Escape 时复位。按钮保留键盘操作和焦点环。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Drag across the pad for warmth and vertically for brightness.",
+        "The center reads 4600K and 50% and cancellation restores both values.",
+        "The control works at both ends of the marker diameter range (10px – 24px).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Capture the pointer during a drag and reset on cancellation or Escape. Keep the button keyboard accessible with a visible focus ring.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "移动端或平板智能灯 App 的 H5 调光面板，手指在色温亮度盘上拖动，横向改变冷暖、纵向改变亮度，适合客厅、书房和卧室灯具。",
+        "en": "In a mobile or tablet H5 smart lighting app, drag across the pad to adjust warmth horizontally and brightness vertically for living room, study, or bedroom lamps."
+      },
+      {
+        "zh": "桌面端摄影后期或视频调色工具的色彩校正面板，用鼠标在色温与亮度二维区域取点，适合批量统一白平衡和画面明暗。",
+        "en": "Use it in a desktop photo editor or video color correction panel, where a pointer pick sets temperature and brightness together for consistent white balance across a batch."
+      },
+      {
+        "zh": "桌面端智能台灯控制应用里，用户在色温亮度面板上拖动取点，横向调冷暖、纵向调亮度，为晚间阅读设定合适的灯光。",
+        "en": "In a desktop smart desk lamp app, users drag across the pad to set warmth horizontally and brightness vertically for evening reading light."
+      },
+      {
+        "zh": "酒店客房床头的触控屏，住客在二维调光区拖动设置冷暖与明暗，横向越过冷白、纵向拉高亮度，找到睡前喜欢的灯光。",
+        "en": "On a hotel bedside touchscreen, guests drag across the light pad to adjust warmth horizontally and brightness vertically for a comfortable pre-sleep light."
+      },
+      {
+        "zh": "摄影棚灯光小程序里，助理拖动色温亮度盘设定灯组的色温和亮度，方便拍摄前快速匹配场景氛围。",
+        "en": "In a photo studio lighting mini program, assistants drag across the pad to set color temperature and brightness for the light rig before a shoot."
+      }
+    ],
+    "limit": {
+      "zh": "中心显示 4600K 和 50%，取消后回到拖前值。",
+      "en": "The center reads 4600K and 50% and cancellation restores both values."
+    },
+    "param": "size",
+    "tip": {
+      "zh": "把标记直径从 10px 调到 24px，对比两次操作的变化。",
+      "en": "Compare the same action with marker diameter set to 10px and 24px."
+    },
+    "notes": [
+      {
+        "zh": "横向从 2700K 调至 6500K，纵向向上调亮。拖动时标记、十字线、灯泡和读数直接跟手。方向键每次调 1%，回车回到中心。只在键盘调节和取消复位时用 duration 过渡。",
+        "en": "Map horizontal travel to 2700–6500K and upward travel to brightness. Track the pointer directly with the marker, guides, bulb, and values. Use 1% arrow steps and Enter to reset. Apply duration to keyboard changes and cancellation only."
+      },
+      {
+        "zh": "在色盘上拖动，横向调色温，纵向调亮度。",
+        "en": "Drag across the pad for warmth and vertically for brightness."
+      }
+    ],
+    "related": [
+      {
+        "slug": "sunrise-clock",
+        "reason": {
+          "zh": "向上拖动升起太阳，让时钟走到正午。",
+          "en": "Drag upward to raise the sun and advance to noon."
+        }
+      },
+      {
+        "slug": "aperture-control",
+        "reason": {
+          "zh": "拖动光圈刻度，叶片转动并改变进光孔径。",
+          "en": "Slide the aperture scale to rotate blades and resize the opening."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100
+      }
+    },
+    {
+      "id": "relaxed",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 460
+      }
+    }
+  ],
+  "search": [
+    "操控与反馈",
+    "Tactile controls",
+    "灯光设置",
+    "Lighting controls",
+    "照片校色",
+    "Photo correction",
+    "夏夏第四批",
+    "Xiaxia 4",
+    "色温亮度滑盘"
+  ],
+  "seo": {
+    "zh": {
+      "title": "色温亮度盘 动效演示与源码 | FeelCurve",
+      "description": "在色盘上拖动，横向调色温，纵向调亮度。调节标记直径和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Light Pad Demo and Source Code | FeelCurve",
+      "description": "Drag across the pad for warmth and vertically for brightness. Adjust marker diameter and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "横向从 2700K 调至 6500K，纵向向上调亮。拖动时标记、十字线、灯泡和读数直接跟手。方向键每次调 1%，回车回到中心。只在键盘调节和取消复位时用 duration 过渡。",
+      "en": "Map horizontal travel to 2700–6500K and upward travel to brightness. Track the pointer directly with the marker, guides, bulb, and values. Use 1% arrow steps and Enter to reset. Apply duration to keyboard changes and cancellation only."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "用指针捕获跟踪拖动，取消或按 Escape 时复位。按钮保留键盘操作和焦点环。",
+        "en": "Capture the pointer during a drag and reset on cancellation or Escape. Keep the button keyboard accessible with a visible focus ring."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "中心显示 4600K 和 50%，取消后回到拖前值。",
+      "en": "The center reads 4600K and 50% and cancellation restores both values."
+    }
+  }
+}

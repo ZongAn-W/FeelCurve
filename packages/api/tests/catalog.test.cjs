@@ -57,8 +57,10 @@ test("ratings preview, atomic changes, stale undo, discard and soft deletion", a
     before.forEach((x) => liveSlugs.add(x));
     rmSync(temp, { recursive: true, force: true });
   });
-  const sql = readFileSync(join(__dirname, "../prisma/changes/20270101_catalog.sql"), "utf8");
-  for (const part of sql.split(";")) if (part.trim()) await db.$executeRawUnsafe(part);
+  for (const name of ["20270101_catalog.sql", "20270102_effect_origin.sql"]) {
+    const sql = readFileSync(join(__dirname, "../prisma/changes", name), "utf8");
+    for (const part of sql.split(";")) if (part.trim()) await db.$executeRawUnsafe(part);
+  }
   const reviews = new ReviewsService(db),
     catalog = new CatalogService(db);
   await db.catalogLayout.create({ data: { id: 1, featured: '["test-a","test-b"]' } });

@@ -62,6 +62,16 @@ export type SpecRow = { label: string; value: string; mono?: boolean };
 export type EffectSpec = {
   /** The catalog grid only needs the artifact ID for unchanged built-in cards. */
   previewPackage?: string;
+  // Runtime routing comes from the current published record, never from the
+  // editable content body or the uploader.
+  codeSource?: "official" | "user";
+  runtimeVersion?: string;
+  jsDigest?: string | null;
+  cssDigest?: string | null;
+  jsBytes?: number | null;
+  cssBytes?: number | null;
+  coverDigest?: string | null;
+  coverStatus?: "none" | "pending" | "ready" | "failed";
   catalog?: Pick<import("@/lib/catalog-runtime").Content, "guide" | "presets" | "search" | "seo" | "packageId">;
   slug: string;
   status: "live" | "building";

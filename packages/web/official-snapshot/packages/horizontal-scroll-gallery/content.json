@@ -1,0 +1,323 @@
+{
+  "spec": {
+    "slug": "horizontal-scroll-gallery",
+    "category": "scroll",
+    "name": {
+      "zh": "纵向滚动转横向画廊",
+      "en": "Horizontal Scroll Gallery"
+    },
+    "tagline": {
+      "zh": "纵向滚动时，三张风景图依次从右侧移入",
+      "en": "Scroll down to pull three landscapes into view from the right"
+    },
+    "description": {
+      "zh": "适用于旅行相册和产品巡览。轨道左移量等于进度乘以两个画面宽度和两段间距。",
+      "en": "Use this for travel albums and product tours. Translate left by progress times two frame widths plus two gaps."
+    },
+    "tags": [
+      "scroll",
+      "gallery",
+      "horizontal"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "gap",
+        "label": {
+          "zh": "画面间距",
+          "en": "Frame gap"
+        },
+        "unit": "px",
+        "min": 4,
+        "max": 28,
+        "step": 4,
+        "default": 12
+      },
+      {
+        "kind": "number",
+        "key": "distance",
+        "label": {
+          "zh": "滚动行程",
+          "en": "Scroll distance"
+        },
+        "unit": "px",
+        "min": 200,
+        "max": 1000,
+        "step": 50,
+        "default": 400
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/HorizontalScrollGallery.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/HorizontalScrollGallery.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 HorizontalScrollGallery，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。轨道左移量等于进度乘以两个画面宽度和两段间距。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export HorizontalScrollGallery with typed props.",
+            "Use state for interaction and refs for controls. Translate left by progress times two frame widths plus two gaps.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/HorizontalScrollGallery.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。轨道左移量等于进度乘以两个画面宽度和两段间距。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Translate left by progress times two frame widths plus two gaps.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "horizontal-scroll-gallery.js",
+          "horizontal-scroll-gallery.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 horizontalScrollGallery(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。轨道左移量等于进度乘以两个画面宽度和两段间距。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export horizontalScrollGallery(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Translate left by progress times two frame widths plus two gaps.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/HorizontalScrollGallery.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 HorizontalScrollGallery。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。轨道左移量等于进度乘以两个画面宽度和两段间距。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export HorizontalScrollGallery. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Translate left by progress times two frame widths plus two gaps.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "纵向滚动时，三张风景图依次从右侧移入",
+      "en": "Scroll down to pull three landscapes into view from the right"
+    },
+    "checklist": {
+      "zh": [
+        "纵向滚动时，三张风景图依次从右侧移入。",
+        "在两端完整显示首图和尾图，回滚时按原路返回。",
+        "画面间距取两端值（4px – 28px）时，控件都能完成操作。",
+        "用滚动距离除以 distance 得到进度，限制在 0 到 1 之间。",
+        "滚动区可用 Tab 聚焦，方向键能滚动，到达边界时允许页面继续滚动。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Scroll down to pull three landscapes into view from the right.",
+        "Align the first and last frames at the limits and retrace on reverse.",
+        "The control works at both ends of the frame gap range (4px – 28px).",
+        "Divide scroll distance by distance and clamp progress to the range from zero to one.",
+        "Give the scroll region a name and a tab stop. Allow arrow keys to scroll and let the page scroll at either boundary.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端旅行摄影集或汽车品牌官网的产品巡览页，纵向滚动带动横向画册，两幅宽画面依次滑入，适合展示车型不同角度或目的地风景。",
+        "en": "On a desktop travel photo album or car brand product tour, convert vertical scrolling into a horizontal gallery with two wide frames to show different angles or destinations."
+      },
+      {
+        "zh": "移动端 H5 精品酒店客房导览或博物馆展品精选页，手指上下滚动就能横向浏览下一张照片，轨道左移量由滚动进度精确控制。",
+        "en": "Use it for a mobile H5 boutique hotel room tour or museum highlight page, letting a vertical scroll move through wide photos with track travel tied directly to progress."
+      },
+      {
+        "zh": "微信小程序家居品牌的新系列导览，顾客上下滑动查看介绍时，两幅宽幅客厅照片依次横向滑入。",
+        "en": "In a home brand's new collection tour on WeChat mini program, two wide living room photos slide in horizontally as customers scroll down through the introduction."
+      },
+      {
+        "zh": "平板端美术馆的年度大展回顾页，观众滑动阅读导言时，两幅宽幅画作依次从右侧移入，回滚时原路返回。",
+        "en": "On a museum's annual exhibition recap page viewed on a tablet, two wide artworks slide in from the right as visitors scroll through the introduction and retrace on reverse."
+      },
+      {
+        "zh": "房地产售楼处触屏的样板间巡览，访客上下滑动查看户型说明时，两张宽幅实景照片横向切换。",
+        "en": "On a sales office touchscreen's model home tour, two wide interior photos move horizontally as visitors scroll through the floor plan notes."
+      }
+    ],
+    "limit": {
+      "zh": "在两端完整显示首图和尾图，回滚时按原路返回。",
+      "en": "Align the first and last frames at the limits and retrace on reverse."
+    },
+    "param": "distance",
+    "tip": {
+      "zh": "缩短滚动行程，相同的滚动距离就能推进更多内容。",
+      "en": "Shorten the range to cover more of the scene with each scroll."
+    },
+    "notes": [
+      {
+        "zh": "轨道左移量等于进度乘以两个画面宽度和两段间距。",
+        "en": "Translate left by progress times two frame widths plus two gaps."
+      },
+      {
+        "zh": "使用单独的可聚焦滚动区，保留滚轮和方向键操作。",
+        "en": "Use a focusable region with native wheel and arrow key scrolling."
+      }
+    ],
+    "related": [
+      {
+        "slug": "scroll-story",
+        "reason": {
+          "zh": "滚动到下一段时，配图和章节名称同步更换。",
+          "en": "Scroll to change the landscape and chapter title together."
+        }
+      },
+      {
+        "slug": "scroll-focus",
+        "reason": {
+          "zh": "滚动时中间的画面变清晰，远处的画面逐渐模糊。",
+          "en": "Scroll to focus the center image while distant images blur."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "short",
+      "label": {
+        "zh": "短程",
+        "en": "Short"
+      },
+      "params": {
+        "distance": 200
+      }
+    },
+    {
+      "id": "long",
+      "label": {
+        "zh": "长程",
+        "en": "Long"
+      },
+      "params": {
+        "distance": 800
+      }
+    }
+  ],
+  "search": [
+    "旅行相册",
+    "Travel albums",
+    "产品巡览",
+    "Product tours",
+    "滚动"
+  ],
+  "seo": {
+    "zh": {
+      "title": "纵向滚动转横向画廊 动效演示与源码 | FeelCurve",
+      "description": "纵向滚动时，三张风景图依次从右侧移入。调节画面间距和滚动行程，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Horizontal Scroll Gallery Demo and Source Code | FeelCurve",
+      "description": "Scroll down to pull three landscapes into view from the right. Adjust frame gap and scroll distance, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "轨道左移量等于进度乘以两个画面宽度和两段间距。",
+      "en": "Translate left by progress times two frame widths plus two gaps."
+    },
+    "behavior": [
+      {
+        "zh": "用滚动距离除以 distance 得到进度，限制在 0 到 1 之间。",
+        "en": "Divide scroll distance by distance and clamp progress to the range from zero to one."
+      },
+      {
+        "zh": "滚动区可用 Tab 聚焦，方向键能滚动，到达边界时允许页面继续滚动。",
+        "en": "Give the scroll region a name and a tab stop. Allow arrow keys to scroll and let the page scroll at either boundary."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "在两端完整显示首图和尾图，回滚时按原路返回。",
+      "en": "Align the first and last frames at the limits and retrace on reverse."
+    }
+  }
+}

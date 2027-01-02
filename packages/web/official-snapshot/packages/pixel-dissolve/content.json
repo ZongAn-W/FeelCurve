@@ -1,0 +1,324 @@
+{
+  "spec": {
+    "slug": "pixel-dissolve",
+    "category": "layout",
+    "name": {
+      "zh": "图片像素消散",
+      "en": "Pixel Dissolve"
+    },
+    "tagline": {
+      "zh": "点按图片让像素块散开，再点一次拼回原图",
+      "en": "Tap to scatter the image into tiles and tap again to rebuild it"
+    },
+    "description": {
+      "zh": "适用于相片切换和海报揭晓。沙丘逐格散开，露出夜湖。再次点按可恢复原图。",
+      "en": "Use this for photo transitions and poster reveals. Scatter the dunes to reveal a night lake. Tap again to restore the original image."
+    },
+    "tags": [
+      "dissolve",
+      "mosaic",
+      "photo"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "spread",
+        "label": {
+          "zh": "扩散距离",
+          "en": "Scatter distance"
+        },
+        "unit": "px",
+        "min": 12,
+        "max": 60,
+        "step": 6,
+        "default": 36
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 640
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/PixelDissolve.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/PixelDissolve.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 PixelDissolve，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。前景分成 12 列 8 行，按格子位置错开扩散。碎片由左上向右下依次完全淡出，露出第二幅图。反向时按相反顺序归位，结束后显示一整张图以消除接缝。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export PixelDissolve with typed props.",
+            "Use state for interaction and refs for controls. Split the foreground into 12 columns and eight rows. Stagger the scatter from top left to bottom right, fading every tile completely to reveal the second image. Reverse the order to reassemble, then display the full image to remove seams.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/PixelDissolve.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。前景分成 12 列 8 行，按格子位置错开扩散。碎片由左上向右下依次完全淡出，露出第二幅图。反向时按相反顺序归位，结束后显示一整张图以消除接缝。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Split the foreground into 12 columns and eight rows. Stagger the scatter from top left to bottom right, fading every tile completely to reveal the second image. Reverse the order to reassemble, then display the full image to remove seams.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "pixel-dissolve.js",
+          "pixel-dissolve.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 pixelDissolve(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。前景分成 12 列 8 行，按格子位置错开扩散。碎片由左上向右下依次完全淡出，露出第二幅图。反向时按相反顺序归位，结束后显示一整张图以消除接缝。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export pixelDissolve(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Split the foreground into 12 columns and eight rows. Stagger the scatter from top left to bottom right, fading every tile completely to reveal the second image. Reverse the order to reassemble, then display the full image to remove seams.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/PixelDissolve.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 PixelDissolve。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。前景分成 12 列 8 行，按格子位置错开扩散。碎片由左上向右下依次完全淡出，露出第二幅图。反向时按相反顺序归位，结束后显示一整张图以消除接缝。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export PixelDissolve. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Split the foreground into 12 columns and eight rows. Stagger the scatter from top left to bottom right, fading every tile completely to reveal the second image. Reverse the order to reassemble, then display the full image to remove seams.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "点按图片让像素块散开，再点一次拼回原图",
+      "en": "Tap to scatter the image into tiles and tap again to rebuild it"
+    },
+    "checklist": {
+      "zh": [
+        "点按图片让像素块散开，再点一次拼回原图。",
+        "中途反向沿原路径返回，拼合后不留缝隙。",
+        "扩散距离取两端值（12px – 60px）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Tap to scatter the image into tiles and tap again to rebuild it.",
+        "Reverse in place and leave no seams once assembled.",
+        "The control works at both ends of the scatter distance range (12px – 60px).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端摄影作品集或展览官网的相片切换，同一张画面被拆成 12 列 8 行的像素格并朝固定方向散开，下一张从格子里显现，适合专题封面和视觉作品。",
+        "en": "On a desktop photography portfolio or exhibition site, dissolve each photo into a 12-by-8 grid of cells moving in fixed directions to reveal the next image for a feature cover."
+      },
+      {
+        "zh": "移动端 H5 海报揭晓或艺术展品图集，点按下一张时像素格依次扩散切换，适合逐张浏览竖版海报并保持画面主体可见。",
+        "en": "Use it for poster reveals or artwork galleries in a mobile H5 app, letting a tap scatter pixel cells to reveal the next vertical poster while keeping the subject readable."
+      },
+      {
+        "zh": "商场快闪店的触摸屏互动海报，顾客点按画面后像素格按固定方向散开，再点一次重新拼回完整海报，适合需要停留拍照的互动装置。",
+        "en": "On a pop-up shop touchscreen, customers tap the poster to scatter its pixel cells along fixed directions and tap again to rebuild the full image, which suits an interactive photo stop."
+      },
+      {
+        "zh": "平板端数字艺术杂志的封面特写，读者点按封面让 12 列 8 行的像素格散开，再点按一次恢复原图，适合艺术杂志深读专题的封面互动。",
+        "en": "On a tablet digital art magazine, readers tap the cover to scatter a 12-by-8 grid of pixel cells and tap once more to restore the original image for a feature cover interaction."
+      },
+      {
+        "zh": "嵌入式页面里的音乐节电子手册封面，读者点按封面散开像素块，再点按拼回原图作为开场互动，帮助读者记住这届主视觉。",
+        "en": "In an embedded festival program booklet, readers tap the cover to break it into pixel cells and tap again to piece it back together as an opening interaction that leaves the key visual in mind."
+      }
+    ],
+    "limit": {
+      "zh": "中途反向沿原路径返回，拼合后不留缝隙。",
+      "en": "Reverse in place and leave no seams once assembled."
+    },
+    "param": "duration",
+    "tip": {
+      "zh": "调短时长，连续操作两次，观察过渡能否在下一次操作前结束。",
+      "en": "Shorten the duration and try two quick presses to see whether the transition finishes between them."
+    },
+    "notes": [
+      {
+        "zh": "前景分成 12 列 8 行，按格子位置错开扩散。碎片由左上向右下依次完全淡出，露出第二幅图。反向时按相反顺序归位，结束后显示一整张图以消除接缝。",
+        "en": "Split the foreground into 12 columns and eight rows. Stagger the scatter from top left to bottom right, fading every tile completely to reveal the second image. Reverse the order to reassemble, then display the full image to remove seams."
+      },
+      {
+        "zh": "把操作绑定在原生按钮上，保留焦点环和空格键操作。",
+        "en": "Use native buttons and preserve focus rings and Space activation."
+      }
+    ],
+    "related": [
+      {
+        "slug": "image-blinds",
+        "reason": {
+          "zh": "点按图片，竖条依次翻到下一张风景。",
+          "en": "Tap the image to flip vertical strips to the next scene."
+        }
+      },
+      {
+        "slug": "page-wipe",
+        "reason": {
+          "zh": "点按换页，色块遮住画面后向另一侧退场。",
+          "en": "Tap to switch pages behind a color panel that exits on the opposite side."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "short",
+      "label": {
+        "zh": "快速",
+        "en": "Quick"
+      },
+      "params": {
+        "duration": 160
+      }
+    },
+    {
+      "id": "long",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 960
+      }
+    }
+  ],
+  "search": [
+    "影像与调色",
+    "Image-editing tools",
+    "相片切换",
+    "Photo transitions",
+    "海报揭晓",
+    "Poster reveals"
+  ],
+  "seo": {
+    "zh": {
+      "title": "图片像素消散 动效演示与源码 | FeelCurve",
+      "description": "点按图片让像素块散开，再点一次拼回原图。调节扩散距离和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Pixel Dissolve Demo and Source Code | FeelCurve",
+      "description": "Tap to scatter the image into tiles and tap again to rebuild it. Adjust scatter distance and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "前景分成 12 列 8 行，按格子位置错开扩散。碎片由左上向右下依次完全淡出，露出第二幅图。反向时按相反顺序归位，结束后显示一整张图以消除接缝。",
+      "en": "Split the foreground into 12 columns and eight rows. Stagger the scatter from top left to bottom right, fading every tile completely to reveal the second image. Reverse the order to reassemble, then display the full image to remove seams."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "en": "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "中途反向沿原路径返回，拼合后不留缝隙。",
+      "en": "Reverse in place and leave no seams once assembled."
+    }
+  }
+}

@@ -1,0 +1,328 @@
+{
+  "spec": {
+    "slug": "hue-wheel",
+    "status": "live",
+    "category": "pointer",
+    "name": {
+      "zh": "色相圆环",
+      "en": "Hue Wheel"
+    },
+    "tagline": {
+      "zh": "沿圆环拖动，中心色块和角度一起变化",
+      "en": "Drag around the ring to change the center color and angle"
+    },
+    "description": {
+      "zh": "为插画挑选色相时可以连续跨过红色。沿圆环拖动，中心色块和角度一起变化。",
+      "en": "Sweep through red while choosing a hue for an illustration. Drag around the ring to change the center color and angle."
+    },
+    "stageHint": {
+      "zh": "沿圆环拖动，或用方向键逐度调整",
+      "en": "Drag around the ring or use arrow keys for single degrees"
+    },
+    "tags": [
+      "hue",
+      "picker",
+      "hsl",
+      "色相圆环",
+      "slider"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "thickness",
+        "label": {
+          "zh": "环宽",
+          "en": "Ring width"
+        },
+        "unit": "px",
+        "min": 10,
+        "max": 26,
+        "step": 2,
+        "default": 18
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "过渡时长",
+          "en": "Transition duration"
+        },
+        "unit": "ms",
+        "min": 0,
+        "max": 600,
+        "step": 20,
+        "default": 240
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/HueWheel.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 HueWheel，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。距中心不足 4px 时保留原角度，松手才提交，Escape 撤销预览。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export HueWheel with typed props.",
+            "Use state for interaction and refs for controls. Keep the original angle within 4px of center. Commit on release and cancel the preview with Escape.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/HueWheel.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。距中心不足 4px 时保留原角度，松手才提交，Escape 撤销预览。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Keep the original angle within 4px of center. Commit on release and cancel the preview with Escape.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "hue-wheel.js",
+          "hue-wheel.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 hueWheel(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。距中心不足 4px 时保留原角度，松手才提交，Escape 撤销预览。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export hueWheel(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Keep the original angle within 4px of center. Commit on release and cancel the preview with Escape.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/HueWheel.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 HueWheel。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。距中心不足 4px 时保留原角度，松手才提交，Escape 撤销预览。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export HueWheel. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Keep the original angle within 4px of center. Commit on release and cancel the preview with Escape.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/HueWheel.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "从 359° 加 1° 回到 0°，反向一步回到 359°。",
+        "方向键每次移动 1°，Home 和 End 定位到 0° 和 359°。",
+        "距中心不足 4px 时保留原角度，松手才提交，Escape 撤销预览。",
+        "将环宽改为 26px，指针标记的中心距外沿 13px。",
+        "快速重复操作后以最后一次输入为准，焦点仍可见。",
+        "开启 prefers-reduced-motion 后跳过过渡，结果立即可见。",
+        "在窄屏切换深浅主题，控件不被裁切，操作不会打开详情。"
+      ],
+      "en": [
+        "Step up from 359° to 0° and back down to 359°.",
+        "Arrow keys move 1°. Home and End select 0° and 359°.",
+        "Keep the original angle within 4px of center. Commit on release and cancel the preview with Escape.",
+        "At a ring width of 26px the marker center sits 13px from the outer edge.",
+        "Repeat the action quickly. The latest input wins and focus stays visible.",
+        "With prefers-reduced-motion the result appears without a transition.",
+        "Switch themes on a narrow screen. Controls stay visible and interacting with the card never opens the detail page."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端在线插画工具或品牌设计编辑器的取色面板，沿圆环拖动可以连续跨过红色，中心色块实时显示当前色相。",
+        "en": "In the color picker of a desktop illustration tool or brand editor, drag around the wheel to sweep continuously through red while the center swatch previews the hue."
+      },
+      {
+        "zh": "移动端或平板智能灯 App 的 H5 调色页，手指沿圆环选择灯光颜色，中心色块和角度同步变化，适合客厅氛围灯或节日灯带。",
+        "en": "In a mobile or tablet H5 control page for smart bulbs, let fingers choose a lamp color around the ring while the center swatch and angle update, such as for ambient or holiday lighting."
+      },
+      {
+        "zh": "桌面端像素画编辑器的调色面板，画师沿圆环拖动选择墨水色相，中心色块实时显示当前颜色，跨过红色区域时过渡连续。",
+        "en": "In a desktop pixel art editor, the artist drags around the hue ring to pick an ink color while the center swatch updates and the sweep across red stays continuous."
+      },
+      {
+        "zh": "涂料门店的触控调色机，顾客沿色相圆环选择墙漆颜色，中心色块与角度同步变化，店员据此快速调配小样。",
+        "en": "On a touchscreen paint mixing kiosk at a paint store, customers drag around the hue ring to choose a wall paint color while the center swatch and angle update for mixing a sample."
+      },
+      {
+        "zh": "美甲预约小程序的甲油选色页，用户沿圆环挑选甲油色相，中心色块显示当前颜色，便于把心仪色号加入预约备注。",
+        "en": "In a nail salon mini program, clients drag around the hue ring to choose a polish shade while the center swatch previews the color before adding it to the booking note."
+      }
+    ],
+    "limit": {
+      "zh": "这里只调整色相，饱和度和亮度保持固定。",
+      "en": "Only hue changes. Saturation and lightness stay fixed."
+    },
+    "param": "thickness",
+    "tip": {
+      "zh": "加宽色环，检查手柄是否仍对准色带中线。",
+      "en": "Widen the ring and check that the handle follows its midpoint."
+    },
+    "notes": [
+      {
+        "zh": "以正上方为零，顺时针取 atan2(dx, −dy) 的整度数并对 360 取正余数。环宽为 thickness，饱和度 82%，亮度 52%。显示可复制的十六进制色号和相差 30° 的两个邻色按钮。",
+        "en": "Measure clockwise from the top with atan2(dx, −dy) in whole degrees modulo 360. Use thickness for ring width, 82% saturation, and 52% lightness. Show a copyable hex value with adjacent hues 30° away on either side."
+      },
+      {
+        "zh": "距中心不足 4px 时保留原角度，松手才提交，Escape 撤销预览。",
+        "en": "Keep the original angle within 4px of center. Commit on release and cancel the preview with Escape."
+      }
+    ],
+    "related": [
+      {
+        "slug": "rgb-mixer",
+        "reason": {
+          "zh": "拖动三条滑轨，色块和十六进制色号同步更新。",
+          "en": "Move three sliders to mix a color and update its hex code."
+        }
+      },
+      {
+        "slug": "magnetic-knob",
+        "reason": {
+          "zh": "用有限角度选档。",
+          "en": "Pick a detent within a limited arc."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100
+      }
+    },
+    {
+      "id": "relaxed",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 460
+      }
+    }
+  ],
+  "search": [
+    "影像与调色",
+    "Image-editing tools",
+    "色相圆环",
+    "选色",
+    "色轮",
+    "hue picker hsl",
+    "夏夏第三批",
+    "Xiaxia 3"
+  ],
+  "seo": {
+    "zh": {
+      "title": "色相圆环 · 交互演示与源码 | FeelCurve",
+      "description": "沿圆环拖动，中心色块和角度一起变化。调节环宽和过渡时长，查看组件源码与提示词。"
+    },
+    "en": {
+      "title": "Hue Wheel Demo and Source Code | FeelCurve",
+      "description": "Drag around the ring to change the center color and angle. Adjust ring width and transition duration, then inspect the code and prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "以正上方为零，顺时针取 atan2(dx, −dy) 的整度数并对 360 取正余数。环宽为 thickness，饱和度 82%，亮度 52%。显示可复制的十六进制色号和相差 30° 的两个邻色按钮。",
+      "en": "Measure clockwise from the top with atan2(dx, −dy) in whole degrees modulo 360. Use thickness for ring width, 82% saturation, and 52% lightness. Show a copyable hex value with adjacent hues 30° away on either side."
+    },
+    "behavior": [
+      {
+        "zh": "方向键每次移动 1°，Home 和 End 定位到 0° 和 359°。",
+        "en": "Arrow keys move 1°. Home and End select 0° and 359°."
+      },
+      {
+        "zh": "距中心不足 4px 时保留原角度，松手才提交，Escape 撤销预览。",
+        "en": "Keep the original angle within 4px of center. Commit on release and cancel the preview with Escape."
+      },
+      {
+        "zh": "过渡使用 duration 毫秒，开启减少动态效果时跳过过渡。",
+        "en": "Use duration in milliseconds for transitions and skip them for reduced motion."
+      }
+    ],
+    "avoid": {
+      "zh": "这里只调整色相，饱和度和亮度保持固定。",
+      "en": "Only hue changes. Saturation and lightness stay fixed."
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "formatVersion": 2,
+  "slug": "text-repulsion",
+  "version": "1.0.0",
+  "runtime": "react",
+  "entry": "Demo.tsx",
+  "source": "src/components/effects/TextRepulsion.tsx",
+  "content": "content.json",
+  "imports": {}
+}

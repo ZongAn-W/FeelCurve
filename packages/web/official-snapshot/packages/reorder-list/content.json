@@ -1,0 +1,340 @@
+{
+  "spec": {
+    "slug": "reorder-list",
+    "status": "live",
+    "category": "layout",
+    "name": {
+      "zh": "列表拖拽排序",
+      "en": "Drag to Reorder List"
+    },
+    "tagline": {
+      "zh": "拖动条目把手，其余条目让位，松手后保持新顺序",
+      "en": "Drag a row handle to make room and release to keep the new order"
+    },
+    "stageHint": {
+      "zh": "拖动任意行的把手经过相邻行",
+      "en": "Drag a row handle across a neighboring row"
+    },
+    "description": {
+      "zh": "用于播放队列、待办清单和字段排序。拖动时抬起一行，经过的位置交换顺序，取消拖动则恢复原排列。",
+      "en": "For queues, checklists, and field ordering. The active row lifts, other rows shift, and canceling restores the original order."
+    },
+    "tags": [
+      "list",
+      "drag",
+      "reorder",
+      "sort"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "itemCount",
+        "label": {
+          "zh": "条目数量",
+          "en": "Item count"
+        },
+        "unit": "",
+        "min": 3,
+        "max": 6,
+        "step": 1,
+        "default": 4
+      },
+      {
+        "kind": "number",
+        "key": "gap",
+        "label": {
+          "zh": "条目间距",
+          "en": "Row gap"
+        },
+        "unit": "px",
+        "min": 2,
+        "max": 16,
+        "step": 2,
+        "default": 8
+      },
+      {
+        "kind": "number",
+        "key": "returnMs",
+        "label": {
+          "zh": "回位时长",
+          "en": "Return duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 600,
+        "step": 20,
+        "default": 240
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/ReorderList.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 ReorderList，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。聚焦把手后用上下方向键移动一行，并在完成时播报新位置。拖动中按 Escape 或触发 pointercancel 时，所有行恢复原顺序。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export ReorderList with typed props.",
+            "Use state for interaction and refs for controls. Focus a handle and use the up and down arrow keys to move a row, announcing the new position. Escape or pointercancel during a drag restores every row to its starting order.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/ReorderList.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。聚焦把手后用上下方向键移动一行，并在完成时播报新位置。拖动中按 Escape 或触发 pointercancel 时，所有行恢复原顺序。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Focus a handle and use the up and down arrow keys to move a row, announcing the new position. Escape or pointercancel during a drag restores every row to its starting order.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "reorder-list.js",
+          "reorder-list.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 reorderList(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。聚焦把手后用上下方向键移动一行，并在完成时播报新位置。拖动中按 Escape 或触发 pointercancel 时，所有行恢复原顺序。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export reorderList(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Focus a handle and use the up and down arrow keys to move a row, announcing the new position. Escape or pointercancel during a drag restores every row to its starting order.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/ReorderList.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 ReorderList。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。聚焦把手后用上下方向键移动一行，并在完成时播报新位置。拖动中按 Escape 或触发 pointercancel 时，所有行恢复原顺序。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export ReorderList. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Focus a handle and use the up and down arrow keys to move a row, announcing the new position. Escape or pointercancel during a drag restores every row to its starting order.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/ReorderList.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "拖动任意行的把手经过相邻行，被拖行抬起，其余行让位并在松手后保持新顺序。",
+        "拖动中按 Escape 或触发 pointercancel 时，所有行恢复原顺序。",
+        "聚焦把手后用上下方向键移动一行，并在完成时播报新位置。",
+        "把条目数量设为上限并反复取消拖动，行高和间距保持不变。",
+        "拖动任意行的把手经过相邻行后快速重复操作，以最后一次输入为准，画面不叠加残影，焦点保持可见。",
+        "开启 prefers-reduced-motion 后跳过多余动画，被拖行抬起，其余行让位并在松手后保持新顺序。",
+        "切换浅色与深色主题并缩到窄屏，主体完整可见，文字按当前语言显示。"
+      ],
+      "en": [
+        "Drag a row handle across a neighboring row: the dragged row lifts, other rows make room, and the new order remains after release.",
+        "Escape or pointercancel during a drag restores every row to its starting order.",
+        "Focus a handle and use the up and down arrow keys to move a row, announcing the new position.",
+        "At the maximum item count, repeated canceled drags keep row heights and gaps unchanged.",
+        "Repeat the action quickly after drag a row handle across a neighboring row. The latest input wins, no artifacts stack up, and focus stays visible.",
+        "With prefers-reduced-motion, skip extra animation and the dragged row lifts, other rows make room, and the new order remains after release.",
+        "The subject stays visible in light and dark themes on a narrow screen, with text in the active language."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端音乐播放器或播客应用的待播队列，拖动把手抬起一行并与其他曲目交换顺序，取消拖动时恢复原来的播放队列。",
+        "en": "In a desktop music player or podcast app queue, drag a row by its handle to swap track order and restore the original sequence if the drag is canceled."
+      },
+      {
+        "zh": "移动端 H5 待办清单或产品需求池，手指按住把手按优先级重排任务，经过的位置实时让位，适合整理当天计划和开发排期。",
+        "en": "Use it in a mobile H5 task list or product backlog, holding a handle to reorder by priority while other rows make room, for planning a day or sprint."
+      },
+      {
+        "zh": "桌面网页端问卷设计器的题目列表，编辑按住题目左侧把手拖动，把问题移到新位置，其他题目实时让位，松手后新顺序保留，适合调整问卷开头的引导题。",
+        "en": "In a desktop web survey builder, an editor drags a question by its left handle to a new spot while the other questions make room, and the new order stays after release for arranging intro questions."
+      },
+      {
+        "zh": "平板端 H5 仓库拣货应用的任务清单，仓管员按住把手按货架动线重排待拣货品，经过的行实时让位，方便把同一条通道的订单集中处理。",
+        "en": "On a tablet H5 warehouse picking app, an associate holds the handle to reorder picks along a shelf route while passing rows make room, grouping items in the same aisle together."
+      },
+      {
+        "zh": "桌面端管理后台的首页模块配置列表，运营拖动模块把手调整展示顺序，其他模块实时让位，松手后保留新顺序，适合在发布前整理活动入口。",
+        "en": "In a desktop admin console, an operations manager drags homepage module handles to change display order while other modules shift aside, and the new order stays after release before publishing campaign entry points."
+      }
+    ],
+    "limit": {
+      "zh": "示例只维护本地顺序，不负责保存到服务器。",
+      "en": "The demo keeps order locally and leaves persistence to the host app."
+    },
+    "param": "itemCount",
+    "tip": {
+      "zh": "拖动条目数量滑块，从最小值调到最大值，检查被拖行抬起，其余行让位并在松手后保持新顺序。",
+      "en": "Move the Item count slider from minimum to maximum and check that the dragged row lifts, other rows make room, and the new order remains after release."
+    },
+    "notes": [
+      {
+        "zh": "列表宽度占满舞台，每行高约 40px，间距为 gap，拖拽把手固定宽 28px。",
+        "en": "Fill the stage width with rows about 40px tall, separated by gap, and reserve 28px for the drag handle."
+      },
+      {
+        "zh": "播放队列需要让用户调整曲目顺序",
+        "en": "a play queue lets listeners change track order"
+      },
+      {
+        "zh": "示例只维护本地顺序，不负责保存到服务器。",
+        "en": "The demo keeps order locally and leaves persistence to the host app."
+      }
+    ],
+    "related": [
+      {
+        "slug": "accordion",
+        "reason": {
+          "zh": "手风琴展开提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Accordion Disclosure offers another pacing and hands-on feedback pattern to compare next."
+        }
+      },
+      {
+        "slug": "spring-carousel",
+        "reason": {
+          "zh": "弹性轮播提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Spring Carousel offers another pacing and hands-on feedback pattern to compare next."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "tight",
+      "label": {
+        "zh": "紧凑",
+        "en": "Tight"
+      },
+      "params": {
+        "itemCount": 3
+      }
+    },
+    {
+      "id": "loose",
+      "label": {
+        "zh": "舒展",
+        "en": "Loose"
+      },
+      "params": {
+        "itemCount": 6
+      }
+    }
+  ],
+  "search": [
+    "列表拖拽排序",
+    "Drag to Reorder List",
+    "list",
+    "drag"
+  ],
+  "seo": {
+    "zh": {
+      "title": "列表拖拽排序 动效演示与源码 | FeelCurve",
+      "description": "拖动条目把手，其余条目让位，松手后保持新顺序。调节条目数量和条目间距，查看可交互演示、组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Drag to Reorder List Demo and Source Code | FeelCurve",
+      "description": "Drag a row handle to make room and release to keep the new order. Adjust item count and row gap, then inspect the live demo, source code, and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "列表占满舞台宽度，行高随条目数和可用高度调整，最高 54px。行间距为 gap，右侧留出拖拽把手。",
+      "en": "Fill the stage width. Fit the rows to the available height and item count, up to 54px per row. Leave gap between rows and place the drag handles on the right."
+    },
+    "behavior": [
+      {
+        "zh": "拖动中按 Escape 或触发 pointercancel 时，所有行恢复原顺序。",
+        "en": "Escape or pointercancel during a drag restores every row to its starting order."
+      },
+      {
+        "zh": "聚焦把手后用上下方向键移动一行，并在完成时播报新位置。",
+        "en": "Focus a handle and use the up and down arrow keys to move a row, announcing the new position."
+      },
+      {
+        "zh": "根据上面的参数设置缓动时长与位移幅度。开启减少动态效果时跳过动画，直接显示结果。",
+        "en": "Use the parameters above for timing and travel. Skip motion for reduced motion and show the result immediately."
+      }
+    ],
+    "avoid": {
+      "zh": "示例不接入拖拽排序库，也不在拖动中重新挂载各行。示例只维护本地顺序，不负责保存到服务器。",
+      "en": "The demo does not use a sorting library or remount rows during a drag. The demo keeps order locally and leaves persistence to the host app."
+    }
+  }
+}

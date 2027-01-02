@@ -1,0 +1,12 @@
+{
+  "formatVersion": 2,
+  "version": "1.0.0",
+  "slug": "prism-orbit",
+  "runtime": "dom",
+  "entry": "src/main.ts",
+  "source": "src/main.ts",
+  "content": "content.json",
+  "imports": {
+    "three": "npm:three"
+  }
+}

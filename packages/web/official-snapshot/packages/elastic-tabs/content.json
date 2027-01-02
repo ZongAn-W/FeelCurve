@@ -1,0 +1,340 @@
+{
+  "spec": {
+    "slug": "elastic-tabs",
+    "status": "live",
+    "category": "layout",
+    "name": {
+      "zh": "弹性标签指示条",
+      "en": "Elastic Tabs"
+    },
+    "tagline": {
+      "zh": "切换标签时指示条先拉长再回弹，停在新的选中项下方",
+      "en": "Switching tabs stretches the indicator before it rebounds under the new active label"
+    },
+    "stageHint": {
+      "zh": "点按另一个标签",
+      "en": "Press a different tab"
+    },
+    "description": {
+      "zh": "用于内容分区导航。指示条跟踪标签宽度和位置，切换时轻微拉长，落位后回弹贴合文字，下方只显示当前面板。",
+      "en": "For section navigation. The indicator tracks each tab's width and position, stretches while it moves, and settles under the active label while only one panel stays visible."
+    },
+    "tags": [
+      "tabs",
+      "indicator",
+      "spring",
+      "navigation"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "移动时长",
+          "en": "Move duration"
+        },
+        "unit": "ms",
+        "min": 220,
+        "max": 600,
+        "step": 20,
+        "default": 360
+      },
+      {
+        "kind": "number",
+        "key": "stretch",
+        "label": {
+          "zh": "拉伸量",
+          "en": "Stretch"
+        },
+        "unit": "px",
+        "min": 2,
+        "max": 18,
+        "step": 2,
+        "default": 10
+      },
+      {
+        "kind": "number",
+        "key": "gap",
+        "label": {
+          "zh": "标签间距",
+          "en": "Tab gap"
+        },
+        "unit": "px",
+        "min": 2,
+        "max": 10,
+        "step": 2,
+        "default": 4
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/ElasticTabs.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 ElasticTabs，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。标签使用 tablist 与 tab 语义，左右方向键切换并同步 aria-selected 与面板关联。动画未结束时再次切换，从当前位置转向最新目标，不抖动或残留旧指示条。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export ElasticTabs with typed props.",
+            "Use state for interaction and refs for controls. Use tablist and tab semantics, switch with Left and Right, and keep aria-selected linked to the matching panel. Switching again before the motion ends redirects from the current position to the newest target with no jitter or leftover indicator.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/ElasticTabs.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。标签使用 tablist 与 tab 语义，左右方向键切换并同步 aria-selected 与面板关联。动画未结束时再次切换，从当前位置转向最新目标，不抖动或残留旧指示条。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Use tablist and tab semantics, switch with Left and Right, and keep aria-selected linked to the matching panel. Switching again before the motion ends redirects from the current position to the newest target with no jitter or leftover indicator.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "elastic-tabs.js",
+          "elastic-tabs.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 elasticTabs(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。标签使用 tablist 与 tab 语义，左右方向键切换并同步 aria-selected 与面板关联。动画未结束时再次切换，从当前位置转向最新目标，不抖动或残留旧指示条。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export elasticTabs(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Use tablist and tab semantics, switch with Left and Right, and keep aria-selected linked to the matching panel. Switching again before the motion ends redirects from the current position to the newest target with no jitter or leftover indicator.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/ElasticTabs.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 ElasticTabs。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。标签使用 tablist 与 tab 语义，左右方向键切换并同步 aria-selected 与面板关联。动画未结束时再次切换，从当前位置转向最新目标，不抖动或残留旧指示条。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export ElasticTabs. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Use tablist and tab semantics, switch with Left and Right, and keep aria-selected linked to the matching panel. Switching again before the motion ends redirects from the current position to the newest target with no jitter or leftover indicator.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/ElasticTabs.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "点按另一个标签，指示条移动并先拉长 stretch 像素，在 duration 内回弹贴合目标标签宽度，面板同步切换。",
+        "动画未结束时再次切换，从当前位置转向最新目标，不抖动或残留旧指示条。",
+        "标签使用 tablist 与 tab 语义，左右方向键切换并同步 aria-selected 与面板关联。",
+        "把 duration 设为 600ms、stretch 设为 18px，四个标签等距排布，指示条始终在标签栏范围内且不遮住文字。",
+        "点按另一个标签后快速重复操作，以最后一次输入为准，画面不叠加残影，焦点保持可见。",
+        "开启 prefers-reduced-motion 后跳过多余动画，指示条移动并先拉长 stretch 像素，在 duration 内回弹贴合目标标签宽度，面板同步切换。",
+        "切换浅色与深色主题并缩到窄屏，主体完整可见，文字按当前语言显示。"
+      ],
+      "en": [
+        "Press a different tab: the indicator moves, stretches by stretch pixels, then rebounds to the target tab width within duration while the panel switches.",
+        "Switching again before the motion ends redirects from the current position to the newest target with no jitter or leftover indicator.",
+        "Use tablist and tab semantics, switch with Left and Right, and keep aria-selected linked to the matching panel.",
+        "At 600ms and 18px stretch, four tabs stay evenly spaced, the indicator never leaves the row, and it does not cover text.",
+        "Repeat the action quickly after press a different tab. The latest input wins, no artifacts stack up, and focus stays visible.",
+        "With prefers-reduced-motion, skip extra animation and the indicator moves, stretches by stretch pixels, then rebounds to the target tab width within duration while the panel switches.",
+        "The subject stays visible in light and dark themes on a narrow screen, with text in the active language."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端 SaaS 产品页的“概览、功能、定价”三个内容分区，切换时指示条先拉长再回弹到新标签宽度，下方只显示当前面板，适合功能较多的产品介绍。",
+        "en": "On a desktop SaaS product page with overview, features, and pricing sections, stretch the indicator during a switch and settle it under the selected tab while showing only one panel at a time."
+      },
+      {
+        "zh": "移动端 H5 个人作品集或旅行向导页的“作品、关于、联系”标签栏，手指点按切换内容，指示条贴合文字宽度并带轻微回弹，适合整理多个短分区。",
+        "en": "Use it for works, about, and contact tabs on a mobile H5 portfolio or travel guide, where tapping switches panels and the indicator rebounds into place under each short label."
+      },
+      {
+        "zh": "平板端博物馆导览应用的“展品、地图、讲解”标签栏，点按切换后指示条先拉长再回弹到新标签下方，下面只显示对应展区内容，适合分区清楚的导览页。",
+        "en": "On a tablet museum guide app, tapping the exhibits, map, or audio tabs stretches the indicator before it settles under the new label while only that section's panel shows below, which suits clear content sections."
+      },
+      {
+        "zh": "微信小程序会员中心的“权益、订单、积分”标签栏，手指点按切换分区时指示条贴合中文标签宽度并带轻微回弹，适合三个常用分区的快速切换。",
+        "en": "In a WeChat mini program member center, tapping the benefits, orders, or points tabs moves the indicator with a slight stretch and rebound under each Chinese label, which suits frequent switching among three common sections."
+      },
+      {
+        "zh": "嵌入式页面里的品牌活动报名组件，用“日程、嘉宾、地点”三个标签切换信息，指示条回弹就位且每次只显示当前面板，适合活动信息分块展示。",
+        "en": "An embedded registration widget on a brand campaign page switches between schedule, speaker, and venue tabs, with the indicator stretching into place and one panel visible at a time for tidy event details."
+      }
+    ],
+    "limit": {
+      "zh": "示例只切换本地面板，不负责路由或数据加载。",
+      "en": "The demo switches local panels only and leaves routing or data loading to the host."
+    },
+    "param": "duration",
+    "tip": {
+      "zh": "拖动移动时长滑块，从最小值调到最大值，检查指示条移动并先拉长 stretch 像素，在 duration 内回弹贴合目标标签宽度，面板同步切换。",
+      "en": "Move the Move duration slider from minimum to maximum and check that the indicator moves, stretches by stretch pixels, then rebounds to the target tab width within duration while the panel switches."
+    },
+    "notes": [
+      {
+        "zh": "标签栏高 40px，标签均分舞台宽度，指示条高 4px、圆角 2px，位于文字下方 6px。切换时宽度先增加 stretch 像素再回弹到目标标签宽度。",
+        "en": "Use a 40px-tall tab row with tabs sharing the stage width. Place a 4px indicator with 2px corners 6px under the labels. On switch, add stretch pixels to its width before settling at the new tab width."
+      },
+      {
+        "zh": "产品页需要在三个内容分区之间切换",
+        "en": "a product page should switch between three content sections"
+      },
+      {
+        "zh": "示例只切换本地面板，不负责路由或数据加载。",
+        "en": "The demo switches local panels only and leaves routing or data loading to the host."
+      }
+    ],
+    "related": [
+      {
+        "slug": "segmented-slider",
+        "reason": {
+          "zh": "分段滑块提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Segmented Slider offers another pacing and hands-on feedback pattern to compare next."
+        }
+      },
+      {
+        "slug": "draw-checkbox",
+        "reason": {
+          "zh": "描边勾选复选框提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Drawn Checkbox offers another pacing and hands-on feedback pattern to compare next."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "tight",
+      "label": {
+        "zh": "紧凑",
+        "en": "Tight"
+      },
+      "params": {
+        "duration": 220
+      }
+    },
+    {
+      "id": "loose",
+      "label": {
+        "zh": "舒展",
+        "en": "Loose"
+      },
+      "params": {
+        "duration": 600
+      }
+    }
+  ],
+  "search": [
+    "弹性标签指示条",
+    "Elastic Tabs",
+    "tabs",
+    "indicator"
+  ],
+  "seo": {
+    "zh": {
+      "title": "弹性标签指示条 动效演示与源码 | FeelCurve",
+      "description": "切换标签时指示条先拉长再回弹，停在新的选中项下方。调节移动时长和拉伸量，查看可交互演示、组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Elastic Tabs Demo and Source Code | FeelCurve",
+      "description": "Switching tabs stretches the indicator before it rebounds under the new active label. Adjust move duration and stretch, then inspect the live demo, source code, and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "标签栏高 40px，标签均分舞台宽度，指示条高 4px、圆角 2px，位于文字下方 6px。切换时宽度先增加 stretch 像素再回弹到目标标签宽度。",
+      "en": "Use a 40px-tall tab row with tabs sharing the stage width. Place a 4px indicator with 2px corners 6px under the labels. On switch, add stretch pixels to its width before settling at the new tab width."
+    },
+    "behavior": [
+      {
+        "zh": "动画未结束时再次切换，从当前位置转向最新目标，不抖动或残留旧指示条。",
+        "en": "Switching again before the motion ends redirects from the current position to the newest target with no jitter or leftover indicator."
+      },
+      {
+        "zh": "标签使用 tablist 与 tab 语义，左右方向键切换并同步 aria-selected 与面板关联。",
+        "en": "Use tablist and tab semantics, switch with Left and Right, and keep aria-selected linked to the matching panel."
+      },
+      {
+        "zh": "根据上面的参数设置缓动时长与位移幅度。开启减少动态效果时跳过动画，直接显示结果。",
+        "en": "Use the parameters above for timing and travel. Skip motion for reduced motion and show the result immediately."
+      }
+    ],
+    "avoid": {
+      "zh": "示例不重新挂载面板，也不为每个标签单独缓存指示条。示例只切换本地面板，不负责路由或数据加载。",
+      "en": "The demo does not remount panels or cache one indicator per tab. The demo switches local panels only and leaves routing or data loading to the host."
+    }
+  }
+}

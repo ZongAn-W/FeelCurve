@@ -1,0 +1,370 @@
+{
+  "spec": {
+    "slug": "empty-library",
+    "category": "layout",
+    "name": {
+      "zh": "空档案引导",
+      "en": "Empty Library"
+    },
+    "tagline": {
+      "zh": "载入示例让文件夹翻开，两张照片依次展开",
+      "en": "Load samples to open the folder and fan out two photos"
+    },
+    "description": {
+      "zh": "新建资料库时，文件夹翻开露出两张示例照片。清空后照片依次滑回，封面合上。",
+      "en": "Open a folder to fan out two sample photos in a new library. Clear it to slide both photos back under the cover."
+    },
+    "tags": [
+      "layout",
+      "archive",
+      "empty"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "travel",
+        "label": {
+          "zh": "移动距离",
+          "en": "Travel"
+        },
+        "unit": "px",
+        "min": 6,
+        "max": 30,
+        "step": 2,
+        "default": 16
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 320
+      },
+      {
+        "kind": "number",
+        "key": "angle",
+        "label": {
+          "zh": "文件展开角度",
+          "en": "Fan angle"
+        },
+        "unit": "°",
+        "min": 4,
+        "max": 24,
+        "step": 2,
+        "default": 14
+      },
+      {
+        "kind": "number",
+        "key": "stagger",
+        "label": {
+          "zh": "文件间隔",
+          "en": "File delay"
+        },
+        "unit": "ms",
+        "min": 0,
+        "max": 180,
+        "step": 10,
+        "default": 60
+      },
+      {
+        "kind": "number",
+        "key": "fold",
+        "label": {
+          "zh": "封面翻角",
+          "en": "Cover tilt"
+        },
+        "unit": "°",
+        "min": 10,
+        "max": 60,
+        "step": 5,
+        "default": 40
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/EmptyLibrary.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/EmptyLibrary.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 EmptyLibrary，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。封面沿底边翻转 fold 度。两张照片从夹内沿相反方向展开，travel 控制行程，angle 控制角度，stagger 控制间隔。清空时倒序收回，保留按钮焦点。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export EmptyLibrary with typed props.",
+            "Use state for interaction and refs for controls. Tilt the cover by fold degrees around its lower edge. Fan two photos out from inside the folder in opposite directions using travel, angle, and stagger. Reverse the order on clear and keep button focus.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/EmptyLibrary.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。封面沿底边翻转 fold 度。两张照片从夹内沿相反方向展开，travel 控制行程，angle 控制角度，stagger 控制间隔。清空时倒序收回，保留按钮焦点。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Tilt the cover by fold degrees around its lower edge. Fan two photos out from inside the folder in opposite directions using travel, angle, and stagger. Reverse the order on clear and keep button focus.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "empty-library.js",
+          "empty-library.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 emptyLibrary(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。封面沿底边翻转 fold 度。两张照片从夹内沿相反方向展开，travel 控制行程，angle 控制角度，stagger 控制间隔。清空时倒序收回，保留按钮焦点。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export emptyLibrary(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Tilt the cover by fold degrees around its lower edge. Fan two photos out from inside the folder in opposite directions using travel, angle, and stagger. Reverse the order on clear and keep button focus.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/EmptyLibrary.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 EmptyLibrary。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。封面沿底边翻转 fold 度。两张照片从夹内沿相反方向展开，travel 控制行程，angle 控制角度，stagger 控制间隔。清空时倒序收回，保留按钮焦点。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export EmptyLibrary. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Tilt the cover by fold degrees around its lower edge. Fan two photos out from inside the folder in opposite directions using travel, angle, and stagger. Reverse the order on clear and keep button focus.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "载入示例让文件夹翻开，两张照片依次展开",
+      "en": "Load samples to open the folder and fan out two photos"
+    },
+    "checklist": {
+      "zh": [
+        "载入示例让文件夹翻开，两张照片依次展开。",
+        "载入再清空后条数从 2 回到 0。",
+        "移动距离取两端值（6px – 30px）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Load samples to open the folder and fan out two photos.",
+        "Loading and clearing takes the count from two back to zero.",
+        "The control works at both ends of the travel range (6px – 30px).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端设计工具或 SaaS 工作区的空项目库，没有内容时提供两份示例模板和同一个导入入口，用户可切换查看空状态与示例，再决定从零创建还是导入。",
+        "en": "For an empty desktop design tool or SaaS workspace library, offer two sample templates and one consistent import action so users can compare empty and example states before starting."
+      },
+      {
+        "zh": "移动端 H5 阅读或笔记 App 的空书架，首次打开时展示空状态并可切换到两份示例笔记，保留相同的导入按钮，适合引导新用户开始整理。",
+        "en": "Use it for a mobile H5 reading or notes app's empty shelf, switching between the empty state and two sample notes while keeping the same import button to guide new users."
+      },
+      {
+        "zh": "平板端班级作品集应用在开学时的空白状态，老师可以切换到两份示例学生作品，底部导入按钮保持不变，适合先给学生演示再收集作业。",
+        "en": "On a tablet classroom portfolio app at the start of term, the teacher switches between the empty state and two sample student projects while the same import button stays in place before collecting work."
+      },
+      {
+        "zh": "桌面端照片管理软件新建目录后的空相册，界面上提供两份示例相册和同一个导入入口，用户可以对比空状态与示例后再决定从光盘或硬盘导入。",
+        "en": "In a desktop photo catalog app, a new empty album offers two sample albums and one consistent import action so the user can compare the empty state with examples before importing from a disc or drive."
+      },
+      {
+        "zh": "植物养护小程序新用户的空花园，页面上展示空状态、两份示例植物和同一个导入按钮，用户切换查看后再手动添加家里的盆栽。",
+        "en": "In a plant care mini program, a new user's empty garden shows the empty state, two sample plants, and one shared import button before adding houseplants by hand."
+      }
+    ],
+    "limit": {
+      "zh": "载入再清空后条数从 2 回到 0。",
+      "en": "Loading and clearing takes the count from two back to zero."
+    },
+    "param": "travel",
+    "tip": {
+      "zh": "把移动距离从 6px 调到 30px，对比两次操作的变化。",
+      "en": "Compare the same action with travel set to 6px and 30px."
+    },
+    "notes": [
+      {
+        "zh": "封面沿底边翻转 fold 度。两张照片从夹内沿相反方向展开，travel 控制行程，angle 控制角度，stagger 控制间隔。清空时倒序收回，保留按钮焦点。",
+        "en": "Tilt the cover by fold degrees around its lower edge. Fan two photos out from inside the folder in opposite directions using travel, angle, and stagger. Reverse the order on clear and keep button focus."
+      },
+      {
+        "zh": "载入示例让文件夹翻开，两张照片依次展开。",
+        "en": "Load samples to open the folder and fan out two photos."
+      }
+    ],
+    "related": [
+      {
+        "slug": "file-dropzone",
+        "reason": {
+          "zh": "拖入文件或点按添加示例，文件名浮入列表。",
+          "en": "Drop a file or tap to add a sample and reveal its name."
+        }
+      },
+      {
+        "slug": "expanding-search",
+        "reason": {
+          "zh": "点图标展开输入框，关闭后收回。",
+          "en": "Expand an icon into a search field and close it again."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100,
+        "angle": 6,
+        "stagger": 10,
+        "fold": 20
+      }
+    },
+    {
+      "id": "relaxed",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 460,
+        "angle": 22,
+        "stagger": 130,
+        "fold": 55
+      }
+    }
+  ],
+  "search": [
+    "空白项目",
+    "Empty projects",
+    "示例导入",
+    "Sample imports",
+    "夏夏第四批",
+    "Xiaxia 4",
+    "空档案引导卡"
+  ],
+  "seo": {
+    "zh": {
+      "title": "空档案引导 动效演示与源码 | FeelCurve",
+      "description": "载入示例，空文件夹展开成两份档案。调节移动距离和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Empty Library Demo and Source Code | FeelCurve",
+      "description": "Load samples to unfold an empty folder into two records. Adjust travel and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "封面沿底边翻转 fold 度。两张照片从夹内沿相反方向展开，travel 控制行程，angle 控制角度，stagger 控制间隔。清空时倒序收回，保留按钮焦点。",
+      "en": "Tilt the cover by fold degrees around its lower edge. Fan two photos out from inside the folder in opposite directions using travel, angle, and stagger. Reverse the order on clear and keep button focus."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "en": "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "载入再清空后条数从 2 回到 0。",
+      "en": "Loading and clearing takes the count from two back to zero."
+    }
+  }
+}

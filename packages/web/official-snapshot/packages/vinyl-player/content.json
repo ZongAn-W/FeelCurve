@@ -1,0 +1,322 @@
+{
+  "spec": {
+    "slug": "vinyl-player",
+    "category": "layout",
+    "name": {
+      "zh": "黑胶唱片播放器",
+      "en": "Vinyl Player"
+    },
+    "tagline": {
+      "zh": "点按唱片，唱臂落下，唱片加速旋转，再点一次停转",
+      "en": "Tap to lower the arm and spin up the record, then tap again to brake"
+    },
+    "description": {
+      "zh": "点按播放或暂停，唱臂随之落下或抬起。沿唱片转动手指来调整进度，演示不播放声音。",
+      "en": "Tap to play or pause and watch the tonearm move. Turn the record to scrub through the timeline. The demo is silent."
+    },
+    "tags": [
+      "vinyl",
+      "record",
+      "rotation"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "angle",
+        "label": {
+          "zh": "唱臂转角",
+          "en": "Arm rotation"
+        },
+        "unit": "°",
+        "min": 12,
+        "max": 36,
+        "step": 3,
+        "default": 24
+      },
+      {
+        "kind": "number",
+        "key": "period",
+        "label": {
+          "zh": "单圈时长",
+          "en": "Cycle duration"
+        },
+        "unit": "ms",
+        "min": 1200,
+        "max": 12000,
+        "step": 200,
+        "default": 2600
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/VinylPlayer.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/VinylPlayer.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 VinylPlayer，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。唱臂绕顶端转动 angle 度。唱片在 500ms 内加速或刹停，匀速每圈用时 period 毫秒。按住盘面暂停马达，累计相邻指针角度的最短差值来调整进度，松手恢复先前播放状态。左右键每次调整四分之一圈。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export VinylPlayer with typed props.",
+            "Use state for interaction and refs for controls. Pivot the arm by angle degrees. Ramp up or brake over 500ms with period milliseconds per turn at full speed. Pause the motor while dragging and accumulate the shortest angular change between pointer samples. Resume the prior playback state on release. Arrow keys scrub a quarter turn.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/VinylPlayer.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。唱臂绕顶端转动 angle 度。唱片在 500ms 内加速或刹停，匀速每圈用时 period 毫秒。按住盘面暂停马达，累计相邻指针角度的最短差值来调整进度，松手恢复先前播放状态。左右键每次调整四分之一圈。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Pivot the arm by angle degrees. Ramp up or brake over 500ms with period milliseconds per turn at full speed. Pause the motor while dragging and accumulate the shortest angular change between pointer samples. Resume the prior playback state on release. Arrow keys scrub a quarter turn.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "vinyl-player.js",
+          "vinyl-player.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 vinylPlayer(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。唱臂绕顶端转动 angle 度。唱片在 500ms 内加速或刹停，匀速每圈用时 period 毫秒。按住盘面暂停马达，累计相邻指针角度的最短差值来调整进度，松手恢复先前播放状态。左右键每次调整四分之一圈。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export vinylPlayer(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Pivot the arm by angle degrees. Ramp up or brake over 500ms with period milliseconds per turn at full speed. Pause the motor while dragging and accumulate the shortest angular change between pointer samples. Resume the prior playback state on release. Arrow keys scrub a quarter turn.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/VinylPlayer.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 VinylPlayer。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。唱臂绕顶端转动 angle 度。唱片在 500ms 内加速或刹停，匀速每圈用时 period 毫秒。按住盘面暂停马达，累计相邻指针角度的最短差值来调整进度，松手恢复先前播放状态。左右键每次调整四分之一圈。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export VinylPlayer. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Pivot the arm by angle degrees. Ramp up or brake over 500ms with period milliseconds per turn at full speed. Pause the motor while dragging and accumulate the shortest angular change between pointer samples. Resume the prior playback state on release. Arrow keys scrub a quarter turn.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "点按唱片，唱臂落下，唱片加速旋转，再点一次停转",
+      "en": "Tap to lower the arm and spin up the record, then tap again to brake"
+    },
+    "checklist": {
+      "zh": [
+        "点按唱片，唱臂落下，唱片加速旋转，再点一次停转。",
+        "只模拟播放状态，不请求音频，停转时保留角度。",
+        "唱臂转角取两端值（12° – 36°）时，控件都能完成操作。",
+        "每个周期用时 period 毫秒，暂停期间不累计时间。",
+        "用带可访问名称的按钮切换播放，离开视口暂停计时，卸载时取消动画帧。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Tap to lower the arm and spin up the record, then tap again to brake.",
+        "Simulate playback without audio requests and preserve the angle at rest.",
+        "The control works at both ends of the arm rotation range (12° – 36°).",
+        "Each cycle lasts period milliseconds. Exclude time spent paused.",
+        "Use a named playback button, pause the clock offscreen, and cancel the frame on unmount.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端音乐厂牌或在线音乐平台的专辑播放器，点按播放后唱臂绕顶端转到唱片上方，唱片在半秒内平滑加速旋转，暂停时逐渐减速，适合展示专辑封面。",
+        "en": "On a desktop record label or music platform album player, pivot the tonearm over the record on play and ramp rotation over half a second, slowing down on pause."
+      },
+      {
+        "zh": "移动端 H5 黑胶收藏或播客节目页的播放控件，手指点按唱片开始或暂停，唱臂和转速同步变化，适合边看封面边听样曲。",
+        "en": "Use it in a mobile H5 vinyl collection or podcast page, where tapping the record plays or pauses while the arm and rotation speed respond together."
+      },
+      {
+        "zh": "唱片店触摸屏试听台的专辑封面，顾客点按唱片后唱臂转到唱片上方，唱片在半秒内加速旋转，再点一次停转，适合展示正在播放的专辑。",
+        "en": "On a record shop touchscreen listening station, customers tap the record so the tonearm pivots over it and the disc spins up over half a second, with a second tap stopping it to show the active album."
+      },
+      {
+        "zh": "平板端咖啡馆的背景音乐点播页，店员点按唱片播放或暂停，唱臂与转速同步变化，适合吧台展示当前曲目。",
+        "en": "On a tablet cafe background music page, staff tap the record to play or pause while the arm and spin speed respond together so the counter shows the current track."
+      },
+      {
+        "zh": "嵌入式页面里的乐队新专辑宣传页，访客点按唱片开始或暂停播放，唱臂落下且唱片在半秒内加速旋转，适合新专辑上线时的互动宣传。",
+        "en": "In an embedded band album promo page, visitors tap the record to start or pause playback as the arm lowers and the disc spins up over half a second for an interactive release feature."
+      }
+    ],
+    "limit": {
+      "zh": "只模拟播放状态，不请求音频，停转时保留角度。",
+      "en": "Simulate playback without audio requests and preserve the angle at rest."
+    },
+    "param": "period",
+    "tip": {
+      "zh": "拉长周期，比较每一轮的移动速度。",
+      "en": "Lengthen the cycle to slow the motion."
+    },
+    "notes": [
+      {
+        "zh": "唱臂绕顶端旋转 angle 度，唱片在半秒内逐渐改变转速。",
+        "en": "Pivot the arm by angle and ramp the rotation speed over half a second."
+      },
+      {
+        "zh": "离屏时暂停计时，回到视口后从当前进度继续。",
+        "en": "Pause the clock offscreen and resume at the same point on return."
+      }
+    ],
+    "related": [
+      {
+        "slug": "text-on-path",
+        "reason": {
+          "zh": "文字沿圆周旋转，点按可暂停或继续。",
+          "en": "Letters rotate around a circle until you tap to pause or resume."
+        }
+      },
+      {
+        "slug": "notification-bell",
+        "reason": {
+          "zh": "开启提醒时铃铛左右摇动，关闭后提示点消失。",
+          "en": "Turn alerts on to ring the bell and off to remove the dot."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "short",
+      "label": {
+        "zh": "快速",
+        "en": "Quick"
+      },
+      "params": {
+        "period": 1200
+      }
+    },
+    {
+      "id": "long",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "period": 12000
+      }
+    }
+  ],
+  "search": [
+    "播放控件",
+    "Playback controls",
+    "唱片收藏",
+    "Record collections"
+  ],
+  "seo": {
+    "zh": {
+      "title": "黑胶唱片播放器 动效演示与源码 | FeelCurve",
+      "description": "点按唱片，唱臂落下，唱片加速旋转，再点一次停转。调节唱臂转角和单圈时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Vinyl Player Demo and Source Code | FeelCurve",
+      "description": "Tap to lower the arm and spin up the record, then tap again to brake. Adjust arm rotation and cycle duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "唱臂绕顶端转动 angle 度。唱片在 500ms 内加速或刹停，匀速每圈用时 period 毫秒。按住盘面暂停马达，累计相邻指针角度的最短差值来调整进度，松手恢复先前播放状态。左右键每次调整四分之一圈。",
+      "en": "Pivot the arm by angle degrees. Ramp up or brake over 500ms with period milliseconds per turn at full speed. Pause the motor while dragging and accumulate the shortest angular change between pointer samples. Resume the prior playback state on release. Arrow keys scrub a quarter turn."
+    },
+    "behavior": [
+      {
+        "zh": "每个周期用时 period 毫秒，暂停期间不累计时间。",
+        "en": "Each cycle lasts period milliseconds. Exclude time spent paused."
+      },
+      {
+        "zh": "用带可访问名称的按钮切换播放，离开视口暂停计时，卸载时取消动画帧。",
+        "en": "Use a named playback button, pause the clock offscreen, and cancel the frame on unmount."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "只模拟播放状态，不请求音频，停转时保留角度。",
+      "en": "Simulate playback without audio requests and preserve the angle at rest."
+    }
+  }
+}

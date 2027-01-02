@@ -1,0 +1,327 @@
+{
+  "spec": {
+    "slug": "composition-grid",
+    "category": "layout",
+    "name": {
+      "zh": "画幅构图参考板",
+      "en": "Composition Grid"
+    },
+    "tagline": {
+      "zh": "切换画幅和网格，辅助线滑到新的构图位置",
+      "en": "Switch ratios and grids to slide guides into place"
+    },
+    "description": {
+      "zh": "适用于相机取景和封面裁剪。保持画幅高度，网格按三分点或黄金分割点定位。",
+      "en": "Use this for camera framing and cover cropping. Hold height fixed and place guides at thirds or golden sections."
+    },
+    "tags": [
+      "layout",
+      "photo",
+      "framing"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "thickness",
+        "label": {
+          "zh": "线条粗细",
+          "en": "Line width"
+        },
+        "unit": "px",
+        "min": 1,
+        "max": 5,
+        "step": 1,
+        "default": 3
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 320
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/CompositionGrid.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/CompositionGrid.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 CompositionGrid，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。固定原图和画幅高度，从 16:9 切到 1:1 时遮暗框外。三分线和黄金分割线跟随取景框。拖动方框或按左右键移动取景位置，Escape 取消拖动。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export CompositionGrid with typed props.",
+            "Use state for interaction and refs for controls. Keep the source and frame height fixed. Dim the area outside the square crop. Position thirds or golden guides within the frame. Drag or use arrow keys to reframe horizontally. Escape cancels a drag.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/CompositionGrid.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。固定原图和画幅高度，从 16:9 切到 1:1 时遮暗框外。三分线和黄金分割线跟随取景框。拖动方框或按左右键移动取景位置，Escape 取消拖动。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Keep the source and frame height fixed. Dim the area outside the square crop. Position thirds or golden guides within the frame. Drag or use arrow keys to reframe horizontally. Escape cancels a drag.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "composition-grid.js",
+          "composition-grid.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 compositionGrid(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。固定原图和画幅高度，从 16:9 切到 1:1 时遮暗框外。三分线和黄金分割线跟随取景框。拖动方框或按左右键移动取景位置，Escape 取消拖动。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export compositionGrid(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Keep the source and frame height fixed. Dim the area outside the square crop. Position thirds or golden guides within the frame. Drag or use arrow keys to reframe horizontally. Escape cancels a drag.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/CompositionGrid.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 CompositionGrid。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。固定原图和画幅高度，从 16:9 切到 1:1 时遮暗框外。三分线和黄金分割线跟随取景框。拖动方框或按左右键移动取景位置，Escape 取消拖动。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export CompositionGrid. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Keep the source and frame height fixed. Dim the area outside the square crop. Position thirds or golden guides within the frame. Drag or use arrow keys to reframe horizontally. Escape cancels a drag.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "切换画幅和网格，辅助线滑到新的构图位置",
+      "en": "Switch ratios and grids to slide guides into place"
+    },
+    "checklist": {
+      "zh": [
+        "切换画幅和网格，辅助线滑到新的构图位置。",
+        "切换到 1:1 后宽高相同，辅助线不越界。",
+        "线条粗细取两端值（1px – 5px）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Switch ratios and grids to slide guides into place.",
+        "At 1:1 width equals height and guides stay inside.",
+        "The control works at both ends of the line width range (1px – 5px).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端图片编辑器的裁剪或海报排版工具，锁定画幅高度后叠加三分线或黄金分割参考线，帮助设计师把主体放在合适位置。",
+        "en": "In a desktop image editor crop view or poster layout tool, keep the frame height fixed and overlay rule-of-thirds or golden-section guides so the subject lands in a strong position."
+      },
+      {
+        "zh": "移动端 H5 摄影取景助手或社交媒体封面制作器，选择三分法或黄金分割网格预览构图，适合在拍摄前或发布前检查画面重心。",
+        "en": "Use it in a mobile H5 framing assistant or social cover maker, choosing thirds or golden-section grids to check visual balance before shooting or publishing."
+      },
+      {
+        "zh": "平板端绘画应用的封面构图页，插画师把画幅高度固定后切换 4:5 或 1:1，并叠加三分线或黄金分割参考线，适合给系列插画统一主体位置。",
+        "en": "In a tablet drawing app's cover composition view, an illustrator keeps the frame height fixed, switches between 4:5 and 1:1, and overlays third or golden-section guides to place the subject consistently across a series."
+      },
+      {
+        "zh": "桌面端快印店的排版工具，店员选择画幅并切换三分法或黄金分割网格来摆放照片，辅助线随画幅滑到新位置，适合制作明信片和台卡。",
+        "en": "In a desktop app for print shop layout, a clerk picks a frame ratio and switches between thirds and golden-section grids to position photos, with guides sliding into place for postcards and table cards."
+      },
+      {
+        "zh": "科技馆互动海报机的触摸屏上，观众选择画幅比例并叠加三分线预览构图，确认主体位置后再打印纪念海报，适合亲子展区的动手体验。",
+        "en": "On a science museum's interactive poster kiosk touchscreen, visitors choose a frame ratio and overlay thirds guides to check the composition before printing a souvenir poster in the family gallery."
+      }
+    ],
+    "limit": {
+      "zh": "切换到 1:1 后宽高相同，辅助线不越界。",
+      "en": "At 1:1 width equals height and guides stay inside."
+    },
+    "param": "thickness",
+    "tip": {
+      "zh": "把线条粗细从 1px 调到 5px，对比两次操作的变化。",
+      "en": "Compare the same action with line width set to 1px and 5px."
+    },
+    "notes": [
+      {
+        "zh": "固定原图和画幅高度，从 16:9 切到 1:1 时遮暗框外。三分线和黄金分割线跟随取景框。拖动方框或按左右键移动取景位置，Escape 取消拖动。",
+        "en": "Keep the source and frame height fixed. Dim the area outside the square crop. Position thirds or golden guides within the frame. Drag or use arrow keys to reframe horizontally. Escape cancels a drag."
+      },
+      {
+        "zh": "切换画幅和网格，辅助线滑到新的构图位置。",
+        "en": "Switch ratios and grids to slide guides into place."
+      }
+    ],
+    "related": [
+      {
+        "slug": "gallery-lightbox",
+        "reason": {
+          "zh": "点缩略图打开灯箱，切换照片后再点图放大。",
+          "en": "Open a thumbnail, browse the gallery, and tap to zoom."
+        }
+      },
+      {
+        "slug": "aperture-control",
+        "reason": {
+          "zh": "拖动光圈刻度，叶片转动并改变进光孔径。",
+          "en": "Slide the aperture scale to rotate blades and resize the opening."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100
+      }
+    },
+    {
+      "id": "relaxed",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 460
+      }
+    }
+  ],
+  "search": [
+    "影像与调色",
+    "Image-editing tools",
+    "相机取景",
+    "Camera framing",
+    "封面裁剪",
+    "Cover cropping",
+    "夏夏第四批",
+    "Xiaxia 4",
+    "画幅构图参考板"
+  ],
+  "seo": {
+    "zh": {
+      "title": "画幅构图参考板 动效演示与源码 | FeelCurve",
+      "description": "切换画幅和网格，辅助线滑到新的构图位置。调节线条粗细和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Composition Grid Demo and Source Code | FeelCurve",
+      "description": "Switch ratios and grids to slide guides into place. Adjust line width and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "固定原图和画幅高度，从 16:9 切到 1:1 时遮暗框外。三分线和黄金分割线跟随取景框。拖动方框或按左右键移动取景位置，Escape 取消拖动。",
+      "en": "Keep the source and frame height fixed. Dim the area outside the square crop. Position thirds or golden guides within the frame. Drag or use arrow keys to reframe horizontally. Escape cancels a drag."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "en": "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "切换到 1:1 后宽高相同，辅助线不越界。",
+      "en": "At 1:1 width equals height and guides stay inside."
+    }
+  }
+}

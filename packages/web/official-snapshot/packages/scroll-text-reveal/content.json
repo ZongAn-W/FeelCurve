@@ -1,0 +1,366 @@
+{
+  "spec": {
+    "slug": "scroll-text-reveal",
+    "status": "live",
+    "category": "scroll",
+    "name": {
+      "zh": "滚动文字点亮",
+      "en": "Scroll Text Reveal"
+    },
+    "tagline": {
+      "zh": "向下滚动，中文逐字点亮，英文逐词点亮",
+      "en": "Scroll down to light up Chinese characters or English words in order"
+    },
+    "description": {
+      "zh": "适合文章引言和产品介绍。调暗未读部分或加一点模糊，拖动过渡宽度滑块，看看同时有多少字在变亮。",
+      "en": "For introductions and product stories. Dim or blur the unread text and adjust how many units brighten together."
+    },
+    "stageHint": {
+      "zh": "在画面内上下滚动，或聚焦后按上下方向键",
+      "en": "Scroll inside the preview or focus it and press Up or Down"
+    },
+    "tags": [
+      "scroll",
+      "滚动",
+      "text",
+      "reading",
+      "highlight",
+      "段落",
+      "阅读"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "opacity",
+        "label": {
+          "zh": "初始透明度",
+          "en": "Initial opacity"
+        },
+        "unit": "%",
+        "min": 10,
+        "max": 80,
+        "step": 5,
+        "default": 35
+      },
+      {
+        "kind": "number",
+        "key": "width",
+        "label": {
+          "zh": "过渡宽度",
+          "en": "Transition width"
+        },
+        "unit": "",
+        "min": 1,
+        "max": 12,
+        "step": 1,
+        "default": 5
+      },
+      {
+        "kind": "number",
+        "key": "blur",
+        "label": {
+          "zh": "初始模糊",
+          "en": "Initial blur"
+        },
+        "unit": "px",
+        "min": 0,
+        "max": 4,
+        "step": 0.1,
+        "default": 0.5
+      },
+      {
+        "kind": "number",
+        "key": "distance",
+        "label": {
+          "zh": "滚动距离",
+          "en": "Scroll distance"
+        },
+        "unit": "px",
+        "min": 200,
+        "max": 1200,
+        "step": 50,
+        "default": 550
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/ScrollTextReveal.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 ScrollTextReveal，为参数声明类型。",
+            "用 ref 定位滚动容器，onScroll 读取 currentTarget.scrollTop。用 MotionValue 派生样式，响应减少动态效果设置。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export ScrollTextReveal with typed props.",
+            "Use a container ref, read currentTarget.scrollTop in onScroll, and derive styles from MotionValues. Honor reduced motion.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/ScrollTextReveal.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "在滚动容器上使用 @scroll.passive，用 ref 保存滚动位置，computed 推导样式。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Use @scroll.passive on the container, store the offset in a ref, and derive styles with computed.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "scroll-text-reveal.js",
+          "scroll-text-reveal.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 scrollTextReveal(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "监听容器的 scroll 事件，按 scrollTop 更新局部样式。用 matchMedia 监听减少动态效果设置，销毁时解绑。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export scrollTextReveal(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Listen for scroll on the container and update local styles from scrollTop. Observe reduced motion with matchMedia and unsubscribe on destroy.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/ScrollTextReveal.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 ScrollTextReveal。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "监听滚动容器，按 scrollTop 计算目标值，用 gsap.quickSetter 更新样式，卸载时移除监听。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export ScrollTextReveal. Scope animations with gsap.context() and call revert() on unmount.",
+            "Read scrollTop on container scroll and update styles with gsap.quickSetter. Remove the listener on cleanup.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/ScrollTextReveal.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "起点使用设定的透明度和模糊半径。",
+        "终点所有文字完全清晰且不透明。",
+        "中途反向滚动，同一位置的亮度一致。",
+        "调整过渡宽度不改变段落换行。",
+        "英文单词和组合字符不会被拆开，读屏只读一遍。",
+        "使用有名称、可聚焦的原生纵向滚动区。支持触摸和方向键，滚到边界后让页面继续滚动。",
+        "开启 prefers-reduced-motion 时直接显示清晰全文，去掉额外滚动距离。"
+      ],
+      "en": [
+        "Initial opacity and blur match the controls.",
+        "All text ends sharp and opaque.",
+        "Reversing to the same position restores the same brightness.",
+        "Changing transition width preserves line breaks.",
+        "Words and grapheme clusters stay intact. Screen readers read the text once.",
+        "Use a labeled, focusable native scroll region. Support touch and arrow keys, and allow page scrolling at either edge.",
+        "With prefers-reduced-motion, show the full sharp text without extra scrolling."
+      ]
+    },
+    "previewWidth": 300
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端杂志专题或 SaaS 产品故事的长文引言，读者向下滚动时逐词点亮短句，未读部分保持暗色，向下阅读和回滚复看的节奏由读者掌握。",
+        "en": "Use a short opening quote in a desktop magazine feature or SaaS product story, lighting words as readers scroll while unread words stay dim so readers set the pace and can rewind."
+      },
+      {
+        "zh": "移动端 H5 品牌故事或新品发布页的分段转场文案，滚动到章节时点亮当前句子，倒滚时会退回未读状态，窄屏换行后仍能完整显示整句。",
+        "en": "On a mobile H5 brand story or product launch page, light up a transition sentence as its section enters view and dim it when scrolling back, with wrapped lines staying fully readable."
+      },
+      {
+        "zh": "平板端精品酒店官网的环保承诺页，住客滚动阅读一段节水说明时，已读词句逐一点亮，尚未读到的部分保持暗色。",
+        "en": "On the sustainability pledge page of a boutique hotel's tablet site, guests scroll through a water-saving statement while read words light up and the remaining text stays dim."
+      },
+      {
+        "zh": "微信小程序独立书店的店史页，顾客在排队间隙滑动阅读创始人的一段话，文字随滚动点亮，往回滑时重新变暗。",
+        "en": "In the store history page of an independent bookstore's WeChat mini program, customers scroll through a short quote from the founder while words light up on scroll and dim again when they scroll back."
+      },
+      {
+        "zh": "科技馆触屏导览机上的航天任务引文，观众用手指向上滑动阅读，词句逐词点亮，未读内容保持暗色。",
+        "en": "On a touchscreen kiosk in a science museum, visitors swipe up through a quote about a space mission while words light up in sequence and unread text stays dim."
+      }
+    ],
+    "limit": {
+      "zh": "组件接收纯文本。段落里有链接时，保留原有富文本，另选一句引言来演示。",
+      "en": "The input is plain text. Keep linked paragraphs intact and pick a separate sentence for the reveal."
+    },
+    "param": "opacity",
+    "tip": {
+      "zh": "调高这个值，未读文字更清楚，和已读部分的反差也更小。",
+      "en": "Raise this value to make upcoming words clearer and reduce contrast with highlighted words."
+    },
+    "notes": [
+      {
+        "zh": "为短文案留出可聚焦的滚动区，给它一个可读名称，检查窄屏换行后能否显示全文。",
+        "en": "Give the short passage a named, focusable scroll region. Check that all lines fit on narrow screens."
+      },
+      {
+        "zh": "保留原生滚动，到达两端时让页面继续滚动，不拦截滚轮或触摸事件。",
+        "en": "Keep native scrolling so the page can continue at either boundary. Leave wheel and touch events alone."
+      },
+      {
+        "zh": "为读屏保留整句。减少动态效果时直接显示清晰全文，去掉额外滚动距离。",
+        "en": "Keep the sentence intact for screen readers. With reduced motion, show the full text clearly without extra scroll distance."
+      }
+    ],
+    "related": [
+      {
+        "slug": "staggered-text",
+        "reason": {
+          "zh": "标题需要自己播完时，逐字入场无需用户持续滚动。",
+          "en": "Let a headline finish appearing on its own without continuous scrolling."
+        }
+      },
+      {
+        "slug": "scroll-parallax",
+        "reason": {
+          "zh": "想用插画交代阅读进度时，可以让远近图层随滚动错开。",
+          "en": "Use layers moving at different speeds to show progress through an illustration."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "subtle",
+      "label": {
+        "zh": "轻微",
+        "en": "Subtle"
+      },
+      "params": {
+        "opacity": 60,
+        "blur": 0,
+        "width": 8
+      }
+    },
+    {
+      "id": "bold",
+      "label": {
+        "zh": "强烈",
+        "en": "Bold"
+      },
+      "params": {
+        "opacity": 20,
+        "blur": 1.2,
+        "width": 3
+      }
+    }
+  ],
+  "search": [
+    "阅读进度",
+    "滚动高亮",
+    "段落点亮",
+    "滚动点亮",
+    "逐行高亮",
+    "reading progress",
+    "word highlight",
+    "scroll highlight",
+    "word reveal"
+  ],
+  "seo": {
+    "zh": {
+      "title": "滚动文字点亮动画 · 文字随页面滚动逐渐清晰 | FeelCurve",
+      "description": "滚动阅读一段文字，看字句随进度逐渐变亮。调节初始透明度、模糊程度和过渡宽度，控制同时点亮多少字。"
+    },
+    "en": {
+      "title": "Text Reveal on Scroll with Progressive Highlighting | FeelCurve",
+      "description": "Scroll through a paragraph to bring its words into focus. Set the initial opacity, blur, and transition width to control how much text lights up at once."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "设 n 为单元数，i 从 0 开始。亮度 t = clamp((p × (n - 1 + width) - i) / width, 0, 1)。透明度从 opacity / 100 插值到 1，模糊半径为 blur × (1 - t)。",
+      "en": "For n units indexed from 0, compute t = clamp((p × (n - 1 + width) - i) / width, 0, 1). Interpolate opacity from opacity / 100 to 1 and apply blur × (1 - t) in pixels."
+    },
+    "behavior": [
+      {
+        "zh": "用 sticky 固定画面，在下方留出 distance 像素的滚动距离。p = clamp(scrollTop / distance, 0, 1)，按当前位置计算，反向滚动时沿原路返回。",
+        "en": "Pin the scene with sticky positioning and add distance pixels of scroll space below it. Compute p = clamp(scrollTop / distance, 0, 1) from the current position so scrolling back retraces the same path."
+      },
+      {
+        "zh": "使用有名称、可聚焦的原生纵向滚动区。支持触摸和方向键，滚到边界后让页面继续滚动。",
+        "en": "Use a labeled, focusable native scroll region. Support touch and arrow keys, and allow page scrolling at either edge."
+      },
+      {
+        "zh": "中文按字素簇拆分，英文保留完整单词。保留标点和空格。为读屏保留一份原文，视觉分段设 aria-hidden。",
+        "en": "Use grapheme clusters for Chinese and whole words for English. Keep punctuation and spaces. Provide the full text once for screen readers and mark the visual spans aria-hidden."
+      }
+    ],
+    "avoid": {
+      "zh": "不要用定时器逐字播放，也不要改字号或字距。",
+      "en": "Avoid timed playback and changes to font size or tracking."
+    }
+  }
+}

@@ -1,0 +1,385 @@
+{
+  "spec": {
+    "slug": "cursor-trail",
+    "status": "live",
+    "category": "pointer",
+    "name": {
+      "zh": "指针拖尾",
+      "en": "Pointer Trail"
+    },
+    "tagline": {
+      "zh": "移动指针，沿途留下逐渐消失的粒子或图片",
+      "en": "Move the pointer to leave a fading trail of dots or images"
+    },
+    "stageHint": {
+      "zh": "移动指针，图片模式也可点按切换封面",
+      "en": "Move the pointer or tap to change the cover in image mode"
+    },
+    "description": {
+      "zh": "用光点标记演示轨迹，或用交替出现的图片预览作品集。调整间距、大小、旋转和淡出时间。",
+      "en": "Trace a gesture with dots or preview a portfolio with images. Tune spacing, size, rotation, and fade time."
+    },
+    "tags": [
+      "cursor",
+      "trail",
+      "particles",
+      "pointer"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "count",
+        "label": {
+          "zh": "数量上限",
+          "en": "Trail limit"
+        },
+        "unit": "",
+        "min": 8,
+        "max": 24,
+        "step": 2,
+        "default": 14
+      },
+      {
+        "kind": "number",
+        "key": "size",
+        "label": {
+          "zh": "基础尺寸",
+          "en": "Base size"
+        },
+        "unit": "px",
+        "min": 2,
+        "max": 6,
+        "step": 1,
+        "default": 4
+      },
+      {
+        "kind": "number",
+        "key": "life",
+        "label": {
+          "zh": "存活时长",
+          "en": "Lifetime"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 600
+      },
+      {
+        "kind": "boolean",
+        "key": "images",
+        "label": {
+          "zh": "图片拖尾",
+          "en": "Image trail"
+        },
+        "default": false
+      },
+      {
+        "kind": "number",
+        "key": "spacing",
+        "label": {
+          "zh": "采样间距",
+          "en": "Spacing"
+        },
+        "unit": "px",
+        "min": 0,
+        "max": 40,
+        "step": 4,
+        "default": 4
+      },
+      {
+        "kind": "number",
+        "key": "rotation",
+        "label": {
+          "zh": "图片旋转",
+          "en": "Image rotation"
+        },
+        "unit": "°",
+        "min": 0,
+        "max": 36,
+        "step": 3,
+        "default": 18
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/CursorTrail.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 CursorTrail，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。装饰层使用 aria-hidden。图片模式支持键盘切换封面。指针离开舞台后停止生成新点且剩余粒子自然消失，重复进入不会形成残留堆叠。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export CursorTrail with typed props.",
+            "Use state for interaction and refs for controls. Hide decorative marks from screen readers and allow keyboard cover changes in image mode. After the pointer leaves, no new dots appear and remaining ones fade, with no buildup on re-entry.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/CursorTrail.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。装饰层使用 aria-hidden。图片模式支持键盘切换封面。指针离开舞台后停止生成新点且剩余粒子自然消失，重复进入不会形成残留堆叠。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Hide decorative marks from screen readers and allow keyboard cover changes in image mode. After the pointer leaves, no new dots appear and remaining ones fade, with no buildup on re-entry.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "cursor-trail.js",
+          "cursor-trail.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 cursorTrail(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。装饰层使用 aria-hidden。图片模式支持键盘切换封面。指针离开舞台后停止生成新点且剩余粒子自然消失，重复进入不会形成残留堆叠。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export cursorTrail(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Hide decorative marks from screen readers and allow keyboard cover changes in image mode. After the pointer leaves, no new dots appear and remaining ones fade, with no buildup on re-entry.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/CursorTrail.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 CursorTrail。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。装饰层使用 aria-hidden。图片模式支持键盘切换封面。指针离开舞台后停止生成新点且剩余粒子自然消失，重复进入不会形成残留堆叠。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export CursorTrail. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Hide decorative marks from screen readers and allow keyboard cover changes in image mode. After the pointer leaves, no new dots appear and remaining ones fade, with no buildup on re-entry.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/CursorTrail.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "移动指针，图片模式也可点按切换封面，指针路径上留下连续小点，移动越快间距越大，停下后在 life 内逐个淡出。",
+        "指针离开舞台后停止生成新点且剩余粒子自然消失，重复进入不会形成残留堆叠。",
+        "装饰层使用 aria-hidden。图片模式支持键盘切换封面。",
+        "把 count 设为 24、life 设为 900ms 时同时存在的粒子不超过 24 个，圆角边缘外没有可见点。",
+        "移动指针，图片模式也可点按切换封面后快速重复操作，以最后一次输入为准，画面不叠加残影，焦点保持可见。",
+        "开启 prefers-reduced-motion 后停用拖尾，仍可切换静态图片。",
+        "切换浅色与深色主题并缩到窄屏，主体完整可见，文字按当前语言显示。"
+      ],
+      "en": [
+        "Move the pointer or tap to change the cover in image mode: dots trail along the path with wider spacing at higher speed, then each fades within life after movement stops.",
+        "After the pointer leaves, no new dots appear and remaining ones fade, with no buildup on re-entry.",
+        "Hide decorative marks from screen readers and allow keyboard cover changes in image mode.",
+        "At 24 dots and 900ms life, no more than 24 exist at once and none render outside the rounded edge.",
+        "Repeat the action quickly after sweep the pointer across the stage. The latest input wins, no artifacts stack up, and focus stays visible.",
+        "With prefers-reduced-motion, omit trails and keep the static cover selectable.",
+        "The subject stays visible in light and dark themes on a narrow screen, with text in the active language."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端设计工作室或创意机构的作品集网站，鼠标划过封面时沿轨迹预览一组项目图片，帮助访客在进入详情前先感受风格。",
+        "en": "On a desktop design studio or creative agency portfolio, let the pointer trail preview a series of project images so visitors can sense the style before opening a case study."
+      },
+      {
+        "zh": "桌面端互动产品演示或在线白板网页，用间隔出现的光点标出指针经过的轨迹，帮助观众看清可拖动画布的移动范围和节奏。",
+        "en": "Use it in a desktop interactive product demo or online whiteboard, where spaced light dots trace the pointer so viewers can see the path and pace across a draggable canvas."
+      },
+      {
+        "zh": "桌面端网页的在线书法课程，鼠标在运笔演示区划过时留下逐渐淡出的光点轨迹，学员能看清起笔和收笔的移动节奏。",
+        "en": "On a desktop web calligraphy lesson, moving the pointer across the stroke demo leaves fading dots so students can follow the pace of each brush stroke."
+      },
+      {
+        "zh": "桌面端演示文稿应用的排练模式，讲师移动鼠标讲解图表时留下渐隐光点轨迹，帮助团队回看讲解时的移动节奏。",
+        "en": "In a desktop presentation app's rehearsal mode, a soft trail of fading dots follows the presenter's pointer across a chart so the team can review how the walkthrough moved."
+      },
+      {
+        "zh": "桌面端网页的编程课程代码走读页，讲师移动鼠标讲解流程图时，间隔出现的光点标出指针路径，方便学员跟上讲解顺序。",
+        "en": "On a desktop web programming course diagram walkthrough, spaced dots trace the pointer as the instructor explains a flow so students can follow the sequence."
+      }
+    ],
+    "limit": {
+      "zh": "示例只在舞台内绘制，不替换系统光标。",
+      "en": "The demo draws inside its stage only and never replaces the system cursor."
+    },
+    "param": "count",
+    "tip": {
+      "zh": "调整数量上限，再切换图片拖尾比较疏密。",
+      "en": "Adjust the trail limit and switch to images to compare spacing."
+    },
+    "notes": [
+      {
+        "zh": "沿指针轨迹按距离采样，达到数量上限后替换最旧的一项。",
+        "en": "Sample the pointer path by distance and replace the oldest mark at the limit."
+      },
+      {
+        "zh": "创意工具页需要指针经过时的轨迹反馈",
+        "en": "a creative tool page wants pointer motion feedback"
+      },
+      {
+        "zh": "示例只在舞台内绘制，不替换系统光标。",
+        "en": "The demo draws inside its stage only and never replaces the system cursor."
+      }
+    ],
+    "related": [
+      {
+        "slug": "flip-card-reveal",
+        "reason": {
+          "zh": "点击翻面卡片提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Flip Card Reveal offers another pacing and hands-on feedback pattern to compare next."
+        }
+      },
+      {
+        "slug": "confetti-burst",
+        "reason": {
+          "zh": "彩纸爆发提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Confetti Burst offers another pacing and hands-on feedback pattern to compare next."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "tight",
+      "label": {
+        "zh": "紧凑",
+        "en": "Tight"
+      },
+      "params": {
+        "count": 8
+      }
+    },
+    {
+      "id": "images",
+      "label": {
+        "zh": "图片",
+        "en": "Images"
+      },
+      "params": {
+        "images": true,
+        "count": 8,
+        "spacing": 20
+      }
+    }
+  ],
+  "search": [
+    "指针粒子拖尾",
+    "鼠标图片拖尾",
+    "图片拖尾",
+    "Pointer Particle Trail",
+    "Image Trail",
+    "image-trail",
+    "指针拖尾",
+    "Pointer Trail",
+    "光斑拖尾",
+    "cursor trail",
+    "cursor",
+    "trail"
+  ],
+  "seo": {
+    "zh": {
+      "title": "指针拖尾 动效演示与源码 | FeelCurve",
+      "description": "移动指针留下粒子或图片拖尾。调节数量、间距、旋转和淡出时长，查看可交互演示、组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Pointer Trail Demo and Source Code | FeelCurve",
+      "description": "Leave a trail of dots or images as you move. Adjust spacing, rotation, size, and lifetime, then inspect the live demo, source code, and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "每隔 spacing 像素采样，最多保留 count 个标记，经过 life 毫秒缩小淡出。images 关闭时绘制直径 size 的光点。开启时依次显示宽度为 size × 18 的图片，角度在 ±rotation 度内交替，点按或键盘切换封面。",
+      "en": "Sample every spacing pixels. Keep up to count marks, shrinking and fading over life milliseconds. With images off, draw dots of diameter size. With images on, cycle through images of width size × 18, vary angles within ±rotation degrees, and support click and keyboard cover changes."
+    },
+    "behavior": [
+      {
+        "zh": "指针离开舞台后停止生成新点且剩余粒子自然消失，重复进入不会形成残留堆叠。",
+        "en": "After the pointer leaves, no new dots appear and remaining ones fade, with no buildup on re-entry."
+      },
+      {
+        "zh": "拖尾层标记 aria-hidden，光点模式不拦截 Tab 焦点，键盘操作页面元素不受影响。",
+        "en": "Mark the trail layer aria-hidden, keep the dot canvas out of the tab order, and leave keyboard focus on page controls."
+      },
+      {
+        "zh": "根据上面的参数设置缓动时长与位移幅度。开启减少动态效果时跳过动画，直接显示结果。",
+        "en": "Use the parameters above for timing and travel. Skip motion for reduced motion and show the result immediately."
+      }
+    ],
+    "avoid": {
+      "zh": "示例不绘制超出画布边界的点，也不在每帧创建新的 DOM 节点。示例只在舞台内绘制，不替换系统光标。",
+      "en": "The demo draws no dots outside the canvas and adds no DOM nodes per frame. The demo draws inside its stage only and never replaces the system cursor."
+    }
+  }
+}

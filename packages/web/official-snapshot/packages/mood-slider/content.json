@@ -1,0 +1,325 @@
+{
+  "spec": {
+    "slug": "mood-slider",
+    "status": "live",
+    "category": "pointer",
+    "name": {
+      "zh": "心情滑块",
+      "en": "Mood Slider"
+    },
+    "tagline": {
+      "zh": "拖动评分滑块，表情从皱眉变成微笑",
+      "en": "Slide the rating to turn a frown into a smile"
+    },
+    "description": {
+      "zh": "收集一次服务后的五级满意度。拖动评分滑块，表情从皱眉变成微笑。",
+      "en": "Collect a five-point satisfaction rating after a service. Slide the rating to turn a frown into a smile."
+    },
+    "stageHint": {
+      "zh": "拖动滑块，比较 1 分和 5 分的表情",
+      "en": "Move the slider to compare the faces at 1 and 5"
+    },
+    "tags": [
+      "rating",
+      "emoji",
+      "心情滑块",
+      "slider"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "curve",
+        "label": {
+          "zh": "嘴角弧度",
+          "en": "Smile depth"
+        },
+        "unit": "px",
+        "min": 4,
+        "max": 16,
+        "step": 2,
+        "default": 10
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "过渡时长",
+          "en": "Transition duration"
+        },
+        "unit": "ms",
+        "min": 0,
+        "max": 600,
+        "step": 20,
+        "default": 240
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/MoodSlider.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 MoodSlider，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。用原生滑块读出评分和满分。快速从 5 分切回 1 分时，底色和嘴型从当前画面过渡到 1 分。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export MoodSlider with typed props.",
+            "Use state for interaction and refs for controls. Use a native range and announce the score out of 5. When switching quickly from 5 to 1, animate the fill and mouth from their current appearance to the final score.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/MoodSlider.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。用原生滑块读出评分和满分。快速从 5 分切回 1 分时，底色和嘴型从当前画面过渡到 1 分。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Use a native range and announce the score out of 5. When switching quickly from 5 to 1, animate the fill and mouth from their current appearance to the final score.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "mood-slider.js",
+          "mood-slider.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 moodSlider(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。用原生滑块读出评分和满分。快速从 5 分切回 1 分时，底色和嘴型从当前画面过渡到 1 分。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export moodSlider(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Use a native range and announce the score out of 5. When switching quickly from 5 to 1, animate the fill and mouth from their current appearance to the final score.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/MoodSlider.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 MoodSlider。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。用原生滑块读出评分和满分。快速从 5 分切回 1 分时，底色和嘴型从当前画面过渡到 1 分。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export MoodSlider. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Use a native range and announce the score out of 5. When switching quickly from 5 to 1, animate the fill and mouth from their current appearance to the final score.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/MoodSlider.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "从 3 分调到 5 分，平嘴变笑脸，1 分时变为皱眉。",
+        "聚焦滑块后按方向键逐分调整，Home 和 End 到首尾。",
+        "用原生滑块读出评分和满分。快速从 5 分切回 1 分时，底色和嘴型从当前画面过渡到 1 分。",
+        "将弧度从 4px 改到 16px，3 分时嘴型保持水平，5 分时笑容加深。",
+        "快速重复操作后以最后一次输入为准，焦点仍可见。",
+        "开启 prefers-reduced-motion 后跳过过渡，结果立即可见。",
+        "在窄屏切换深浅主题，控件不被裁切，操作不会打开详情。"
+      ],
+      "en": [
+        "Move from 3 to 5 to turn a flat mouth into a smile. At 1 the face frowns.",
+        "Focus the range and change one point per arrow key. Home and End reach the limits.",
+        "Use a native range and announce the score out of 5. When switching quickly from 5 to 1, animate the fill and mouth from their current appearance to the final score.",
+        "Raise depth from 4px to 16px. The mouth stays flat at 3 and curves more at 5.",
+        "Repeat the action quickly. The latest input wins and focus stays visible.",
+        "With prefers-reduced-motion the result appears without a transition.",
+        "Switch themes on a narrow screen. Controls stay visible and interacting with the card never opens the detail page."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "移动端网约车、外卖或酒店 App 的服务评价页，用五级表情滑块收集满意度，用户拖动时表情从皱眉逐渐变为微笑。",
+        "en": "In a mobile ride-hailing, food delivery, or hotel app review page, collect a five-point satisfaction score with a slider whose face shifts from a frown to a smile."
+      },
+      {
+        "zh": "移动端日记或心理健康 App 的每日心情记录，睡前拖动滑块标记当天状态，颜色和表情一起变化，适合轻量的个人记录。",
+        "en": "Use it for a daily mood entry in a mobile journal or mental health app, where a bedtime drag records the day and changes both color and expression."
+      },
+      {
+        "zh": "机场服务评价终端的触控屏上，旅客拖动五级表情滑块给出满意度，表情从皱眉逐渐变成微笑，帮助机场收集候机楼服务反馈。",
+        "en": "On a touchscreen at an airport service feedback kiosk, travelers drag a five-point slider whose face shifts from a frown to a smile, giving the terminal clear service feedback."
+      },
+      {
+        "zh": "口腔诊所小程序在就诊结束后弹出满意度评价，患者拖动滑块时表情和颜色一起变化，给前台和医生留下直观评分。",
+        "en": "In a dental clinic mini program, a post-visit survey lets patients drag a slider whose face and color change together, leaving the front desk and dentist a direct rating."
+      },
+      {
+        "zh": "桌面端 SaaS 客服工单关闭后的评价卡片，客户拖动表情滑块提交满意度，五级刻度清晰可见，方便客服团队回访低分工单。",
+        "en": "In a desktop SaaS support ticket survey, customers drag a five-point face slider to rate the resolution, giving the support team a clear signal for follow-up on low scores."
+      }
+    ],
+    "limit": {
+      "zh": "保留数字，避免仅靠表情区分评分。",
+      "en": "Keep the numeric score visible alongside the face."
+    },
+    "param": "curve",
+    "tip": {
+      "zh": "调大弧度，比较 1 分和 5 分时嘴角变化。",
+      "en": "Increase the depth and compare the expressions at 1 and 5."
+    },
+    "notes": [
+      {
+        "zh": "把 1–5 分映射到五种底色。SVG 嘴角固定在 y=53，二次曲线控制点高度为 53 + (评分 − 3) × curve。",
+        "en": "Map scores 1–5 to five fills. Anchor the SVG mouth at y=53 and set the quadratic control point to 53 + (score − 3) × curve."
+      },
+      {
+        "zh": "用原生范围输入提供名称和数值，切换时同步更新分数和表情。",
+        "en": "Expose the label and value through a native range. Keep score and expression in sync."
+      }
+    ],
+    "related": [
+      {
+        "slug": "elastic-slider",
+        "reason": {
+          "zh": "试试越过端点的弹性反馈。",
+          "en": "Try stretching past an endpoint."
+        }
+      },
+      {
+        "slug": "spring-checkbox",
+        "reason": {
+          "zh": "勾选任务时方框收缩回弹，对勾随笔画出现。",
+          "en": "Check a task to bounce the box and draw the checkmark."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100
+      }
+    },
+    {
+      "id": "relaxed",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 460
+      }
+    }
+  ],
+  "search": [
+    "心情滑块",
+    "满意度",
+    "打分",
+    "rating emoji",
+    "夏夏第三批",
+    "Xiaxia 3"
+  ],
+  "seo": {
+    "zh": {
+      "title": "心情滑块 · 交互演示与源码 | FeelCurve",
+      "description": "拖动评分滑块，表情从皱眉变成微笑。调节嘴角弧度和过渡时长，查看组件源码与提示词。"
+    },
+    "en": {
+      "title": "Mood Slider Demo and Source Code | FeelCurve",
+      "description": "Slide the rating to turn a frown into a smile. Adjust smile depth and transition duration, then inspect the code and prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "沿滑轨画出五个彩色刻度，放大当前刻度。给脸加高光和腮红，把 1–5 分映射到五种底色，眼睛的垂直半径为 5 − |评分 − 3| × 0.8。SVG 嘴角固定在 y=53，二次曲线控制点高度为 53 + (评分 − 3) × curve。",
+      "en": "Show five color stops and enlarge the active one. Add highlights and blush to the face. Map scores 1–5 to five fills. Set the vertical eye radius to 5 − |score − 3| × 0.8. Anchor the SVG mouth at y=53 and set the quadratic control point to 53 + (score − 3) × curve."
+    },
+    "behavior": [
+      {
+        "zh": "聚焦滑块后按方向键逐分调整，Home 和 End 到首尾。",
+        "en": "Focus the range and change one point per arrow key. Home and End reach the limits."
+      },
+      {
+        "zh": "用原生滑块读出评分和满分。快速从 5 分切回 1 分时，底色和嘴型从当前画面过渡到 1 分。",
+        "en": "Use a native range and announce the score out of 5. When switching quickly from 5 to 1, animate the fill and mouth from their current appearance to the final score."
+      },
+      {
+        "zh": "过渡使用 duration 毫秒，开启减少动态效果时跳过过渡。",
+        "en": "Use duration in milliseconds for transitions and skip them for reduced motion."
+      }
+    ],
+    "avoid": {
+      "zh": "保留数字，避免仅靠表情区分评分。",
+      "en": "Keep the numeric score visible alongside the face."
+    }
+  }
+}

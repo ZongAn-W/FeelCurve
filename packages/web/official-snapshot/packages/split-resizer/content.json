@@ -1,0 +1,325 @@
+{
+  "spec": {
+    "slug": "split-resizer",
+    "category": "layout",
+    "name": {
+      "zh": "双栏宽度调节",
+      "en": "Split Resizer"
+    },
+    "tagline": {
+      "zh": "拖动分隔线，左右两栏同步伸缩",
+      "en": "Drag the divider to resize both panes"
+    },
+    "description": {
+      "zh": "适用于编辑器预览和并排阅读。按容器宽度计算左栏占比，双击恢复等分。",
+      "en": "Use this for editor previews and side-by-side reading. Derive the left share from container width and double-click for equal panes."
+    },
+    "tags": [
+      "layout",
+      "resize",
+      "divider"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "thickness",
+        "label": {
+          "zh": "线条粗细",
+          "en": "Line width"
+        },
+        "unit": "px",
+        "min": 1,
+        "max": 5,
+        "step": 1,
+        "default": 3
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 320
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/SplitResizer.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/SplitResizer.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 SplitResizer，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。按容器宽度计算左栏占比，双击恢复等分。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export SplitResizer with typed props.",
+            "Use state for interaction and refs for controls. Derive the left share from container width and double-click for equal panes.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/SplitResizer.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。按容器宽度计算左栏占比，双击恢复等分。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Derive the left share from container width and double-click for equal panes.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "split-resizer.js",
+          "split-resizer.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 splitResizer(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。按容器宽度计算左栏占比，双击恢复等分。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export splitResizer(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Derive the left share from container width and double-click for equal panes.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/SplitResizer.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 SplitResizer。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。按容器宽度计算左栏占比，双击恢复等分。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export SplitResizer. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Derive the left share from container width and double-click for equal panes.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "拖动分隔线，左右两栏同步伸缩",
+      "en": "Drag the divider to resize both panes"
+    },
+    "checklist": {
+      "zh": [
+        "拖动分隔线，左右两栏同步伸缩。",
+        "拖到边缘仍给另一栏留出 20%。",
+        "线条粗细取两端值（1px – 5px）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "滑杆有可访问名称，Tab 聚焦后用方向键微调，读屏可获取当前值。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Drag the divider to resize both panes.",
+        "At either edge the smaller pane keeps 20%.",
+        "The control works at both ends of the line width range (1px – 5px).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Name the slider, support arrow keys after Tab focus, and expose the current value to screen readers.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端代码编辑器或建站工具的分屏预览，拖动中间分界线调整左侧代码区与右侧预览区的宽度占比，双击分界线恢复等分，适合边写边看效果。",
+        "en": "In a desktop code editor or site builder split preview, drag the divider to change the share between code and preview and double-click it to restore equal panes."
+      },
+      {
+        "zh": "桌面端双语对照阅读或翻译工作台，左右并排显示原文与译文，拖动中缝调节阅读宽度，双击还原对半布局，适合校对长文档。",
+        "en": "Use it in a desktop bilingual reading or translation workspace, dragging the center split to resize the source and translation panes and double-clicking to restore an even split."
+      },
+      {
+        "zh": "桌面网页版投研平台的行情页，分析师拖动左右分隔线调整自选列表和走势图的宽度，双击分隔线恢复等分，适合长时间盯盘。",
+        "en": "On a desktop web market research page, an analyst drags the divider to change the balance between the watchlist and the price chart, then double-clicks it to return to an even split."
+      },
+      {
+        "zh": "平板端烹饪教学应用的备料页，用户用手指拖动分隔线放大左侧食材清单或右侧步骤视频，查看细节后再拖回来，适合厨房里边做边看。",
+        "en": "In a tablet cooking lesson app, a home cook drags the divider by finger to widen the ingredient list or the step video and drags it back while following a recipe."
+      },
+      {
+        "zh": "桌面端字幕翻译软件的校对窗口，译者拖动分隔线调整原文与译文的左右宽度，双击恢复对半，适合逐句校对长视频字幕。",
+        "en": "In a desktop subtitle editor, a translator drags the divider to resize the source and translated subtitle columns and double-clicks to restore equal widths while proofreading a long video."
+      }
+    ],
+    "limit": {
+      "zh": "拖到边缘仍给另一栏留出 20%。",
+      "en": "At either edge the smaller pane keeps 20%."
+    },
+    "param": "thickness",
+    "tip": {
+      "zh": "把线条粗细从 1px 调到 5px，对比两次操作的变化。",
+      "en": "Compare the same action with line width set to 1px and 5px."
+    },
+    "notes": [
+      {
+        "zh": "按容器宽度计算左栏占比，双击恢复等分。",
+        "en": "Derive the left share from container width and double-click for equal panes."
+      },
+      {
+        "zh": "拖动分隔线，左右两栏同步伸缩。",
+        "en": "Drag the divider to resize both panes."
+      }
+    ],
+    "related": [
+      {
+        "slug": "revision-diff",
+        "reason": {
+          "zh": "切换布局，看原句里的两处改动分到左右两栏。",
+          "en": "Switch layouts to move inline edits into before and after columns."
+        }
+      },
+      {
+        "slug": "view-flip",
+        "reason": {
+          "zh": "点翻面键，内容在列表和网格之间换位。",
+          "en": "Flip the control to rearrange a list into a grid."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100
+      }
+    },
+    {
+      "id": "relaxed",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 460
+      }
+    }
+  ],
+  "search": [
+    "编辑器预览",
+    "Editor previews",
+    "并排阅读",
+    "Side-by-side reading",
+    "夏夏第四批",
+    "Xiaxia 4",
+    "双栏宽度调节"
+  ],
+  "seo": {
+    "zh": {
+      "title": "双栏宽度调节 动效演示与源码 | FeelCurve",
+      "description": "拖动分隔线，左右两栏同步伸缩。调节线条粗细和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Split Resizer Demo and Source Code | FeelCurve",
+      "description": "Drag the divider to resize both panes. Adjust line width and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "按容器宽度计算左栏占比，双击恢复等分。",
+      "en": "Derive the left share from container width and double-click for equal panes."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "滑杆有可访问名称，Tab 聚焦后用方向键微调，读屏可获取当前值。",
+        "en": "Name the slider, support arrow keys after Tab focus, and expose the current value to screen readers."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "拖到边缘仍给另一栏留出 20%。",
+      "en": "At either edge the smaller pane keeps 20%."
+    }
+  }
+}

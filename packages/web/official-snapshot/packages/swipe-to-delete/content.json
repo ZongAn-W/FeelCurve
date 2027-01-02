@@ -1,0 +1,340 @@
+{
+  "spec": {
+    "slug": "swipe-to-delete",
+    "status": "live",
+    "category": "pointer",
+    "name": {
+      "zh": "左滑删除行",
+      "en": "Swipe to Delete Row"
+    },
+    "tagline": {
+      "zh": "向左拖出删除按钮，超过阈值松手确认，未到阈值自动回弹",
+      "en": "Drag left to expose delete. Past the threshold it stays open. Before it, the row springs back"
+    },
+    "stageHint": {
+      "zh": "向左拖动任意一行超过 threshold 后松手",
+      "en": "Drag a row left past threshold and release"
+    },
+    "description": {
+      "zh": "适合收件箱和清单。操作区固定在行尾，行内容跟随指针位移，打开一行时会收回其他行，删除后列表其余项平滑上移。",
+      "en": "For inboxes and checklists. The action area stays at the row's end while the content tracks the pointer. Opening one row closes others, and deleting slides later rows up."
+    },
+    "tags": [
+      "swipe",
+      "delete",
+      "row",
+      "gesture"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "threshold",
+        "label": {
+          "zh": "确认阈值",
+          "en": "Confirm threshold"
+        },
+        "unit": "%",
+        "min": 40,
+        "max": 80,
+        "step": 5,
+        "default": 60
+      },
+      {
+        "kind": "number",
+        "key": "height",
+        "label": {
+          "zh": "行高度",
+          "en": "Row height"
+        },
+        "unit": "px",
+        "min": 48,
+        "max": 72,
+        "step": 4,
+        "default": 56
+      },
+      {
+        "kind": "number",
+        "key": "snapMs",
+        "label": {
+          "zh": "回弹时长",
+          "en": "Return duration"
+        },
+        "unit": "ms",
+        "min": 160,
+        "max": 420,
+        "step": 20,
+        "default": 280
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/SwipeToDelete.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 SwipeToDelete，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。每行提供可见的删除按钮，Tab 可聚焦，按 Enter 或空格删除，焦点移到下一行或列表末尾。未到阈值就松手，或拖动中按 Escape 与触发 pointercancel 时，行在 snapMs 内回到原位且不删除。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export SwipeToDelete with typed props.",
+            "Use state for interaction and refs for controls. Give each row a visible delete button reachable by Tab, delete with Enter or Space, and move focus to the next row or list end. Releasing early, Escape, or pointercancel returns the row within snapMs without deleting.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/SwipeToDelete.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。每行提供可见的删除按钮，Tab 可聚焦，按 Enter 或空格删除，焦点移到下一行或列表末尾。未到阈值就松手，或拖动中按 Escape 与触发 pointercancel 时，行在 snapMs 内回到原位且不删除。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Give each row a visible delete button reachable by Tab, delete with Enter or Space, and move focus to the next row or list end. Releasing early, Escape, or pointercancel returns the row within snapMs without deleting.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "swipe-to-delete.js",
+          "swipe-to-delete.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 swipeToDelete(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。每行提供可见的删除按钮，Tab 可聚焦，按 Enter 或空格删除，焦点移到下一行或列表末尾。未到阈值就松手，或拖动中按 Escape 与触发 pointercancel 时，行在 snapMs 内回到原位且不删除。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export swipeToDelete(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Give each row a visible delete button reachable by Tab, delete with Enter or Space, and move focus to the next row or list end. Releasing early, Escape, or pointercancel returns the row within snapMs without deleting.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/SwipeToDelete.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 SwipeToDelete。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。每行提供可见的删除按钮，Tab 可聚焦，按 Enter 或空格删除，焦点移到下一行或列表末尾。未到阈值就松手，或拖动中按 Escape 与触发 pointercancel 时，行在 snapMs 内回到原位且不删除。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export SwipeToDelete. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Give each row a visible delete button reachable by Tab, delete with Enter or Space, and move focus to the next row or list end. Releasing early, Escape, or pointercancel returns the row within snapMs without deleting.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/SwipeToDelete.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "向左拖动任意一行超过 threshold 后松手，行内容停靠到操作区，删除按钮可点按，点按后该行收起并从列表移除。",
+        "未到阈值就松手，或拖动中按 Escape 与触发 pointercancel 时，行在 snapMs 内回到原位且不删除。",
+        "每行提供可见的删除按钮，Tab 可聚焦，按 Enter 或空格删除，焦点移到下一行或列表末尾。",
+        "把 threshold 设为 80%、height 设为 72px 时，未过阈值不删除，行与按钮在窄舞台内不溢出。",
+        "向左拖动任意一行超过 threshold 后松手后快速重复操作，以最后一次输入为准，画面不叠加残影，焦点保持可见。",
+        "开启 prefers-reduced-motion 后跳过多余动画，行内容停靠到操作区，删除按钮可点按，点按后该行收起并从列表移除。",
+        "切换浅色与深色主题并缩到窄屏，主体完整可见，文字按当前语言显示。"
+      ],
+      "en": [
+        "Drag a row left past threshold and release: the row rests open, the delete button becomes pressable, and pressing it collapses and removes the row.",
+        "Releasing early, Escape, or pointercancel returns the row within snapMs without deleting.",
+        "Give each row a visible delete button reachable by Tab, delete with Enter or Space, and move focus to the next row or list end.",
+        "At 80% threshold and 72px rows, early release does not delete and the row plus button fit the compact stage.",
+        "Repeat the action quickly after drag a row left past threshold and release. The latest input wins, no artifacts stack up, and focus stays visible.",
+        "With prefers-reduced-motion, skip extra animation and the row rests open, the delete button becomes pressable, and pressing it collapses and removes the row.",
+        "The subject stays visible in light and dark themes on a narrow screen, with text in the active language."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "移动端邮件客户端或消息 App 的收件箱列表，向左滑动一行露出行尾删除按钮，打开一行会自动收回其他行，删除后下方条目平滑补位。",
+        "en": "In a mobile mail client or messaging app inbox, swipe a row left to reveal delete at the end, automatically close any other open row, and let later rows slide up after deletion."
+      },
+      {
+        "zh": "平板端云盘文件列表或仓库盘点 App 的窄屏模式，用横向滑动露出删除操作，行高固定，适合触屏现场快速整理条目。",
+        "en": "Use it in a tablet cloud drive list or inventory app in a narrow layout, revealing delete with a horizontal swipe so on-site staff can tidy entries quickly on touch."
+      },
+      {
+        "zh": "购物车小程序里，顾客向左滑动一行商品露出删除按钮，滑过阈值后保持打开，提前松手则弹回，打开新行时其他行自动收回。",
+        "en": "In a shopping cart mini program, swipe a product row left to expose delete, and it stays open past the threshold or springs back earlier while other open rows close."
+      },
+      {
+        "zh": "护士站触控终端的待办列表，护士向左滑动一行任务露出删除按钮，删除后下方条目平滑补位，方便交接班前清理已完成事项。",
+        "en": "On a nurse station touchscreen task list, swipe a row left to reveal delete and let later rows slide up after removal so shifts can tidy finished items."
+      },
+      {
+        "zh": "桌面端订阅阅读应用的收件箱，鼠标向左拖动一行订阅源露出删除按钮，打开一行时其他行自动收回，删除后列表平滑补位。",
+        "en": "In a desktop feed reader inbox, drag a subscription row left with the mouse to reveal delete, close other open rows automatically, and slide later rows up after deletion."
+      }
+    ],
+    "limit": {
+      "zh": "示例只删除本地列表项，不持久化数据。",
+      "en": "The demo removes local rows only and stores no data."
+    },
+    "param": "threshold",
+    "tip": {
+      "zh": "拖动确认阈值滑块，从最小值调到最大值，检查行内容停靠到操作区，删除按钮可点按，点按后该行收起并从列表移除。",
+      "en": "Move the Confirm threshold slider from minimum to maximum and check that the row rests open, the delete button becomes pressable, and pressing it collapses and removes the row."
+    },
+    "notes": [
+      {
+        "zh": "行高 height，操作区宽 84px 固定在右侧，内容最大位移 96px，阈值按 96px 的 threshold 百分比计算，回弹与吸附均在 snapMs 内完成。",
+        "en": "Set row height to height and fix an 84px action area on the right. Content travel caps at 96px, and threshold is a percentage of that 96px. Return and snap both take snapMs."
+      },
+      {
+        "zh": "消息列表需要快速滑动删除",
+        "en": "a message list needs fast swipe deletion"
+      },
+      {
+        "zh": "示例只删除本地列表项，不持久化数据。",
+        "en": "The demo removes local rows only and stores no data."
+      }
+    ],
+    "related": [
+      {
+        "slug": "cursor-trail",
+        "reason": {
+          "zh": "指针拖尾提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Pointer Trail offers another pacing and hands-on feedback pattern to compare next."
+        }
+      },
+      {
+        "slug": "flip-card-reveal",
+        "reason": {
+          "zh": "点击翻面卡片提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Flip Card Reveal offers another pacing and hands-on feedback pattern to compare next."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "tight",
+      "label": {
+        "zh": "紧凑",
+        "en": "Tight"
+      },
+      "params": {
+        "threshold": 40
+      }
+    },
+    {
+      "id": "loose",
+      "label": {
+        "zh": "舒展",
+        "en": "Loose"
+      },
+      "params": {
+        "threshold": 80
+      }
+    }
+  ],
+  "search": [
+    "左滑删除行",
+    "Swipe to Delete Row",
+    "swipe",
+    "delete"
+  ],
+  "seo": {
+    "zh": {
+      "title": "左滑删除行 动效演示与源码 | FeelCurve",
+      "description": "向左拖出删除按钮，超过阈值松手确认，未到阈值自动回弹。调节确认阈值和行高度，查看可交互演示、组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Swipe to Delete Row Demo and Source Code | FeelCurve",
+      "description": "Drag left to expose delete. Past the threshold it stays open. Before it, the row springs back. Adjust confirm threshold and row height, then inspect the live demo, source code, and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "行高 height，操作区宽 96px 固定在右侧，内容最大位移 96px，阈值按 96px 的 threshold 百分比计算，回弹与吸附均在 snapMs 内完成。",
+      "en": "Set row height to height and fix a 96px action area on the right. Content travel caps at 96px, and threshold is a percentage of that 96px. Return and snap both take snapMs."
+    },
+    "behavior": [
+      {
+        "zh": "未到阈值就松手，或拖动中按 Escape 与触发 pointercancel 时，行在 snapMs 内回到原位且不删除。",
+        "en": "Releasing early, Escape, or pointercancel returns the row within snapMs without deleting."
+      },
+      {
+        "zh": "每行提供可见的删除按钮，Tab 可聚焦，按 Enter 或空格删除，焦点移到下一行或列表末尾。",
+        "en": "Give each row a visible delete button reachable by Tab, delete with Enter or Space, and move focus to the next row or list end."
+      },
+      {
+        "zh": "根据上面的参数设置缓动时长与位移幅度。开启减少动态效果时跳过动画，直接显示结果。",
+        "en": "Use the parameters above for timing and travel. Skip motion for reduced motion and show the result immediately."
+      }
+    ],
+    "avoid": {
+      "zh": "示例不嵌套可横向滚动的父容器，也不在每次指针移动时触发重排动画。示例只删除本地列表项，不持久化数据。",
+      "en": "The demo avoids a horizontally scrollable parent and does not start a layout animation on every pointer move. The demo removes local rows only and stores no data."
+    }
+  }
+}

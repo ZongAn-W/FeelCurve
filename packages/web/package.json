@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "predev": "node scripts/build-demo-runtime.mjs",
-    "prebuild": "node scripts/build-demo-runtime.mjs && tsx scripts/generate-source-manifest.ts",
+    "prebuild": "node scripts/build-demo-runtime.mjs && node scripts/check-official-loaders.mjs && tsx scripts/generate-source-manifest.ts",
+    "runtime:add": "node scripts/build-demo-runtime.mjs --build",
     "catalog:export-packages": "tsx scripts/export-builtins.ts",
     "catalog:prepare-packages": "tsx scripts/prepare-builtin-packages.ts",
     "catalog:seed": "tsx scripts/seed-catalog.ts",
@@ -27,6 +28,7 @@
     "next": "^16.4.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "three": "^0.180.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -37,7 +39,9 @@
     "@types/node": "^22.10.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
+    "@types/three": "^0.180.0",
     "esbuild": "^0.28.2",
+    "postcss": "^8.5.35",
     "puppeteer-core": "^25.15.0",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.23.15",

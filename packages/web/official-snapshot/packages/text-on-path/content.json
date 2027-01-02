@@ -1,0 +1,322 @@
+{
+  "spec": {
+    "slug": "text-on-path",
+    "category": "text",
+    "name": {
+      "zh": "文字路径环绕",
+      "en": "Text on a Path"
+    },
+    "tagline": {
+      "zh": "文字沿圆周旋转，点按可暂停或继续",
+      "en": "Letters rotate around a circle until you tap to pause or resume"
+    },
+    "description": {
+      "zh": "适用于圆形印章和环形标题。用独立的 SVG 圆形路径排字，让整条路径匀速旋转。",
+      "en": "Use this for round seals and circular headings. Set type on a unique circular SVG path and rotate the group at a constant rate."
+    },
+    "tags": [
+      "path",
+      "svg",
+      "circle"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "radius",
+        "label": {
+          "zh": "文字半径",
+          "en": "Text radius"
+        },
+        "unit": "px",
+        "min": 40,
+        "max": 60,
+        "step": 4,
+        "default": 52
+      },
+      {
+        "kind": "number",
+        "key": "period",
+        "label": {
+          "zh": "单圈时长",
+          "en": "Cycle duration"
+        },
+        "unit": "ms",
+        "min": 1200,
+        "max": 12000,
+        "step": 200,
+        "default": 10000
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/TextOnPath.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/TextOnPath.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 TextOnPath，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。用独立的 SVG 圆形路径排字，让整条路径匀速旋转。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export TextOnPath with typed props.",
+            "Use state for interaction and refs for controls. Set type on a unique circular SVG path and rotate the group at a constant rate.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/TextOnPath.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。用独立的 SVG 圆形路径排字，让整条路径匀速旋转。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Set type on a unique circular SVG path and rotate the group at a constant rate.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "text-on-path.js",
+          "text-on-path.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 textOnPath(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。用独立的 SVG 圆形路径排字，让整条路径匀速旋转。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export textOnPath(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Set type on a unique circular SVG path and rotate the group at a constant rate.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/TextOnPath.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 TextOnPath。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。用独立的 SVG 圆形路径排字，让整条路径匀速旋转。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export TextOnPath. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Set type on a unique circular SVG path and rotate the group at a constant rate.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "文字沿圆周旋转，点按可暂停或继续",
+      "en": "Letters rotate around a circle until you tap to pause or resume"
+    },
+    "checklist": {
+      "zh": [
+        "文字沿圆周旋转，点按可暂停或继续。",
+        "多个实例的路径标识不冲突，暂停时角度保持不变。",
+        "文字半径取两端值（40px – 60px）时，控件都能完成操作。",
+        "每个周期用时 period 毫秒，暂停期间不累计时间。",
+        "用带可访问名称的按钮切换播放，离开视口暂停计时，卸载时取消动画帧。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Letters rotate around a circle until you tap to pause or resume.",
+        "Use unique path IDs across instances and hold the angle on pause.",
+        "The control works at both ends of the text radius range (40px – 60px).",
+        "Each cycle lasts period milliseconds. Exclude time spent paused.",
+        "Use a named playback button, pause the clock offscreen, and cancel the frame on unmount.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端精品咖啡或精酿啤酒品牌官网的圆形印章标，文字沿 SVG 圆周缓慢旋转，适合展示限定款名称或品牌口号。",
+        "en": "On a desktop coffee or craft beer brand site, slowly rotate a circular seal with the limited edition name or slogan set along an SVG path."
+      },
+      {
+        "zh": "移动端 H5 音乐节阵容页或艺术展入口的环形标题，沿圆形路径排布演出主题或展期，减少动态效果时保持静止。",
+        "en": "Use it for a circular heading at the entrance to a mobile H5 music festival or art exhibition, setting the theme or dates on a round path and keeping it still for reduced motion."
+      },
+      {
+        "zh": "桌面端音频播放器的黑胶唱片标签，专辑名沿圆周缓慢旋转，点按可暂停查看曲目信息。",
+        "en": "In a desktop audio player app, set the album title on a circular vinyl label path that turns slowly, with a click to pause for reading track details."
+      },
+      {
+        "zh": "平板端烘焙店的限定口味展示，圆形印章沿圆周排布限定款名称，点按暂停后顾客能读清口味。",
+        "en": "On a tablet at a bakery counter, rotate a round seal with the limited flavor name on a circular path and pause on tap while staff explain the item."
+      },
+      {
+        "zh": "嵌入在婚礼请柬网页里的圆形日期章，婚期沿圆周缓慢转动，宾客点按可暂停细看。",
+        "en": "On a wedding invitation page embedded in a couple's site, spin the date along a circular path as a seal and pause on tap so guests can read it."
+      }
+    ],
+    "limit": {
+      "zh": "多个实例的路径标识不冲突，暂停时角度保持不变。",
+      "en": "Use unique path IDs across instances and hold the angle on pause."
+    },
+    "param": "period",
+    "tip": {
+      "zh": "拉长周期，比较每一轮的移动速度。",
+      "en": "Lengthen the cycle to slow the motion."
+    },
+    "notes": [
+      {
+        "zh": "用独立的 SVG 圆形路径排字，让整条路径匀速旋转。",
+        "en": "Set type on a unique circular SVG path and rotate the group at a constant rate."
+      },
+      {
+        "zh": "离屏时暂停计时，回到视口后从当前进度继续。",
+        "en": "Pause the clock offscreen and resume at the same point on return."
+      }
+    ],
+    "related": [
+      {
+        "slug": "infinite-marquee",
+        "reason": {
+          "zh": "文字循环向左移动，点按暂停或继续。",
+          "en": "Text moves left in a loop, and a tap pauses or resumes it."
+        }
+      },
+      {
+        "slug": "staggered-text",
+        "reason": {
+          "zh": "开启文字波浪，让单元依次起伏。",
+          "en": "Enable the wave to move each unit in sequence."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "short",
+      "label": {
+        "zh": "快速",
+        "en": "Quick"
+      },
+      "params": {
+        "period": 1200
+      }
+    },
+    {
+      "id": "long",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "period": 12000
+      }
+    }
+  ],
+  "search": [
+    "圆形印章",
+    "Round seals",
+    "环形标题",
+    "Circular headings"
+  ],
+  "seo": {
+    "zh": {
+      "title": "文字路径环绕 动效演示与源码 | FeelCurve",
+      "description": "文字沿圆周旋转，点按可暂停或继续。调节文字半径和单圈时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Text on a Path Demo and Source Code | FeelCurve",
+      "description": "Letters rotate around a circle until you tap to pause or resume. Adjust text radius and cycle duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "用独立的 SVG 圆形路径排字，让整条路径匀速旋转。",
+      "en": "Set type on a unique circular SVG path and rotate the group at a constant rate."
+    },
+    "behavior": [
+      {
+        "zh": "每个周期用时 period 毫秒，暂停期间不累计时间。",
+        "en": "Each cycle lasts period milliseconds. Exclude time spent paused."
+      },
+      {
+        "zh": "用带可访问名称的按钮切换播放，离开视口暂停计时，卸载时取消动画帧。",
+        "en": "Use a named playback button, pause the clock offscreen, and cancel the frame on unmount."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "多个实例的路径标识不冲突，暂停时角度保持不变。",
+      "en": "Use unique path IDs across instances and hold the angle on pause."
+    }
+  }
+}

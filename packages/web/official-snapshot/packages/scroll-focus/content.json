@@ -1,0 +1,323 @@
+{
+  "spec": {
+    "slug": "scroll-focus",
+    "category": "scroll",
+    "name": {
+      "zh": "滚动景深模糊",
+      "en": "Scroll Focus"
+    },
+    "tagline": {
+      "zh": "滚动时中间的画面变清晰，远处的画面逐渐模糊",
+      "en": "Scroll to focus the center image while distant images blur"
+    },
+    "description": {
+      "zh": "适用于相片浏览和海报长廊。模糊半径与离中心的距离成正比，最多为 blur 像素。",
+      "en": "Use this for photo browsing and poster galleries. Increase blur with distance from center and cap it at blur pixels."
+    },
+    "tags": [
+      "scroll",
+      "focus",
+      "blur"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "blur",
+        "label": {
+          "zh": "模糊上限",
+          "en": "Maximum blur"
+        },
+        "unit": "px",
+        "min": 2,
+        "max": 12,
+        "step": 1,
+        "default": 6
+      },
+      {
+        "kind": "number",
+        "key": "distance",
+        "label": {
+          "zh": "滚动行程",
+          "en": "Scroll distance"
+        },
+        "unit": "px",
+        "min": 200,
+        "max": 1000,
+        "step": 50,
+        "default": 400
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/ScrollFocus.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/ScrollFocus.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 ScrollFocus，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。模糊半径与离中心的距离成正比，最多为 blur 像素。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export ScrollFocus with typed props.",
+            "Use state for interaction and refs for controls. Increase blur with distance from center and cap it at blur pixels.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/ScrollFocus.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。模糊半径与离中心的距离成正比，最多为 blur 像素。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Increase blur with distance from center and cap it at blur pixels.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "scroll-focus.js",
+          "scroll-focus.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 scrollFocus(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。模糊半径与离中心的距离成正比，最多为 blur 像素。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export scrollFocus(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Increase blur with distance from center and cap it at blur pixels.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/ScrollFocus.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 ScrollFocus。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。模糊半径与离中心的距离成正比，最多为 blur 像素。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export ScrollFocus. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Increase blur with distance from center and cap it at blur pixels.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "滚动时中间的画面变清晰，远处的画面逐渐模糊",
+      "en": "Scroll to focus the center image while distant images blur"
+    },
+    "checklist": {
+      "zh": [
+        "滚动时中间的画面变清晰，远处的画面逐渐模糊。",
+        "首尾两张图均能到达中心并完全清晰。",
+        "模糊上限取两端值（2px – 12px）时，控件都能完成操作。",
+        "用滚动距离除以 distance 得到进度，限制在 0 到 1 之间。",
+        "滚动区可用 Tab 聚焦，方向键能滚动，到达边界时允许页面继续滚动。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Scroll to focus the center image while distant images blur.",
+        "Bring both end images into sharp focus at the center.",
+        "The control works at both ends of the maximum blur range (2px – 12px).",
+        "Divide scroll distance by distance and clamp progress to the range from zero to one.",
+        "Give the scroll region a name and a tab stop. Allow arrow keys to scroll and let the page scroll at either boundary.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端摄影作品集或电影节海报档案的长廊，画面靠近视口中心时保持清晰，离中心越远模糊越强，帮助观众把注意力集中在当前作品。",
+        "en": "On a desktop photo portfolio or film festival poster archive, keep the centered work sharp and increase blur with distance up to the limit so attention stays on the current image."
+      },
+      {
+        "zh": "移动端 H5 美术馆线上展厅或旅行照片墙，手指滑过时当前海报最清晰，前后图片逐渐虚化，适合在窄屏里浏览连续影像。",
+        "en": "Use it for a mobile H5 museum gallery or travel photo wall, where the closest poster stays sharp and neighbors blur gradually as fingers scroll through the sequence."
+      },
+      {
+        "zh": "微信小程序花店的节日花束图鉴，顾客滑动时屏幕中央的花束保持清晰，前后花束逐渐虚化。",
+        "en": "In a florist's holiday bouquet catalog on WeChat mini program, the bouquet at the center stays sharp as customers scroll while the ones before and after blur gradually."
+      },
+      {
+        "zh": "平板端话剧院的演出剧照墙，观众滚动时最靠近中心的剧照清晰，两侧剧照随距离虚化。",
+        "en": "On a theater company's production photo wall viewed on a tablet, the photo closest to center stays sharp as audiences scroll while those farther away blur with distance."
+      },
+      {
+        "zh": "服装门店触屏的当季系列墙，顾客上下滑动时中央模特照清晰，两侧逐渐虚化，注意力落在当前款式。",
+        "en": "On a clothing store touchscreen's seasonal series wall, the centered model photo stays sharp as customers scroll while side images blur to keep attention on the current style."
+      }
+    ],
+    "limit": {
+      "zh": "首尾两张图均能到达中心并完全清晰。",
+      "en": "Bring both end images into sharp focus at the center."
+    },
+    "param": "distance",
+    "tip": {
+      "zh": "缩短滚动行程，相同的滚动距离就能推进更多内容。",
+      "en": "Shorten the range to cover more of the scene with each scroll."
+    },
+    "notes": [
+      {
+        "zh": "模糊半径与离中心的距离成正比，最多为 blur 像素。",
+        "en": "Increase blur with distance from center and cap it at blur pixels."
+      },
+      {
+        "zh": "使用单独的可聚焦滚动区，保留滚轮和方向键操作。",
+        "en": "Use a focusable region with native wheel and arrow key scrolling."
+      }
+    ],
+    "related": [
+      {
+        "slug": "scroll-story",
+        "reason": {
+          "zh": "滚动到下一段时，配图和章节名称同步更换。",
+          "en": "Scroll to change the landscape and chapter title together."
+        }
+      },
+      {
+        "slug": "hover-zoom",
+        "reason": {
+          "zh": "移入图片放大整幅画面，焦点跟随指针。",
+          "en": "Hover to enlarge the full picture around the pointer."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "short",
+      "label": {
+        "zh": "短程",
+        "en": "Short"
+      },
+      "params": {
+        "distance": 200
+      }
+    },
+    {
+      "id": "long",
+      "label": {
+        "zh": "长程",
+        "en": "Long"
+      },
+      "params": {
+        "distance": 800
+      }
+    }
+  ],
+  "search": [
+    "相片浏览",
+    "Photo browsing",
+    "海报长廊",
+    "Poster galleries",
+    "滚动"
+  ],
+  "seo": {
+    "zh": {
+      "title": "滚动景深模糊 动效演示与源码 | FeelCurve",
+      "description": "滚动时中间的画面变清晰，远处的画面逐渐模糊。调节模糊上限和滚动行程，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Scroll Focus Demo and Source Code | FeelCurve",
+      "description": "Scroll to focus the center image while distant images blur. Adjust maximum blur and scroll distance, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "模糊半径与离中心的距离成正比，最多为 blur 像素。",
+      "en": "Increase blur with distance from center and cap it at blur pixels."
+    },
+    "behavior": [
+      {
+        "zh": "用滚动距离除以 distance 得到进度，限制在 0 到 1 之间。",
+        "en": "Divide scroll distance by distance and clamp progress to the range from zero to one."
+      },
+      {
+        "zh": "滚动区可用 Tab 聚焦，方向键能滚动，到达边界时允许页面继续滚动。",
+        "en": "Give the scroll region a name and a tab stop. Allow arrow keys to scroll and let the page scroll at either boundary."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "首尾两张图均能到达中心并完全清晰。",
+      "en": "Bring both end images into sharp focus at the center."
+    }
+  }
+}

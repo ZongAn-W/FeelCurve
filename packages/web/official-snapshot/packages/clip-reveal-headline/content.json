@@ -1,0 +1,340 @@
+{
+  "spec": {
+    "slug": "clip-reveal-headline",
+    "status": "live",
+    "category": "text",
+    "name": {
+      "zh": "拖动分割标题",
+      "en": "Drag Clip Headline"
+    },
+    "tagline": {
+      "zh": "在标题上左右拖动，分割线两侧显示不同配色的同一句话",
+      "en": "Drag across the headline to compare two color treatments of the same phrase on either side of a divider"
+    },
+    "stageHint": {
+      "zh": "按住手柄或标题区域左右拖动",
+      "en": "Drag the handle or headline left and right"
+    },
+    "description": {
+      "zh": "用于对比主题或双面品牌词。标题底层为深色，另一层为强调色并按分割位置裁切，拖动时分割线与文字边缘同步，布局尺寸保持不变。",
+      "en": "For theme comparisons and two-tone brand words. A dark base sits under an accent layer clipped at the divider. Dragging moves the divider and clip together without changing layout size."
+    },
+    "tags": [
+      "text",
+      "clip",
+      "reveal",
+      "drag"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "split",
+        "label": {
+          "zh": "初始分割",
+          "en": "Initial split"
+        },
+        "unit": "%",
+        "min": 30,
+        "max": 70,
+        "step": 5,
+        "default": 50
+      },
+      {
+        "kind": "number",
+        "key": "lineWidth",
+        "label": {
+          "zh": "分割线宽",
+          "en": "Divider width"
+        },
+        "unit": "px",
+        "min": 1,
+        "max": 4,
+        "step": 1,
+        "default": 2
+      },
+      {
+        "kind": "number",
+        "key": "handleSize",
+        "label": {
+          "zh": "手柄尺寸",
+          "en": "Handle size"
+        },
+        "unit": "px",
+        "min": 18,
+        "max": 32,
+        "step": 2,
+        "default": 24
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/ClipRevealHeadline.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 ClipRevealHeadline，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。标题区域可聚焦，左右方向键每次移动 5%，Home 回初始位置，aria-valuenow 表示分割百分比。拖动中按 Escape 或触发 pointercancel 时分割线回到初始 split 位置，不影响点击选择。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export ClipRevealHeadline with typed props.",
+            "Use state for interaction and refs for controls. Focus the headline, move by 5% with arrow keys, reset with Home, and expose the split percentage through aria-valuenow. Escape or pointercancel during a drag returns the divider to split without blocking text selection.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/ClipRevealHeadline.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。标题区域可聚焦，左右方向键每次移动 5%，Home 回初始位置，aria-valuenow 表示分割百分比。拖动中按 Escape 或触发 pointercancel 时分割线回到初始 split 位置，不影响点击选择。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Focus the headline, move by 5% with arrow keys, reset with Home, and expose the split percentage through aria-valuenow. Escape or pointercancel during a drag returns the divider to split without blocking text selection.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "clip-reveal-headline.js",
+          "clip-reveal-headline.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 clipRevealHeadline(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。标题区域可聚焦，左右方向键每次移动 5%，Home 回初始位置，aria-valuenow 表示分割百分比。拖动中按 Escape 或触发 pointercancel 时分割线回到初始 split 位置，不影响点击选择。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export clipRevealHeadline(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Focus the headline, move by 5% with arrow keys, reset with Home, and expose the split percentage through aria-valuenow. Escape or pointercancel during a drag returns the divider to split without blocking text selection.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/ClipRevealHeadline.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 ClipRevealHeadline。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。标题区域可聚焦，左右方向键每次移动 5%，Home 回初始位置，aria-valuenow 表示分割百分比。拖动中按 Escape 或触发 pointercancel 时分割线回到初始 split 位置，不影响点击选择。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export ClipRevealHeadline. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Focus the headline, move by 5% with arrow keys, reset with Home, and expose the split percentage through aria-valuenow. Escape or pointercancel during a drag returns the divider to split without blocking text selection.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/ClipRevealHeadline.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "按住手柄或标题区域左右拖动，分割线跟手移动，右侧强调层随分割线展开或收缩，两侧文字始终对齐。",
+        "拖动中按 Escape 或触发 pointercancel 时分割线回到初始 split 位置，不影响点击选择。",
+        "标题区域可聚焦，左右方向键每次移动 5%，Home 回初始位置，aria-valuenow 表示分割百分比。",
+        "把 split 设为 70%、handleSize 设为 32px 时手柄不被舞台裁切，两层文字在窄舞台都不换行，减少动态效果时直接跳到新位置。",
+        "按住手柄或标题区域左右拖动后快速重复操作，以最后一次输入为准，画面不叠加残影，焦点保持可见。",
+        "开启 prefers-reduced-motion 后跳过多余动画，分割线跟手移动，右侧强调层随分割线展开或收缩，两侧文字始终对齐。",
+        "切换浅色与深色主题并缩到窄屏，主体完整可见，文字按当前语言显示。"
+      ],
+      "en": [
+        "Drag the handle or headline left and right: the divider tracks the pointer, the accent layer widens or narrows with it, and both text layers stay aligned.",
+        "Escape or pointercancel during a drag returns the divider to split without blocking text selection.",
+        "Focus the headline, move by 5% with arrow keys, reset with Home, and expose the split percentage through aria-valuenow.",
+        "At 70% split and a 32px handle, the handle stays fully visible, both layers keep one line in the compact stage, and reduced motion jumps directly.",
+        "Repeat the action quickly after drag the handle or headline left and right. The latest input wins, no artifacts stack up, and focus stays visible.",
+        "With prefers-reduced-motion, skip extra animation and the divider tracks the pointer, the accent layer widens or narrows with it, and both text layers stay aligned.",
+        "The subject stays visible in light and dark themes on a narrow screen, with text in the active language."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端设计系统官网的标题配色对比区，拖动分割线同时比较同一句标题在两套主题色下的呈现，适合展示双色品牌规范。",
+        "en": "On a desktop design system site, drag the divider to compare the same headline in two theme palettes and demonstrate a two-tone brand system."
+      },
+      {
+        "zh": "移动端 H5 品牌活动页的双色品牌词，手指横向拖动揭示另一层强调色，分割线和文字裁切边缘保持同步。",
+        "en": "Use it for a two-tone brand word on a mobile H5 campaign, where a horizontal finger drag reveals the accent layer while the divider and text clip stay aligned."
+      },
+      {
+        "zh": "平板端涂料门店的配色台，顾客横向拖动分割线，对比同一句标语在两套主题色下的效果，文字和分割边缘保持同步。",
+        "en": "On a tablet color station in a paint store, drag the divider across a slogan to compare two theme colors for the same line and keep the layout size unchanged."
+      },
+      {
+        "zh": "桌面端设计评审应用的标题对比区，用鼠标拖动分割线比较深色底层和强调色版本，文字尺寸和布局不跟着变化。",
+        "en": "In a desktop design review app, drag the divider across the headline to compare a dark base with an accent version while the frame around the text holds its size."
+      },
+      {
+        "zh": "展厅触摸屏的双色品牌口号，手指在标题上横向拖动揭示强调色一层，分割线与裁切边缘一起移动。",
+        "en": "On an exhibition touchscreen panel, let visitors drag horizontally across a two-tone brand line to reveal the accent layer as the divider tracks their finger."
+      }
+    ],
+    "limit": {
+      "zh": "示例只演示同一句文案的两种颜色，不切换图片。",
+      "en": "The demo compares two color versions of one phrase and switches no images."
+    },
+    "param": "split",
+    "tip": {
+      "zh": "拖动初始分割滑块，从最小值调到最大值，检查分割线跟手移动，右侧强调层随分割线展开或收缩，两侧文字始终对齐。",
+      "en": "Move the Initial split slider from minimum to maximum and check that the divider tracks the pointer, the accent layer widens or narrows with it, and both text layers stay aligned."
+    },
+    "notes": [
+      {
+        "zh": "标题居中占舞台宽，字号约 36px，分割线贯穿标题高度，初始位置在宽度的 split 处，手柄宽高为 handleSize 像素并以分割线为中心。",
+        "en": "Center a roughly 36px headline across the stage. A divider spans the headline height, starts at split percent, and carries a centered handle of handleSize pixels."
+      },
+      {
+        "zh": "设计系统页需要对比两套标题配色",
+        "en": "a design system page should compare two headline palettes"
+      },
+      {
+        "zh": "示例只演示同一句文案的两种颜色，不切换图片。",
+        "en": "The demo compares two color versions of one phrase and switches no images."
+      }
+    ],
+    "related": [
+      {
+        "slug": "cursor-invert-text",
+        "reason": {
+          "zh": "指针反色文字提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Cursor Invert Text offers another pacing and hands-on feedback pattern to compare next."
+        }
+      },
+      {
+        "slug": "moving-underline-links",
+        "reason": {
+          "zh": "滑动下划线链接提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Moving Underline Links offers another pacing and hands-on feedback pattern to compare next."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "tight",
+      "label": {
+        "zh": "紧凑",
+        "en": "Tight"
+      },
+      "params": {
+        "split": 30
+      }
+    },
+    {
+      "id": "loose",
+      "label": {
+        "zh": "舒展",
+        "en": "Loose"
+      },
+      "params": {
+        "split": 70
+      }
+    }
+  ],
+  "search": [
+    "拖动分割标题",
+    "Drag Clip Headline",
+    "text",
+    "clip"
+  ],
+  "seo": {
+    "zh": {
+      "title": "拖动分割标题 动效演示与源码 | FeelCurve",
+      "description": "在标题上左右拖动，分割线两侧显示不同配色的同一句话。调节初始分割和分割线宽，查看可交互演示、组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Drag Clip Headline Demo and Source Code | FeelCurve",
+      "description": "Drag across the headline to compare two color treatments of the same phrase on either side of a divider. Adjust initial split and divider width, then inspect the live demo, source code, and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "标题居中占舞台宽，字号约 36px，分割线贯穿标题高度，初始位置在宽度的 split 处，手柄宽高为 handleSize 像素并以分割线为中心。",
+      "en": "Center a roughly 36px headline across the stage. A divider spans the headline height, starts at split percent, and carries a centered handle of handleSize pixels."
+    },
+    "behavior": [
+      {
+        "zh": "拖动中按 Escape 或触发 pointercancel 时分割线回到初始 split 位置，不影响点击选择。",
+        "en": "Escape or pointercancel during a drag returns the divider to split without blocking text selection."
+      },
+      {
+        "zh": "标题区域可聚焦，左右方向键每次移动 5%，Home 回初始位置，aria-valuenow 表示分割百分比。",
+        "en": "Focus the headline, move by 5% with arrow keys, reset with Home, and expose the split percentage through aria-valuenow."
+      },
+      {
+        "zh": "根据上面的参数设置缓动时长与位移幅度。开启减少动态效果时跳过动画，直接显示结果。",
+        "en": "Use the parameters above for timing and travel. Skip motion for reduced motion and show the result immediately."
+      }
+    ],
+    "avoid": {
+      "zh": "示例采用两层相同文字的绝对定位，装饰副本标记 aria-hidden，读屏只读一层。示例只演示同一句文案的两种颜色，不切换图片。",
+      "en": "The demo stacks two identical text layers, hides the decorative copy with aria-hidden, and lets screen readers read one layer. The demo compares two color versions of one phrase and switches no images."
+    }
+  }
+}

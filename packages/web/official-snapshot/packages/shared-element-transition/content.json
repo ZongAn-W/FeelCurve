@@ -1,0 +1,324 @@
+{
+  "spec": {
+    "slug": "shared-element-transition",
+    "category": "layout",
+    "name": {
+      "zh": "共享元素切换",
+      "en": "Shared Element Transition"
+    },
+    "tagline": {
+      "zh": "点按缩略图，同一张图移动并放大为封面",
+      "en": "Tap a thumbnail to move and enlarge it into the cover"
+    },
+    "description": {
+      "zh": "适用于列表详情和封面预览。复用一个图像节点，在左侧方形缩略图与铺满容器的封面之间插值。",
+      "en": "Use this for list details and cover previews. Interpolate one image between a square on the left and a full cover."
+    },
+    "tags": [
+      "thumbnail",
+      "transition",
+      "photo"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "size",
+        "label": {
+          "zh": "缩略图宽度",
+          "en": "Thumbnail width"
+        },
+        "unit": "px",
+        "min": 44,
+        "max": 84,
+        "step": 4,
+        "default": 60
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 320
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/SharedElementTransition.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/SharedElementTransition.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 SharedElementTransition，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。从列表打开任意一项，让该行的同一个方形缩略图节点移动并展开为封面。其余行淡出并停用。再次点按或按 Escape 收起，焦点回到原行。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export SharedElementTransition with typed props.",
+            "Use state for interaction and refs for controls. Open any row by moving its own square thumbnail into the cover position. Fade and disable the other rows. Press again or use Escape to collapse the same element back to its row and restore focus.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/SharedElementTransition.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。从列表打开任意一项，让该行的同一个方形缩略图节点移动并展开为封面。其余行淡出并停用。再次点按或按 Escape 收起，焦点回到原行。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Open any row by moving its own square thumbnail into the cover position. Fade and disable the other rows. Press again or use Escape to collapse the same element back to its row and restore focus.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "shared-element-transition.js",
+          "shared-element-transition.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 sharedElementTransition(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。从列表打开任意一项，让该行的同一个方形缩略图节点移动并展开为封面。其余行淡出并停用。再次点按或按 Escape 收起，焦点回到原行。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export sharedElementTransition(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Open any row by moving its own square thumbnail into the cover position. Fade and disable the other rows. Press again or use Escape to collapse the same element back to its row and restore focus.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/SharedElementTransition.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 SharedElementTransition。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。从列表打开任意一项，让该行的同一个方形缩略图节点移动并展开为封面。其余行淡出并停用。再次点按或按 Escape 收起，焦点回到原行。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export SharedElementTransition. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Open any row by moving its own square thumbnail into the cover position. Fade and disable the other rows. Press again or use Escape to collapse the same element back to its row and restore focus.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "点按缩略图，同一张图移动并放大为封面",
+      "en": "Tap a thumbnail to move and enlarge it into the cover"
+    },
+    "checklist": {
+      "zh": [
+        "点按缩略图，同一张图移动并放大为封面。",
+        "收起后缩略图回到原位，不出现第二张图片。",
+        "缩略图宽度取两端值（44px – 84px）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Tap a thumbnail to move and enlarge it into the cover.",
+        "Return the thumbnail to its slot without a duplicate image.",
+        "The control works at both ends of the thumbnail width range (44px – 84px).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端电商商品列表或媒体文章页，点击左侧方形缩略图进入详情时，复用同一张图平滑扩展为铺满容器的封面，让用户知道打开的是哪一件商品或哪一篇文章。",
+        "en": "On a desktop shop listing or media article page, reuse the same image node from the square thumbnail to a full-width detail cover so users can see which product or story opened."
+      },
+      {
+        "zh": "移动端 H5 作品集或相册的缩略图列表，点按小图后图片直接过渡到满幅项目封面，减少详情页跳转的割裂感，适合浏览摄影与设计作品。",
+        "en": "Use it for thumbnails in a mobile H5 portfolio or album, transitioning the tapped image into a full-width project cover to make detail navigation feel continuous."
+      },
+      {
+        "zh": "平板端家居商城的商品列表，顾客点按方形商品缩略图后同一张图平滑放大为详情页封面，清楚知道打开的是哪件家具。",
+        "en": "On a tablet furniture shop listing, customers tap a square product thumbnail and the same image grows into the detail cover so they can tell which piece opened."
+      },
+      {
+        "zh": "小程序民宿预订的房源相册，用户点按小图后图片直接过渡为满幅封面，进入详情时不会突然换成另一张图。",
+        "en": "In a mini program homestay booking album, tapping a small photo transitions that same image into a full-width cover so the detail view never swaps to a different shot."
+      },
+      {
+        "zh": "嵌入式页面里的活动相册组件，访客点按缩略图让其过渡为满幅项目封面，适合嵌在品牌文章里的作品回顾。",
+        "en": "In an embedded event gallery widget, visitors tap a thumbnail that transitions into a full-width project cover for a portfolio recap embedded in a brand article."
+      }
+    ],
+    "limit": {
+      "zh": "收起后缩略图回到原位，不出现第二张图片。",
+      "en": "Return the thumbnail to its slot without a duplicate image."
+    },
+    "param": "duration",
+    "tip": {
+      "zh": "调短时长，连续操作两次，观察过渡能否在下一次操作前结束。",
+      "en": "Shorten the duration and try two quick presses to see whether the transition finishes between them."
+    },
+    "notes": [
+      {
+        "zh": "从列表打开任意一项，让该行的同一个方形缩略图节点移动并展开为封面。其余行淡出并停用。再次点按或按 Escape 收起，焦点回到原行。",
+        "en": "Open any row by moving its own square thumbnail into the cover position. Fade and disable the other rows. Press again or use Escape to collapse the same element back to its row and restore focus."
+      },
+      {
+        "zh": "把操作绑定在原生按钮上，保留焦点环和空格键操作。",
+        "en": "Use native buttons and preserve focus rings and Space activation."
+      }
+    ],
+    "related": [
+      {
+        "slug": "expandable-bento-grid",
+        "reason": {
+          "zh": "点按区块放大所在行列，再点一次还原。",
+          "en": "Tap a tile to enlarge its row and column, then tap again to reset."
+        }
+      },
+      {
+        "slug": "hover-zoom",
+        "reason": {
+          "zh": "移入图片放大整幅画面，焦点跟随指针。",
+          "en": "Hover to enlarge the full picture around the pointer."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "short",
+      "label": {
+        "zh": "快速",
+        "en": "Quick"
+      },
+      "params": {
+        "duration": 160
+      }
+    },
+    {
+      "id": "long",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 960
+      }
+    }
+  ],
+  "search": [
+    "影像与调色",
+    "Image-editing tools",
+    "列表详情",
+    "List details",
+    "封面预览",
+    "Cover previews"
+  ],
+  "seo": {
+    "zh": {
+      "title": "共享元素切换 动效演示与源码 | FeelCurve",
+      "description": "点按缩略图，同一张图移动并放大为封面。调节缩略图宽度和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Shared Element Transition Demo and Source Code | FeelCurve",
+      "description": "Tap a thumbnail to move and enlarge it into the cover. Adjust thumbnail width and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "从列表打开任意一项，让该行的同一个方形缩略图节点移动并展开为封面。其余行淡出并停用。再次点按或按 Escape 收起，焦点回到原行。",
+      "en": "Open any row by moving its own square thumbnail into the cover position. Fade and disable the other rows. Press again or use Escape to collapse the same element back to its row and restore focus."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "en": "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "收起后缩略图回到原位，不出现第二张图片。",
+      "en": "Return the thumbnail to its slot without a duplicate image."
+    }
+  }
+}

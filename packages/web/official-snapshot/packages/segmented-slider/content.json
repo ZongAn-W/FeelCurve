@@ -1,0 +1,340 @@
+{
+  "spec": {
+    "slug": "segmented-slider",
+    "status": "live",
+    "category": "pointer",
+    "name": {
+      "zh": "分段滑块",
+      "en": "Segmented Slider"
+    },
+    "tagline": {
+      "zh": "拖动滑块后松手会自动吸附到最近的分段中心",
+      "en": "Drag the knob and release to snap it to the nearest segment center"
+    },
+    "stageHint": {
+      "zh": "按住滑块拖向相邻分段并松手",
+      "en": "Drag the knob toward a neighbor and release"
+    },
+    "description": {
+      "zh": "适合三到五个档位的模式选择。滑块在拖动时跟随指针，松手后选择最近分段并吸附，当前档位文字同步更新。",
+      "en": "For mode pickers with three to five stops. The knob follows the pointer, and release selects and snaps to the nearest stop while the current label updates."
+    },
+    "tags": [
+      "segmented",
+      "slider",
+      "thumb",
+      "drag"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "吸附时长",
+          "en": "Snap duration"
+        },
+        "unit": "ms",
+        "min": 160,
+        "max": 480,
+        "step": 20,
+        "default": 260
+      },
+      {
+        "kind": "number",
+        "key": "segments",
+        "label": {
+          "zh": "分段数量",
+          "en": "Segment count"
+        },
+        "unit": "",
+        "min": 3,
+        "max": 5,
+        "step": 1,
+        "default": 4
+      },
+      {
+        "kind": "number",
+        "key": "height",
+        "label": {
+          "zh": "滑块高度",
+          "en": "Knob height"
+        },
+        "unit": "px",
+        "min": 28,
+        "max": 40,
+        "step": 2,
+        "default": 34
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/SegmentedSlider.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 SegmentedSlider，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。聚焦滑块后用左右方向键切换分段，Home 与 End 到首尾，aria-valuenow 同步档位。未移动就松手，或触发 pointercancel 与 Escape 时，滑块回到原分段中心且档位不变。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export SegmentedSlider with typed props.",
+            "Use state for interaction and refs for controls. Focus the knob, switch with arrow keys and Home or End, and keep aria-valuenow in sync. Releasing without moving, pointercancel, or Escape returns the knob to its original center and keeps the level.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/SegmentedSlider.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。聚焦滑块后用左右方向键切换分段，Home 与 End 到首尾，aria-valuenow 同步档位。未移动就松手，或触发 pointercancel 与 Escape 时，滑块回到原分段中心且档位不变。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Focus the knob, switch with arrow keys and Home or End, and keep aria-valuenow in sync. Releasing without moving, pointercancel, or Escape returns the knob to its original center and keeps the level.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "segmented-slider.js",
+          "segmented-slider.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 segmentedSlider(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。聚焦滑块后用左右方向键切换分段，Home 与 End 到首尾，aria-valuenow 同步档位。未移动就松手，或触发 pointercancel 与 Escape 时，滑块回到原分段中心且档位不变。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export segmentedSlider(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Focus the knob, switch with arrow keys and Home or End, and keep aria-valuenow in sync. Releasing without moving, pointercancel, or Escape returns the knob to its original center and keeps the level.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/SegmentedSlider.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 SegmentedSlider。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。聚焦滑块后用左右方向键切换分段，Home 与 End 到首尾，aria-valuenow 同步档位。未移动就松手，或触发 pointercancel 与 Escape 时，滑块回到原分段中心且档位不变。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export SegmentedSlider. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Focus the knob, switch with arrow keys and Home or End, and keep aria-valuenow in sync. Releasing without moving, pointercancel, or Escape returns the knob to its original center and keeps the level.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/SegmentedSlider.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "按住滑块拖向相邻分段并松手，松手后滑块在 duration 内吸附到最近的分段中心，上方文字同步显示该档位。",
+        "未移动就松手，或触发 pointercancel 与 Escape 时，滑块回到原分段中心且档位不变。",
+        "聚焦滑块后用左右方向键切换分段，Home 与 End 到首尾，aria-valuenow 同步档位。",
+        "segments 设为 5、height 设为 40px 时滑块在窄舞台内不溢出，拖到另一端松手只落在最后一段。",
+        "按住滑块拖向相邻分段并松手后快速重复操作，以最后一次输入为准，画面不叠加残影，焦点保持可见。",
+        "开启 prefers-reduced-motion 后跳过多余动画，松手后滑块在 duration 内吸附到最近的分段中心，上方文字同步显示该档位。",
+        "切换浅色与深色主题并缩到窄屏，主体完整可见，文字按当前语言显示。"
+      ],
+      "en": [
+        "Drag the knob toward a neighbor and release: within duration the knob snaps to the closest segment center and the label above shows that level.",
+        "Releasing without moving, pointercancel, or Escape returns the knob to its original center and keeps the level.",
+        "Focus the knob, switch with arrow keys and Home or End, and keep aria-valuenow in sync.",
+        "At five segments and 40px height, the knob never overflows the compact stage, and dragging to the far end lands on the last segment.",
+        "Repeat the action quickly after drag the knob toward a neighbor and release. The latest input wins, no artifacts stack up, and focus stays visible.",
+        "With prefers-reduced-motion, skip extra animation and within duration the knob snaps to the closest segment center and the label above shows that level.",
+        "The subject stays visible in light and dark themes on a narrow screen, with text in the active language."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "移动端视频 App 或 H5 播放器的画质档位选择，用户在标清、高清、超清之间拖动，松手吸附到最近一档，当前清晰度文字同步更新。",
+        "en": "In a mobile video app or H5 player, let viewers drag between SD, HD, and Ultra HD quality steps; release snaps to the nearest level and updates the label."
+      },
+      {
+        "zh": "桌面端电商结账页的配送速度选择，或在线设计工具导出图片的分辨率选择，档位数量控制在三到五个，鼠标拖动和键盘都能完成。",
+        "en": "Use it on a desktop checkout for delivery speed or an online design tool for export resolution, keeping three to five stops that work with mouse drag and keyboard input."
+      },
+      {
+        "zh": "平板端智能家居应用的扫地机器人控制页，用户在静音、标准、强力三档吸力之间拖动，松手吸附到最近一档，当前档位文字同步更新。",
+        "en": "In a tablet smart home app for a robot vacuum, drag between Quiet, Standard, and Boost suction levels, and release snaps to the nearest stop while the label updates."
+      },
+      {
+        "zh": "桌面端 3D 打印切片应用的填充密度选择，鼠标在稀疏、适中、致密之间拖动滑块，松手吸附并更新当前档位，键盘同样可以操作。",
+        "en": "In a desktop 3D printing slicer, drag the infill density knob between sparse, medium, and dense stops, and release snaps to a stop while keyboard input works too."
+      },
+      {
+        "zh": "自助洗车机触控屏的清洗模式选择，车主在快洗、标准和精洗之间拖动滑块，松手吸附到对应档位并显示当前模式。",
+        "en": "On a self-service car wash kiosk touchscreen, drivers drag between Quick, Standard, and Deluxe wash modes, and release snaps to the selected stop with the label updated."
+      }
+    ],
+    "limit": {
+      "zh": "示例只改变本地档位，不绑定真实设置项。",
+      "en": "The demo changes a local level and writes no real setting."
+    },
+    "param": "duration",
+    "tip": {
+      "zh": "拖动吸附时长滑块，从最小值调到最大值，检查松手后滑块在 duration 内吸附到最近的分段中心，上方文字同步显示该档位。",
+      "en": "Move the Snap duration slider from minimum to maximum and check that within duration the knob snaps to the closest segment center and the label above shows that level."
+    },
+    "notes": [
+      {
+        "zh": "轨道占满舞台宽度，等高为 height 的圆角滑块，轨道等分为 segments 段，滑块宽为单段宽度减 4px，松手后中心吸附到最近分段中心。",
+        "en": "Span the stage with a track whose rounded knob is height tall. Divide it into segments equal slots, make the knob 4px narrower than a slot, and snap its center to the nearest slot center on release."
+      },
+      {
+        "zh": "画质设置需要在几个档位间选择",
+        "en": "a quality setting should choose among a few levels"
+      },
+      {
+        "zh": "示例只改变本地档位，不绑定真实设置项。",
+        "en": "The demo changes a local level and writes no real setting."
+      }
+    ],
+    "related": [
+      {
+        "slug": "draw-checkbox",
+        "reason": {
+          "zh": "描边勾选复选框提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Drawn Checkbox offers another pacing and hands-on feedback pattern to compare next."
+        }
+      },
+      {
+        "slug": "radial-progress",
+        "reason": {
+          "zh": "环形进度提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Radial Progress offers another pacing and hands-on feedback pattern to compare next."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "tight",
+      "label": {
+        "zh": "紧凑",
+        "en": "Tight"
+      },
+      "params": {
+        "duration": 160
+      }
+    },
+    {
+      "id": "loose",
+      "label": {
+        "zh": "舒展",
+        "en": "Loose"
+      },
+      "params": {
+        "duration": 480
+      }
+    }
+  ],
+  "search": [
+    "分段滑块",
+    "Segmented Slider",
+    "segmented",
+    "slider"
+  ],
+  "seo": {
+    "zh": {
+      "title": "分段滑块 动效演示与源码 | FeelCurve",
+      "description": "拖动滑块后松手会自动吸附到最近的分段中心。调节吸附时长和分段数量，查看可交互演示、组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Segmented Slider Demo and Source Code | FeelCurve",
+      "description": "Drag the knob and release to snap it to the nearest segment center. Adjust snap duration and segment count, then inspect the live demo, source code, and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "轨道占满舞台宽度，等高为 height 的圆角滑块，轨道等分为 segments 段，滑块宽为单段宽度减 4px，松手后中心吸附到最近分段中心。",
+      "en": "Span the stage with a track whose rounded knob is height tall. Divide it into segments equal slots, make the knob 4px narrower than a slot, and snap its center to the nearest slot center on release."
+    },
+    "behavior": [
+      {
+        "zh": "未移动就松手，或触发 pointercancel 与 Escape 时，滑块回到原分段中心且档位不变。",
+        "en": "Releasing without moving, pointercancel, or Escape returns the knob to its original center and keeps the level."
+      },
+      {
+        "zh": "聚焦滑块后用左右方向键切换分段，Home 与 End 到首尾，aria-valuenow 同步档位。",
+        "en": "Focus the knob, switch with arrow keys and Home or End, and keep aria-valuenow in sync."
+      },
+      {
+        "zh": "根据上面的参数设置缓动时长与位移幅度。开启减少动态效果时跳过动画，直接显示结果。",
+        "en": "Use the parameters above for timing and travel. Skip motion for reduced motion and show the result immediately."
+      }
+    ],
+    "avoid": {
+      "zh": "示例不使用滚动容器，也不允许滑块移到轨道外。示例只改变本地档位，不绑定真实设置项。",
+      "en": "The demo uses no scroll container and keeps the knob inside the track. The demo changes a local level and writes no real setting."
+    }
+  }
+}

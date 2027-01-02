@@ -1,0 +1,10 @@
+{
+  "formatVersion": 2,
+  "slug": "number-stepper",
+  "version": "1.0.0",
+  "runtime": "react",
+  "entry": "Demo.tsx",
+  "source": "src/components/effects/NumberStepper.tsx",
+  "content": "content.json",
+  "imports": {}
+}

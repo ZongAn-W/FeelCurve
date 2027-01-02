@@ -1,0 +1,367 @@
+{
+  "spec": {
+    "slug": "password-visibility",
+    "category": "pointer",
+    "name": {
+      "zh": "密码显示切换",
+      "en": "Password Visibility Toggle"
+    },
+    "tagline": {
+      "zh": "点眼睛逐字查看示例密码，到时自动隐藏",
+      "en": "Tap the eye to reveal the sample one character at a time before it hides automatically"
+    },
+    "description": {
+      "zh": "登录表单里，圆点依次变成示例字符。按 Escape、移开焦点或等倒计时结束即可遮住。",
+      "en": "Reveal a sample password one character at a time. Escape, focus loss, or the timer masks it again."
+    },
+    "tags": [
+      "toggle",
+      "visibility",
+      "input"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "angle",
+        "label": {
+          "zh": "图标转角",
+          "en": "Icon rotation"
+        },
+        "unit": "°",
+        "min": 15,
+        "max": 90,
+        "step": 5,
+        "default": 45
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 320
+      },
+      {
+        "kind": "number",
+        "key": "stagger",
+        "label": {
+          "zh": "逐字间隔",
+          "en": "Character delay"
+        },
+        "unit": "ms",
+        "min": 0,
+        "max": 80,
+        "step": 5,
+        "default": 30
+      },
+      {
+        "kind": "number",
+        "key": "rise",
+        "label": {
+          "zh": "揭示位移",
+          "en": "Reveal travel"
+        },
+        "unit": "px",
+        "min": 0,
+        "max": 16,
+        "step": 2,
+        "default": 8
+      },
+      {
+        "kind": "number",
+        "key": "timeout",
+        "label": {
+          "zh": "自动隐藏",
+          "en": "Auto-hide delay"
+        },
+        "unit": "s",
+        "min": 2,
+        "max": 12,
+        "step": 1,
+        "default": 6
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/PasswordVisibility.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/PasswordVisibility.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 PasswordVisibility，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。仅用 Lake4826 作示例。斜线旋转 angle 度，字符按 stagger 间隔升起 rise 像素，timeout 秒后反向遮住。失焦或按 Escape 重新隐藏，隐藏时读屏只读状态。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export PasswordVisibility with typed props.",
+            "Use state for interaction and refs for controls. Use only the sample Lake4826. Rotate the slash by angle and raise each character by rise pixels at stagger intervals. Mask in reverse after timeout seconds. Hide on blur or Escape and announce only the status when masked.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/PasswordVisibility.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。仅用 Lake4826 作示例。斜线旋转 angle 度，字符按 stagger 间隔升起 rise 像素，timeout 秒后反向遮住。失焦或按 Escape 重新隐藏，隐藏时读屏只读状态。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Use only the sample Lake4826. Rotate the slash by angle and raise each character by rise pixels at stagger intervals. Mask in reverse after timeout seconds. Hide on blur or Escape and announce only the status when masked.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "password-visibility.js",
+          "password-visibility.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 passwordVisibility(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。仅用 Lake4826 作示例。斜线旋转 angle 度，字符按 stagger 间隔升起 rise 像素，timeout 秒后反向遮住。失焦或按 Escape 重新隐藏，隐藏时读屏只读状态。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export passwordVisibility(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Use only the sample Lake4826. Rotate the slash by angle and raise each character by rise pixels at stagger intervals. Mask in reverse after timeout seconds. Hide on blur or Escape and announce only the status when masked.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/PasswordVisibility.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 PasswordVisibility。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。仅用 Lake4826 作示例。斜线旋转 angle 度，字符按 stagger 间隔升起 rise 像素，timeout 秒后反向遮住。失焦或按 Escape 重新隐藏，隐藏时读屏只读状态。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export PasswordVisibility. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Use only the sample Lake4826. Rotate the slash by angle and raise each character by rise pixels at stagger intervals. Mask in reverse after timeout seconds. Hide on blur or Escape and announce only the status when masked.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "点眼睛逐字查看示例密码，到时自动隐藏",
+      "en": "Tap the eye to reveal the sample one character at a time before it hides automatically"
+    },
+    "checklist": {
+      "zh": [
+        "点眼睛逐字查看示例密码，到时自动隐藏。",
+        "仅使用固定示例，隐藏时读屏不朗读明文。",
+        "图标转角取两端值（15° – 90°）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Tap the eye to reveal the sample one character at a time before it hides automatically.",
+        "Use a fixed sample and keep the hidden value out of the accessible name.",
+        "The control works at both ends of the icon rotation range (15° – 90°).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "移动端 H5 登录或注册表单的密码显示切换，点按眼睛图标后旋转并切换为明文，便于用户在手机上核对长密码。",
+        "en": "Use it on a mobile H5 sign-in or registration form, where tapping the eye rotates the icon and reveals the password so people can check long entries on a phone."
+      },
+      {
+        "zh": "桌面端 SaaS 后台、网银或密码管理器网页的登录框，点击眼睛图标在等宽字符间交叉淡化，适合需要预览口令的桌面场景。",
+        "en": "Use it in a desktop SaaS login, online banking page, or password manager, where a click crossfades between masked and plain monospaced characters for passphrase preview."
+      },
+      {
+        "zh": "桌面端数据库管理工具的连接设置里，点击密码框旁的眼睛图标后旋转并交叉淡化显示等宽字符，方便核对长口令是否输入正确。",
+        "en": "In a desktop database tool connection dialog, clicking the eye beside the password field rotates it and crossfades to plain monospaced characters so users can verify a long passphrase."
+      },
+      {
+        "zh": "平板端 H5 在线考试系统的登录页，考生点按眼睛图标查看已输入的密码，图标旋转并在遮蔽点号与明文之间切换。",
+        "en": "On a tablet H5 online exam login page, candidates tap the eye to check their password while the icon rotates and crossfades between dots and plain monospaced characters."
+      },
+      {
+        "zh": "社保服务小程序的登录表单，用户在窄屏上点按眼睛图标显示密码，便于核对身份证号尾数和登录口令。",
+        "en": "In a social security mini program login form, users tap the eye to reveal the password and verify their entry on a narrow screen."
+      }
+    ],
+    "limit": {
+      "zh": "仅使用固定示例，隐藏时读屏不朗读明文。",
+      "en": "Use a fixed sample and keep the hidden value out of the accessible name."
+    },
+    "param": "duration",
+    "tip": {
+      "zh": "调短时长，连续操作两次，观察过渡能否在下一次操作前结束。",
+      "en": "Shorten the duration and try two quick presses to see whether the transition finishes between them."
+    },
+    "notes": [
+      {
+        "zh": "仅用 Lake4826 作示例。斜线旋转 angle 度，字符按 stagger 间隔升起 rise 像素，timeout 秒后反向遮住。失焦或按 Escape 重新隐藏，隐藏时读屏只读状态。",
+        "en": "Use only the sample Lake4826. Rotate the slash by angle and raise each character by rise pixels at stagger intervals. Mask in reverse after timeout seconds. Hide on blur or Escape and announce only the status when masked."
+      },
+      {
+        "zh": "把操作绑定在原生按钮上，保留焦点环和空格键操作。",
+        "en": "Use native buttons and preserve focus rings and Space activation."
+      }
+    ],
+    "related": [
+      {
+        "slug": "icon-morph",
+        "reason": {
+          "zh": "点按菜单图标，三条横线合成关闭符号。",
+          "en": "Tap the menu icon to fold three lines into a close symbol."
+        }
+      },
+      {
+        "slug": "bookmark-toggle",
+        "reason": {
+          "zh": "点按书签，图标向上弹起并切换填色。",
+          "en": "Tap the bookmark to pop it upward and toggle the fill."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "short",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 160,
+        "stagger": 10,
+        "rise": 4,
+        "timeout": 4
+      }
+    },
+    {
+      "id": "long",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 960,
+        "stagger": 55,
+        "rise": 14,
+        "timeout": 9
+      }
+    }
+  ],
+  "search": [
+    "登录表单",
+    "Sign-in forms",
+    "口令预览",
+    "Passphrase previews"
+  ],
+  "seo": {
+    "zh": {
+      "title": "密码显示切换 动效演示与源码 | FeelCurve",
+      "description": "点按眼睛图标，在圆点与示例文字间切换。调节图标转角和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Password Visibility Toggle Demo and Source Code | FeelCurve",
+      "description": "Press the eye to switch between dots and sample text. Adjust icon rotation and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "仅用 Lake4826 作示例。斜线旋转 angle 度，字符按 stagger 间隔升起 rise 像素，timeout 秒后反向遮住。失焦或按 Escape 重新隐藏，隐藏时读屏只读状态。",
+      "en": "Use only the sample Lake4826. Rotate the slash by angle and raise each character by rise pixels at stagger intervals. Mask in reverse after timeout seconds. Hide on blur or Escape and announce only the status when masked."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "en": "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "仅使用固定示例，隐藏时读屏不朗读明文。",
+      "en": "Use a fixed sample and keep the hidden value out of the accessible name."
+    }
+  }
+}

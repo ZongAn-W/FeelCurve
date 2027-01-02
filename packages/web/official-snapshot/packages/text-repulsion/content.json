@@ -1,0 +1,322 @@
+{
+  "spec": {
+    "slug": "text-repulsion",
+    "category": "text",
+    "name": {
+      "zh": "鼠标文字排斥",
+      "en": "Text Repulsion"
+    },
+    "tagline": {
+      "zh": "划过文字，靠近指针的字符向两侧让开",
+      "en": "Move across the word to push nearby characters aside"
+    },
+    "description": {
+      "zh": "适用于互动标题和字标试玩。在 72px 范围内按距离线性减弱偏移，最大偏移为 push 像素。",
+      "en": "Use this for interactive headlines and wordmark previews. Reduce displacement linearly within 72px of the pointer, capped at push pixels."
+    },
+    "tags": [
+      "pointer",
+      "repel",
+      "letters"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "push",
+        "label": {
+          "zh": "排斥距离",
+          "en": "Repulsion distance"
+        },
+        "unit": "px",
+        "min": 8,
+        "max": 40,
+        "step": 4,
+        "default": 24
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 320
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/TextRepulsion.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/TextRepulsion.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 TextRepulsion，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。在 72px 范围内按距离线性减弱偏移，最大偏移为 push 像素。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export TextRepulsion with typed props.",
+            "Use state for interaction and refs for controls. Reduce displacement linearly within 72px of the pointer, capped at push pixels.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/TextRepulsion.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。在 72px 范围内按距离线性减弱偏移，最大偏移为 push 像素。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Reduce displacement linearly within 72px of the pointer, capped at push pixels.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "text-repulsion.js",
+          "text-repulsion.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 textRepulsion(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。在 72px 范围内按距离线性减弱偏移，最大偏移为 push 像素。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export textRepulsion(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Reduce displacement linearly within 72px of the pointer, capped at push pixels.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/TextRepulsion.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 TextRepulsion。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。在 72px 范围内按距离线性减弱偏移，最大偏移为 push 像素。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export TextRepulsion. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Reduce displacement linearly within 72px of the pointer, capped at push pixels.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "划过文字，靠近指针的字符向两侧让开",
+      "en": "Move across the word to push nearby characters aside"
+    },
+    "checklist": {
+      "zh": [
+        "划过文字，靠近指针的字符向两侧让开。",
+        "移出或失焦时所有字符回到原位。",
+        "排斥距离取两端值（8px – 40px）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Move across the word to push nearby characters aside.",
+        "Return every letter to its original slot on exit or blur.",
+        "The control works at both ends of the repulsion distance range (8px – 40px).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端创意机构官网或字体商店的字标试玩区，鼠标靠近标题时字符按距离线性推开，最大偏移受限，保持字标可认。",
+        "en": "On a desktop creative agency or type foundry wordmark preview, characters move linearly away from the pointer up to a capped offset so the mark stays recognizable."
+      },
+      {
+        "zh": "平板外接触控板的互动展馆或品牌发布会网页，指针扫过互动标题时字形局部避让，适合展示可变字体的动态性格。",
+        "en": "Use it for an interactive headline at an exhibition or brand launch on a tablet with a trackpad, where local characters give way as the pointer passes to show a variable font's character."
+      },
+      {
+        "zh": "桌面端海报设计应用的标题预览区，鼠标划过文字时附近字符按距离线性让开，最大偏移受限，字标仍可辨认。",
+        "en": "In a desktop poster design app's title preview, let nearby characters shift aside linearly up to a capped offset as the pointer passes so the wordmark stays recognizable."
+      },
+      {
+        "zh": "嵌入在创意比赛报名页里的主办方字标，鼠标经过时字符向两侧推开，移出后回到原位。",
+        "en": "On a contest signup page embedded in a partner site, let the organizer wordmark push characters away as the pointer passes and settle back on exit."
+      },
+      {
+        "zh": "桌面端网页版桌游商店的店名字标，鼠标划过标题时字符局部避让，偏移上限保证店名仍能认出。",
+        "en": "On a desktop web storefront for a board game shop, let the shop name repel nearby letters as visitors move the pointer across it while the mark stays legible."
+      }
+    ],
+    "limit": {
+      "zh": "移出或失焦时所有字符回到原位。",
+      "en": "Return every letter to its original slot on exit or blur."
+    },
+    "param": "duration",
+    "tip": {
+      "zh": "调短时长，连续操作两次，观察过渡能否在下一次操作前结束。",
+      "en": "Shorten the duration and try two quick presses to see whether the transition finishes between them."
+    },
+    "notes": [
+      {
+        "zh": "在 72px 范围内按距离线性减弱偏移，最大偏移为 push 像素。",
+        "en": "Reduce displacement linearly within 72px of the pointer, capped at push pixels."
+      },
+      {
+        "zh": "把操作绑定在原生按钮上，保留焦点环和空格键操作。",
+        "en": "Use native buttons and preserve focus rings and Space activation."
+      }
+    ],
+    "related": [
+      {
+        "slug": "staggered-text",
+        "reason": {
+          "zh": "开启文字波浪，让单元依次起伏。",
+          "en": "Enable the wave to move each unit in sequence."
+        }
+      },
+      {
+        "slug": "cursor-trail",
+        "reason": {
+          "zh": "切换图片拖尾，观察指针轨迹。",
+          "en": "Switch to images to trace the pointer path."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "short",
+      "label": {
+        "zh": "快速",
+        "en": "Quick"
+      },
+      "params": {
+        "duration": 160
+      }
+    },
+    {
+      "id": "long",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 960
+      }
+    }
+  ],
+  "search": [
+    "互动标题",
+    "Interactive headlines",
+    "字标试玩",
+    "Wordmark previews"
+  ],
+  "seo": {
+    "zh": {
+      "title": "鼠标文字排斥 动效演示与源码 | FeelCurve",
+      "description": "划过文字，靠近指针的字符向两侧让开。调节排斥距离和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Text Repulsion Demo and Source Code | FeelCurve",
+      "description": "Move across the word to push nearby characters aside. Adjust repulsion distance and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "在 72px 范围内按距离线性减弱偏移，最大偏移为 push 像素。",
+      "en": "Reduce displacement linearly within 72px of the pointer, capped at push pixels."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "en": "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "移出或失焦时所有字符回到原位。",
+      "en": "Return every letter to its original slot on exit or blur."
+    }
+  }
+}

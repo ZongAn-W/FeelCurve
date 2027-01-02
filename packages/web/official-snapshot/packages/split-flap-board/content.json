@@ -1,0 +1,344 @@
+{
+  "spec": {
+    "slug": "split-flap-board",
+    "status": "live",
+    "category": "text",
+    "name": {
+      "zh": "翻页字牌",
+      "en": "Split-Flap Board"
+    },
+    "tagline": {
+      "zh": "点按字牌从中间裂开翻到下一行文字，每个字符依次落位",
+      "en": "Press the board to split its tiles at the middle and flip to the next line one character at a time"
+    },
+    "stageHint": {
+      "zh": "点按字牌面板",
+      "en": "Press the tile board"
+    },
+    "description": {
+      "zh": "用于演出时刻表和复古风格标题。每次切换六个字符的短句，字符格宽度保持不变，上半片先翻下、下半片再翻上，每个字符延迟 stagger 开始。",
+      "en": "For schedules and retro headings. Each press shows the next six-character phrase. Tile width stays fixed while top halves fall and bottom halves rise, staggered by stagger."
+    },
+    "tags": [
+      "text",
+      "flap",
+      "board",
+      "transition"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "flipMs",
+        "label": {
+          "zh": "翻转时长",
+          "en": "Flip duration"
+        },
+        "unit": "ms",
+        "min": 160,
+        "max": 480,
+        "step": 20,
+        "default": 280
+      },
+      {
+        "kind": "number",
+        "key": "stagger",
+        "label": {
+          "zh": "字符间隔",
+          "en": "Character stagger"
+        },
+        "unit": "ms",
+        "min": 20,
+        "max": 80,
+        "step": 10,
+        "default": 40
+      },
+      {
+        "kind": "number",
+        "key": "chars",
+        "label": {
+          "zh": "字符数量",
+          "en": "Tile count"
+        },
+        "unit": "",
+        "min": 4,
+        "max": 8,
+        "step": 1,
+        "default": 6
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/SplitFlapBoard.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 SplitFlapBoard，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。面板可聚焦，Enter 和空格切换短句，完整短句通过 aria-live=polite 朗读一次。连续点按时以最新短句为目标，进行中的字符从当前角度继续，不叠加旧翻转层。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export SplitFlapBoard with typed props.",
+            "Use state for interaction and refs for controls. Make the board focusable, switch with Enter and Space, and announce each full phrase once through aria-live=polite. Rapid presses target the newest phrase, each tile continues from its current angle, and old flip layers never stack.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/SplitFlapBoard.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。面板可聚焦，Enter 和空格切换短句，完整短句通过 aria-live=polite 朗读一次。连续点按时以最新短句为目标，进行中的字符从当前角度继续，不叠加旧翻转层。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Make the board focusable, switch with Enter and Space, and announce each full phrase once through aria-live=polite. Rapid presses target the newest phrase, each tile continues from its current angle, and old flip layers never stack.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "split-flap-board.js",
+          "split-flap-board.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 splitFlapBoard(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。面板可聚焦，Enter 和空格切换短句，完整短句通过 aria-live=polite 朗读一次。连续点按时以最新短句为目标，进行中的字符从当前角度继续，不叠加旧翻转层。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export splitFlapBoard(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Make the board focusable, switch with Enter and Space, and announce each full phrase once through aria-live=polite. Rapid presses target the newest phrase, each tile continues from its current angle, and old flip layers never stack.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/SplitFlapBoard.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 SplitFlapBoard。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。面板可聚焦，Enter 和空格切换短句，完整短句通过 aria-live=polite 朗读一次。连续点按时以最新短句为目标，进行中的字符从当前角度继续，不叠加旧翻转层。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export SplitFlapBoard. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Make the board focusable, switch with Enter and Space, and announce each full phrase once through aria-live=polite. Rapid presses target the newest phrase, each tile continues from its current angle, and old flip layers never stack.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/SplitFlapBoard.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "点按字牌面板，每个字符依次从中间翻开，上半片先落下、下半片翻起，在 flipMs 后显示新短句。",
+        "连续点按时以最新短句为目标，进行中的字符从当前角度继续，不叠加旧翻转层。",
+        "面板可聚焦，Enter 和空格切换短句，完整短句通过 aria-live=polite 朗读一次。",
+        "把 chars 设为 8、flipMs 设为 480ms 时窄舞台内全部字符完整显示，减少动态效果时直接替换整句。",
+        "点按字牌面板后快速重复操作，以最后一次输入为准，画面不叠加残影，焦点保持可见。",
+        "开启 prefers-reduced-motion 后跳过多余动画，每个字符依次从中间翻开，上半片先落下、下半片翻起，在 flipMs 后显示新短句。",
+        "切换浅色与深色主题并缩到窄屏，主体完整可见，文字按当前语言显示。"
+      ],
+      "en": [
+        "Press the tile board: tiles flip from the middle in sequence, top halves falling first and bottom halves rising, showing the new phrase after flipMs.",
+        "Rapid presses target the newest phrase, each tile continues from its current angle, and old flip layers never stack.",
+        "Make the board focusable, switch with Enter and Space, and announce each full phrase once through aria-live=polite.",
+        "At eight tiles and 480ms, every tile fits the compact stage, and reduced motion swaps the whole line at once.",
+        "Repeat the action quickly after press the tile board. The latest input wins, no artifacts stack up, and focus stays visible.",
+        "With prefers-reduced-motion, skip extra animation and tiles flip from the middle in sequence, top halves falling first and bottom halves rising, showing the new phrase after flipMs.",
+        "The subject stays visible in light and dark themes on a narrow screen, with text in the active language."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端演出场馆或行业大会官网的排期看板，每次切换一行六个字符的场次短码，上半片翻下、下半片翻上，提示下一场开始。",
+        "en": "On a desktop venue or conference schedule board, flip one six-character session code at a time with the top half falling and bottom half rising."
+      },
+      {
+        "zh": "移动端 H5 车站出发牌或复古主题咖啡店官网的特色饮品牌，固定字符格切换短句，每个字符按相同延迟依次翻动。",
+        "en": "Use it on a mobile H5 departure board or retro coffee shop menu, switching short phrases in fixed-width tiles with staggered flips."
+      },
+      {
+        "zh": "桌面端播客录制应用的场次码看板，点按让六个字符的场次短码从中间翻到下一组，上半片翻下、下半片翻上。",
+        "en": "In a desktop podcast recording app, show the session code on a six-tile split-flap board and flip to the next code when the producer clicks ahead of the next take."
+      },
+      {
+        "zh": "平板端精酿酒吧的吧台酒单牌，点按在六字符酒款代号之间切换，字符格宽度保持不变，方便顾客看当日限定。",
+        "en": "On a tablet menu board at a craft beer bar, tap to flip six-character keg codes for today's rotating taps while tile widths stay fixed."
+      },
+      {
+        "zh": "会展中心触控导航屏的论坛场次牌，点按六个字符的场次短码翻到下一场，提示观众切换会场。",
+        "en": "On a touchscreen wayfinding kiosk at a convention center, tap a six-character session code on the schedule board to flip to the next talk."
+      }
+    ],
+    "limit": {
+      "zh": "示例只显示六格拉丁字符，不处理中文或更长句子。",
+      "en": "The demo shows six Latin tiles and does not handle Chinese or longer lines."
+    },
+    "param": "flipMs",
+    "tip": {
+      "zh": "拖动翻转时长滑块，从最小值调到最大值，检查每个字符依次从中间翻开，上半片先落下、下半片翻起，在 flipMs 后显示新短句。",
+      "en": "Move the Flip duration slider from minimum to maximum and check that tiles flip from the middle in sequence, top halves falling first and bottom halves rising, showing the new phrase after flipMs."
+    },
+    "notes": [
+      {
+        "zh": "字符格宽约 28px、高 40px，最多 chars 格，整行居中，翻片以水平中线为轴，每个字符延迟 stagger 毫秒开始。",
+        "en": "Use tiles about 28×40px, at most chars wide, centered as a row. Hinges sit on the horizontal midline, and each tile starts stagger milliseconds after the previous one."
+      },
+      {
+        "zh": "演出排期页需要翻牌时刻表",
+        "en": "an event schedule needs a flipping timetable"
+      },
+      {
+        "zh": "示例只显示六格拉丁字符，不处理中文或更长句子。",
+        "en": "The demo shows six Latin tiles and does not handle Chinese or longer lines."
+      }
+    ],
+    "related": [
+      {
+        "slug": "clip-reveal-headline",
+        "reason": {
+          "zh": "拖动分割标题提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Drag Clip Headline offers another pacing and hands-on feedback pattern to compare next."
+        }
+      },
+      {
+        "slug": "cursor-invert-text",
+        "reason": {
+          "zh": "指针反色文字提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Cursor Invert Text offers another pacing and hands-on feedback pattern to compare next."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "tight",
+      "label": {
+        "zh": "紧凑",
+        "en": "Tight"
+      },
+      "params": {
+        "flipMs": 160
+      }
+    },
+    {
+      "id": "loose",
+      "label": {
+        "zh": "舒展",
+        "en": "Loose"
+      },
+      "params": {
+        "flipMs": 480
+      }
+    }
+  ],
+  "search": [
+    "翻页字牌",
+    "翻牌",
+    "机械翻页",
+    "Split-Flap Board",
+    "text",
+    "flap",
+    "split flap",
+    "flip board"
+  ],
+  "seo": {
+    "zh": {
+      "title": "翻页字牌 动效演示与源码 | FeelCurve",
+      "description": "点按字牌从中间裂开翻到下一行文字，每个字符依次落位。调节翻转时长和字符间隔，查看可交互演示、组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Split-Flap Board Demo and Source Code | FeelCurve",
+      "description": "Press the board to split its tiles at the middle and flip to the next line one character at a time. Adjust flip duration and character stagger, then inspect the live demo, source code, and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "每格高 58px，chars 格平分可用宽度，整行居中，翻片以水平中线为轴，每个字符延迟 stagger 毫秒开始。",
+      "en": "Center a row of chars tiles, each 58px tall and equally wide. Hinges sit on the horizontal midline, and each tile starts stagger milliseconds after the previous one."
+    },
+    "behavior": [
+      {
+        "zh": "连续点按时以最新短句为目标，进行中的字符从当前角度继续，不叠加旧翻转层。",
+        "en": "Rapid presses target the newest phrase, each tile continues from its current angle, and old flip layers never stack."
+      },
+      {
+        "zh": "面板可聚焦，Enter 和空格切换短句，完整短句通过 aria-live=polite 朗读一次。",
+        "en": "Make the board focusable, switch with Enter and Space, and announce each full phrase once through aria-live=polite."
+      },
+      {
+        "zh": "根据上面的参数设置缓动时长与位移幅度。开启减少动态效果时跳过动画，直接显示结果。",
+        "en": "Use the parameters above for timing and travel. Skip motion for reduced motion and show the result immediately."
+      }
+    ],
+    "avoid": {
+      "zh": "示例不依赖图片字牌，也不在翻转过程中更改整行占位宽度。示例只显示六格拉丁字符，不处理中文或更长句子。",
+      "en": "The demo needs no image tiles and keeps the row's reserved width fixed during a flip. The demo shows six Latin tiles and does not handle Chinese or longer lines."
+    }
+  }
+}

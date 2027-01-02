@@ -1,0 +1,340 @@
+{
+  "spec": {
+    "slug": "draw-checkbox",
+    "status": "live",
+    "category": "pointer",
+    "name": {
+      "zh": "描边勾选复选框",
+      "en": "Drawn Checkbox"
+    },
+    "tagline": {
+      "zh": "点按时方框轻弹，勾号沿路径逐步画出，取消时倒序收回",
+      "en": "Tap to bounce the box while the check draws along its path, then reverses on untick"
+    },
+    "stageHint": {
+      "zh": "点按方框切换勾选状态",
+      "en": "Tap the box to toggle it"
+    },
+    "description": {
+      "zh": "用于待办与偏好项。勾选由底色填充和路径描边共同表达，取消时先收回勾号再清空底色，减少动态效果时直接切换终态。",
+      "en": "For todos and preferences. Fill and stroke drawing create the checked state. Unticking retracts the check before clearing the fill, and reduced motion jumps to the end state."
+    },
+    "tags": [
+      "checkbox",
+      "check",
+      "svg",
+      "toggle"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "size",
+        "label": {
+          "zh": "方框边长",
+          "en": "Box size"
+        },
+        "unit": "px",
+        "min": 28,
+        "max": 44,
+        "step": 4,
+        "default": 36
+      },
+      {
+        "kind": "number",
+        "key": "drawMs",
+        "label": {
+          "zh": "描边时长",
+          "en": "Draw duration"
+        },
+        "unit": "ms",
+        "min": 220,
+        "max": 600,
+        "step": 20,
+        "default": 360
+      },
+      {
+        "kind": "number",
+        "key": "bounce",
+        "label": {
+          "zh": "点击放大",
+          "en": "Tap scale"
+        },
+        "unit": "",
+        "min": 1,
+        "max": 1.12,
+        "step": 0.02,
+        "default": 1.04
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/DrawCheckbox.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 DrawCheckbox，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。方框可聚焦并支持空格切换，使用 checkbox 语义与 aria-checked，焦点环留在方框外。动画进行中连续点按，以最后一次状态为准，不出现半截勾号或重复计时器。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export DrawCheckbox with typed props.",
+            "Use state for interaction and refs for controls. Make the box focusable with Space toggling it, use checkbox semantics and aria-checked, and keep the focus ring outside the box. Tapping again mid-animation follows the latest state without a half check or duplicate timers.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/DrawCheckbox.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。方框可聚焦并支持空格切换，使用 checkbox 语义与 aria-checked，焦点环留在方框外。动画进行中连续点按，以最后一次状态为准，不出现半截勾号或重复计时器。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Make the box focusable with Space toggling it, use checkbox semantics and aria-checked, and keep the focus ring outside the box. Tapping again mid-animation follows the latest state without a half check or duplicate timers.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "draw-checkbox.js",
+          "draw-checkbox.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 drawCheckbox(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。方框可聚焦并支持空格切换，使用 checkbox 语义与 aria-checked，焦点环留在方框外。动画进行中连续点按，以最后一次状态为准，不出现半截勾号或重复计时器。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export drawCheckbox(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Make the box focusable with Space toggling it, use checkbox semantics and aria-checked, and keep the focus ring outside the box. Tapping again mid-animation follows the latest state without a half check or duplicate timers.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/DrawCheckbox.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 DrawCheckbox。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。方框可聚焦并支持空格切换，使用 checkbox 语义与 aria-checked，焦点环留在方框外。动画进行中连续点按，以最后一次状态为准，不出现半截勾号或重复计时器。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export DrawCheckbox. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Make the box focusable with Space toggling it, use checkbox semantics and aria-checked, and keep the focus ring outside the box. Tapping again mid-animation follows the latest state without a half check or duplicate timers.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/DrawCheckbox.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "点按方框切换勾选状态，勾选时底色填充、勾号在 drawMs 内沿路径画出，取消时勾号先收回再清空底色。",
+        "动画进行中连续点按，以最后一次状态为准，不出现半截勾号或重复计时器。",
+        "方框可聚焦并支持空格切换，使用 checkbox 语义与 aria-checked，焦点环留在方框外。",
+        "把 size 设为 44px、drawMs 设为 600ms，勾号在放大阶段不超出舞台圆角，无脚本时状态文字仍可读。",
+        "点按方框切换勾选状态后快速重复操作，以最后一次输入为准，画面不叠加残影，焦点保持可见。",
+        "开启 prefers-reduced-motion 后跳过多余动画，勾选时底色填充、勾号在 drawMs 内沿路径画出，取消时勾号先收回再清空底色。",
+        "切换浅色与深色主题并缩到窄屏，主体完整可见，文字按当前语言显示。"
+      ],
+      "en": [
+        "Tap the box to toggle it: checking fills the box and draws the check within drawMs, while unticking retracts the check before clearing the fill.",
+        "Tapping again mid-animation follows the latest state without a half check or duplicate timers.",
+        "Make the box focusable with Space toggling it, use checkbox semantics and aria-checked, and keep the focus ring outside the box.",
+        "At 44px and 600ms, the check stays inside the stage during the scale pulse, and the state label stays readable without scripts.",
+        "Repeat the action quickly after tap the box to toggle it. The latest input wins, no artifacts stack up, and focus stays visible.",
+        "With prefers-reduced-motion, skip extra animation and checking fills the box and draws the check within drawMs, while unticking retracts the check before clearing the fill.",
+        "The subject stays visible in light and dark themes on a narrow screen, with text in the active language."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "移动端待办、习惯打卡或购物清单 App 的 H5 页面，点按时勾号沿路径描出并填充底色，取消时先收回勾号，完成状态清楚可见。",
+        "en": "In a mobile H5 todo, habit tracker, or shopping list, a tap draws the check and fills the box, while unticking retracts the check first so completion is easy to read."
+      },
+      {
+        "zh": "桌面端后台设置或团队权限清单里的偏好项，用描边勾选强调已启用选项，键盘切换和减少动态效果下直接显示终态。",
+        "en": "Use it for preference rows in desktop admin settings or team permission lists, where the drawn check marks enabled options and keyboard and reduced motion still switch to the end state."
+      },
+      {
+        "zh": "平板端课堂点名应用的名单页，老师点按学生姓名前的方框，勾号沿路径描出并填充底色，取消时先收回勾号，缺勤记录一目了然。",
+        "en": "In a tablet classroom attendance list, the teacher taps a box beside a student's name so the check draws along its path and fills the box, with unticking retracting the check first."
+      },
+      {
+        "zh": "家庭药箱小程序的服药打卡清单，点按“已服用”后勾号描边出现，取消时先收回再清空底色，帮助家人确认当天用药。",
+        "en": "In a family medicine cabinet mini program, tapping Taken draws the check and fills the box, and unticking retracts it before clearing, making daily doses easy to confirm."
+      },
+      {
+        "zh": "桌面端播客制作人的剪辑检查清单，用描边勾选标记已完成的步骤，键盘切换与减少动态效果下直接显示最终勾选状态。",
+        "en": "In a desktop podcast producer's editing checklist, drawn checks mark finished steps, and keyboard toggles or reduced motion show the final state directly."
+      }
+    ],
+    "limit": {
+      "zh": "示例只维护一个本地勾选状态，不提交表单。",
+      "en": "The demo keeps one local checked state and submits no form."
+    },
+    "param": "size",
+    "tip": {
+      "zh": "拖动方框边长滑块，从最小值调到最大值，检查勾选时底色填充、勾号在 drawMs 内沿路径画出，取消时勾号先收回再清空底色。",
+      "en": "Move the Box size slider from minimum to maximum and check that checking fills the box and draws the check within drawMs, while unticking retracts the check before clearing the fill."
+    },
+    "notes": [
+      {
+        "zh": "方框边长 size，圆角 8px，勾号路径在约 18×14px 区域内以 3px 圆头描边绘制，勾选时方框先放大约 bounce 倍再回到 1。",
+        "en": "Use a square of size with 8px corners. Draw a 3px round check within about 18×14px, and on check scale the box to bounce before returning to 1."
+      },
+      {
+        "zh": "待办清单需要清楚的勾选反馈",
+        "en": "a todo list needs clear completion feedback"
+      },
+      {
+        "zh": "示例只维护一个本地勾选状态，不提交表单。",
+        "en": "The demo keeps one local checked state and submits no form."
+      }
+    ],
+    "related": [
+      {
+        "slug": "radial-progress",
+        "reason": {
+          "zh": "环形进度提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Radial Progress offers another pacing and hands-on feedback pattern to compare next."
+        }
+      },
+      {
+        "slug": "corner-peel",
+        "reason": {
+          "zh": "贴纸卷角提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Corner Peel offers another pacing and hands-on feedback pattern to compare next."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "tight",
+      "label": {
+        "zh": "紧凑",
+        "en": "Tight"
+      },
+      "params": {
+        "size": 28
+      }
+    },
+    {
+      "id": "loose",
+      "label": {
+        "zh": "舒展",
+        "en": "Loose"
+      },
+      "params": {
+        "size": 44
+      }
+    }
+  ],
+  "search": [
+    "描边勾选复选框",
+    "Drawn Checkbox",
+    "checkbox",
+    "check"
+  ],
+  "seo": {
+    "zh": {
+      "title": "描边勾选复选框 动效演示与源码 | FeelCurve",
+      "description": "点按时方框轻弹，勾号沿路径逐步画出，取消时倒序收回。调节方框边长和描边时长，查看可交互演示、组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Drawn Checkbox Demo and Source Code | FeelCurve",
+      "description": "Tap to bounce the box while the check draws along its path, then reverses on untick. Adjust box size and draw duration, then inspect the live demo, source code, and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "方框边长 size，圆角 8px，勾号路径在约 18×14px 区域内以 3px 圆头描边绘制，勾选时方框先放大约 bounce 倍再回到 1。",
+      "en": "Use a square of size with 8px corners. Draw a 3px round check within about 18×14px, and on check scale the box to bounce before returning to 1."
+    },
+    "behavior": [
+      {
+        "zh": "动画进行中连续点按，以最后一次状态为准，不出现半截勾号或重复计时器。",
+        "en": "Tapping again mid-animation follows the latest state without a half check or duplicate timers."
+      },
+      {
+        "zh": "方框可聚焦并支持空格切换，使用 checkbox 语义与 aria-checked，焦点环留在方框外。",
+        "en": "Make the box focusable with Space toggling it, use checkbox semantics and aria-checked, and keep the focus ring outside the box."
+      },
+      {
+        "zh": "根据上面的参数设置缓动时长与位移幅度。开启减少动态效果时跳过动画，直接显示结果。",
+        "en": "Use the parameters above for timing and travel. Skip motion for reduced motion and show the result immediately."
+      }
+    ],
+    "avoid": {
+      "zh": "示例不依赖图标字体，也不在每次渲染时重新计算路径长度。示例只维护一个本地勾选状态，不提交表单。",
+      "en": "The demo needs no icon font and does not recompute path length on every render. The demo keeps one local checked state and submits no form."
+    }
+  }
+}

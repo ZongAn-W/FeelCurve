@@ -1,0 +1,325 @@
+{
+  "spec": {
+    "slug": "comment-feed",
+    "category": "layout",
+    "name": {
+      "zh": "批注跟进",
+      "en": "Comment Feed"
+    },
+    "tagline": {
+      "zh": "输入批注并回车，新消息从下方浮入",
+      "en": "Type a comment and press Enter to bring it in from below"
+    },
+    "description": {
+      "zh": "适用于审阅意见和工单回复。去掉首尾空白，累计条数并展示最新两条。",
+      "en": "Use this for review notes and ticket replies. Trim each entry, count submissions, and show the latest two."
+    },
+    "tags": [
+      "list",
+      "comment",
+      "reply"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "lift",
+        "label": {
+          "zh": "上浮距离",
+          "en": "Lift"
+        },
+        "unit": "px",
+        "min": 4,
+        "max": 16,
+        "step": 2,
+        "default": 10
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 320
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/CommentFeed.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/CommentFeed.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 CommentFeed，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。去掉首尾空白，累计条数并展示最新两条。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export CommentFeed with typed props.",
+            "Use state for interaction and refs for controls. Trim each entry, count submissions, and show the latest two.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/CommentFeed.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。去掉首尾空白，累计条数并展示最新两条。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Trim each entry, count submissions, and show the latest two.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "comment-feed.js",
+          "comment-feed.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 commentFeed(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。去掉首尾空白，累计条数并展示最新两条。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export commentFeed(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Trim each entry, count submissions, and show the latest two.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/CommentFeed.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 CommentFeed。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。去掉首尾空白，累计条数并展示最新两条。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export CommentFeed. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Trim each entry, count submissions, and show the latest two.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "输入批注并回车，新消息从下方浮入",
+      "en": "Type a comment and press Enter to bring it in from below"
+    },
+    "checklist": {
+      "zh": [
+        "输入批注并回车，新消息从下方浮入。",
+        "提交空格不增加条数，中文选词回车不发送。",
+        "上浮距离取两端值（4px – 16px）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "控件有可访问名称和清晰的焦点环，Tab 可进入和离开，键盘输入后结果同步更新。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Type a comment and press Enter to bring it in from below.",
+        "Whitespace and Enter during composition add no replies.",
+        "The control works at both ends of the lift range (4px – 16px).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Name each control, show its focus ring, allow Tab to enter and leave, and update results after keyboard input.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端设计审稿或文档协作页面的批注列表，提交前自动去掉首尾空白，累计意见数量并只展示最新两条，适合多人评审时聚焦近期反馈。",
+        "en": "In a desktop design review or document collaboration page, trim each submitted comment, count all entries, and show only the latest two so reviewers focus on recent feedback."
+      },
+      {
+        "zh": "移动端 H5 客服工单或物业报修的跟进记录，工作人员每回复一条就累加数量，列表保留最新两条沟通内容，适合现场快速查看处理进展。",
+        "en": "Use it in a mobile H5 support ticket or property repair thread, counting each reply and keeping the newest two messages visible for quick updates on site."
+      },
+      {
+        "zh": "桌面网页版线上研讨会的问答栏，参会者输入问题后回车提交，页面累计提问总数并只显示最新两条，适合主持人聚焦当前话题。",
+        "en": "In a desktop web webinar Q&A panel, attendees type a question and press Enter, with the total count accumulating and only the latest two entries visible so the host can stay on topic."
+      },
+      {
+        "zh": "美术馆出口的平板留言台，观众用屏幕键盘写下观展感受后回车提交，页面统计留言总数并展示最近两条，适合收集现场反馈。",
+        "en": "On a tablet guestbook at a gallery exit, visitors type a short reflection on the on-screen keyboard and press Enter, while the total count grows and the latest two notes stay visible."
+      },
+      {
+        "zh": "健身教练小程序里的学员打卡区，学员提交当日训练或饮食记录，教练端累计条数并只看到最近两条，适合随时跟进恢复情况。",
+        "en": "In a fitness coaching mini program, clients submit daily training or meal notes while the feed counts every entry and keeps only the newest two visible for the coach to review recovery."
+      }
+    ],
+    "limit": {
+      "zh": "提交空格不增加条数，中文选词回车不发送。",
+      "en": "Whitespace and Enter during composition add no replies."
+    },
+    "param": "lift",
+    "tip": {
+      "zh": "把上浮距离从 4px 调到 16px，对比两次操作的变化。",
+      "en": "Compare the same action with lift set to 4px and 16px."
+    },
+    "notes": [
+      {
+        "zh": "去掉首尾空白，累计条数并展示最新两条。",
+        "en": "Trim each entry, count submissions, and show the latest two."
+      },
+      {
+        "zh": "输入批注并回车，新消息从下方浮入。",
+        "en": "Type a comment and press Enter to bring it in from below."
+      }
+    ],
+    "related": [
+      {
+        "slug": "reply-thread",
+        "reason": {
+          "zh": "展开子回复，再输入文字把回复挂到原文下。",
+          "en": "Expand a thread and add a reply beneath its parent."
+        }
+      },
+      {
+        "slug": "avatar-group",
+        "reason": {
+          "zh": "点头像或按方向键，当前成员浮起并显示分工。",
+          "en": "Choose an avatar or use arrow keys to raise it and reveal the role."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100
+      }
+    },
+    {
+      "id": "relaxed",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 460
+      }
+    }
+  ],
+  "search": [
+    "审阅意见",
+    "Review notes",
+    "工单回复",
+    "Ticket replies",
+    "夏夏第四批",
+    "Xiaxia 4",
+    "批注跟进列表"
+  ],
+  "seo": {
+    "zh": {
+      "title": "批注跟进 动效演示与源码 | FeelCurve",
+      "description": "输入批注并回车，新消息从下方浮入。调节上浮距离和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Comment Feed Demo and Source Code | FeelCurve",
+      "description": "Type a comment and press Enter to bring it in from below. Adjust lift and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "去掉首尾空白，累计条数并展示最新两条。",
+      "en": "Trim each entry, count submissions, and show the latest two."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "控件有可访问名称和清晰的焦点环，Tab 可进入和离开，键盘输入后结果同步更新。",
+        "en": "Name each control, show its focus ring, allow Tab to enter and leave, and update results after keyboard input."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "提交空格不增加条数，中文选词回车不发送。",
+      "en": "Whitespace and Enter during composition add no replies."
+    }
+  }
+}

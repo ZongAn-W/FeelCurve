@@ -1,0 +1,326 @@
+{
+  "spec": {
+    "slug": "curtain-menu",
+    "category": "layout",
+    "name": {
+      "zh": "幕布预览菜单",
+      "en": "Curtain Menu"
+    },
+    "tagline": {
+      "zh": "展开幕布菜单，移到选项上预览目的地",
+      "en": "Open the curtain menu and hover over a destination to preview it"
+    },
+    "description": {
+      "zh": "适合旅行专题和作品集。预览图跟随指针或键盘焦点变化，选中后菜单收起，主图才切换。",
+      "en": "Preview destinations in a travel guide or portfolio. The thumbnail follows the pointer or keyboard focus. Selecting a destination closes the menu and updates the main image."
+    },
+    "tags": [
+      "menu",
+      "navigation",
+      "preview"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "stagger",
+        "label": {
+          "zh": "选项间隔",
+          "en": "Item delay"
+        },
+        "unit": "ms",
+        "min": 0,
+        "max": 120,
+        "step": 10,
+        "default": 60
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "开合时长",
+          "en": "Curtain duration"
+        },
+        "unit": "ms",
+        "min": 160,
+        "max": 800,
+        "step": 40,
+        "default": 360
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/CurtainMenu.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/CurtainMenu.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 CurtainMenu，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。用 inset 从上向下展开菜单。每个选项比上一个晚 stagger 毫秒入场。分开记录预览项和已选项，打开时聚焦已选项。上下键切换预览，回车或点按确认，触发按钮同步 aria-expanded。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export CurtainMenu with typed props.",
+            "Use state for interaction and refs for controls. Reveal the menu from the top with inset. Delay each item by stagger milliseconds relative to the previous item. Separate preview and selection. Focus the selected item on open. Use Up and Down to preview, Enter or a tap to confirm, and aria-expanded on the trigger.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/CurtainMenu.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。用 inset 从上向下展开菜单。每个选项比上一个晚 stagger 毫秒入场。分开记录预览项和已选项，打开时聚焦已选项。上下键切换预览，回车或点按确认，触发按钮同步 aria-expanded。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Reveal the menu from the top with inset. Delay each item by stagger milliseconds relative to the previous item. Separate preview and selection. Focus the selected item on open. Use Up and Down to preview, Enter or a tap to confirm, and aria-expanded on the trigger.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "curtain-menu.js",
+          "curtain-menu.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 curtainMenu(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。用 inset 从上向下展开菜单。每个选项比上一个晚 stagger 毫秒入场。分开记录预览项和已选项，打开时聚焦已选项。上下键切换预览，回车或点按确认，触发按钮同步 aria-expanded。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export curtainMenu(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Reveal the menu from the top with inset. Delay each item by stagger milliseconds relative to the previous item. Separate preview and selection. Focus the selected item on open. Use Up and Down to preview, Enter or a tap to confirm, and aria-expanded on the trigger.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/CurtainMenu.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 CurtainMenu。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。用 inset 从上向下展开菜单。每个选项比上一个晚 stagger 毫秒入场。分开记录预览项和已选项，打开时聚焦已选项。上下键切换预览，回车或点按确认，触发按钮同步 aria-expanded。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export CurtainMenu. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Reveal the menu from the top with inset. Delay each item by stagger milliseconds relative to the previous item. Separate preview and selection. Focus the selected item on open. Use Up and Down to preview, Enter or a tap to confirm, and aria-expanded on the trigger.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "展开幕布菜单，移到选项上预览目的地",
+      "en": "Open the curtain menu and hover over a destination to preview it"
+    },
+    "checklist": {
+      "zh": [
+        "展开幕布菜单，移到选项上预览目的地。",
+        "按 Escape 保留原图并还焦。焦点离开菜单时收起，隐藏的选项无法用 Tab 聚焦。",
+        "选项间隔取两端值（0ms – 120ms）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Open the curtain menu and hover over a destination to preview it.",
+        "Escape keeps the original image and restores focus. Close on focus exit and keep hidden options out of the tab order.",
+        "The control works at both ends of the item delay range (0ms – 120ms).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端旅行杂志的专题目录，悬停或键盘聚焦不同目的地时左侧预览图随之更换，点选目的地后菜单收起、主图才正式切换，适合多目的地专题。",
+        "en": "On a desktop travel magazine feature menu, preview destinations as the pointer or keyboard focus moves, then close the menu and update the main image only after selection."
+      },
+      {
+        "zh": "平板端艺术展互动导览或设计作品集导航，点按或聚焦项目先预览缩略图，确认后幕布菜单收起并加载项目主图，适合展厅现场的触屏浏览。",
+        "en": "Use it in a tablet art exhibition guide or design portfolio, previewing a thumbnail on focus or tap and closing the curtain menu to load the selected project's main image."
+      },
+      {
+        "zh": "桌面网页版独立电影节的展映单元菜单，观众悬停或键盘聚焦不同单元时先看到预览剧照，点选后幕布菜单收起、主图才正式切换，适合多单元专题页。",
+        "en": "On a desktop web indie film festival program, visitors hover or tab through sections to preview stills, and the main image updates only after a selection closes the curtain menu."
+      },
+      {
+        "zh": "酒店大堂的触摸屏楼层导览，客人点按餐厅、健身房或宴会厅先预览实景图，确认后幕布菜单收起并加载该区域的主图，适合陌生客人查找设施。",
+        "en": "On a hotel lobby touchscreen directory, guests tap a restaurant, gym, or ballroom to preview a photo and then close the curtain menu to load that venue's main image while locating facilities."
+      },
+      {
+        "zh": "新茶饮小程序的产品系列页，用户点按某一系列先预览杯型图，确认后幕布菜单收起并展示该系列主图，适合节日新品上线时浏览菜单。",
+        "en": "In a tea brand mini program's product menu, a customer taps a series to preview a cup image and then closes the curtain menu to show the series hero image while browsing seasonal drinks."
+      }
+    ],
+    "limit": {
+      "zh": "示例只切换演示区内的三幅画。",
+      "en": "The demo switches between three illustrations within the preview."
+    },
+    "param": "stagger",
+    "tip": {
+      "zh": "将间隔从 0ms 调到 100ms，比较选项同时出现和依次落下的差别。",
+      "en": "Try 0ms to show all items at once or 100ms to bring them in one at a time."
+    },
+    "notes": [
+      {
+        "zh": "让预览跟随指针和焦点，确认后再更新主图。",
+        "en": "Preview on hover and focus, then update the main image on selection."
+      },
+      {
+        "zh": "用 inert 阻止键盘进入收起的菜单。",
+        "en": "Use inert to keep the closed menu out of the tab order."
+      }
+    ],
+    "related": [
+      {
+        "slug": "adaptive-dropdown",
+        "reason": {
+          "zh": "让菜单根据可用空间选择展开方向。",
+          "en": "Place the menu where it has room to open."
+        }
+      },
+      {
+        "slug": "scroll-curtain-reveal",
+        "reason": {
+          "zh": "用滚动控制幕帘开合。",
+          "en": "Use scroll position to open the curtains."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "together",
+      "label": {
+        "zh": "同步",
+        "en": "Together"
+      },
+      "params": {
+        "stagger": 0,
+        "duration": 200
+      }
+    },
+    {
+      "id": "cascade",
+      "label": {
+        "zh": "依次",
+        "en": "Cascade"
+      },
+      "params": {
+        "stagger": 100,
+        "duration": 600
+      }
+    }
+  ],
+  "search": [
+    "Effect Atlas",
+    "旅行专题",
+    "Travel guides",
+    "作品导航",
+    "Portfolio navigation",
+    "幕布菜单"
+  ],
+  "seo": {
+    "zh": {
+      "title": "幕布预览菜单 动效演示与源码 | FeelCurve",
+      "description": "展开幕布菜单，移到选项上预览目的地。调节选项间隔和开合时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Curtain Menu Demo and Source Code | FeelCurve",
+      "description": "Open the curtain menu and hover over a destination to preview it. Adjust item delay and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "用 inset 从上向下展开菜单。每个选项比上一个晚 stagger 毫秒入场。分开记录预览项和已选项，打开时聚焦已选项。上下键切换预览，回车或点按确认，触发按钮同步 aria-expanded。",
+      "en": "Reveal the menu from the top with inset. Delay each item by stagger milliseconds relative to the previous item. Separate preview and selection. Focus the selected item on open. Use Up and Down to preview, Enter or a tap to confirm, and aria-expanded on the trigger."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "en": "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "按 Escape 保留原图并还焦。焦点离开菜单时收起，隐藏的选项无法用 Tab 聚焦。",
+      "en": "Escape keeps the original image and restores focus. Close on focus exit and keep hidden options out of the tab order."
+    }
+  }
+}

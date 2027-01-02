@@ -1,0 +1,340 @@
+{
+  "spec": {
+    "slug": "spring-bottom-sheet",
+    "status": "live",
+    "category": "layout",
+    "name": {
+      "zh": "弹性底部抽屉",
+      "en": "Spring Bottom Sheet"
+    },
+    "tagline": {
+      "zh": "拖动把手在三种停靠高度间移动，松手后吸附到最近一档",
+      "en": "Drag the handle between three stops and release to settle on the nearest one"
+    },
+    "stageHint": {
+      "zh": "按住把手上下拖动",
+      "en": "Drag the handle up or down"
+    },
+    "description": {
+      "zh": "适合移动端筛选或详情面板。抽屉跟手移动，松手后按距离和速度吸附到收起、半开或展开位置，并保留容器内的滚动区域。",
+      "en": "For mobile filters and detail panels. The sheet follows the pointer, settles at closed, half, or full height, and keeps its inner scroll area usable."
+    },
+    "tags": [
+      "sheet",
+      "drag",
+      "spring",
+      "layout"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "snapCount",
+        "label": {
+          "zh": "吸附档数",
+          "en": "Snap stops"
+        },
+        "unit": "",
+        "min": 2,
+        "max": 4,
+        "step": 1,
+        "default": 3
+      },
+      {
+        "kind": "number",
+        "key": "stiffness",
+        "label": {
+          "zh": "弹簧刚度",
+          "en": "Spring stiffness"
+        },
+        "unit": "",
+        "min": 120,
+        "max": 500,
+        "step": 10,
+        "default": 280
+      },
+      {
+        "kind": "number",
+        "key": "damping",
+        "label": {
+          "zh": "阻尼",
+          "en": "Damping"
+        },
+        "unit": "",
+        "min": 10,
+        "max": 45,
+        "step": 1,
+        "default": 24
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/SpringBottomSheet.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 SpringBottomSheet，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。聚焦把手后可用上下方向键切换档位，并把当前档位写入可见文本。拖动中按 Escape 或指针离开舞台时，抽屉回到起始档位。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export SpringBottomSheet with typed props.",
+            "Use state for interaction and refs for controls. Focus the handle to change stops with the up and down arrow keys, and expose the current stop as visible text. Escape or leaving the stage mid-drag returns the sheet to its starting stop.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/SpringBottomSheet.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。聚焦把手后可用上下方向键切换档位，并把当前档位写入可见文本。拖动中按 Escape 或指针离开舞台时，抽屉回到起始档位。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Focus the handle to change stops with the up and down arrow keys, and expose the current stop as visible text. Escape or leaving the stage mid-drag returns the sheet to its starting stop.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "spring-bottom-sheet.js",
+          "spring-bottom-sheet.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 springBottomSheet(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。聚焦把手后可用上下方向键切换档位，并把当前档位写入可见文本。拖动中按 Escape 或指针离开舞台时，抽屉回到起始档位。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export springBottomSheet(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Focus the handle to change stops with the up and down arrow keys, and expose the current stop as visible text. Escape or leaving the stage mid-drag returns the sheet to its starting stop.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/SpringBottomSheet.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 SpringBottomSheet。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。聚焦把手后可用上下方向键切换档位，并把当前档位写入可见文本。拖动中按 Escape 或指针离开舞台时，抽屉回到起始档位。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export SpringBottomSheet. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Focus the handle to change stops with the up and down arrow keys, and expose the current stop as visible text. Escape or leaving the stage mid-drag returns the sheet to its starting stop.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/SpringBottomSheet.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "按住把手上下拖动，抽屉随指针移动并吸附到最近档位。",
+        "拖动中按 Escape 或指针离开舞台时，抽屉回到起始档位。",
+        "聚焦把手后可用上下方向键切换档位，并把当前档位写入可见文本。",
+        "把 stiffness 与 damping 调到两端，抽屉仍停在合法档位且不越过舞台。",
+        "按住把手上下拖动后快速重复操作，以最后一次输入为准，画面不叠加残影，焦点保持可见。",
+        "开启 prefers-reduced-motion 后跳过多余动画，抽屉随指针移动并吸附到最近档位。",
+        "切换浅色与深色主题并缩到窄屏，主体完整可见，文字按当前语言显示。"
+      ],
+      "en": [
+        "Drag the handle up or down: the sheet follows the pointer and settles on the nearest stop.",
+        "Escape or leaving the stage mid-drag returns the sheet to its starting stop.",
+        "Focus the handle to change stops with the up and down arrow keys, and expose the current stop as visible text.",
+        "At both ends of stiffness and damping, the sheet still lands on a valid stop inside the stage.",
+        "Repeat the action quickly after drag the handle up or down. The latest input wins, no artifacts stack up, and focus stays visible.",
+        "With prefers-reduced-motion, skip extra animation and the sheet follows the pointer and settles on the nearest stop.",
+        "The subject stays visible in light and dark themes on a narrow screen, with text in the active language."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "移动端 H5 电商分类筛选面板，抽屉跟手上下拖动，松手后按距离和速度吸附到收起、半开或全开，内部选项列表仍可独立滚动。",
+        "en": "In a mobile H5 shop filter panel, let the sheet follow a finger drag and snap to closed, half, or full based on distance and velocity while the options inside stay scrollable."
+      },
+      {
+        "zh": "移动端或平板 H5 旅行住宿详情页的房型介绍抽屉，从底部拉出半开看价格、继续上拉看设施和规则，适合在浏览地图或照片时随时展开。",
+        "en": "Use it for room details in a mobile or tablet H5 lodging page, dragging up halfway for prices and further for amenities and policies without leaving the map or photos."
+      },
+      {
+        "zh": "平板端 H5 餐厅自助点餐的菜品详情抽屉，食客从底部拉出半开查看价格和加料选项，继续上拉看做法与过敏原说明，内部选项列表可以独立滚动。",
+        "en": "On a tablet H5 restaurant ordering app, diners pull the dish sheet halfway up for prices and add-ons, drag it fully open for preparation and allergen notes, and scroll the inner options independently."
+      },
+      {
+        "zh": "小程序政务服务大厅的办事指南抽屉，居民从底部拖出半开查看所需材料，继续上拉查看办理流程，松手后按拖动距离和速度吸附到最近档位，窄屏上不用来回跳页。",
+        "en": "In a mini program public service guide, residents drag the guide sheet up halfway for required documents and farther for the process, with release distance and velocity snapping it to the nearest stop."
+      },
+      {
+        "zh": "移动端 H5 健身应用的动作详情抽屉，学员从底部拉出后可半开查看组数和次数，继续上拉看动作要点，向上快速一甩直接到全开档位，向下拖到底收起。",
+        "en": "In a mobile H5 fitness app, a workout detail sheet opens from the bottom with sets and reps at the half stop and form cues at full height, and a quick upward flick snaps it straight to full view."
+      }
+    ],
+    "limit": {
+      "zh": "示例只演示三档以内的面板移动，内部列表由调用方提供。",
+      "en": "The demo covers panel movement with up to three stops. The host app supplies any inner list."
+    },
+    "param": "snapCount",
+    "tip": {
+      "zh": "拖动吸附档数滑块，从最小值调到最大值，检查抽屉随指针移动并吸附到最近档位。",
+      "en": "Move the Snap stops slider from minimum to maximum and check that the sheet follows the pointer and settles on the nearest stop."
+    },
+    "notes": [
+      {
+        "zh": "抽屉高度占舞台的 78%，顶部圆角 20px，把手位于顶部正中。三档高度按 snapCount 均分，抽屉不能高于舞台。",
+        "en": "The sheet takes 78% of the stage height with 20px top corners and a centered handle. Divide the track into snapCount stops and never let the sheet exceed the stage."
+      },
+      {
+        "zh": "移动端筛选面板需要多档吸附",
+        "en": "a mobile filter panel needs several snap stops"
+      },
+      {
+        "zh": "示例只演示三档以内的面板移动，内部列表由调用方提供。",
+        "en": "The demo covers panel movement with up to three stops. The host app supplies any inner list."
+      }
+    ],
+    "related": [
+      {
+        "slug": "reorder-list",
+        "reason": {
+          "zh": "列表拖拽排序提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Drag to Reorder List offers another pacing and hands-on feedback pattern to compare next."
+        }
+      },
+      {
+        "slug": "accordion",
+        "reason": {
+          "zh": "手风琴展开提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Accordion Disclosure offers another pacing and hands-on feedback pattern to compare next."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "tight",
+      "label": {
+        "zh": "紧凑",
+        "en": "Tight"
+      },
+      "params": {
+        "snapCount": 2
+      }
+    },
+    {
+      "id": "loose",
+      "label": {
+        "zh": "舒展",
+        "en": "Loose"
+      },
+      "params": {
+        "snapCount": 4
+      }
+    }
+  ],
+  "search": [
+    "弹性底部抽屉",
+    "Spring Bottom Sheet",
+    "sheet",
+    "drag"
+  ],
+  "seo": {
+    "zh": {
+      "title": "弹性底部抽屉 动效演示与源码 | FeelCurve",
+      "description": "拖动把手在三种停靠高度间移动，松手后吸附到最近一档。调节吸附档数和弹簧刚度，查看可交互演示、组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Spring Bottom Sheet Demo and Source Code | FeelCurve",
+      "description": "Drag the handle between three stops and release to settle on the nearest one. Adjust snap stops and spring stiffness, then inspect the live demo, source code, and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "抽屉展开时占舞台高度的 70%，收起时保留把手和标题。把手在顶部居中，按 snapCount 设置等距档位。",
+      "en": "Expand the sheet to 70% of the stage height. Keep the centered handle and title visible when collapsed. Space snapCount stops evenly along the track."
+    },
+    "behavior": [
+      {
+        "zh": "拖动中按 Escape 或指针离开舞台时，抽屉回到起始档位。",
+        "en": "Escape or leaving the stage mid-drag returns the sheet to its starting stop."
+      },
+      {
+        "zh": "聚焦把手后可用上下方向键切换档位，并把当前档位写入可见文本。",
+        "en": "Focus the handle to change stops with the up and down arrow keys, and expose the current stop as visible text."
+      },
+      {
+        "zh": "根据上面的参数设置缓动时长与位移幅度。开启减少动态效果时跳过动画，直接显示结果。",
+        "en": "Use the parameters above for timing and travel. Skip motion for reduced motion and show the result immediately."
+      }
+    ],
+    "avoid": {
+      "zh": "示例不实现后台数据刷新，也不拦截面板外的点击。示例只演示三档以内的面板移动，内部列表由调用方提供。",
+      "en": "The demo does not fetch data or block clicks outside the panel. The demo covers panel movement with up to three stops. The host app supplies any inner list."
+    }
+  }
+}

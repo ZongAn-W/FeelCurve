@@ -1,0 +1,355 @@
+{
+  "spec": {
+    "slug": "uptime-history",
+    "category": "layout",
+    "name": {
+      "zh": "设备运行记录",
+      "en": "Uptime History"
+    },
+    "tagline": {
+      "zh": "切换设备查看七日在线率，点柱子核对告警",
+      "en": "Switch devices and select a day to check uptime alerts"
+    },
+    "description": {
+      "zh": "主机和网关共用七天刻度。切换设备时保留所选日期，低于虚线的柱子会变色。",
+      "en": "Compare server and gateway uptime over seven days. The selected day stays put, and bars below the target line change color."
+    },
+    "tags": [
+      "data",
+      "chart",
+      "uptime"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "height",
+        "label": {
+          "zh": "柱高上限",
+          "en": "Maximum height"
+        },
+        "unit": "px",
+        "min": 42,
+        "max": 80,
+        "step": 2,
+        "default": 60
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 320
+      },
+      {
+        "kind": "number",
+        "key": "stagger",
+        "label": {
+          "zh": "逐日间隔",
+          "en": "Day delay"
+        },
+        "unit": "ms",
+        "min": 0,
+        "max": 90,
+        "step": 5,
+        "default": 30
+      },
+      {
+        "kind": "number",
+        "key": "threshold",
+        "label": {
+          "zh": "告警阈值",
+          "en": "Alert threshold"
+        },
+        "unit": "%",
+        "min": 50,
+        "max": 100,
+        "step": 5,
+        "default": 80
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/UptimeHistory.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/UptimeHistory.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 UptimeHistory，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。七根柱以 height 为满高，按 stagger 逐日过渡。虚线标出 threshold，低于阈值的日期变色并显示告警文字。切换设备保留日期。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export UptimeHistory with typed props.",
+            "Use state for interaction and refs for controls. Scale seven bars to height and stagger daily transitions by stagger. Draw a dashed line at threshold. Mark lower values with color and alert text. Keep the day when switching devices.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/UptimeHistory.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。七根柱以 height 为满高，按 stagger 逐日过渡。虚线标出 threshold，低于阈值的日期变色并显示告警文字。切换设备保留日期。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Scale seven bars to height and stagger daily transitions by stagger. Draw a dashed line at threshold. Mark lower values with color and alert text. Keep the day when switching devices.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "uptime-history.js",
+          "uptime-history.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 uptimeHistory(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。七根柱以 height 为满高，按 stagger 逐日过渡。虚线标出 threshold，低于阈值的日期变色并显示告警文字。切换设备保留日期。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export uptimeHistory(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Scale seven bars to height and stagger daily transitions by stagger. Draw a dashed line at threshold. Mark lower values with color and alert text. Keep the day when switching devices.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/UptimeHistory.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 UptimeHistory。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。七根柱以 height 为满高，按 stagger 逐日过渡。虚线标出 threshold，低于阈值的日期变色并显示告警文字。切换设备保留日期。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export UptimeHistory. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Scale seven bars to height and stagger daily transitions by stagger. Draw a dashed line at threshold. Mark lower values with color and alert text. Keep the day when switching devices.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "切换设备查看七日在线率，点柱子核对告警",
+      "en": "Switch devices and select a day to check uptime alerts"
+    },
+    "checklist": {
+      "zh": [
+        "切换设备查看七日在线率，点柱子核对告警。",
+        "第 1 天从 98% 切换为 76%。",
+        "柱高上限取两端值（42px – 80px）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Switch devices and select a day to check uptime alerts.",
+        "Day one changes from 98% to 76%.",
+        "The control works at both ends of the maximum height range (42px – 80px).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端 SaaS 服务状态页或运维监控面板的七日在线率柱状图，切换服务器时保留当前查看的日期索引，方便比较同一日期不同设备的稳定性。",
+        "en": "On a desktop SaaS status page or operations dashboard, show seven daily uptime bars and keep the selected day when switching servers to compare reliability on the same day."
+      },
+      {
+        "zh": "移动端 H5 智能路由器或光伏逆变器监控 App，用七根柱显示设备每日在线情况，切换设备时仍停在上次查看的日期，适合巡检多台设备。",
+        "en": "Use it in a mobile H5 smart router or solar inverter monitor, scaling seven bars by daily uptime and retaining the day index across devices during inspections."
+      },
+      {
+        "zh": "桌面端运维工具里的无线接入点监控，技术员点选某天查看在线率，切换楼层接入点时保留当前日期索引，方便对比同一位置不同 AP 的稳定性。",
+        "en": "In a desktop IT monitoring app for Wi-Fi access points, a technician selects a day and switches between floor access points while the same day stays selected to compare stability at one location."
+      },
+      {
+        "zh": "平板端社区医院疫苗冰箱的监控应用，护士点选日期查看七日在线率，切换冰柜时保留所选日期，适合晨检时核对冷链设备。",
+        "en": "On a tablet in a community clinic, a nurse selects a day on a seven-day uptime chart and switches among vaccine refrigerators while keeping that day selected for the morning cold-chain check."
+      },
+      {
+        "zh": "充电桩运维小程序的站点详情页，运维员点选某天查看七日在线率柱状图，切换充电桩时仍停留在该日期，适合巡检多台设备。",
+        "en": "In an EV charging operator's mini program, a technician taps a day to read seven-day uptime and switches chargers while the chosen day stays selected during a site inspection."
+      }
+    ],
+    "limit": {
+      "zh": "第 1 天从 98% 切换为 76%。",
+      "en": "Day one changes from 98% to 76%."
+    },
+    "param": "height",
+    "tip": {
+      "zh": "把柱高上限从 42px 调到 80px，对比两次操作的变化。",
+      "en": "Compare the same action with maximum height set to 42px and 80px."
+    },
+    "notes": [
+      {
+        "zh": "七根柱以 height 为满高，按 stagger 逐日过渡。虚线标出 threshold，低于阈值的日期变色并显示告警文字。切换设备保留日期。",
+        "en": "Scale seven bars to height and stagger daily transitions by stagger. Draw a dashed line at threshold. Mark lower values with color and alert text. Keep the day when switching devices."
+      },
+      {
+        "zh": "切换设备查看七日在线率，点柱子核对告警。",
+        "en": "Switch devices and select a day to check uptime alerts."
+      }
+    ],
+    "related": [
+      {
+        "slug": "period-bars",
+        "reason": {
+          "zh": "切换周期，柱高和合计一起更新。",
+          "en": "Switch periods to resize the bars and update the total."
+        }
+      },
+      {
+        "slug": "radar-profile",
+        "reason": {
+          "zh": "切换样本，四个顶点沿各自的轴移动。",
+          "en": "Change samples to move four vertices along their axes."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100,
+        "stagger": 5,
+        "threshold": 70
+      }
+    },
+    {
+      "id": "relaxed",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 460,
+        "stagger": 65,
+        "threshold": 90
+      }
+    }
+  ],
+  "search": [
+    "设备监控",
+    "Device monitoring",
+    "服务可用性",
+    "Service uptime",
+    "夏夏第四批",
+    "Xiaxia 4",
+    "设备运行状态条"
+  ],
+  "seo": {
+    "zh": {
+      "title": "设备运行记录 动效演示与源码 | FeelCurve",
+      "description": "切换设备，再点日期柱查看在线率。调节柱高上限和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Uptime History Demo and Source Code | FeelCurve",
+      "description": "Switch devices and select a daily bar to inspect uptime. Adjust maximum height and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "七根柱以 height 为满高，按 stagger 逐日过渡。虚线标出 threshold，低于阈值的日期变色并显示告警文字。切换设备保留日期。",
+      "en": "Scale seven bars to height and stagger daily transitions by stagger. Draw a dashed line at threshold. Mark lower values with color and alert text. Keep the day when switching devices."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "en": "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "第 1 天从 98% 切换为 76%。",
+      "en": "Day one changes from 98% to 76%."
+    }
+  }
+}

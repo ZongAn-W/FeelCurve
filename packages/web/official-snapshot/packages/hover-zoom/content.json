@@ -1,0 +1,322 @@
+{
+  "spec": {
+    "slug": "hover-zoom",
+    "category": "pointer",
+    "name": {
+      "zh": "图片悬停变焦",
+      "en": "Hover Zoom"
+    },
+    "tagline": {
+      "zh": "移入图片放大整幅画面，焦点跟随指针",
+      "en": "Hover to enlarge the full picture around the pointer"
+    },
+    "description": {
+      "zh": "适用于商品细节和图片预览。把指针位置换成百分比作为缩放原点，放大到 zoom 百分比。",
+      "en": "Use this for product details and image previews. Convert the pointer position to a percentage origin and scale to zoom percent."
+    },
+    "tags": [
+      "image",
+      "zoom",
+      "pointer"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "zoom",
+        "label": {
+          "zh": "放大比例",
+          "en": "Zoom scale"
+        },
+        "unit": "%",
+        "min": 120,
+        "max": 240,
+        "step": 10,
+        "default": 160
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 320
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/HoverZoom.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/HoverZoom.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 HoverZoom，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。把指针位置换成百分比作为缩放原点，放大到 zoom 百分比。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export HoverZoom with typed props.",
+            "Use state for interaction and refs for controls. Convert the pointer position to a percentage origin and scale to zoom percent.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/HoverZoom.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。把指针位置换成百分比作为缩放原点，放大到 zoom 百分比。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Convert the pointer position to a percentage origin and scale to zoom percent.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "hover-zoom.js",
+          "hover-zoom.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 hoverZoom(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。把指针位置换成百分比作为缩放原点，放大到 zoom 百分比。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export hoverZoom(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Convert the pointer position to a percentage origin and scale to zoom percent.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/HoverZoom.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 HoverZoom。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。把指针位置换成百分比作为缩放原点，放大到 zoom 百分比。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export HoverZoom. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Convert the pointer position to a percentage origin and scale to zoom percent.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "移入图片放大整幅画面，焦点跟随指针",
+      "en": "Hover to enlarge the full picture around the pointer"
+    },
+    "checklist": {
+      "zh": [
+        "移入图片放大整幅画面，焦点跟随指针。",
+        "图片不越过裁切边界，键盘可从中心放大。",
+        "放大比例取两端值（120% – 240%）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Hover to enlarge the full picture around the pointer.",
+        "Clip the image to the frame and support centered keyboard zoom.",
+        "The control works at both ends of the zoom scale range (120% – 240%).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端服装、家具或珠宝电商的商品详情图，鼠标移到面料、木纹或镶嵌处时以指针为中心放大到设定比例，方便查看细节。",
+        "en": "On a desktop fashion, furniture, or jewelry product page, zoom toward the pointer over fabric, wood grain, or settings so shoppers can inspect details before buying."
+      },
+      {
+        "zh": "桌面端博物馆藏品数据库或摄影图库的图片预览，鼠标经过局部时按百分比放大，适合观察画作笔触、文物纹理和历史照片。",
+        "en": "Use it for image previews in a desktop museum collection database or photo archive, letting visitors zoom around a brushstroke, artifact texture, or historical photo detail."
+      },
+      {
+        "zh": "桌面端电子元器件分销商的芯片详情页，鼠标移到丝印型号处时图片以指针为中心放大，工程师能看清批次字符再下单。",
+        "en": "On a desktop electronic component distributor's chip page, hovering over the marking zooms the image around the pointer so engineers can read batch characters before ordering."
+      },
+      {
+        "zh": "桌面端邮票收藏管理应用的藏品预览，鼠标移到齿孔或邮戳处时按设定比例局部放大，帮助收藏者检查品相。",
+        "en": "In a desktop stamp collection app, hovering over perforations or a postmark zooms the preview around the pointer so collectors can inspect condition."
+      },
+      {
+        "zh": "平板连接鼠标查看植物图库的叶片识别资料页，光标经过叶脉局部时以指针为中心放大，方便园林专业学生对照图谱辨认病害。",
+        "en": "On a tablet with a mouse viewing a botanical photo library, hovering over leaf veins zooms the image around the pointer so horticulture students can compare signs of disease."
+      }
+    ],
+    "limit": {
+      "zh": "图片不越过裁切边界，键盘可从中心放大。",
+      "en": "Clip the image to the frame and support centered keyboard zoom."
+    },
+    "param": "duration",
+    "tip": {
+      "zh": "调短时长，连续操作两次，观察过渡能否在下一次操作前结束。",
+      "en": "Shorten the duration and try two quick presses to see whether the transition finishes between them."
+    },
+    "notes": [
+      {
+        "zh": "把指针位置换成百分比作为缩放原点，放大到 zoom 百分比。",
+        "en": "Convert the pointer position to a percentage origin and scale to zoom percent."
+      },
+      {
+        "zh": "把操作绑定在原生按钮上，保留焦点环和空格键操作。",
+        "en": "Use native buttons and preserve focus rings and Space activation."
+      }
+    ],
+    "related": [
+      {
+        "slug": "shared-element-transition",
+        "reason": {
+          "zh": "点按缩略图，同一张图移动并放大为封面。",
+          "en": "Tap a thumbnail to move and enlarge it into the cover."
+        }
+      },
+      {
+        "slug": "floating-toolbar",
+        "reason": {
+          "zh": "点按选中图片，悬浮工具栏从下方升起。",
+          "en": "Select the picture to bring up a floating toolbar."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "short",
+      "label": {
+        "zh": "快速",
+        "en": "Quick"
+      },
+      "params": {
+        "duration": 160
+      }
+    },
+    {
+      "id": "long",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 960
+      }
+    }
+  ],
+  "search": [
+    "商品细节",
+    "Product details",
+    "图片预览",
+    "Image previews"
+  ],
+  "seo": {
+    "zh": {
+      "title": "图片悬停变焦 动效演示与源码 | FeelCurve",
+      "description": "移入图片放大整幅画面，焦点跟随指针。调节放大比例和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Hover Zoom Demo and Source Code | FeelCurve",
+      "description": "Hover to enlarge the full picture around the pointer. Adjust zoom scale and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "把指针位置换成百分比作为缩放原点，放大到 zoom 百分比。",
+      "en": "Convert the pointer position to a percentage origin and scale to zoom percent."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "en": "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "图片不越过裁切边界，键盘可从中心放大。",
+      "en": "Clip the image to the frame and support centered keyboard zoom."
+    }
+  }
+}

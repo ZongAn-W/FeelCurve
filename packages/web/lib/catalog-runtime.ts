@@ -1,4 +1,5 @@
 import { livePromptModules, type PromptModule } from "@/content/effects/prompt-modules";
+import { installedOfficialContent } from "@/content/effects/official-installed.generated";
 import type { PortablePrompt } from "../../api/src/catalog/prompt-data";
 import { portablePrompt, portableRows } from "./portable-prompt";
 import { componentPrompt } from "@/content/effects/shared/component-prompt";
@@ -24,10 +25,24 @@ export type Snapshot =
   | {
       initialized: true;
       featured: string[];
-      items: { slug: string; content: Content | null; previewPackage?: string }[];
+      items: SnapshotItem[];
     };
+export type SnapshotItem = {
+  slug: string;
+  content: Content | null;
+  previewPackage?: string;
+  origin?: "official" | "user";
+  codeSource?: "official" | "user";
+  runtimeVersion?: string | null;
+  jsDigest?: string | null;
+  cssDigest?: string | null;
+  jsBytes?: number | null;
+  cssBytes?: number | null;
+  coverDigest?: string | null;
+  coverStatus?: "none" | "pending" | "ready" | "failed";
+};
 const builtin = new Map(livePromptModules.map((m) => [m.spec.slug, m]));
-export function moduleFromContent(content: Content): PromptModule {
+export function moduleFromContent(content: Content, runtime?: SnapshotItem): PromptModule {
   const { spec: raw, templates, packageId, instructions, promptData, ...meta } = content;
   const base = builtin.get(raw.slug);
   const spec: EffectSpec = {
@@ -38,11 +53,19 @@ export function moduleFromContent(content: Content): PromptModule {
         : undefined
       : base?.spec.extraRows,
     catalog: { ...meta, packageId },
+    codeSource: runtime?.codeSource ?? "official",
+    runtimeVersion: runtime?.runtimeVersion ?? undefined,
+    jsDigest: runtime?.jsDigest,
+    cssDigest: runtime?.cssDigest,
+    jsBytes: runtime?.jsBytes,
+    cssBytes: runtime?.cssBytes,
+    coverDigest: runtime?.coverDigest,
+    coverStatus: runtime?.coverStatus,
   };
   const generate =
-    packageId && promptData
+    promptData
       ? (args: PromptArgs) => portablePrompt(promptData, args)
-      : packageId && instructions
+      : instructions
         ? componentPrompt(spec, instructions)
         : base?.buildPrompt;
   return {
@@ -114,13 +137,58 @@ export function moduleFromContent(content: Content): PromptModule {
     },
   };
 }
+const installed = new Map(
+  installedOfficialContent.map((content) => [
+    content.spec.slug,
+    moduleFromContent(content, { slug: content.spec.slug, content, codeSource: "official" }),
+  ]),
+);
+/** The reviewed official set compiled into this site build. */
+export const officialModules: PromptModule[] = [...livePromptModules, ...installed.values()];
 export function runtimeModules(snapshot: Snapshot): PromptModule[] {
-  if (!snapshot.initialized) return livePromptModules;
-  return snapshot.items.flatMap(({ slug, content, previewPackage }) => {
-    const m = content ? moduleFromContent(content) : builtin.get(slug);
+  if (!snapshot.initialized) return officialModules;
+  return snapshot.items.flatMap((item): PromptModule[] => {
+    const { slug, content, previewPackage } = item;
+    const m = content
+      ? moduleFromContent(content, item)
+      : (item.codeSource ?? "official") === "official"
+        ? builtin.get(slug) ?? installed.get(slug)
+        : undefined;
     if (previewPackage && m) {
-      return [{ ...m, spec: { ...m.spec, previewPackage } }];
+      return [
+        {
+          ...m,
+          spec: {
+            ...m.spec,
+            previewPackage,
+            codeSource: item.codeSource ?? "official",
+            runtimeVersion: item.runtimeVersion ?? undefined,
+            jsDigest: item.jsDigest,
+            cssDigest: item.cssDigest,
+            jsBytes: item.jsBytes,
+            cssBytes: item.cssBytes,
+            coverDigest: item.coverDigest,
+            coverStatus: item.coverStatus,
+          },
+        },
+      ];
     }
-    return m ? [m] : [];
+    if (!m) return [];
+    return [
+      {
+        ...m,
+        spec: {
+          ...m.spec,
+          codeSource: item.codeSource ?? "official",
+          runtimeVersion: item.runtimeVersion ?? undefined,
+          jsDigest: item.jsDigest,
+          cssDigest: item.cssDigest,
+          jsBytes: item.jsBytes,
+          cssBytes: item.cssBytes,
+          coverDigest: item.coverDigest,
+          coverStatus: item.coverStatus,
+        },
+      },
+    ];
   });
 }

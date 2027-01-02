@@ -1,0 +1,310 @@
+{
+  "spec": {
+    "slug": "react-switch",
+    "status": "live",
+    "category": "pointer",
+    "name": {
+      "zh": "滑动确认开关",
+      "en": "Sliding Switch"
+    },
+    "description": {
+      "zh": "适用于通知和偏好设置。点按时滑块沿轨道移动，颜色随状态变化。",
+      "en": "A sliding thumb and color change show the state of a notification or preference."
+    },
+    "tagline": {
+      "zh": "点按开关，圆点滑到另一端",
+      "en": "Tap to slide the thumb across the track"
+    },
+    "tags": [
+      "toggle",
+      "switch",
+      "settings"
+    ],
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "sourcePath": "Component.tsx",
+    "params": [
+      {
+        "kind": "number",
+        "key": "distance",
+        "label": {
+          "zh": "移动距离",
+          "en": "Travel"
+        },
+        "unit": "px",
+        "min": 24,
+        "max": 72,
+        "step": 4,
+        "default": 40
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 600,
+        "step": 20,
+        "default": 240
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/SlidingSwitch.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 SlidingSwitch，为参数声明类型。",
+            "用 CSS 变换移动滑块，切换时从当前位置继续。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export SlidingSwitch with typed props.",
+            "Use CSS transforms and reverse from the current position.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/SlidingSwitch.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 CSS 变换移动滑块，切换时从当前位置继续。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Use CSS transforms and reverse from the current position.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "react-switch.js",
+          "react-switch.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 slidingSwitch(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "用 CSS 变换移动滑块，切换时从当前位置继续。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export slidingSwitch(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Use CSS transforms and reverse from the current position.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/SlidingSwitch.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 SlidingSwitch。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "用 CSS 变换移动滑块，切换时从当前位置继续。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export SlidingSwitch. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use CSS transforms and reverse from the current position.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "checklist": {
+      "zh": [
+        "点按切换状态。",
+        "再次点按恢复初始位置。",
+        "空格和回车均可操作。",
+        "移动距离与参数一致。",
+        "时长与参数一致。",
+        "减少动态效果时立即切换。",
+        "切换时布局稳定。"
+      ],
+      "en": [
+        "Click to toggle.",
+        "Click again to reset.",
+        "Space and Enter both work.",
+        "Travel matches the distance setting.",
+        "Duration matches the setting.",
+        "Switch instantly with reduced motion.",
+        "Keep the layout stable."
+      ]
+    }
+  },
+  "templates": {},
+  "search": [
+    "通知",
+    "偏好",
+    "settings",
+    "preferences"
+  ],
+  "presets": [
+    {
+      "id": "quick",
+      "label": {
+        "zh": "轻快",
+        "en": "Quick"
+      },
+      "params": {
+        "duration": 140
+      }
+    },
+    {
+      "id": "slow",
+      "label": {
+        "zh": "舒缓",
+        "en": "Slow"
+      },
+      "params": {
+        "duration": 440
+      }
+    }
+  ],
+  "seo": {
+    "zh": {
+      "title": "滑动确认开关",
+      "description": "适用于通知和偏好设置。点按时滑块沿轨道移动，颜色随状态变化。"
+    },
+    "en": {
+      "title": "Sliding Switch",
+      "description": "A sliding thumb and color change show the state of a notification or preference."
+    }
+  },
+  "guide": {
+    "param": "duration",
+    "tip": {
+      "zh": "缩短时长让切换更快。",
+      "en": "Lower duration for a quicker switch."
+    },
+    "limit": {
+      "zh": "只用于两种状态。",
+      "en": "Use for two states only."
+    },
+    "scenarios": [
+      {
+        "zh": "消息通知设置",
+        "en": "Notification settings"
+      },
+      {
+        "zh": "静音选项",
+        "en": "Mute control"
+      },
+      {
+        "zh": "自动保存",
+        "en": "Autosave"
+      },
+      {
+        "zh": "日历提醒",
+        "en": "Calendar reminders"
+      },
+      {
+        "zh": "离线阅读",
+        "en": "Offline reading"
+      }
+    ],
+    "notes": [
+      {
+        "zh": "用 CSS 变换移动滑块，切换时从当前位置继续。",
+        "en": "Use CSS transforms and reverse from the current position."
+      },
+      {
+        "zh": "减少动态效果时立即切换。",
+        "en": "Switch instantly with reduced motion."
+      }
+    ],
+    "related": [
+      {
+        "slug": "jelly-toggle",
+        "reason": {
+          "zh": "比较弹性反馈。",
+          "en": "Compare spring feedback."
+        }
+      },
+      {
+        "slug": "spring-checkbox",
+        "reason": {
+          "zh": "试试多选场景。",
+          "en": "Try a multiple-choice control."
+        }
+      }
+    ]
+  },
+  "instructions": {
+    "geometry": {
+      "zh": "滑块直径 32px，轨道两端各留 5px。",
+      "en": "Use a 32px thumb with 5px padding at each end."
+    },
+    "behavior": [
+      {
+        "zh": "用 CSS 变换移动滑块，切换时从当前位置继续。",
+        "en": "Use CSS transforms and reverse from the current position."
+      }
+    ],
+    "avoid": {
+      "zh": "不要改变周围布局。",
+      "en": "Avoid layout shifts."
+    }
+  },
+  "packageId": null
+}

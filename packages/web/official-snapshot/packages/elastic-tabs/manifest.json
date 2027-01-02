@@ -1,0 +1,10 @@
+{
+  "formatVersion": 2,
+  "slug": "elastic-tabs",
+  "version": "1.0.0",
+  "runtime": "react",
+  "entry": "Demo.tsx",
+  "source": "src/components/effects/ElasticTabs.tsx",
+  "content": "content.json",
+  "imports": {}
+}

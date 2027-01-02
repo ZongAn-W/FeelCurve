@@ -1,10 +1,11 @@
 import { draftSchema } from "../../api/src/catalog/schema";
-import { zipSync, strToU8 } from "fflate";
+import { zipSync, strToU8, strFromU8 } from "fflate";
 import { API_ORIGIN } from "./auth";
 import { adminFetch } from "./admin-api";
 import { buildOptions, outputs } from "./package-build";
 import { readArchive, MAX_ZIP, type Manifest, type PackageInfo } from "../../api/src/catalog/archive";
 import type { Content } from "./catalog-runtime";
+import { currentDemoRuntime } from "./demo-runtimes.generated";
 export type Artifact = {
   js: string;
   css: string;
@@ -57,8 +58,21 @@ export async function downloadPackage(slug: string, id: string, admin = false) {
 let compiler: Promise<void> | undefined;
 export async function compile(file: File) {
   if (file.size > MAX_ZIP) throw Error("ZIP_SIZE");
-  const bytes = new Uint8Array(await file.arrayBuffer());
-  const { entries, manifest } = readArchive(bytes);
+  let bytes = new Uint8Array(await file.arrayBuffer());
+  const original = readArchive(bytes);
+  const entries = original.entries;
+  // New V2 uploads pin the current runtime explicitly. Archives written
+  // before runtime versioning has a field continue to resolve to legacy-1.
+  if (
+    original.info.formatVersion === 2 &&
+    !Object.hasOwn(JSON.parse(strFromU8(entries["manifest.json"])), "runtimeVersion")
+  ) {
+    const raw = JSON.parse(strFromU8(entries["manifest.json"]));
+    raw.runtimeVersion = currentDemoRuntime;
+    entries["manifest.json"] = strToU8(JSON.stringify(raw, null, 2));
+    bytes = zipSync(entries, { level: 6 });
+  }
+  const { manifest } = readArchive(bytes);
   if (manifest.content) {
     const content = draftSchema.safeParse({ ...manifest.content, packageId: null });
     if (!content.success)

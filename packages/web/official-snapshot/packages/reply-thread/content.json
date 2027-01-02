@@ -1,0 +1,325 @@
+{
+  "spec": {
+    "slug": "reply-thread",
+    "category": "layout",
+    "name": {
+      "zh": "嵌套回复树",
+      "en": "Reply Thread"
+    },
+    "tagline": {
+      "zh": "展开子回复，再输入文字把回复挂到原文下",
+      "en": "Expand a thread and add a reply beneath its parent"
+    },
+    "description": {
+      "zh": "适用于讨论串和批注回复。保留父内容和连接线，折叠时隐藏子项。",
+      "en": "Use this for discussion threads and review replies. Keep the parent and connector and hide replies on collapse."
+    },
+    "tags": [
+      "list",
+      "comments",
+      "thread"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "travel",
+        "label": {
+          "zh": "移动距离",
+          "en": "Travel"
+        },
+        "unit": "px",
+        "min": 6,
+        "max": 30,
+        "step": 2,
+        "default": 16
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 320
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/ReplyThread.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/ReplyThread.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 ReplyThread，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。保留父内容和连接线，折叠时隐藏子项。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export ReplyThread with typed props.",
+            "Use state for interaction and refs for controls. Keep the parent and connector and hide replies on collapse.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/ReplyThread.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。保留父内容和连接线，折叠时隐藏子项。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Keep the parent and connector and hide replies on collapse.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "reply-thread.js",
+          "reply-thread.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 replyThread(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。保留父内容和连接线，折叠时隐藏子项。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export replyThread(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Keep the parent and connector and hide replies on collapse.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/ReplyThread.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 ReplyThread。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。保留父内容和连接线，折叠时隐藏子项。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export ReplyThread. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Keep the parent and connector and hide replies on collapse.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "展开子回复，再输入文字把回复挂到原文下",
+      "en": "Expand a thread and add a reply beneath its parent"
+    },
+    "checklist": {
+      "zh": [
+        "展开子回复，再输入文字把回复挂到原文下。",
+        "追加 1 条后折叠再展开仍有 2 条。",
+        "移动距离取两端值（6px – 30px）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "控件有可访问名称和清晰的焦点环，Tab 可进入和离开，键盘输入后结果同步更新。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Expand a thread and add a reply beneath its parent.",
+        "Add one reply and reopen to find two.",
+        "The control works at both ends of the travel range (6px – 30px).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Name each control, show its focus ring, allow Tab to enter and leave, and update results after keyboard input.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端设计审稿或代码评审的讨论串，保留父级内容和连接线，折叠某条回复时隐藏其子项，适合阅读多层评审意见而不丢失上下文。",
+        "en": "In a desktop design or code review thread, keep the parent content and connector visible and hide replies when a branch collapses so layered feedback stays easy to follow."
+      },
+      {
+        "zh": "移动端 H5 学习社区或客户支持问答的嵌套回复，点按收起子回复只留主问题，再次展开继续阅读，适合在窄屏里整理长篇讨论。",
+        "en": "Use it in a mobile H5 learning community or support Q&A, collapsing child replies to keep the main question and expanding them again to manage long discussions on a small screen."
+      },
+      {
+        "zh": "桌面端摄影论坛客户端里的器材讨论串，版主折叠某条回复隐藏其后跟帖，保留父帖和连接线，展开后再输入回复挂到原帖下，适合整理长贴。",
+        "en": "In a desktop photography forum client, a moderator collapses a branch to hide follow-up posts while the parent and connector remain visible, then expands it and adds a reply beneath the original post."
+      },
+      {
+        "zh": "平板端读书会的章节讨论页，带领人收起一条读后感下的子回复只留主问题，再展开继续阅读或追加评论，适合课堂围读时控制讨论节奏。",
+        "en": "On a tablet at a book club meeting, the facilitator collapses replies under a reflection to keep only the main post and expands them again to continue reading or add a comment while guiding the group."
+      },
+      {
+        "zh": "小区自治小程序的楼道改造通知，居民点按收起装修意见下的多条跟帖，保留主贴和连接线，展开后可以补充回复，适合物业汇总反馈。",
+        "en": "In a neighborhood mini program for a building renovation notice, residents collapse several follow-up comments under the main post, keep the parent and connector visible, and expand to add their own reply for the property manager to review."
+      }
+    ],
+    "limit": {
+      "zh": "追加 1 条后折叠再展开仍有 2 条。",
+      "en": "Add one reply and reopen to find two."
+    },
+    "param": "travel",
+    "tip": {
+      "zh": "把移动距离从 6px 调到 30px，对比两次操作的变化。",
+      "en": "Compare the same action with travel set to 6px and 30px."
+    },
+    "notes": [
+      {
+        "zh": "保留父内容和连接线，折叠时隐藏子项。",
+        "en": "Keep the parent and connector and hide replies on collapse."
+      },
+      {
+        "zh": "展开子回复，再输入文字把回复挂到原文下。",
+        "en": "Expand a thread and add a reply beneath its parent."
+      }
+    ],
+    "related": [
+      {
+        "slug": "comment-feed",
+        "reason": {
+          "zh": "输入批注并回车，新消息从下方浮入。",
+          "en": "Type a comment and press Enter to bring it in from below."
+        }
+      },
+      {
+        "slug": "avatar-group",
+        "reason": {
+          "zh": "点头像或按方向键，当前成员浮起并显示分工。",
+          "en": "Choose an avatar or use arrow keys to raise it and reveal the role."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100
+      }
+    },
+    {
+      "id": "relaxed",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 460
+      }
+    }
+  ],
+  "search": [
+    "讨论串",
+    "Discussion threads",
+    "批注回复",
+    "Review replies",
+    "夏夏第四批",
+    "Xiaxia 4",
+    "嵌套批注回复树"
+  ],
+  "seo": {
+    "zh": {
+      "title": "嵌套回复树 动效演示与源码 | FeelCurve",
+      "description": "展开子回复，再输入文字把回复挂到原文下。调节移动距离和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Reply Thread Demo and Source Code | FeelCurve",
+      "description": "Expand a thread and add a reply beneath its parent. Adjust travel and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "保留父内容和连接线，折叠时隐藏子项。",
+      "en": "Keep the parent and connector and hide replies on collapse."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "控件有可访问名称和清晰的焦点环，Tab 可进入和离开，键盘输入后结果同步更新。",
+        "en": "Name each control, show its focus ring, allow Tab to enter and leave, and update results after keyboard input."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "追加 1 条后折叠再展开仍有 2 条。",
+      "en": "Add one reply and reopen to find two."
+    }
+  }
+}

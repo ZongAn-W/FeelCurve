@@ -1,0 +1,10 @@
+{
+  "formatVersion": 2,
+  "slug": "clip-reveal-headline",
+  "version": "1.0.0",
+  "runtime": "react",
+  "entry": "Demo.tsx",
+  "source": "src/components/effects/ClipRevealHeadline.tsx",
+  "content": "content.json",
+  "imports": {}
+}

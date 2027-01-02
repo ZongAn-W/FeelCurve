@@ -1,0 +1,324 @@
+{
+  "spec": {
+    "slug": "elastic-slider",
+    "status": "live",
+    "category": "pointer",
+    "name": {
+      "zh": "弹性滑块",
+      "en": "Elastic Slider"
+    },
+    "tagline": {
+      "zh": "拖过端点，轨道继续伸长，松手后弹回",
+      "en": "Drag past either end to stretch the track and release to let it spring back"
+    },
+    "description": {
+      "zh": "用它调节音量或亮度。拉得越远，轨道伸长得越慢，读数始终在 0% 到 100% 之间。",
+      "en": "Adjust volume or brightness. The track resists longer pulls while the value stays between 0% and 100%."
+    },
+    "stageHint": {
+      "zh": "把滑块拖过任一端，或用方向键调整音量",
+      "en": "Drag past either end or use the arrow keys to change the volume"
+    },
+    "tags": [
+      "slider",
+      "volume",
+      "overscroll",
+      "橡皮筋",
+      "音量"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "stretch",
+        "label": {
+          "zh": "最大拉伸",
+          "en": "Maximum stretch"
+        },
+        "unit": "px",
+        "min": 8,
+        "max": 32,
+        "step": 4,
+        "default": 24
+      },
+      {
+        "kind": "number",
+        "key": "returnMs",
+        "label": {
+          "zh": "回弹时长",
+          "en": "Return duration"
+        },
+        "unit": "ms",
+        "min": 0,
+        "max": 600,
+        "step": 20,
+        "default": 280
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/ElasticSlider.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 ElasticSlider，为参数声明类型。",
+            "用 ref 测量固定轨道，用局部状态预览受控值。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export ElasticSlider with typed props.",
+            "Measure the fixed rail with a ref and preview the controlled value locally.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/ElasticSlider.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 computed 计算轨道位移，松手时更新 v-model。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Compute the offset with computed and update v-model on release.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "elastic-slider.js",
+          "elastic-slider.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 elasticSlider(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "保留原生范围输入，用样式调整内轨两端。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export elasticSlider(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep the range input and style both ends of the inner track.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/ElasticSlider.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 ElasticSlider。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "拖动时停止补间，松手时将偏移补间到零。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export ElasticSlider. Scope animations with gsap.context() and call revert() on unmount.",
+            "Kill the tween on press and tween the offset to zero on release.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/ElasticSlider.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "初始音量为 50%，拖到两端分别显示 0% 和 100%。",
+        "拖过左端或右端 1px 时轨道伸长，数值不越界。",
+        "越界 40px 时伸长最大拉伸量的一半，反向拖回时不残留偏移。",
+        "松手只确认一次，按 Escape、失焦或指针取消时保留原值。",
+        "Tab 聚焦时轮廓可见，方向键每次调整 1%，Home 和 End 可到两端。",
+        "触屏横拖调节，纵向滑动可滚动页面。读屏能获取音量和百分比。",
+        "回弹采用设定时长，时长为 0 或开启 prefers-reduced-motion 时立即复位。"
+      ],
+      "en": [
+        "Start at 50%. The ends read 0% and 100%.",
+        "Drag 1px beyond either end. The rail stretches but the value stays in bounds.",
+        "At 40px past an end the extension is half the maximum. Drag back inside to clear it.",
+        "Commit once on release. Escape, blur, and pointer cancellation preserve the original value.",
+        "Focus is visible. Arrows move 1%, and Home and End reach the limits.",
+        "Horizontal touch drags adjust volume. Vertical swipes scroll. Expose the label and percentage to screen readers.",
+        "Use the chosen return duration. Reset instantly at zero or with prefers-reduced-motion."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "移动端音乐或播客 App 的 H5 播放器音量条，手指拖到最大时轨道继续轻微伸长提示已经到顶，松手后读数仍限制在 0% 到 100%。",
+        "en": "In a mobile H5 player for music or podcasts, let the volume track stretch slightly past the end as a tactile signal while the committed value stays between 0% and 100%."
+      },
+      {
+        "zh": "桌面端视频播放器或照片编辑网页的亮度调节，鼠标拖到两端能通过回弹感知边界，也保留键盘操作适合长时间精细调整。",
+        "en": "Use it for brightness in a desktop video player or photo editor, where the pull and rebound signal the ends of the range and keyboard control helps with careful adjustment."
+      },
+      {
+        "zh": "平板端智能窗帘控制 H5 页面的开合比例滑块，手指拖到 100% 后轨道继续轻微伸长作为到顶提示，松手回弹，读数仍停在 100%。",
+        "en": "In a tablet H5 smart curtain control page, dragging the open ratio to 100% lets the track stretch slightly as an end signal, then spring back while the value stays at 100%."
+      },
+      {
+        "zh": "商场自助拍照机的触控屏上，屏幕亮度滑块拖过两端时轨道被拉长，松手后回落，顾客可以通过回弹确认已经调到最亮或最暗。",
+        "en": "On a mall photo booth touchscreen, the screen brightness slider stretches past either end and springs back on release, giving customers a clear signal at the brightest or dimmest setting."
+      },
+      {
+        "zh": "桌面端 3D 打印切片应用的风扇转速滑块，拖到上限会出现橡皮筋式伸展，松手恢复，数值保持在 0% 到 100% 之间。",
+        "en": "In a desktop 3D printing slicer app, the fan speed slider stretches like a rubber band when pulled past the top, then returns while the value stays between 0% and 100%."
+      }
+    ],
+    "limit": {
+      "zh": "需要准确输入小数时，百分比滑块不够精细，建议增加数值输入框。",
+      "en": "Add a numeric field when whole percentages lack precision."
+    },
+    "param": "stretch",
+    "tip": {
+      "zh": "提高拉伸上限，把手柄拖过端点，比较轨道多伸出多少。",
+      "en": "Raise the stretch limit and drag past an endpoint to compare overhang."
+    },
+    "notes": [
+      {
+        "zh": "传入百分比和变更回调。越界只拉长轨道，松手提交值始终在 0% 到 100% 之间。",
+        "en": "Supply a percentage and change handler. Stretch only the track beyond the ends and commit a value between 0% and 100% on release."
+      },
+      {
+        "zh": "保留原生滑块、方向键和 Home、End。触摸时允许纵向滚动，取消时恢复原值。",
+        "en": "Keep the native range input, arrows, Home, and End. Allow vertical touch scrolling and restore the prior value on cancellation."
+      }
+    ],
+    "related": [
+      {
+        "slug": "range-slider",
+        "reason": {
+          "zh": "需要选一个区间时，两个手柄能分别控制起点和终点。",
+          "en": "Set the start and end independently with two handles."
+        }
+      },
+      {
+        "slug": "magnetic-knob",
+        "reason": {
+          "zh": "音量按固定档位变化时，用刻度显示当前档。",
+          "en": "Show discrete volume settings with a marked dial."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "subtle",
+      "label": {
+        "zh": "轻微",
+        "en": "Subtle"
+      },
+      "params": {
+        "stretch": 12,
+        "returnMs": 160
+      }
+    },
+    {
+      "id": "bold",
+      "label": {
+        "zh": "强烈",
+        "en": "Bold"
+      },
+      "params": {
+        "stretch": 32,
+        "returnMs": 420
+      }
+    }
+  ],
+  "search": [
+    "夏夏",
+    "xiaxia",
+    "音量调节",
+    "滑块回弹",
+    "弹性拖动",
+    "回弹滑块",
+    "橡皮筋回弹",
+    "volume control",
+    "rubber band slider",
+    "elastic drag"
+  ],
+  "seo": {
+    "zh": {
+      "title": "弹性滑块 · 音量调节与边缘回弹 | FeelCurve",
+      "description": "拖动音量滑块，试试拉过端点时的阻力。调整最大拉伸距离和回弹时长，查看实现源码并复制提示词。"
+    },
+    "en": {
+      "title": "Elastic Volume Slider with Edge Resistance | FeelCurve",
+      "description": "Pull the volume slider past its limits. Tune the stretch and return duration, inspect the React source, and copy a prompt for your stack."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "固定轨道宽度为 w，x 为指针相对左端的坐标。预览 round(100 × clamp(x, 0, w) / w)。令 d = x - clamp(x, 0, w)，对应端点偏移 stretch × d / (40 + |d|) 像素。",
+      "en": "With fixed rail width w and pointer x relative to its left, preview round(100 × clamp(x, 0, w) / w). Let d = x - clamp(x, 0, w). Offset the pulled end by stretch × d / (40 + |d|) pixels."
+    },
+    "behavior": [
+      {
+        "zh": "原生 range 输入提供键盘操作和 aria-valuetext。捕获主指针，保留 pan-y。松手重新计算读数，按 returnMs 毫秒回弹。丢失捕获时撤销。",
+        "en": "Use a native range input with aria-valuetext. Capture the primary pointer with pan-y. Recompute on release, then spring back over returnMs milliseconds. Cancel on lost capture."
+      }
+    ],
+    "avoid": {
+      "zh": "不要用伸长后的轨道测量指针位置。",
+      "en": "Never measure pointer travel on the stretched track."
+    }
+  }
+}
