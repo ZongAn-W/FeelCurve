@@ -9,11 +9,16 @@
 | 请求 | 返回与用途 |
 | --- | --- |
 | `GET /api/health` | Web 返回 `200` 和 `{"status":"ok","timestamp":"2026-12-29T08:00:00.000Z","uptime":120}`，禁止缓存 |
-| `GET /catalog.json` | 静态目录 v1。`effects[].links` 含 `preview`、`spec`、`prompt`。每次构建更新，缓存需重新验证 |
+| `GET /catalog.json` | 当前目录 v1。`effects[].links` 含 `preview`、`spec`、`prompt`。读取 API 目录快照（60 秒缓存并有目录标签失效，API 不可用时回退官方构建快照），响应 `max-age=0, must-revalidate` |
 | `GET /effects/:slug/spec.json` | `200`，单项规格 v1，含参数、技术栈、语言、文件范围、依赖、7 条验收清单、提示词与实测状态 |
 | `GET /effects/:slug/prompt.md` | `200`，同一组设置下的 `spec.prompt` 原文。两个单项接口对未发布动效返回 `404`，均设 `no-store` 和 `noindex` |
 | `GET /mcp.md` | 中文安装说明，`?lang=en` 切换英文，`?setup=1` 只返回安装步骤 |
 | `POST /mcp` | 无需登录的 Streamable HTTP，见[协议参考](../mcp/mcp-protocol.md) |
+| `GET /api/effects/catalog` | API 的当前公开目录快照，带 ETag 和 304 复用，响应 `max-age=0, must-revalidate` |
+| `GET /api/effects/recommendations` | 当前效果库推荐顺序；后台未自定义时沿用内置规则 |
+| `GET /api/effects/catalog/:slug/package/:id`、`/api/effects/catalog/assets/:name` | 公开用户包文件与内容寻址的编译产物，缓存规则见[官方快照与渲染边界](../effects/official-snapshot.md#缓存与失效) |
+
+目录、评分、推荐顺序、首页精选、版本上传与 CSV 导出的管理请求位于 `/api/admin/*`，都需要管理员会话；操作说明见[动效管理](../admin/catalog.md)和[管理员与统计](../admin/admin.md)。
 
 示例路径为 `/effects/magnetic-button/spec.json?pull=32&glow=0&stack=vue&variant=full&lang=en`。参数范围从目录读取，布尔值用 `1` 或 `0`。省略时使用动效默认值和 `react/full/zh`。网页读取会规范化数字、忽略无关字段。不要把私有代码放入 URL。完整读取示例见 [README](../../README.md#编程助手读取动效)。
 
@@ -30,8 +35,11 @@
 
 | 请求 | 条件与输入示例 | 成功 | 常见错误 |
 | --- | --- | --- | --- |
-| `POST /api/auth/register` | 公开。`{"email":"dev@example.com","password":"LocalExample123!","name":"Lin"}` | `201`，返回用户并登录 | `400 INVALID_EMAIL / WEAK_PASSWORD / PASSWORD_TOO_LONG / NAME_TOO_LONG`，`409 EMAIL_TAKEN` |
+| `POST /api/auth/register/code` | 公开。`{"email":"dev@example.com"}` | `200 {"ok":true}`，发送注册验证码 | `400 INVALID_EMAIL`，`429 CODE_TOO_FREQUENT / CODE_RATE_LIMITED` |
+| `POST /api/auth/register` | 公开。`{"email":"dev@example.com","password":"LocalExample123!","name":"Lin","code":"123456"}` | `201`，返回用户并登录 | `400 INVALID_EMAIL / WEAK_PASSWORD / PASSWORD_TOO_LONG / NAME_TOO_LONG / CODE_INVALID / CODE_EXPIRED`，`409 EMAIL_TAKEN` |
 | `POST /api/auth/login` | 公开。`{"email":"dev@example.com","password":"LocalExample123!"}` | `200`，返回用户并登录 | `401 INVALID_CREDENTIALS`，`429 TOO_MANY_ATTEMPTS` |
+| `POST /api/auth/password/forgot` | 公开。`{"email":"dev@example.com"}` | `200 {"ok":true}`，发送重置密码验证码 | `400 INVALID_EMAIL`，`429 CODE_TOO_FREQUENT / CODE_RATE_LIMITED` |
+| `POST /api/auth/password/reset` | 公开。`{"email":"dev@example.com","code":"123456","newPassword":"NewLocalExample456!"}` | `200 {"ok":true}`，更新密码并撤销旧会话 | `400 CODE_INVALID / CODE_EXPIRED / WEAK_PASSWORD / PASSWORD_TOO_LONG`，`429 CODE_TOO_MANY_ATTEMPTS` |
 | `GET /api/auth/me` | 登录，无正文 | `200`，返回用户 | `401` |
 | `POST /api/auth/password` | 登录。`{"currentPassword":"LocalExample123!","newPassword":"NewLocalExample456!"}` | `200`，会话版本加一，返回用户并设置新 Cookie | `400 PASSWORD_NOT_SET` 或新密码校验失败，`401 INVALID_CURRENT_PASSWORD` 或会话失效 |
 | `POST /api/auth/logout` | 无需登录，无正文 | `200 {"ok":true}`，清除当前浏览器的 Cookie | 不增加会话版本 |
@@ -44,9 +52,10 @@
 | `POST /api/auth/delete/code` | 登录。密码账号需 `{"currentPassword":"LocalExample123!"}` | `200 {"ok":true}`，向当前邮箱发送注销验证码 | `400 CURRENT_PASSWORD_REQUIRED`，`401 INVALID_CURRENT_PASSWORD`，`429` |
 | `POST /api/auth/delete` | 登录。`{"code":"123456","currentPassword":"LocalExample123!"}`，密码账号需当前密码 | `200 {"ok":true}`，删除账号并清除 Cookie | `400 CODE_INVALID / CODE_EXPIRED`，`401 INVALID_CURRENT_PASSWORD`，`429 CODE_TOO_MANY_ATTEMPTS` |
 | `GET /api/auth/github` | 浏览器导航，可带 `?next=/favorites` | `302` 到 GitHub 授权页 | 未配置时转到 `/login?error=github_config` |
+| `GET /api/auth/github/link` | 登录，可带 `?next=/account` | `302` 到 GitHub 授权页，用于绑定到当前账号 | 已绑定转到 `/account?error=github_already_linked`，未配置转到 `/account?error=github_config` |
 | `GET /api/auth/github/callback` | GitHub 回传 `code` 与 `state` 或 `error` | `302` 回站内目标，写入会话 | 跳转到登录页，错误参数为 `github_denied`、`github_state`、`github_email`、`github_linked` 或 `github_failed` |
 
-邮箱去首尾空格并转小写。注册密码 8–72 个字符，可选 `name` 去首尾空格后最多 50 个字符。修改密码时当前密码最多 200 个字符，新密码 12–72 个字符。注册只创建普通用户。GitHub 登录需要经 GitHub 验证的邮箱，优先按 GitHub ID 查找，随后可与同邮箱账号关联。状态 Cookie `fc_github_state` 只用于 `/api/auth`，有效期 10 分钟。
+邮箱去首尾空格并转小写。注册、重置密码和修改密码的新密码均为 12–72 个字符，可选 `name` 去首尾空格后最多 50 个字符。修改密码时当前密码最多 200 个字符。注册只创建普通用户。GitHub 登录需要经 GitHub 验证的邮箱，优先按 GitHub ID 查找，随后可与同邮箱账号关联。状态 Cookie `fc_github_state` 只用于 `/api/auth`，有效期 10 分钟。
 
 头像接口只接受 `data:image/png|jpeg|webp;base64,...`，解码后不超过 64KB。网页端会先在浏览器裁剪为 192×192 并压缩为 JPEG。换绑邮箱和注销账号的验证码 10 分钟内有效，60 秒内不能重发，同一邮箱每小时最多发送 5 次，单个验证码最多校验 5 次；服务端只保存验证码的哈希。退出其他设备和换绑邮箱都会提升会话版本，使其他设备或浏览器中的旧 Cookie 失效，当前请求会获得新 Cookie。
 

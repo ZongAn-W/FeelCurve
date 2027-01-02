@@ -2,7 +2,7 @@
 
 [文档导航](../index.md) · [当前动效评级](effect-product-review.md) · [新增动效](adding-an-effect.md)
 
-当前目录有 **201 个动效**。目录调整时从 203 项中撤下 6 项、暂缓 2 项，合并后减少 3 个独立入口。[查看本轮调整与旧链接](catalog-changes.md)。[Effect Atlas](effect-atlas.md) 第一批收录撕取票根、十字线揭图和滚动小地图。目录调整后，第二批新增棱镜流体标题、悬挂画廊和噪声溶解，第三批新增唱片轮播、蓄力方块和裂纹标题。第四批新增幕布预览菜单、剪纸揭幕和滚动边缘折射。[第四批夏夏动效](xiaxia-motion-plan.md#第四批新增-50-项)新增 50 项。下表保留原批次记录。[第 101 至 150 个动效](../archive/effects-101-150.md)包括原排期的 14 项和备选池的 36 项。备选池还剩 **24 项**。实际收录情况见[动效注册表](../../packages/web/content/effects/registry.ts)。
+当前目录有 **201 个动效**。目录调整时从 203 项中撤下 6 项、暂缓 2 项，合并后减少 3 个独立入口。[查看本轮调整与旧链接](catalog-changes.md)。[Effect Atlas](effect-atlas.md) 第一批收录撕取票根、十字线揭图和滚动小地图。目录调整后，第二批新增棱镜流体标题、悬挂画廊和噪声溶解，第三批新增唱片轮播、蓄力方块和裂纹标题。第四批新增幕布预览菜单、剪纸揭幕和滚动边缘折射。[第四批夏夏动效](xiaxia-motion-plan.md#第四批新增-50-项)新增 50 项。下表保留原批次记录；其中 Card Fan、Image Trail 已合并，Jelly Block 和夏夏第四批的 5 项已退出，“已收录”标注保留接入时状态。最新收录情况见[动效索引](effect-index.md)和[动效注册表](../../packages/web/content/effects/registry.ts)。[第 101 至 150 个动效](../archive/effects-101-150.md)包括原排期的 14 项和备选池的 36 项。备选池还剩 **24 项**。
 
 优先选调一个参数就能看出差异、能在效果库卡片里操作、也能用到真实产品里的动效。各批次按交互主题组织，网站上的浏览分组可以单独调整。
 
@@ -116,7 +116,7 @@
 | 液态融合菜单（已收录）<br>Gooey Menu<br>`gooey-menu` | 点按主按钮，子按钮向外分离，连接处先拉伸再断开 | 粘连强度、展开距离、弹性、延迟 | SVG 模糊与颜色矩阵（中） | 滤镜只影响底形，图标保持清晰，收起后子项不可聚焦 |
 | 全息镭射卡片（已收录）<br>Holographic Card<br>`holographic-card` | 横移指针，彩色反光扫过卡面，圆章反向转动 | 反光强度、过渡时长 | React 与 CSS | 从左侧移到右侧，彩色反光越过圆章，离开后回到 50% 中点。 |
 | 流光边框按钮（已收录）<br>Moving Border Button<br>`moving-border-button` | 悬停、聚焦或点按时，一束光沿边框绕行 | 流动速度、光带长度、发光强度 | 锥形渐变、CSS 遮罩（低） | 不同宽高下光带不越过边框，完整绕行一周没有接缝 |
-| 扇形扑克牌（已收录）<br>Card Fan<br>`card-fan` | 点按牌堆，五张牌绕底部支点展开或收拢 | 展开角度、动画时长 | [组件源码](../../packages/web/components/effects/CardFan.tsx) | 保持中间的牌竖直，收起后不改变牌序 |
+| 扇形扑克牌（已合并到纸扇色卡）<br>Card Fan<br>`card-fan` | 点按牌堆，五张牌绕底部支点展开或收拢 | 展开角度、动画时长 | [组件源码](../../packages/web/components/effects/CardFan.tsx) | 旧详情页转到 `/effects/color-fan?cards=1`，保留手牌操作 |
 | 展开式通知胶囊（已收录）<br>Expandable Status Pill<br>`expandable-status-pill` | 点开未读胶囊，逐条查看消息，已读后数量递减 | 展开宽度、过渡时长 | React 与 CSS | 展开后读完第 1 条，未读数从 3 变 2，收起再展开仍为 2。 |
 
 <a id="batch-6"></a>
@@ -152,7 +152,7 @@
 | 文字粒子聚散（已收录）<br>Particle Text<br>`particle-text` | 粒子聚成字形，指针或触点掠过时散开再归位 | 粒子密度、排斥力、回归速度 | Canvas 字形采样、粒子插值（高） | 字体加载后重新采样，读屏只读一遍原文 |
 | 可变字体跟随（已收录）<br>Variable Font Hover<br>`variable-font-hover` | 移动指针或拖动触点，邻近字符逐渐变粗或变宽 | 影响半径、字重、字宽、过渡速度 | 可变字体轴、距离插值（中） | 先检查字体支持的轴与取值范围，字形变化不挤动相邻行 |
 | 无限文字跑马灯（已收录）<br>Infinite Marquee<br>`infinite-marquee` | 文字循环向左移动，点按暂停或继续 | 词间距、单圈时长 | [组件源码](../../packages/web/components/effects/InfiniteMarquee.tsx) | 只向读屏软件提供一组文字，暂停后保留当前位置 |
-| 鼠标图片拖尾（已收录）<br>Image Trail<br>`image-trail` | 划过画面时，沿途留下的照片依次缩小消失 | 采样间距、动画时长 | [组件源码](../../packages/web/components/effects/ImageTrail.tsx) | 指针停下后清除尾迹，保留静止的封面 |
+| 鼠标图片拖尾（已合并到指针拖尾）<br>Image Trail<br>`image-trail` | 划过画面时，沿途留下的照片依次缩小消失 | 采样间距、动画时长 | [组件源码](../../packages/web/components/effects/ImageTrail.tsx) | 旧详情页转到 `/effects/cursor-trail?images=1`，保留图片模式 |
 | 图片像素消散（已收录）<br>Pixel Dissolve<br>`pixel-dissolve` | 点按图片让像素块散开，再点一次拼回原图 | 扩散距离、动画时长 | [组件源码](../../packages/web/components/effects/PixelDissolve.tsx) | 中途反向沿原路径返回，拼合后不留缝隙 |
 
 <a id="batch-9"></a>
@@ -165,7 +165,7 @@
 | 悬挂工牌（已收录）<br>Hanging Badge<br>`hanging-badge` | 横拖工牌再松手，工牌绕挂点来回摆动 | 摆角上限、动画时长 | [组件源码](../../packages/web/components/effects/HangingBadge.tsx) | 挂点固定，摆动过程中绳长不变 |
 | 弹性绳索（已收录）<br>Spring Rope<br>`spring-rope` | 上下拉动绳结，松手后绳索往复振荡 | 拉伸上限、动画时长 | [组件源码](../../packages/web/components/effects/SpringRope.tsx) | 再次拖动立即中止上次回弹，最终绳结回到中线 |
 | 物理碰撞气泡（已收录）<br>Bubble Collisions<br>`bubble-collisions` | 拖动中央气泡，周围气泡被挤开后再归位 | 气泡半径、动画时长 | [组件源码](../../packages/web/components/effects/BubbleCollisions.tsx) | 限制圆心的移动范围，所有气泡都留在边框内 |
-| 弹性果冻方块（已收录）<br>Jelly Block<br>`jelly-block` | 点按方块，横向撑开后回弹到原来的形状 | 压缩幅度、动画时长 | [组件源码](../../packages/web/components/effects/JellyBlock.tsx) | 连续触发时重播一次，静止时两轴缩放均为 1 |
+| 弹性果冻方块（已退出）<br>Jelly Block<br>`jelly-block` | 点按方块，横向撑开后回弹到原来的形状 | 压缩幅度、动画时长 | [组件源码](../../packages/web/components/effects/JellyBlock.tsx) | 已退出公开目录，历史记录见[目录调整](catalog-changes.md#退出展示) |
 
 <a id="batch-10"></a>
 

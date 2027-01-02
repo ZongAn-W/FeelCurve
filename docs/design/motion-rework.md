@@ -32,6 +32,4 @@
 
 桌面 Edge 检查中文深色详情页、英文浅色窄屏详情页和卡片。390px、561px 视口下检查卡片控件边界，另用移动设备模拟检查触控与减少动态效果。八项均检查两侧预设、默认档、数值参数边界和重置。此次记录不覆盖手机真机、其他浏览器内核、读屏软件或外部项目接入，改版时保留了实测状态和评级分数。
 
-## 设计来源
-
-参考清晨方白晓的 [DawnUI 组件页](https://dawnui.csuyincs.dpdns.org/components/)和仓库版本 `8fd35e2f`。对照[票根、拉绳、色卡和评分](https://github.com/csuyincs-creator/dawnui/blob/8fd35e2f2f5aabe669dff3bb50e35258b23e8105/lib/set-14-site.js)、[唱片](https://github.com/csuyincs-creator/dawnui/blob/8fd35e2f2f5aabe669dff3bb50e35258b23e8105/lib/set-06.js)和[日照](https://github.com/csuyincs-creator/dawnui/blob/8fd35e2f2f5aabe669dff3bb50e35258b23e8105/lib/round/scale.js)的交互实现，光圈和书签参考演示画面。组件沿用 FeelCurve 的 React 接口和参数，重新绘制图形并实现交互，无需加载 DawnUI 脚本或远程素材。[DawnUI MIT 许可](assets/DawnUI-LICENSE.txt)
+设计来源、对照链接与许可见[动效设计与验收标准](motion-quality.md#设计来源与许可)。

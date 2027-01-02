@@ -2,6 +2,8 @@
 
 每项按[外部动效引入规范](importing-an-effect.md)执行。把任务卡填在本计划里，候选表和续做记录只在这里更新。
 
+> **历史接入记录**　第三、四批的数量、分组和逐项表记录接入时版本。后续目录调整退出了 `extend-create`、`capsule-dispenser`、`hourglass-flip`、`paper-shredder`、`balloon-combo` 五项（见[目录调整](catalog-changes.md#退出展示)），当前收录以[动效索引](effect-index.md)和注册表为准。
+
 **第四批**　[新增 50 项](#第四批新增-50-项)，本地目录从 150 项增至 200 项。
 
 **第三批 · 本地接入 20 项。** 新增 20 个独立动效，合并 0 项，仅链接 0 项，本批暂缓 0 项。效果库由 30 项增至 50 项，未部署。详见[逐项记录](#第三批--20-项交互)。
@@ -162,7 +164,7 @@
 
 ## 第四批新增 50 项
 
-参考夏夏的AI灵感公开仓库[提交 4ada2fa 的 MIT 许可](https://github.com/xiaxia-motion/xiaxia-motion-library/blob/4ada2fa739f9acbecfd5eeab1efd61d9849e9bbb/LICENSE)。本批仅参考交互，独立编写 React 组件、图形、数据及双语提示词。未复制原作代码、素材、音效或提示词。每行的原件和许可固定到同一版本。新增独立动效 50 项，合并、仅链接与暂缓均为 0 项。
+参考夏夏的AI灵感公开仓库[提交 4ada2fa 的 MIT 许可](https://github.com/xiaxia-motion/xiaxia-motion-library/blob/4ada2fa739f9acbecfd5eeab1efd61d9849e9bbb/LICENSE)。本批仅参考交互，独立编写 React 组件、图形、数据及双语提示词。未复制原作代码、素材、音效或提示词。每行的原件和许可固定到同一版本。接入时新增独立动效 50 项，合并、仅链接与暂缓均为 0 项；其中 5 项后来退出，标记见下表。
 
 沿用备选池的多步骤表单和命令面板。日期区间保留两个端点，区别于单日月历。长按连赞持续累加，区别于点赞粒子开关。靠边悬浮键松手对齐边缘，区别于自由拖动卡片。波形、文件、授权、保存与删除使用本地演示数据。参数链接只保留两项参数和提示词选项，不带输入、选择、文件名、播放位置、计数或粘贴的源码。
 
@@ -206,16 +208,16 @@
 | [居家场景预设](https://xiaxia-motion.github.io/xiaxia-motion-library/#item=40-nordic-71-scene-preset-bar) · [原件](https://github.com/xiaxia-motion/xiaxia-motion-library/blob/4ada2fa739f9acbecfd5eeab1efd61d9849e9bbb/source/40-nordic-71-scene-preset-bar.html) | [场景联动开关](../../packages/web/components/effects/ScenePresets.tsx) `scene-presets` · 选择场景联动开关，手动修改后显示自定义 | travel 16px（6–30，步进 2） | 切到夜间后开灯显示自定义，再选夜间关闭灯。 |
 | [画幅构图参考板](https://xiaxia-motion.github.io/xiaxia-motion-library/#item=40-nordic-72-ratio-grid-board) · [原件](https://github.com/xiaxia-motion/xiaxia-motion-library/blob/4ada2fa739f9acbecfd5eeab1efd61d9849e9bbb/source/40-nordic-72-ratio-grid-board.html) | [画幅构图参考板](../../packages/web/components/effects/CompositionGrid.tsx) `composition-grid` · 切换画幅和网格，辅助线滑到新的构图位置 | thickness 3px（1–5，步进 1） | 切换到 1:1 后宽高相同，辅助线不越界。 |
 | [靠边吸附](https://xiaxia-motion.github.io/xiaxia-motion-library/#item=41-fab-snap) · [原件](https://github.com/xiaxia-motion/xiaxia-motion-library/blob/4ada2fa739f9acbecfd5eeab1efd61d9849e9bbb/source/41-fab-snap.html) | [靠边悬浮键](../../packages/web/components/effects/EdgeDock.tsx) `edge-dock` · 横拖悬浮键，松手后滑到最近一侧 | inset 12px（6–30，步进 2） | 拖过中线按 Escape 回到原侧，单击只换边 1 次。 |
-| [伸展新建](https://xiaxia-motion.github.io/xiaxia-motion-library/#item=41-fab-extend) · [原件](https://github.com/xiaxia-motion/xiaxia-motion-library/blob/4ada2fa739f9acbecfd5eeab1efd61d9849e9bbb/source/41-fab-extend.html) | [伸展新建键](../../packages/web/components/effects/ExtendCreate.tsx) `extend-create` · 先点加号展开文字，再点一次新增条目 | width 150px（120–200，步进 10） | 按 1 次不新增，按 2 次只新增 1 项。 |
+| [伸展新建](https://xiaxia-motion.github.io/xiaxia-motion-library/#item=41-fab-extend) · [原件](https://github.com/xiaxia-motion/xiaxia-motion-library/blob/4ada2fa739f9acbecfd5eeab1efd61d9849e9bbb/source/41-fab-extend.html) | [伸展新建键](../../packages/web/components/effects/ExtendCreate.tsx) `extend-create`（已退出） · 先点加号展开文字，再点一次新增条目 | width 150px（120–200，步进 10） | 按 1 次不新增，按 2 次只新增 1 项。 |
 | [翻面切换](https://xiaxia-motion.github.io/xiaxia-motion-library/#item=41-fab-flip) · [原件](https://github.com/xiaxia-motion/xiaxia-motion-library/blob/4ada2fa739f9acbecfd5eeab1efd61d9849e9bbb/source/41-fab-flip.html) | [视图翻面键](../../packages/web/components/effects/ViewFlip.tsx) `view-flip` · 点翻面键，内容在列表和网格之间换位 | radius 8px（2–14，步进 2） | 连切 2 次，四张图回到原位置。 |
 | [长按连赞](https://xiaxia-motion.github.io/xiaxia-motion-library/#item=35-like-hold) · [原件](https://github.com/xiaxia-motion/xiaxia-motion-library/blob/4ada2fa739f9acbecfd5eeab1efd61d9849e9bbb/source/35-like-hold.js) | [长按连赞](../../packages/web/components/effects/HoldToLike.tsx) `hold-to-like` · 按住爱心连续加赞，松手停在当前数 | interval 160ms（80–320，步进 20） | 松手后等待 2 个间隔，计数不再增加。 |
 | [光圈收放](https://xiaxia-motion.github.io/xiaxia-motion-library/#item=34-knob-aperture) · [原件](https://github.com/xiaxia-motion/xiaxia-motion-library/blob/4ada2fa739f9acbecfd5eeab1efd61d9849e9bbb/source/34-knob-aperture.js) | [镜头光圈](../../packages/web/components/effects/ApertureControl.tsx) `aperture-control` · 拖动光圈刻度，叶片转动并改变进光孔径 | angle 30°（10–50，步进 5） | 从 f/2 调到 f/8 时中心孔径变小。 |
-| [扭蛋机](https://xiaxia-motion.github.io/xiaxia-motion-library/#item=34-knob-capsule) · [原件](https://github.com/xiaxia-motion/xiaxia-motion-library/blob/4ada2fa739f9acbecfd5eeab1efd61d9849e9bbb/source/34-knob-capsule.js) | [扭蛋出球](../../packages/web/components/effects/CapsuleDispenser.tsx) `capsule-dispenser` · 转动手柄，彩球从出口落下 | travel 16px（6–30，步进 2） | 点 3 次只掉出 3 颗，第 4 颗回到首色。 |
+| [扭蛋机](https://xiaxia-motion.github.io/xiaxia-motion-library/#item=34-knob-capsule) · [原件](https://github.com/xiaxia-motion/xiaxia-motion-library/blob/4ada2fa739f9acbecfd5eeab1efd61d9849e9bbb/source/34-knob-capsule.js) | [扭蛋出球](../../packages/web/components/effects/CapsuleDispenser.tsx) `capsule-dispenser`（已退出） · 转动手柄，彩球从出口落下 | travel 16px（6–30，步进 2） | 点 3 次只掉出 3 颗，第 4 颗回到首色。 |
 | [日出时钟](https://xiaxia-motion.github.io/xiaxia-motion-library/#item=31-clock-sunrise) · [原件](https://github.com/xiaxia-motion/xiaxia-motion-library/blob/4ada2fa739f9acbecfd5eeab1efd61d9849e9bbb/source/31-clock-sunrise.js) | [日出时钟](../../packages/web/components/effects/SunriseClock.tsx) `sunrise-clock` · 向上拖动升起太阳，让时钟走到正午 | travel 16px（6–30，步进 2） | 到达 12 点后继续向上不再增加。 |
-| [翻转沙漏](https://xiaxia-motion.github.io/xiaxia-motion-library/#item=31-clock-hourglass) · [原件](https://github.com/xiaxia-motion/xiaxia-motion-library/blob/4ada2fa739f9acbecfd5eeab1efd61d9849e9bbb/source/31-clock-hourglass.js) | [翻转沙漏](../../packages/web/components/effects/HourglassFlip.tsx) `hourglass-flip` · 点按翻转沙漏，沙粒从上半部流到下半部 | thickness 3px（1–5，步进 1） | 连续翻转 2 次，最后沙堆仍落在下方。 |
+| [翻转沙漏](https://xiaxia-motion.github.io/xiaxia-motion-library/#item=31-clock-hourglass) · [原件](https://github.com/xiaxia-motion/xiaxia-motion-library/blob/4ada2fa739f9acbecfd5eeab1efd61d9849e9bbb/source/31-clock-hourglass.js) | [翻转沙漏](../../packages/web/components/effects/HourglassFlip.tsx) `hourglass-flip`（已退出） · 点按翻转沙漏，沙粒从上半部流到下半部 | thickness 3px（1–5，步进 1） | 连续翻转 2 次，最后沙堆仍落在下方。 |
 | [雷达扫描](https://xiaxia-motion.github.io/xiaxia-motion-library/#item=30-loading-radar) · [原件](https://github.com/xiaxia-motion/xiaxia-motion-library/blob/4ada2fa739f9acbecfd5eeab1efd61d9849e9bbb/source/30-loading-radar.js) | [雷达扫描](../../packages/web/components/effects/RadarSweep.tsx) `radar-sweep` · 点按暂停扫描，光束经过目标时亮点增强 | beam 60°（20–100，步进 10） | 每周期旋转 360°，暂停后角度不变。 |
-| [碎纸机删除](https://xiaxia-motion.github.io/xiaxia-motion-library/#item=29-button-shred) · [原件](https://github.com/xiaxia-motion/xiaxia-motion-library/blob/4ada2fa739f9acbecfd5eeab1efd61d9849e9bbb/source/29-button-shred.js) | [碎纸机删除](../../packages/web/components/effects/PaperShredder.tsx) `paper-shredder` · 点删除让纸页滑入槽口，纸条从下方落下 | strips 8（4–12，步进 1） | 复位后只显示 1 张完整纸页。 |
-| [气球连击](https://xiaxia-motion.github.io/xiaxia-motion-library/#item=29-button-balloon) · [原件](https://github.com/xiaxia-motion/xiaxia-motion-library/blob/4ada2fa739f9acbecfd5eeab1efd61d9849e9bbb/source/29-button-balloon.js) | [气球连击](../../packages/web/components/effects/BalloonCombo.tsx) `balloon-combo` · 连点充气，第 3 下气球爆开彩带 | spread 52px（36–64，步进 4） | 第 4 次重新从 1 开始。 |
+| [碎纸机删除](https://xiaxia-motion.github.io/xiaxia-motion-library/#item=29-button-shred) · [原件](https://github.com/xiaxia-motion/xiaxia-motion-library/blob/4ada2fa739f9acbecfd5eeab1efd61d9849e9bbb/source/29-button-shred.js) | [碎纸机删除](../../packages/web/components/effects/PaperShredder.tsx) `paper-shredder`（已退出） · 点删除让纸页滑入槽口，纸条从下方落下 | strips 8（4–12，步进 1） | 复位后只显示 1 张完整纸页。 |
+| [气球连击](https://xiaxia-motion.github.io/xiaxia-motion-library/#item=29-button-balloon) · [原件](https://github.com/xiaxia-motion/xiaxia-motion-library/blob/4ada2fa739f9acbecfd5eeab1efd61d9849e9bbb/source/29-button-balloon.js) | [气球连击](../../packages/web/components/effects/BalloonCombo.tsx) `balloon-combo`（已退出） · 连点充气，第 3 下气球爆开彩带 | spread 52px（36–64，步进 4） | 第 4 次重新从 1 开始。 |
 | [博朗静音键音量](https://xiaxia-motion.github.io/xiaxia-motion-library/#item=28-volume-braun) · [原件](https://github.com/xiaxia-motion/xiaxia-motion-library/blob/4ada2fa739f9acbecfd5eeab1efd61d9849e9bbb/source/28-volume-braun.js) | [静音记忆滑杆](../../packages/web/components/effects/MuteMemory.tsx) `mute-memory` · 调节音量后静音，再点恢复上次音量 | thickness 3px（1–5，步进 1） | 设为 60% 后静音再恢复仍为 60%。 |
 | [复古分贝针表音量](https://xiaxia-motion.github.io/xiaxia-motion-library/#item=28-volume-dbmeter) · [原件](https://github.com/xiaxia-motion/xiaxia-motion-library/blob/4ada2fa739f9acbecfd5eeab1efd61d9849e9bbb/source/28-volume-dbmeter.js) | [分贝指针表](../../packages/web/components/effects/DecibelMeter.tsx) `decibel-meter` · 拖动增益，指针摆入红区后亮起峰值灯 | arc 120°（90–150，步进 10） | 低于 0dB 熄灯，达到 0dB 亮灯。 |
 | [目光追踪](https://xiaxia-motion.github.io/xiaxia-motion-library/#item=01-rm11-01) · [原件](https://github.com/xiaxia-motion/xiaxia-motion-library/blob/4ada2fa739f9acbecfd5eeab1efd61d9849e9bbb/source/01-rm11-01.js) | [目光追踪](../../packages/web/components/effects/GazeTracking.tsx) `gaze-tracking` · 移动指针，两只眼睛跟随目标，移出后回正 | reach 10px（4–16，步进 2） | 移出后两个瞳孔偏移都回到 0。 |
@@ -223,7 +225,7 @@
 
 ### 第四批本地检查
 
-2026-12-31，Windows 本地生产构建。使用效果库检索词「夏夏第四批」或 `Xiaxia 4` 均得到 50 项，按分组为按钮与开关 14 项、文字与数字 8 项、内容与反馈 16 项、卡片与布局 12 项。
+2026-12-31，Windows 本地生产构建。接入时使用效果库检索词「夏夏第四批」或 `Xiaxia 4` 均得到 50 项，按分组为按钮与开关 14 项、文字与数字 8 项、内容与反馈 16 项、卡片与布局 12 项。后续退出 5 项后，数量以当前目录为准。
 
 - 已生成 Prisma Client、更新源码依赖清单并重建 4 个字体子集。Web 类型检查、生产构建、138 项 Web 测试和 47 项 API 测试通过。新增动效覆盖 1,500 种非默认参数的提示词组合及参数链接还原。
 - 设置 `VERIFY_BASE` 后运行 `node packages/web/scripts/verify-xiaxia-4.mjs`。无头 Edge 通过 50 个中文浅色窄屏卡片和 50 个英文深色桌面详情的操作断言。卡片开启减少动态效果。详情检查预览主题独立切换、预设、微调、模拟剪贴板复制源码和参数链接、重新打开链接及重置。

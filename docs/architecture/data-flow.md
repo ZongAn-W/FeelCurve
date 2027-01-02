@@ -22,7 +22,7 @@
 
 生产环境由 Nginx 统一处理 HTTPS。`/api/auth/`、`/api/effects/`、`/api/admin/` 和 `/api/analytics/` 转到本机 3001 端口，其余页面、静态资源、`/catalog.json`、`/effects/:slug/*`、`/mcp` 和 `/mcp.md` 由 Next.js 的 3000 端口处理。`/api/internal/` 不对外转发，只有同机 Web 进程能访问。路由表见[部署手册](../../deploy/README.md#路由分流)。
 
-Web 和 API 都只读写各自的进程内存与文件。SQLite 只由 API 通过 Prisma 访问，Web 不直接打开数据库。管理后台的 `/admin` 页面在浏览器中运行，数据来自 `/api/admin/*`；构建产物和只读规格在构建时生成，不依赖数据库。
+Web 和 API 都只读写各自的进程内存与文件。SQLite 只由 API 通过 Prisma 访问，Web 不直接打开数据库。管理后台的 `/admin` 页面在浏览器中运行，数据来自 `/api/admin/*`。目录、MCP 与只读规格由 Web 的 `serverModules()` 读取 API 的公开目录快照（`/api/effects/catalog`，60 秒缓存，可被目录标签失效），API 不可用时回退到构建内的官方实现；官方页面构建只依赖提交内的快照和站点依赖。
 
 ## 页面访问
 
@@ -36,7 +36,7 @@ Web 和 API 都只读写各自的进程内存与文件。SQLite 只由 API 通�
 ## 增长交互、账号事件与长期汇总
 
 1. 前端通过 `POST /api/analytics/events` 上报白名单交互：行动按钮点击、搜索结果点击（只存结果数量和位置）、复制参数链接、按格式导出、登录或注册引导和方式选择。参数值、搜索词、提示词正文和源码都不在请求字段中。
-2. 收藏和点赞接口只在状态实际新增或删除时写入增长事件，并发重复设置或取消不会产生多条记录或重复事件。注册、登录、退出、邮箱验证、密码重置和 GitHub 授权等账号动作由 API 在服务端写入 `AccountEvent`，失败只保存标准化原因。邮箱注册或 GitHub 首次注册成功时写入 `UserAttribution`，把浏览器首访归因关联到匿名账号标记。
+2. 收藏和点赞接口只在状态实际新增或删除时写入增长事件，并发重复设置或取消不会产生多条记录或重复事件。注册、登录和退出由 API 在服务端写入 `AccountEvent`（`action` 为 `register`、`login` 或 `logout`），失败只保存标准化原因；邮箱验证、找回密码和 GitHub 绑定不作为独立的账号事件类型。邮箱注册或 GitHub 首次注册成功时写入 `UserAttribution`，把浏览器首访归因关联到匿名账号标记。
 3. 网页复制和提示词使用请求会携带匿名访客、会话与页面上下文，登录时由服务端会话补充账号标记。`UsageEvent` 仍严格按原有五分钟规则判断有效次数，新增字段只用于分析和去重，不改变公开使用次数。
 4. 每日汇总写入 `DailyMetric`：流量、渠道、活动、落地页、设备、语言、新老访客、页面、组件、注册、激活和按注册周拆分的留存计数。报告请求会补齐缺失的每日汇总；管理员也可以用 `POST /api/admin/growth/rollup` 重算指定范围。明细清理前会先生成或补齐汇总。
 5. 新库的首次有效采集在 `DailyMetric` 写入 collection marker（可信采集起点），旧库先确认已有历史，不会在首次写入时把当天记作起点。各采集入口在写入事件时检查 marker，已有判定后只做存在性检查；marker 不随明细清理删除。口径见[采集起点](../admin/admin.md#采集起点与跨分组计数)。
@@ -53,7 +53,7 @@ Web 和 API 都只读写各自的进程内存与文件。SQLite 只由 API 通�
 
 ## MCP 获取与调用
 
-1. MCP 客户端（Codex、Cursor、Claude 等）向 `/mcp` 发送 Streamable HTTP 请求。路由由 Next.js 处理，直接读取与站点相同的动效注册表和提示词生成器，不登录，也不访问数据库。
+1. MCP 客户端（Codex、Cursor、Claude 等）向 `/mcp` 发送 Streamable HTTP 请求。路由由 Next.js 处理，通过 `serverModules()` 读取与站点相同的动效规格和提示词；公开目录快照来自 API 并缓存 60 秒，失败时回退到构建内的官方实现。MCP 不要求登录，Web 也不直接访问 SQLite。
 2. 三个工具是 `search_effects`、`get_effect` 和 `get_effect_prompt`。只有 `get_effect_prompt` 成功返回提示词后才算一次获取。Web 服务端读取客户端声明的客户端类别和来源地址，异步向 `POST /api/internal/mcp-usage` 上报；调用事件按批发往 `POST /api/internal/mcp-events`。
 3. 内部接口只接受回环地址，并要求 `X-Feelcurve-Source: mcp`。`mcp-usage` 拒绝带 `Origin`、`X-Real-IP`、`X-Forwarded-For` 或 `Forwarded` 的请求，地区由请求体里的地址解析；`mcp-events` 允许用可选的 `X-Real-IP` 解析地区，拒绝 `Origin`、`X-Forwarded-For` 和 `Forwarded`。浏览器和公网请求不能直接调用。
 4. API 校验上报后写入两组数据。获取记录进入 `McpPromptUse` 和来源为 `mcp` 的 `UsageEvent`，按动效、客户端类别和地址五分钟去重，与网页复制分开。调用记录进入 `McpCallEvent`，保存工具或协议方法、客户端类别、客户端版本、成功状态、错误分类、耗时、动效维度，以及成功搜索的结果数量；查询词和筛选值不入库。Web 是无会话模式，版本号从 `initialize` 请求体或新版客户端每次请求携带的 `_meta` 客户端信息中读取：只有 `initialize` 协议事件保存握手版本，工具调用只保存当次请求能拿到的版本，两者在后台分开计数。

@@ -6,7 +6,7 @@
 
 ## 选动效与查评级
 
-- **控件底色与边框**　[配色、验收与可复用提示词](design/control-surfaces.md) · [19 项改前改后对照](design/control-surfaces.md#已完成的-19-项) · [完整检查清单](design/control-audit.html)。下载 HTML 后可离线查看深浅色截图、筛选优先级和搜索动效。
+- **控件底色与边框**　[配色、验收与可复用提示词](design/control-surfaces.md) · [20 项改前改后对照](design/control-surfaces.md#已完成的-20-项) · [完整检查清单](design/control-audit.html)。下载 HTML 后可离线查看深浅色截图、筛选优先级和搜索动效。
 
 - **试玩四批改版**　[32 项试玩入口与关键帧](design/motion-quality.md#四批动效试玩) · [复查步骤](operations/verification.md#四批动效回归)。可以按操作、画面或数据场景选例子，点开卡片后在详情页比较默认档与两侧预设。
 
@@ -37,12 +37,13 @@
 | --- | --- |
 | 产品与搜索 | [SEO 升级计划](product/seo-upgrade-plan.md) 以当时的 25 项为基线。实施前核对现有路由和内容。 |
 | 外部动效来源 | [夏夏动效引入](effects/xiaxia-motion-plan.md) · [Effect Atlas 引入](effects/effect-atlas.md)。记录选型、许可、交互差异和本地检查。 |
-| 后台交接 | [问题与验收记录](admin/admin-handoff.md) · [接手提示词](admin/admin-agent-prompt.md)。先确认 2026-12-30 记录的修复状态和未测项。 |
 
 ## 历史归档
 
 - [早期动效升级方案](archive/effect-upgrade-plan.md) · [当次验收](archive/effect-upgrade-acceptance.md) 记录原有 15 项和新增 5 项的范围、命令与设备限制。
 - [第 101 至 150 项](archive/effects-101-150.md) 保留该批选型和交互验收样例。
+- [后台问题与验收记录](admin/admin-handoff.md) · [当时的接手提示词](admin/admin-agent-prompt.md) 记录 2026-12-30 的修复范围和未测项，现行后台说明见[管理员与统计](admin/admin.md)和[动效管理](admin/catalog.md)。
+- [前端参考调研](design-references/2026-10-30/research.md) 保留 2026-10-30 的对比截图和页面改版观察。
 
 历史数字和验收结论只适用于记录当时的版本。`live` 表示已进入仓库公开目录，线上可用性以发布版本为准。「已实测」需要真实项目的验收证据。
 

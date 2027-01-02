@@ -8,7 +8,7 @@
 
 项目拆分为两个独立 workspace：
 
-- **`@feelcurve/web`（Next.js 16 App Router）**：以静态生成为主的动效展示与提示词工作台。预览、调参、复制和下载都在浏览器本地完成。Next.js 也提供按参数读取 Markdown 和 JSON 的只读接口，无需调用账号服务。
+- **`@feelcurve/web`（Next.js 16 App Router）**：动效展示与提示词工作台。官方页面按 slug 使用提交内的源码快照，预览、调参、复制和下载都在浏览器本地完成。目录、MCP 与只读规格接口通过 `serverModules()` 读取 API 提供的公开目录快照，60 秒内复用；API 不可用或未配置时回退到构建内的官方实现。Next.js 也提供按参数读取 Markdown 和 JSON 的只读接口。
 - **`@feelcurve/api`（NestJS 11 + Prisma 6 + SQLite）**：账号与数据服务，负责邮箱注册/登录、GitHub OAuth、`fc_session` 会话、改密码与令牌版本、收藏和点赞、网页复制与 MCP 提示词计数、第一方访问统计、管理员报表和 CSV 导出。接口见 [HTTP 参考](../backend/api.md)，后台口径见[管理员与统计](../admin/admin.md)。
 
 ### 生产环境路由分流
@@ -30,9 +30,9 @@ https://feelcurve.com/*                 ──▶  127.0.0.1:3000 (Next.js: feel
 
 ### MCP 与只读资源
 
-`/mcp` 是无状态 Streamable HTTP 入口，解析服务器在 `packages/web/lib/mcp/`，工具定义在 `server.ts`、`schemas.ts` 和 `tools.ts`。它直接读取同一份 `promptModules`，不经过账号服务，也不需要数据库；只有配置了 `FEELCURVE_USAGE_PORT` 时，调用事件才经 `/api/internal/mcp-events`、成功获取才经 `/api/internal/mcp-usage` 异步计入 API。首次接入页为 `/mcp/setup`，给助手看的安装说明是 `/mcp.md` 和 `/mcp.md?lang=en`。完整协议与隐私边界见 [MCP 协议参考](../mcp/mcp-protocol.md)。
+`/mcp` 是无状态 Streamable HTTP 入口，解析服务器在 `packages/web/lib/mcp/`，工具定义在 `server.ts`、`schemas.ts` 和 `tools.ts`。它通过 `serverModules()` 读取与站点相同的动效规格和提示词，不要求登录；目录快照来自 API 的 `/api/effects/catalog` 并缓存 60 秒，API 不可用时回退到构建内的官方实现，Web 不直接访问 SQLite。只有配置了 `FEELCURVE_USAGE_PORT` 时，调用事件才经 `/api/internal/mcp-events`、成功获取才经 `/api/internal/mcp-usage` 异步计入 API。首次接入页为 `/mcp/setup`，给助手看的安装说明是 `/mcp.md` 和 `/mcp.md?lang=en`。完整协议与隐私边界见 [MCP 协议参考](../mcp/mcp-protocol.md)。
 
-动效目录在构建时生成到 `/catalog.json`，每个公开动效另有 `/effects/<slug>/spec.json` 与 `/effects/<slug>/prompt.md`，参数由查询串还原，响应设置 `no-store` 和 `noindex`。这些静态资源与 MCP 使用相同的规格和提示词生成器。
+`/catalog.json`、`/effects/<slug>/spec.json` 和 `/effects/<slug>/prompt.md` 都是 Next.js Route Handler，同 MCP 一样从 `serverModules()` 取当前公开目录。参数由查询串还原，规格和提示词响应设置 `no-store` 和 `noindex`；目录响应使用 `max-age=0, must-revalidate`，以便及时反映发布和后台修改。
 
 ---
 
@@ -55,7 +55,7 @@ EffectSpec + 当前 Params
 
 ### 当前配置导出和 AI 读取
 
-详情页继续静态生成。浏览器下载和只读 GET 接口共用 `lib/effect-export.ts`。读取链接指向 Markdown，同一查询也可以读取 JSON。两个接口只提供已发布的动效，按 `lib/effect-url.ts` 还原参数，返回 UTF-8 正文，并设置 `no-store` 和 `noindex`。
+详情页仍以官方源码的静态页面为主。浏览器下载和只读 GET 接口共用 `lib/effect-export.ts`。读取链接指向 Markdown，同一查询也可以读取 JSON。两个接口只提供当前已发布的动效，按 `lib/effect-url.ts` 还原参数，返回 UTF-8 正文，并设置 `no-store` 和 `noindex`。
 
 - `/effects/magnetic-button/prompt.md?pull=32&stack=vue&variant=full&lang=en`
 - `/effects/magnetic-button/spec.json?pull=32&stack=vue&variant=full&lang=en`
@@ -132,7 +132,7 @@ JSON 的 `schemaVersion` 为 1。`fileScope.mode` 为 `create` 时，`files` 列
 
 `content/effects/guides.ts` 为每个动效保存五条双语场景、限制、调参建议、接入说明和人工推荐；详情页的适用场景、接入说明、技术规格和验收清单默认收起，点击标题展开。`lib/effect-guide.ts` 在服务端检查参数与目标，从已发布规格取名称。静态页面仅传当前页数据，相关链接不预取其他工作台。切换界面语言时重新选择文案，技术栈和提示词版本通过 `promptTarget` 与导出的文件范围、依赖同步。源码页签的 React 依赖仍来自构建时的清单。
 
-`GET /catalog.json` 由 `app/catalog.json/route.ts` 静态生成。可在本地运行 `curl http://127.0.0.1:3000/catalog.json`，发布地址为 [公开目录](https://feelcurve.com/catalog.json)。每次构建更新，客户端复用前需重新验证。目录版本 1 允许新增字段，破坏兼容性的变更需升级版本。内容按 livePromptModules 顺序组装，不读取请求信息。浏览分组排除 all，原始交互类型和中英文检索词保持不变。每项附一条场景摘要、完整预设、相关 slug 和实际实测状态。参数、提示词目标和链接用法见 [README](../../README.md#编程助手读取动效)。
+`GET /catalog.json` 由 `app/catalog.json/route.ts` 在请求时生成，读取 `serverModules()` 的目录快照并响应 `max-age=0, must-revalidate`，发布或后台修改通过目录缓存失效后更新。可在本地运行 `curl http://127.0.0.1:3000/catalog.json`，发布地址为 [公开目录](https://feelcurve.com/catalog.json)。目录版本 1 允许新增字段，破坏兼容性的变更需升级版本。内容按当前已发布模块顺序组装，不读取请求信息。浏览分组排除 all，原始交互类型和中英文检索词保持不变。每项附一条场景摘要、完整预设、相关 slug 和实际实测状态。参数、提示词目标和链接用法见 [README](../../README.md#编程助手读取动效)。
 
 生产构建后在另一终端启动本地站点，再从仓库根目录执行以下验收。脚本读取真实目录并在本地访问链接，浏览器截图和下载保存在 output 目录。
 

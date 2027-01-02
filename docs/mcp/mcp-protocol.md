@@ -149,8 +149,8 @@ Cursor 在 MCP 配置中使用：
   "variant": "full",
   "lang": "zh",
   "presetUrl": "https://feelcurve.com/effects/magnetic-button?...",
-  "specUrl": "https://feelcurve.com/api/effects/magnetic-button/spec.json?...",
-  "promptUrl": "https://feelcurve.com/api/effects/magnetic-button/prompt.md?...",
+  "specUrl": "https://feelcurve.com/effects/magnetic-button/spec.json?...",
+  "promptUrl": "https://feelcurve.com/effects/magnetic-button/prompt.md?...",
   "matchedPresetId": "default",
   "fileScope": { "mode": "auto", "files": ["..."] },
   "dependencies": ["..."],
@@ -162,7 +162,7 @@ Cursor 在 MCP 配置中使用：
 
 `params` 是规范化后的有效值。`matchedPresetId` 表示最终参数恰好匹配某个预设时的 ID，否则为 `null`。`fileScope.mode` 为 `existing`、`auto` 或 `create`，`files` 是预计涉及的文件范围。`checklist` 固定七条，`dependencies` 为包名或依赖列表，`verification` 在状态之外可能包含验证工具、日期和备注。
 
-数据来源与 `/api/effects/<slug>/spec.json`、`/prompt.md` 的导出相同，见 [HTTP 接口参考](../backend/api.md)。`presetUrl`、`specUrl`、`promptUrl` 可以直接分享或交给文本客户端。
+数据来源与 `/effects/<slug>/spec.json`、`/prompt.md` 的导出相同，见 [HTTP 接口参考](../backend/api.md)。`presetUrl`、`specUrl`、`promptUrl` 可以直接分享或交给文本客户端。
 
 ## 结果格式与错误
 

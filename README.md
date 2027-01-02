@@ -50,7 +50,7 @@
 
 ## 动效目录
 
-查看[19 项控件的深浅色对照、交互关键帧和设计规范](docs/design/control-surfaces.md)，或下载[离线检查清单](docs/design/control-audit.html)比较全部卡片。
+查看[20 项控件的深浅色对照、交互关键帧和设计规范](docs/design/control-surfaces.md)，或下载[离线检查清单](docs/design/control-audit.html)比较全部卡片。
 
 点击名称进入工作台，无需登录就能调参、查看源码或复制中英文提示词。完整版会写明文件范围，并附上 7 项验收清单。
 
@@ -251,10 +251,10 @@ npm run dev:web
 
 ### 登录与安全边界
 
-- 认证接口：`POST /api/auth/register/code`、`POST /api/auth/register`、`POST /api/auth/login`、`POST /api/auth/logout`、`POST /api/auth/password/forgot`、`POST /api/auth/password/reset`、`POST /api/auth/password`、`GET /api/auth/me`、`GET /api/auth/github`、`GET /api/auth/github/callback`、`GET /api/auth/github/link`。
+- 认证接口：`POST /api/auth/register/code`、`POST /api/auth/register`、`POST /api/auth/login`、`POST /api/auth/logout`、`POST /api/auth/logout-others`、`POST /api/auth/password/forgot`、`POST /api/auth/password/reset`、`POST /api/auth/password`、`PATCH /api/auth/profile`、`POST /api/auth/avatar`、`DELETE /api/auth/avatar`、`POST /api/auth/email/code`、`POST /api/auth/email`、`POST /api/auth/delete/code`、`POST /api/auth/delete`、`GET /api/auth/me`、`GET /api/auth/github`、`GET /api/auth/github/callback`、`GET /api/auth/github/link`。
 - 会话使用 `httpOnly` Cookie（`fc_session`，`SameSite=Lax`，有效期 7 天），密码经 `bcryptjs` 哈希保存。生产环境建议让 API 与站点同源或同主域。
 - 登录失败按 IP、IP 与账号组合、邮箱分别限制：单进程内每 15 分钟累计 30 / 5 / 20 次失败后返回 429 和 `Retry-After`，服务重启会清空内存中的计数。邮箱验证码的发送和尝试次数另有单独限制。
-- 修改密码会让 `sessionVersion` 加一并返回新会话，其他浏览器里的旧登录立即失效。邮箱验证和找回密码已支持，当前尚未实现账号自助删除。
+- 修改密码、退出其他设备、换绑邮箱和注销账号会让 `sessionVersion` 加一，其他浏览器里的旧登录立即失效。邮箱验证、找回密码、换绑邮箱和账号自助注销均已支持。
 - 登出只清除浏览器 Cookie，已签发的 JWT 在 7 天有效期内仍可被使用；不要只依赖登出操作撤销泄露的令牌。注册和找回密码会发送邮箱验证码，生产环境必须配置邮件推送服务，否则接口返回 `CODE_SEND_FAILED`。上线公网开放注册前建议评估缩短会话时长并监控发信额度。
 
 </details>

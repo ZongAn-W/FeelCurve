@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "source": {
     "repository": "feelcurve-effects",
-    "commit": "719e6059df9d809a2504b5abefb19b8ec18d0a4d"
+    "commit": "cdb6f5ca22ddc5763d21150d296924361133f8ec"
   },
   "limits": {
     "maxPackageBytes": 2000000
@@ -1145,7 +1145,7 @@
     },
     {
       "slug": "character-counter",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "formatVersion": 2,
       "runtime": "react",
       "entry": "Demo.tsx",
@@ -1156,8 +1156,8 @@
       "files": [
         {
           "path": "content.json",
-          "sha256": "3b907c896199192e7e68d19c02f5503092f1a170cb2e9f73b4d3baec32062a55",
-          "size": 14162
+          "sha256": "a488f19e57de3d3ecb62e5e26ca3f77f82e3b0f4163937904bd2ba4c60260c8f",
+          "size": 14504
         },
         {
           "path": "Demo.tsx",
@@ -1171,13 +1171,13 @@
         },
         {
           "path": "manifest.json",
-          "sha256": "2e1696887e1f21f6e543023cd64af263c3026ae9ee2b15c70800fd8a2efbcc60",
+          "sha256": "29da73d3fffc3309b41363c09c616061279d0e8e3125363676caa3865d345c25",
           "size": 228
         },
         {
           "path": "src/components/effects/CharacterCounter.tsx",
-          "sha256": "9b9714263fa9c4d87ec8c4e586b3e9bf7d0c03b2abd0c2e867ae4c891c0090c3",
-          "size": 1935
+          "sha256": "1e727dcfc1a39b2106cb0706c0eec6bf38c5e49d12c35053054bab3983ba8332",
+          "size": 5003
         },
         {
           "path": "src/components/effects/CharacterCounterDemo.tsx",
@@ -1206,11 +1206,11 @@
         },
         {
           "path": "styles.css",
-          "sha256": "f9366ea057cbc78fab54978abe3f48233c2be57bf65e672b59950bf41a29dd2e",
-          "size": 21230
+          "sha256": "e71cf9c84a9e6faf6a5c9cbd1558d802d1534cc30e5272ab60461cf1298c5ef9",
+          "size": 19446
         }
       ],
-      "digest": "f96b7cbe02a03a552d275f9bf7ff84046698b88fffbc2ae5477e562afd8a4c69"
+      "digest": "d388176120735b1ab9da0a069a2ae6d081d10c75d9e93589a43ec8cdd380596f"
     },
     {
       "slug": "click-ripple",
@@ -15505,5 +15505,5 @@
       "digest": "cab68b9384b4a913b647e0f3cdd1d82289c50d51c3fcb10ea5153b6c79c4ee73"
     }
   ],
-  "digest": "49d3e0618955664c59de9bcca4122e3ca253b2850b8dc3e810eaf6dca202e5fc"
+  "digest": "62131152d996b4dab9fcd7b41f49273e22944736ff37f2ee665fcd410023e8bd"
 }

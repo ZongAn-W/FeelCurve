@@ -58,7 +58,15 @@
 | 两盏灯都点亮，向右下方斜拉再释放 | 只改变绳长会丢掉横向手势。DawnUI 的绳子会偏转，松手后摆动衰减，周围亮度也改变 | 换方向再拉一次。绳端跟手、锚点固定、灯光影响周围，松手后能收稳。未达阈值应保持原开关状态 |
 | 等第五星悬停动画结束，再点击，指针留在原处 | 当时 FeelCurve 点击前后截取的星标区域像素一致，DawnUI 被点的星单独弹起 | 确认瞬间能看出哪颗星生效，移出后保留分数。减少动态效果时可用静态选中标记或读数区分确认与预览 |
 
+## 设计来源与许可
+
 图为桌面 Edge 对照记录，展示当时版本的差异。位移受缩放、旋转支点和预览尺寸影响，示例数字仅用于复现。图片来自 FeelCurve 本地预览与清晨方白晓的 [DawnUI 组件页](https://dawnui.csuyincs.dpdns.org/components/)，经裁切与标注。[对照时的仓库版本](https://github.com/csuyincs-creator/dawnui/tree/8fd35e2f2f5aabe669dff3bb50e35258b23e8105) · [DawnUI 许可](assets/DawnUI-LICENSE.txt)。涉及代码或素材复用时另按[来源与许可](../effects/importing-an-effect.md#2-固定来源和许可)核对。
+
+四批改版和控件底色调整的构图、反馈与素材来源：
+
+- 物件与手势对照了 DawnUI 的[票根、拉绳、色卡和评分](https://github.com/csuyincs-creator/dawnui/blob/8fd35e2f2f5aabe669dff3bb50e35258b23e8105/lib/set-14-site.js)、[唱片](https://github.com/csuyincs-creator/dawnui/blob/8fd35e2f2f5aabe669dff3bb50e35258b23e8105/lib/set-06.js)和[日照](https://github.com/csuyincs-creator/dawnui/blob/8fd35e2f2f5aabe669dff3bb50e35258b23e8105/lib/round/scale.js)交互，光圈和书签参考演示画面。
+- 操控与反馈、影像与调色、时间与数据参考 DawnUI 对应演示的构图、颜色反馈、照片转场和操作反馈。发送、上传、订阅与确认只在本地演示，波形不播放音频。
+- 各批组件沿用 FeelCurve 的 React 接口和参数，重新绘制图形并实现交互，无需加载 DawnUI 脚本或远程素材。四幅矢量风景、取色纹理、配送地图和居室场景均在仓库内绘制。
 
 ## 交付与复评
 
