@@ -24,8 +24,8 @@ export const { spec: permissionMatrixSpec, instructions } = interactiveSpec({
     slider("burst", "波纹半径", "Ripple radius", "px", 10, 32, 2, defaults.burst),
   ],
   geometry: {
-    zh: "保留两行两列，列头区分未选、部分和全部。整列操作时依次描出勾号，撤销时反向收回。size 控制标记大小，stagger 控制行间延迟，burst 决定波纹能扩散多远。",
-    en: "Keep two roles and two permissions. Distinguish empty, mixed, and full columns. Draw checks in order and clear in reverse. Use size for the marks, stagger for row delay, and burst for ripple radius.",
+    zh: "保留两行两列，列头区分未选、部分和全部。整列操作时依次描出勾号，撤销时反向收回。size 控制标记大小，stagger 控制行间延迟，burst 决定波纹能扩散多远。加宽单元格间距，保留权限标记与计数。用底色分层，去掉常驻外框，保留键盘焦点。",
+    en: "Keep two roles and two permissions. Distinguish empty, mixed, and full columns. Draw checks in order and clear in reverse. Use size for the marks, stagger for row delay, and burst for ripple radius. Increase cell spacing and keep the permission marks and count visible. Separate surfaces with fills, omit permanent outlines, and keep keyboard focus visible.",
   },
   boundary: {
     zh: "空列点 1 次增加 2 项，再点回到 0。",

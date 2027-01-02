@@ -57,12 +57,14 @@ export function Switcher({
   select,
   ms,
   color = blue,
+  borderless = false,
 }: {
   labels: string[];
   current: number;
   select: (i: number) => void;
   ms: number;
   color?: string;
+  borderless?: boolean;
 }) {
   return (
     <div
@@ -86,8 +88,8 @@ export function Switcher({
           transform: `translateX(${current * 100}%)`,
           transition: `transform ${ms}ms ${ease}`,
           boxShadow: "0 1px 5px #0001",
-          background: "var(--demo-panel,#343a49)",
-          border: line,
+          background: borderless ? "light-dark(#fff, #3b3f4a)" : "var(--demo-panel,#343a49)",
+          border: borderless ? 0 : line,
           borderRadius: 9,
         }}
       />

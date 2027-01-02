@@ -1,4 +1,5 @@
 "use client";
+import { controlSurface } from "./control-surfaces";
 import { useState } from "react";
 import { useReducedMotion } from "../../lib/use-reduced-motion";
 import { row, frame, spring } from "./interaction-tools";
@@ -19,7 +20,7 @@ export function TextRepulsion({
     <button
       type="button"
       aria-label={word}
-      style={{ ...frame, ...row, gap: 0, fontWeight: 700, fontSize: 30 }}
+      style={{ ...frame, ...controlSurface, ...row, gap: 0, fontWeight: 700, fontSize: 30 }}
       onPointerMove={(e) => {
         const r = e.currentTarget.getBoundingClientRect();
         setPointer(e.clientX - r.left - r.width / 2);

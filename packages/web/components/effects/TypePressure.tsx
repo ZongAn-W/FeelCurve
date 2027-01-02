@@ -1,4 +1,5 @@
 "use client";
+import { controlSurface } from "./control-surfaces";
 import { useState } from "react";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { row, spring } from "./interaction-tools";
@@ -19,7 +20,16 @@ export function TypePressure({
   return (
     <Key
       aria-label={text}
-      style={{ ...row, gap: 0, width: 238, height: 114, fontSize: 42, fontWeight: 900 }}
+      style={{
+        ...row,
+        ...controlSurface,
+        background: controlSurface.backgroundColor,
+        gap: 0,
+        width: 238,
+        height: 114,
+        fontSize: 42,
+        fontWeight: 900,
+      }}
       onPointerMove={(e) => {
         const r = e.currentTarget.getBoundingClientRect();
         set((e.clientX - r.left) / r.width);

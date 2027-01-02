@@ -22,8 +22,8 @@ export const { spec: highlightSearchSpec, instructions } = interactiveSpec({
     slider("duration", "动画时长", "Duration", "ms", 100, 1200, 20, defaults.duration),
   ],
   geometry: {
-    zh: "按字面匹配并用 mark 标记，忽略英文大小写。",
-    en: "Match literal text case-insensitively and wrap hits in mark elements.",
+    zh: "按字面匹配并用 mark 标记，忽略英文大小写。灰底检索框配固定宽度计数，琥珀色只标记命中词。用底色分层，去掉常驻外框，保留键盘焦点。",
+    en: "Match literal text case-insensitively and wrap hits in mark elements. Give the gray field a fixed-width count and reserve amber for matches. Separate surfaces with fills, omit permanent outlines, and keep keyboard focus visible.",
   },
   boundary: {
     zh: "输入句点只匹配句点，清空后命中数为 0。",

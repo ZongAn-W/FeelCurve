@@ -2,7 +2,14 @@
 import { useState } from "react";
 import { useReducedMotion } from "../../lib/use-reduced-motion";
 import { row } from "./interaction-tools";
-import { Key, Reveal, box, field, tint } from "./control-parts";
+import { Reveal } from "./control-parts";
+import {
+  SurfaceKey as Key,
+  tray as box,
+  editor as field,
+  well as tint,
+  selected,
+} from "./surface-parts";
 
 export function CommentFeed({
   zh,
@@ -17,9 +24,15 @@ export function CommentFeed({
   const [entries, set] = useState<string[]>([]),
     [text, edit] = useState("");
   const name = zh ? "添加批注" : "Add comment";
+  function send() {
+    if (text.trim()) {
+      set([...entries, text.trim()]);
+      edit("");
+    }
+  }
   return (
     <div style={box}>
-      <output>
+      <output style={{ fontWeight: 600, justifySelf: "start" }}>
         {zh ? "批注" : "Comments"} · {entries.length}
       </output>
       {entries.slice(-2).map((v, i) => (
@@ -31,7 +44,7 @@ export function CommentFeed({
               whiteSpace: "nowrap",
               textOverflow: "ellipsis",
               background: tint,
-              padding: "4px 10px",
+              padding: "6px 12px",
               borderRadius: 10,
             }}
           >
@@ -39,31 +52,30 @@ export function CommentFeed({
           </div>
         </Reveal>
       ))}
-      <form
-        style={{ ...row, width: "100%" }}
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (text.trim()) {
-            set([...entries, text.trim()]);
-            edit("");
-          }
-        }}
-      >
+      <div style={{ ...row, width: "100%", gap: 6 }}>
         <input
           style={field}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+              e.preventDefault();
+              send();
+            }
+          }}
           value={text}
           maxLength={80}
           placeholder={name}
           aria-label={name}
           onChange={(e) => edit(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && e.nativeEvent.isComposing) e.stopPropagation();
-          }}
         />
-        <Key type="submit" disabled={!text.trim()} aria-label={zh ? "发送" : "Send"}>
+        <Key
+          style={text.trim() ? { ...selected, fontSize: 18 } : { fontSize: 18 }}
+          onClick={send}
+          disabled={!text.trim()}
+          aria-label={zh ? "发送" : "Send"}
+        >
           ↑
         </Key>
-      </form>
+      </div>
     </div>
   );
 }

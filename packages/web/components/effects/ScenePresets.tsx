@@ -1,8 +1,9 @@
 "use client";
+import { plainSurface as surface } from "./control-surfaces";
 import { useId, useState } from "react";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { useInView } from "./motion-kit";
-import { tone, surface } from "./motion-controls";
+import { tone } from "./motion-controls";
 
 export function ScenePresets({
   zh,
@@ -121,7 +122,7 @@ export function ScenePresets({
           {labels[active]}
         </output>
       </div>
-      <div className="grid grid-cols-2 gap-x-2 gap-y-1" style={{ padding: compact ? 6 : 12 }}>
+      <div className="grid grid-cols-2 gap-x-2 gap-y-1" style={{ padding: compact ? 9 : 14 }}>
         {labels.slice(0, 2).map((label, i) => (
           <button
             key={i}
@@ -130,7 +131,7 @@ export function ScenePresets({
             className="rounded-xl text-xs font-semibold focus-visible:outline-2"
             style={{
               height: compact ? 32 : 38,
-              background: active === i ? tone("#213d58", "#e6f3ff") : "var(--color-surface-2)",
+              background: active === i ? tone("#213d58", "#e6f3ff") : tone("#eceef2", "#414249"),
               color: active === i ? tone("#ffffff", "#112538") : "inherit",
             }}
             onClick={() => {

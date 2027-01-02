@@ -299,8 +299,8 @@
   "templates": {},
   "instructions": {
     "geometry": {
-      "zh": "用靛蓝色月标题和圆形选中标记，周末文字使用次要颜色。用 UTC 年月和月初星期排出 7 列 6 行。翻页时新月份沿对应方向移动 travel 像素，选中日期单独保存为 ISO 日期。",
-      "en": "Use an indigo month header, a circular selection, and muted weekend numbers. Use UTC month boundaries and the first weekday for a 7-by-6 grid. Slide the incoming month by travel pixels in the paging direction. Store the selected ISO date separately."
+      "zh": "用靛蓝色月标题和圆形选中标记，周末文字使用次要颜色。用 UTC 年月和月初星期排出 7 列 6 行。翻页时新月份沿对应方向移动 travel 像素，选中日期单独保存为 ISO 日期。月份标题换浅色底，实色留给选中日期。用底色分层，去掉常驻外框，保留键盘焦点。",
+      "en": "Use an indigo month header, a circular selection, and muted weekend numbers. Use UTC month boundaries and the first weekday for a 7-by-6 grid. Slide the incoming month by travel pixels in the paging direction. Store the selected ISO date separately. Tint the month header and reserve solid color for the selected date. Separate surfaces with fills, omit permanent outlines, and keep keyboard focus visible."
     },
     "behavior": [
       {

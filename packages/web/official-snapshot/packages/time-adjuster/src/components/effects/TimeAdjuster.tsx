@@ -1,4 +1,5 @@
 "use client";
+import { controlSurface } from "./control-surfaces";
 import { useRef, useState } from "react";
 import { useReducedMotion } from "../../lib/use-reduced-motion";
 import { play } from "./interaction-tools";
@@ -92,8 +93,8 @@ function Drum({ zh, travel, duration, compact, minutes }: { minutes: boolean } &
           fontSize: compact ? 46 : 66,
           letterSpacing: "-.045em",
           background:
-            "linear-gradient(var(--demo-panel,#3d424d),var(--demo-inset,#30343f) 49%,var(--color-line) 50%,var(--demo-inset,#242832) 52%,var(--demo-panel,#2e3039))",
-          boxShadow: "inset 0 1px 2px #ffffff40,0 4px 7px #03081629",
+            "linear-gradient(light-dark(#eef0f4, #43454d) 49%, light-dark(#e3e6ec, #393b43) 51%)",
+          boxShadow: "inset 0 1px 2px #ffffff40,0 3px 6px #0308161c",
           color: minutes ? tone("#b04b15", "#ffad69") : "var(--color-ink)",
         }}
       >
@@ -120,8 +121,8 @@ export function TimeAdjuster(props: Props) {
   const ms = useReducedMotion() ? 0 : props.duration;
   return (
     <div
-      className="flex items-center gap-2 rounded-[26px] px-3 shadow-lg select-none"
-      style={{ background: "var(--demo-panel,#191c24)", border: "1px solid var(--color-line)" }}
+      className="flex items-center gap-2 rounded-[26px] px-4 select-none"
+      style={controlSurface}
     >
       <Drum {...props} duration={ms} minutes={false} />
       <span aria-hidden className="flex flex-col gap-3">

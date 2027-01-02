@@ -22,8 +22,8 @@ export const { spec: foldingBreadcrumbSpec, instructions } = interactiveSpec({
     slider("duration", "动画时长", "Duration", "ms", 100, 1200, 20, defaults.duration),
   ],
   geometry: {
-    zh: "折叠中间两级，按所选索引截断路径。",
-    en: "Collapse the two middle levels and trim the path at the chosen index.",
+    zh: "折叠中间两级，按所选索引截断路径。路径用字色分级，省略号与当前页各用一层底色。用底色分层，去掉常驻外框，保留键盘焦点。",
+    en: "Collapse the two middle levels and trim the path at the chosen index. Use text contrast for ancestors and fills only for the ellipsis and current page. Separate surfaces with fills, omit permanent outlines, and keep keyboard focus visible.",
   },
   boundary: { zh: "展开后按 Escape 保留全部 4 级。", en: "Escape keeps all four levels intact." },
 });

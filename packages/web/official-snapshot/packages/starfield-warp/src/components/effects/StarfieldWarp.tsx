@@ -22,7 +22,7 @@ export function StarfieldWarp({
     onClick: () => setPaused((v) => !v),
   };
   return (
-    <button type="button" {...loop} style={frame}>
+    <button type="button" {...loop} style={{ ...frame, border: 0, boxShadow: "none" }}>
       <svg viewBox="0 0 280 156" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
         {Array.from({ length: count }, (_, i) => {
           const t = (phase + ((i * 37) % 101) / 101) % 1,

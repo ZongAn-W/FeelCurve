@@ -1,7 +1,8 @@
 "use client";
+import { plainSurface as surface, controlWell as inset } from "./control-surfaces";
 import { useReducedMotion } from "../../lib/use-reduced-motion";
 import { useState, type CSSProperties } from "react";
-import { Action, surface, hint, inset, Stroke, blue, ease } from "./motion-controls";
+import { Action, hint, Stroke, blue, ease } from "./motion-controls";
 export function TransferList({
   zh,
   gap,
@@ -35,7 +36,7 @@ export function TransferList({
   return (
     <div
       style={
-        { ...surface, padding: 10, "--arc": arc + "px", "--tilt": tilt + "deg" } as CSSProperties
+        { ...surface, padding: 12, "--arc": arc + "px", "--tilt": tilt + "deg" } as CSSProperties
       }
     >
       <div
@@ -51,7 +52,7 @@ export function TransferList({
             key={s}
             style={{
               width: `calc(50% - ${18 + gap}px)`,
-              background: inset,
+              background: s ? "light-dark(#def4e8, #203b31)" : inset,
               borderRadius: 12,
               textAlign: "center",
               paddingTop: 8,
@@ -91,9 +92,9 @@ export function TransferList({
                   padding: "4px 2px",
                   minHeight: 36,
                   gap: 4,
-                  background: chosen ? "#3259c6" : "var(--demo-panel,#343a49)",
+                  background: chosen ? "#3259c6" : surface.backgroundColor,
                   color: chosen ? "white" : "inherit",
-                  boxShadow: "0 2px 5px #09184016",
+                  boxShadow: "none",
                   animation:
                     ms && order >= 0
                       ? `fc-transfer-${s} ${ms}ms ease-in-out ${order * stagger}ms`

@@ -1,7 +1,8 @@
 "use client";
+import { plainSurface as surface } from "./control-surfaces";
 import { useState } from "react";
 import { useReducedMotion } from "../../lib/use-reduced-motion";
-import { surface, spreadRow, blue, tone, ease } from "./motion-controls";
+import { spreadRow, blue, tone, ease } from "./motion-controls";
 
 const rangeDays = Array.from({ length: 14 }, (_, i) => (i < 7 ? 25 + i : i - 6));
 export function DateRangePicker({
@@ -37,7 +38,7 @@ export function DateRangePicker({
   const week = zh ? ["一", "二", "三", "四", "五", "六", "日"] : ["M", "T", "W", "T", "F", "S", "S"];
   return (
     <div
-      style={{ ...surface, maxWidth: 376, padding: compact ? 10 : 18 }}
+      style={{ ...surface, maxWidth: 376, padding: compact ? 12 : 20 }}
       onPointerLeave={() => preview(null)}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) {
@@ -55,7 +56,7 @@ export function DateRangePicker({
       <div style={{ ...spreadRow, marginBottom: compact ? 8 : 16 }}>
         <strong
           className="font-semibold tabular-nums"
-          style={{ color: blue, fontSize: compact ? 12 : 16 }}
+          style={{ color: blue, fontSize: compact ? 13 : 16 }}
         >
           {date(low)}
           {high !== low ? " – " + date(high) : ""}

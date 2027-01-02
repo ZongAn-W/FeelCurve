@@ -76,12 +76,12 @@
         "notes": {
           "zh": [
             "在文件顶部声明 'use client'。导出 ScenePresets，为参数声明类型。",
-            "用 state 保存交互状态，用 ref 访问控件。早晨同时打开灯和风扇，夜间同时关闭。手动调整时保留窗景，设备开关独立控制光晕和扇叶，滑块移动 travel 像素。离屏或减少动态效果时停止转动。",
+            "用 state 保存交互状态，用 ref 访问控件。早晨同时打开灯和风扇，夜间同时关闭。手动调整时保留窗景，设备开关独立控制光晕和扇叶，滑块移动 travel 像素。离屏或减少动态效果时停止转动。场景与开关之间留白，当前模式用实色标明。用底色分层，去掉常驻外框，保留键盘焦点。",
             "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
           ],
           "en": [
             "Start with 'use client' and export ScenePresets with typed props.",
-            "Use state for interaction and refs for controls. Morning turns both devices on and night turns both off. Keep the sky on manual changes, move each thumb by travel pixels, and control the glow and blades separately. Stop rotation offscreen or with reduced motion.",
+            "Use state for interaction and refs for controls. Morning turns both devices on and night turns both off. Keep the sky on manual changes, move each thumb by travel pixels, and control the glow and blades separately. Stop rotation offscreen or with reduced motion. Space the switches away from the scene and give the current mode a solid fill. Separate surfaces with fills, omit permanent outlines, and keep keyboard focus visible.",
             "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
           ]
         }
@@ -103,12 +103,12 @@
         "notes": {
           "zh": [
             "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
-            "用 ref 保存状态，从 computed 派生显示值。早晨同时打开灯和风扇，夜间同时关闭。手动调整时保留窗景，设备开关独立控制光晕和扇叶，滑块移动 travel 像素。离屏或减少动态效果时停止转动。",
+            "用 ref 保存状态，从 computed 派生显示值。早晨同时打开灯和风扇，夜间同时关闭。手动调整时保留窗景，设备开关独立控制光晕和扇叶，滑块移动 travel 像素。离屏或减少动态效果时停止转动。场景与开关之间留白，当前模式用实色标明。用底色分层，去掉常驻外框，保留键盘焦点。",
             "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
           ],
           "en": [
             "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
-            "Store state in refs and derive display values with computed. Morning turns both devices on and night turns both off. Keep the sky on manual changes, move each thumb by travel pixels, and control the glow and blades separately. Stop rotation offscreen or with reduced motion.",
+            "Store state in refs and derive display values with computed. Morning turns both devices on and night turns both off. Keep the sky on manual changes, move each thumb by travel pixels, and control the glow and blades separately. Stop rotation offscreen or with reduced motion. Space the switches away from the scene and give the current mode a solid fill. Separate surfaces with fills, omit permanent outlines, and keep keyboard focus visible.",
             "Read elements after onMounted and use template refs scoped to the component instance."
           ]
         }
@@ -131,12 +131,12 @@
         "notes": {
           "zh": [
             "导出 scenePresets(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
-            "在实例闭包中保存状态，更新时保留焦点节点。早晨同时打开灯和风扇，夜间同时关闭。手动调整时保留窗景，设备开关独立控制光晕和扇叶，滑块移动 travel 像素。离屏或减少动态效果时停止转动。",
+            "在实例闭包中保存状态，更新时保留焦点节点。早晨同时打开灯和风扇，夜间同时关闭。手动调整时保留窗景，设备开关独立控制光晕和扇叶，滑块移动 travel 像素。离屏或减少动态效果时停止转动。场景与开关之间留白，当前模式用实色标明。用底色分层，去掉常驻外框，保留键盘焦点。",
             "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
           ],
           "en": [
             "Export scenePresets(element, options). Return an object with destroy() to unbind events and restore the element.",
-            "Keep state in the instance closure and preserve focused nodes on updates. Morning turns both devices on and night turns both off. Keep the sky on manual changes, move each thumb by travel pixels, and control the glow and blades separately. Stop rotation offscreen or with reduced motion.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Morning turns both devices on and night turns both off. Keep the sky on manual changes, move each thumb by travel pixels, and control the glow and blades separately. Stop rotation offscreen or with reduced motion. Space the switches away from the scene and give the current mode a solid fill. Separate surfaces with fills, omit permanent outlines, and keep keyboard focus visible.",
             "Scope selectors and styles to the given element so instances stay independent."
           ]
         }
@@ -160,12 +160,12 @@
         "notes": {
           "zh": [
             "声明 'use client'，导出 ScenePresets。用 gsap.context() 限定作用域，卸载时调用 revert()。",
-            "新输入打断旧动画时用 overwrite 替换过渡。早晨同时打开灯和风扇，夜间同时关闭。手动调整时保留窗景，设备开关独立控制光晕和扇叶，滑块移动 travel 像素。离屏或减少动态效果时停止转动。",
+            "新输入打断旧动画时用 overwrite 替换过渡。早晨同时打开灯和风扇，夜间同时关闭。手动调整时保留窗景，设备开关独立控制光晕和扇叶，滑块移动 travel 像素。离屏或减少动态效果时停止转动。场景与开关之间留白，当前模式用实色标明。用底色分层，去掉常驻外框，保留键盘焦点。",
             "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
           ],
           "en": [
             "Start with 'use client' and export ScenePresets. Scope animations with gsap.context() and call revert() on unmount.",
-            "Use overwrite when new input interrupts a tween. Morning turns both devices on and night turns both off. Keep the sky on manual changes, move each thumb by travel pixels, and control the glow and blades separately. Stop rotation offscreen or with reduced motion.",
+            "Use overwrite when new input interrupts a tween. Morning turns both devices on and night turns both off. Keep the sky on manual changes, move each thumb by travel pixels, and control the glow and blades separately. Stop rotation offscreen or with reduced motion. Space the switches away from the scene and give the current mode a solid fill. Separate surfaces with fills, omit permanent outlines, and keep keyboard focus visible.",
             "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
           ]
         }
@@ -302,8 +302,8 @@
   "templates": {},
   "instructions": {
     "geometry": {
-      "zh": "早晨同时打开灯和风扇，夜间同时关闭。手动调整时保留窗景，设备开关独立控制光晕和扇叶，滑块移动 travel 像素。离屏或减少动态效果时停止转动。",
-      "en": "Morning turns both devices on and night turns both off. Keep the sky on manual changes, move each thumb by travel pixels, and control the glow and blades separately. Stop rotation offscreen or with reduced motion."
+      "zh": "早晨同时打开灯和风扇，夜间同时关闭。手动调整时保留窗景，设备开关独立控制光晕和扇叶，滑块移动 travel 像素。离屏或减少动态效果时停止转动。场景与开关之间留白，当前模式用实色标明。用底色分层，去掉常驻外框，保留键盘焦点。",
+      "en": "Morning turns both devices on and night turns both off. Keep the sky on manual changes, move each thumb by travel pixels, and control the glow and blades separately. Stop rotation offscreen or with reduced motion. Space the switches away from the scene and give the current mode a solid fill. Separate surfaces with fills, omit permanent outlines, and keep keyboard focus visible."
     },
     "behavior": [
       {

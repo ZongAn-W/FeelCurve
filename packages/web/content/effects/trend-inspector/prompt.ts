@@ -2,8 +2,8 @@ import { componentPrompt } from "../shared/component-prompt";
 import { trendInspectorSpec } from "./spec";
 export const buildTrendInspectorPrompt = componentPrompt(trendInspectorSpec, {
   geometry: {
-    zh: "在 240×112 的 SVG 中给两侧各留 12 单位。把横坐标映射到 0–6 后四舍五入，圆点半径取 radius，竖线与圆点同移。",
-    en: "Inset a 240×112 SVG by 12 units per side. Map x to 0–6 and round to the nearest sample. Move a vertical guide with the radius-sized dot.",
+    zh: "在 240×112 的 SVG 中给两侧各留 12 单位。把横坐标映射到 0–6 后四舍五入，圆点半径取 radius，竖线与圆点同移。加重读数，保留辅助网格与查数线。用底色分层，去掉常驻外框，保留键盘焦点。",
+    en: "Inset a 240×112 SVG by 12 units per side. Map x to 0–6 and round to the nearest sample. Move a vertical guide with the radius-sized dot. Emphasize the reading and preserve the grid and inspection line. Separate surfaces with fills, omit permanent outlines, and keep keyboard focus visible.",
   },
   behavior: [
     {

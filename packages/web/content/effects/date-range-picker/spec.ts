@@ -19,8 +19,8 @@ export const { spec: dateRangePickerSpec, instructions } = interactiveSpec({
     slider("duration", "动画时长", "Duration", "ms", 100, 1200, 20, defaults.duration),
   ],
   geometry: {
-    zh: "示例按周一开始排列 1 月 25 日至 2 月 7 日。第一次点按设起点，悬停或用方向键预览，第二次点按按先后排序，分两行绘制选区。Escape 恢复上次选择。",
-    en: "Show January 25 through February 7 starting on Monday. Pick an anchor, preview with hover or arrow keys, and sort the endpoints on the second press. Draw a band per week. Escape restores the saved range.",
+    zh: "示例按周一开始排列 1 月 25 日至 2 月 7 日。第一次点按设起点，悬停或用方向键预览，第二次点按按先后排序，分两行绘制选区。Escape 恢复上次选择。加宽日历内边距，保留区间色带和两个端点。用底色分层，去掉常驻外框，保留键盘焦点。",
+    en: "Show January 25 through February 7 starting on Monday. Pick an anchor, preview with hover or arrow keys, and sort the endpoints on the second press. Draw a band per week. Escape restores the saved range. Inset the calendar and preserve the range band and both endpoints. Separate surfaces with fills, omit permanent outlines, and keep keyboard focus visible.",
   },
   boundary: { zh: "先点 7 日再点 3 日仍选中 5 天。", en: "Picking 7 then 3 selects five days." },
 });

@@ -3,8 +3,8 @@ import { springBottomSheetSpec } from "./spec";
 
 export const buildSpringBottomSheetPrompt = componentPrompt(springBottomSheetSpec, {
   geometry: {
-    zh: "抽屉展开时占舞台高度的 70%，收起时保留把手和标题。把手在顶部居中，按 snapCount 设置等距档位。",
-    en: "Expand the sheet to 70% of the stage height. Keep the centered handle and title visible when collapsed. Space snapCount stops evenly along the track.",
+    zh: "抽屉展开时占舞台高度的 70%，收起时保留把手和标题。把手在顶部居中，按 snapCount 设置等距档位。移除地图和抽屉外线，保留抓手与定位点白边。用底色分层，去掉常驻外框，保留键盘焦点。",
+    en: "Expand the sheet to 70% of the stage height. Keep the centered handle and title visible when collapsed. Space snapCount stops evenly along the track. Separate the sheet with a soft shadow and retain the handle and white map marker rim. Separate surfaces with fills, omit permanent outlines, and keep keyboard focus visible.",
   },
   behavior: [
     {

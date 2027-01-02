@@ -1,4 +1,5 @@
 "use client";
+import { controlSurface } from "./control-surfaces";
 import { useRef, useState, useEffect } from "react";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { accent, clamp, useDrag } from "./interaction-tools";
@@ -44,6 +45,7 @@ export function SpringRope({
     <button
       type="button"
       {...handlers}
+      style={{ ...handlers.style, ...controlSurface }}
       aria-label={label}
       onPointerDown={(e) => {
         stop();

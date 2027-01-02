@@ -1,5 +1,6 @@
 "use client";
 
+import { controlSurface } from "./control-surfaces";
 import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "../../lib/use-reduced-motion";
 import { DigitRoller } from "./DigitRoller";
@@ -133,24 +134,22 @@ export function DigitRollerDemo({
       data-compact={compact || undefined}
       className="flex w-full max-w-[360px] flex-col gap-3"
     >
-      <div className="demoSurface overflow-hidden rounded-[18px] border border-white/10 bg-[#12151a] stage-light:border-line stage-light:bg-surface px-5 pb-4 pt-4">
+      <div style={controlSurface} className="demoSurface overflow-hidden rounded-[18px] px-5 pb-4 pt-4">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs text-[#bec4ce] stage-light:text-muted">
+          <span className="text-xs text-muted">
             {zh ? "本月营收" : "Monthly revenue"}
           </span>
           <span
             role="status"
             aria-live="polite"
-            className="flex items-center gap-1.5 text-xs text-[#bec4ce] stage-light:text-muted"
+            className="flex items-center gap-1.5 text-xs text-muted"
           >
             <span
               aria-hidden
-              className="h-1.5 w-1.5 rounded-full"
+              className="h-2 w-2 rounded-full"
               style={{
                 background: settled ? "var(--demo-green, #c9f45a)" : "var(--demo-warning, #f4c95a)",
-                boxShadow: settled
-                  ? "0 0 8px var(--demo-glow, rgba(201,244,90,0.45))"
-                  : "0 0 8px rgba(244,201,90,0.35)",
+
               }}
             />
             {settled
@@ -168,7 +167,7 @@ export function DigitRollerDemo({
           aria-live="polite"
           aria-atomic="true"
         >
-          <span className="pb-[9px] text-[13px] font-medium text-[#bec4ce] stage-light:text-muted">
+          <span className="pb-[9px] text-[13px] font-medium text-muted">
             {zh ? "¥" : "$"}
           </span>
           <DigitRoller
@@ -183,14 +182,14 @@ export function DigitRollerDemo({
 
       {!compact && (
         <div className="flex items-stretch gap-2">
-          <button type="button" onClick={next} className="demoAction flex-1">
+          <button type="button" onClick={next} style={{ border: 0, minHeight: 32 }} className="demoAction flex-1">
             {zh ? "换一个数字" : "Next number"}
           </button>
           <button
             type="button"
             onClick={reset}
             disabled={atBase}
-            className="demoAction disabled:cursor-not-allowed disabled:opacity-35"
+            style={{ border: 0, minHeight: 32 }} className="demoAction disabled:cursor-not-allowed disabled:opacity-35"
           >
             {zh ? "回到起点" : "Reset"}
           </button>

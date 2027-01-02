@@ -22,8 +22,8 @@ export const { spec: infiniteMarqueeSpec, instructions } = interactiveSpec({
     slider("period", "单圈时长", "Cycle duration", "ms", 1200, 12000, 200, defaults.period),
   ],
   geometry: {
-    zh: "复制两组等宽文字，每轮移动一组的宽度，悬停时降到四分之一速度。",
-    en: "Repeat two equal runs and move one run per cycle at quarter speed on hover.",
+    zh: "复制两组等宽文字，每轮移动一组的宽度，悬停时降到四分之一速度。中性底板直接裁切滚动文字，保留词间符号。舞台外围不另加描边。",
+    en: "Repeat two equal runs and move one run per cycle at quarter speed on hover. Clip the moving words on a neutral strip and keep the separators. Leave the stage unframed.",
   },
   boundary: {
     zh: "只向读屏软件提供一组文字，暂停后保留当前位置。",

@@ -24,8 +24,8 @@ export const { spec: ratingDistributionSpec, instructions } = interactiveSpec({
     slider("lift", "评论滑入", "Review travel", "px", 0, 24, 2, defaults.lift),
   ],
   geometry: {
-    zh: "五档分别有 10、5、3、1、1 条评论。条宽按实际比例绘制，thickness 调整基础线宽，选中增加 emphasis 像素。从 lift 像素外滑入对应评论，取消后显示总数。",
-    en: "Use counts of 10, 5, 3, 1, and 1. Set bar width by share and base weight with thickness. Add emphasis pixels to the selected bar. Slide a matching review in by lift pixels and restore the total on deselection.",
+    zh: "五档分别有 10、5、3、1、1 条评论。条宽按实际比例绘制，thickness 调整基础线宽，选中增加 emphasis 像素。从 lift 像素外滑入对应评论，取消后显示总数。加大平均分，用单色分布条标明比例。用底色分层，去掉常驻外框，保留键盘焦点。",
+    en: "Use counts of 10, 5, 3, 1, and 1. Set bar width by share and base weight with thickness. Add emphasis pixels to the selected bar. Slide a matching review in by lift pixels and restore the total on deselection. Enlarge the average and use solid bars to compare rating shares. Separate surfaces with fills, omit permanent outlines, and keep keyboard focus visible.",
   },
   boundary: {
     zh: "5 星显示 10 条，占 50%，取消后共 20 条。",

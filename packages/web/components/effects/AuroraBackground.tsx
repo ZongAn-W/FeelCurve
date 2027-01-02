@@ -14,7 +14,7 @@ export function AuroraBackground({ zh, speed, bands, height }: Props) {
     <div
       tabIndex={0}
       aria-label={`${zh ? "极光光带，倾角" : "Aurora bands, tilt"} ${Math.round(tilt)}°`}
-      className={`relative h-[200px] w-full touch-pan-y overflow-hidden rounded-2xl border border-line bg-slate-950 outline-none ${focusRing}`}
+      className={`relative h-[200px] w-full touch-pan-y overflow-hidden rounded-2xl bg-slate-950 outline-none ${focusRing}`}
       onPointerDown={(event) => {
         event.currentTarget.setPointerCapture(event.pointerId);
         drag.current = { x: event.clientX, tilt, active: true };

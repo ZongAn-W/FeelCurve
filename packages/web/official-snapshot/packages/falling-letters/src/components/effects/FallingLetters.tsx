@@ -1,4 +1,5 @@
 "use client";
+import { controlSurface } from "./control-surfaces";
 import { useState } from "react";
 import { useReducedMotion } from "../../lib/use-reduced-motion";
 import { row, frame, play } from "./interaction-tools";
@@ -22,7 +23,7 @@ export function FallingLetters({
       type="button"
       {...toggle}
       aria-label={word}
-      style={{ ...frame, ...row, gap: 2, fontSize: 34, fontWeight: 700 }}
+      style={{ ...frame, ...controlSurface, ...row, gap: 2, fontSize: 34, fontWeight: 700 }}
       onClick={(e) => {
         setOpen(!open);
         Array.from(e.currentTarget.children).forEach((n, i) =>

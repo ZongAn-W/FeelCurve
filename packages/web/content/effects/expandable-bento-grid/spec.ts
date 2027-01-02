@@ -22,8 +22,8 @@ export const { spec: expandableBentoGridSpec, instructions } = interactiveSpec({
     slider("duration", "动画时长", "Duration", "ms", 100, 1200, 20, defaults.duration),
   ],
   geometry: {
-    zh: "在两行两列网格中把选中行和列的权重从 1 调到 ratio。",
-    en: "Change the selected row and column from one fraction to ratio fractions in a two-by-two grid.",
+    zh: "在两行两列网格中把选中行和列的权重从 1 调到 ratio。以间隙区分四格，放大图标并保留展开插画。用底色分层，去掉常驻外框，保留键盘焦点。",
+    en: "Change the selected row and column from one fraction to ratio fractions in a two-by-two grid. Separate the tiles with gaps and enlarge the icons without obscuring the expanded illustration. Separate surfaces with fills, omit permanent outlines, and keep keyboard focus visible.",
   },
   boundary: {
     zh: "只允许一个区块展开，其他区块仍可直接选择。",

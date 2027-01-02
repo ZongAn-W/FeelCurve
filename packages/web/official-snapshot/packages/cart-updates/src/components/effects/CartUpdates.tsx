@@ -2,6 +2,7 @@
 
 // Interaction inspired by 夏夏的AI灵感 · 伸缩胶囊 (MIT).
 // https://github.com/xiaxia-motion/xiaxia-motion-library/blob/103848cea7d7d50855b9c1a82b88c2f981c32f24/source/38-count-capsule.js
+import { controlSurface, controlWell } from "./control-surfaces";
 import { useRef } from "react";
 import { useReducedMotion } from "../../lib/use-reduced-motion";
 
@@ -31,7 +32,7 @@ export function CartUpdates({ zh, width, duration, items, counts, onChange }: Pr
     onChange(next);
   }
   return (
-    <div className="w-full rounded-3xl border border-line bg-surface p-4 shadow-lg tabular-nums">
+    <div className="w-full rounded-3xl p-4 tabular-nums" style={controlSurface}>
       {items.map(({ name: item, price }, i) => (
         <div key={i} className="flex items-center justify-between gap-1 py-1">
           <div>
@@ -42,12 +43,13 @@ export function CartUpdates({ zh, width, duration, items, counts, onChange }: Pr
             </div>
           </div>
           <div
-            className="flex h-10 shrink-0 items-center justify-end overflow-hidden rounded-full bg-surface-2"
+            className="flex h-10 shrink-0 items-center justify-end overflow-hidden rounded-full"
             onKeyDown={(event) => {
               // A held Enter must not activate the opposite button after focus moves.
               if (event.repeat && event.key === "Enter") event.preventDefault();
             }}
             style={{
+              background: controlWell,
               width: counts[i] ? width : 40,
               transition: ms ? `width ${ms}ms cubic-bezier(.2,.8,.2,1)` : "none",
             }}
@@ -88,7 +90,7 @@ export function CartUpdates({ zh, width, duration, items, counts, onChange }: Pr
           </div>
         </div>
       ))}
-      <div className="mt-2 flex justify-between border-t border-line pt-2 font-semibold">
+      <div className="mt-2 flex justify-between pt-2 font-bold text-base">
         {zh ? "合计" : "Total"}
         <output>
           {money}

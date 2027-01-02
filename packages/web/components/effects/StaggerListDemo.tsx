@@ -141,7 +141,7 @@ export function StaggerListDemo({
       data-compact={compact || undefined}
       className="w-[340px] max-w-full"
     >
-      <div className={compact ? "" : "panel p-4"}>
+      <div className={compact ? "" : "p-4"}>
         {!compact && (
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm font-medium text-ink">{copy.title}</p>
@@ -154,7 +154,7 @@ export function StaggerListDemo({
                     onReplayClick?.();
                     setRun((value) => value + 1);
                   }}
-                  className="demoAction"
+                  style={{ border: 0, minHeight: 32 }} className="demoAction"
                 >
                   {copy.replay}
                 </button>
@@ -167,7 +167,7 @@ export function StaggerListDemo({
                       Math.min(copy.added.length, count + 2),
                     );
                   }}
-                  className="demoAction disabled:cursor-not-allowed disabled:opacity-40"
+                  style={{ border: 0, minHeight: 32 }} className="demoAction disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   {copy.add}
                 </button>

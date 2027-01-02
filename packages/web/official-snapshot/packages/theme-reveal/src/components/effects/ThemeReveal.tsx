@@ -410,7 +410,7 @@ export function ThemeReveal({
           bare
             ? className
             : [
-                "inline-flex h-9 select-none items-center gap-2 rounded-full border px-3.5 text-[11.5px] font-medium tracking-[-0.01em] outline-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[#c9f45a]",
+                "inline-flex h-9 select-none items-center gap-2 rounded-full px-3.5 text-[11.5px] font-medium tracking-[-0.01em] outline-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[#c9f45a]",
                 className ?? "",
               ]
                 .filter(Boolean)
@@ -421,7 +421,7 @@ export function ThemeReveal({
             ? { touchAction: "manipulation" }
             : {
                 background: "rgba(127, 127, 127, 0.14)",
-                borderColor: "rgba(127, 127, 127, 0.32)",
+                border: 0,
                 color: "inherit",
                 touchAction: "manipulation",
               }

@@ -35,7 +35,7 @@ test("distinguishes transitive files, aliases, external packages and local type 
   assert.deepEqual(tilt.direct, ["content/effects/tilt-card/constants.ts", "lib/use-reduced-motion.ts"]);
   assert.deepEqual(tilt.packages, ["motion", "react"]);
   const drag = get("drag-stepper");
-  assert.deepEqual(drag.direct, []);
+  assert.deepEqual(drag.direct, ["components/effects/control-surfaces.ts"]);
   assert.deepEqual(drag.indirect, []);
   assert.deepEqual(drag.packages, ["react"]);
   assert.equal(drag.alias, false);

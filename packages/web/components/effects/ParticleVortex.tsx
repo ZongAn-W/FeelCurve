@@ -31,7 +31,7 @@ export function ParticleVortex({
         setOrigin([(280 * (e.clientX - r.left)) / r.width, (156 * (e.clientY - r.top)) / r.height]);
       }}
       onPointerLeave={() => setOrigin([140, 78])}
-      style={frame}
+      style={{ ...frame, border: 0, boxShadow: "none" }}
     >
       <svg viewBox="0 0 280 156" width="100%" height="100%" preserveAspectRatio="none">
         {Array.from({ length: count }, (_, i) => {

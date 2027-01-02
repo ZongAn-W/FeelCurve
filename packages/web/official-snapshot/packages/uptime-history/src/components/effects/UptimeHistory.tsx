@@ -1,17 +1,8 @@
 "use client";
+import { plainSurface as surface, controlWell as inset } from "./control-surfaces";
 import { useReducedMotion } from "../../lib/use-reduced-motion";
 import { useState } from "react";
-import {
-  surface,
-  Switcher,
-  hint,
-  teal,
-  orange,
-  Action,
-  spreadRow,
-  ease,
-  inset,
-} from "./motion-controls";
+import { Switcher, hint, teal, orange, Action, spreadRow, ease } from "./motion-controls";
 const rates = [
   [98, 92, 55, 80, 100, 48, 90],
   [76, 51, 65, 91, 78, 100, 56],
@@ -39,6 +30,7 @@ export function UptimeHistory({
   return (
     <div style={surface}>
       <Switcher
+        borderless
         labels={zh ? ["主机", "网关"] : ["Server", "Gateway"]}
         current={n}
         select={set}
@@ -46,7 +38,7 @@ export function UptimeHistory({
         color={teal}
       />
       <div style={{ ...spreadRow, marginBlock: 7 }}>
-        <output style={{ fontSize: 19, fontWeight: 700, color }}>
+        <output style={{ fontSize: 21, fontWeight: 700, color }}>
           <span style={hint}>{zh ? "第 " + (day + 1) + " 天" : "Day " + (day + 1)}　</span>
           {data[day]}%
         </output>
@@ -66,7 +58,7 @@ export function UptimeHistory({
               background: "transparent",
               flex: 1,
               flexDirection: "column",
-              fontSize: 11,
+              fontSize: 12,
               gap: 3,
               color: i === day ? "inherit" : "var(--color-muted)",
             }}

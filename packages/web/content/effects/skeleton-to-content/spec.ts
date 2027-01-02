@@ -22,8 +22,8 @@ export const { spec: skeletonToContentSpec, instructions } = interactiveSpec({
     slider("duration", "动画时长", "Duration", "ms", 100, 1200, 20, defaults.duration),
   ],
   geometry: {
-    zh: "为头像和两行文字预留固定空间，每一项延后 stagger 毫秒。",
-    en: "Reserve space for a portrait and two lines and offset each reveal by stagger milliseconds.",
+    zh: "为头像和两行文字预留固定空间，每一项延后 stagger 毫秒。头像与文字拉开间距，骨架与内容共用底板。用底色分层，去掉常驻外框，保留键盘焦点。",
+    en: "Reserve space for a portrait and two lines and offset each reveal by stagger milliseconds. Space the avatar away from the text and keep one surface through the loading transition. Separate surfaces with fills, omit permanent outlines, and keep keyboard focus visible.",
   },
   boundary: {
     zh: "切换前后卡片高度一致，占位块不参与朗读。",

@@ -2,7 +2,8 @@
 import { useState } from "react";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { row, accent } from "./interaction-tools";
-import { Key, Reveal, box, field, stack } from "./control-parts";
+import { Reveal, stack } from "./control-parts";
+import { SurfaceKey as Key, tray as box, editor as field, quiet, selected } from "./surface-parts";
 
 export function ReplyThread({
   zh,
@@ -18,9 +19,15 @@ export function ReplyThread({
     [list, set] = useState<string[]>([]),
     [q, edit] = useState("");
   const label = zh ? "回复" : "Reply";
+  function send() {
+    if (q.trim()) {
+      set([q.trim(), ...list]);
+      edit("");
+    }
+  }
   return (
     <div style={box}>
-      <Key aria-expanded={open} onClick={() => show(!open)}>
+      <Key style={{ ...quiet, fontSize: 15 }} aria-expanded={open} onClick={() => show(!open)}>
         {zh ? "何时发布？" : "When do we ship?"} · {list.length + 1} {open ? "▴" : "▾"}
       </Key>
       {open && (
@@ -30,7 +37,7 @@ export function ReplyThread({
               ...stack,
               borderLeft: "2px solid " + accent,
               paddingLeft: 12,
-              width: 208,
+              width: 216,
               justifyItems: "start",
             }}
           >
@@ -42,28 +49,30 @@ export function ReplyThread({
                 <div key={i}>{msg}</div>
               ))}
             </div>
-            <form
-              style={{ ...row, width: "100%" }}
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (q.trim()) {
-                  set([q.trim(), ...list]);
-                  edit("");
-                }
-              }}
-            >
+            <div style={{ ...row, width: "100%", gap: 6 }}>
               <input
                 aria-label={label}
                 placeholder={label}
                 maxLength={60}
                 style={field}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+                    e.preventDefault();
+                    send();
+                  }
+                }}
                 value={q}
                 onChange={(e) => edit(e.target.value)}
               />
-              <Key type="submit" aria-label={label} disabled={!q.trim()}>
+              <Key
+                style={q.trim() ? { ...selected, fontSize: 18 } : { fontSize: 18 }}
+                onClick={send}
+                aria-label={label}
+                disabled={!q.trim()}
+              >
                 ↑
               </Key>
-            </form>
+            </div>
           </div>
         </Reveal>
       )}

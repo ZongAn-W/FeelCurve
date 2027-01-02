@@ -1,5 +1,6 @@
 "use client";
 
+import { controlSurface } from "./control-surfaces";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useReducedMotion } from "../../lib/use-reduced-motion";
 import { focusRing } from "./motion-kit";
@@ -31,7 +32,7 @@ export function MovingUnderlineLinks({ zh, thickness, duration, offset }: Props)
     if (node) setLine({ left: node.offsetLeft, width: node.offsetWidth });
   }, [shown, width, zh]);
   return (
-    <div className="w-full rounded-[14px] border border-line bg-surface px-4 py-3 shadow-sm">
+    <div className="w-full rounded-[14px] px-4 py-3" style={{ ...controlSurface, borderRadius: 18 }}>
       <div
         ref={row}
         className="relative w-full"

@@ -519,8 +519,7 @@ export function NavIndicator({
         .join(" ")}
       style={{
         position: "relative",
-        background: `var(--demo-inset, ${NAV_INDICATOR.nav.background})`,
-        border: `1px solid var(--demo-border, ${NAV_INDICATOR.nav.borderColor})`,
+        background: "light-dark(#eceef2, #414249)",
         borderRadius: NAV_INDICATOR.nav.radius,
       }}
     >

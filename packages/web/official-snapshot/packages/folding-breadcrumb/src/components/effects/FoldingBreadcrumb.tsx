@@ -2,7 +2,8 @@
 import { useState, useRef } from "react";
 import { useReducedMotion } from "../../lib/use-reduced-motion";
 import { row } from "./interaction-tools";
-import { Key, Reveal, box } from "./control-parts";
+import { Reveal } from "./control-parts";
+import { SurfaceKey as Key, tray as box, quiet, selected } from "./surface-parts";
 
 export function FoldingBreadcrumb({
   zh,
@@ -29,7 +30,7 @@ export function FoldingBreadcrumb({
         if (e.key === "Escape") close();
       }}
     >
-      <div style={row}>
+      <div style={{ ...row, gap: 3 }}>
         {labels.slice(0, depth).map((v, i) =>
           depth === 4 && (i === 1 || i === 2) ? (
             i === 2 ? null : (
@@ -46,6 +47,7 @@ export function FoldingBreadcrumb({
           ) : (
             <Key
               key={i}
+              style={i === depth - 1 ? selected : quiet}
               aria-current={i === depth - 1 ? "page" : undefined}
               onClick={() => {
                 setDepth(i + 1);
@@ -59,10 +61,11 @@ export function FoldingBreadcrumb({
       </div>
       {open ? (
         <Reveal ms={ms} distance={travel}>
-          <div style={row}>
+          <div style={{ ...row, gap: 3 }}>
             {labels.slice(1, 3).map((v, i) => (
               <Key
                 key={v}
+                style={quiet}
                 onClick={() => {
                   setDepth(i + 2);
                   setOpen(false);
@@ -75,6 +78,7 @@ export function FoldingBreadcrumb({
         </Reveal>
       ) : (
         <Key
+          style={quiet}
           onClick={() => {
             setDepth(4);
             setOpen(true);

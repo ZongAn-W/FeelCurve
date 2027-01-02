@@ -1,4 +1,5 @@
 "use client";
+import { controlSurface } from "./control-surfaces";
 import { useState } from "react";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { center, fill, landscape, useDrag } from "./interaction-tools";
@@ -34,7 +35,7 @@ export function RingGallery({
           setTurn((t) => t + (e.key === "ArrowRight" ? 1 : -1));
         }
       }}
-      style={{ ...handlers.style, perspective: 540 }}
+      style={{ ...handlers.style, ...controlSurface, perspective: 540 }}
     >
       <span
         style={{

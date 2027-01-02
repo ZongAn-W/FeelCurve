@@ -2,6 +2,7 @@
 
 // Interaction inspired by 夏夏的AI灵感, episode 38, item 04 (MIT).
 // https://github.com/xiaxia-motion/xiaxia-motion-library/blob/85d21c1b60ab433aefe0d83a0fb74bf4dff1591e/source/38-count-drag.js
+import { controlSurface, controlWell } from "./control-surfaces";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 
 type DragStepperProps = {
@@ -111,12 +112,13 @@ export function DragStepper({ value, onChange, distance, returnMs, step, labels 
   return (
     <div
       data-demo="drag-stepper"
-      className="flex w-full items-center gap-1 rounded-full border border-current/10 p-2 shadow-lg shadow-black/10 select-none"
-      style={{ background: "var(--color-surface, Canvas)", color: "var(--color-ink, CanvasText)" }}
+      className="flex w-full items-center gap-1 rounded-full p-2 select-none"
+      style={{ ...controlSurface, color: "var(--color-ink, CanvasText)" }}
     >
       {button(false)}
       <div
         ref={rail}
+        style={{ background: controlWell }}
         role="spinbutton"
         tabIndex={0}
         aria-label={labels.quantity}
@@ -143,7 +145,7 @@ export function DragStepper({ value, onChange, distance, returnMs, step, labels 
           }
           event.preventDefault();
         }}
-        className="relative h-16 min-w-0 flex-1 [container-type:inline-size] cursor-grab touch-pan-y rounded-full bg-current/5 shadow-inner focus-visible:outline-2 active:cursor-grabbing"
+        className="relative h-16 min-w-0 flex-1 [container-type:inline-size] cursor-grab touch-pan-y rounded-full focus-visible:outline-2 active:cursor-grabbing"
       >
         <div aria-hidden className="pointer-events-none absolute inset-0">
           {ticks}
@@ -160,12 +162,12 @@ export function DragStepper({ value, onChange, distance, returnMs, step, labels 
           ))}
           <span
             data-stepper-handle
-            className="absolute top-2 left-1/2 flex h-12 w-16 -translate-x-1/2 items-center justify-evenly rounded-full text-2xl font-semibold text-white tabular-nums shadow-md transition-transform ease-out motion-reduce:transition-none"
+            className="absolute top-2 left-1/2 flex h-12 w-16 -translate-x-1/2 items-center justify-evenly rounded-full text-2xl font-semibold text-white tabular-nums shadow-sm transition-transform ease-out motion-reduce:transition-none"
             style={{
               // Use the resting rail width for the drawing, even on narrow cards.
               transform: `translateX(calc(clamp(0px, 50cqi - 32px, 64px) * ${dx / 64}))`,
               transitionDuration: offset === null ? `${returnMs}ms` : "0ms",
-              background: preview === value ? "#3058d5" : "#096957",
+              background: preview === value ? "#354566" : "#096957",
             }}
           >
             <span className="h-3 w-1 rounded-sm border-x border-white/60" />

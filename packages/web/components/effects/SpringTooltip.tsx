@@ -1,5 +1,6 @@
 "use client";
 
+import { controlSurface, controlWell } from "./control-surfaces";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { clamp, focusRing, Icon, type IconName } from "./motion-kit";
@@ -68,7 +69,7 @@ export function SpringTooltip({ zh, offset, springMs, arrow }: Props) {
           setActive(null);
         }}
       >
-        <div className="absolute left-1/2 top-[68px] flex -translate-x-1/2 items-center gap-2 rounded-[19px] border border-line bg-surface p-2 shadow-lg">
+        <div className="absolute left-1/2 top-[68px] flex -translate-x-1/2 items-center gap-2 rounded-[19px] p-2" style={controlSurface}>
           {labels.map((item, index) => (
             <button
               key={item}
@@ -78,8 +79,8 @@ export function SpringTooltip({ zh, offset, springMs, arrow }: Props) {
               type="button"
               aria-label={item}
               aria-describedby={active === index ? tipId : undefined}
-              className={`grid size-10 place-items-center rounded-xl border border-line bg-surface text-ink ${active === index ? "ring-2 ring-indigo-400/60" : ""} ${focusRing}`}
-              style={{ borderRadius: 12, color: active === index ? "white" : "var(--color-ink)", background: active === index ? "#6346c9" : "var(--color-surface-3)" }}
+              className={`grid size-10 place-items-center rounded-xl text-ink ${focusRing}`}
+              style={{ borderRadius: 12, color: active === index ? "white" : "var(--color-ink)", background: active === index ? "#6346c9" : controlWell }}
               onBlur={() => setActive(null)}
               onPointerEnter={() => show(index)}
               onFocus={() => show(index)}

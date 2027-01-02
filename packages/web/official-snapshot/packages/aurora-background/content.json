@@ -320,8 +320,8 @@
   "templates": {},
   "instructions": {
     "geometry": {
-      "zh": "画布宽 100%、高约 200px，bands 条光带按高度百分比交错排布，每条使用不同相位，拖动角度限制在上下各 18°。",
-      "en": "The canvas spans the stage at about 200px tall. Stack bands using the height percentage with staggered phases, and clamp drag tilt to plus or minus 18 degrees."
+      "zh": "画布宽 100%、高约 200px，bands 条光带按高度百分比交错排布，每条使用不同相位，拖动角度限制在上下各 18°。天空与山脊直接裁切，保留倾角读数。舞台外围不另加描边。",
+      "en": "The canvas spans the stage at about 200px tall. Stack bands using the height percentage with staggered phases, and clamp drag tilt to plus or minus 18 degrees. Clip the sky and mountains directly and preserve the tilt reading. Leave the stage unframed."
     },
     "behavior": [
       {

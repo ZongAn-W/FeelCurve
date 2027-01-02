@@ -3,8 +3,8 @@ import { springTooltipSpec } from "./spec";
 
 export const buildSpringTooltipPrompt = componentPrompt(springTooltipSpec, {
   geometry: {
-    zh: "三个 40×40px 图标按钮居中排成一行，气泡高 30px，箭头宽高由 arrow 决定，气泡在按钮上方 offset 像素，靠近舞台顶部时改为下方显示。",
-    en: "Center three 40×40px icon buttons in a row. The bubble is 30px tall with an arrow sized by arrow, offset above the button. Near the stage top, flip it below.",
+    zh: "三个 40×40px 图标按钮居中排成一行，气泡高 30px，箭头宽高由 arrow 决定，气泡在按钮上方 offset 像素，靠近舞台顶部时改为下方显示。灰色图标键共用底板，悬停时只点亮当前键。用底色分层，去掉常驻外框，保留键盘焦点。",
+    en: "Center three 40×40px icon buttons in a row. The bubble is 30px tall with an arrow sized by arrow, offset above the button. Near the stage top, flip it below. Set gray keys on one tray and highlight only the hovered key. Separate surfaces with fills, omit permanent outlines, and keep keyboard focus visible.",
   },
   behavior: [
     {

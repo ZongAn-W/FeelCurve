@@ -42,6 +42,7 @@ function specLines(values: ThemeRevealValues, lang: Locale, universal = false): 
 
   if (lang === "en") {
     return [
+      "- Separate the nested cards by tone and retain the theme toggle and reveal. Separate surfaces with fills, omit permanent outlines, and keep keyboard focus visible.",
       `- Toggle the theme between \`${C.themes.light}\` and \`${C.themes.dark}\`. Keep it in the \`${C.attribute}\` attribute of the target element (the \`<html>\` element by default) and mirror the same value to \`localStorage\` under the key \`${themeKey}\`. Both writes happen in the same callback as the DOM update.`,
       `- Reveal duration: ${duration}ms, easing \`${C.easing}\`. No other curve, no spring, no bounce, and no second animation running on the same frame.`,
       "- Origin: with `fromClick: true` the circle starts at the click point; a keyboard-activated click has no coordinates, so start from the center of the button instead. With `fromClick: false` start at the center of the transition surface.",
@@ -60,6 +61,7 @@ function specLines(values: ThemeRevealValues, lang: Locale, universal = false): 
   }
 
   return [
+    "- 提高主题卡片明度差，保留切换按钮与揭示动画。用底色分层，去掉常驻外框，保留键盘焦点。",
     `- 主题在 \`${C.themes.light}\` 与 \`${C.themes.dark}\` 之间切换。把主题写进目标元素的 \`${C.attribute}\` 属性（默认是 \`<html>\`），并把同一个值同步到 \`localStorage\` 的 \`${themeKey}\` 键。这两次写入必须和 DOM 更新在同一个回调里完成。`,
     `- 揭示时长：${duration}ms，缓动 \`${C.easing}\`。不许换曲线、不许用弹簧或回弹，也不许在同一帧再跑第二个动画。`,
     "- 起点：`fromClick: true` 时圆从点击位置开始；键盘触发的点击没有坐标，改用按钮中心。`fromClick: false` 时从切换目标（默认整个视口）的中心开始。",

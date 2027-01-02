@@ -22,8 +22,8 @@ export const { spec: bulkActionBarSpec, instructions } = interactiveSpec({
     slider("duration", "动画时长", "Duration", "ms", 100, 1200, 20, defaults.duration),
   ],
   geometry: {
-    zh: "从选中项集合计算数量，数量从零变正时上移 lift 像素。",
-    en: "Derive the count from selected IDs and rise by lift pixels when it first becomes positive.",
+    zh: "从选中项集合计算数量，数量从零变正时上移 lift 像素。清空键用灰底，仅选中图片保留框与对勾。用底色分层，去掉常驻外框，保留键盘焦点。",
+    en: "Derive the count from selected IDs and rise by lift pixels when it first becomes positive. Use a gray Clear key and keep outlines and checkmarks on selected photos only. Separate surfaces with fills, omit permanent outlines, and keep keyboard focus visible.",
   },
   boundary: {
     zh: "同一项只计一次，清空后焦点回到列表。",

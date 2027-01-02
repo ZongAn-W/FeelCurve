@@ -1,5 +1,6 @@
 "use client";
 
+import { controlSurface } from "./control-surfaces";
 import { motion } from "motion/react";
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { DOCK, DOCK_GAP } from "../../content/effects/dock-magnification/constants";
@@ -123,8 +124,8 @@ export function DockMagnification({
     >
       <span
         aria-hidden
-        className="absolute inset-y-0 left-1/2 -translate-x-1/2 rounded-[22px] border border-line bg-surface shadow-lg"
-        style={{ width: `min(100%, ${span + 24}px)` }}
+        className="absolute inset-y-0 left-1/2 -translate-x-1/2 rounded-[22px]"
+        style={{ ...controlSurface, width: `min(100%, ${span + 24}px)` }}
       />
       {items.map(({ label: title, icon }, index) => (
         <motion.button

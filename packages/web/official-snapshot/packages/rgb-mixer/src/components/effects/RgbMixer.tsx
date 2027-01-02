@@ -2,6 +2,7 @@
 
 // Interaction inspired by 夏夏的AI灵感 · 三色推子 (MIT).
 // https://github.com/xiaxia-motion/xiaxia-motion-library/blob/103848cea7d7d50855b9c1a82b88c2f981c32f24/source/39-color-rgb.js
+import { controlSurface } from "./control-surfaces";
 import { useState, type ReactElement } from "react";
 import { ColorCode } from "./ColorCode";
 import { useReducedMotion } from "../../lib/use-reduced-motion";
@@ -39,17 +40,16 @@ export function RgbMixer({ zh, compact, step, duration, value, onChange }: Props
   }
   return (
     <div
-      className="w-full rounded-[22px] border border-line bg-surface shadow-lg"
-      style={{ padding: compact ? 12 : 20 }}
+      className="w-full rounded-[22px]"
+      style={{ ...controlSurface, padding: compact ? 14 : 20 }}
     >
       <div className="mb-2 flex items-center gap-3">
         <div
           aria-hidden
           className="flex flex-1 overflow-hidden rounded-xl"
           style={{
-            height: compact ? 40 : 72,
+            height: compact ? 46 : 72,
             backgroundColor: hex,
-            boxShadow: "inset 0 0 0 1px #90909044",
           }}
         >
           {[0.5, 0.25, 0, 0, -0.25, -0.5].map((shade, i) => (
@@ -80,7 +80,7 @@ export function RgbMixer({ zh, compact, step, duration, value, onChange }: Props
         }
         input[type="range"].fc-rgb-channel::-webkit-slider-thumb {
           background:var(--mix);width:19px;height:19px;margin-top:-3.5px;border:3px solid white;
-          box-shadow:0 1px 5px #1011228c,0 0 0 1px #40405644;transition:none;
+          box-shadow:0 1px 4px #10112266;transition:none;
         }
         input[type="range"].fc-rgb-channel::-moz-range-track { background: var(--channel-ramp); height: 12px; border-radius:6px }
         input[type="range"].fc-rgb-channel::-moz-range-progress { background: transparent }

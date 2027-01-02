@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useReducedMotion } from "../../lib/use-reduced-motion";
 import { play, row } from "./interaction-tools";
-import { box, field } from "./control-parts";
+import { tray as box, editor as field, muted } from "./surface-parts";
 
 export function HighlightSearch({
   zh,
@@ -31,9 +31,11 @@ export function HighlightSearch({
           maxLength={40}
           onChange={(e) => set(e.target.value)}
         />
-        <output>{(parts.length - 1) / 2}</output>
+        <output style={{ minWidth: 26, textAlign: "center", color: muted, fontWeight: 700 }}>
+          {(parts.length - 1) / 2}
+        </output>
       </div>
-      <div style={{ lineHeight: 2 }}>
+      <div style={{ lineHeight: 1.8, fontSize: 15 }}>
         {parts.map((p, i) =>
           i % 2 ? (
             <mark

@@ -323,8 +323,8 @@
   "templates": {},
   "instructions": {
     "geometry": {
-      "zh": "在加减按钮之间放一条水平刻度轨道，中央是固定宽度的蓝色数字把手。用 dx = clientX - 起点计算位移。|dx| ≥ distance 时预览 clamp(value + sign(dx) × step, 0, 99)，否则显示原值。能改数时把手变绿。",
-      "en": "Place a fixed-width blue number handle on a horizontal scale between minus and plus buttons. Let dx = clientX minus the starting x. When |dx| ≥ distance, preview clamp(value + sign(dx) × step, 0, 99). Otherwise show the current count. Turn the handle green when the count would change."
+      "zh": "在加减按钮之间放一条水平刻度轨道，中央是固定宽度的蓝色数字把手。用 dx = clientX - 起点计算位移。|dx| ≥ distance 时预览 clamp(value + sign(dx) × step, 0, 99)，否则显示原值。能改数时把手变绿。用两层明度区分轨道与外壳，保留刻度和抓取纹理。用底色分层，去掉常驻外框，保留键盘焦点。",
+      "en": "Place a fixed-width blue number handle on a horizontal scale between minus and plus buttons. Let dx = clientX minus the starting x. When |dx| ≥ distance, preview clamp(value + sign(dx) × step, 0, 99). Otherwise show the current count. Turn the handle green when the count would change. Separate the track from its base with two tones and preserve ticks and grip marks. Separate surfaces with fills, omit permanent outlines, and keep keyboard focus visible."
     },
     "behavior": [
       {

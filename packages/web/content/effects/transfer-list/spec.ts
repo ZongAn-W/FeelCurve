@@ -25,8 +25,8 @@ export const { spec: transferListSpec, instructions } = interactiveSpec({
     slider("tilt", "移动倾角", "Flight tilt", "°", 0, 18, 2, defaults.tilt),
   ],
   geometry: {
-    zh: "用稳定 ID 保持成员节点，按 gap 留出栏距。按 stagger 逐项跨栏，途中抬高 arc 像素并倾斜 tilt 度。两侧依原序补位，移动后清除勾选。",
-    en: "Keep stable member nodes and separate columns with gap. Stagger transfers by stagger, lifting each member by arc pixels and rotating by tilt degrees at the midpoint. Reflow both lists in original order and clear selection.",
+    zh: "用稳定 ID 保持成员节点，按 gap 留出栏距。按 stagger 逐项跨栏，途中抬高 arc 像素并倾斜 tilt 度。两侧依原序补位，移动后清除勾选。候选区用灰底，已选区用青绿底，勾选后再强调条目。用底色分层，去掉常驻外框，保留键盘焦点。",
+    en: "Keep stable member nodes and separate columns with gap. Stagger transfers by stagger, lifting each member by arc pixels and rotating by tilt degrees at the midpoint. Reflow both lists in original order and clear selection. Use gray for the pool and pale teal for the team, with a stronger fill on checked items. Separate surfaces with fills, omit permanent outlines, and keep keyboard focus visible.",
   },
   boundary: {
     zh: "移出 2 项再退回 1 项，右侧只留 1 项。",

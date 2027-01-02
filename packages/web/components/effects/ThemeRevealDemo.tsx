@@ -11,9 +11,9 @@ import type { Locale } from "@/lib/i18n";
 
 const STAGE_CSS = `
 .tr-stage {
-  --tr-bg: #0b0d10;
-  --tr-bg-2: #101318;
-  --tr-panel: #12151a;
+  --tr-bg: #26272d;
+  --tr-bg-2: #313239;
+  --tr-panel: #414249;
   --tr-line: rgba(237, 238, 240, 0.10);
   --tr-ink: #edeef0;
   --tr-muted: #9a9ca1;
@@ -24,9 +24,8 @@ const STAGE_CSS = `
   width: 100%;
   min-height: 210px;
   overflow: hidden;
-  border: 1px solid var(--tr-line);
   border-radius: 20px;
-  box-shadow: 0 6px 16px rgb(0 0 0 / 14%);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 6%);
   background:
     radial-gradient(120% 90% at 12% 0%, var(--tr-bg-2), transparent 68%),
     var(--tr-bg);
@@ -66,9 +65,8 @@ const STAGE_CSS = `
   display: flex;
   flex-direction: column;
   gap: 5px;
-  height: 48px;
+  height: 52px;
   padding: 8px;
-  border: 1px solid var(--tr-line);
   border-radius: 10px;
   background: var(--tr-panel);
 }
@@ -81,11 +79,9 @@ const STAGE_CSS = `
   justify-content: space-between;
   gap: 8px;
   padding: 11px 14px;
-  border-top: 1px solid var(--tr-line);
 }
 .tr-foot button {
   padding-inline: 12px;
-  border: 1px solid var(--tr-line);
   font-size: 12px;
 }
 .tr-state {
@@ -100,7 +96,6 @@ const STAGE_CSS = `
   align-items: center;
   gap: 4px;
   padding: 4px 8px;
-  border: 1px solid rgba(237, 238, 240, 0.10);
   border-radius: 999px;
   background: rgba(237, 238, 240, 0.06);
   color: var(--color-muted);

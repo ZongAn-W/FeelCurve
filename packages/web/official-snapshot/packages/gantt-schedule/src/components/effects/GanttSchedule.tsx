@@ -1,8 +1,9 @@
 "use client";
+import { plainSurface as surface, controlWell as inset } from "./control-surfaces";
 import { useReducedMotion } from "../../lib/use-reduced-motion";
 import { useRef, useState } from "react";
 import { clamp } from "./interaction-tools";
-import { Action, surface, hint, spreadRow, Stroke, ease, inset } from "./motion-controls";
+import { Action, hint, spreadRow, Stroke, ease } from "./motion-controls";
 
 const lengths = [2, 3, 2];
 export function GanttSchedule({
@@ -164,14 +165,14 @@ export function GanttSchedule({
         })}
       </div>
       <div style={spreadRow}>
-        <output style={{ fontSize: 12, fontWeight: 600 }}>
+        <output style={{ fontSize: 13, fontWeight: 600 }}>
           {tasks[selected]} · 06/0{starts[selected] + 1} – 06/0
           {starts[selected] + lengths[selected]}
         </output>
         {[-1, 1].map((dir) => (
           <Action
             key={dir}
-            style={{ padding: 6, background: inset }}
+            style={{ padding: 7, background: inset }}
             aria-label={
               dir < 0 ? (zh ? "提前一天" : "One day earlier") : zh ? "推迟一天" : "One day later"
             }

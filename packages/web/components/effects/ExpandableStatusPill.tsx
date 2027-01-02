@@ -2,6 +2,7 @@
 
 // Interaction inspired by 夏夏的AI灵感 · 流体通知岛 (MIT).
 // https://github.com/xiaxia-motion/xiaxia-motion-library/blob/103848cea7d7d50855b9c1a82b88c2f981c32f24/source/08-rm16-01.js
+import { controlSurface } from "./control-surfaces";
 import { useState, useRef } from "react";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 
@@ -28,9 +29,10 @@ export function ExpandableStatusPill({ zh, width, duration, messages, onRead }: 
       onKeyDown={(e) => {
         if (e.key === "Escape") close();
       }}
-      className="overflow-hidden rounded-3xl border border-line bg-surface shadow-lg"
+      className="overflow-hidden rounded-3xl"
       style={{
-        width: open ? width : 148,
+        ...controlSurface,
+        width: open ? width : 160,
         maxWidth: "100%",
         height: open ? 142 : 48,
         transition: "height " + ms + "ms,width " + ms + "ms",
@@ -45,11 +47,11 @@ export function ExpandableStatusPill({ zh, width, duration, messages, onRead }: 
       >
         <span className="size-2 rounded-full bg-indigo-500" />
         {zh ? "未读" : "Unread"}
-        <output className="font-mono">{remaining}</output>
+        <output style={{ fontVariantNumeric: "tabular-nums", fontWeight: 700 }}>{remaining}</output>
         <span aria-hidden>{open ? "−" : "+"}</span>
       </button>
       <div inert={!open} className="px-4 text-center">
-        <p aria-live="polite" className="truncate border-t border-line py-2 font-medium">
+        <p aria-live="polite" className="truncate py-2 font-medium">
           {messages[index] ?? (zh ? "全部已读" : "All caught up")}
         </p>
         <button

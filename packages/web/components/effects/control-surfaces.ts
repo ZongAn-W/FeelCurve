@@ -33,3 +33,5 @@ export const fieldText = {
   error: "light-dark(#a93140, #ffadb6)",
   valid: "light-dark(#096647, #86ebbd)",
 } as const;
+
+export const controlWell = "light-dark(#eceef2, #414249)";

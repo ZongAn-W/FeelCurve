@@ -75,7 +75,7 @@ function LoadedCard({
         gap: C.structure.gap,
         padding: C.structure.padding,
         borderRadius: C.structure.cardRadius,
-        border: `1px solid ${toneSpec.border}`,
+        border: 0,
         background: toneSpec.surface,
       }}
     >
@@ -118,7 +118,7 @@ function LoadedCard({
             bottom: 8,
             padding: "2px 6px",
             borderRadius: 999,
-            border: `1px solid ${toneSpec.tagBorder}`,
+            border: 0,
             background: "rgba(0, 0, 0, 0.18)",
             color: toneSpec.tag,
           }}
@@ -255,7 +255,7 @@ function Chip({
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className="demoAction"
+      style={{ border: 0, minHeight: 32 }} className="demoAction"
     >
       {children}
     </button>

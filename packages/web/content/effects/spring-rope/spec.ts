@@ -22,8 +22,8 @@ export const { spec: springRopeSpec, instructions } = interactiveSpec({
     slider("duration", "动画时长", "Duration", "ms", 100, 1200, 20, defaults.duration),
   ],
   geometry: {
-    zh: "固定两端，二次曲线控制点的偏移为绳结偏移的两倍。",
-    en: "Pin both ends and offset the quadratic control point by twice the knot displacement.",
+    zh: "固定两端，二次曲线控制点的偏移为绳结偏移的两倍。绳索两端保持清晰，底板直接裁切。舞台外围不另加描边。",
+    en: "Pin both ends and offset the quadratic control point by twice the knot displacement. Keep both anchors visible on a clean clipped surface. Leave the stage unframed.",
   },
   boundary: {
     zh: "再次拖动立即中止上次回弹，最终绳结回到中线。",

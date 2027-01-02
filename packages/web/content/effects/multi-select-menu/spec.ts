@@ -22,8 +22,8 @@ export const { spec: multiSelectMenuSpec, instructions } = interactiveSpec({
     slider("duration", "动画时长", "Duration", "ms", 100, 1200, 20, defaults.duration),
   ],
   geometry: {
-    zh: "用唯一选项集合计算总数，勾选时保持展开。",
-    en: "Count distinct choices and keep the menu open during selection.",
+    zh: "用唯一选项集合计算总数，勾选时保持展开。触发键与菜单等宽，整行底色配合原生勾选框。用底色分层，去掉常驻外框，保留键盘焦点。",
+    en: "Count distinct choices and keep the menu open during selection. Match the trigger and menu widths and pair each checked box with a tinted row. Separate surfaces with fills, omit permanent outlines, and keep keyboard focus visible.",
   },
   boundary: {
     zh: "选中 2 项后取消 1 项，收起仍显示 1。",

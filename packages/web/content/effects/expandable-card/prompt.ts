@@ -2,8 +2,8 @@ import { componentPrompt } from "../shared/component-prompt";
 import { expandableCardSpec } from "./spec";
 export const buildExpandableCardPrompt = componentPrompt(expandableCardSpec, {
   geometry: {
-    zh: "卡片保持 156px 高，宽度从 146px 过渡到 width。封面从 128×102px 变为 84×138px，标题移到右栏并淡入简介。",
-    en: "Keep the card 156px high and widen from 146px to width. Resize the cover from 128×102px to 84×138px. Shift the title right and fade in the summary.",
+    zh: "卡片保持 156px 高，宽度从 148px 过渡到 width。封面从 128×102px 变为 84×136px，标题移到右栏并淡入简介。调整封面留白和标题位置，展开键用明度差区分。用底色分层，去掉常驻外框，保留键盘焦点。",
+    en: "Keep the card 156px high and widen from 148px to width. Resize the cover from 128×102px to 84×136px. Shift the title right and fade in the summary. Inset the cover, align the title, and give the expand key a contrasting fill. Separate surfaces with fills, omit permanent outlines, and keep keyboard focus visible.",
   },
   behavior: [
     {

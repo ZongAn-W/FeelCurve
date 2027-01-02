@@ -61,6 +61,18 @@ export type SpecRow = { label: string; value: string; mono?: boolean };
 
 export type EffectSpec = {
 
+
+  // Runtime routing comes from the current published record, never from the
+  // editable content body or the uploader.
+  codeSource?: "official" | "user";
+  runtimeVersion?: string;
+  jsDigest?: string | null;
+  cssDigest?: string | null;
+  jsBytes?: number | null;
+  cssBytes?: number | null;
+  coverDigest?: string | null;
+  coverStatus?: "none" | "pending" | "ready" | "failed";
+
   slug: string;
   status: "live" | "building";
   category: "pointer" | "scroll" | "text" | "layout";

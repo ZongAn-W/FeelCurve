@@ -61,11 +61,11 @@ export const PullToRefreshDemo: EffectModule["Demo"] = ({ params, locale, compac
           return (
             <div
               key={index}
-              className="flex h-10 items-center gap-3 border-t border-line px-1 text-sm"
+              className="flex h-10 items-center gap-3 px-1 text-sm"
             >
               <span
                 aria-hidden
-                className="size-4 rounded-sm"
+                className="size-4 rounded-md"
                 style={{
                   background: ["#4382ea", "#16a893", "#e89836", "#9365d9", "#e5697a"][index],
                 }}

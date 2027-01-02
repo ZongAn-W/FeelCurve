@@ -300,8 +300,8 @@
   "templates": {},
   "instructions": {
     "geometry": {
-      "zh": "沿滑轨画出五个彩色刻度，放大当前刻度。给脸加高光和腮红，把 1–5 分映射到五种底色，眼睛的垂直半径为 5 − |评分 − 3| × 0.8。SVG 嘴角固定在 y=53，二次曲线控制点高度为 53 + (评分 − 3) × curve。",
-      "en": "Show five color stops and enlarge the active one. Add highlights and blush to the face. Map scores 1–5 to five fills. Set the vertical eye radius to 5 − |score − 3| × 0.8. Anchor the SVG mouth at y=53 and set the quadratic control point to 53 + (score − 3) × curve."
+      "zh": "沿滑轨画出五个彩色刻度，放大当前刻度。给脸加高光和腮红，把 1–5 分映射到五种底色，眼睛的垂直半径为 5 − |评分 − 3| × 0.8。SVG 嘴角固定在 y=53，二次曲线控制点高度为 53 + (评分 − 3) × curve。表情用中性底衬托，保留彩色轨道和位置环。用底色分层，去掉常驻外框，保留键盘焦点。",
+      "en": "Show five color stops and enlarge the active one. Add highlights and blush to the face. Map scores 1–5 to five fills. Set the vertical eye radius to 5 − |score − 3| × 0.8. Anchor the SVG mouth at y=53 and set the quadratic control point to 53 + (score − 3) × curve. Keep the expression on a neutral base with a colorful track and a visible position ring. Separate surfaces with fills, omit permanent outlines, and keep keyboard focus visible."
     },
     "behavior": [
       {

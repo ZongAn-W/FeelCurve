@@ -1,5 +1,6 @@
 "use client";
 
+import { controlSurface } from "./control-surfaces";
 import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { clamp, focusRing } from "./motion-kit";
@@ -41,7 +42,7 @@ export function AdaptiveDropdown({ zh, itemCount, width, duration }: Props) {
   const ms = reduced ? 0 : duration;
   return (
     <div ref={stage} className="relative h-[180px] w-full">
-      <div className="flex w-full gap-1 rounded-full bg-surface p-1 shadow-sm">
+      <div className="flex w-full gap-1 rounded-full p-1" style={controlSurface}>
         {nav.slice(0, itemCount).map((item, index) => (
           <button
             key={item}
@@ -52,7 +53,7 @@ export function AdaptiveDropdown({ zh, itemCount, width, duration }: Props) {
             aria-expanded={open && active === index}
             className={`h-9 min-w-0 flex-1 truncate rounded-lg px-2 text-xs font-medium ${active === index ? "bg-surface" : ""} ${focusRing}`}
             style={{
-              borderRadius: 20, fontSize: itemCount > 4 ? 11 : 13, fontWeight: 500,
+              borderRadius: 20, fontSize: itemCount > 4 ? 12 : 14, fontWeight: 600,
               background: open && active === index ? "var(--color-ink)" : "transparent",
               color: open && active === index ? "var(--color-surface)" : "var(--color-muted)",
             }}
@@ -97,9 +98,10 @@ export function AdaptiveDropdown({ zh, itemCount, width, duration }: Props) {
           }
         }}
         aria-hidden={!open}
-        className="absolute top-[50px] z-10 rounded-[14px] border border-line bg-surface p-1.5 shadow-lg"
+        className="absolute top-[50px] z-10 rounded-[14px] p-1.5"
         style={{
           left,
+          ...controlSurface,
           width: panelWidth,
           opacity: open ? 1 : 0,
           transform: `translateY(${open ? 0 : -6}px)`,

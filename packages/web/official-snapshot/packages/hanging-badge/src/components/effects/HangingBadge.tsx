@@ -1,4 +1,5 @@
 "use client";
+import { controlSurface } from "./control-surfaces";
 import { useRef } from "react";
 import { useReducedMotion } from "../../lib/use-reduced-motion";
 import { center, panel, accent, clamp, play, useDrag } from "./interaction-tools";
@@ -29,6 +30,7 @@ export function HangingBadge({
     <button
       type="button"
       {...handlers}
+      style={{ ...handlers.style, ...controlSurface }}
       aria-label={label}
       onClick={(e) => {
         if (!e.detail) swing(angle);

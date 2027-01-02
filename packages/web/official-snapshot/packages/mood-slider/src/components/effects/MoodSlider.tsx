@@ -2,6 +2,7 @@
 
 // Interaction inspired by 夏夏的AI灵感 · 心情滑块 (MIT).
 // https://github.com/xiaxia-motion/xiaxia-motion-library/blob/103848cea7d7d50855b9c1a82b88c2f981c32f24/source/33-slider-mood.js
+import { controlSurface } from "./control-surfaces";
 import { useId } from "react";
 import { useReducedMotion } from "../../lib/use-reduced-motion";
 
@@ -23,9 +24,9 @@ export function MoodSlider({ zh, curve, duration, value, onChange }: Props) {
   const transition = { duration: ms / 1000, ease: "easeOut" as const };
   const mouth = "M24 53 Q40 " + (53 + (value - 3) * curve) + " 56 53";
   return (
-    <div className="w-full rounded-3xl border border-line bg-surface px-6 py-3 text-center shadow-lg"
+    <div className="w-full rounded-3xl px-6 py-4 text-center"
       style={{
-        backgroundImage: "radial-gradient(ellipse at 50% 15%, " + fill + "35, transparent 72%)",
+        ...controlSurface,
       }}>
       <svg width="80" height="80" viewBox="0 0 80 80" className="mx-auto mb-1" aria-hidden>
         <defs>
@@ -66,7 +67,7 @@ export function MoodSlider({ zh, curve, duration, value, onChange }: Props) {
           fill="none"
         />
       </svg>
-      <div className="relative rounded-lg has-focus-visible:outline-2 has-focus-visible:outline-offset-2">
+      <div className="relative rounded-lg has-focus-visible:outline-2 has-focus-visible:outline-offset-1 has-focus-visible:outline-indigo-500">
         <div aria-hidden className="pointer-events-none absolute inset-x-[7px] top-1/2 flex h-1 -translate-y-1/2 items-center justify-between rounded-full"
           style={{ background: "linear-gradient(to right," + colors.join(",") + ")" }}>
           {colors.map((color, i) => (
@@ -95,7 +96,7 @@ export function MoodSlider({ zh, curve, duration, value, onChange }: Props) {
           className="relative block h-10! w-full cursor-pointer touch-pan-y opacity-0 forced-colors:opacity-100"
         />
       </div>
-      <output htmlFor={id} aria-live="off" className="block font-mono tabular-nums">
+      <output htmlFor={id} aria-live="off" className="mt-2 block font-mono tabular-nums">
         <strong className="text-base leading-5">{value}</strong><span className="text-muted"> / 5</span>
       </output>
     </div>

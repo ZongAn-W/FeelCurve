@@ -1,7 +1,8 @@
 "use client";
+import { plainSurface as surface, controlWell as inset } from "./control-surfaces";
 import { useReducedMotion } from "../../lib/use-reduced-motion";
 import { useState } from "react";
-import { Action, surface, hint, inset, teal, blue, ease, Stroke } from "./motion-controls";
+import { Action, hint, teal, blue, ease, Stroke } from "./motion-controls";
 export function PermissionMatrix({
   zh,
   size,
@@ -27,11 +28,11 @@ export function PermissionMatrix({
         ...surface,
         display: "grid",
         gridTemplateColumns: "1.2fr 1fr 1fr",
-        gap: 6,
+        gap: 8,
         alignItems: "center",
       }}
     >
-      <output style={{ fontSize: 18, fontWeight: 700 }}>{flags.filter(Boolean).length} / 4</output>
+      <output style={{ fontSize: 20, fontWeight: 700 }}>{flags.filter(Boolean).length} / 4</output>
       {cols.map((col, i) => {
         const all = flags[i] && flags[i + 2],
           some = flags[i] || flags[i + 2];
@@ -59,7 +60,7 @@ export function PermissionMatrix({
       })}
       {roles.map((role, r) => (
         <div key={r} style={{ display: "contents" }}>
-          <span style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12 }}>
+          <span style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13 }}>
             <span style={{ background: inset, padding: 5, borderRadius: 20, ...hint }}>
               <Stroke
                 size={16}

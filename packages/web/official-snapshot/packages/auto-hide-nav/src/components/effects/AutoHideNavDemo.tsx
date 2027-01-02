@@ -36,9 +36,9 @@ export const AutoHideNavDemo: EffectModule["Demo"] = ({ params, locale, compact 
       </div>
     }
   >
-    <ul className="divide-y divide-line px-4!">
+    <ul className="px-4!">
       {trails.map(([zh, en, color, km], i) => (
-        <li className="flex items-center gap-3 py-3" key={en}>
+        <li className="flex items-center gap-3 py-2.5" key={en}>
           <svg aria-hidden className="w-[min(18%,56px)] rounded-lg" viewBox="0 0 56 44">
             <rect width="56" height="44" fill={color} />
             <circle cx={i % 2 ? 16 : 39} cy="14" r="8" fill="#fff0b5" />

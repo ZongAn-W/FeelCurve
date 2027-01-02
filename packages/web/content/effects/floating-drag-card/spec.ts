@@ -22,8 +22,8 @@ export const { spec: floatingDragCardSpec, instructions } = interactiveSpec({
     slider("duration", "动画时长", "Duration", "ms", 100, 1200, 20, defaults.duration),
   ],
   geometry: {
-    zh: "水平偏移限制在正负 60px 内，倾角与水平偏移成正比。",
-    en: "Clamp horizontal travel to 60px on either side and scale tilt with displacement.",
+    zh: "水平偏移限制在正负 60px 内，倾角与水平偏移成正比。弱化拖动区外框，保留便签自身的轮廓。舞台外围不另加描边。",
+    en: "Clamp horizontal travel to 60px on either side and scale tilt with displacement. Keep the note silhouette distinct on a plain drag surface. Leave the stage unframed.",
   },
   boundary: {
     zh: "取消或失焦后清除偏移和旋转。",

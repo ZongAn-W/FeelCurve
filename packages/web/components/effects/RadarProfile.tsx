@@ -1,7 +1,8 @@
 "use client";
+import { plainSurface as surface } from "./control-surfaces";
 import { useId, useState } from "react";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
-import { surface, Switcher, tone, ease } from "./motion-controls";
+import { Switcher, tone, ease } from "./motion-controls";
 
 const samples = [
   [80, 42, 68, 86],
@@ -32,10 +33,10 @@ export function RadarProfile({
   return (
     <div
       className="flex flex-col gap-2"
-      style={{ ...surface, maxWidth: 376, padding: compact ? 10 : 16 }}
+      style={{ ...surface, maxWidth: 376, padding: compact ? 12 : 18 }}
     >
       <div className="order-2">
-        <Switcher
+        <Switcher borderless
           labels={zh ? ["甲", "乙", "丙"] : ["A", "B", "C"]}
           current={n}
           select={(i) => {
@@ -107,7 +108,7 @@ export function RadarProfile({
             </g>
           ))}
         </svg>
-        <output className="grid w-[46%] shrink-0 gap-1.5 text-xs tabular-nums">
+        <output className="grid w-[46%] shrink-0 gap-2 text-xs tabular-nums">
           {values.map((v, i) => {
             const delta = v - samples[previous][i];
             return (
