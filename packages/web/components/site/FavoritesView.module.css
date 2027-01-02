@@ -40,6 +40,44 @@
   white-space: nowrap;
 }
 
+.headActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.organizeButton {
+  min-height: 34px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  padding: 0 14px;
+  color: var(--ink-secondary);
+  font-size: 12.5px;
+  font-weight: 500;
+  transition: background-color 140ms ease, color 140ms ease,
+    border-color 140ms ease;
+}
+
+.organizeButton:hover,
+.organizeButton[aria-pressed="true"] {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.notice {
+  margin: -6px 0 18px;
+  border: 1px solid rgba(21, 128, 61, 0.22);
+  border-radius: var(--radius-sm);
+  background: var(--success-soft);
+  padding: 9px 12px;
+  color: var(--success);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
 .tabs {
   display: inline-flex;
   gap: 4px;
@@ -250,6 +288,52 @@
 
 .results {
   min-width: 0;
+}
+
+.selectionBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-bottom: 14px;
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+  padding: 10px 12px;
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.selectionActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.selectionActions > button:not(.primary) {
+  min-height: 32px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  padding: 0 12px;
+  color: var(--ink-secondary);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.selectionActions > button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.selectionActions .primary {
+  min-height: 32px;
+  margin-top: 0;
+  padding-inline: 14px;
+  font-size: 12px;
 }
 
 .state {

@@ -16,6 +16,9 @@
     "start": "next start",
     "test": "tsx --test tests/*.test.ts",
     "typecheck": "tsc --noEmit",
+    "assets:specs": "tsx scripts/generate-asset-specs.ts",
+    "verify:m1-assets": "node scripts/verify-m1-assets.mjs",
+    "verify:m2-community": "node scripts/verify-m2-community.mjs",
     "export:prompts": "tsx scripts/export-prompts.ts",
     "record:hero-demo": "node scripts/record-hero-demo.mjs"
   },

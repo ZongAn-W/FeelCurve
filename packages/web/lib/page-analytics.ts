@@ -11,6 +11,8 @@ export function isTrackablePath(pathname: string): boolean {
   if (!pathname || pathname.length > 180 || !pathname.startsWith("/") || pathname.startsWith("//")) return false;
   if (!PATH_RE.test(pathname) || pathname.includes("..")) return false;
   if (pathname.startsWith("/admin") || pathname.startsWith("/api") || pathname.startsWith("/_next")) return false;
+  if (pathname === "/me" || pathname.startsWith("/me/")) return false;
+  if (pathname === "/s" || pathname.startsWith("/s/")) return false;
   if (pathname === "/mcp" || (pathname.startsWith("/mcp/") && !pathname.startsWith("/mcp/setup"))) return false;
   if (pathname.startsWith("/health") || pathname.startsWith("/.well-known")) return false;
   if (pathname === "/robots.txt" || pathname === "/sitemap.xml" || pathname === "/favicon.ico") return false;

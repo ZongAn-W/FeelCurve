@@ -15,6 +15,7 @@ import {
   type Locale,
 } from "@/lib/i18n";
 import { AuthProvider } from "./AuthProvider";
+import { AssetsFeatureProvider } from "@/components/assets/AssetsFeatureProvider";
 
 export type SiteTheme = "light" | "dark";
 export const THEME_STORAGE_KEY = "fc-theme";
@@ -106,7 +107,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <ThemeContext.Provider value={themeValue}>
       <LocaleContext.Provider value={localeValue}>
-        <AuthProvider>{children}</AuthProvider>
+        <AuthProvider>
+          <AssetsFeatureProvider>{children}</AssetsFeatureProvider>
+        </AuthProvider>
       </LocaleContext.Provider>
     </ThemeContext.Provider>
   );

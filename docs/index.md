@@ -22,6 +22,7 @@
 
 | 任务 | 先看 | 完成时核对 |
 | --- | --- | --- |
+| 开发用户生态 | [个人空间、社区与 AI 工作流设计](product/user-ecosystem.md) · [分阶段开发 Prompt](product/user-ecosystem-prompts.md) · [术语表](../GLOSSARY.md) | 先查阶段与验收编号，再核对公开范围、版本来源、登录回跳和个人 MCP 授权。文档描述规划，现行接口以实现为准 |
 | 设计、优化或复评动效 | [动效设计与验收标准](design/motion-quality.md) · [DawnUI 对照图](design/motion-quality.md#对照样例) | 默认构图、造型与层次、操作响应、确认与收尾、默认值与适配，附卡片和详情页操作证据 |
 | 新增或引入动效 | [新增动效](effects/adding-an-effect.md) · [引入外部作品](effects/importing-an-effect.md) · [动效管理](effects/effect-management.md) | 两个 Web 注册表的顺序、固定档案号、API 目录、搜索、预设、双语验收清单、许可和自动生成的索引 |
 | 修改界面和文案 | [文案规范](design/copywriting.md) · [标题试调页](design/hero-layout-playground.html) | 中英文和深浅主题，按范围[重建字体](../README.md#字体子集重建)或[重录演示](../README.md#重录首页演示视频) |

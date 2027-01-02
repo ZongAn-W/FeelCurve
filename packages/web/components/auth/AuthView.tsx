@@ -13,21 +13,10 @@ import {
 } from "@/lib/auth";
 import { translateAuthError } from "@/lib/auth-errors";
 import { recordGrowth } from "@/lib/growth";
+import { safeNextPath } from "@/lib/safe-next";
 import styles from "./AuthView.module.css";
 
 type AuthMode = "login" | "register";
-
-function safeNextPath(value: string | undefined): string {
-  if (
-    !value ||
-    !value.startsWith("/") ||
-    value.startsWith("//") ||
-    value.includes("\\")
-  ) {
-    return "/";
-  }
-  return value;
-}
 
 export function AuthView({
   mode,
@@ -135,8 +124,12 @@ export function AuthView({
           code,
         });
       }
-      router.replace(next);
-      router.refresh();
+      if (next === "/me" || next.startsWith("/me/")) {
+        window.location.assign(next);
+      } else {
+        router.replace(next);
+        router.refresh();
+      }
     } catch (caught) {
       if (caught instanceof AuthApiError) {
         setError(

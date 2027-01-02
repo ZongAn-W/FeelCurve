@@ -5,6 +5,7 @@ import { useLocale } from "@/components/providers/Providers";
 import { BrandMark } from "@/components/ui/BrandMark";
 import { useCatalog } from "@/components/providers/CatalogProvider";
 import { effectGroups } from "@/lib/effect-catalog";
+import { useAssetsFeature } from "@/components/assets/AssetsFeatureProvider";
 import { setupPath } from "@/lib/mcp/setup";
 import { ICP_LICENSE, ICP_LICENSE_URL, REPO_URL, SITE_NAME } from "@/lib/site-info";
 import styles from "./SiteFooter.module.css";
@@ -18,6 +19,7 @@ const buildCopy = (livePromptModules:{length:number}) => ({
       about: "关于",
     },
     resources: [
+      { label: "社区作品", href: "/community" },
       { label: "动效目录 (JSON)", href: "/catalog.json" },
       { label: "GitHub 仓库", href: REPO_URL },
       { label: "提示词导出说明", href: `${REPO_URL}#readme` },
@@ -35,6 +37,7 @@ const buildCopy = (livePromptModules:{length:number}) => ({
       about: "About",
     },
     resources: [
+      { label: "Community", href: "/community" },
       { label: "Effect catalog (JSON)", href: "/catalog.json" },
       { label: "GitHub repository", href: REPO_URL },
       { label: "Prompt export guide", href: `${REPO_URL}#readme` },
@@ -48,6 +51,7 @@ const buildCopy = (livePromptModules:{length:number}) => ({
 
 export function SiteFooter() {
   const { locale, t } = useLocale();
+  const { community: communityEnabled } = useAssetsFeature();
   const {modules:livePromptModules}=useCatalog();
   const content = buildCopy(livePromptModules)[locale];
 
@@ -102,7 +106,9 @@ export function SiteFooter() {
               <h3>{content.columns.resources}</h3>
               <ul>
                 <li><Link href={setupPath}>{t.nav.mcp}</Link></li>
-                {content.resources.map((item) => (
+                {content.resources
+                  .filter((item) => item.href !== "/community" || communityEnabled)
+                  .map((item) => (
                   <li key={item.label}>
                     <a
                       href={item.href}
@@ -112,7 +118,7 @@ export function SiteFooter() {
                       {item.label}
                     </a>
                   </li>
-                ))}
+                  ))}
               </ul>
             </div>
 

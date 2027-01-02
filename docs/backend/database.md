@@ -25,6 +25,19 @@
 | `EmailCode` | 注册、找回密码、换绑邮箱和注销账号的验证码 | `(email, purpose)` 联合主键；只保存验证码哈希、过期时间、尝试次数和发送窗口 |
 | `EffectRecommendation` | 后台自定义的效果库推荐顺序 | 单行配置，保存 slug 顺序和更新时间 |
 | `CatalogItem`、`CatalogPackage`、`CatalogEvent`、`CatalogLayout` | 官方与用户动效目录、版本包、操作记录、首页精选布局 | `CatalogItem.slug` 唯一；包文件按摘要内容寻址；原始提交和来源字段由服务端维护 |
+| `Work` | 作品主记录，`kind` 为 `preset` 或 `collection`，`visibility` 为 `private`、`unlisted` 或 `public` | `ownerId` 级联删除；`revision` 做条件更新；`moderation` 默认 `ok`；保存 `publishedVersionId`、`firstPublishedAt` 与管理状态；公开读取还要求对应有效分发；索引覆盖本人列表和公开列表 |
+| `WorkVersion` | 不可变版本，保存标题、描述、标签、许可、来源与创建时间 | `(workId, number)` 唯一；`sourceVersionId`、`rootRef`、`sourceLicenseRef` 记录改编关系；随作品级联删除 |
+| `PresetSettings` | 一个预设版本的完整设置 | 与 `WorkVersion` 一对一；保存目录 `slug`、`specRef`、`runtimeRef`、参数 JSON、栈、变体和语言 |
+| `CollectionEntry` | 合集版本的固定条目、排序、场景和设置快照 | `(collectionVersionId, entryKey)`、`(collectionVersionId, targetKey)`、`(collectionVersionId, position)` 分别唯一；目标预设或版本删除时引用置空并保留快照 |
+| `PrivateNote` | 合集的仅本人备注 | `(ownerId, workId, entryKey)` 唯一；随用户或作品级联删除 |
+| `AssetIdempotency` | 24 小时提交标识与首次响应 | `(userId, action, key)` 唯一；保存请求摘要、状态码、响应 JSON、资源 ID 与过期时间；随用户级联删除 |
+| `CreatorProfile` | 用户主动开通的公开主页 | `userId`、`handle` 唯一；`handle` 归一化为小写；`status` 为 `active` 或 `closed`；保存显示名、简介、头像引用、静态封面、HTTPS 链接和修订号；随用户级联删除 |
+| `Distribution` | 公开分发历史，记录作品与指定公开版本 | `workId`、`versionId` 级联删除；`active`、`publishedAt`、`endedAt` 表示当前与历史分发；读取时还要求 `Work.publishedVersionId` 指向当前版本 |
+| `ShareGrant` | 仅链接分享能力记录 | 只保存令牌的 SHA-256 摘要（`tokenDigest` 唯一）；保存固定版本、`expiresAt`、`revokedAt`、最近解析时间；随作品或版本级联删除 |
+| `ShareEntry` | 仅链接合集中的逐项授权 | `(shareId, entryKey)` 唯一；保存 `approvedVersionId` 和单项撤销时间；随分享级联删除 |
+| `Report` | 公开作品举报 | `receiptNo` 唯一；保存举报人、目标作品与版本、类别、说明、状态与处理结果；举报人和作品删除时级联清理；公开与作者接口不返回举报人身份 |
+| `WorkAppeal` | 作者对隐藏或冻结作品的申诉 | 保存作品、作者、申诉说明、状态、处理说明与时间；随作品或作者级联删除 |
+| `ModerationLog` | 管理员隐藏、冻结、恢复、申诉与驳回的审计记录 | 随作品级联删除；记录动作、理由、管理员 ID、可选举报 ID 与 JSON 详情 |
 
 第一方统计不保存原始 IP、完整 User-Agent、完整客户端标识、MCP 查询文本、提示词内容或账号 ID。地区由受信任代理传入的 `X-Real-IP` 经离线库解析，库中只有解析后的地区。网页使用事件用 HMAC 后的匿名标记表示游客，登录用户用服务端派生的标记，二者都不能直接还原用户身份。
 
@@ -57,6 +70,8 @@ npx prisma db push
 | `20270101_catalog.sql` | 新建 `CatalogItem`、`CatalogPackage`、`CatalogEvent`、`CatalogLayout` | 官方目录、用户包与首页精选 |
 | `20270101_effect_recommendations.sql` | 新建 `EffectRecommendation` | 后台自定义效果库推荐顺序 |
 | `20270102_effect_origin.sql` | 为 `CatalogItem`、`CatalogPackage` 增加来源，为包增加运行时、静态文件摘要与体积、封面状态和索引 | 双轨渲染、内容寻址公开文件和运行时版本 |
+| `20270102_user_assets.sql` | 新建 `Work`、`WorkVersion`、`PresetSettings`、`CollectionEntry`、`PrivateNote`、`AssetIdempotency` | M1 私人预设、不可变版本、有序合集、备注和幂等 |
+| `20270103_identity_sharing_community.sql` | 为 `Work` 增加管理状态与首发时间，为 `WorkVersion` 增加来源许可，新建 `CreatorProfile`、`Distribution`、`ShareGrant`、`ShareEntry`、`Report`、`WorkAppeal`、`ModerationLog` 及索引 | M2 公开主页、三档可见性、仅链接分享、改编来源和基础治理 |
 
 只执行当前库缺少的步骤。例如已经按新版 schema 建库，或已经执行过 `20261228_admin_analytics.sql` 的库，直接跳过对应文件。不要在现有生产库上重新执行会报“表或列已存在”的加列语句。执行前先停写或按下一节在线备份；把需要执行的文件放在同一个事务里，失败则回滚：
 
@@ -82,7 +97,24 @@ sqlite> PRAGMA integrity_check;
 
 新增官方快照条目不需要改表。已有目录通过 `init-catalog.cjs --sync-official=<slug>` 增量补入，已有条目和档案号保持不变，操作步骤见[动效管理](../admin/catalog.md#已有目录新增官方快照条目)。
 
+### 20270102 私人资产迁移
+
+在停写并备份 SQLite 后，对已有库执行一次 `20270102_user_assets.sql`。脚本只新增表与索引，不改写 `User`、`Effect`、`EffectFavorite`、`EffectLike`、`CatalogItem` 或统计表，也不为旧账号创建公开主页或猜测作者。自动回归会分别在新库和旧库副本上执行，比较新表的列、默认值、唯一索引与外键动作，并核对旧用户、历史投稿、收藏、点赞和时间戳保持不变。测试脚本见[验收说明](../operations/verification.md#m1-私人资产生命周期验收)。
+
+- 外键开启时，删除账号会级联删除该账号的作品、版本、设置、合集条目、备注和幂等记录；其他账号的数据保留。旧收藏与点赞继续走原表，不受资产写入影响。
+- 删除预设时服务先清空所有合集中该预设的 `targetWorkId` 与 `targetPresetVersionId`，再删除作品；条目保留 `entryKey`、`targetKey`、场景、备注和 `settingsSnapshot`，读取时标记 `available=false`、`unavailableReason=PRESET_DELETED`，后续保存可用 `placeholder` 原样保留。删除合集会级联删除自己的版本、条目和备注，但不会删除预设或收藏。
+- 回退顺序是先恢复上一版 API，再恢复升级前备份；旧版 API 会忽略新表，通常无需删除新表。若必须丢弃 M1 数据，只能在停写并保留备份后手动删除 `AssetIdempotency`、`PrivateNote`、`CollectionEntry`、`PresetSettings`、`WorkVersion`、`Work`；不要删除旧收藏、点赞、目录或账号表。回退到不认识新表的旧 API 前要暂停账号注销或保留 M1 API 处理注销联动。
+
 回退顺序是先恢复上一版 API，再备份当前库，最后按需执行 `20270102_effect_origin.rollback.sql`。回滚 SQL 只删除本迁移新增的列和索引，不删除目录记录、包归档或公开静态文件。旧版 API 会忽略新增列，通常不需要执行回滚 SQL。已经写入内容寻址文件的包，在回退后可能无法由旧版 API 记录引用；文件本身保留，重新升级或从归档恢复时可以复用。
+
+### 20270103 公开身份、分享与治理迁移
+
+在停写并备份 SQLite 后，对已有 M1 库执行一次 `20270103_identity_sharing_community.sql`。脚本只增加列、索引和新表，不改写 M1 已交付的 `20270102_user_assets.sql`，也不改写 `User`、`Effect`、收藏、点赞、目录或统计表。旧账号不会自动获得公开主页，旧作品保持原有 `visibility`（M1 默认 `private`），新增的 `moderation` 取默认值 `ok`，`firstPublishedAt`、`moderationReason`、`moderationBy` 和 `WorkVersion.sourceLicenseRef` 为空。`CREATE TABLE IF NOT EXISTS` 可以安全跳过已存在的表，但 `ALTER TABLE ... ADD COLUMN` 不能重复执行，所以整个文件只执行一次；新库直接按 schema 建立即可。自动回归会在 M1 结构副本上执行该脚本，比较 M2 表、列、默认值、索引和外键动作，并核对旧用户、作品、版本、条目、备注和收藏保持不变，见[验收说明](../operations/verification.md#m2-公开身份分享与改编验收)。
+
+- 外键开启时，删除作品会级联删除它的 `Distribution`、`ShareGrant`、`ShareEntry`、`Report`、`WorkAppeal` 和 `ModerationLog`；其他用户合集条目保留 `settingsSnapshot`、场景和 `entryKey`，但 `targetWorkId` 与 `targetPresetVersionId` 置空，读取时按不可用占位处理，公开与分享视图直接过滤该条目。删除账号会级联删除主页、自己作品的分发与分享、自己提交的举报和申诉；其他账号的作品和收藏保留。
+- 管理隐藏不删除版本或草稿。隐藏会把 `moderation` 设为 `hidden`、作品改回 `private`、清空 `publishedVersionId`、停用分发并撤销分享；`restore` 只恢复 `moderation=ok`，不会重新发布或恢复旧分享。`freezeDerivatives` 沿 `WorkVersion.sourceVersionId` 递归把仍正常的衍生作品设为 `frozen` 并撤销其分发与分享，每个衍生作品单独记录处置日志，管理员可以分别恢复。
+- `ShareGrant.tokenDigest` 是令牌的唯一持久化形式，没有令牌原文列。`AssetIdempotency` 不保存任何分享令牌或摘要；仅链接合集的 `ShareEntry.approvedVersionId` 固定创建时批准的版本，后续草稿和轮换不会改变已批准版本。
+- 回退顺序是先恢复上一版 API，再恢复升级前备份。旧版 API 会忽略新表和新增列，通常无需删除结构；但旧版不认识 M2 的权限状态，回退期间应暂停发布、分享和管理员处置，并保留 M2 API 或先关闭 `FEATURE_SHARING`、`FEATURE_COMMUNITY`。若要丢弃 M2 数据，只能在停写并保留备份后，先删除 `ShareEntry`、`ShareGrant`、`Distribution`、`Report`、`WorkAppeal`、`ModerationLog`、`CreatorProfile`，再按需删除 `Work` 与 `WorkVersion` 的 M2 新增列；不要删除 M1 的私人作品、版本、合集、备注和收藏。
 
 ## 备份、恢复和回退
 

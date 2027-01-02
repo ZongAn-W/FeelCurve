@@ -12,10 +12,12 @@ import { ContentService } from "./content.service";
 import { McpService } from "./mcp.service";
 import { ExportsService } from "./exports.service";
 import { RecommendationsModule } from "../recommendations/recommendations.module";
+import { CommunityModule } from "../community/community.module";
+import { AdminCommunityController } from "./community.controller";
 
 @Module({
-  imports: [AuthModule, RecommendationsModule],
-  controllers: [AdminController, CatalogController, PublicCatalogController],
+  imports: [AuthModule, RecommendationsModule, CommunityModule],
+  controllers: [AdminController, CatalogController, PublicCatalogController, AdminCommunityController],
   providers: [CatalogService, ReviewsService, AdminGuard, AdminService, EffectsService, UsageService, ContentService, McpService, ExportsService],
   exports: [AdminService],
 })

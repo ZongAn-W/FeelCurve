@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useState, type FormEvent } from "react";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useLocale } from "@/components/providers/Providers";
+import { useAssetsFeature } from "@/components/assets/AssetsFeatureProvider";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { AuthApiError, githubLinkUrl, updatePassword } from "@/lib/auth";
 import type { Dictionary } from "@/lib/i18n";
@@ -45,6 +46,7 @@ export function AccountView({
   initialError,
 }: AccountViewProps) {
   const { t } = useLocale();
+  const { sharing } = useAssetsFeature();
   const { user, loading, refresh } = useAuth();
   const copy = t.account;
   const [currentPassword, setCurrentPassword] = useState("");
@@ -197,6 +199,24 @@ export function AccountView({
                 <p className={styles.identityEmail}>{user.email}</p>
               </div>
             </section>
+
+            {sharing ? (
+              <section className={styles.card} aria-labelledby="account-profile-title" data-account-profile-link>
+                <div className={styles.cardHead}>
+                  <div>
+                    <h2 id="account-profile-title" className={styles.cardTitle}>
+                      {t.community.profileEntry}
+                    </h2>
+                    <p className={styles.cardDescription}>{t.community.profileEntryHint}</p>
+                  </div>
+                </div>
+                <div className={styles.cardActions}>
+                  <Link href="/me/profile" className={styles.profileLink}>
+                    {t.community.manageProfile}
+                  </Link>
+                </div>
+              </section>
+            ) : null}
 
             <ProfileCard />
 
