@@ -4,8 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "predev": "node scripts/build-demo-runtime.mjs",
-    "prebuild": "node scripts/build-demo-runtime.mjs && node scripts/check-official-loaders.mjs && tsx scripts/generate-source-manifest.ts",
+    "predev": "node ../../scripts/ci/prepare-web-runtimes.mjs",
+    "prebuild": "node ../../scripts/ci/prepare-web-runtimes.mjs && node scripts/check-official-loaders.mjs && tsx scripts/generate-source-manifest.ts",
     "runtime:add": "node scripts/build-demo-runtime.mjs --build",
     "catalog:export-packages": "tsx scripts/export-builtins.ts",
     "catalog:prepare-packages": "tsx scripts/prepare-builtin-packages.ts",

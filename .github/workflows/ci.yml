@@ -42,6 +42,10 @@ jobs:
         if: steps.scopes.outputs.api == 'true' || steps.scopes.outputs.build == 'true'
         run: npm run prisma:generate --workspace @feelcurve/api
 
+      - name: Prepare web runtimes
+        if: steps.scopes.outputs.web == 'true' || steps.scopes.outputs.build == 'true'
+        run: node scripts/ci/prepare-web-runtimes.mjs
+
       - name: Web typecheck
         if: steps.scopes.outputs.web == 'true'
         run: npm run typecheck --workspace @feelcurve/web

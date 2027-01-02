@@ -21,6 +21,13 @@ if (scopes.files.length > 20) console.log(`  ... and ${scopes.files.length - 20}
 console.log(`Checks selected: ${active.join(", ") || "none"}`);
 
 const commands = [];
+if (scopes.web || scopes.build) {
+  commands.push([
+    "Prepare web runtimes",
+    process.execPath,
+    ["scripts/ci/prepare-web-runtimes.mjs"],
+  ]);
+}
 if (scopes.web) {
   commands.push(["Web typecheck", "npm", ["run", "typecheck", "--workspace", "@feelcurve/web"]]);
   commands.push(["Web tests", "npm", ["test", "--workspace", "@feelcurve/web"]]);
