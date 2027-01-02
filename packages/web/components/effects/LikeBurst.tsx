@@ -4,6 +4,7 @@ import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { BURST } from "@/content/effects/like-burst/constants";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
+import { controlSurface } from "./control-surfaces";
 
 const colors = ["#F63C63", "#FF9242", "#ED5EA9", "#FF6658"];
 
@@ -52,11 +53,13 @@ export function LikeBurst({
         setBurst(!reduced && !liked ? { count, radius, bounce, duration } : null);
         onChange(!liked);
       }}
-      className="mx-auto flex w-fit cursor-pointer items-center justify-center gap-3 rounded-full shadow-md outline-offset-4 focus-visible:outline-2"
+      className="mx-auto flex w-fit cursor-pointer items-center justify-center gap-3 rounded-full outline-offset-4 focus-visible:outline-2"
       style={{
-        padding: "14px 24px",
-        border: "1px solid var(--color-line)",
-        background: "var(--color-surface)",
+        ...controlSurface,
+        padding: "15px 25px",
+        backgroundColor: liked ? "light-dark(#ffe5ec, #492936)" : controlSurface.backgroundColor,
+        color: liked ? "light-dark(#ae2145, #ffacbf)" : "var(--color-ink)",
+        transition: reduced ? "none" : "background-color 180ms ease, color 180ms ease",
       }}
     >
       <span className="pointer-events-none relative size-10" aria-hidden>

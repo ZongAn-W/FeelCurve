@@ -6,6 +6,8 @@
 
 ## 选动效与查评级
 
+- **控件底色与边框**　[配色、验收与可复用提示词](design/control-surfaces.md) · [19 项改前改后对照](design/control-surfaces.md#已完成的-19-项) · [完整检查清单](design/control-audit.html)。下载 HTML 后可离线查看深浅色截图、筛选优先级和搜索动效。
+
 - **试玩四批改版**　[32 项试玩入口与关键帧](design/motion-quality.md#四批动效试玩) · [复查步骤](operations/verification.md#四批动效回归)。可以按操作、画面或数据场景选例子，点开卡片后在详情页比较默认档与两侧预设。
 
 - **查当前目录**　[动效索引](effects/effect-index.md) · [动效管理](effects/effect-management.md)。索引、README 分类列表和验收范围号从注册表生成，固定档案号、序号和下线规则见管理说明。

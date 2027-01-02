@@ -3,6 +3,7 @@
 import { useId, useRef, useState } from "react";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { clamp } from "./motion-kit";
+import { controlSurface, fieldColors, fieldText } from "./control-surfaces";
 
 type Props = { zh: boolean; offset: number; duration: number; labelSize: number };
 type Message = "idle" | "saved" | "error";
@@ -34,13 +35,12 @@ export function FloatingLabelInput({ zh, offset, duration, labelSize }: Props) {
         : zh
           ? "按 Enter 保存"
           : "Press Enter to save";
-  const labelColor = focused ? "text-indigo-500" : floated ? "text-muted" : "text-muted";
-  const borderColor = message === "error" ? "border-rose-400" : focused ? "border-indigo-500" : "border-line hover:border-indigo-300";
+  const state = message === "saved" ? "valid" : message === "error" ? "error" : focused ? "focused" : "idle";
   return (
     <div className="w-full py-2">
-      <div className="relative w-full">
+      <div className="relative w-full" style={{ color: fieldText[state] }}>
         <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden
-          className={`pointer-events-none absolute left-4 top-5 ${focused ? "text-indigo-400" : "text-muted"}`}
+          className="pointer-events-none absolute left-4 top-5"
           fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
           <circle cx="12" cy="12" r="4" />
           <path d="M16 8v6c0 4 6 2 6-2a10 10 0 1 0-4 8" />
@@ -71,13 +71,18 @@ export function FloatingLabelInput({ zh, offset, duration, labelSize }: Props) {
               setMessage("saved");
             }
           }}
-          className={`h-[62px] w-full rounded-[14px] border bg-surface pl-12 pr-3 pb-1.5 pt-[27px] text-[13px] leading-normal text-ink outline-none transition-[border-color,box-shadow] duration-200 ${borderColor} ${
-            focused ? "ring-2 ring-indigo-500/15" : ""
-          }`}
+          className="h-[62px] w-full rounded-[14px] pl-12 pr-3 pb-1.5 pt-[29px] outline-none! forced-colors:focus-visible:outline-solid!"
+          style={{
+            ...controlSurface,
+            backgroundColor: fieldColors[state],
+            color: "var(--color-ink)",
+            fontSize: 14,
+            transition: reduced ? "none" : "background-color 160ms ease",
+          }}
         />
         <label
           htmlFor={inputId}
-          className={`pointer-events-none absolute left-12 select-none font-medium ${labelColor}`}
+          className="pointer-events-none absolute left-12 select-none font-medium"
           style={{
             top: floated ? floatedTop : restingTop,
             fontSize: floated ? small : 15,
@@ -93,9 +98,8 @@ export function FloatingLabelInput({ zh, offset, duration, labelSize }: Props) {
         id={statusId}
         role="status"
         aria-live="polite"
-        className={`mt-2 min-h-4 px-1 text-xs leading-4 ${
-          message === "error" ? "text-rose-500" : message === "saved" ? "text-emerald-600" : "text-muted"
-        }`}
+        className="mt-2 min-h-4 px-1 text-xs leading-4"
+        style={{ color: fieldText[state], marginTop: 8 }}
       >
         {statusText}
       </p>

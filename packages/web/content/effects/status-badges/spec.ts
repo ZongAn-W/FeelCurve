@@ -24,8 +24,8 @@ export const { spec: statusBadgesSpec, instructions } = interactiveSpec({
     slider("spread", "光圈扩散", "Halo spread", "px", 0, 20, 2, defaults.spread),
   ],
   geometry: {
-    zh: "三段轨道共用一个标记。按 size 设置图标大小，移动时抬升 lift 像素，用 spread 调节外圈，按阶段同步颜色、图标和建议。",
-    en: "Move one marker along three stops. Size the icon with size, raise it by lift pixels, and set the halo with spread. Update the color, icon, and next action together.",
+    zh: "用底色区分面板、轨道和选中项，标记移动时向外散出柔光。三段轨道共用一个标记。按 size 设置图标大小，移动时抬升 lift 像素，用 spread 调节外圈，按阶段同步颜色、图标和建议。",
+    en: "Use distinct fills for the panel, track, and selected tab. Let the marker glow softly as it moves. Move one marker along three stops. Size the icon with size, raise it by lift pixels, and set the halo with spread. Update the color, icon, and next action together.",
   },
   boundary: {
     zh: "连点第 2 项两次仍显示复核建议。",

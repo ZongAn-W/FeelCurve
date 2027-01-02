@@ -274,6 +274,9 @@
     --tw-ease: var(--ease-out);
     transition-timing-function: var(--ease-out);
   }
+  .placeholder\:text-muted::placeholder {
+    color: var(--color-muted);
+  }
   @media (hover: hover) {
     .hover\:bg-surface-3:hover {
       background-color: var(--color-surface-3);

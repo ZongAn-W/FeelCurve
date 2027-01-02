@@ -2,7 +2,8 @@
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { useState, useRef, useEffect } from "react";
 import { play } from "./interaction-tools";
-import { surface, spreadRow, hint, Stroke, teal, inset, ease } from "./motion-controls";
+import { spreadRow, hint, Stroke, teal, inset, ease } from "./motion-controls";
+import { plainSurface } from "./control-surfaces";
 export function UnitConverter({
   zh,
   lift,
@@ -46,7 +47,7 @@ export function UnitConverter({
     };
   }, [entry, source, result, lift, ms, pause]);
   return (
-    <div style={surface}>
+    <div style={plainSurface}>
       <div style={{ ...spreadRow, ...hint, marginBottom: 12 }}>
         <span>{zh ? "长度" : "Length"}</span>
         <span>1 in = 2.54 cm</span>
@@ -71,12 +72,12 @@ export function UnitConverter({
               minWidth: 0,
               padding: 10,
               borderRadius: 12,
-              background: i === source ? inset : "#0da48519",
+              background: i === source ? inset : "light-dark(#def4ee, #1a3d39)",
               color: i === source ? "inherit" : teal,
               transition: `background ${ms}ms`,
             }}
           >
-            <span style={{ ...hint, display: "block" }}>
+            <span style={{ ...hint, display: "block", color: i === source ? hint.color : teal }}>
               {(zh ? ["厘米", "英寸"] : ["Centimeters", "Inches"])[i]}
             </span>
             <input

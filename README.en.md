@@ -44,6 +44,8 @@ Open an effect to tune parameters, inspect the source, and copy prompts in Chine
 
 ### Try the 32 updated effects
 
+The [control design notes in Chinese](docs/design/control-surfaces.md) show how 19 controls use background colors, spacing, and focus cues in both themes. Download the [offline visual review](docs/design/control-audit.html) to compare the full catalog.
+
 Start with [Tear-Off Ticket](https://feelcurve.com/effects/tear-off-ticket). Pull the stub a little and let go, then pull it past the threshold to see the stamp land. Explore [Tactile Controls](https://feelcurve.com/effects?q=Tactile%20controls), [Image-Editing Tools](https://feelcurve.com/effects?q=Image-editing%20tools), and [Time and Telemetry](https://feelcurve.com/effects?q=Time%20and%20telemetry). The [visual review in Chinese](docs/design/motion-quality.md#四批动效试玩) links to all 32 demos and their before-and-after screenshots.
 
 ## Read effects with coding assistants

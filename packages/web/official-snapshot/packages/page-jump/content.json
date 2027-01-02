@@ -102,12 +102,12 @@
         "notes": {
           "zh": [
             "在文件顶部声明 'use client'。导出 PageJump，为参数声明类型。",
-            "用 state 保存交互状态，用 ref 访问控件。页码取整后限制在 1 至 12，用 size 设置页标大小，落在对应刻度中心。根据新旧页码决定方向，缩略图从 travel 像素外带着 tilt 度转入。",
+            "用 state 保存交互状态，用 ref 访问控件。用底色区分翻页键、页码输入区和面板，保留刻度。页码取整后限制在 1 至 12，用 size 设置页标大小，落在对应刻度中心。根据新旧页码决定方向，缩略图从 travel 像素外带着 tilt 度转入。",
             "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
           ],
           "en": [
             "Start with 'use client' and export PageJump with typed props.",
-            "Use state for interaction and refs for controls. Truncate and clamp the page to 1–12. Center the size marker on its tick. Use page direction to slide the thumbnail by travel pixels and rotate it by tilt degrees.",
+            "Use state for interaction and refs for controls. Give the arrow keys, page field, and panel distinct fills. Keep the tick marks visible. Truncate and clamp the page to 1–12. Center the size marker on its tick. Use page direction to slide the thumbnail by travel pixels and rotate it by tilt degrees.",
             "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
           ]
         }
@@ -129,12 +129,12 @@
         "notes": {
           "zh": [
             "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
-            "用 ref 保存状态，从 computed 派生显示值。页码取整后限制在 1 至 12，用 size 设置页标大小，落在对应刻度中心。根据新旧页码决定方向，缩略图从 travel 像素外带着 tilt 度转入。",
+            "用 ref 保存状态，从 computed 派生显示值。用底色区分翻页键、页码输入区和面板，保留刻度。页码取整后限制在 1 至 12，用 size 设置页标大小，落在对应刻度中心。根据新旧页码决定方向，缩略图从 travel 像素外带着 tilt 度转入。",
             "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
           ],
           "en": [
             "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
-            "Store state in refs and derive display values with computed. Truncate and clamp the page to 1–12. Center the size marker on its tick. Use page direction to slide the thumbnail by travel pixels and rotate it by tilt degrees.",
+            "Store state in refs and derive display values with computed. Give the arrow keys, page field, and panel distinct fills. Keep the tick marks visible. Truncate and clamp the page to 1–12. Center the size marker on its tick. Use page direction to slide the thumbnail by travel pixels and rotate it by tilt degrees.",
             "Read elements after onMounted and use template refs scoped to the component instance."
           ]
         }
@@ -157,12 +157,12 @@
         "notes": {
           "zh": [
             "导出 pageJump(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
-            "在实例闭包中保存状态，更新时保留焦点节点。页码取整后限制在 1 至 12，用 size 设置页标大小，落在对应刻度中心。根据新旧页码决定方向，缩略图从 travel 像素外带着 tilt 度转入。",
+            "在实例闭包中保存状态，更新时保留焦点节点。用底色区分翻页键、页码输入区和面板，保留刻度。页码取整后限制在 1 至 12，用 size 设置页标大小，落在对应刻度中心。根据新旧页码决定方向，缩略图从 travel 像素外带着 tilt 度转入。",
             "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
           ],
           "en": [
             "Export pageJump(element, options). Return an object with destroy() to unbind events and restore the element.",
-            "Keep state in the instance closure and preserve focused nodes on updates. Truncate and clamp the page to 1–12. Center the size marker on its tick. Use page direction to slide the thumbnail by travel pixels and rotate it by tilt degrees.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Give the arrow keys, page field, and panel distinct fills. Keep the tick marks visible. Truncate and clamp the page to 1–12. Center the size marker on its tick. Use page direction to slide the thumbnail by travel pixels and rotate it by tilt degrees.",
             "Scope selectors and styles to the given element so instances stay independent."
           ]
         }
@@ -186,12 +186,12 @@
         "notes": {
           "zh": [
             "声明 'use client'，导出 PageJump。用 gsap.context() 限定作用域，卸载时调用 revert()。",
-            "新输入打断旧动画时用 overwrite 替换过渡。页码取整后限制在 1 至 12，用 size 设置页标大小，落在对应刻度中心。根据新旧页码决定方向，缩略图从 travel 像素外带着 tilt 度转入。",
+            "新输入打断旧动画时用 overwrite 替换过渡。用底色区分翻页键、页码输入区和面板，保留刻度。页码取整后限制在 1 至 12，用 size 设置页标大小，落在对应刻度中心。根据新旧页码决定方向，缩略图从 travel 像素外带着 tilt 度转入。",
             "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
           ],
           "en": [
             "Start with 'use client' and export PageJump. Scope animations with gsap.context() and call revert() on unmount.",
-            "Use overwrite when new input interrupts a tween. Truncate and clamp the page to 1–12. Center the size marker on its tick. Use page direction to slide the thumbnail by travel pixels and rotate it by tilt degrees.",
+            "Use overwrite when new input interrupts a tween. Give the arrow keys, page field, and panel distinct fills. Keep the tick marks visible. Truncate and clamp the page to 1–12. Center the size marker on its tick. Use page direction to slide the thumbnail by travel pixels and rotate it by tilt degrees.",
             "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
           ]
         }
@@ -330,8 +330,8 @@
   "templates": {},
   "instructions": {
     "geometry": {
-      "zh": "页码取整后限制在 1 至 12，用 size 设置页标大小，落在对应刻度中心。根据新旧页码决定方向，缩略图从 travel 像素外带着 tilt 度转入。",
-      "en": "Truncate and clamp the page to 1–12. Center the size marker on its tick. Use page direction to slide the thumbnail by travel pixels and rotate it by tilt degrees."
+      "zh": "用底色区分翻页键、页码输入区和面板，保留刻度。页码取整后限制在 1 至 12，用 size 设置页标大小，落在对应刻度中心。根据新旧页码决定方向，缩略图从 travel 像素外带着 tilt 度转入。",
+      "en": "Give the arrow keys, page field, and panel distinct fills. Keep the tick marks visible. Truncate and clamp the page to 1–12. Center the size marker on its tick. Use page direction to slide the thumbnail by travel pixels and rotate it by tilt degrees."
     },
     "behavior": [
       {

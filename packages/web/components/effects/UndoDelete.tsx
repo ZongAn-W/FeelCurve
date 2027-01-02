@@ -15,7 +15,17 @@ export function UndoDelete({
   const ms = useReducedMotion() ? 0 : duration;
   const [removed, setRemoved] = useState(false);
   return (
-    <div style={{ ...panel, width: "100%", overflow: "hidden", padding: 14 }}>
+    <div
+      style={{
+        ...panel,
+        width: "100%",
+        overflow: "hidden",
+        padding: 15,
+        border: 0,
+        background: "light-dark(#fff, #2b2c32)",
+        boxShadow: "0 4px 14px #0e11230d",
+      }}
+    >
       <div
         aria-hidden={removed}
         style={{
@@ -32,7 +42,16 @@ export function UndoDelete({
       </div>
       <button
         type="button"
-        style={{ ...keycap, width: "100%" }}
+        style={{
+          ...keycap,
+          width: "100%",
+          border: 0,
+          boxShadow: "none",
+          backgroundColor: removed ? "light-dark(#e1f2ed, #233e39)" : "light-dark(#ffede9, #4a3133)",
+          color: removed ? "light-dark(#086853, #77e1c4)" : "light-dark(#ae352d, #ffb5ac)",
+          fontWeight: 500,
+          transition: ms ? "background-color 160ms ease, color 160ms ease" : "none",
+        }}
         onClick={() => setRemoved(!removed)}
       >
         {removed ? (zh ? "↶ 撤销删除" : "↶ Undo delete") : zh ? "删除草稿" : "Delete draft"}

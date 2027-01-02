@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 import { motion } from "motion/react";
+import { controlSurface } from "./control-surfaces";
 
 type Props = {
   shrink: number;
@@ -18,15 +19,18 @@ export function SpringCheckbox({ zh, shrink, duration, items, onChange }: Props)
   const ms = useReducedMotion() ? 0 : duration;
 
   const [done, set] = useState<number[]>([]);
+  const accent = "light-dark(#08765c, #65dfb7)";
+  const empty = "light-dark(#e2e5eb, #16171b)";
   return (
-    <div className="w-full rounded-3xl border border-line bg-surface px-4 py-3 shadow-lg">
+    <div className="w-full rounded-[18px] px-3 py-3" style={{ ...controlSurface, backgroundColor: "light-dark(#fff, #303137)" }}>
       <div className="mb-1 flex items-center gap-3 px-1 text-xs font-medium text-muted">
         {zh ? "已完成" : "Completed"}
         <div className="flex flex-1 gap-1" aria-hidden>
           {items.map((_, index) => (
-            <span key={index} className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-3">
-              <span className="block h-full origin-left rounded-full bg-indigo-500"
+            <span key={index} className="h-1.5 flex-1 overflow-hidden rounded-full" style={{ background: empty }}>
+              <span className="block h-full origin-left rounded-full"
                 style={{
+                  background: accent,
                   transform: index < done.length ? "scaleX(1)" : "scaleX(0)",
                   transition: "transform " + ms + "ms ease-out",
                 }}
@@ -46,7 +50,12 @@ export function SpringCheckbox({ zh, shrink, duration, items, onChange }: Props)
             type="button"
             role="checkbox"
             aria-checked={checked}
-            className="flex min-h-11 w-full items-center gap-3 rounded-lg px-1 text-left hover:bg-surface-2! focus-visible:outline-2"
+            className="mt-1 flex min-h-11 w-full items-center gap-3 rounded-[11px] text-left focus-visible:outline-2"
+            style={{
+              padding: "0 8px",
+              backgroundColor: checked ? "light-dark(#e0f5ec, #203a34)" : "transparent",
+              transition: ms ? "background-color 160ms ease" : "none",
+            }}
             onKeyDown={(e) => {
               if (e.repeat && e.key === "Enter") e.preventDefault();
             }}
@@ -62,17 +71,18 @@ export function SpringCheckbox({ zh, shrink, duration, items, onChange }: Props)
               transition={checked && ms
                 ? { duration: ms / 1000, times: [0, 0.26, 0.68, 1], ease: ["easeOut", "easeOut", "easeInOut"] }
                 : { duration: ms / 2000, ease: "easeOut" }}
-              style={{ transition: "background-color " + ms / 2 + "ms, border-color " + ms / 2 + "ms" }}
-              className={
-                "grid size-[22px] shrink-0 place-items-center rounded-[7px]! border-[1.5px] " +
-                (checked ? "border-indigo-600 bg-indigo-600 shadow-[0_2px_5px_#4f46e536]" : "border-muted/70")
-              }
+              style={{
+                backgroundColor: checked ? accent : empty,
+                color: "light-dark(#fff, #103d33)",
+                transition: `background-color ${ms / 2}ms`,
+              }}
+              className="grid size-6 shrink-0 place-items-center rounded-[7px]"
             >
               <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden>
                 <motion.path
                   d="M2 8L6 12L14 4"
                   fill="none"
-                  stroke="white"
+                  stroke="currentColor"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   strokeWidth={2.5}

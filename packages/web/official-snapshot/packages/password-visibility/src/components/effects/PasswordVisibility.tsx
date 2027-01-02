@@ -44,7 +44,12 @@ export function PasswordVisibility({
   }, [open, timeout]);
   return (
     <div
-      style={surface}
+      style={{
+        ...surface,
+        border: 0,
+        background: "light-dark(#fff, #292c33)",
+        padding: 15,
+      }}
       onKeyDown={(e) => {
         if (e.key === "Escape") show(false);
       }}
@@ -119,10 +124,13 @@ export function PasswordVisibility({
             show((v) => !v);
           }}
           style={{
-            width: 42,
+            flex: "0 0 42px",
             height: 42,
-            color: teal,
-            background: "var(--demo-panel,#292f39)",
+            padding: 0,
+            color: open ? "light-dark(#fff, #103d33)" : teal,
+            background: open ? teal : "light-dark(#dcefe9, #263d3b)",
+            transition: ms ? "background-color 160ms ease, color 160ms ease" : "none",
+            outlineColor: "currentColor",
             outlineOffset: -3,
           }}
         >

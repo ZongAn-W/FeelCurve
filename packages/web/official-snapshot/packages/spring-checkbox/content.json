@@ -300,8 +300,8 @@
   "templates": {},
   "instructions": {
     "geometry": {
-      "zh": "完成数旁的进度条按任务总数分段，依次填满与完成数相同的段数。每行独立存储选中状态，勾选时缩放到 1 − shrink/100，再到 1.08 后复位。SVG 对勾路径从 0 绘到 1。",
-      "en": "Show one progress segment per task beside the count and fill as many segments as there are completed tasks. Track rows independently. Scale to 1 − shrink/100, then 1.08, then 1. Draw the SVG check from path length 0 to 1."
+      "zh": "用内凹底色表现空方框，勾选后方框和进度段同步变成青绿色，整行底色淡入。完成数旁的进度条按任务总数分段，依次填满与完成数相同的段数。每行独立存储选中状态，勾选时缩放到 1 − shrink/100，再到 1.08 后复位。SVG 对勾路径从 0 绘到 1。",
+      "en": "Use recessed fills for empty boxes. On check, tint the row and fill the box and progress segment in teal. Show one progress segment per task beside the count and fill as many segments as there are completed tasks. Track rows independently. Scale to 1 − shrink/100, then 1.08, then 1. Draw the SVG check from path length 0 to 1."
     },
     "behavior": [
       {

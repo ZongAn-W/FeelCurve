@@ -50,26 +50,26 @@ function specLines(p: SubmitValues, lang: Locale): string[] {
     return [
       `- Button box: ${B.button.width}px × ${B.button.height}px, border-radius ${B.button.radius}px, padding 0 ${B.button.paddingX}px, font-size ${B.button.fontSize}px, font-weight ${B.button.fontWeight}, letter-spacing ${B.button.letterSpacing}. This width and height are locked and must never animate.`,
       `- Phase 1 — label out: the label animates opacity 1 → 0 and scale 1 → 0.82 over ${n(p.shrinkMs)}ms; the button itself does not resize.`,
-      `- Phase 2 — loading: reveal a ${B.ring.size}px SVG dashed circle (stroke ${B.ring.stroke}px, dash ${B.ring.dash} / gap ${B.ring.gap}, track ${B.ring.track}) and rotate it 360° linear, one revolution per ${B.timeline.spinMs}ms, infinite.`,
+      `- Phase 2 — loading: reveal a ${B.ring.size}px SVG dashed circle (stroke ${B.ring.stroke}px, dash ${B.ring.dash} / gap ${B.ring.gap}, track ${B.ring.track} at 16% opacity) and rotate it 360° linear, one revolution per ${B.timeline.spinMs}ms, infinite.`,
       breatheEn,
-      `- Phase 3 — success: after a fixed ${B.timeline.loadingMs}ms loading window the fill turns green — background ${B.success.background}, border ${B.success.border}, color ${B.success.color}, glow ${B.success.glow}; the ${B.check.size}px check (stroke ${B.check.stroke}px, viewBox ${B.check.viewBox}, round caps) draws with pathLength 0 → 1 over ${n(p.checkMs)}ms, and the button runs scale ${B.success.scale.join(" → ")} over ${n(p.bounceMs)}ms.`,
+      `- Phase 3 — success: after a fixed ${B.timeline.loadingMs}ms loading window the fill turns green — background ${B.success.background}, check ${B.success.color}; the ${B.check.size}px check (stroke ${B.check.stroke}px, viewBox ${B.check.viewBox}, round caps) draws with pathLength 0 → 1 over ${n(p.checkMs)}ms, and the button runs scale ${B.success.scale.join(" → ")} over ${n(p.bounceMs)}ms.`,
       `- Success hold: stay in the final success frame for ${n(p.successMs)}ms, then return to idle in one frame (no reverse animation).`,
-      `- Failure: if the submit fails, the same loading window ends in a red state — color ${B.failure.color}, border ${B.failure.border}, background ${B.failure.background} — with a drawn cross, held ${B.timeline.errorMs}ms, then back to idle.`,
-      `- Idle visuals: color ${B.idle.color}, border ${B.idle.border}, background ${B.idle.background}; hover border ${B.idle.hoverBorder}.`,
-      "- Only `transform`, `opacity`, `background-color`, `border-color` and `color` may animate. Nothing may move or resize the button or its parent.",
+      `- Failure: if the submit fails, the same loading window ends in a red state — cross ${B.failure.color}, background ${B.failure.background} — with a drawn cross, held ${B.timeline.errorMs}ms, then back to idle.`,
+      `- Use solid fills without borders. On a dark stage, use ${B.idle.color} text on ${B.idle.background} and ${B.idle.hover} on hover. On a light stage, use ${B.lightIdle.color} on ${B.lightIdle.background} and ${B.lightIdle.hover} on hover.`,
+      "- Only `transform`, `opacity`, `background-color`, and `color` may animate. Nothing may move or resize the button or its parent.",
     ];
   }
 
   return [
     `- 按钮盒：${B.button.width}px × ${B.button.height}px，圆角 ${B.button.radius}px，左右内边距 ${B.button.paddingX}px，字号 ${B.button.fontSize}px，字重 ${B.button.fontWeight}，字距 ${B.button.letterSpacing}。宽高锁死，任何阶段都不许动。`,
     `- 第一段 —— 文字收起：标签在 ${n(p.shrinkMs)}ms 内 opacity 1 → 0、scale 1 → 0.82；按钮自身不改变尺寸。`,
-    `- 第二段 —— 加载：出现 ${B.ring.size}px 的 SVG 虚线圆环（描边 ${B.ring.stroke}px，虚线 ${B.ring.dash} / 间隔 ${B.ring.gap}，底环 ${B.ring.track}），匀速旋转 360°，${B.timeline.spinMs}ms 转一圈，无限循环。`,
+    `- 第二段 —— 加载：出现 ${B.ring.size}px 的 SVG 虚线圆环（描边 ${B.ring.stroke}px，虚线 ${B.ring.dash} / 间隔 ${B.ring.gap}，底环用 ${B.ring.track}，不透明度 16%），匀速旋转 360°，${B.timeline.spinMs}ms 转一圈，无限循环。`,
     breatheZh,
-    `- 第三段 —— 成功：固定加载窗 ${B.timeline.loadingMs}ms 结束后底色转绿——背景 ${B.success.background}、边框 ${B.success.border}、颜色 ${B.success.color}、光晕 ${B.success.glow}；${B.check.size}px 的对勾（描边 ${B.check.stroke}px，viewBox ${B.check.viewBox}，圆头端点）用 pathLength 0 → 1 在 ${n(p.checkMs)}ms 内画出，同时按钮按 scale ${B.success.scale.join(" → ")} 在 ${n(p.bounceMs)}ms 内落定。`,
+    `- 加载 ${B.timeline.loadingMs}ms 后，成功时底色转为 ${B.success.background}，对勾用 ${B.success.color}。${B.check.size}px 的对勾（描边 ${B.check.stroke}px，viewBox ${B.check.viewBox}，圆头端点）用 pathLength 0 → 1 在 ${n(p.checkMs)}ms 内画出，同时按钮按 scale ${B.success.scale.join(" → ")} 在 ${n(p.bounceMs)}ms 内落定。`,
     `- 成功停留：停在成功终帧 ${n(p.successMs)}ms，然后一帧回到 idle（不要做反向动画）。`,
-    `- 失败：提交失败时同一个加载窗结束后进入红色状态——颜色 ${B.failure.color}、边框 ${B.failure.border}、背景 ${B.failure.background}——画出一个叉号，停留 ${B.timeline.errorMs}ms 后回到 idle。`,
-    `- idle 视觉：颜色 ${B.idle.color}、边框 ${B.idle.border}、背景 ${B.idle.background}；hover 边框 ${B.idle.hoverBorder}。`,
-    "- 只允许动画 `transform`、`opacity`、`background-color`、`border-color`、`color`；不允许任何导致按钮或父容器位移、尺寸变化的属性。",
+    `- 提交失败时，加载结束后在 ${B.failure.background} 底色上画出 ${B.failure.color} 叉号，停留 ${B.timeline.errorMs}ms 后回到 idle。`,
+    `- 按钮用纯色填充，去掉边框。深色舞台用 ${B.idle.background} 底色和 ${B.idle.color} 文字，悬停时底色改为 ${B.idle.hover}。浅色舞台用 ${B.lightIdle.background} 底色和 ${B.lightIdle.color} 文字，悬停时底色改为 ${B.lightIdle.hover}。`,
+    "- 只允许动画 `transform`、`opacity`、`background-color`、`color`；不允许任何导致按钮或父容器位移、尺寸变化的属性。",
   ];
 }
 
@@ -79,20 +79,20 @@ function behaviorLines(stack: PromptStack, p: SubmitValues, lang: Locale): strin
     `- Text state machine: idle --click--> shrinking (${n(p.shrinkMs)}ms) --> loading (${B.timeline.loadingMs}ms) --> success (${n(p.successMs)}ms) --> idle; loading --rejected request--> error (${B.timeline.errorMs}ms) --> idle; idle --reduced motion click--> success (final frame) --> idle; error --reduced motion--> static error (final frame) --> idle.`,
     "- Guard re-entry: if the phase is anything other than idle, ignore the click. Never set `disabled` on the button while animating — that would drop focus.",
     `- Advance the state machine with one timeout per phase (shrink ${n(p.shrinkMs)}ms → loading ${B.timeline.loadingMs}ms → success ${n(p.successMs)}ms → idle); clear the pending timeout on unmount and before scheduling the next phase.`,
-    "- During loading the label is gone; keep the button's box, background and border unchanged until the success or error frame.",
+    "- During loading the label is gone; keep the button's size and fill unchanged until the success or error frame.",
     `- Success frame: the check stays fully drawn for the whole ${n(p.successMs)}ms hold, then the button returns to idle. Error frame: hold ${B.timeline.errorMs}ms, then idle.`,
     "- `prefers-reduced-motion: reduce`: a click jumps straight to the final success frame — no shrink, no spin, check already complete — holds it for the success duration, then resets. The error branch shows a static red cross.",
-    "- Keyboard and a11y: focus-visible outline 2px #C9F45A at 3px offset; `aria-busy` mirrors the loading phase and an `aria-live=\"polite\"` status announces loading / success / failure. The button keeps its accessible name throughout.",
+    "- Keyboard and a11y: contrasting 2px focus-visible outline at 3px offset; `aria-busy` mirrors the loading phase and an `aria-live=\"polite\"` status announces loading / success / failure. The button keeps its accessible name throughout.",
   ];
   const zh: string[] = [
     "- 触发元素是真实的 `<button type=\"button\">`；点击（或原生触发 click 的 Enter/Space）从 idle 启动整段序列。",
     `- 文字状态机：idle --click--> shrinking（${n(p.shrinkMs)}ms）--> loading（${B.timeline.loadingMs}ms）--> success（${n(p.successMs)}ms）--> idle；loading --请求被拒绝--> error（${B.timeline.errorMs}ms）--> idle；idle --reduced motion 点击--> success（终帧）--> idle；error --reduced motion--> 静态 error（终帧）--> idle。`,
     "- 防重复进入：phase 不是 idle 时忽略点击。动画期间绝不设置 `disabled`——那会丢掉焦点。",
     `- 状态机每个阶段只挂一个 timeout（收起 ${n(p.shrinkMs)}ms → 加载 ${B.timeline.loadingMs}ms → 成功 ${n(p.successMs)}ms → idle）；卸载时以及安排下一阶段前清掉未触发的 timeout。`,
-    "- 加载期间标签已隐藏；在成功 / 失败帧出现之前，按钮的盒尺寸、背景与边框保持不变。",
+    "- 加载期间标签已隐藏；在成功 / 失败帧出现之前，保持按钮尺寸和底色不变。",
     `- 成功帧：对勾在整个 ${n(p.successMs)}ms 停留期内保持完整，然后按钮回到 idle。失败帧：停留 ${B.timeline.errorMs}ms 后回 idle。`,
     "- `prefers-reduced-motion: reduce`：点击直接落到成功终帧——不收缩、不旋转、对勾已完整——停留成功时长后复位；失败分支显示静态红叉。",
-    "- 键盘与无障碍：focus-visible 描边 2px #C9F45A、外扩 3px；`aria-busy` 跟随加载阶段，`aria-live=\"polite\"` 的状态文本播报加载 / 成功 / 失败；按钮的可访问名称全程不变。",
+    "- 键盘与无障碍：focus-visible 使用对比清晰的 2px 描边、外扩 3px；`aria-busy` 跟随加载阶段，`aria-live=\"polite\"` 的状态文本播报加载 / 成功 / 失败；按钮的可访问名称全程不变。",
   ];
   const cleanup =
     stack === "auto"
@@ -184,7 +184,7 @@ const acceptanceLines = (lang: Locale): string[] => spec.checklist[lang];
 
 function compactRules(stack: Stack, p: SubmitValues, lang: Locale): string[] {
   const en = [
-    `- One click runs three stages with fixed windows: label out ${n(p.shrinkMs)}ms, spinner ${B.timeline.loadingMs}ms, success hold ${n(p.successMs)}ms; the ${B.button.width}px × ${B.button.height}px box never changes.`,
+    `- One click runs three stages with fixed windows: label out ${n(p.shrinkMs)}ms, spinner ${B.timeline.loadingMs}ms, success hold ${n(p.successMs)}ms; the ${B.button.width}px × ${B.button.height}px box never changes. Use a borderless solid fill.`,
     `- Spinner: ${B.ring.size}px dashed SVG circle spinning one turn per ${B.timeline.spinMs}ms; check draws over ${n(p.checkMs)}ms and the ${n(p.bounceMs)}ms overshoot settles it.`,
     "- Never `disabled` mid-animation; keep the native button, focus-visible and aria-busy; guard re-clicks on the phase.",
     "- prefers-reduced-motion jumps straight to the final success frame; only transform/opacity/color may animate.",
@@ -198,7 +198,7 @@ function compactRules(stack: Stack, p: SubmitValues, lang: Locale): string[] {
     "- No extra dependencies, no `any`, no TODOs, no changes outside the listed files.",
   ];
   const zh = [
-    `- 一次点击跑三段固定窗口：文字收起 ${n(p.shrinkMs)}ms、加载 ${B.timeline.loadingMs}ms、成功停留 ${n(p.successMs)}ms；${B.button.width}px × ${B.button.height}px 的盒尺寸全程不变。`,
+    `- 一次点击跑三段固定窗口：文字收起 ${n(p.shrinkMs)}ms、加载 ${B.timeline.loadingMs}ms、成功停留 ${n(p.successMs)}ms；${B.button.width}px × ${B.button.height}px 的按钮尺寸全程不变，使用无边框纯色背景。`,
     `- 加载环：${B.ring.size}px 虚线 SVG 圆，${B.timeline.spinMs}ms 转一圈；对勾 ${n(p.checkMs)}ms 内描边画出，${n(p.bounceMs)}ms 的过冲落定。`,
     "- 动画期间绝不 `disabled`；保留原生 button、focus-visible 与 aria-busy；用 phase 守卫重复点击。",
     "- prefers-reduced-motion 直接跳到成功终帧；只允许动画 transform/opacity/颜色。",

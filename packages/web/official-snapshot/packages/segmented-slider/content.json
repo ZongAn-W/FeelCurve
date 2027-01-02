@@ -315,8 +315,8 @@
   "templates": {},
   "instructions": {
     "geometry": {
-      "zh": "轨道占满舞台宽度，等高为 height 的圆角滑块，轨道等分为 segments 段，滑块宽为单段宽度减 4px，松手后中心吸附到最近分段中心。",
-      "en": "Span the stage with a track whose rounded knob is height tall. Divide it into segments equal slots, make the knob 4px narrower than a slot, and snap its center to the nearest slot center on release."
+      "zh": "轨道不加边框，浅色用白底和深青色滑块，深色用炭灰底和薄荷色滑块。轨道占满舞台宽度，等高为 height 的圆角滑块，轨道等分为 segments 段，滑块宽为单段宽度减 4px，松手后中心吸附到最近分段中心。",
+      "en": "Use a borderless white track with a deep teal knob in light mode and a charcoal track with a mint knob in dark mode. Span the stage with a track whose rounded knob is height tall. Divide it into segments equal slots, make the knob 4px narrower than a slot, and snap its center to the nearest slot center on release."
     },
     "behavior": [
       {

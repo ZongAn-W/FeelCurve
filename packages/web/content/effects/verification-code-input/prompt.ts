@@ -2,8 +2,8 @@ import { componentPrompt } from "../shared/component-prompt";
 import { verificationCodeInputSpec } from "./spec";
 export const buildVerificationCodeInputPrompt = componentPrompt(verificationCodeInputSpec, {
   geometry: {
-    zh: "用一个文本输入接收数字，过滤非 ASCII 数字后保留前六位。用六个等宽格展示，填满后按 duration/5 的间隔依次上移 lift 像素并复位。",
-    en: "Use one text input. Filter to ASCII digits and keep the first six. Render six equal cells and stagger a lift-pixel bounce by duration/5 on completion.",
+    zh: "用一个文本输入接收数字，过滤非 ASCII 数字后保留前六位。六个等宽格不加边框，当前格用蓝紫色底。填满后全部改用青绿色底，按 duration/5 的间隔依次上移 lift 像素并复位。",
+    en: "Use one text input. Filter to ASCII digits and keep the first six. Use six equal borderless cells. Tint the active cell indigo and all six teal when full. Stagger a lift-pixel bounce by duration/5 on completion.",
   },
   behavior: [
     {

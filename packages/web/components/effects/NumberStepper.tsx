@@ -3,6 +3,15 @@ import { useRef, useState } from "react";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { row, panel, keycap, clamp, play } from "./interaction-tools";
 
+const stepKey = {
+  ...keycap,
+  border: 0,
+  boxShadow: "none",
+  background: "light-dark(#eceef2, #414249)",
+  color: "light-dark(#292a30, #f5f5f3)",
+  fontSize: 21,
+};
+
 export function NumberStepper({
   zh,
   step,
@@ -27,10 +36,20 @@ export function NumberStepper({
     );
   }
   return (
-    <div style={{ ...panel, ...row, padding: 8 }}>
+    <div
+      style={{
+        ...panel,
+        ...row,
+        padding: 9,
+        border: 0,
+        background: "light-dark(#fff, #2b2c32)",
+        boxShadow: "0 4px 14px #0e11230d",
+      }}
+    >
       <button
         type="button"
-        style={keycap}
+        style={stepKey}
+        className="disabled:opacity-40 enabled:active:brightness-90"
         disabled={!n}
         aria-label={zh ? "减少" : "Decrease"}
         onClick={() => move(-1)}
@@ -51,7 +70,8 @@ export function NumberStepper({
       </output>
       <button
         type="button"
-        style={keycap}
+        style={stepKey}
+        className="disabled:opacity-40 enabled:active:brightness-90"
         disabled={n === 99}
         aria-label={zh ? "增加" : "Increase"}
         onClick={() => move(1)}

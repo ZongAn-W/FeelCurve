@@ -2,7 +2,8 @@
 import { useReducedMotion } from "../../lib/use-reduced-motion";
 import { useState } from "react";
 import type { CSSProperties } from "react";
-import { Action, surface, blue, inset, spreadRow, hint, line } from "./motion-controls";
+import { Action, blue, inset, spreadRow, hint } from "./motion-controls";
+import { fieldColors, plainSurface } from "./control-surfaces";
 
 const mods = ["Control", "Meta", "Alt", "Shift"];
 const names = ["Ctrl", "Meta", "Alt", "Shift"];
@@ -31,7 +32,7 @@ export function ShortcutRecorder({
     hold([]);
   };
   return (
-    <div style={surface}>
+    <div style={plainSurface}>
       <div style={{ ...spreadRow, ...hint }}>
         <span>
           {record ? (zh ? "按组合键" : "Press a shortcut") : zh ? "当前快捷键" : "Current shortcut"}
@@ -46,7 +47,8 @@ export function ShortcutRecorder({
           justifyContent: "center",
           alignItems: "center",
           height: 82,
-          background: inset,
+          backgroundColor: record ? fieldColors.focused : inset,
+          transition: ms ? "background-color 160ms ease" : "none",
           borderRadius: 13,
           margin: "10px 0",
         }}
@@ -67,10 +69,9 @@ export function ShortcutRecorder({
                       keys.length && ms
                         ? "fc-keycap " + ms + "ms ease-out " + i * stagger + "ms backwards"
                         : "none",
-                    background: "var(--demo-panel,#333946)",
-                    border: line,
+                    background: "light-dark(#fff, #414249)",
                     borderRadius: 9,
-                    boxShadow: "0 4px var(--color-line),0 6px 6px #0001",
+                    boxShadow: "0 3px light-dark(#d6dae2, #272931), 0 5px 7px #0001",
                     minWidth: arr.length > 3 ? 22 : 42,
                     padding: arr.length > 3 ? "9px 2px" : "9px 7px",
                     textAlign: "center",

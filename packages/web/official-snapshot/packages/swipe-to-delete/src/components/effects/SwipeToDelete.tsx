@@ -3,9 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "../../lib/use-reduced-motion";
 import { clamp, focusRing, Icon } from "./motion-kit";
+import { controlSurface } from "./control-surfaces";
 
 type Props = { zh: boolean; threshold: number; height: number; snapMs: number };
 const TRAVEL = 96;
+const ICON_SPACE = 32 + 10;
 
 export function SwipeToDelete({ zh, threshold, height, snapMs }: Props) {
   const reduced = useReducedMotion();
@@ -52,19 +54,22 @@ export function SwipeToDelete({ zh, threshold, height, snapMs }: Props) {
   };
   return (
     <div className="w-full">
-      <div className="overflow-hidden rounded-2xl border border-line bg-surface-2">
+      <div className="flex flex-col">
         {items.map((id, index) => {
           const item = initial[id];
           const offset = dragId === index ? dragOffset : openId === index ? TRAVEL : 0;
           const gone = removing === index;
+          const slide = dragId === index || reduced ? "none" : `transform ${snapMs}ms cubic-bezier(.22,1,.36,1)`;
           return (
             <div
               key={id}
-              className="relative overflow-hidden border-b border-line last:border-b-0"
+              className="relative overflow-hidden rounded-[14px]"
               style={{
+                ...controlSurface,
+                marginBottom: gone || index === items.length - 1 ? 0 : 5,
                 height: gone ? 0 : height,
                 opacity: gone ? 0 : 1,
-                transition: reduced ? "none" : `height ${snapMs}ms ease, opacity ${snapMs}ms ease`,
+                transition: reduced ? "none" : `height ${snapMs}ms ease, opacity ${snapMs}ms ease, margin-bottom ${snapMs}ms ease`,
               }}
             >
               <button
@@ -73,7 +78,16 @@ export function SwipeToDelete({ zh, threshold, height, snapMs }: Props) {
                 }}
                 type="button"
                 tabIndex={gone ? -1 : 0}
-                style={{ background: "#cf3646", color: "white", fontSize: 13, width: TRAVEL }}
+                style={{
+                  background: "light-dark(#bd2838, #4a3133)",
+                  // Keep the action tabbable, but hide its edges behind the closed row.
+                  opacity: offset || gone ? 1 : 0,
+                  transition: offset || gone || reduced ? "none" : `opacity 0ms ${snapMs}ms`,
+                  color: "light-dark(#fff, #ffb5ac)",
+                  fontSize: 13,
+                  width: TRAVEL,
+                  outlineOffset: -4,
+                }}
                 aria-label={`${zh ? "删除" : "Delete"} ${item}`}
                 className={`absolute inset-y-0 right-0 flex items-center justify-center gap-1 font-medium ${focusRing}`}
                 onFocus={() => {
@@ -88,10 +102,12 @@ export function SwipeToDelete({ zh, threshold, height, snapMs }: Props) {
                 role="group"
                 aria-label={item}
                 tabIndex={0}
-                className={`relative flex h-full touch-pan-y items-center justify-between gap-2 bg-surface px-4 outline-none ${focusRing}`}
+                className="relative flex h-full touch-pan-y select-none items-center justify-between gap-2 px-4"
                 style={{
+                  background: controlSurface.backgroundColor,
+                  outlineOffset: -4,
                   transform: `translateX(${-offset}px)`,
-                  transition: dragId === index || reduced ? "none" : `transform ${snapMs}ms cubic-bezier(.22,1,.36,1)`,
+                  transition: slide,
                 }}
                 onPointerDown={(event) => {
                   if (removing !== null) return;
@@ -121,21 +137,30 @@ export function SwipeToDelete({ zh, threshold, height, snapMs }: Props) {
                   setOpenId(gesture.current.previousOpen);
                 }}
                 onKeyDown={(event) => {
-                  if (event.key === "Escape" && dragId === index) {
+                  if (event.key === "Escape" && (dragId === index || openId === index)) {
+                    setOpenId(dragId === index ? gesture.current.previousOpen : null);
                     setDragId(null);
-                    setOpenId(gesture.current.previousOpen);
                   }
                 }}
               >
-                <span className="flex items-center gap-2.5 text-xs">
-                  <span aria-hidden className="grid size-8 place-items-center rounded-[10px]" style={{ background: ["#d9c9ff","#a9e9ce","#ffce9b"][id] }}>
+                <span className="flex min-w-0 flex-1 items-center gap-2.5 text-xs">
+                  <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-[10px]" style={{ background: ["#d9c9ff","#a9e9ce","#ffce9b"][id] }}>
                     <svg width="19" height="19" viewBox="0 0 24 24" stroke="#252535" strokeWidth="1.8" fill="none" strokeLinejoin="round">
                       <path d={["M3 5h18v16H3ZM3 10h18M8 2v6m8-6v6","M5 2h14v20l-4-2-3 2-3-2-4 2ZM8 8h8m-8 5h6","M3 19h18M6 16v-5m6 5V4m6 12V8"][id]}/>
                     </svg>
                   </span>
-                  <span className="font-medium">{item}</span>
+                  <span
+                    className="min-w-0 font-medium"
+                    style={{
+                      maxWidth: `calc(100% - ${TRAVEL}px)`,
+                      transform: `translateX(${offset * (1 - ICON_SPACE / TRAVEL)}px)`,
+                      transition: slide,
+                    }}
+                  >
+                    {item}
+                  </span>
                 </span>
-                <span aria-hidden className="text-muted">‹</span>
+                <span aria-hidden className="absolute right-4 text-muted" style={{ opacity: 1 - offset / TRAVEL }}>‹</span>
               </div>
             </div>
           );

@@ -219,13 +219,12 @@ export function JellyToggle({
     } catch {
       // Safari can refuse capture on a lost pointer; the drag simply degrades.
     }
-    event.currentTarget.focus({ preventScroll: true });
-    event.preventDefault();
   };
 
   const handlePointerMove = (event: ReactPointerEvent<HTMLButtonElement>) => {
     const drag = dragRef.current;
     if (!drag || drag.pointerId !== event.pointerId) return;
+    if (event.cancelable) event.preventDefault();
     const dx = (event.clientX - drag.startClientX) / drag.layoutScale;
     drag.dx = dx;
     trackSample(drag, dx, event.timeStamp);
@@ -345,10 +344,11 @@ export function JellyToggle({
       onBlur={() => finishDrag(true)}
       onClick={handleClick}
       onDragStart={(event) => event.preventDefault()}
-      className={`relative inline-flex shrink-0 touch-pan-y select-none items-center border-0 bg-transparent p-0 outline-none focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[#c9f45a] ${
+      className={`relative inline-flex shrink-0 touch-pan-y select-none items-center border-0 bg-transparent p-0 outline-none focus-visible:outline-2 focus-visible:outline-offset-[3px] ${
         dragDirection === 0 ? "cursor-grab" : "cursor-grabbing"
       } ${className}`}
       style={{
+        outlineColor: "light-dark(#407317, #c9f45a)",
         width: JELLY.track.width,
         height: JELLY.track.height,
         borderRadius: JELLY.track.radius,
@@ -359,15 +359,10 @@ export function JellyToggle({
         className="pointer-events-none absolute inset-0"
         style={{
           borderRadius: JELLY.track.radius,
-          borderStyle: "solid",
-          borderWidth: JELLY.track.border,
-          backgroundColor: on
-            ? `var(--demo-green-soft, ${JELLY.trackOn.background})`
-            : `var(--demo-switch-track, ${JELLY.trackOff.background})`,
-          borderColor: on ? `var(--demo-green-line, ${JELLY.trackOn.border})` : `var(--demo-border, ${JELLY.trackOff.border})`,
+          backgroundColor: on ? JELLY.trackOn.background : JELLY.trackOff.background,
           transition: reduceMotion
             ? "none"
-            : `background-color ${JELLY.colorMs}ms ease, border-color ${JELLY.colorMs}ms ease`,
+            : `background-color ${JELLY.colorMs}ms ease`,
         }}
       />
       <motion.span
@@ -383,7 +378,7 @@ export function JellyToggle({
           scaleX,
           scaleY,
           transformOrigin: origin,
-          backgroundColor: on ? `var(--demo-green, ${JELLY.knobOn.background})` : `var(--demo-panel, ${JELLY.knobOff.background})`,
+          backgroundColor: on ? JELLY.knobOn.background : JELLY.knobOff.background,
           boxShadow: `var(--demo-switch-shadow, ${on ? JELLY.knob.onShadow : JELLY.knob.shadow})`,
           transition: reduceMotion
             ? "none"

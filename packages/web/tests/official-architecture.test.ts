@@ -14,6 +14,7 @@ import { dirname, join, resolve } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { scopeOfficialCss } from "../scripts/official-css.mjs";
+import { officialGraphFingerprint } from "../scripts/official-graph.mjs";
 import { createSnapshot, digestPackage, verifySnapshot } from "../scripts/official-snapshot.mjs";
 import { supportedRuntimeVersions } from "../../api/src/catalog/archive";
 import { demoRuntimes, currentDemoRuntime } from "../lib/demo-runtimes.generated";
@@ -91,6 +92,32 @@ test("official snapshot digests ignore text checkout line endings but keep binar
     writeFileSync(join(lf, "cover.bin"), Buffer.from([0x89, 0x50, 0x0a, 0xff]));
     writeFileSync(join(crlf, "cover.bin"), Buffer.from([0x89, 0x50, 0x0d, 0x0a, 0xff]));
     assert.notDeepEqual(await digestPackage(crlf), await digestPackage(lf));
+  } finally {
+    rmSync(work, { recursive: true, force: true });
+  }
+});
+
+test("official loader fingerprints survive checkout line endings and detect source changes", async () => {
+  const work = mkdtempSync(join(tmpdir(), "feelcurve-loader-eol-"));
+  try {
+    for (const name of [
+      "content/effects/registry.ts",
+      "scripts/generate-official-loaders.mjs",
+      "scripts/official-graph.mjs",
+      "scripts/official-css.mjs",
+    ]) {
+      const source = readFileSync(join(web, name), "utf8").replaceAll("\r\n", "\n");
+      for (const [folder, eol] of [["lf", "\n"], ["crlf", "\r\n"]]) {
+        const target = join(work, folder, name);
+        mkdirSync(dirname(target), { recursive: true });
+        writeFileSync(target, source.replaceAll("\n", eol));
+      }
+    }
+    const fingerprint = (folder: string) => officialGraphFingerprint(snapshot.digest, join(work, folder));
+    const expected = await fingerprint("lf");
+    assert.equal(await fingerprint("crlf"), expected);
+    writeFileSync(join(work, "crlf", "content/effects/registry.ts"), "export const effectModules = [];\r\n");
+    assert.notEqual(await fingerprint("crlf"), expected);
   } finally {
     rmSync(work, { recursive: true, force: true });
   }

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "../../lib/use-reduced-motion";
 import { clamp, focusRing } from "./motion-kit";
+import { controlSurface } from "./control-surfaces";
 
 type Props = { zh: boolean; duration: number; segments: number; height: number };
 
@@ -48,7 +49,7 @@ export function SegmentedSlider({ zh, duration, segments, height }: Props) {
         <span className="text-muted">{zh ? "画质档位" : "Quality level"}</span>
         <span className="font-medium text-ink">{levels[shown]} · {shown + 1}/{segments}</span>
       </div>
-      <div ref={track} className="relative w-full rounded-[13px] border border-line bg-surface-2 p-0.5" style={{ height: height + 4 }}>
+      <div ref={track} className="relative w-full rounded-[14px]" style={{ ...controlSurface, height: height + 6 }}>
         <div aria-hidden className="absolute inset-0 flex">
           {Array.from({ length: segments }, (_, index) => (
             <span key={index} className="flex flex-1 items-center justify-center gap-0.5">
@@ -66,11 +67,13 @@ export function SegmentedSlider({ zh, duration, segments, height }: Props) {
           aria-valuemax={segments - 1}
           aria-valuenow={drag === null ? safeValue : clamp(Math.round(drag), 0, segments - 1)}
           aria-valuetext={levels[shown]}
-          className={`absolute top-0.5 rounded-[10px] bg-[#147061] shadow-sm ${drag !== null ? "cursor-grabbing" : "cursor-grab"} ${focusRing}`}
+          className={`absolute top-[3px] rounded-[11px] ${drag !== null ? "cursor-grabbing" : "cursor-grab"} ${focusRing}`}
           style={{
             width: knobWidth,
             height,
-            left: 2,
+            left: 0,
+            background: "light-dark(#147061, #71d9bb)",
+            color: "light-dark(#fff, #103a32)",
             transform: `translateX(${x}px)`,
             transition: drag !== null || reduced ? "none" : `transform ${duration}ms cubic-bezier(.22,1.25,.36,1)`,
             touchAction: "none",
@@ -105,7 +108,7 @@ export function SegmentedSlider({ zh, duration, segments, height }: Props) {
         >
           <span className="flex size-full items-center justify-center gap-0.5" aria-hidden>
             {Array.from({ length: shown + 1 }, (_, bar) => (
-              <span key={bar} className="w-1 rounded-sm bg-white" style={{ height: 6 + bar * 3 }} />
+              <span key={bar} className="w-1 rounded-sm bg-current" style={{ height: 6 + bar * 3 }} />
             ))}
           </span>
         </div>

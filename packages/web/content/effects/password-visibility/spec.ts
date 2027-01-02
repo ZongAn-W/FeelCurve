@@ -25,8 +25,8 @@ export const { spec: passwordVisibilitySpec, instructions } = interactiveSpec({
     slider("timeout", "自动隐藏", "Auto-hide delay", "s", 2, 12, 1, defaults.timeout),
   ],
   geometry: {
-    zh: "仅用 Lake4826 作示例。斜线旋转 angle 度，字符按 stagger 间隔升起 rise 像素，timeout 秒后反向遮住。失焦或按 Escape 重新隐藏，隐藏时读屏只读状态。",
-    en: "Use only the sample Lake4826. Rotate the slash by angle and raise each character by rise pixels at stagger intervals. Mask in reverse after timeout seconds. Hide on blur or Escape and announce only the status when masked.",
+    zh: "面板、密码区和眼睛按钮用不同底色区分，不加边框。仅用 Lake4826 作示例。斜线旋转 angle 度，字符按 stagger 间隔升起 rise 像素，timeout 秒后反向遮住。失焦或按 Escape 重新隐藏，隐藏时读屏只读状态。",
+    en: "Use distinct fills for the panel, password field, and eye button without borders. Use only the sample Lake4826. Rotate the slash by angle and raise each character by rise pixels at stagger intervals. Mask in reverse after timeout seconds. Hide on blur or Escape and announce only the status when masked.",
   },
   boundary: {
     zh: "仅使用固定示例，隐藏时读屏不朗读明文。",

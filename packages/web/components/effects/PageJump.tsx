@@ -2,7 +2,8 @@
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { useState, useRef } from "react";
 import { clamp, play, landscape } from "./interaction-tools";
-import { Action, surface, hint, spreadRow, Stroke, ease, inset, blue } from "./motion-controls";
+import { Action, hint, spreadRow, Stroke, ease, inset, blue } from "./motion-controls";
+import { plainSurface } from "./control-surfaces";
 export function PageJump({
   zh,
   size,
@@ -22,6 +23,11 @@ export function PageJump({
     [q, edit] = useState("");
   const card = useRef<HTMLDivElement>(null);
   const label = zh ? "页码" : "Page";
+  function jumpToInput() {
+    if (!q.trim()) return;
+    jump(Number(q));
+    edit("");
+  }
   function jump(value: number) {
     if (!Number.isFinite(value)) return;
     const next = clamp(Math.trunc(value), 1, 12);
@@ -41,10 +47,10 @@ export function PageJump({
     );
   }
   return (
-    <div style={surface}>
+    <div style={plainSurface}>
       <div style={{ ...spreadRow, overflow: "hidden" }}>
         <Action
-          style={{ padding: 6, outlineOffset: -3 }}
+          style={{ padding: 6, outlineOffset: -3, background: "light-dark(#eceef2, #414249)" }}
           aria-label={zh ? "上一页" : "Previous page"}
           disabled={n === 1}
           onClick={() => jump(n - 1)}
@@ -67,7 +73,7 @@ export function PageJump({
           </output>
         </div>
         <Action
-          style={{ padding: 6, outlineOffset: -3 }}
+          style={{ padding: 6, outlineOffset: -3, background: "light-dark(#eceef2, #414249)" }}
           aria-label={zh ? "下一页" : "Next page"}
           disabled={n === 12}
           onClick={() => jump(n + 1)}
@@ -113,28 +119,25 @@ export function PageJump({
             top: "50%",
             borderRadius: 20,
             transform: "translate(-50%,-50%)",
-            boxShadow: "0 0 0 4px #597cf526",
+            boxShadow: "0 2px 7px #345dc338",
             transition: `left ${ms}ms ${ease}`,
           }}
         />
       </div>
-      <form
-        style={spreadRow}
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (q.trim()) {
-            jump(Number(q));
-            edit("");
-          }
-        }}
-      >
+      <div style={spreadRow}>
         <input
           aria-label={label}
           type="number"
           step="any"
           placeholder={zh ? "输入页码" : "Page number"}
+          className="placeholder:text-muted"
           value={q}
           onChange={(e) => edit(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
+            e.preventDefault();
+            jumpToInput();
+          }}
           style={{
             width: "100%",
             minWidth: 0,
@@ -145,7 +148,7 @@ export function PageJump({
           }}
         />
         <Action
-          type="submit"
+          onClick={jumpToInput}
           style={{
             background: "#345dc3",
             color: "white",
@@ -157,7 +160,7 @@ export function PageJump({
           {zh ? "跳转" : "Go"}
           <Stroke d="M4 12h16m-6-6 6 6-6 6" size={15} />
         </Action>
-      </form>
+      </div>
     </div>
   );
 }

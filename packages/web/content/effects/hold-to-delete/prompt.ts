@@ -38,22 +38,22 @@ function specLines(p: HoldValues, lang: Locale): string[] {
   if (lang === "en") {
     return [
       `- Button box: ${B.button.width}px × ${B.button.height}px, border-radius ${B.button.radius}px, padding 0 ${B.button.paddingX}px, font-size ${B.button.fontSize}px, ${B.button.gap}px icon/label gap. This box is locked and must never animate.`,
-      `- Progress ring: an SVG overlay ${B.ring.outset}px outside the button box, stroke ${p.ringWidth}px (the ringWidth param), pathLength 100, perimeter ≈ ${perimeter}px user units, drawn clockwise from the top with round caps; dashed so that the visible arc is \`stroke-dashoffset = 100 × (1 − progress)\` and the track stays ${B.colors.ringTrack}.`,
+      `- Progress ring: an SVG overlay ${B.ring.outset}px outside the button box, stroke ${p.ringWidth}px (the ringWidth param), pathLength 100, perimeter ≈ ${perimeter}px user units, drawn clockwise from the top with round caps; dashed so that the visible arc is \`stroke-dashoffset = 100 × (1 − progress)\`. Hide the ring at rest and omit the track.`,
       `- Hold: on pointerdown (or keydown Space / Enter) the progress goes from 0 to 1 linearly over ${n(p.holdMs)}ms. Only a full ring confirms — the delete fires on the frame progress reaches exactly 1, once.`,
       `- Cancel: releasing early, pointerleave, pointercancel, a lost pointer capture, a primary pointer moving outside the live button rect, the page becoming hidden, keyup or Escape stops the countdown and rewinds the ring to empty over at most ${n(p.resetMs)}ms (proportional to the progress already shown), then removes the inline transition. Nothing is deleted.`,
-      `- Deleted frame: border ${B.colors.deleted.border}, background ${B.colors.deleted.background}, text ${B.colors.deleted.text}, check icon and the copy "已删除 / Deleted"; the ring is removed (dashoffset 100). The demo offers Undo, which resets to idle and re-arms the hold.`,
-      `- Idle visuals: border ${B.colors.idle.border}, background ${B.colors.idle.background}, text ${B.colors.idle.text}; while holding, border ${B.colors.holding.border} and background ${B.colors.holding.background}; the progress stroke is ${B.colors.ringProgress}, turning ${B.colors.ringComplete} on completion.`,
-      "- Only `stroke-dashoffset`, `transform`, `opacity`, `background-color`, `border-color` and `color` may change. Never animate width, height, top, left, margin or padding.",
+      `- Deleted frame: background ${B.colors.deleted.background}, text ${B.colors.deleted.text}, check icon and the copy "已删除 / Deleted"; the ring is removed (dashoffset 100). The demo offers Undo, which resets to idle and re-arms the hold.`,
+      `- Use a borderless button with ${B.colors.idle.text} text on ${B.colors.idle.background}. In light mode, show the hold duration in ${B.colors.durationText} on a rounded ${B.colors.durationBackground} background. While held, use ${B.colors.holding.text} on ${B.colors.holding.background} with a ${B.colors.ringProgress} progress stroke.`,
+      "- Only `stroke-dashoffset`, `transform`, `opacity`, `background-color`, and `color` may change. Never animate width, height, top, left, margin or padding.",
     ];
   }
   return [
     `- 按钮盒：${B.button.width}px × ${B.button.height}px，圆角 ${B.button.radius}px，左右内边距 ${B.button.paddingX}px，字号 ${B.button.fontSize}px；图标与文字间距 ${B.button.gap}px。盒尺寸锁死，任何阶段都不许动。`,
-    `- 进度环：覆盖在按钮盒外 ${B.ring.outset}px 处的 SVG，描边 ${p.ringWidth}px（即 ringWidth 参数），pathLength 100，周长约 ${perimeter}px（用户单位），从顶部开始顺时针、圆头端点；用 \`stroke-dashoffset = 100 × (1 − progress)\` 表示进度，底环保持 ${B.colors.ringTrack}。`,
+    `- 进度环：覆盖在按钮盒外 ${B.ring.outset}px 处的 SVG，描边 ${p.ringWidth}px（即 ringWidth 参数），pathLength 100，周长约 ${perimeter}px（用户单位），从顶部开始顺时针、圆头端点；用 \`stroke-dashoffset = 100 × (1 − progress)\` 表示进度。不画底环，松开回退结束后隐藏进度环。`,
     `- 按住：pointerdown（或键盘 Space / Enter 的 keydown）后进度在 ${n(p.holdMs)}ms 内从 0 线性走到 1；只有填满才确认——进度精确到 1 的那一帧触发一次删除。`,
     `- 取消：提前松开、pointerleave、pointercancel、丢失指针捕获、主指针移出按钮实时边界、页面隐藏、keyup 或 Escape 都会停止计时，并让环在最多 ${n(p.resetMs)}ms 内按已显示的比例退回空心（与已推进的比例成正比），随后移除内联 transition。删除不会发生。`,
-    `- 已删除帧：边框 ${B.colors.deleted.border}、背景 ${B.colors.deleted.background}、文字 ${B.colors.deleted.text}，显示对勾与"已删除 / Deleted"；进度环隐去（dashoffset 100）。demo 提供"撤销"，恢复 idle 并重新可按住。`,
-    `- idle 视觉：边框 ${B.colors.idle.border}、背景 ${B.colors.idle.background}、文字 ${B.colors.idle.text}；按住时边框 ${B.colors.holding.border}、背景 ${B.colors.holding.background}；进度描边 ${B.colors.ringProgress}，完成瞬间转 ${B.colors.ringComplete}。`,
-    "- 只允许变化 `stroke-dashoffset`、`transform`、`opacity`、`background-color`、`border-color`、`color`；绝不允许动画 width、height、top、left、margin、padding。",
+    `- 已删除帧：背景 ${B.colors.deleted.background}、文字 ${B.colors.deleted.text}，显示对勾与"已删除 / Deleted"；进度环隐去（dashoffset 100）。demo 提供"撤销"，恢复 idle 并重新可按住。`,
+    `- 按钮无边框，默认背景 ${B.colors.idle.background}、文字 ${B.colors.idle.text}。浅色模式下，按住时长用 ${B.colors.durationText} 文字和 ${B.colors.durationBackground} 圆角底色。按住时背景改为 ${B.colors.holding.background}、文字改为 ${B.colors.holding.text}，进度环用 ${B.colors.ringProgress}。`,
+    "- 只允许变化 `stroke-dashoffset`、`transform`、`opacity`、`background-color`、`color`；绝不允许动画 width、height、top、left、margin、padding。",
   ];
 }
 
@@ -89,7 +89,7 @@ function behaviorLines(stack: PromptStack, p: HoldValues, lang: Locale): string[
         ? "- Drive progress with one `requestAnimationFrame` loop that writes `stroke-dashoffset` directly; do not rerender the component or update reactive state every frame, and do not chain timeouts."
         : "- Drive progress with one `requestAnimationFrame` loop that writes `stroke-dashoffset` directly; do not put the running progress into React state and do not chain timeouts.",
       `- Cancel path: stop the rAF, add \`transition: stroke-dashoffset ${n(p.resetMs)}ms linear\` and rewind the ring to empty at the ratio already shown, then remove the inline transition after the rewind ends.`,
-      "- Keyboard and a11y: the button is focusable, `aria-label` states how many seconds to hold, an `aria-live=\"polite\"` node announces start / canceled / deleted, focus-visible outline is 2px #C9F45A at 3px offset, and the accessible name never changes mid-gesture.",
+      "- Keyboard and a11y: the button is focusable, `aria-label` states how many seconds to hold, an `aria-live=\"polite\"` node announces start / canceled / deleted, focus-visible outline is 2px in light-dark(#407317, #c9f45a) at a 3px offset, and the accessible name never changes mid-gesture.",
       `- prefers-reduced-motion: keep holdMs at ${n(p.holdMs)}ms and the linear progress in real time; only the cancel / delete visual state changes collapse to ≤1ms, and a live preference change takes effect on cancel immediately. A destructive delay must not be shortened.`,
       cleanup,
     ];
@@ -103,7 +103,7 @@ function behaviorLines(stack: PromptStack, p: HoldValues, lang: Locale): string[
       ? "- 进度用唯一的 `requestAnimationFrame` 循环直接写 `stroke-dashoffset`；不要逐帧重新渲染组件或更新响应式状态，也不要链式 setTimeout。"
       : "- 进度用唯一的 `requestAnimationFrame` 循环直接写 `stroke-dashoffset`；不要在 React state 里每帧更新进度，也不要链式 setTimeout。",
     `- 取消路径：停掉 rAF，给环加 \`transition: stroke-dashoffset ${n(p.resetMs)}ms linear\`，按已显示的比例把环退回空心，回退结束后移除内联 transition。`,
-    "- 键盘与无障碍：按钮可聚焦；`aria-label` 写明需要按住几秒；`aria-live=\"polite\"` 播报开始 / 取消 / 已删除；focus-visible 描边 2px #C9F45A、外扩 3px；手势过程中可访问名称不改变。",
+    "- 键盘与无障碍：按钮可聚焦；`aria-label` 写明需要按住几秒；`aria-live=\"polite\"` 播报开始 / 取消 / 已删除；focus-visible 描边 2px，颜色为 light-dark(#407317, #c9f45a)，外扩 3px；手势过程中可访问名称不改变。",
     `- prefers-reduced-motion：holdMs 保持 ${n(p.holdMs)}ms、进度按真实时间线性推进，只有取消 / 删除的视觉状态切换压到 ≤1ms，偏好中途开启时取消立即生效；破坏性操作的等待不允许被缩短。`,
     cleanup,
   ];
@@ -181,7 +181,7 @@ const acceptanceLines = (lang: Locale): string[] => spec.checklist[lang];
 function compactRules(stack: Stack, p: HoldValues, lang: Locale): string[] {
   const en = [
     `- Hold ${n(p.holdMs)}ms to delete: the ${p.ringWidth}px ring fills linearly and must reach exactly 100% before \`onConfirm\` fires once; early release, leaving the button rect, pointercancel, lost capture, page hide, keyup, or Escape rewinds it over ${n(p.resetMs)}ms.`,
-    `- The ${B.button.width}px × ${B.button.height}px box never changes; the ring is an absolute SVG overlay with \`pathLength={100}\` and \`stroke-dashoffset\` progress.`,
+    `- The ${B.button.width}px × ${B.button.height}px button has no border and keeps its size. Draw progress with an absolute SVG overlay with \`pathLength={100}\` and \`stroke-dashoffset\` progress.`,
     "- Never `disabled`; keep the native button, focus-visible, aria-label with the hold seconds and an aria-live status; guard re-entry while holding.",
     "- Reduced motion must not shorten the countdown; only the cancel / delete state transitions collapse to ≤1ms.",
     stack === "vanilla"
@@ -195,7 +195,7 @@ function compactRules(stack: Stack, p: HoldValues, lang: Locale): string[] {
   ];
   const zh = [
     `- 按住 ${n(p.holdMs)}ms 才删除：${p.ringWidth}px 的环线性填满，进度精确到 100% 才触发一次 \`onConfirm\`；提前松开、移出按钮边界、pointercancel、丢失捕获、页面隐藏、keyup 或 Escape 都会让环在 ${n(p.resetMs)}ms 内退回。`,
-    `- ${B.button.width}px × ${B.button.height}px 的盒尺寸全程不变；环是绝对定位的 SVG 覆盖层，用 \`pathLength={100}\` 与 \`stroke-dashoffset\` 表示进度。`,
+    `- ${B.button.width}px × ${B.button.height}px 的按钮不加边框，尺寸全程不变；环是绝对定位的 SVG 覆盖层，用 \`pathLength={100}\` 与 \`stroke-dashoffset\` 表示进度。`,
     "- 绝不 `disabled`；保留原生 button、focus-visible、写明按住秒数的 aria-label 和 aria-live 状态；按住期间防重复进入。",
     "- reduced motion 不允许缩短倒计时；只有取消 / 删除的视觉状态切换压到 ≤1ms。",
     stack === "vanilla"

@@ -22,8 +22,8 @@ export const { spec: undoDeleteSpec, instructions } = interactiveSpec({
     slider("duration", "动画时长", "Duration", "ms", 100, 1200, 20, defaults.duration),
   ],
   geometry: {
-    zh: "条目向左滑出 travel 像素并收起行高，保留原索引和内容。",
-    en: "Slide left by travel pixels and collapse the row while retaining its index and content.",
+    zh: "面板和按钮不加边框。删除用柔和的红色底，撤销用青绿色底。条目向左滑出 travel 像素并收起行高，保留原索引和内容。",
+    en: "Use a borderless panel with a muted red fill for Delete and a teal fill for Undo. Slide left by travel pixels and collapse the row while retaining its index and content.",
   },
   boundary: {
     zh: "仅修改演示列表，撤销不会插入重复条目。",
