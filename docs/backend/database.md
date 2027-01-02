@@ -22,6 +22,9 @@
 | `VisitorAttribution`、`UserAttribution` | 首次访问与注册归因 | 保存匿名访客或账号标记、落地页、渠道、清洗后的活动参数和广告点击类型；明细保留 90 天 |
 | `GrowthEvent`、`AccountEvent` | 增长交互与账号事件明细 | 保存白名单事件、受控枚举、标准化失败类别和匿名标记；明细保留 90 天 |
 | `DailyMetric` | 长期匿名每日汇总 | 按日、维度组合去重，保存流量、渠道、活动、落地页、页面、动效、注册、激活和留存计数 |
+| `EmailCode` | 注册、找回密码、换绑邮箱和注销账号的验证码 | `(email, purpose)` 联合主键；只保存验证码哈希、过期时间、尝试次数和发送窗口 |
+| `EffectRecommendation` | 后台自定义的效果库推荐顺序 | 单行配置，保存 slug 顺序和更新时间 |
+| `CatalogItem`、`CatalogPackage`、`CatalogEvent`、`CatalogLayout` | 官方与用户动效目录、版本包、操作记录、首页精选布局 | `CatalogItem.slug` 唯一；包文件按摘要内容寻址；原始提交和来源字段由服务端维护 |
 
 第一方统计不保存原始 IP、完整 User-Agent、完整客户端标识、MCP 查询文本、提示词内容或账号 ID。地区由受信任代理传入的 `X-Real-IP` 经离线库解析，库中只有解析后的地区。网页使用事件用 HMAC 后的匿名标记表示游客，登录用户用服务端派生的标记，二者都不能直接还原用户身份。
 
@@ -51,6 +54,7 @@ npx prisma db push
 | `20261229_email_codes.sql` | 新建 `EmailCode` | 邮箱验证码 |
 | `20261230_growth_analytics.sql` | 为 `UsageEvent`、`PageViewEvent`、`VisitSession` 增加归因与匿名标记字段，新建 `VisitorAttribution`、`UserAttribution`、`GrowthEvent`、`AccountEvent`、`DailyMetric` | 增长统计与长期汇总 |
 | `20261230_mcp_search_telemetry.sql` | 为 `McpCallEvent` 增加 `resultCount`、`clientVersion` | MCP 搜索漏斗与客户端版本 |
+| `20270101_catalog.sql` | 新建 `CatalogItem`、`CatalogPackage`、`CatalogEvent`、`CatalogLayout` | 官方目录、用户包与首页精选 |
 | `20270101_effect_recommendations.sql` | 新建 `EffectRecommendation` | 后台自定义效果库推荐顺序 |
 | `20270102_effect_origin.sql` | 为 `CatalogItem`、`CatalogPackage` 增加来源，为包增加运行时、静态文件摘要与体积、封面状态和索引 | 双轨渲染、内容寻址公开文件和运行时版本 |
 
@@ -94,10 +98,10 @@ sqlite3 /opt/feelcurve-data/backups/<备份文件>.db "PRAGMA integrity_check;"
 
 ## 清理 90 天前的明细
 
-`UsageEvent`、`PageViewEvent`、`McpCallEvent`、`VisitSession`，以及增长统计使用的 `VisitorAttribution`、`UserAttribution`、`AccountEvent` 和 `GrowthEvent` 用于后台明细与短期趋势。数据保留 90 天。维护脚本可以手动执行，也可以按[部署手册](../../deploy/README.md#统计维护与上线预检)安装 systemd timer 每天执行。以下命令在 `feelcurve-api` 的 PM2 实际工作目录运行（当前生产目录为 `/opt/feelcurve-api-full-20261229-152154`，切换 API 目录后以 `pm2 show feelcurve-api` 的 `exec cwd` 为准）。上线前后先运行只读预检：
+`UsageEvent`、`PageViewEvent`、`McpCallEvent`、`VisitSession`，以及增长统计使用的 `VisitorAttribution`、`UserAttribution`、`AccountEvent` 和 `GrowthEvent` 用于后台明细与短期趋势。数据保留 90 天。维护脚本可以手动执行，也可以按[部署手册](../../deploy/README.md#统计维护与上线预检)安装 systemd timer 每天执行。以下命令在 `feelcurve-api` 的 PM2 实际工作目录运行，切换 API 目录后用 `pm2 show feelcurve-api` 的 `exec cwd` 确认当前路径。上线前后先运行只读预检：
 
 ```sh
-cd /opt/feelcurve-api-full-20261229-152154
+cd "<API 工作目录>"
 node scripts/analytics-preflight.cjs
 ```
 
@@ -113,7 +117,7 @@ node scripts/analytics-maintenance.cjs --db=/opt/feelcurve-data/backup.db
 手动维护前先完成在线备份，更新完整的 `scripts/` 目录（含 `database-cli.cjs`），并用同一版本的 API 源码重新构建 `dist/`。以下命令使用配置中的数据库。
 
 ```sh
-cd /opt/feelcurve-api-full-20261229-152154
+cd "<API 工作目录>"
 node scripts/analytics-maintenance.cjs
 node scripts/analytics-maintenance.cjs --rollup
 node scripts/analytics-maintenance.cjs --prune --yes

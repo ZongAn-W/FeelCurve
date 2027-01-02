@@ -15,7 +15,7 @@ Nginx 按路径把请求分给两个进程，其他请求交给 Next.js：
 | `/api/internal/` | `127.0.0.1:3001`，仅本机 | Web 服务端上报统计；公网不转发并拒绝外部来源 |
 | `/api/health`、`/mcp`、页面与静态资源 | `127.0.0.1:3000` | Next.js 健康检查、MCP 入口和站点 |
 
-所有转发到 3001 的 location 都要覆盖 `X-Real-IP $remote_addr`；`/api/internal/` 只接受回环地址直连。`/mcp` 需要关闭代理缓存与流式缓冲，并允许至少 64 KiB 请求体。仓库里的 `feelcurve.nginx.conf` 是首次部署的 HTTP 模板，线上 HTTPS 配置已经包含登录、收藏和后台路由，修改前先备份并执行 `nginx -t`。完整的请求头与证书说明见[部署与运维](README.md)。
+所有转发到 3001 的 location 都要覆盖 `X-Real-IP $remote_addr`；`/api/internal/` 只接受回环地址直连。`/mcp` 需要关闭代理缓存与流式缓冲，并允许至少 64 KiB 请求体。仓库里的 `feelcurve.nginx.conf` 是首次部署的 HTTP 模板，线上 HTTPS 配置已经包含登录、收藏和后台路由，修改前先备份并执行 `nginx -t`。
 
 ## 提示词使用统计
 
@@ -27,7 +27,7 @@ Web 仅在设置 `FEELCURVE_USAGE_PORT` 时，才会在成功返回提示词后�
 
 ## 提示词复制统计
 
-原有 SQLite 库由 Prisma db push 管理。先用 SQLite 在线备份接口备份生产库，确认备份的 integrity_check 返回 ok。在独立的 API 发布目录运行 prisma generate 和 npm run build。没有 PromptCopy 表时先执行 prisma/changes/20261227_prompt_copy.sql。已有 PromptCopy 表但没有 effectiveCount 字段时，在同一事务内执行 prisma/changes/20261228_daily_copies.sql。还没有 PromptCopyWindow 表时，在同一事务内执行 prisma/changes/20261229_copy_window.sql。已按新版 schema 建库的环境跳过这些步骤。不要重置数据库。
+结构升级前先按[数据库维护](../docs/backend/database.md)在线备份生产库，执行当前库缺少的增量 SQL，再在独立的 API 发布目录运行 `prisma generate` 和 `npm run build`。迁移文件按时间顺序列在数据库文档中，已经执行过的步骤直接跳过。不要重置数据库。
 
 先切换 API，确认 GET /api/effects/copies 返回全部在线动效，旧版登录、收藏、点赞仍可用，再运行 Web 发布脚本。Nginx 将 /api/effects/ 转发至 3001，并覆盖 X-Real-IP。回滚时先还原 Web，再还原 API 目录，保留新增表和其余数据。
 
@@ -56,16 +56,16 @@ PromptCopyWindow 按动效、身份和来源生成临时标记，记录最近计
 
 ### 统计维护与上线预检
 
-发布 API、执行统计迁移、恢复数据库后，先在 `feelcurve-api` 的 PM2 实际工作目录运行只读预检。当前生产目录为 `/opt/feelcurve-api-full-20261229-152154`；以后切换 API 目录时，以 `pm2 show feelcurve-api` 的 `exec cwd` 为准。它不会修改数据库，检查 SQLite 完整性、必需的表和字段、最近 90 天 `DailyMetric` 覆盖、待清理数量，以及 `ANALYTICS_SALT`、`FEELCURVE_USAGE_PORT` 两个环境变量提示；任一项失败时退出码为 1。
+发布 API、执行统计迁移、恢复数据库后，先在 `feelcurve-api` 的 PM2 实际工作目录运行只读预检。API 目录可能随发布切换，执行前用 `pm2 show feelcurve-api` 查看 `exec cwd`，不要照抄旧路径。预检不会修改数据库，检查 SQLite 完整性、必需的表和字段、最近 90 天 `DailyMetric` 覆盖、待清理数量，以及 `ANALYTICS_SALT`、`FEELCURVE_USAGE_PORT` 两个环境变量提示；任一项失败时退出码为 1。
 
 ```sh
-cd /opt/feelcurve-api-full-20261229-152154
+cd "<API 工作目录>"
 node scripts/analytics-preflight.cjs
 ```
 
 仅核对备份时可运行 `node scripts/analytics-preflight.cjs --db=/opt/feelcurve-data/backup.db --skip-rollup-coverage`。预检和维护报告都包含实际数据库路径 `databaseFile`，执行写操作前先核对该字段。新版脚本也接受 `--db <文件>`。旧版统计脚本会忽略空格写法，混合版本环境中请使用等号写法。更新时应同步上传 `scripts/` 整个目录（含共享的 `database-cli.cjs`）并重新构建同一版本的 API。执行 `git` 更新前仍按[数据库维护](../docs/backend/database.md)完成在线备份和完整性检查。
 
-推荐用 systemd timer 每天北京时间约 03:30 自动补齐汇总并清理过期明细。单元文件随 `deploy/` 目录发布到 `/opt/feelcurve/deploy/`；仓库里的 service 已将 `WorkingDirectory` 指向当前 API 目录 `/opt/feelcurve-api-full-20261229-152154`。首次安装或 API 目录变化后，按 `pm2 show feelcurve-api` 的 `exec cwd` 核对并修改 `WorkingDirectory`；再确认 `command -v node` 指向的路径在 systemd 的默认 PATH 内，如果不在（例如通过 nvm 安装），把 service 文件 `ExecStart` 改成该 Node 可执行文件的绝对路径。
+推荐用 systemd timer 每天北京时间约 03:30 自动补齐汇总并清理过期明细。单元文件随 `deploy/` 目录发布到 `/opt/feelcurve/deploy/`。仓库里的 service 文件保留了一次历史目录示例，首次安装或 API 目录变化后，必须按 `pm2 show feelcurve-api` 的 `exec cwd` 修改 `WorkingDirectory`，不能直接照抄旧路径；再确认 `command -v node` 指向的路径在 systemd 的默认 PATH 内，如果不在（例如通过 nvm 安装），把 service 文件 `ExecStart` 改成该 Node 可执行文件的绝对路径。
 
 ```sh
 sudo cp /opt/feelcurve/deploy/feelcurve-analytics-maintenance.service /opt/feelcurve/deploy/feelcurve-analytics-maintenance.timer /etc/systemd/system/
@@ -79,7 +79,7 @@ journalctl -u feelcurve-analytics-maintenance.service -n 80
 立即运行一次并确认日志中的 `databaseFile`、`rollupVerification`、`removedTotal` 和 `finishedAt` 正常。timer 使用 `Persistent=true`，停机错过的任务会在启动后补跑。service 每次运行 `node scripts/analytics-maintenance.cjs --prune --yes`，超时上限 1 小时。脚本用数据库旁的 `.analytics-maintenance.lock` 锁住写模式，定时任务和手工维护冲突时退出码为 3。汇总核对失败时保留明细并以退出码 1 结束。也可手动运行以下命令。
 
 ```sh
-cd /opt/feelcurve-api-full-20261229-152154
+cd "<API 工作目录>"
 node scripts/analytics-maintenance.cjs
 node scripts/analytics-maintenance.cjs --rollup
 node scripts/analytics-maintenance.cjs --prune --yes
@@ -91,14 +91,14 @@ node scripts/analytics-maintenance.cjs --prune --yes
 
 ## 登录后端上线记录（2026-11-11 已执行）
 
-- API 独立目录（2026-11-11 首次部署时为 `/opt/feelcurve-api`，当前实际目录见上文维护章节）。PM2 进程 `feelcurve-api`：`node dist/main.js`、端口 3001、`--max-memory-restart 300M`；`pm2 save` 已包含该进程。
-- SQLite：`/opt/feelcurve-data/feelcurve.db`，目录 700、文件 600；已执行 `npx prisma db push`。长期使用前应补 migration 流程。
+- API 独立目录（2026-11-11 首次部署时为 `/opt/feelcurve-api`，当前目录随发布切换，用 `pm2 show feelcurve-api` 的 `exec cwd` 确认）。PM2 进程 `feelcurve-api`：`node dist/main.js`、端口 3001、`--max-memory-restart 300M`；`pm2 save` 已包含该进程。
+- SQLite：`/opt/feelcurve-data/feelcurve.db`，目录 700、文件 600；结构升级使用增量 SQL 维护，见[数据库与维护](../docs/backend/database.md)。
 - 2026-11-11 时的生产环境文件 `/opt/feelcurve-api/.env`（600）：`NODE_ENV=production`、`PORT=3001`、`DATABASE_URL=file:/opt/feelcurve-data/feelcurve.db`、随机 `JWT_SECRET`、`WEB_APP_URL`/`API_PUBLIC_URL`/`CORS_ORIGIN=https://feelcurve.com`、GitHub `GITHUB_CLIENT_ID`。当前环境文件在 API 的 PM2 实际工作目录中。`GITHUB_CLIENT_SECRET` 需通过安全输入写入；为空时 GitHub 登录显示“暂未配置”。不要把 `.env` 提交到 Git 或打进发布包。
 - Nginx 在 HTTPS server 的 `location /` 前增加 `location /api/auth/` 转发到 `127.0.0.1:3001`，`/api/health` 仍由 Next 处理；配置备份为 `/etc/nginx/conf.d/feelcurve.conf.bak-20261111-1706`。
 - GitHub OAuth App 的 callback URL 为 `https://feelcurve.com/api/auth/github/callback`。
 - Web 构建时设置 `NEXT_PUBLIC_API_URL=https://feelcurve.com`（构建时变量）。2026-11-11 已发布并验证注册、自动登录、刷新保持、退出、重新登录、重复注册和错误密码。
 - 服务器内存有限：2026-11-11 当时的 `deploy/update-server.sh` 使用 `systemd-run --scope` 限制依赖安装的内存；该步骤已于 2026-12-30 移除，当前发布改为本机构建自包含产物，服务器只解包与切换。脚本只负责 Web，不负责 API。
-- 尚未完成：GitHub Client Secret 写入与真实 GitHub 授权验证、邮箱验证、找回密码、账号自助删除。登录接口已有单进程内存限流；JWT 有效期为 7 天，退出只清除 Cookie，已签发的 token 在有效期内仍可用，改密码或停用账号会递增会话版本使其失效。
+- 账号能力已包含邮箱验证、找回密码、换绑邮箱、头像、退出其他设备和账号自助注销；尚未完成真实 GitHub 授权验证与 GitHub Client Secret 的线上配置。登录接口有单进程内存限流；JWT 有效期为 7 天，退出只清除 Cookie，已签发的 token 在有效期内仍可用，改密码、换绑邮箱、注销或停用账号会递增会话版本使其失效。
 
 ### 写入 GitHub Client Secret
 
@@ -114,9 +114,9 @@ node scripts/analytics-maintenance.cjs --prune --yes
 
 1. 把 `packages/api` 的 `package.json`、`nest-cli.json`、`tsconfig.json`、`prisma/schema.prisma`、`src/` 和完整 `scripts/` 上传到 API 目录（这里以 `/opt/feelcurve-api` 为例，生产以 PM2 实际工作目录为准）。依次执行 `npm install`、`npx prisma generate`、`npm run build`。
 2. 参考 `packages/api/.env.example` 写入生产 `.env`，权限设为 600；`JWT_SECRET` 用 `openssl rand -hex 32` 生成，GitHub Secret 用上面的脚本写入。
-3. 执行 `npx prisma db push`；长期使用前补 migration 流程，避免长期依赖 `db push`。
+3. 结构升级按[数据库与维护](../docs/backend/database.md)执行缺少的增量 SQL；已有数据的库不要重新 `db push`。
 4. 执行 `pm2 start dist/main.js --name feelcurve-api --cwd /opt/feelcurve-api --time --max-memory-restart 300M`（`--cwd` 使用上一步的 API 目录），再执行 `pm2 save`。
-5. 在 Nginx 的 HTTPS server 中保留 `location /` 给 Next，只增加 `/api/auth/` 到 3001 的转发；执行 `nginx -t` 后 reload。不要把整个 `/api/` 转发到 Nest。
+5. 在 Nginx 的 HTTPS server 中保留 `location /` 给 Next，按[路由分流](#路由分流)把 `/api/auth/`、`/api/effects/`、`/api/admin/`、`/api/analytics/` 转发到 3001，`/api/internal/` 仅允许本机访问；执行 `nginx -t` 后 reload。不要把整个 `/api/` 转发到 Nest。
 6. GitHub OAuth App 填 callback `https://feelcurve.com/api/auth/github/callback`；构建 Web 时设置 `NEXT_PUBLIC_API_URL=https://feelcurve.com`，发布后验证注册、刷新、退出、重新登录和 GitHub 授权。
 
 ## 一键更新（推荐）

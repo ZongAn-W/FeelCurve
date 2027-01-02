@@ -38,4 +38,4 @@
 node packages/web/scripts/verify-xiaxia-4.mjs time-adjuster date-range-picker event-timeline scene-presets period-bars radar-profile storage-quota radar-sweep
 ```
 
-构图和操作反馈参照[清晨方白晓的 DawnUI](https://github.com/csuyincs-creator/dawnui/tree/8fd35e2f2f5aabe669dff3bb50e35258b23e8105)对应演示。配送地图和居室场景使用本地 SVG 绘制。改版时保留原有参数键、评级分数和实测状态，更新双语评语与离线截图。
+构图和操作反馈参照[动效设计与验收标准](motion-quality.md#设计来源与许可)汇总的 DawnUI 对照。配送地图和居室场景使用本地 SVG 绘制。改版时保留原有参数键、评级分数和实测状态，更新双语评语与离线截图。

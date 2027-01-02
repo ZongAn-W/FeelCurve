@@ -34,4 +34,4 @@
 
 相关脚本为 [选择控件](../../packages/web/scripts/verify-xiaxia.mjs)、[构图与灯箱](../../packages/web/scripts/verify-xiaxia-4.mjs)、[转场](../../packages/web/scripts/verify-expansion.mjs)和[色值单测](../../packages/web/tests/selection-effects.test.ts)。复制测试在浏览器内拦截写入并核对内容。未测手机真机、其他浏览器内核、系统剪贴板权限和外部项目接入。改版时保留了原有评级分数和站内实测状态。
 
-参考[清晨方白晓的 DawnUI](https://github.com/csuyincs-creator/dawnui/tree/8fd35e2f2f5aabe669dff3bb50e35258b23e8105)对应演示的构图、颜色反馈和照片转场。放大镜、色环、混色器和图片对比保留原有交互来源注释。[四幅矢量风景](../../packages/web/components/effects/studio-art.ts)和[取色纹理](../../packages/web/components/effects/ImageMagnifier.tsx)在仓库内绘制，无需远程图像或脚本。
+设计来源与许可见[动效设计与验收标准](motion-quality.md#设计来源与许可)。放大镜、色环、混色器和图片对比保留原有交互来源注释。[四幅矢量风景](../../packages/web/components/effects/studio-art.ts)和[取色纹理](../../packages/web/components/effects/ImageMagnifier.tsx)在仓库内绘制，无需远程图像或脚本。

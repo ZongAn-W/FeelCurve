@@ -26,7 +26,7 @@ node scripts/admin-account.cjs revoke-sessions --email admin@example.com
 - `list` 只输出管理员账号的邮箱、名称、创建时间和最近登录时间，不输出密码。
 - 凭据文件不要放进 Web 发布目录、上传归档或 Git。保存到密码管理器后删除临时文件。管理员登录后可以在后台修改自己的密码，修改后当前浏览器换发新 Cookie，其他会话失效。
 
-生产环境执行前先按[数据库维护](../backend/database.md)完成在线备份。生产脚本位于 `feelcurve-api` PM2 实际工作目录下的 `scripts/`（当前为 `/opt/feelcurve-api-full-20261229-152154`，可用 `pm2 show feelcurve-api` 查看）。
+生产环境执行前先按[数据库维护](../backend/database.md)完成在线备份。生产脚本位于 `feelcurve-api` PM2 实际工作目录下的 `scripts/`，用 `pm2 show feelcurve-api` 的 `exec cwd` 确认当前目录。
 
 ## 日期范围和时区
 
@@ -137,6 +137,9 @@ MCP 协议细节和工具输入输出见 [MCP 协议参考](../mcp/mcp-protocol.
 | `GET /growth` | 增长报表。返回指标与上一周期对比、注册漏斗、渠道、活动和落地页、日序列、关键事件、注册周留存和失败类别 |
 | `POST /growth/rollup` | 按 `range` 或 `from`/`to` 重算每日长期汇总，返回覆盖天数和写入行数 |
 | `GET /system` | 系统状态。返回明细覆盖时间、行数、8 类待清理数量、定时任务配置、最近一次成功清理的时间与行数、数据库估算大小 |
+| `GET /recommendations` | 读取当前效果库推荐顺序；没有自定义记录时返回内置规则的结果 |
+| `PUT /recommendations` | 保存后台自定义的推荐顺序，保存后效果库默认列表和详情页推荐随之更新 |
+| `DELETE /recommendations` | 清除自定义顺序并恢复默认推荐规则 |
 
 CSV 导出接口支持日期范围和页面的筛选参数，默认使用中文表头，`,` 和换行会被正确转义，响应以 UTF-8 BOM 开头。
 
@@ -148,6 +151,7 @@ CSV 导出接口支持日期范围和页面的筛选参数，默认使用中文�
 | `GET /export/regions` | 地区分布 | `source` |
 | `GET /export/mcp` | MCP 调用和获取统计，包含搜索指标和全部客户端版本分布 | 日期范围 |
 | `GET /export/stacks` | 技术栈、版本、语言组合 | `source`、`slug`、`stack` |
+| `GET /export/overview` | 概览指标汇总 | 日期范围 |
 
 导出响应头包含 `Content-Disposition`（文件名带日期）、`X-Export-Count`（实际导出行数）、`X-Export-Total`（满足条件的总行数）和 `X-Export-Truncated`（`true` 表示达到 20000 行上限）。CSV 文件包含用户数据或地区明细，分享前先确认接收范围。
 

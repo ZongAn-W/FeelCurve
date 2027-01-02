@@ -44,7 +44,7 @@ Open an effect to tune parameters, inspect the source, and copy prompts in Chine
 
 ### Try the 32 updated effects
 
-The [control design notes in Chinese](docs/design/control-surfaces.md) show how 19 controls use background colors, spacing, and focus cues in both themes. Download the [offline visual review](docs/design/control-audit.html) to compare the full catalog.
+The [control design notes in Chinese](docs/design/control-surfaces.md) show how 20 controls use background colors, spacing, and focus cues in both themes. Download the [offline visual review](docs/design/control-audit.html) to compare the full catalog.
 
 Start with [Tear-Off Ticket](https://feelcurve.com/effects/tear-off-ticket). Pull the stub a little and let go, then pull it past the threshold to see the stamp land. Explore [Tactile Controls](https://feelcurve.com/effects?q=Tactile%20controls), [Image-Editing Tools](https://feelcurve.com/effects?q=Image-editing%20tools), and [Time and Telemetry](https://feelcurve.com/effects?q=Time%20and%20telemetry). The [visual review in Chinese](docs/design/motion-quality.md#四批动效试玩) links to all 32 demos and their before-and-after screenshots.
 
@@ -168,6 +168,13 @@ Set `FEELCURVE_USAGE_PORT=3001` in `packages/web/.env.local` to send local promp
 | `GITHUB_CLIENT_SECRET` | No | GitHub OAuth App Client Secret. |
 | `GITHUB_CALLBACK_URL` | No | Custom callback URL. Defaults to `${API_PUBLIC_URL}/api/auth/github/callback`. |
 | `ANALYTICS_SALT` | No | HMAC key for anonymous visitor markers. Falls back to `JWT_SECRET`; changing it stops older markers from matching. |
+| `MAIL_PROVIDER` | No | `log` prints verification codes to the API log for local development. `aliyun` sends mail through Alibaba Cloud DirectMail and is the default. |
+| `MAIL_FROM_EMAIL` | Yes in production | Sender address, which must match the Alibaba Cloud DirectMail console configuration. |
+| `MAIL_FROM_NAME` | No | Sender display name. Defaults to `FeelCurve`. |
+| `ALIYUN_DM_ACCESS_KEY_ID` | Yes in production | RAM user AccessKey ID. Grant only `dm:SingleSendMail` when possible. |
+| `ALIYUN_DM_ACCESS_KEY_SECRET` | Yes in production | AccessKey Secret for that RAM user. |
+| `ALIYUN_DM_ENDPOINT` | No | Defaults to `https://dm.aliyuncs.com/`. |
+| `EMAIL_CODE_SECRET` | No | HMAC key for verification codes. Falls back to `JWT_SECRET`; set a separate value in production when possible. |
 
 `packages/web/.env.local`:
 
@@ -183,11 +190,12 @@ Set `FEELCURVE_USAGE_PORT=3001` in `packages/web/.env.local` to send local promp
 
 ### Authentication and security boundaries
 
-- Auth endpoints: `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/password`, `POST /api/auth/logout`, `GET /api/auth/me`, `GET /api/auth/github`, and `GET /api/auth/github/callback`. See the [HTTP API reference](docs/backend/api.md) for inputs, status codes, and responses.
+- Auth endpoints: `POST /api/auth/register/code`, `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `POST /api/auth/logout-others`, `POST /api/auth/password/forgot`, `POST /api/auth/password/reset`, `POST /api/auth/password`, `PATCH /api/auth/profile`, `POST /api/auth/avatar`, `DELETE /api/auth/avatar`, `POST /api/auth/email/code`, `POST /api/auth/email`, `POST /api/auth/delete/code`, `POST /api/auth/delete`, `GET /api/auth/me`, `GET /api/auth/github`, `GET /api/auth/github/callback`, and `GET /api/auth/github/link`. See the [HTTP API reference](docs/backend/api.md) for inputs, status codes, and responses.
 - Sessions use an `httpOnly` cookie (`fc_session`, `SameSite=Lax`, 7 days). Passwords are hashed with `bcryptjs`. In production, serve the API and site on the same origin or the same registrable domain when possible.
-- Login failures are limited per IP, IP and account pair, and email address in each API process: 30, 5, and 20 failures in 15 minutes return 429 with `Retry-After`. Restarting clears in-memory counters. Registration is not rate limited.
-- Changing a password increments `sessionVersion` and issues a new session, so older sessions in other browsers stop working immediately. Email verification, password recovery, and self-service account deletion are not implemented.
+- Login failures are limited per IP, IP and account pair, and email address in each API process: 30, 5, and 20 failures in 15 minutes return 429 with `Retry-After`. Restarting clears in-memory counters. Sending and checking verification codes has separate limits.
+- Changing a password, signing out other devices, changing the email address, and deleting the account increment `sessionVersion`, so older sessions in other browsers stop working immediately. Email verification, password recovery, email change, and self-service account deletion are supported.
 - Logout only clears the browser cookie. An issued JWT remains valid until it expires after 7 days, so do not treat logout alone as revoking a leaked token.
+- Registration and password recovery send email verification codes. Production must configure mail delivery; otherwise those endpoints return `CODE_SEND_FAILED`. Consider shorter sessions and sending-volume monitoring before opening registration to the public.
 
 ## Testing and contributing
 
