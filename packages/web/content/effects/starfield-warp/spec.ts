@@ -22,8 +22,8 @@ export const { spec: starfieldWarpSpec, instructions } = interactiveSpec({
     slider("period", "单圈时长", "Cycle duration", "ms", 1200, 12000, 200, defaults.period),
   ],
   geometry: {
-    zh: "星点按固定角度分布，半径随周期进度的平方增长。",
-    en: "Use fixed ray angles and grow the radius with squared cycle progress.",
+    zh: "星点按固定角度分布，半径随周期进度的平方增长。星轨直接裁切，保留暂停标记。舞台外围不另加描边。",
+    en: "Use fixed ray angles and grow the radius with squared cycle progress. Clip star trails directly and keep the pause indicator. Leave the stage unframed.",
   },
   boundary: {
     zh: "每条星轨单独重置，边缘不出现整屏闪烁。",

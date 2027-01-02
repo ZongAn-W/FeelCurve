@@ -1,5 +1,6 @@
 "use client";
 
+import { controlSurface } from "./control-surfaces";
 import {
   useEffect,
   useId,
@@ -273,11 +274,10 @@ export function ModalEntrance({
           width: "100%",
           maxWidth: MODAL_ENTRANCE.panel.width,
           boxSizing: "border-box",
-          background: `var(--demo-panel, ${MODAL_ENTRANCE.panel.background})`,
-          border: `1px solid var(--demo-border, ${MODAL_ENTRANCE.panel.borderColor})`,
+          ...controlSurface,
           borderRadius: MODAL_ENTRANCE.panel.radius,
           padding: MODAL_ENTRANCE.panel.padding,
-          boxShadow: `var(--demo-shadow, ${MODAL_ENTRANCE.panel.shadow})`,
+          boxShadow: "0 12px 34px #11182724",
           color: `var(--demo-text, ${MODAL_ENTRANCE.panel.titleColor})`,
           opacity: active ? 1 : 0,
           transform: active

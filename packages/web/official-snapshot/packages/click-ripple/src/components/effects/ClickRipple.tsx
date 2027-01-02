@@ -18,7 +18,19 @@ export function ClickRipple({
   return (
     <button
       type="button"
-      style={{ ...keycap, width: 180, height: 62, overflow: "hidden", fontWeight: 600 }}
+      style={{
+        ...keycap,
+        background: "light-dark(#242239, #e1ddff)",
+        color: "light-dark(#fff, #27233e)",
+        border: 0,
+        borderRadius: 20,
+        boxShadow: "none",
+        fontSize: 17,
+        width: 188,
+        height: 62,
+        overflow: "hidden",
+        fontWeight: 600,
+      }}
       onClick={(e) => {
         const box = e.currentTarget.getBoundingClientRect();
         const n = ripple.current!;

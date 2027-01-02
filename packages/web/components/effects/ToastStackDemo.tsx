@@ -148,7 +148,7 @@ export function ToastExitDemo({
       className="w-[340px] max-w-full"
     >
       <div
-        className={compact ? "relative overflow-hidden px-3 py-2" : "panel relative overflow-hidden p-4"}
+        className={compact ? "relative overflow-hidden px-3 py-2" : "relative overflow-hidden p-4"}
         style={{ height: compact ? 228 : TOAST_EXIT.demo.height }}
       >
         {compact && (
@@ -168,7 +168,7 @@ export function ToastExitDemo({
                 type="button"
                 data-push="success"
                 onClick={pushSuccess}
-                className="demoAction"
+                style={{ border: 0, minHeight: 32 }} className="demoAction"
               >
                 {copy.success}
               </button>
@@ -176,7 +176,7 @@ export function ToastExitDemo({
                 type="button"
                 data-push="error"
                 onClick={pushError}
-                className="demoAction"
+                style={{ border: 0, minHeight: 32 }} className="demoAction"
               >
                 {copy.error}
               </button>

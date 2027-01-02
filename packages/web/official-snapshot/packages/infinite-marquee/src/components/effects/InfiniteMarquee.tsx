@@ -1,4 +1,5 @@
 "use client";
+import { controlSurface } from "./control-surfaces";
 import { useRef, useState, useEffect } from "react";
 import { row, frame, accent, useClock } from "./interaction-tools";
 
@@ -33,7 +34,7 @@ export function InfiniteMarquee({ zh, gap, period }: { zh: boolean; gap: number;
       onMouseLeave={() => setHover(false)}
       onWheel={() => setBoost(true)}
       style={{
-        ...frame,
+        ...frame, ...controlSurface,
         height: 96,
         display: "flex",
         justifyContent: "flex-start",

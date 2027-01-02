@@ -22,8 +22,8 @@ export const { spec: floatingBokehSpec, instructions } = interactiveSpec({
     slider("period", "单圈时长", "Cycle duration", "ms", 1200, 12000, 200, defaults.period),
   ],
   geometry: {
-    zh: "用不同相位的正弦和余弦驱动八个半透明光斑。",
-    en: "Move eight translucent disks with sine and cosine at different phases.",
+    zh: "用不同相位的正弦和余弦驱动八个半透明光斑。光斑延伸到圆角，保留虚化效果。舞台外围不另加描边。",
+    en: "Move eight translucent disks with sine and cosine at different phases. Extend the blurred lights to the rounded corners. Leave the stage unframed.",
   },
   boundary: {
     zh: "光斑始终裁切在背景范围内，不遮挡暂停控件。",

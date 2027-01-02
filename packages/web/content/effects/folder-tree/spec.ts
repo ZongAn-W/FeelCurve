@@ -22,8 +22,8 @@ export const { spec: folderTreeSpec, instructions } = interactiveSpec({
     slider("duration", "动画时长", "Duration", "ms", 100, 1200, 20, defaults.duration),
   ],
   geometry: {
-    zh: "只在展开时开放子项焦点，保留选中文件。",
-    en: "Expose child controls only while open and preserve the selection.",
+    zh: "只在展开时开放子项焦点，保留选中文件。文件左对齐，只给选中行加底色，保留缩进和树线。用底色分层，去掉常驻外框，保留键盘焦点。",
+    en: "Expose child controls only while open and preserve the selection. Left-align files, tint only the selection, and keep the indent and tree guide. Separate surfaces with fills, omit permanent outlines, and keep keyboard focus visible.",
   },
   boundary: {
     zh: "选第 2 项后折叠再展开，选中状态保留。",

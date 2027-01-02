@@ -299,8 +299,8 @@
   "templates": {},
   "instructions": {
     "geometry": {
-      "zh": "外壳从 56px 展开到 width，最大宽度受容器限制。保持同一个搜索输入节点，打开时立即聚焦。",
-      "en": "Expand from 56px to width within the container. Keep a single search input mounted and focus it as soon as it opens."
+      "zh": "外壳从 56px 展开到 width，最大宽度受容器限制。保持同一个搜索输入节点，打开时立即聚焦。胶囊聚焦时只显示一圈轮廓，右侧只留一个关闭键。用底色分层，去掉常驻外框，保留键盘焦点。",
+      "en": "Expand from 56px to width within the container. Keep a single search input mounted and focus it as soon as it opens. Show one focus outline around the search pill and one close button. Separate surfaces with fills, omit permanent outlines, and keep keyboard focus visible."
     },
     "behavior": [
       {

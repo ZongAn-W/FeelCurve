@@ -1,5 +1,6 @@
 "use client";
 
+import { controlSurface } from "./control-surfaces";
 import { useId, useState } from "react";
 import {
   NavIndicator,
@@ -53,20 +54,18 @@ const COPY: Record<Locale, Copy> = {
 };
 
 const CARD_STYLE = {
-  background: "var(--demo-panel, #07080a)",
-  border: "1px solid var(--demo-border, rgba(237, 238, 240, 0.08))",
+  ...controlSurface,
   borderRadius: 16,
 } as const;
 
 const PANEL_STYLE = {
-  background: "var(--demo-inset, #12151a)",
-  border: "1px solid var(--demo-border, rgba(237, 238, 240, 0.08))",
+  background: "transparent",
   borderRadius: 14,
-  padding: 14,
+  padding: "10px 8px 4px",
 } as const;
 
 const BUTTON_STYLE = {
-  border: "1px solid var(--demo-border, rgba(237, 238, 240, 0.12))",
+  border: 0,
   borderRadius: 999,
   background: "transparent",
   color: "var(--demo-muted, #9a9ca1)",
@@ -79,7 +78,6 @@ const BUTTON_STYLE = {
 const ACTIVE_BUTTON_STYLE = {
   ...BUTTON_STYLE,
   background: "var(--demo-green-soft, rgba(201, 244, 90, 0.1))",
-  borderColor: "var(--demo-green-line, rgba(201, 244, 90, 0.35))",
   color: "var(--demo-green, #c9f45a)",
 } as const;
 

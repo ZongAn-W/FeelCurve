@@ -315,8 +315,8 @@
   "templates": {},
   "instructions": {
     "geometry": {
-      "zh": "三项链接水平排布，间距相等，行高 40px，下划线高 thickness，位于文字下方 offset 像素，宽度贴合当前项，初始停在第一项。",
-      "en": "Share the stage across three links in a 40px row. Match the underline to the active label width. Set its height to thickness and place it offset pixels below the label, starting with the first link."
+      "zh": "三项链接水平排布，间距相等，行高 40px，下划线高 thickness，位于文字下方 offset 像素，宽度贴合当前项，初始停在第一项。加重链接文字，保留橙色滑动下划线。用底色分层，去掉常驻外框，保留键盘焦点。",
+      "en": "Share the stage across three links in a 40px row. Match the underline to the active label width. Set its height to thickness and place it offset pixels below the label, starting with the first link. Give links more weight and retain the moving orange underline. Separate surfaces with fills, omit permanent outlines, and keep keyboard focus visible."
     },
     "behavior": [
       {

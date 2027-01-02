@@ -76,12 +76,12 @@
         "notes": {
           "zh": [
             "在文件顶部声明 'use client'。导出 HangingBadge，为参数声明类型。",
-            "用 state 保存交互状态，用 ref 访问控件。把水平位移换成角度，松手后用逐次减半的反向摆幅回正。",
+            "用 state 保存交互状态，用 ref 访问控件。把水平位移换成角度，松手后用逐次减半的反向摆幅回正。简化悬挂舞台，保留挂带和证件轮廓。舞台外围不另加描边。",
             "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
           ],
           "en": [
             "Start with 'use client' and export HangingBadge with typed props.",
-            "Use state for interaction and refs for controls. Map horizontal travel to a capped angle and halve each return swing.",
+            "Use state for interaction and refs for controls. Map horizontal travel to a capped angle and halve each return swing. Simplify the stage while preserving the lanyard and badge silhouette. Leave the stage unframed.",
             "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
           ]
         }
@@ -103,12 +103,12 @@
         "notes": {
           "zh": [
             "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
-            "用 ref 保存状态，从 computed 派生显示值。把水平位移换成角度，松手后用逐次减半的反向摆幅回正。",
+            "用 ref 保存状态，从 computed 派生显示值。把水平位移换成角度，松手后用逐次减半的反向摆幅回正。简化悬挂舞台，保留挂带和证件轮廓。舞台外围不另加描边。",
             "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
           ],
           "en": [
             "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
-            "Store state in refs and derive display values with computed. Map horizontal travel to a capped angle and halve each return swing.",
+            "Store state in refs and derive display values with computed. Map horizontal travel to a capped angle and halve each return swing. Simplify the stage while preserving the lanyard and badge silhouette. Leave the stage unframed.",
             "Read elements after onMounted and use template refs scoped to the component instance."
           ]
         }
@@ -131,12 +131,12 @@
         "notes": {
           "zh": [
             "导出 hangingBadge(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
-            "在实例闭包中保存状态，更新时保留焦点节点。把水平位移换成角度，松手后用逐次减半的反向摆幅回正。",
+            "在实例闭包中保存状态，更新时保留焦点节点。把水平位移换成角度，松手后用逐次减半的反向摆幅回正。简化悬挂舞台，保留挂带和证件轮廓。舞台外围不另加描边。",
             "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
           ],
           "en": [
             "Export hangingBadge(element, options). Return an object with destroy() to unbind events and restore the element.",
-            "Keep state in the instance closure and preserve focused nodes on updates. Map horizontal travel to a capped angle and halve each return swing.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Map horizontal travel to a capped angle and halve each return swing. Simplify the stage while preserving the lanyard and badge silhouette. Leave the stage unframed.",
             "Scope selectors and styles to the given element so instances stay independent."
           ]
         }
@@ -160,12 +160,12 @@
         "notes": {
           "zh": [
             "声明 'use client'，导出 HangingBadge。用 gsap.context() 限定作用域，卸载时调用 revert()。",
-            "新输入打断旧动画时用 overwrite 替换过渡。把水平位移换成角度，松手后用逐次减半的反向摆幅回正。",
+            "新输入打断旧动画时用 overwrite 替换过渡。把水平位移换成角度，松手后用逐次减半的反向摆幅回正。简化悬挂舞台，保留挂带和证件轮廓。舞台外围不另加描边。",
             "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
           ],
           "en": [
             "Start with 'use client' and export HangingBadge. Scope animations with gsap.context() and call revert() on unmount.",
-            "Use overwrite when new input interrupts a tween. Map horizontal travel to a capped angle and halve each return swing.",
+            "Use overwrite when new input interrupts a tween. Map horizontal travel to a capped angle and halve each return swing. Simplify the stage while preserving the lanyard and badge silhouette. Leave the stage unframed.",
             "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
           ]
         }
@@ -297,8 +297,8 @@
   "templates": {},
   "instructions": {
     "geometry": {
-      "zh": "把水平位移换成角度，松手后用逐次减半的反向摆幅回正。",
-      "en": "Map horizontal travel to a capped angle and halve each return swing."
+      "zh": "把水平位移换成角度，松手后用逐次减半的反向摆幅回正。简化悬挂舞台，保留挂带和证件轮廓。舞台外围不另加描边。",
+      "en": "Map horizontal travel to a capped angle and halve each return swing. Simplify the stage while preserving the lanyard and badge silhouette. Leave the stage unframed."
     },
     "behavior": [
       {

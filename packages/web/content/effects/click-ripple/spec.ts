@@ -22,8 +22,8 @@ export const { spec: clickRippleSpec, instructions } = interactiveSpec({
     slider("duration", "动画时长", "Duration", "ms", 100, 1200, 20, defaults.duration),
   ],
   geometry: {
-    zh: "相对按钮边界计算落点，把圆从零放大到 size 像素后淡出。",
-    en: "Measure the hit within the button, expand the circle to size pixels, and fade it out.",
+    zh: "相对按钮边界计算落点，把圆从零放大到 size 像素后淡出。用高对比实底衬托从点击点扩散的波纹。用底色分层，去掉常驻外框，保留键盘焦点。",
+    en: "Measure the hit within the button, expand the circle to size pixels, and fade it out. Set the ripple against a high-contrast solid button. Separate surfaces with fills, omit permanent outlines, and keep keyboard focus visible.",
   },
   boundary: {
     zh: "键盘触发时从中心扩散，圆形始终裁切在按钮内。",

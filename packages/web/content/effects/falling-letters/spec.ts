@@ -22,8 +22,8 @@ export const { spec: fallingLettersSpec, instructions } = interactiveSpec({
     slider("duration", "动画时长", "Duration", "ms", 100, 1200, 20, defaults.duration),
   ],
   geometry: {
-    zh: "按索引延迟 35ms，加速下落 drop 像素，再回弹四分之一高度。",
-    en: "Delay each letter by 35ms, accelerate through drop pixels, and bounce a quarter of the distance.",
+    zh: "按索引延迟 35ms，加速下落 drop 像素，再回弹四分之一高度。中性底色衬托文字下落，保留裁切高度。舞台外围不另加描边。",
+    en: "Delay each letter by 35ms, accelerate through drop pixels, and bounce a quarter of the distance. Use a neutral base for falling letters and retain the clipping height. Leave the stage unframed.",
   },
   boundary: {
     zh: "再次点按恢复整行，字符顺序不变。",

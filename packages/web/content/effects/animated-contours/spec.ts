@@ -22,8 +22,8 @@ export const { spec: animatedContoursSpec, instructions } = interactiveSpec({
     slider("period", "单圈时长", "Cycle duration", "ms", 1200, 12000, 200, defaults.period),
   ],
   geometry: {
-    zh: "等距采样横坐标，叠加两组正弦波并逐行偏移相位。",
-    en: "Sample evenly across the width and combine two sine waves with a phase shift per row.",
+    zh: "等距采样横坐标，叠加两组正弦波并逐行偏移相位。等高线连续延伸到画面边缘。舞台外围不另加描边。",
+    en: "Sample evenly across the width and combine two sine waves with a phase shift per row. Let the contour lines run to the edge of the image. Leave the stage unframed.",
   },
   boundary: {
     zh: "曲线覆盖整个宽度，周期接缝处位置连续。",

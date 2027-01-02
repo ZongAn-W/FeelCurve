@@ -22,8 +22,8 @@ export const { spec: multiStepFormSpec, instructions } = interactiveSpec({
     slider("duration", "动画时长", "Duration", "ms", 100, 1200, 20, defaults.duration),
   ],
   geometry: {
-    zh: "保留两次选择，在第三屏汇总，返回时反向过渡。",
-    en: "Keep both choices for the third screen and reverse the transition on return.",
+    zh: "保留两次选择，在第三屏汇总，返回时反向过渡。选项用青绿色标记，返回键减淡，下一步用高对比实底。用底色分层，去掉常驻外框，保留键盘焦点。",
+    en: "Keep both choices for the third screen and reverse the transition on return. Fill the selection with teal, mute Back, and give Next a contrasting solid fill. Separate surfaces with fills, omit permanent outlines, and keep keyboard focus visible.",
   },
   boundary: {
     zh: "从第 3 屏返回第 2 屏保留原选项。",

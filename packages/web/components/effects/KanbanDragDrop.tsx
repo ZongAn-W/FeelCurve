@@ -1,4 +1,5 @@
 "use client";
+import { controlSurface } from "./control-surfaces";
 import { useRef, useState } from "react";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { row, panel, accent, clamp, useDrag } from "./interaction-tools";
@@ -22,15 +23,22 @@ export function KanbanDragDrop({
   });
   const labels = zh ? ["待办", "完成"] : ["To do", "Done"];
   return (
-    <div ref={board} style={{ ...panel, ...row, gap: 0, width: "100%", height: 124 }}>
+    <div
+      ref={board}
+      style={{ ...panel, ...controlSurface, ...row, gap: 0, width: "100%", height: 124 }}
+    >
       {labels.map((name, i) => (
-        <div key={name} style={{ width: "50%", padding: 6, textAlign: "center" }}>
+        <div key={name} style={{ width: "50%", padding: 8, textAlign: "center" }}>
           {name}
           <div
             style={{
               height: 60,
               marginTop: 8,
-              border: "2px dashed " + (offset && target(offset.x) === i ? accent : "#9098ad55"),
+              background: "light-dark(#eceef2, #414249)",
+              border:
+                column === i && !offset
+                  ? 0
+                  : "2px dashed " + (offset && target(offset.x) === i ? accent : "#9098ad99"),
               borderRadius: 12,
             }}
           />

@@ -1,4 +1,5 @@
 "use client";
+import { controlSurface } from "./control-surfaces";
 import { useState } from "react";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { center, row, panel, accent, spring } from "./interaction-tools";
@@ -15,7 +16,7 @@ export function RaisedTabBar({
   const ms = useReducedMotion() ? 0 : duration;
   const [active, setActive] = useState(0);
   return (
-    <div style={{ ...panel, ...row, gap: 0, width: "90%", height: 62, marginTop: 26 }}>
+    <div style={{ ...panel, ...controlSurface, ...row, gap: 0, width: "96%", height: 62, marginTop: 26 }}>
       <span
         style={{
           ...center,
@@ -35,7 +36,7 @@ export function RaisedTabBar({
           aria-label={name}
           key={name}
           onClick={() => setActive(i)}
-          style={{ position: "relative", width: "33.333%", height: "100%", fontSize: 23 }}
+          style={{ position: "relative", width: "33.333%", height: "100%", fontSize: 24, borderRadius: 14 }}
         >
           <span
             style={{

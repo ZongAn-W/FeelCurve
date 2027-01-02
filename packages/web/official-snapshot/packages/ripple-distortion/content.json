@@ -320,8 +320,8 @@
   "templates": {},
   "instructions": {
     "geometry": {
-      "zh": "舞台尺寸约 320×200px，使用圆角裁切。波纹以点击坐标为圆心扩散，最多同时存在 ripples 圈，每圈在约 1 秒内衰减到零。",
-      "en": "Use a roughly 320×200px rounded stage. Ripples expand from the tap point, keep at most ripples active, and each fades to zero in about one second."
+      "zh": "舞台尺寸约 320×200px，使用圆角裁切。波纹以点击坐标为圆心扩散，最多同时存在 ripples 圈，每圈在约 1 秒内衰减到零。让水面渐变延伸到圆角裁切处。舞台外围不另加描边。",
+      "en": "Use a roughly 320×200px rounded stage. Ripples expand from the tap point, keep at most ripples active, and each fades to zero in about one second. Extend the water gradient to the rounded clipping edge. Leave the stage unframed."
     },
     "behavior": [
       {

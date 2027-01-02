@@ -2,6 +2,7 @@
 
 // Interaction inspired by 夏夏的AI灵感 · 共享展开 (MIT).
 // https://github.com/xiaxia-motion/xiaxia-motion-library/blob/103848cea7d7d50855b9c1a82b88c2f981c32f24/source/03-rm17-03.js
+import { controlSurface } from "./control-surfaces";
 import { useState } from "react";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 
@@ -26,21 +27,21 @@ export function ExpandableCard({ zh, width, duration, title, description, cover 
         if (e.key === "Escape") show(false);
       }}
       onClick={() => show(!open)}
-      className="relative flex h-[156px] max-w-full items-center overflow-hidden rounded-2xl border! border-line! bg-surface! p-2! text-left shadow-lg"
-      style={{ width: open ? width : 146, transition: "width " + ms + "ms" }}
+      className="relative flex h-[156px] max-w-full items-center overflow-hidden rounded-2xl p-2! text-left"
+      style={{ ...controlSurface, width: open ? width : 148, transition: "width " + ms + "ms" }}
     >
       <span
-        className="absolute left-2 top-2 rounded-xl"
+        className="absolute left-2.5 top-2.5 rounded-xl"
         style={{
           background: cover,
           width: open ? 84 : 128,
-          height: open ? 138 : 102,
+          height: open ? 136 : 102,
           transition: "all " + ms + "ms",
         }}
       />
       <span
         className="absolute right-3 left-3 font-semibold"
-        style={{ top: open ? 34 : 119, left: open ? 104 : 12, transition: "all " + ms + "ms" }}
+        style={{ top: open ? 34 : 120, left: open ? 104 : 12, transition: "all " + ms + "ms" }}
       >
         {title}
       </span>
@@ -52,7 +53,7 @@ export function ExpandableCard({ zh, width, duration, title, description, cover 
         {description}
       </span>
       <span
-        className="absolute top-3 right-3 grid size-6 place-items-center rounded-full bg-surface shadow"
+        className="absolute top-3 right-3 grid size-6 place-items-center rounded-full" style={{ background: "light-dark(#eceef2,#414249)", fontSize: 18 }}
         aria-hidden
       >
         {open ? "−" : "+"}

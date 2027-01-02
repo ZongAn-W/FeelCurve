@@ -2,8 +2,8 @@ import { componentPrompt } from "../shared/component-prompt";
 import { rgbMixerSpec } from "./spec";
 export const buildRgbMixerPrompt = componentPrompt(rgbMixerSpec, {
   geometry: {
-    zh: "三个原生滑杆各控制 0 到 255 的一个通道。中央色块和可复制的十六进制色号立即更新，左右两侧按 25% 和 50% 混入白色和黑色。拖动时关闭色阶过渡。",
-    en: "Use native sliders for the three channels from 0 to 255. Immediately update the center swatch and copyable hex code. Mix in white and black at 25% and 50% on either side. Disable shade transitions while dragging.",
+    zh: "三个原生滑杆各控制 0 到 255 的一个通道。中央色块和可复制的十六进制色号立即更新，左右两侧按 25% 和 50% 混入白色和黑色。拖动时关闭色阶过渡。色样直接拼接，白色滑块边缘与轨道保持对比。用底色分层，去掉常驻外框，保留键盘焦点。",
+    en: "Use native sliders for the three channels from 0 to 255. Immediately update the center swatch and copyable hex code. Mix in white and black at 25% and 50% on either side. Disable shade transitions while dragging. Join the swatches directly and keep a white rim on each slider thumb for contrast. Separate surfaces with fills, omit permanent outlines, and keep keyboard focus visible.",
   },
   behavior: [
     {

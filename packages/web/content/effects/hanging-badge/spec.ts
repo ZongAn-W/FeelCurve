@@ -22,8 +22,8 @@ export const { spec: hangingBadgeSpec, instructions } = interactiveSpec({
     slider("duration", "动画时长", "Duration", "ms", 100, 1200, 20, defaults.duration),
   ],
   geometry: {
-    zh: "把水平位移换成角度，松手后用逐次减半的反向摆幅回正。",
-    en: "Map horizontal travel to a capped angle and halve each return swing.",
+    zh: "把水平位移换成角度，松手后用逐次减半的反向摆幅回正。简化悬挂舞台，保留挂带和证件轮廓。舞台外围不另加描边。",
+    en: "Map horizontal travel to a capped angle and halve each return swing. Simplify the stage while preserving the lanyard and badge silhouette. Leave the stage unframed.",
   },
   boundary: {
     zh: "挂点固定，摆动过程中绳长不变。",

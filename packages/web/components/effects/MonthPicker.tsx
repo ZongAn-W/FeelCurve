@@ -2,6 +2,7 @@
 
 // Interaction inspired by 夏夏的AI灵感 · 月历 (MIT).
 // https://github.com/xiaxia-motion/xiaxia-motion-library/blob/103848cea7d7d50855b9c1a82b88c2f981c32f24/source/32-glow-calendar.js
+import { controlSurface } from "./control-surfaces";
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 
@@ -60,11 +61,11 @@ export function MonthPicker({ zh, travel, duration, initialDate, onSelect }: Pro
     if (next !== page.month) turn({ month: next, sign: Math.sign(next - page.month) });
   }
   return (
-    <div className="w-full overflow-hidden rounded-2xl border border-line bg-surface pb-1.5 shadow-lg tabular-nums">
-      <div className="mb-1.5 flex items-center justify-between bg-indigo-600 px-1.5 text-[13px] font-semibold text-white">
+    <div className="w-full overflow-hidden rounded-2xl pb-1.5 tabular-nums" style={controlSurface}>
+      <div className="mb-1.5 flex items-center justify-between px-1.5 text-sm font-semibold" style={{ background: "light-dark(#eef1ff, #323750)" }}>
         <button
           type="button"
-          className="grid h-8 w-10 place-items-center rounded-lg text-white! hover:bg-white/15! focus-visible:outline-2"
+          className="grid h-8 w-10 place-items-center rounded-lg hover:bg-current/10! focus-visible:outline-2"
           aria-label={zh ? "上个月" : "Previous month"}
           onClick={() => shift(-1)}
         >
@@ -75,7 +76,7 @@ export function MonthPicker({ zh, travel, duration, initialDate, onSelect }: Pro
         <span aria-live="polite">{title}</span>
         <button
           type="button"
-          className="grid h-8 w-10 place-items-center rounded-lg text-white! hover:bg-white/15! focus-visible:outline-2"
+          className="grid h-8 w-10 place-items-center rounded-lg hover:bg-current/10! focus-visible:outline-2"
           aria-label={zh ? "下个月" : "Next month"}
           onClick={() => shift(1)}
         >
@@ -119,7 +120,7 @@ export function MonthPicker({ zh, travel, duration, initialDate, onSelect }: Pro
               <span
                 className={"grid size-6 place-items-center rounded-full group-hover:bg-surface-2 " +
                   (selected === iso
-                    ? "bg-indigo-600! font-semibold text-white shadow-[0_2px_6px_#4f46e54d]"
+                    ? "bg-indigo-600! font-semibold text-white"
                     : i % 7 === 0 || i % 7 === 6 ? "text-muted" : "")}
                 style={{ transition: "background-color " + ms / 2 + "ms" }}
               >

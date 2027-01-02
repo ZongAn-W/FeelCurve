@@ -22,8 +22,8 @@ export const { spec: commandPaletteSpec, instructions } = interactiveSpec({
     slider("duration", "动画时长", "Duration", "ms", 100, 1200, 20, defaults.duration),
   ],
   geometry: {
-    zh: "过滤后重置索引，方向键循环，Escape 清空。",
-    en: "Reset the index on filtering, wrap arrow navigation, and clear on Escape.",
+    zh: "过滤后重置索引，方向键循环，Escape 清空。灰底输入区与命令分开，当前命令用青绿色实底。用底色分层，去掉常驻外框，保留键盘焦点。",
+    en: "Reset the index on filtering, wrap arrow navigation, and clear on Escape. Separate the gray field from the results and fill the active command with teal. Separate surfaces with fills, omit permanent outlines, and keep keyboard focus visible.",
   },
   boundary: { zh: "结果为 0 时回车不执行命令。", en: "Enter does nothing with zero matches." },
 });

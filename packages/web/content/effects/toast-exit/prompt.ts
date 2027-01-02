@@ -42,6 +42,7 @@ function specLines(p: ToastValues, lang: Locale): string[] {
   const pitch = T.toast.height + T.toast.gap;
   if (lang === "en") {
     return [
+      "- Use green or red status fills and keep the icon and close button. Separate surfaces with fills, omit permanent outlines, and keep keyboard focus visible.",
       `- Entrance: start at \`translateX(-${n(p.travel)}px)\` with opacity 0, end at \`translateX(0)\` with opacity 1 — duration ${n(p.enterMs)}ms, easing \`${T.enterEase}\`, \`animation-fill-mode: both\`.`,
       `- Exit: start at \`translateX(0)\` with opacity 1, end at \`translateX(+${n(p.travel)}px)\` with opacity 0 — duration ${n(p.exitMs)}ms, easing \`${T.exitEase}\`, \`animation-fill-mode: both\`.`,
       `- Hold: ${n(p.holdMs)}ms after the entrance completes the toast leaves on its own; hover or keyboard focus pauses the hold and leaving resumes from the remaining time. A manual dismissal starts the exit immediately instead of waiting out the hold.`,
@@ -51,6 +52,7 @@ function specLines(p: ToastValues, lang: Locale): string[] {
     ];
   }
   return [
+    "- 通知用绿或红的状态底色，保留图标与关闭键。用底色分层，去掉常驻外框，保留键盘焦点。",
     `- 入场：从 \`translateX(-${n(p.travel)}px)\`、opacity 0 开始，到 \`translateX(0)\`、opacity 1 结束——时长 ${n(p.enterMs)}ms，缓动 \`${T.enterEase}\`，\`animation-fill-mode: both\`。`,
     `- 退场：从 \`translateX(0)\`、opacity 1 开始，到 \`translateX(+${n(p.travel)}px)\`、opacity 0 结束——时长 ${n(p.exitMs)}ms，缓动 \`${T.exitEase}\`，\`animation-fill-mode: both\`。`,
     `- 停留：入场结束后停留 ${n(p.holdMs)}ms 自动退场；鼠标悬停或键盘焦点会暂停停留，移出后从剩余时间继续。手动关闭立刻开始退场，不等停留结束。`,

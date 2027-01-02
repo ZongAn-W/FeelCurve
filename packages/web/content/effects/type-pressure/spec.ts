@@ -22,8 +22,8 @@ export const { spec: typePressureSpec, instructions } = interactiveSpec({
     slider("duration", "动画时长", "Duration", "ms", 100, 1200, 20, defaults.duration),
   ],
   geometry: {
-    zh: "按水平距离衰减压缩比例，底边固定。",
-    en: "Reduce compression with horizontal distance and anchor each baseline.",
+    zh: "按水平距离衰减压缩比例，底边固定。文字按压区用实色底，保留字形形变。舞台外围不另加描边。",
+    en: "Reduce compression with horizontal distance and anchor each baseline. Use a solid press surface and preserve the glyph deformation. Leave the stage unframed.",
   },
   boundary: {
     zh: "移出后所有字的纵向比例回到 1。",

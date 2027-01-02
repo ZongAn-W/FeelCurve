@@ -3,8 +3,8 @@ import { animatedPlanCardsSpec } from "./spec";
 
 export const buildAnimatedPlanCardsPrompt = componentPrompt(animatedPlanCardsSpec, {
   geometry: {
-    zh: "套餐卡片排成一行，间距 6px。未选中时高 112px，选中后宽度权重从 1 增至 1.55，高度增至 154px，上移 lift 像素并显示对勾和三项权益。",
-    en: "Place the plans in one row with 6px gaps. Increase the selected card’s flex-grow from 1 to 1.55 and its height from 112px to 154px. Lift it by lift pixels and reveal a check and three benefits.",
+    zh: "套餐卡片排成一行，间距 6px。未选中时高 112px，选中后宽度权重从 1 增至 1.55，高度增至 154px，上移 lift 像素并显示对勾和三项权益。未选项用中性底，选中项用紫色填充、放大和对勾。用底色分层，去掉常驻外框，保留键盘焦点。",
+    en: "Place the plans in one row with 6px gaps. Increase the selected card’s flex-grow from 1 to 1.55 and its height from 112px to 154px. Lift it by lift pixels and reveal a check and three benefits. Use neutral inactive cards and a larger violet fill and checkmark for the selected plan. Separate surfaces with fills, omit permanent outlines, and keep keyboard focus visible.",
   },
   behavior: [
     {

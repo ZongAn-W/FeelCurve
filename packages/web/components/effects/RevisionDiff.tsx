@@ -1,7 +1,8 @@
 "use client";
+import { plainSurface as surface, controlWell as inset } from "./control-surfaces";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { useState } from "react";
-import { Switcher, surface, hint, ease, tone, teal, inset } from "./motion-controls";
+import { Switcher, hint, ease, tone, teal } from "./motion-controls";
 export function RevisionDiff({
   zh,
   gap,
@@ -22,7 +23,7 @@ export function RevisionDiff({
   const red = tone("#b5344d", "#ff9aaa");
   return (
     <div style={surface}>
-      <Switcher
+      <Switcher borderless
         labels={zh ? ["行内", "并排"] : ["Inline", "Side by side"]}
         current={mode}
         select={set}
@@ -32,7 +33,7 @@ export function RevisionDiff({
         style={{
           position: "relative",
           height: 118,
-          marginTop: 10,
+          marginTop: 12,
           background: inset,
           borderRadius: 12,
         }}
@@ -87,7 +88,7 @@ export function RevisionDiff({
               <Mark
                 style={{
                   display: "block",
-                  padding: "6px 0",
+                  padding: "7px 0",
                   borderRadius: 6,
                   background: i ? "#14b89623" : "#ed49741f",
                   color,

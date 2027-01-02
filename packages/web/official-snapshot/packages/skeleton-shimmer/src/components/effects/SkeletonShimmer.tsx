@@ -19,7 +19,7 @@ const CARD_CSS = `
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  border: 1px solid;
+  border: 0;
 }
 .skeleton-shimmer__sr {
   position: absolute;
@@ -219,7 +219,6 @@ export function SkeletonShimmer({
     padding: C.structure.padding,
     gap: C.structure.gap,
     borderRadius: C.structure.cardRadius,
-    borderColor: toneSpec.border,
     backgroundColor: toneSpec.surface,
     ...(style as CustomProperties),
   };

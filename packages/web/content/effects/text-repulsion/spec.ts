@@ -22,8 +22,8 @@ export const { spec: textRepulsionSpec, instructions } = interactiveSpec({
     slider("duration", "动画时长", "Duration", "ms", 100, 1200, 20, defaults.duration),
   ],
   geometry: {
-    zh: "在 72px 范围内按距离线性减弱偏移，最大偏移为 push 像素。",
-    en: "Reduce displacement linearly within 72px of the pointer, capped at push pixels.",
+    zh: "在 72px 范围内按距离线性减弱偏移，最大偏移为 push 像素。用一层底色承托文字，保留避让范围。舞台外围不另加描边。",
+    en: "Reduce displacement linearly within 72px of the pointer, capped at push pixels. Use one background behind the letters and keep the repulsion area intact. Leave the stage unframed.",
   },
   boundary: {
     zh: "移出或失焦时所有字符回到原位。",

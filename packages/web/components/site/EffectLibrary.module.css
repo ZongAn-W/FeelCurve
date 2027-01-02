@@ -290,6 +290,15 @@
 
 /* At grid breakpoints a 4:3 preview can be shorter than the control. */
 .preview:is(
+  [data-stage="command-palette"],
+  [data-stage="auto-hide-nav"],
+  [data-stage="revision-diff"],
+  [data-stage="gantt-schedule"],
+  [data-stage="uptime-history"],
+  [data-stage="transfer-list"],
+  [data-stage="rating-distribution"],
+  [data-stage="skeleton-shimmer"],
+  [data-stage="modal-entrance"],
   [data-stage="color-fan"],
   [data-stage="rgb-mixer"],
   [data-stage="month-picker"],
@@ -314,6 +323,19 @@
 @container control-preview (width < 288px) {
   .demo {
     transform: scale(0.86);
+  }
+
+  /* Retain the existing per-card scale for taller previews in a two-column grid. */
+  .preview[data-stage="modal-entrance"] .demo {
+    transform: scale(calc(var(--preview-scale, 1) * 0.73));
+  }
+
+  .preview[data-stage="skeleton-shimmer"] .demo {
+    transform: scale(calc(var(--preview-scale, 1) * 0.8));
+  }
+
+  .preview[data-stage="rating-distribution"] .demo {
+    transform: scale(0.76);
   }
 }
 

@@ -2,6 +2,7 @@
 
 // Interaction inspired by 夏夏的AI灵感 (MIT).
 // https://github.com/xiaxia-motion/xiaxia-motion-library/blob/85d21c1b60ab433aefe0d83a0fb74bf4dff1591e/source/36-pull-jelly.js
+import { controlSurface, controlWell } from "./control-surfaces";
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 
 type Status = "idle" | "pull" | "ready" | "busy" | "done" | "error";
@@ -87,7 +88,7 @@ export function PullToRefresh({
     <div
       data-demo="pull-to-refresh"
       data-status={status}
-      className="w-full rounded-2xl border border-line bg-surface p-3 text-ink shadow-sm"
+      className="w-full rounded-2xl p-3 text-ink" style={controlSurface}
     >
       <div className="flex items-center justify-between gap-2 pb-2 text-xs">
         <span role="status" className="flex items-center gap-2 font-medium">
@@ -124,8 +125,8 @@ export function PullToRefresh({
         </span>
         <button
           type="button"
-          className="shrink-0 rounded-lg border border-line px-3 py-2 aria-disabled:cursor-wait aria-disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-blue-500"
-          aria-disabled={busy}
+          className="shrink-0 rounded-lg aria-disabled:cursor-wait aria-disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-blue-500"
+          style={{ padding: "8px 14px", background: controlWell, fontWeight: 600 }} aria-disabled={busy}
           onClick={() => void refresh()}
           onKeyDown={(event) => {
             if (event.repeat && (event.key === " " || event.key === "Enter")) event.preventDefault();

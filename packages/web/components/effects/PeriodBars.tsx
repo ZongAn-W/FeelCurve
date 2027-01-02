@@ -1,7 +1,8 @@
 "use client";
+import { plainSurface as surface } from "./control-surfaces";
 import { useState } from "react";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
-import { surface, orange, Switcher, spreadRow, tone, ease } from "./motion-controls";
+import { orange, Switcher, spreadRow, tone, ease } from "./motion-controls";
 
 const series = [
   [1, 4, 3, 5, 2, 6],
@@ -37,7 +38,6 @@ export function PeriodBars({
         ...surface,
         maxWidth: 376,
         padding: compact ? 12 : 20,
-        background: tone("#fff", "#242226"),
       }}
     >
       <div style={spreadRow}>
@@ -49,7 +49,7 @@ export function PeriodBars({
           <span className="text-xs font-medium text-muted">kWh</span>
         </output>
         <div style={{ width: compact ? "66%" : "53%", minWidth: zh ? 108 : 144 }}>
-          <Switcher
+          <Switcher borderless
             labels={periods}
             current={n}
             select={(i) => {
@@ -109,8 +109,7 @@ export function PeriodBars({
                   background: focus
                     ? "linear-gradient(#ffe2a0,#ff8729 78%)"
                     : tone("#dcdfe8", "#635e64"),
-                  boxShadow: focus ? "0 0 13px #ff8b2838" : "none",
-                  transition: `height ${ms}ms ${ease}, box-shadow ${ms}ms`,
+                  transition: `height ${ms}ms ${ease}`,
                 }}
               />
               <span className="grid h-6 place-items-center font-semibold">{ticks[i]}</span>

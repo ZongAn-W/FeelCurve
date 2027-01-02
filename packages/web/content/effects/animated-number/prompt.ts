@@ -43,6 +43,7 @@ function readValues(params: Params): AnimatedNumberValues {
 function specLines(p: AnimatedNumberValues, lang: Locale): string[] {
   if (lang === "en") {
     return [
+      "- Keep a distinct live dot above the amount on a neutral surface without a glow. Separate surfaces with fills, omit permanent outlines, and keep keyboard focus visible.",
       `- Tween length: ${p.adaptiveDuration ? `adaptive, with ${n(p.duration)}ms as the maximum: d = |target - shown| / max(1, |shown|, |target|); actual duration = round(duration × (0.4 + 0.6 × min(1, sqrt(d))))` : `${n(p.duration)}ms`}. Equal values finish at once and non-finite targets render directly. The tween ends on the exact target value, never a rounded intermediate.`,
       `- Progress curve: hand-written \`${C.easing}\` — control points P1 (${C.curve.x1}, ${C.curve.y1}) and P2 (${C.curve.x2}, ${C.curve.y2}). Solve x(t) = progress with Newton-Raphson (max ${C.solver.maxIterations} iterations, ε=${C.solver.epsilon}) to get t, then read y(t); y is the eased progress.`,
       "- Value per frame: `value = from + (to − from) × y`. `from` is the value currently on screen when the tween starts; if that value is non-finite (the previous target was NaN / ±Infinity) use 0 as the origin.",
@@ -53,6 +54,7 @@ function specLines(p: AnimatedNumberValues, lang: Locale): string[] {
     ];
   }
   return [
+    "- 中性金额卡片取消光晕，实时状态点与金额分层。用底色分层，去掉常驻外框，保留键盘焦点。",
     `- 补间时长：${p.adaptiveDuration ? `开启自适应，${n(p.duration)}ms 为最长时长：d = |target - shown| / max(1, |shown|, |target|)，实际时长 = round(duration × (0.4 + 0.6 × min(1, sqrt(d))))` : `${n(p.duration)}ms`}。相等直接结束，非有限目标直接显示；最后一帧必须精确落在目标值上。`,
     `- 进度曲线：手写 \`${C.easing}\`——控制点 P1 (${C.curve.x1}, ${C.curve.y1})、P2 (${C.curve.x2}, ${C.curve.y2})。用 Newton-Raphson（最多 ${C.solver.maxIterations} 次迭代、ε=${C.solver.epsilon}）解 x(t) = progress 得到 t，再取 y(t)，y 就是缓动后的进度。`,
     "- 每帧数值：`value = from + (to − from) × y`。`from` 取补间开始时屏幕上显示的值；如果这个值是非有限值（上一目标刚透传过 NaN / ±Infinity），from 取 0。",

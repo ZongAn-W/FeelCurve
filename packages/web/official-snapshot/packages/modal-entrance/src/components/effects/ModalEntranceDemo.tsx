@@ -1,5 +1,6 @@
 "use client";
 
+import { controlSurface } from "./control-surfaces";
 import { useState, type CSSProperties } from "react";
 import type { Locale, Params } from "../../content/effects/types";
 import { readNumber } from "../../content/effects/types";
@@ -50,8 +51,8 @@ const CARD_STYLE: CSSProperties = {
   height: MODAL_ENTRANCE.demo.stageHeight,
   padding: 16,
   borderRadius: 16,
-  border: "1px solid var(--demo-border, rgba(237, 238, 240, 0.08))",
-  background: "var(--demo-panel, #0c0e11)",
+  border: 0,
+  background: controlSurface.backgroundColor,
   overflow: "hidden",
   boxSizing: "border-box",
   display: "flex",
@@ -64,7 +65,7 @@ const OPEN_BUTTON_STYLE: CSSProperties = {
   alignSelf: "flex-start",
   padding: "8px 14px",
   borderRadius: 9,
-  border: "1px solid var(--demo-green-line, rgba(201, 244, 90, 0.4))",
+  border: 0,
   background: "#c9f45a",
   color: "#07080a",
   fontSize: 12.5,
@@ -132,9 +133,9 @@ export default function ModalEntranceDemo({
                 gap: 8,
                 padding: "7px 10px",
                 borderRadius: 9,
-                border: "1px solid var(--demo-border, rgba(237, 238, 240, 0.06))",
-                background: "var(--demo-inset, rgba(237, 238, 240, 0.03))",
-                fontSize: 11.5,
+                border: 0,
+                background: "light-dark(#eceef2, #414249)",
+                fontSize: 12.5,
                 color: "var(--demo-muted, #9a9ca1)",
               }}
             >
@@ -182,8 +183,8 @@ export default function ModalEntranceDemo({
               onClick={() => setOpen(false)}
               style={{
                 ...DIALOG_BUTTON_BASE,
-                background: "var(--demo-inset, rgba(237, 238, 240, 0.06))",
-                border: "1px solid var(--demo-border, rgba(237, 238, 240, 0.14))",
+                background: "light-dark(#eceef2, #414249)",
+                border: 0,
                 color: "var(--demo-text, #edeef0)",
               }}
             >
@@ -195,7 +196,7 @@ export default function ModalEntranceDemo({
               style={{
                 ...DIALOG_BUTTON_BASE,
                 background: "#c9f45a",
-                border: "1px solid var(--demo-green-line, rgba(201, 244, 90, 0.4))",
+                border: 0,
                 color: "#07080a",
               }}
             >
@@ -206,7 +207,7 @@ export default function ModalEntranceDemo({
       </div>
 
       {!compact && (
-        <p style={{ margin: 0, fontSize: 11.5, lineHeight: 1.55, color: "var(--color-muted)" }}>
+        <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.55, color: "var(--color-muted)" }}>
           {copy.hint}
         </p>
       )}

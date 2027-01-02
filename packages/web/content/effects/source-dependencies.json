@@ -145,6 +145,7 @@
   },
   "components/effects/StaggerList.tsx": {
     "direct": [
+      "components/effects/control-surfaces.ts",
       "content/effects/stagger-list/constants.ts"
     ],
     "indirect": [],
@@ -158,6 +159,7 @@
   },
   "components/effects/ToastStack.tsx": {
     "direct": [
+      "components/effects/control-surfaces.ts",
       "content/effects/toast-exit/constants.ts"
     ],
     "indirect": [],
@@ -184,6 +186,7 @@
   },
   "components/effects/ModalEntrance.tsx": {
     "direct": [
+      "components/effects/control-surfaces.ts",
       "content/effects/modal-entrance/constants.ts"
     ],
     "indirect": [],
@@ -226,6 +229,7 @@
   },
   "components/effects/DockMagnification.tsx": {
     "direct": [
+      "components/effects/control-surfaces.ts",
       "content/effects/dock-magnification/constants.ts",
       "lib/use-reduced-motion.ts"
     ],
@@ -502,6 +506,7 @@
   },
   "components/effects/AutoHideNav.tsx": {
     "direct": [
+      "components/effects/control-surfaces.ts",
       "lib/use-reduced-motion.ts"
     ],
     "indirect": [],
@@ -514,7 +519,9 @@
     "localeType": false
   },
   "components/effects/DragStepper.tsx": {
-    "direct": [],
+    "direct": [
+      "components/effects/control-surfaces.ts"
+    ],
     "indirect": [],
     "packages": [
       "react"
@@ -536,7 +543,9 @@
     "localeType": false
   },
   "components/effects/PullToRefresh.tsx": {
-    "direct": [],
+    "direct": [
+      "components/effects/control-surfaces.ts"
+    ],
     "indirect": [],
     "packages": [
       "react"
@@ -570,6 +579,7 @@
   },
   "components/effects/CartUpdates.tsx": {
     "direct": [
+      "components/effects/control-surfaces.ts",
       "lib/use-reduced-motion.ts"
     ],
     "indirect": [],
@@ -614,6 +624,7 @@
   "components/effects/RgbMixer.tsx": {
     "direct": [
       "components/effects/ColorCode.tsx",
+      "components/effects/control-surfaces.ts",
       "lib/use-reduced-motion.ts"
     ],
     "indirect": [],
@@ -641,6 +652,7 @@
   },
   "components/effects/MoodSlider.tsx": {
     "direct": [
+      "components/effects/control-surfaces.ts",
       "lib/use-reduced-motion.ts"
     ],
     "indirect": [],
@@ -655,6 +667,7 @@
   },
   "components/effects/MonthPicker.tsx": {
     "direct": [
+      "components/effects/control-surfaces.ts",
       "lib/use-reduced-motion.ts"
     ],
     "indirect": [],
@@ -739,6 +752,7 @@
   },
   "components/effects/TrendInspector.tsx": {
     "direct": [
+      "components/effects/control-surfaces.ts",
       "components/effects/usePointerPreview.ts",
       "lib/use-reduced-motion.ts"
     ],
@@ -766,6 +780,7 @@
   },
   "components/effects/ExpandableStatusPill.tsx": {
     "direct": [
+      "components/effects/control-surfaces.ts",
       "lib/use-reduced-motion.ts"
     ],
     "indirect": [],
@@ -806,6 +821,7 @@
   },
   "components/effects/ExpandableCard.tsx": {
     "direct": [
+      "components/effects/control-surfaces.ts",
       "lib/use-reduced-motion.ts"
     ],
     "indirect": [],
@@ -832,6 +848,7 @@
   },
   "components/effects/ExpandingSearch.tsx": {
     "direct": [
+      "components/effects/control-surfaces.ts",
       "lib/use-reduced-motion.ts"
     ],
     "indirect": [],
@@ -845,6 +862,7 @@
   },
   "components/effects/SpringBottomSheet.tsx": {
     "direct": [
+      "components/effects/control-surfaces.ts",
       "components/effects/interaction-math.ts",
       "components/effects/motion-kit.tsx",
       "lib/use-reduced-motion.ts"
@@ -1052,7 +1070,7 @@
       "react"
     ],
     "alias": true,
-    "theme": true,
+    "theme": false,
     "stageLight": false,
     "localeType": false
   },
@@ -1073,6 +1091,7 @@
   },
   "components/effects/AdaptiveDropdown.tsx": {
     "direct": [
+      "components/effects/control-surfaces.ts",
       "components/effects/motion-kit.tsx",
       "lib/use-reduced-motion.ts"
     ],
@@ -1347,6 +1366,7 @@
   },
   "components/effects/MovingUnderlineLinks.tsx": {
     "direct": [
+      "components/effects/control-surfaces.ts",
       "components/effects/motion-kit.tsx",
       "lib/use-reduced-motion.ts"
     ],
@@ -1389,6 +1409,7 @@
   },
   "components/effects/SpringTooltip.tsx": {
     "direct": [
+      "components/effects/control-surfaces.ts",
       "components/effects/motion-kit.tsx",
       "lib/use-reduced-motion.ts"
     ],
@@ -1504,6 +1525,7 @@
   },
   "components/effects/AnimatedPlanCards.tsx": {
     "direct": [
+      "components/effects/control-surfaces.ts",
       "components/effects/motion-kit.tsx",
       "lib/use-reduced-motion.ts"
     ],
@@ -1562,6 +1584,7 @@
   },
   "components/effects/InfiniteMarquee.tsx": {
     "direct": [
+      "components/effects/control-surfaces.ts",
       "components/effects/interaction-tools.ts"
     ],
     "indirect": [
@@ -1592,6 +1615,7 @@
   },
   "components/effects/RingGallery.tsx": {
     "direct": [
+      "components/effects/control-surfaces.ts",
       "components/effects/interaction-tools.ts",
       "lib/use-reduced-motion.ts"
     ],
@@ -1608,6 +1632,7 @@
   },
   "components/effects/HangingBadge.tsx": {
     "direct": [
+      "components/effects/control-surfaces.ts",
       "components/effects/interaction-tools.ts",
       "lib/use-reduced-motion.ts"
     ],
@@ -1624,6 +1649,7 @@
   },
   "components/effects/SpringRope.tsx": {
     "direct": [
+      "components/effects/control-surfaces.ts",
       "components/effects/interaction-tools.ts",
       "lib/use-reduced-motion.ts"
     ],
@@ -1656,6 +1682,7 @@
   },
   "components/effects/ExpandableBentoGrid.tsx": {
     "direct": [
+      "components/effects/control-surfaces.ts",
       "components/effects/interaction-tools.ts",
       "lib/use-reduced-motion.ts"
     ],
@@ -1722,6 +1749,7 @@
   },
   "components/effects/KanbanDragDrop.tsx": {
     "direct": [
+      "components/effects/control-surfaces.ts",
       "components/effects/interaction-tools.ts",
       "lib/use-reduced-motion.ts"
     ],
@@ -1738,6 +1766,7 @@
   },
   "components/effects/IconMorph.tsx": {
     "direct": [
+      "components/effects/control-surfaces.ts",
       "components/effects/interaction-tools.ts",
       "lib/use-reduced-motion.ts"
     ],
@@ -1834,6 +1863,7 @@
   },
   "components/effects/FloatingDragCard.tsx": {
     "direct": [
+      "components/effects/control-surfaces.ts",
       "components/effects/interaction-tools.ts",
       "lib/use-reduced-motion.ts"
     ],
@@ -1896,6 +1926,7 @@
   },
   "components/effects/FallingLetters.tsx": {
     "direct": [
+      "components/effects/control-surfaces.ts",
       "components/effects/interaction-tools.ts",
       "lib/use-reduced-motion.ts"
     ],
@@ -1912,6 +1943,7 @@
   },
   "components/effects/TextRepulsion.tsx": {
     "direct": [
+      "components/effects/control-surfaces.ts",
       "components/effects/interaction-tools.ts",
       "lib/use-reduced-motion.ts"
     ],
@@ -2008,6 +2040,7 @@
   },
   "components/effects/RaisedTabBar.tsx": {
     "direct": [
+      "components/effects/control-surfaces.ts",
       "components/effects/interaction-tools.ts",
       "lib/use-reduced-motion.ts"
     ],
@@ -2024,6 +2057,7 @@
   },
   "components/effects/FloatingToolbar.tsx": {
     "direct": [
+      "components/effects/control-surfaces.ts",
       "components/effects/interaction-tools.ts",
       "lib/use-reduced-motion.ts"
     ],
@@ -2220,6 +2254,7 @@
   },
   "components/effects/SkeletonToContent.tsx": {
     "direct": [
+      "components/effects/control-surfaces.ts",
       "components/effects/interaction-tools.ts",
       "lib/use-reduced-motion.ts"
     ],
@@ -2252,6 +2287,7 @@
   },
   "components/effects/BulkActionBar.tsx": {
     "direct": [
+      "components/effects/control-surfaces.ts",
       "components/effects/interaction-tools.ts",
       "lib/use-reduced-motion.ts"
     ],
@@ -2270,9 +2306,11 @@
     "direct": [
       "components/effects/control-parts.tsx",
       "components/effects/interaction-tools.ts",
+      "components/effects/surface-parts.tsx",
       "lib/use-reduced-motion.ts"
     ],
     "indirect": [
+      "components/effects/control-surfaces.ts",
       "components/effects/motion-kit.tsx"
     ],
     "packages": [
@@ -2285,6 +2323,7 @@
   },
   "components/effects/DateRangePicker.tsx": {
     "direct": [
+      "components/effects/control-surfaces.ts",
       "components/effects/motion-controls.tsx",
       "lib/use-reduced-motion.ts"
     ],
@@ -2302,6 +2341,7 @@
   },
   "components/effects/TimeAdjuster.tsx": {
     "direct": [
+      "components/effects/control-surfaces.ts",
       "components/effects/interaction-tools.ts",
       "components/effects/motion-controls.tsx",
       "components/effects/usePointerPreview.ts",
@@ -2355,11 +2395,13 @@
   },
   "components/effects/SortableTable.tsx": {
     "direct": [
-      "components/effects/control-parts.tsx",
       "components/effects/interaction-tools.ts",
+      "components/effects/surface-parts.tsx",
       "lib/use-reduced-motion.ts"
     ],
     "indirect": [
+      "components/effects/control-parts.tsx",
+      "components/effects/control-surfaces.ts",
       "components/effects/motion-kit.tsx"
     ],
     "packages": [
@@ -2374,9 +2416,11 @@
     "direct": [
       "components/effects/control-parts.tsx",
       "components/effects/interaction-tools.ts",
+      "components/effects/surface-parts.tsx",
       "lib/use-reduced-motion.ts"
     ],
     "indirect": [
+      "components/effects/control-surfaces.ts",
       "components/effects/motion-kit.tsx"
     ],
     "packages": [
@@ -2426,9 +2470,11 @@
     "direct": [
       "components/effects/control-parts.tsx",
       "components/effects/interaction-tools.ts",
+      "components/effects/surface-parts.tsx",
       "lib/use-reduced-motion.ts"
     ],
     "indirect": [
+      "components/effects/control-surfaces.ts",
       "components/effects/motion-kit.tsx"
     ],
     "packages": [
@@ -2441,6 +2487,7 @@
   },
   "components/effects/PeriodBars.tsx": {
     "direct": [
+      "components/effects/control-surfaces.ts",
       "components/effects/motion-controls.tsx",
       "lib/use-reduced-motion.ts"
     ],
@@ -2460,9 +2507,11 @@
     "direct": [
       "components/effects/control-parts.tsx",
       "components/effects/interaction-tools.ts",
+      "components/effects/surface-parts.tsx",
       "lib/use-reduced-motion.ts"
     ],
     "indirect": [
+      "components/effects/control-surfaces.ts",
       "components/effects/motion-kit.tsx"
     ],
     "packages": [
@@ -2490,6 +2539,7 @@
   },
   "components/effects/RevisionDiff.tsx": {
     "direct": [
+      "components/effects/control-surfaces.ts",
       "components/effects/motion-controls.tsx",
       "lib/use-reduced-motion.ts"
     ],
@@ -2507,6 +2557,7 @@
   },
   "components/effects/GanttSchedule.tsx": {
     "direct": [
+      "components/effects/control-surfaces.ts",
       "components/effects/interaction-tools.ts",
       "components/effects/motion-controls.tsx",
       "lib/use-reduced-motion.ts"
@@ -2526,9 +2577,11 @@
     "direct": [
       "components/effects/control-parts.tsx",
       "components/effects/interaction-tools.ts",
+      "components/effects/surface-parts.tsx",
       "lib/use-reduced-motion.ts"
     ],
     "indirect": [
+      "components/effects/control-surfaces.ts",
       "components/effects/motion-kit.tsx"
     ],
     "packages": [
@@ -2541,6 +2594,7 @@
   },
   "components/effects/RadarProfile.tsx": {
     "direct": [
+      "components/effects/control-surfaces.ts",
       "components/effects/motion-controls.tsx",
       "lib/use-reduced-motion.ts"
     ],
@@ -2574,7 +2628,9 @@
   "components/effects/MultiSelectMenu.tsx": {
     "direct": [
       "components/effects/control-parts.tsx",
+      "components/effects/control-surfaces.ts",
       "components/effects/interaction-tools.ts",
+      "components/effects/surface-parts.tsx",
       "lib/use-reduced-motion.ts"
     ],
     "indirect": [
@@ -2607,6 +2663,7 @@
   },
   "components/effects/UptimeHistory.tsx": {
     "direct": [
+      "components/effects/control-surfaces.ts",
       "components/effects/motion-controls.tsx",
       "lib/use-reduced-motion.ts"
     ],
@@ -2642,6 +2699,7 @@
   },
   "components/effects/TransferList.tsx": {
     "direct": [
+      "components/effects/control-surfaces.ts",
       "components/effects/motion-controls.tsx",
       "lib/use-reduced-motion.ts"
     ],
@@ -2673,6 +2731,7 @@
   },
   "components/effects/RatingDistribution.tsx": {
     "direct": [
+      "components/effects/control-surfaces.ts",
       "components/effects/motion-controls.tsx",
       "lib/use-reduced-motion.ts"
     ],
@@ -2709,9 +2768,11 @@
     "direct": [
       "components/effects/control-parts.tsx",
       "components/effects/interaction-tools.ts",
+      "components/effects/surface-parts.tsx",
       "lib/use-reduced-motion.ts"
     ],
     "indirect": [
+      "components/effects/control-surfaces.ts",
       "components/effects/motion-kit.tsx"
     ],
     "packages": [
@@ -2744,9 +2805,11 @@
     "direct": [
       "components/effects/control-parts.tsx",
       "components/effects/interaction-tools.ts",
+      "components/effects/surface-parts.tsx",
       "lib/use-reduced-motion.ts"
     ],
     "indirect": [
+      "components/effects/control-surfaces.ts",
       "components/effects/motion-kit.tsx"
     ],
     "packages": [
@@ -2759,6 +2822,7 @@
   },
   "components/effects/PermissionMatrix.tsx": {
     "direct": [
+      "components/effects/control-surfaces.ts",
       "components/effects/motion-controls.tsx",
       "lib/use-reduced-motion.ts"
     ],
@@ -2776,6 +2840,7 @@
   },
   "components/effects/StorageQuota.tsx": {
     "direct": [
+      "components/effects/control-surfaces.ts",
       "components/effects/motion-controls.tsx",
       "lib/use-reduced-motion.ts"
     ],
@@ -2793,11 +2858,13 @@
   },
   "components/effects/HighlightSearch.tsx": {
     "direct": [
-      "components/effects/control-parts.tsx",
       "components/effects/interaction-tools.ts",
+      "components/effects/surface-parts.tsx",
       "lib/use-reduced-motion.ts"
     ],
     "indirect": [
+      "components/effects/control-parts.tsx",
+      "components/effects/control-surfaces.ts",
       "components/effects/motion-kit.tsx"
     ],
     "packages": [
@@ -2810,6 +2877,7 @@
   },
   "components/effects/EmptyLibrary.tsx": {
     "direct": [
+      "components/effects/control-surfaces.ts",
       "components/effects/interaction-tools.ts",
       "components/effects/motion-controls.tsx",
       "lib/use-reduced-motion.ts"
@@ -2827,6 +2895,7 @@
   },
   "components/effects/ScenePresets.tsx": {
     "direct": [
+      "components/effects/control-surfaces.ts",
       "components/effects/motion-controls.tsx",
       "components/effects/motion-kit.tsx",
       "lib/use-reduced-motion.ts"
@@ -2952,6 +3021,7 @@
   },
   "components/effects/MuteMemory.tsx": {
     "direct": [
+      "components/effects/control-surfaces.ts",
       "components/effects/motion-controls.tsx",
       "lib/use-reduced-motion.ts"
     ],
@@ -2969,11 +3039,13 @@
   },
   "components/effects/DecibelMeter.tsx": {
     "direct": [
-      "components/effects/control-parts.tsx",
       "components/effects/interaction-tools.ts",
+      "components/effects/surface-parts.tsx",
       "lib/use-reduced-motion.ts"
     ],
     "indirect": [
+      "components/effects/control-parts.tsx",
+      "components/effects/control-surfaces.ts",
       "components/effects/motion-kit.tsx"
     ],
     "packages": [
@@ -3004,6 +3076,7 @@
   "components/effects/TypePressure.tsx": {
     "direct": [
       "components/effects/control-parts.tsx",
+      "components/effects/control-surfaces.ts",
       "components/effects/interaction-tools.ts",
       "lib/use-reduced-motion.ts"
     ],

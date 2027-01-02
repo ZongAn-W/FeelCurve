@@ -320,8 +320,8 @@
   "templates": {},
   "instructions": {
     "geometry": {
-      "zh": "画布约 320×180px，示例词居中，粒子半径 2.2px，目标点来自文字像素采样，散开距离限制为 scatter 像素。",
-      "en": "Use a 320×180px canvas with a centered sample word, 2.2px particles, targets sampled from text pixels, and burst offsets capped at scatter pixels."
+      "zh": "画布约 320×180px，示例词居中，粒子半径 2.2px，目标点来自文字像素采样，散开距离限制为 scatter 像素。粒子文字沿深色画布直接裁切，保留散开范围。舞台外围不另加描边。",
+      "en": "Use a 320×180px canvas with a centered sample word, 2.2px particles, targets sampled from text pixels, and burst offsets capped at scatter pixels. Clip particles at the edge of the dark canvas without changing their travel. Leave the stage unframed."
     },
     "behavior": [
       {

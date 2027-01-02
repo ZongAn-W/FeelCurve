@@ -22,8 +22,8 @@ export const { spec: kanbanDragDropSpec, instructions } = interactiveSpec({
     slider("duration", "动画时长", "Duration", "ms", 100, 1200, 20, defaults.duration),
   ],
   geometry: {
-    zh: "用任务中心判断目标列，拖动时预留虚线落点。",
-    en: "Use the task center to pick a column and mark the drop slot with a dashed outline.",
+    zh: "用任务中心判断目标列，拖动时预留虚线落点。只让空列和拖入目标显示虚线，任务卡用实色。用底色分层，去掉常驻外框，保留键盘焦点。",
+    en: "Use the task center to pick a column and mark the drop slot with a dashed outline. Use a solid task card and dashed targets for empty lanes and drag feedback. Separate surfaces with fills, omit permanent outlines, and keep keyboard focus visible.",
   },
   boundary: {
     zh: "按 Escape 或取消指针时回原列，键盘可直接切换列。",

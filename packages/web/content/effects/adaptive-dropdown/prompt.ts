@@ -3,8 +3,8 @@ import { adaptiveDropdownSpec } from "./spec";
 
 export const buildAdaptiveDropdownPrompt = componentPrompt(adaptiveDropdownSpec, {
   geometry: {
-    zh: "导航一行排开，触发器高 36px，面板放在下方 6px 处，宽为 width 且最大不超过舞台宽度，靠近右缘时让面板右对齐。",
-    en: "Lay nav triggers in one row at 36px tall. Place the panel 6px below, width wide but never wider than the stage, right-aligning it near the right edge.",
+    zh: "导航一行排开，触发器高 36px，面板放在下方 6px 处，宽为 width 且最大不超过舞台宽度，靠近右缘时让面板右对齐。导航用实色标明当前项，菜单用轻阴影浮起。用底色分层，去掉常驻外框，保留键盘焦点。",
+    en: "Lay nav triggers in one row at 36px tall. Place the panel 6px below, width wide but never wider than the stage, right-aligning it near the right edge. Use a solid active tab and a soft shadow under the menu. Separate surfaces with fills, omit permanent outlines, and keep keyboard focus visible.",
   },
   behavior: [
     {

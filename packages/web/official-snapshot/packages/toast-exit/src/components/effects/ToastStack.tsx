@@ -1,5 +1,6 @@
 "use client";
 
+import { fieldColors, fieldText } from "./control-surfaces";
 import {
   forwardRef,
   useEffect,
@@ -112,11 +113,11 @@ type ToastEntry = {
 
 function ToastIcon({ kind }: { kind: ToastKind }) {
   const color =
-    kind === "error" ? "border-[#ff8b7a]/40 text-[#ff8b7a] stage-light:border-red-200 stage-light:text-red-700" : "border-[#c9f45a]/40 text-[#c9f45a] stage-light:border-lime-300 stage-light:text-lime-700";
+    kind === "error" ? "bg-red-500/10" : "bg-emerald-500/10";
   return (
     <span
       aria-hidden
-      className={`grid shrink-0 place-items-center rounded-full border ${color}`}
+      className={`grid shrink-0 place-items-center rounded-full ${color}`}
       style={{ width: T.icon, height: T.icon }}
     >
       <svg
@@ -389,12 +390,10 @@ export const ToastStack = forwardRef<ToastStackHandle, ToastStackProps>(
                 role={error ? "alert" : "status"}
                 data-toast={toast.kind}
                 data-exiting={toast.exiting ? "true" : "false"}
-                className={`toast-exit-item pointer-events-auto flex w-full items-center gap-2.5 border shadow-[0_12px_28px_rgba(0,0,0,0.35)] stage-light:shadow-sm ${
-                  error
-                    ? "border-[#ff8b7a]/25 bg-[#1a1213]/95 stage-light:border-red-200 stage-light:bg-red-50"
-                    : "border-[#c9f45a]/25 bg-[#12151a]/95 stage-light:border-line stage-light:bg-surface"
-                }`}
+                className="toast-exit-item pointer-events-auto flex w-full items-center gap-2.5"
                 style={{
+                  background: error ? fieldColors.error : fieldColors.valid,
+                  color: error ? fieldText.error : fieldText.valid,
                   height: T.height,
                   borderRadius: T.radius,
                   paddingInline: T.paddingX,
@@ -420,7 +419,7 @@ export const ToastStack = forwardRef<ToastStackHandle, ToastStackProps>(
               >
                 <ToastIcon kind={toast.kind} />
                 <p
-                  className="min-w-0 flex-1 truncate text-[#edeef0] stage-light:text-ink"
+                  className="min-w-0 flex-1 truncate font-medium"
                   style={{ fontSize: T.titleSize }}
                 >
                   {toast.snapshot ?? toast.message}

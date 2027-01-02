@@ -1,7 +1,8 @@
 "use client";
+import { plainSurface as surface, controlWell as inset } from "./control-surfaces";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { useState } from "react";
-import { surface, hint, spreadRow, Action, ease, teal, inset } from "./motion-controls";
+import { hint, spreadRow, Action, ease, teal } from "./motion-controls";
 export function MuteMemory({
   zh,
   thickness,
@@ -51,9 +52,9 @@ export function MuteMemory({
             style={{ opacity: level ? 0 : 1, transition: `opacity ${ms}ms` }}
           />
         </svg>
-        <output style={{ fontSize: 24, fontWeight: 700 }}>{level}%</output>
+        <output style={{ fontSize: 26, fontWeight: 700 }}>{level}%</output>
         <Action
-          style={{ color: teal, background: "#12b59320", marginLeft: "auto" }}
+          style={{ color: teal, background: "light-dark(#def4e8, #203b31)", marginLeft: "auto" }}
           aria-pressed={muted}
           onClick={() => silence(!muted)}
         >
@@ -109,7 +110,7 @@ export function MuteMemory({
               borderRadius: 12,
               transform: "translateX(-50%)",
               border: "2px solid " + teal,
-              background: muted ? "var(--demo-panel,#20242e)" : teal,
+              background: muted ? surface.backgroundColor : teal,
             }}
           />
         </span>

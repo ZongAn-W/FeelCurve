@@ -1,5 +1,6 @@
 "use client";
 
+import { controlSurface } from "./control-surfaces";
 import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { clamp, focusRing, Icon } from "./motion-kit";
@@ -79,17 +80,13 @@ export function AnimatedPlanCards({ zh, cards, expandMs, lift }: Props) {
                 tabIndex={isActive ? 0 : -1}
                 onClick={() => setSelected(index)}
                 onKeyDown={(event) => onKeyDown(event, index)}
-                className={`flex min-w-0 flex-1 flex-col items-center overflow-hidden rounded-[14px] border px-0.5 pt-2 pb-1.5 text-center outline-none ${focusRing} ${
-                  isActive
-                    ? "border-indigo-500 bg-indigo-500/[0.08] text-ink shadow-sm"
-                    : "border-line bg-surface text-muted hover:border-indigo-300 hover:bg-surface-2"
-                }`}
+                className={`flex min-w-0 flex-1 flex-col items-center overflow-hidden rounded-[16px] text-center outline-none ${focusRing}`}
                 style={{
                   height: isActive ? 154 : 112,
                   padding: "12px 2px",
-                  background: isActive ? "#bdb5ff" : "var(--color-surface)",
-                  color: isActive ? "#281958" : "var(--color-muted)",
-                  border: isActive ? "1px solid #9181f2" : "1px solid var(--color-line)",
+                  background: isActive ? "light-dark(#d6d0ff, #504574)" : controlSurface.backgroundColor,
+                  color: isActive ? "light-dark(#281958, #f8f7ff)" : "var(--color-muted)",
+                  border: 0,
                   flexGrow: isActive ? 1.55 : 1,
                   transform: isActive && !reduced ? `translateY(-${liftPx}px)` : "none",
                   transition: motion,
@@ -112,7 +109,7 @@ export function AnimatedPlanCards({ zh, cards, expandMs, lift }: Props) {
                 </span>
                 <span
                   aria-hidden={!isActive}
-                  className={`mt-2 flex w-full shrink-0 flex-col items-center gap-1 text-[10.5px] leading-[1.3] transition-opacity ${
+                  className={`mt-2 flex w-full shrink-0 flex-col items-center gap-1 text-[11.5px] leading-[1.3] transition-opacity ${
                     isActive ? "opacity-100" : "opacity-0"
                   }`}
                   style={{ transition: reduced ? "none" : `opacity ${duration}ms ease` }}

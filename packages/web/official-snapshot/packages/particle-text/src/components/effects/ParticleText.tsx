@@ -99,7 +99,7 @@ export function ParticleText({ zh, count, gatherMs, scatter }: Props) {
         height={H * 2}
         role="img"
         aria-label={zh ? "粒子聚成的 MOTION 字样，点按散开再聚合" : "Particles form MOTION. Tap to scatter and regroup"}
-        className="block h-[180px] w-full cursor-pointer rounded-2xl border border-line bg-[#15142b]"
+        className="block h-[180px] w-full cursor-pointer rounded-2xl bg-[#15142b]"
         onPointerDown={() => scatterWord.current()}
       />
     </div>

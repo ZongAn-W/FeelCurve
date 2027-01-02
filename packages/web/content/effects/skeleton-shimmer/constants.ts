@@ -22,9 +22,9 @@ export const SKELETON_SHIMMER = {
   /** two alpha sets: the light surface needs a stronger white sheen */
   tone: {
     dark: {
-      surface: "#12151A",
+      surface: "#2B2C32",
       border: "rgba(237, 238, 240, 0.08)",
-      block: "rgba(255, 255, 255, 0.06)",
+      block: "#414249",
       sheenScale: 1,
       media: "linear-gradient(135deg, #1B2434 0%, #101419 62%, #0D1015 100%)",
       ink: "#EDEEF0",
@@ -38,7 +38,7 @@ export const SKELETON_SHIMMER = {
     light: {
       surface: "#FFFFFF",
       border: "rgba(9, 11, 16, 0.1)",
-      block: "rgba(9, 11, 16, 0.09)",
+      block: "#E5E8EE",
       sheenScale: 2,
       media: "linear-gradient(135deg, #DDE4EE 0%, #CFD6E0 60%, #C6CDD8 100%)",
       ink: "#111318",

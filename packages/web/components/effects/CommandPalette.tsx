@@ -2,7 +2,8 @@
 import { useState } from "react";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { row } from "./interaction-tools";
-import { Key, Reveal, box, field } from "./control-parts";
+import { Reveal } from "./control-parts";
+import { SurfaceKey as Key, tray as box, editor as field, teal } from "./surface-parts";
 
 export function CommandPalette({
   zh,
@@ -49,12 +50,12 @@ export function CommandPalette({
         }}
       />
       <Reveal ms={ms} key={q} distance={travel}>
-        <div style={{ ...row, gap: 3 }}>
+        <div style={{ ...row, gap: 5, flexWrap: "wrap" }}>
           {list.length
             ? list.map((item, i) => (
                 <Key
                   key={item}
-                  style={{ padding: 5, fontSize: 12 }}
+                  style={{ padding: "8px 10px" }}
                   aria-pressed={i === n}
                   onClick={() => {
                     set(i);
@@ -69,7 +70,9 @@ export function CommandPalette({
               : "No matches"}
         </div>
       </Reveal>
-      <output>{done ? "✓ " + done : list[n] || "0"}</output>
+      <output style={{ color: done ? teal : undefined, fontWeight: 600 }}>
+        {done ? "✓ " + done : list[n] || "0"}
+      </output>
     </div>
   );
 }

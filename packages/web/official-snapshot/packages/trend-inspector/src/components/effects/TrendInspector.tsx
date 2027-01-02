@@ -2,6 +2,7 @@
 
 // Interaction inspired by 夏夏的AI灵感 · 七日趋势描线与查数 (MIT).
 // https://github.com/xiaxia-motion/xiaxia-motion-library/blob/103848cea7d7d50855b9c1a82b88c2f981c32f24/source/19-neumorph-chart.js
+import { controlSurface } from "./control-surfaces";
 import { useState } from "react";
 import { useReducedMotion } from "../../lib/use-reduced-motion";
 import { usePointerPreview } from "./usePointerPreview";
@@ -38,8 +39,8 @@ export function TrendInspector({ zh, radius, duration, values, onSelect }: Props
   const label =
     (zh ? "第 " + (current + 1) + " 天" : "Day " + (current + 1)) + " · " + values[current];
   return (
-    <div className="w-full rounded-2xl border border-line bg-surface p-4 shadow-lg">
-      <div className="flex justify-between font-semibold tabular-nums">
+    <div className="w-full rounded-2xl p-4" style={controlSurface}>
+      <div className="flex justify-between font-bold tabular-nums">
         <span>{zh ? "访问量" : "Visits"}</span>
         <output>{label}</output>
       </div>

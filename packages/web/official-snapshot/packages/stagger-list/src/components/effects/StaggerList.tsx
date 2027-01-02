@@ -1,5 +1,6 @@
 "use client";
 
+import { controlSurface } from "./control-surfaces";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { STAGGER_LIST } from "../../content/effects/stagger-list/constants";
 
@@ -210,10 +211,11 @@ export function StaggerList({
             data-stagger-id={item.id}
             data-stagger-played={entering ? "false" : "true"}
             data-stagger-order={entering ? entranceOrder : undefined}
-            className={`stagger-list-item demoSurface flex items-center justify-between gap-3 border border-white/[0.08] bg-[#12151a] stage-light:border-line stage-light:bg-surface ${
+            className={`stagger-list-item demoSurface flex items-center justify-between gap-3 ${
               entering ? "stagger-list-item--animate" : ""
             }`}
             style={{
+              ...controlSurface,
               borderRadius: STAGGER_LIST.list.radius,
               paddingInline: STAGGER_LIST.list.paddingX,
               paddingBlock: STAGGER_LIST.list.paddingY,
@@ -228,7 +230,7 @@ export function StaggerList({
               className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#c9f45a] stage-light:bg-lime-700"
             />
             <span
-              className="truncate text-[#edeef0] stage-light:text-ink"
+              className="truncate font-medium text-ink"
               style={{ fontSize: STAGGER_LIST.list.titleSize }}
             >
               {item.title}
@@ -236,7 +238,7 @@ export function StaggerList({
           </span>
           {item.meta ? (
             <span
-              className="shrink-0 font-mono text-[#6a6d74] stage-light:text-muted"
+              className="shrink-0 font-mono text-muted"
               style={{ fontSize: STAGGER_LIST.list.metaSize }}
             >
               {item.meta}

@@ -22,8 +22,8 @@ export const { spec: raisedTabBarSpec, instructions } = interactiveSpec({
     slider("duration", "动画时长", "Duration", "ms", 100, 1200, 20, defaults.duration),
   ],
   geometry: {
-    zh: "三个等宽入口共用一个圆形底色，按序号移动整格。",
-    en: "Use a single round highlight across three equal slots and move it one slot per index.",
+    zh: "三个等宽入口共用一个圆形底色，按序号移动整格。加宽底栏，选中图标随圆形底托上移。用底色分层，去掉常驻外框，保留键盘焦点。",
+    en: "Use a single round highlight across three equal slots and move it one slot per index. Widen the bar and lift the selected icon with its circular backing. Separate surfaces with fills, omit permanent outlines, and keep keyboard focus visible.",
   },
   boundary: {
     zh: "只抬起当前图标，切换时点击区域不移动。",

@@ -2,7 +2,8 @@
 import { useState } from "react";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { row } from "./interaction-tools";
-import { Key, Choices, Reveal, box } from "./control-parts";
+import { Reveal } from "./control-parts";
+import { SurfaceKey as Key, tray as box, quiet, ink } from "./surface-parts";
 
 export function MultiStepForm({
   zh,
@@ -33,16 +34,23 @@ export function MultiStepForm({
         {step === 2 ? (
           <b>{groups.map((g, i) => g[answers[i]]).join(" · ")}</b>
         ) : (
-          <Choices
-            labels={groups[step]}
-            value={answers[step]}
-            change={(i) => choose(answers.map((a, j) => (step === j ? i : a)))}
-            ms={ms}
-          />
+          <div style={row}>
+            {groups[step].map((label, i) => (
+              <Key
+                key={label}
+                aria-pressed={answers[step] === i}
+                style={{ minWidth: 88, transition: "background-color " + ms + "ms" }}
+                onClick={() => choose(answers.map((a, j) => (step === j ? i : a)))}
+              >
+                {label}
+              </Key>
+            ))}
+          </div>
         )}
       </Reveal>
       <div style={row}>
         <Key
+          style={quiet}
           disabled={step === 0}
           onClick={() => {
             set(-1);
@@ -52,6 +60,7 @@ export function MultiStepForm({
           {zh ? "返回" : "Back"}
         </Key>
         <Key
+          style={step === 2 ? quiet : { background: ink, color: "light-dark(white, #232429)" }}
           disabled={step === 2}
           onClick={() => {
             set(1);

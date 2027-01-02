@@ -2,8 +2,8 @@ import { componentPrompt } from "../shared/component-prompt";
 import { cartUpdatesSpec } from "./spec";
 export const buildCartUpdatesPrompt = componentPrompt(cartUpdatesSpec, {
   geometry: {
-    zh: "两行单价分别为 12 和 8，各限 0–9 件。合计为数量与单价乘积之和，胶囊在 40px 和 width 间切换。",
-    en: "Price two rows at 12 and 8, with 0–9 units each. Sum price times count and switch each capsule between 40px and width.",
+    zh: "两行单价分别为 12 和 8，各限 0–9 件。合计为数量与单价乘积之和，胶囊在 40px 和 width 间切换。数量轨道与商品分层，合计加大加粗。用底色分层，去掉常驻外框，保留键盘焦点。",
+    en: "Price two rows at 12 and 8, with 0–9 units each. Sum price times count and switch each capsule between 40px and width. Set quantity controls on a recessed track and enlarge the bold total. Separate surfaces with fills, omit permanent outlines, and keep keyboard focus visible.",
   },
   behavior: [
     {

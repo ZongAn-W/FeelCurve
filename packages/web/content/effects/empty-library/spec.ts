@@ -25,8 +25,8 @@ export const { spec: emptyLibrarySpec, instructions } = interactiveSpec({
     slider("fold", "封面翻角", "Cover tilt", "°", 10, 60, 5, defaults.fold),
   ],
   geometry: {
-    zh: "封面沿底边翻转 fold 度。两张照片从夹内沿相反方向展开，travel 控制行程，angle 控制角度，stagger 控制间隔。清空时倒序收回，保留按钮焦点。",
-    en: "Tilt the cover by fold degrees around its lower edge. Fan two photos out from inside the folder in opposite directions using travel, angle, and stagger. Reverse the order on clear and keep button focus.",
+    zh: "封面沿底边翻转 fold 度。两张照片从夹内沿相反方向展开，travel 控制行程，angle 控制角度，stagger 控制间隔。清空时倒序收回，保留按钮焦点。突出载入键，保留文件夹高光和照片叠放。用底色分层，去掉常驻外框，保留键盘焦点。",
+    en: "Tilt the cover by fold degrees around its lower edge. Fan two photos out from inside the folder in opposite directions using travel, angle, and stagger. Reverse the order on clear and keep button focus. Emphasize the load button and retain the folder highlight and overlapping photos. Separate surfaces with fills, omit permanent outlines, and keep keyboard focus visible.",
   },
   boundary: {
     zh: "载入再清空后条数从 2 回到 0。",

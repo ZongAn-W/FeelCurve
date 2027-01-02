@@ -9,7 +9,6 @@
     "Cascadia Code", Menlo, Consolas, "IBM Plex Sans SC", ui-monospace,
     monospace;
     --color-lime-700: oklch(53.2% 0.157 131.589);
-    --color-white: #fff;
     --spacing: 0.25rem;
     --text-xs: 0.75rem;
     --text-xs--line-height: calc(1 / 0.75);
@@ -183,6 +182,9 @@
   .fixed {
     position: fixed;
   }
+  .relative {
+    position: relative;
+  }
   .mt-2\.5 {
     margin-top: calc(var(--spacing) * 2.5);
   }
@@ -270,15 +272,6 @@
     border-style: var(--tw-border-style);
     border-width: 1px;
   }
-  .border-white\/\[0\.08\] {
-    border-color: color-mix(in srgb, #fff 8%, transparent);
-    @supports (color: color-mix(in lab, red, red)) {
-      border-color: color-mix(in oklab, var(--color-white) 8%, transparent);
-    }
-  }
-  .bg-\[\#12151a\] {
-    background-color: #12151a;
-  }
   .bg-\[\#c9f45a\] {
     background-color: #c9f45a;
   }
@@ -300,17 +293,15 @@
     --tw-font-weight: var(--font-weight-medium);
     font-weight: var(--font-weight-medium);
   }
-  .text-\[\#6a6d74\] {
-    color: #6a6d74;
-  }
-  .text-\[\#edeef0\] {
-    color: #edeef0;
-  }
   .text-ink {
     color: var(--color-ink);
   }
   .text-muted {
     color: var(--color-muted);
+  }
+  .tabular-nums {
+    --tw-numeric-spacing: tabular-nums;
+    font-variant-numeric: var(--tw-ordinal,) var(--tw-slashed-zero,) var(--tw-numeric-figure,) var(--tw-numeric-spacing,) var(--tw-numeric-fraction,);
   }
   .disabled\:cursor-not-allowed:disabled {
     cursor: not-allowed;
@@ -318,20 +309,8 @@
   .disabled\:opacity-40:disabled {
     opacity: 40%;
   }
-  .stage-light\:border-line:where(.demoStage[data-stage-theme="light"] *) {
-    border-color: var(--color-line);
-  }
   .stage-light\:bg-lime-700:where(.demoStage[data-stage-theme="light"] *) {
     background-color: var(--color-lime-700);
-  }
-  .stage-light\:bg-surface:where(.demoStage[data-stage-theme="light"] *) {
-    background-color: var(--color-surface);
-  }
-  .stage-light\:text-ink:where(.demoStage[data-stage-theme="light"] *) {
-    color: var(--color-ink);
-  }
-  .stage-light\:text-muted:where(.demoStage[data-stage-theme="light"] *) {
-    color: var(--color-muted);
   }
 }
 :root, [data-theme="light"] {
@@ -721,6 +700,26 @@ html,body,#demo {
   syntax: "*";
   inherits: false;
 }
+@property --tw-ordinal {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-slashed-zero {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-numeric-figure {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-numeric-spacing {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-numeric-fraction {
+  syntax: "*";
+  inherits: false;
+}
 @layer properties {
   @supports ((-webkit-hyphens: none) and (not (margin-trim: inline))) or ((-moz-orient: inline) and (not (color:rgb(from red r g b)))) {
     *, ::before, ::after, ::backdrop {
@@ -731,6 +730,11 @@ html,body,#demo {
       --tw-skew-y: initial;
       --tw-border-style: solid;
       --tw-font-weight: initial;
+      --tw-ordinal: initial;
+      --tw-slashed-zero: initial;
+      --tw-numeric-figure: initial;
+      --tw-numeric-spacing: initial;
+      --tw-numeric-fraction: initial;
     }
   }
 }

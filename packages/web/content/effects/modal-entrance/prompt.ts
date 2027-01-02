@@ -41,10 +41,11 @@ function readValues(params: Params): ModalValues {
 function specLines(p: ModalValues, lang: Locale, universal = false): string[] {
   if (lang === "en") {
     return [
+      "- Use gray rows and separate the modal from the backdrop with a soft shadow. Separate surfaces with fills, omit permanent outlines, and keep keyboard focus visible.",
       `- Scrim: covers the nearest positioned ancestor with \`position: absolute; inset: 0\`; background ${B.overlay.background}; opacity 0 → 1 over ${n(p.overlayMs)}ms \`linear\`, no translate and no scale.`,
       `- Panel: opacity 0 → 1, translateY(${n(p.offset)}px) → 0 and scale(${n(p.scale)}) → 1 over ${n(p.panelMs)}ms ${EASE}; the panel is horizontally and vertically centered in the scrim.`,
       `- Closing: reverse the exact same properties and use ${n(p.closeMs)}ms for both scrim and panel — always shorter than the open duration.`,
-      `- Panel visuals: max-width ${B.panel.width}px, background ${B.panel.background}, 1px border ${B.panel.borderColor}, border-radius ${B.panel.radius}px, padding ${B.panel.padding}px, shadow \`${B.panel.shadow}\`.`,
+      `- Panel visuals: max-width ${B.panel.width}px, background light-dark(#fff, #2b2c32), border-radius ${B.panel.radius}px, padding ${B.panel.padding}px, shadow \`0 12px 34px #11182724\`.`,
       `- Scoping: the overlay is absolutely positioned inside a host container — never \`position: fixed\` over the whole page. The demo proves this inside a card.`,
       universal
         ? "- Focus: on the first open frame focus the panel itself (HTML `tabindex=\"-1\"`, expressed using the host syntax) and start the focus trap immediately. Collect only visible, enabled, non-inert controls; Tab cycles from the last control back to the first and Shift+Tab from the first to the last, while Shift+Tab on the panel itself goes to the last control and Tab to the first. With no focusable controls, keep focus on the panel. Make the closed overlay inert so focus and pointer interaction cannot enter it. Escape and a scrim click close; focus returns to the element that was focused before opening."
@@ -55,10 +56,11 @@ function specLines(p: ModalValues, lang: Locale, universal = false): string[] {
     ];
   }
   return [
+    "- 演示列表用灰底，弹窗用遮罩和柔和投影分层。用底色分层，去掉常驻外框，保留键盘焦点。",
     `- 遮罩：用 \`position: absolute; inset: 0\` 铺满最近的定位祖先容器，背景 ${B.overlay.background}；opacity 0 → 1，用时 ${n(p.overlayMs)}ms，缓动 \`linear\`，不做位移与缩放。`,
     `- 面板：opacity 0 → 1、translateY(${n(p.offset)}px) → 0、scale(${n(p.scale)}) → 1，用时 ${n(p.panelMs)}ms，曲线 ${EASE}；面板在遮罩内水平垂直居中。`,
     `- 关闭：完全反向播放同一组属性，遮罩与面板都改用 ${n(p.closeMs)}ms——必须比打开更短。`,
-    `- 面板视觉：最大宽度 ${B.panel.width}px，背景 ${B.panel.background}，1px 边框 ${B.panel.borderColor}，圆角 ${B.panel.radius}px，内边距 ${B.panel.padding}px，阴影 \`${B.panel.shadow}\`。`,
+    `- 面板视觉：最大宽度 ${B.panel.width}px，背景 light-dark(#fff, #2b2c32)，圆角 ${B.panel.radius}px，内边距 ${B.panel.padding}px，阴影 \`0 12px 34px #11182724\`。`,
     "- 作用域：遮罩绝对定位在宿主容器内部，禁止用 `position: fixed` 覆盖整页；Demo 在卡片里演示这一点。",
     universal
       ? "- 焦点：打开后的第一帧就把焦点移进面板（HTML `tabindex=\"-1\"`，按宿主语法表达）并立即启用焦点陷阱。只收集可见、未禁用且不在 inert 区域内的控件；Tab 从最后一个回到第一个，Shift+Tab 从第一个回到最后一个，在面板本身按 Shift+Tab 去最后一个、按 Tab 去第一个；没有可聚焦控件时焦点留在面板。关闭状态的遮罩设为 inert，焦点与指针都不能进入。Esc 与点击遮罩关闭；关闭后焦点回到打开前的元素。"

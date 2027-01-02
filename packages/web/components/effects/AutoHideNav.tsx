@@ -1,5 +1,6 @@
 "use client";
 
+import { controlSurface, controlWell } from "./control-surfaces";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 
@@ -44,8 +45,8 @@ export function AutoHideNav({
       tabIndex={0}
       aria-label={label}
       data-scroll-scene=""
-      className="demoSurface w-[min(100%,390px)] overflow-y-auto rounded-xl border border-line bg-surface text-ink outline-offset-4 focus-visible:outline-2 [scrollbar-width:thin]"
-      style={{ height: compact ? 200 : 290 }}
+      className="demoSurface w-[min(100%,390px)] overflow-y-auto rounded-2xl text-ink outline-offset-4 focus-visible:outline-2 [scrollbar-width:thin]"
+      style={{ ...controlSurface, height: compact ? 200 : 290 }}
       onScroll={({ currentTarget: el }) => {
         if (focused || reduced) return;
         const top = Math.min(el.scrollTop, el.scrollHeight - el.clientHeight);
@@ -57,12 +58,13 @@ export function AutoHideNav({
     >
       <nav
         aria-label={label}
-        className="sticky top-0 z-10 border-b border-line bg-surface"
+        className="sticky top-0 z-10"
         onFocus={() => setFocused(true)}
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
         }}
         style={{
+          background: controlWell,
           transform: collapsed ? "translateY(-100%)" : "none",
           transition: reduced || focused ? "none" : `transform ${collapsed ? hideMs : showMs}ms ease-out`,
         }}

@@ -1,7 +1,7 @@
 {
   "formatVersion": 2,
   "slug": "raised-tab-bar",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "runtime": "react",
   "entry": "Demo.tsx",
   "source": "src/components/effects/RaisedTabBar.tsx",

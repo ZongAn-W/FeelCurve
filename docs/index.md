@@ -6,7 +6,7 @@
 
 ## 选动效与查评级
 
-- **控件底色与边框**　[配色、验收与可复用提示词](design/control-surfaces.md) · [20 项改前改后对照](design/control-surfaces.md#已完成的-20-项) · [完整检查清单](design/control-audit.html)。下载 HTML 后可离线查看深浅色截图、筛选优先级和搜索动效。
+- **控件底色与边框**　[配色与公共样式](design/control-surfaces.md#可复用色值) · [前期 20 项](design/control-surfaces.md#前期完成的-20-项) · [本轮 77 项检查记录](design/control-surfaces.md#本轮检查记录) · [优化提示词](design/control-surfaces.md#可复用的优化提示词) · [验收与交付](design/control-surfaces.md#验收与交付)。两轮共优化 93 项。下载[离线清单](design/control-audit.html)可单独查看本轮调整的 73 项或保留边界的 4 项。
 
 - **试玩四批改版**　[32 项试玩入口与关键帧](design/motion-quality.md#四批动效试玩) · [复查步骤](operations/verification.md#四批动效回归)。可以按操作、画面或数据场景选例子，点开卡片后在详情页比较默认档与两侧预设。
 

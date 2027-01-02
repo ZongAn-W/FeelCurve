@@ -300,8 +300,8 @@
   "templates": {},
   "instructions": {
     "geometry": {
-      "zh": "从 148×48px 展开到 width × 142px。按消息索引展示下一条，未读数为消息总数减去已读数。",
-      "en": "Expand from 148×48px to width × 142px. Advance the message index and subtract it from the total for the unread count."
+      "zh": "从 160×48px 展开到 width × 142px。按消息索引展示下一条，未读数为消息总数减去已读数。加宽胶囊，计数用等宽数字，消息上下留白。用底色分层，去掉常驻外框，保留键盘焦点。",
+      "en": "Expand from 160×48px to width × 142px. Advance the message index and subtract it from the total for the unread count. Widen the pill, use tabular counts, and space the message away from the actions. Separate surfaces with fills, omit permanent outlines, and keep keyboard focus visible."
     },
     "behavior": [
       {

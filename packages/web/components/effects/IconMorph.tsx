@@ -1,4 +1,5 @@
 "use client";
+import { controlSurface } from "./control-surfaces";
 import { useState } from "react";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { keycap, accent, spring } from "./interaction-tools";
@@ -17,7 +18,18 @@ export function IconMorph({
   const [open, setOpen] = useState(false);
   const toggle = { "aria-label": label, "aria-pressed": open, onClick: () => setOpen((v) => !v) };
   return (
-    <button type="button" {...toggle} style={{ ...keycap, width: 68, height: 68 }}>
+    <button
+      type="button"
+      {...toggle}
+      style={{
+        ...keycap,
+        ...controlSurface,
+        width: 76,
+        height: 76,
+        borderRadius: 22,
+        color: "light-dark(#09090b,#f5f5f3)",
+      }}
+    >
       {[-1, 0, 1].map((i) => (
         <span
           key={i}

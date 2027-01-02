@@ -95,7 +95,7 @@ export function RippleDistortion({ zh, ripples, amplitude, decay }: Props) {
       height={H}
       role="img"
       aria-label={zh ? "紫色渐变封面，点按会向外荡开水波" : "Purple gradient artwork that ripples outward on tap"}
-      className="block h-[200px] w-full cursor-crosshair bg-[linear-gradient(#311858,#fb91ac,#4b207e)] rounded-2xl border border-line"
+      className="block h-[200px] w-full cursor-crosshair bg-[linear-gradient(#311858,#fb91ac,#4b207e)] rounded-2xl"
       onPointerDown={(event) => {
         if (reduced) return;
         const rect = event.currentTarget.getBoundingClientRect();

@@ -46,10 +46,11 @@ function specLines(p: StaggerValues, lang: Locale): string[] {
   const capDelay = n(p.cap * p.stagger);
   if (lang === "en") {
     return [
+      "- Space out the rows and differentiate titles and timestamps by weight and tone. Separate surfaces with fills, omit permanent outlines, and keep keyboard focus visible.",
       `- Per-row animation: opacity 0 → 1 and transform \`translateY(${n(p.rise)}px)\` → \`translateY(0)\`, duration ${n(p.duration)}ms, easing \`${S.easing}\`, \`animation-fill-mode: both\` so the first frame is already the start state.`,
       `- Row delay: ${n(p.stagger)}ms × min(index, ${n(p.cap)}). Index is 0-based, so the first row starts at 0ms and every row from index ${n(p.cap)} on waits the same ${capDelay}ms.`,
       "- Animate only `transform` and `opacity`; rows must not animate width, height, margin, top or left.",
-      `- List geometry: vertical list with ${S.list.gap}px gap; each row is a bordered card with ${S.list.radius}px radius, ${S.list.paddingY}px / ${S.list.paddingX}px padding, a ${S.list.dot}px lime dot, a ${S.list.titleSize}px title and an optional ${S.list.metaSize}px monospace meta label on the right.`,
+      `- List geometry: vertical list with ${S.list.gap}px gap; each row is a borderless card with ${S.list.radius}px radius, ${S.list.paddingY}px / ${S.list.paddingX}px padding, a ${S.list.dot}px lime dot, a ${S.list.titleSize}px title and an optional ${S.list.metaSize}px monospace meta label on the right.`,
       p.animateAdded
         ? `- Added rows: compare stable \`item.id\` values across updates inside the component. On first mount delay every row by \`min(index, ${n(p.cap)}) × ${n(p.stagger)}ms\`; afterwards give only ids that were not present before an order from 0 in the order they appear in the new items array, and delay them by \`min(addedOrder, ${n(p.cap)}) × ${n(p.stagger)}ms\`. Existing rows get no animation class and no inline delay, so reordering, copy edits and parent re-renders never replay them. Clear each row on its own \`animationend\` or \`animationcancel\`, drop removed ids from tracking, and let \`animateAdded={false}\` render additions in their final state.`
         : "- Added rows: leave `animateAdded` off, so only the initial mount animates; rows added later render in their final state with no animation class or inline delay.",
@@ -58,10 +59,11 @@ function specLines(p: StaggerValues, lang: Locale): string[] {
     ];
   }
   return [
+    "- 列表用行距分组，标题和时间用字重与亮度区分。用底色分层，去掉常驻外框，保留键盘焦点。",
     `- 每行动画：opacity 0 → 1，transform \`translateY(${n(p.rise)}px)\` → \`translateY(0)\`，时长 ${n(p.duration)}ms，缓动 \`${S.easing}\`，\`animation-fill-mode: both\`（第一帧就已经是初始态）。`,
     `- 每行延迟：${n(p.stagger)}ms × min(index, ${n(p.cap)})。index 从 0 开始，所以第一行延迟 0ms，从第 ${n(p.cap)} 项起都以 ${capDelay}ms 封顶。`,
     "- 只允许动画 `transform` 与 `opacity`；行不允许动画 width、height、margin、top、left。",
-    `- 列表几何：纵向列表，行间距 ${S.list.gap}px；每行是带边框的卡片，圆角 ${S.list.radius}px，上下内边距 ${S.list.paddingY}px、左右 ${S.list.paddingX}px，左侧 ${S.list.dot}px 的 lime 圆点，标题字号 ${S.list.titleSize}px，右侧可选 ${S.list.metaSize}px 等宽小标签。`,
+    `- 列表几何：纵向列表，行间距 ${S.list.gap}px；每行是无边框卡片，圆角 ${S.list.radius}px，上下内边距 ${S.list.paddingY}px、左右 ${S.list.paddingX}px，左侧 ${S.list.dot}px 的 lime 圆点，标题字号 ${S.list.titleSize}px，右侧可选 ${S.list.metaSize}px 等宽小标签。`,
     p.animateAdded
       ? `- 新增行：组件内用稳定 \`item.id\` 比对前后集合。初次挂载每行延迟为 \`min(index, ${n(p.cap)}) × ${n(p.stagger)}ms\`；之后只给此前不存在的 id 按它们在新 items 数组里的先后顺序从 0 编号，延迟为 \`min(addedOrder, ${n(p.cap)}) × ${n(p.stagger)}ms\`。旧行不加动画 class、不写内联延迟，重排、改文案与父组件重渲染都不会重播它们。每行在自己的 \`animationend\` 或 \`animationcancel\` 时清理自己，删除的 id 同步移出记录；\`animateAdded={false}\` 时新增行直接显示最终态。`
       : "- 新增行：关闭 `animateAdded`，只有初次挂载会入场；之后加入的行直接显示最终态，不加动画 class 或内联延迟。",

@@ -47,6 +47,7 @@ function specLines(p: NavValues, lang: Locale, universal = false): string[] {
 
   if (lang === "en") {
     return [
+      "- Set the sliding indicator on a recessed track and separate the content with space. Separate surfaces with fills, omit permanent outlines, and keep keyboard focus visible.",
       `- One bar only: a single absolutely positioned element inside the nav container, never one element per tab.`,
       p.elastic
         ? `- Geometry: the target is the active tab's \`offsetLeft\` and \`offsetWidth\` (same offsetParent as the bar). Each new move starts from the bar's current visual rect: \`getBoundingClientRect()\` minus the nav's content-box origin, so changing selection mid-move continues from the painted position.`
@@ -68,7 +69,7 @@ function specLines(p: NavValues, lang: Locale, universal = false): string[] {
           ]
         : []),
       `- Bar: height ${n(p.thickness)}px, width = the active tab's measured width, background ${B.indicator.color}, border-radius ${n(p.thickness)}px, top edge exactly at the tab's bottom edge (top = tab offsetTop + offsetHeight), pointer-events none.`,
-      `- Nav: background ${B.nav.background}, 1px ${B.nav.borderColor} border, radius ${B.nav.radius}px, padding ${B.nav.paddingY}px ${B.nav.paddingX}px, gap ${B.nav.gap}px, flex-wrap wrap. Tabs: height ${B.nav.itemHeight}px, padding 0 ${B.nav.itemPaddingX}px, radius ${B.nav.itemRadius}px, font-size ${B.nav.fontSize}px, font-weight ${B.nav.fontWeight}, idle ${B.nav.idleColor}, active ${B.nav.activeColor} on ${B.nav.activeBackground}.`,
+      `- Nav: background light-dark(#eceef2, #414249), radius ${B.nav.radius}px, padding ${B.nav.paddingY}px ${B.nav.paddingX}px, gap ${B.nav.gap}px, flex-wrap wrap. Tabs: height ${B.nav.itemHeight}px, padding 0 ${B.nav.itemPaddingX}px, radius ${B.nav.itemRadius}px, font-size ${B.nav.fontSize}px, font-weight ${B.nav.fontWeight}, idle ${B.nav.idleColor}, active ${B.nav.activeColor} on ${B.nav.activeBackground}.`,
       glowEn,
       p.elastic
         ? "- The vertical position may jump (wrapped rows, resize). During motion write the bar transform as `translateX(left) scaleX(width / baseWidth)` with transform-origin left center and fixed baseWidth; height and top never animate."
@@ -77,6 +78,7 @@ function specLines(p: NavValues, lang: Locale, universal = false): string[] {
   }
 
   return [
+    "- 浅槽承托滑动指示条，内容区用留白分隔。用底色分层，去掉常驻外框，保留键盘焦点。",
     "- 只有一条指示条：放在导航容器里的唯一一个绝对定位元素，不要给每个标签各画一条。",
     p.elastic
       ? "- 几何：目标位置仍读取激活标签的 `offsetLeft` 与 `offsetWidth`（和指示条同一个 offsetParent）。每次新移动从指示条当前视觉矩形出发：`getBoundingClientRect()` 减去导航内容盒原点，因此动画中途换标签会从屏幕上当前所在处继续。"
@@ -96,7 +98,7 @@ function specLines(p: NavValues, lang: Locale, universal = false): string[] {
       ? ["- 字体：立即重测，在 `document.fonts.ready` 完成与 `loadingdone` 时再测量；字体落定后直接对齐标签。"]
       : []),
     `- 指示条：高 ${n(p.thickness)}px，宽度 = 激活标签的实测宽度，颜色 ${B.indicator.color}，圆角 ${n(p.thickness)}px，上边缘正好贴住标签底边（top = 标签 offsetTop + offsetHeight），pointer-events: none。`,
-    `- 导航视觉：背景 ${B.nav.background}，1px ${B.nav.borderColor} 边框，圆角 ${B.nav.radius}px，内边距 ${B.nav.paddingY}px ${B.nav.paddingX}px，间距 ${B.nav.gap}px，flex-wrap: wrap。标签：高 ${B.nav.itemHeight}px，左右内边距 ${B.nav.itemPaddingX}px，圆角 ${B.nav.itemRadius}px，字号 ${B.nav.fontSize}px，字重 ${B.nav.fontWeight}，未激活 ${B.nav.idleColor}，激活 ${B.nav.activeColor} + 背景 ${B.nav.activeBackground}。`,
+    `- 导航视觉：背景 light-dark(#eceef2, #414249)，圆角 ${B.nav.radius}px，内边距 ${B.nav.paddingY}px ${B.nav.paddingX}px，间距 ${B.nav.gap}px，flex-wrap: wrap。标签：高 ${B.nav.itemHeight}px，左右内边距 ${B.nav.itemPaddingX}px，圆角 ${B.nav.itemRadius}px，字号 ${B.nav.fontSize}px，字重 ${B.nav.fontWeight}，未激活 ${B.nav.idleColor}，激活 ${B.nav.activeColor} + 背景 ${B.nav.activeBackground}。`,
     glowZh,
     p.elastic
       ? "- 垂直位置可以瞬间跳变（换行、缩放）。运动期间用 `translateX(left) scaleX(width / baseWidth)` 写 transform，transform-origin 为左中，baseWidth 固定；height 与 top 不做动画。"
@@ -303,8 +305,8 @@ const inkPrompt = componentPrompt(
   },
   {
     geometry: {
-      zh: `只用一颗直径为 4 × thickness 的青柠色墨滴，中心对准标签底边中点。按 duration 毫秒移动，前 60% 拉长，随后收圆。用圆弧和二次曲线裁出细腰，拉伸量为距离的 ${B.ink.ratio * 100}%，上限为 ${B.ink.limit}px，elastic 开启时上限为 ${B.ink.elasticLimit}px。glow 控制微光。`,
-      en: `Center a single lime dot of diameter 4 × thickness on the bottom edge of the tab. Over duration milliseconds, stretch for 60% of the move and contract for the rest. Clip round ends and a narrow bridge with arcs and quadratic curves. Stretch by ${B.ink.ratio * 100}% of the distance up to ${B.ink.limit}px, or ${B.ink.elasticLimit}px with elastic on. Use glow to toggle the halo.`,
+      zh: `只用一颗直径为 4 × thickness 的青柠色墨滴，中心对准标签底边中点。按 duration 毫秒移动，前 60% 拉长，随后收圆。用圆弧和二次曲线裁出细腰，拉伸量为距离的 ${B.ink.ratio * 100}%，上限为 ${B.ink.limit}px，elastic 开启时上限为 ${B.ink.elasticLimit}px。glow 控制微光。浅槽承托滑动指示条，内容区用留白分隔。用底色分层，去掉常驻外框，保留键盘焦点。`,
+      en: `Center a single lime dot of diameter 4 × thickness on the bottom edge of the tab. Over duration milliseconds, stretch for 60% of the move and contract for the rest. Clip round ends and a narrow bridge with arcs and quadratic curves. Stretch by ${B.ink.ratio * 100}% of the distance up to ${B.ink.limit}px, or ${B.ink.elasticLimit}px with elastic on. Use glow to toggle the halo. Set the sliding indicator on a recessed track and separate the content with space. Separate surfaces with fills, omit permanent outlines, and keep keyboard focus visible.`,
     },
     behavior: [
       {

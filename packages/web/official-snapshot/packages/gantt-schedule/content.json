@@ -102,12 +102,12 @@
         "notes": {
           "zh": [
             "在文件顶部声明 'use client'。导出 GanttSchedule，为参数声明类型。",
-            "用 state 保存交互状态，用 ref 访问控件。五天等宽，三项任务初始为 1–2、2–4、4–5 日。按整天拖动或用方向键平移，保持工期，取消拖动恢复原位。radius 控制圆角，lift 控制抬升，trail 控制上次位置的透明度。",
+            "用 state 保存交互状态，用 ref 访问控件。五天等宽，三项任务初始为 1–2、2–4、4–5 日。按整天拖动或用方向键平移，保持工期，取消拖动恢复原位。radius 控制圆角，lift 控制抬升，trail 控制上次位置的透明度。加大日期操作键，保留网格和拖动位置。用底色分层，去掉常驻外框，保留键盘焦点。",
             "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
           ],
           "en": [
             "Start with 'use client' and export GanttSchedule with typed props.",
-            "Use state for interaction and refs for controls. Start tasks on days 1–2, 2–4, and 4–5 of five equal columns. Drag or use arrows to shift by whole days. Preserve length and roll back canceled drags. Set rounding with radius, lift the selection by lift, and use trail for the old slot’s opacity.",
+            "Use state for interaction and refs for controls. Start tasks on days 1–2, 2–4, and 4–5 of five equal columns. Drag or use arrows to shift by whole days. Preserve length and roll back canceled drags. Set rounding with radius, lift the selection by lift, and use trail for the old slot’s opacity. Enlarge date controls and keep the grid and drag position visible. Separate surfaces with fills, omit permanent outlines, and keep keyboard focus visible.",
             "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
           ]
         }
@@ -129,12 +129,12 @@
         "notes": {
           "zh": [
             "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
-            "用 ref 保存状态，从 computed 派生显示值。五天等宽，三项任务初始为 1–2、2–4、4–5 日。按整天拖动或用方向键平移，保持工期，取消拖动恢复原位。radius 控制圆角，lift 控制抬升，trail 控制上次位置的透明度。",
+            "用 ref 保存状态，从 computed 派生显示值。五天等宽，三项任务初始为 1–2、2–4、4–5 日。按整天拖动或用方向键平移，保持工期，取消拖动恢复原位。radius 控制圆角，lift 控制抬升，trail 控制上次位置的透明度。加大日期操作键，保留网格和拖动位置。用底色分层，去掉常驻外框，保留键盘焦点。",
             "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
           ],
           "en": [
             "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
-            "Store state in refs and derive display values with computed. Start tasks on days 1–2, 2–4, and 4–5 of five equal columns. Drag or use arrows to shift by whole days. Preserve length and roll back canceled drags. Set rounding with radius, lift the selection by lift, and use trail for the old slot’s opacity.",
+            "Store state in refs and derive display values with computed. Start tasks on days 1–2, 2–4, and 4–5 of five equal columns. Drag or use arrows to shift by whole days. Preserve length and roll back canceled drags. Set rounding with radius, lift the selection by lift, and use trail for the old slot’s opacity. Enlarge date controls and keep the grid and drag position visible. Separate surfaces with fills, omit permanent outlines, and keep keyboard focus visible.",
             "Read elements after onMounted and use template refs scoped to the component instance."
           ]
         }
@@ -157,12 +157,12 @@
         "notes": {
           "zh": [
             "导出 ganttSchedule(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
-            "在实例闭包中保存状态，更新时保留焦点节点。五天等宽，三项任务初始为 1–2、2–4、4–5 日。按整天拖动或用方向键平移，保持工期，取消拖动恢复原位。radius 控制圆角，lift 控制抬升，trail 控制上次位置的透明度。",
+            "在实例闭包中保存状态，更新时保留焦点节点。五天等宽，三项任务初始为 1–2、2–4、4–5 日。按整天拖动或用方向键平移，保持工期，取消拖动恢复原位。radius 控制圆角，lift 控制抬升，trail 控制上次位置的透明度。加大日期操作键，保留网格和拖动位置。用底色分层，去掉常驻外框，保留键盘焦点。",
             "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
           ],
           "en": [
             "Export ganttSchedule(element, options). Return an object with destroy() to unbind events and restore the element.",
-            "Keep state in the instance closure and preserve focused nodes on updates. Start tasks on days 1–2, 2–4, and 4–5 of five equal columns. Drag or use arrows to shift by whole days. Preserve length and roll back canceled drags. Set rounding with radius, lift the selection by lift, and use trail for the old slot’s opacity.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Start tasks on days 1–2, 2–4, and 4–5 of five equal columns. Drag or use arrows to shift by whole days. Preserve length and roll back canceled drags. Set rounding with radius, lift the selection by lift, and use trail for the old slot’s opacity. Enlarge date controls and keep the grid and drag position visible. Separate surfaces with fills, omit permanent outlines, and keep keyboard focus visible.",
             "Scope selectors and styles to the given element so instances stay independent."
           ]
         }
@@ -186,12 +186,12 @@
         "notes": {
           "zh": [
             "声明 'use client'，导出 GanttSchedule。用 gsap.context() 限定作用域，卸载时调用 revert()。",
-            "新输入打断旧动画时用 overwrite 替换过渡。五天等宽，三项任务初始为 1–2、2–4、4–5 日。按整天拖动或用方向键平移，保持工期，取消拖动恢复原位。radius 控制圆角，lift 控制抬升，trail 控制上次位置的透明度。",
+            "新输入打断旧动画时用 overwrite 替换过渡。五天等宽，三项任务初始为 1–2、2–4、4–5 日。按整天拖动或用方向键平移，保持工期，取消拖动恢复原位。radius 控制圆角，lift 控制抬升，trail 控制上次位置的透明度。加大日期操作键，保留网格和拖动位置。用底色分层，去掉常驻外框，保留键盘焦点。",
             "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
           ],
           "en": [
             "Start with 'use client' and export GanttSchedule. Scope animations with gsap.context() and call revert() on unmount.",
-            "Use overwrite when new input interrupts a tween. Start tasks on days 1–2, 2–4, and 4–5 of five equal columns. Drag or use arrows to shift by whole days. Preserve length and roll back canceled drags. Set rounding with radius, lift the selection by lift, and use trail for the old slot’s opacity.",
+            "Use overwrite when new input interrupts a tween. Start tasks on days 1–2, 2–4, and 4–5 of five equal columns. Drag or use arrows to shift by whole days. Preserve length and roll back canceled drags. Set rounding with radius, lift the selection by lift, and use trail for the old slot’s opacity. Enlarge date controls and keep the grid and drag position visible. Separate surfaces with fills, omit permanent outlines, and keep keyboard focus visible.",
             "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
           ]
         }
@@ -330,8 +330,8 @@
   "templates": {},
   "instructions": {
     "geometry": {
-      "zh": "五天等宽，三项任务初始为 1–2、2–4、4–5 日。按整天拖动或用方向键平移，保持工期，取消拖动恢复原位。radius 控制圆角，lift 控制抬升，trail 控制上次位置的透明度。",
-      "en": "Start tasks on days 1–2, 2–4, and 4–5 of five equal columns. Drag or use arrows to shift by whole days. Preserve length and roll back canceled drags. Set rounding with radius, lift the selection by lift, and use trail for the old slot’s opacity."
+      "zh": "五天等宽，三项任务初始为 1–2、2–4、4–5 日。按整天拖动或用方向键平移，保持工期，取消拖动恢复原位。radius 控制圆角，lift 控制抬升，trail 控制上次位置的透明度。加大日期操作键，保留网格和拖动位置。用底色分层，去掉常驻外框，保留键盘焦点。",
+      "en": "Start tasks on days 1–2, 2–4, and 4–5 of five equal columns. Drag or use arrows to shift by whole days. Preserve length and roll back canceled drags. Set rounding with radius, lift the selection by lift, and use trail for the old slot’s opacity. Enlarge date controls and keep the grid and drag position visible. Separate surfaces with fills, omit permanent outlines, and keep keyboard focus visible."
     },
     "behavior": [
       {

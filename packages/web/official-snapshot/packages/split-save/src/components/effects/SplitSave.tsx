@@ -2,7 +2,8 @@
 import { useState, useRef } from "react";
 import { useReducedMotion } from "../../lib/use-reduced-motion";
 import { row, accent } from "./interaction-tools";
-import { Key, Reveal, stack } from "./control-parts";
+import { SurfaceKey as Key } from "./surface-parts";
+import { Reveal, stack } from "./control-parts";
 
 export function SplitSave({
   zh,
@@ -39,7 +40,9 @@ export function SplitSave({
           style={{
             background: accent,
             color: "white",
-            width: 108,
+            width: 118,
+            minHeight: 46,
+            fontSize: 15,
             borderRadius: "14px 3px 3px 14px",
           }}
           onClick={() => save(false)}
@@ -48,7 +51,13 @@ export function SplitSave({
         </Key>
         <Key
           ref={arrow}
-          style={{ background: accent, color: "white", borderRadius: "3px 14px 14px 3px" }}
+          style={{
+            minHeight: 46,
+            minWidth: 48,
+            background: accent,
+            color: "white",
+            borderRadius: "3px 14px 14px 3px",
+          }}
           aria-label={zh ? "其他操作" : "More actions"}
           aria-expanded={open}
           onClick={() => show(!open)}
@@ -58,7 +67,12 @@ export function SplitSave({
       </div>
       {open && (
         <Reveal ms={ms} distance={-travel}>
-          <Key onClick={() => save(true)}>{zh ? "另存副本" : "Save a copy"}</Key>
+          <Key
+            style={{ background: "light-dark(#fff,#2b2c32)", minWidth: 166 }}
+            onClick={() => save(true)}
+          >
+            {zh ? "另存副本" : "Save a copy"}
+          </Key>
         </Reveal>
       )}
       <Reveal ms={ms} key={count} distance={travel}>

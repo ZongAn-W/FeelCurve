@@ -1,7 +1,8 @@
 "use client";
+import { plainSurface as surface } from "./control-surfaces";
 import { useState } from "react";
 import { useReducedMotion } from "../../lib/use-reduced-motion";
-import { surface, Action, Stroke, spreadRow, ease, tone } from "./motion-controls";
+import { Action, Stroke, spreadRow, ease, tone } from "./motion-controls";
 
 export function StorageQuota({
   zh,
@@ -66,10 +67,7 @@ export function StorageQuota({
               className="block size-full rounded-lg"
               style={{
                 backgroundColor: colors[i],
-                backgroundImage:
-                  "repeating-linear-gradient(90deg,transparent 0 5px,#ffffff42 5px 6px),linear-gradient(#fff2,transparent)",
-                boxShadow:
-                  n === i ? "0 6px 11px #080f222a,inset 0 1px 1px #fff6" : "inset 0 1px 2px #fff4",
+                boxShadow: n === i ? "0 3px 8px #080f221c" : "none",
               }}
             />
           </span>
@@ -83,7 +81,7 @@ export function StorageQuota({
             aria-pressed={n === i}
             onClick={() => select(i)}
             className="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg text-xs font-semibold focus-visible:outline-2"
-            style={{ background: n === i ? "var(--color-surface-3)" : "transparent" }}
+            style={{ background: n === i ? "light-dark(#eceef2,#414249)" : "transparent" }}
           >
             <span className="size-2 rounded-full" style={{ background: colors[i] }} />
             {label}

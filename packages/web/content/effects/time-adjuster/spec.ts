@@ -22,8 +22,8 @@ export const { spec: timeAdjusterSpec, instructions } = interactiveSpec({
     slider("duration", "动画时长", "Duration", "ms", 100, 1200, 20, defaults.duration),
   ],
   geometry: {
-    zh: "小时按 24 循环，分钟每次增减 5，跨过 55 时不进位。上下拖动每 20px 预览一档，松手确认。点箭头时两组数字沿相反方向滚动，行程为 travel 像素。",
-    en: "Wrap hours at 24 and minutes in five-minute steps without carrying. Preview one step per 20px of vertical drag and commit on release. Reverse the digit roll for decrement, with travel in pixels.",
+    zh: "小时按 24 循环，分钟每次增减 5，跨过 55 时不进位。上下拖动每 20px 预览一档，松手确认。点箭头时两组数字沿相反方向滚动，行程为 travel 像素。减弱外部阴影，保留翻页中缝、转轴和冒号。用底色分层，去掉常驻外框，保留键盘焦点。",
+    en: "Wrap hours at 24 and minutes in five-minute steps without carrying. Preview one step per 20px of vertical drag and commit on release. Reverse the digit roll for decrement, with travel in pixels. Soften the outer shadow and retain the split flaps, pivots, and colon. Separate surfaces with fills, omit permanent outlines, and keep keyboard focus visible.",
   },
   boundary: {
     zh: "分钟从 55 加到 00 时小时不变。",

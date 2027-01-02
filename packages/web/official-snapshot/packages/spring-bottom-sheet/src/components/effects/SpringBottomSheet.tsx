@@ -1,5 +1,6 @@
 "use client";
 
+import { controlSurface } from "./control-surfaces";
 import {
   useEffect,
   useId,
@@ -339,7 +340,7 @@ export function SpringBottomSheet({
       ref={rootRef}
       data-stop={safeStop}
       data-dragging={dragging ? "true" : "false"}
-      className="relative w-full select-none overflow-hidden rounded-[22px] border border-line"
+      className="relative w-full select-none overflow-hidden rounded-[22px]"
       style={{ height, background: "#b8dbe1" }}
       onPointerLeave={() => {
         if (dragRef.current) cancelDrag();
@@ -384,11 +385,8 @@ export function SpringBottomSheet({
           height: panelHeight,
           borderTopLeftRadius: compact ? 22 : 26,
           borderTopRightRadius: compact ? 22 : 26,
-          background:
-            "linear-gradient(180deg, color-mix(in srgb, var(--color-surface) 94%, #ffffff 6%) 0%, var(--color-surface) 34%, var(--color-surface) 100%)",
-          borderTop: "1px solid color-mix(in srgb, var(--color-line) 88%, #ffffff 12%)",
-          boxShadow:
-            "0 -18px 38px -22px rgba(15,23,42,0.55), inset 0 1px 0 rgba(255,255,255,0.08)",
+          background: controlSurface.backgroundColor,
+          boxShadow: "0 -6px 20px #0f172a1a",
         }}
       >
         <div
@@ -485,8 +483,8 @@ export function SpringBottomSheet({
                     onClick={() => togglePreference(item.id)}
                     className={`inline-flex h-8 items-center gap-1 rounded-md ${focusRing}`}
                     style={{ fontSize: 11, fontWeight: 500 }}>
-                    <span aria-hidden className="grid size-3.5 place-items-center rounded border border-line"
-                      style={{ background: selected ? "#147061" : "var(--color-surface-2)", color: "white", transition }}>
+                    <span aria-hidden className="grid size-3.5 place-items-center rounded"
+                      style={{ background: selected ? "#147061" : "light-dark(#d4d8df, #575963)", color: "white", transition }}>
                       {selected && "✓"}
                     </span>
                     {zh ? item.zh : item.en}
@@ -495,7 +493,7 @@ export function SpringBottomSheet({
               })}
             </div>
           )}
-          <div className="mt-auto flex items-center justify-between border-t border-line pt-2 text-xs text-muted"
+          <div className="mt-auto flex items-center justify-between pt-2 text-xs text-muted"
             style={{ opacity: safeStop === count - 1 || dragging ? 1 : 0, transition: reduced ? "none" : "opacity 150ms ease" }}>
             <span>{zh ? "每晚房价" : "Nightly rate"}</span>
             <strong className="text-sm text-ink">{price}</strong>

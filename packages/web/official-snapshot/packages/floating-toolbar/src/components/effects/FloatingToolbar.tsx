@@ -1,4 +1,5 @@
 "use client";
+import { controlSurface, controlWell } from "./control-surfaces";
 import { useState } from "react";
 import { useReducedMotion } from "../../lib/use-reduced-motion";
 import { fill, row, panel, frame, keycap, landscape } from "./interaction-tools";
@@ -19,12 +20,12 @@ export function FloatingToolbar({
   const [turn, setTurn] = useState(0);
   const [flip, setFlip] = useState(false);
   return (
-    <div style={frame}>
+    <div style={{ ...frame, border: 0, boxShadow: "none" }}>
       <button
         type="button"
         {...toggle}
         aria-expanded={open}
-        style={{ ...fill, overflow: "hidden" }}
+        style={{ ...fill, outlineOffset: -4, overflow: "hidden" }}
       >
         <span
           style={{
@@ -39,11 +40,12 @@ export function FloatingToolbar({
         inert={!open}
         style={{
           ...panel,
+          ...controlSurface,
           ...row,
           gap,
           position: "absolute",
           bottom: 10,
-          padding: 4,
+          padding: 6,
           opacity: +open,
           transform: "translateY(" + (open ? 0 : 20) + "px)",
           transition: "opacity " + ms + "ms,transform " + ms + "ms",
@@ -51,7 +53,7 @@ export function FloatingToolbar({
       >
         <button
           type="button"
-          style={keycap}
+          style={{ ...keycap, border: 0, boxShadow: "none", background: controlWell, fontSize: 20 }}
           aria-label={zh ? "旋转" : "Rotate"}
           onClick={() => setTurn((t) => t + 1)}
         >
@@ -59,7 +61,7 @@ export function FloatingToolbar({
         </button>
         <button
           type="button"
-          style={keycap}
+          style={{ ...keycap, border: 0, boxShadow: "none", background: controlWell, fontSize: 20 }}
           aria-label={zh ? "水平翻转" : "Flip horizontally"}
           onClick={() => setFlip(!flip)}
         >

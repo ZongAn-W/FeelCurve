@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useReducedMotion } from "../../lib/use-reduced-motion";
 import { row, spring } from "./interaction-tools";
-import { box } from "./control-parts";
+import { tray as box, teal } from "./surface-parts";
 
 export function DecibelMeter({
   zh,
@@ -42,13 +42,14 @@ export function DecibelMeter({
       <div style={row}>
         <input
           type="range"
+          style={{ accentColor: teal }}
           aria-label={zh ? "增益" : "Gain"}
           min={-60}
           max={6}
           value={value}
           onChange={(e) => set(+e.target.value)}
         />
-        <output style={{ color: value >= 0 ? "#dc4045" : "inherit", width: 76 }}>
+        <output style={{ color: value >= 0 ? "#dc4045" : "inherit", width: 66, fontWeight: 700 }}>
           {value >= 0 ? "● " : ""}
           {value}dB
         </output>

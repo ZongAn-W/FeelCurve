@@ -50,7 +50,7 @@
 
 ## 动效目录
 
-查看[20 项控件的深浅色对照、交互关键帧和设计规范](docs/design/control-surfaces.md)，或下载[离线检查清单](docs/design/control-audit.html)比较全部卡片。
+[控件设计记录](docs/design/control-surfaces.md)收录两轮共 93 项视觉优化。本轮检查 77 项，调整 73 项，保留 4 项舞台边界。下载[离线检查清单](docs/design/control-audit.html)，切换深浅色比较前后画面，展开查看操作关键帧与窄屏截图。
 
 点击名称进入工作台，无需登录就能调参、查看源码或复制中英文提示词。完整版会写明文件范围，并附上 7 项验收清单。
 

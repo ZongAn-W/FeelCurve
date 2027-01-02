@@ -1,8 +1,9 @@
 "use client";
+import { plainSurface as surface } from "./control-surfaces";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { useState } from "react";
 import { landscape } from "./interaction-tools";
-import { surface, Action, ease, blue, Stroke, spreadRow } from "./motion-controls";
+import { Action, ease, blue, Stroke, spreadRow } from "./motion-controls";
 export function EmptyLibrary({
   zh,
   travel,
@@ -59,7 +60,7 @@ export function EmptyLibrary({
                 padding: 4,
                 borderRadius: 8,
                 background: "#fdfdff",
-                boxShadow: "0 3px 10px #09193438",
+                boxShadow: "0 3px 8px #09193424",
                 transformOrigin: "50% 90%",
                 transform: full
                   ? `translate(${dir * (24 + travel / 2)}px,-${26 + travel * 0.65}px) rotate(${dir * angle}deg)`
@@ -106,7 +107,7 @@ export function EmptyLibrary({
         <output style={{ fontWeight: 600 }}>
           {full ? (zh ? "2 份档案" : "2 files") : zh ? "暂无档案" : "No files"}
         </output>
-        <Action style={{ color: blue, background: "#6089f822" }} onClick={() => show((v) => !v)}>
+        <Action style={{ color: blue, background: "light-dark(#eef1ff, #323750)", padding: "9px 14px", fontSize: 13 }} onClick={() => show((v) => !v)}>
           {full ? (zh ? "清空" : "Clear") : zh ? "载入示例" : "Load samples"}
         </Action>
       </div>

@@ -1,7 +1,8 @@
 "use client";
+import { plainSurface as surface, controlWell as inset } from "./control-surfaces";
 import { useReducedMotion } from "../../lib/use-reduced-motion";
 import { useState } from "react";
-import { surface, Action, hint, inset, orange, spreadRow, ease } from "./motion-controls";
+import { Action, hint, orange, spreadRow, ease } from "./motion-controls";
 
 const counts = [10, 5, 3, 1, 1];
 const reviews = [
@@ -28,9 +29,9 @@ export function RatingDistribution({
 
   const [n, set] = useState(-1);
   return (
-    <div style={{ ...surface, paddingBlock: 10 }}>
+    <div style={{ ...surface, paddingBlock: 12 }}>
       <div style={spreadRow}>
-        <strong style={{ fontSize: 20 }}>
+        <strong style={{ fontSize: 22 }}>
           4.1 <span style={{ color: orange, fontSize: 15 }}>★★★★☆</span>
         </strong>
         <output style={hint}>
@@ -66,7 +67,7 @@ export function RatingDistribution({
                 display: "block",
                 height: "100%",
                 borderRadius: 12,
-                background: "linear-gradient(90deg,#e87822,#fabb39)",
+                background: "light-dark(#e58022,#ffb45a)",
                 width: v * 5 + "%",
                 transform: `scaleY(${n === i ? 1 + emphasis / (thickness + 4) : 1})`,
                 transition: `transform ${ms}ms ${ease}`,

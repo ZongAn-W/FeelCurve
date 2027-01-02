@@ -46,6 +46,7 @@ function specLines(p: SkeletonShimmerValues, lang: Locale): string[] {
   const lastDelay = (BLOCKS - 1) * p.stagger;
   if (lang === "en") {
     return [
+      "- Increase block contrast and keep the same surface dimensions after loading. Separate surfaces with fills, omit permanent outlines, and keep keyboard focus visible.",
       p.unifiedSweep
         ? `- Continuous sweep: render one card-wide \`linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, ${n(p.sheen)}) 50%, transparent 100%)\` inside an absolutely positioned layer, and move that layer with \`transform: translateX(-100%) → translateX(100%)\` over ${n(p.duration)}ms, \`${C.sweep.timingFunction}\`, \`${C.sweep.iteration}\`; never animate background-position in this mode.`
         : `- Sweep band: each block's \`::after\` fills it (\`inset: 0\`) and paints \`linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, ${n(p.sheen)}) 50%, transparent 100%)\` with \`background-size: ${C.sweep.backgroundSize}\` and \`background-repeat: no-repeat\`. Animate \`background-position\` from \`${C.sweep.from}\` to \`${C.sweep.to}\` over ${n(p.duration)}ms, \`${C.sweep.timingFunction}\`, \`${C.sweep.iteration}\`, \`animation-fill-mode: both\`.`,
@@ -53,12 +54,13 @@ function specLines(p: SkeletonShimmerValues, lang: Locale): string[] {
         ? `- Shared mask: mask the moving layer with ${BLOCKS} rounded rects measured from the actual skeleton blocks in the card's own coordinate space, update them with ResizeObserver, and accept the stagger value ${n(p.stagger)}ms only for the default mode; it has no effect here and all blocks are lit by the same sweep.`
         : `- Stagger: block index i (0-based) gets \`animation-delay: i × ${n(p.stagger)}ms\`, so the ${BLOCKS} blocks start at 0 → ${n(lastDelay)}ms and each repeats every ${n(p.duration)}ms. Do not randomise the delays.`,
       `- Two tone alpha sets, switched by the tone prop: dark = block \`${C.tone.dark.block}\` with sheen \`rgba(255, 255, 255, ${n(p.sheen)})\`; light = block \`${C.tone.light.block}\` with sheen \`rgba(255, 255, 255, ${n(p.sheen * C.tone.light.sheenScale)})\` — the light surface needs that stronger highlight.`,
-      `- Radius: ${n(p.radius)}px on every block, ${n(p.radius + 4)}px on the media block; the avatar is a ${C.structure.footer.avatar}px circle. Card: ${C.structure.cardRadius}px radius, ${C.structure.padding}px padding, 1px border, ${C.structure.gap}px gap between rows.`,
+      `- Radius: ${n(p.radius)}px on every block, ${n(p.radius + 4)}px on the media block; the avatar is a ${C.structure.footer.avatar}px circle. Card: ${C.structure.cardRadius}px radius, ${C.structure.padding}px padding, ${C.structure.gap}px gap between rows.`,
       `- Structure: ${BLOCKS} blocks exactly matching the real content boxes — media ${C.structure.media.height}px tall full width; title ${C.structure.title.height}px tall at ${C.structure.title.width} width; ${C.structure.body.widths.length} body lines ${C.structure.body.lineHeight}px tall with ${C.structure.body.gap}px gaps at widths ${BODY_WIDTHS}; footer ${C.structure.footer.height}px tall = ${C.structure.footer.avatar}px avatar + two lines ${FOOTER_HEIGHTS}, footer line gap ${C.structure.footer.lineGap}px.`,
       `- The real content must use the same heights (title line-height ${C.structure.title.height}px, body line-height ${C.structure.body.lineHeight}px, avatar ${C.structure.footer.avatar}px), so replacing the skeleton with real content moves zero pixels.`,
     ];
   }
   return [
+    "- 骨架块提高明度差，加载完成后沿用同尺寸底板。用底色分层，去掉常驻外框，保留键盘焦点。",
     p.unifiedSweep
       ? `- 整卡扫光：在绝对定位层里放一道整卡宽的 \`linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, ${n(p.sheen)}) 50%, transparent 100%)\`，用 \`transform: translateX(-100%) → translateX(100%)\` 在 ${n(p.duration)}ms 内移动，\`${C.sweep.timingFunction}\`、\`${C.sweep.iteration}\`；此模式不要动画 background-position。`
       : `- 高光带：每块的伪元素 \`::after\` 铺满它（\`inset: 0\`），画 \`linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, ${n(p.sheen)}) 50%, transparent 100%)\`，\`background-size: ${C.sweep.backgroundSize}\`，\`background-repeat: no-repeat\`；把 \`background-position\` 从 \`${C.sweep.from}\` 扫到 \`${C.sweep.to}\`，时长 ${n(p.duration)}ms、\`${C.sweep.timingFunction}\`、\`${C.sweep.iteration}\`、\`animation-fill-mode: both\`。`,
@@ -66,7 +68,7 @@ function specLines(p: SkeletonShimmerValues, lang: Locale): string[] {
       ? `- 共用遮罩：从实际骨架块在卡片坐标内的布局测量出 ${BLOCKS} 个圆角矩形作为移动层的遮罩，用 ResizeObserver 更新；stagger ${n(p.stagger)}ms 只在默认模式生效，此模式下所有块由同一道高光照亮，不存在逐块延迟。`
       : `- 逐块延迟：第 i 块（从 0 起）\`animation-delay: i × ${n(p.stagger)}ms\`，${BLOCKS} 块依次在 0 → ${n(lastDelay)}ms 起扫，每块再来一轮 ${n(p.duration)}ms 的循环。不要随机延迟。`,
     `- 明暗两套 alpha，用 tone prop 切换：dark 块底 \`${C.tone.dark.block}\`、高光 \`rgba(255, 255, 255, ${n(p.sheen)})\`；light 块底 \`${C.tone.light.block}\`、高光 \`rgba(255, 255, 255, ${n(p.sheen * C.tone.light.sheenScale)})\`——浅色底需要更强的白光才看得见。`,
-    `- 圆角：每块 ${n(p.radius)}px，媒体块 ${n(p.radius + 4)}px；头像为 ${C.structure.footer.avatar}px 圆形。卡片圆角 ${C.structure.cardRadius}px、内边距 ${C.structure.padding}px、1px 边框、行间距 ${C.structure.gap}px。`,
+    `- 圆角：每块 ${n(p.radius)}px，媒体块 ${n(p.radius + 4)}px；头像为 ${C.structure.footer.avatar}px 圆形。卡片圆角 ${C.structure.cardRadius}px、内边距 ${C.structure.padding}px、行间距 ${C.structure.gap}px。`,
     `- 结构：${BLOCKS} 块，尺寸与真实内容一一对应——媒体 ${C.structure.media.height}px 高、满宽；标题 ${C.structure.title.height}px 高、宽 ${C.structure.title.width}；正文 ${C.structure.body.widths.length} 行、每行 ${C.structure.body.lineHeight}px 高、行距 ${C.structure.body.gap}px、宽度 ${BODY_WIDTHS}；页脚 ${C.structure.footer.height}px 高 = ${C.structure.footer.avatar}px 头像 + 两行 ${FOOTER_HEIGHTS}、行距 ${C.structure.footer.lineGap}px。`,
     `- 真实内容必须复用同一套高度（标题行高 ${C.structure.title.height}px、正文行高 ${C.structure.body.lineHeight}px、头像 ${C.structure.footer.avatar}px），这样骨架卸载、真实内容接管时不产生任何位移。`,
   ];

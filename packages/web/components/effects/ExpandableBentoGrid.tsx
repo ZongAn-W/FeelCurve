@@ -1,4 +1,5 @@
 "use client";
+import { controlSurface } from "./control-surfaces";
 import { useState } from "react";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { center, panel, landscape } from "./interaction-tools";
@@ -38,14 +39,15 @@ export function ExpandableBentoGrid({
           onClick={() => setActive(i === active ? -1 : i)}
           style={{
             ...panel,
+            ...controlSurface,
             ...center,
-            borderRadius: 12,
+            borderRadius: 16,
             minHeight: 0,
             minWidth: 0,
             overflow: "hidden",
-            background: i === active ? landscape(i) : panel.background,
+            background: i === active ? landscape(i) : controlSurface.backgroundColor,
             color: i === active ? "white" : "inherit",
-            fontSize: i === active ? 36 : 18,
+            fontSize: i === active ? 36 : 22,
           }}
         >
           {icon}

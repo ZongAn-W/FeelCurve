@@ -39,6 +39,7 @@ function readValues(params: Params): DigitRollerValues {
 function specLines(p: DigitRollerValues, lang: Locale): string[] {
   if (lang === "en") {
     return [
+      "- Keep the clipping window for the rolling digits and use a neutral base and status dot. Separate surfaces with fills, omit permanent outlines, and keep keyboard focus visible.",
       `- Total roll time: ${n(p.duration)}ms from the first digit starting to the last digit settling. The final frame must show the exact target value — no reel may stop between two rows.`,
       p.carry
         ? `- Carry timing: only changed places of a non-negative integer roll; order them from the units digit upward, with the stagger capped at 45% of ${n(p.duration)}ms. Unchanged places stay on their integer row. Negative numbers, fractions and preformatted strings keep the default all-digit mode.`
@@ -55,6 +56,7 @@ function specLines(p: DigitRollerValues, lang: Locale): string[] {
     ];
   }
   return [
+    "- 滚轴使用中性底板与状态点，保留数字裁切窗口。用底色分层，去掉常驻外框，保留键盘焦点。",
     `- 滚动总时长：${n(p.duration)}ms，从第一位启动到最后一位停稳；最后一帧必须精确显示目标值，任何一根滚轴都不能停在两行之间。`,
     p.carry
       ? `- 进位节奏：只对非负整数按个位对齐，仅变化位滚动，从个位向高位依次启动，错峰不超过 ${n(p.duration)}ms 的 45%；未变化位停在整数行。负数、非整数或预格式化字符串沿用默认全位模式。`

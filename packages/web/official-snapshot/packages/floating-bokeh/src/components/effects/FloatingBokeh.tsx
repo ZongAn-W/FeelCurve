@@ -14,7 +14,7 @@ export function FloatingBokeh({ zh, blur, period }: { zh: boolean; blur: number;
     onClick: () => setPaused((v) => !v),
   };
   return (
-    <button type="button" {...loop} style={frame}>
+    <button type="button" {...loop} style={{ ...frame, border: 0, boxShadow: "none" }}>
       {Array.from({ length: 8 }, (_, i) => {
         const a = i * 2.4 + phase * Math.PI * 2;
         return (

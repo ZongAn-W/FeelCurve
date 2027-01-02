@@ -22,8 +22,8 @@ export const { spec: decibelMeterSpec, instructions } = interactiveSpec({
     slider("duration", "动画时长", "Duration", "ms", 100, 1200, 20, defaults.duration),
   ],
   geometry: {
-    zh: "将负 60 至正 6 分贝线性映射到表盘角度。",
-    en: "Map minus 60 through plus 6 decibels linearly onto the dial arc.",
+    zh: "将负 60 至正 6 分贝线性映射到表盘角度。仪表用中性底板与青绿滑杆，保留刻度和红色警戒区。用底色分层，去掉常驻外框，保留键盘焦点。",
+    en: "Map minus 60 through plus 6 decibels linearly onto the dial arc. Pair a neutral gauge base with a teal slider and preserve the ticks and red warning zone. Separate surfaces with fills, omit permanent outlines, and keep keyboard focus visible.",
   },
   boundary: {
     zh: "低于 0dB 熄灯，达到 0dB 亮灯。",

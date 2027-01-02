@@ -22,8 +22,8 @@ export const { spec: iconMorphSpec, instructions } = interactiveSpec({
     slider("duration", "动画时长", "Duration", "ms", 100, 1200, 20, defaults.duration),
   ],
   geometry: {
-    zh: "上下两条线移到中心后分别旋转正负 angle 度，隐藏中线。",
-    en: "Center the outer strokes, rotate them in opposite directions by angle, and hide the middle stroke.",
+    zh: "上下两条线移到中心后分别旋转正负 angle 度，隐藏中线。放大实心圆角键，让图标路径保持清晰。用底色分层，去掉常驻外框，保留键盘焦点。",
+    en: "Center the outer strokes, rotate them in opposite directions by angle, and hide the middle stroke. Enlarge the solid rounded button and keep the morphing strokes distinct. Separate surfaces with fills, omit permanent outlines, and keep keyboard focus visible.",
   },
   boundary: {
     zh: "再次点按还原三条平行线，按钮大小保持不变。",

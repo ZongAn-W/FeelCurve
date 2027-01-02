@@ -1,4 +1,5 @@
 "use client";
+import { controlSurface } from "./control-surfaces";
 import { useState } from "react";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { center, panel, spring, clamp, useDrag } from "./interaction-tools";
@@ -21,6 +22,7 @@ export function FloatingDragCard({
     <button
       type="button"
       {...handlers}
+      style={{ ...handlers.style, ...controlSurface }}
       onBlur={() => {
         handlers.onBlur();
         setSide(0);

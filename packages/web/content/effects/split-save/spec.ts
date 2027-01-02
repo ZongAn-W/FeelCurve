@@ -22,8 +22,8 @@ export const { spec: splitSaveSpec, instructions } = interactiveSpec({
     slider("duration", "动画时长", "Duration", "ms", 100, 1200, 20, defaults.duration),
   ],
   geometry: {
-    zh: "主操作和菜单触发器分开，选择后收起并归还焦点。",
-    en: "Separate the primary action from the menu trigger and restore focus after selection.",
+    zh: "主操作和菜单触发器分开，选择后收起并归还焦点。加高两个热区，保留保存键与下拉键之间的间隙。用底色分层，去掉常驻外框，保留键盘焦点。",
+    en: "Separate the primary action from the menu trigger and restore focus after selection. Make both targets taller and preserve the gap between Save and its menu. Separate surfaces with fills, omit permanent outlines, and keep keyboard focus visible.",
   },
   boundary: {
     zh: "按 Escape 关闭菜单，保存次数不变。",

@@ -5,6 +5,8 @@
 import { useRef, useState } from "react";
 import { useReducedMotion } from "../../lib/use-reduced-motion";
 
+import { controlSurface, fieldColors, fieldText } from "./control-surfaces";
+
 type Props = {
   width: number;
   duration: number;
@@ -27,8 +29,14 @@ export function ExpandingSearch({ zh, width, duration, query, onChange, onSearch
   return (
     <div
       role="search"
-      className="flex h-14 max-w-full items-center overflow-hidden rounded-full border border-line bg-surface shadow-lg focus-within:ring-2 focus-within:ring-indigo-500"
-      style={{ width: open ? width : 56, transition: "width " + ms + "ms" }}
+      className="flex h-14 max-w-full items-center overflow-hidden rounded-full has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-indigo-500"
+      style={{
+        ...controlSurface,
+        width: open ? width : 56,
+        backgroundColor: open ? fieldColors.focused : fieldColors.idle,
+        color: open ? fieldText.focused : "inherit",
+        transition: "width " + ms + "ms, background-color " + ms + "ms",
+      }}
       onKeyDown={(e) => {
         if (e.key === "Escape" && !e.nativeEvent.isComposing) close();
       }}
@@ -36,7 +44,8 @@ export function ExpandingSearch({ zh, width, duration, query, onChange, onSearch
       <button
         ref={trigger}
         type="button"
-        className="grid size-[54px] shrink-0 place-items-center rounded-full"
+        style={{ outlineOffset: -5, width: 56, height: 56 }}
+        className="grid shrink-0 place-items-center rounded-full"
         aria-expanded={open}
         aria-label={zh ? "搜索" : "Search"}
         onClick={() => {
@@ -65,7 +74,8 @@ export function ExpandingSearch({ zh, width, duration, query, onChange, onSearch
         aria-hidden={!open}
         aria-label={zh ? "关键词" : "Keywords"}
         placeholder={zh ? "输入关键词" : "Search"}
-        className="min-w-0 flex-1 bg-transparent outline-none"
+        className="min-w-0 flex-1 bg-transparent [&::-webkit-search-cancel-button]:hidden"
+        style={{ fontSize: 16, outline: "2px solid transparent" }}
         value={query}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={(e) => {
@@ -78,6 +88,7 @@ export function ExpandingSearch({ zh, width, duration, query, onChange, onSearch
       {open && (
         <button
           type="button"
+          style={{ marginRight: 8, outlineOffset: -2, background: fieldColors.idle }}
           className="size-10 shrink-0 rounded-full text-lg!"
           aria-label={zh ? "关闭搜索" : "Close search"}
           onClick={close}
