@@ -59,7 +59,13 @@ export const liveSlugs = new Set([
 ]);
 
 // Keep the reserved official namespace separate from the mutable live catalog.
-export const officialSlugs = new Set(liveSlugs);
+// Snapshot-only slugs stay reserved even while their packages are local-only.
+export const officialSlugs = new Set([
+  ...liveSlugs,
+  "native-switch",
+  "prism-orbit",
+  "react-switch",
+]);
 
 // The deployed API uses one process. Preserve legacy slug handling until the initial import.
 export let catalogActive=false;

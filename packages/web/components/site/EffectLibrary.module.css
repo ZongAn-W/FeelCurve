@@ -228,6 +228,12 @@
   transform-origin: center;
 }
 
+/* Native packages fill a definite 4:3 stage; the default .demo wrapper has
+   no height of its own, so a compact host sized at 100% would collapse. */
+.preview:has([data-official-native]) .demo {
+  height: 100%;
+}
+
 /* Give packaged previews the same stage area as built-in components. */
 .preview .demo:has(> iframe) {
   height: calc(100% / var(--preview-scale, 1));

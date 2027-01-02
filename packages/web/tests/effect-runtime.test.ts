@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { previewConfigFrom, previewFitsBudget, previewSlots, PreviewSlots } from "../lib/user-preview";
 import { effectExecution } from "../lib/effect-runtime";
+import { featuredDemoSource } from "../lib/featured-preview";
 import { packageAssetUrl } from "../lib/package-assets";
 import { POST } from "../app/api/revalidate/route";
 
@@ -11,6 +12,14 @@ test("published code source selects the rendering path", () => {
   assert.equal(effectExecution(undefined, "legacy-package-id"), "official");
   assert.equal(effectExecution("user", "package-id"), "sandbox");
   assert.equal(effectExecution("user", null), "none");
+});
+
+test("homepage keeps official previews static and sandboxes only user packages", () => {
+  assert.equal(featuredDemoSource("official", "legacy-package-id", true), "static");
+  assert.equal(featuredDemoSource("official", "legacy-package-id", false), "official");
+  assert.equal(featuredDemoSource(undefined, "legacy-package-id", true), "static");
+  assert.equal(featuredDemoSource("user", "package-id", true), "sandbox");
+  assert.equal(featuredDemoSource("user", null, true), "none");
 });
 
 test("user preview budgets and concurrency limits are configurable", () => {

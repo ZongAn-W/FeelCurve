@@ -22,8 +22,12 @@ const data = publicCatalog(officialModules);
   assert.deepEqual(data.locales, ["zh", "en"]);
   assert.deepEqual(data.groups, effectGroups.filter(g => g.id !== "all"));
   assert.equal(data.count, officialModules.length);
+  assert.equal(data.count, 202);
   const slugs = data.effects.map(e => e.slug);
   assert.deepEqual(slugs, officialModules.map(m => m.spec.slug));
+  assert.ok(slugs.includes("prism-orbit"));
+  assert.ok(!slugs.includes("native-switch"));
+  assert.ok(!slugs.includes("react-switch"));
   assert.equal(new Set(slugs).size, data.count);
   for (const [i, entry] of data.effects.entries()) {
     const { spec } = officialModules[i];

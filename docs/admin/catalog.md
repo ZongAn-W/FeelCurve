@@ -47,7 +47,7 @@
 ## 首次部署
 
 1. 备份 SQLite 数据库。先生成 API 的 Prisma Client 并构建 API。上传包保存在 `CATALOG_DIR`，生产默认 `/opt/feelcurve-data/catalog`，为 API 服务账号设置读写权限。与数据库一起备份及恢复，禁止直接暴露目录。当前使用单 API 进程。
-2. 首次在已有数据库执行以下命令。初始化在同一事务中创建表并写入当前内置数据、历史编号、旧版对照和首页精选。重复运行会拒绝覆盖已有目录。
+2. 首次在已有数据库执行以下命令。初始化在同一事务中创建表并写入当前 202 个公开官方条目（201 个原生动效和星轨宝石）、11 条历史记录、旧版对照和首页精选。`native-switch`、`react-switch` 两个本地验收示例不写入种子。重复运行会拒绝覆盖已有目录。
 
 ```powershell
 npm run prisma:generate --workspace @feelcurve/api
@@ -63,6 +63,25 @@ node scripts/init-catalog.cjs --seed=/opt/feelcurve-data/catalog.json --db=/opt/
 
 3. 重启 API，确认 `GET /api/effects/catalog` 返回 `initialized: true`。Web 服务设置 `CATALOG_API_ORIGIN=http://127.0.0.1:3001` 指向内部 API，继续按现有方式配置浏览器端 `NEXT_PUBLIC_API_URL` 和 CORS。构建 Web 时保留 `prebuild` 生成的 `public/demo-runtime/`。在现有 HTTPS Nginx 配置的 `/api/admin/` 段加入 `client_max_body_size 20m;`，检查后重载。保留现有证书和安全头。
 4. 登录核对目录、评级、推荐、首页、公开详情和 MCP。后续更新不再执行初始化。数据库保存发布版本和评分，运行时不会回写 Git。仓库中的 README、离线截图页和内置文档继续记录源代码版本。动态文案中未打包的生僻字使用系统字体回退。
+
+### 已有目录新增官方快照条目
+
+用于已经初始化过的数据库补入新上线的官方包。先备份数据库，部署包含当前 `scripts/init-catalog.cjs` 的 API。在有源码和依赖的本地机器重新导出种子：
+
+```powershell
+npm run catalog:seed --workspace @feelcurve/web -- --export=D:\data\catalog.json
+```
+
+把种子传到服务器私有目录，在 API 工作目录执行。`--sync-official` 可以接受逗号分隔的多个 slug；本次只需要补星轨宝石：
+
+```sh
+node scripts/init-catalog.cjs \
+  --seed=/opt/feelcurve-data/catalog.json \
+  --db=/opt/feelcurve-data/feelcurve.db \
+  --sync-official=prism-orbit
+```
+
+同步只插入数据库中不存在的官方条目，已有的 201 项、历史记录和运营修改不会被覆盖；重复执行会返回已存在并跳过。档案号必须与种子一致且未被占用，否则整个事务回滚。完成后重启 API，让公开目录缓存和可在线 slug 重新加载，再发布 Web；核对 `/api/catalog`、`/catalog.json` 和效果库均为 202 项。不要在已有目录上重新执行初始化。
 
 ## 本地浏览器验收
 

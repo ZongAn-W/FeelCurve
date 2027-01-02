@@ -1,15 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useSyncExternalStore, type ComponentProps } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import { useLocale } from "@/components/providers/Providers";
-import dynamic from "next/dynamic";
-import type { EffectModule } from "@/content/effects/types";
-import { Frame } from "./UploadedDemo";
 import { featuredModules as defaults } from "@/content/effects/featured";
 import { useCatalog } from "@/components/providers/CatalogProvider";
 import { EffectGrid } from "./EffectGrid";
 import { MagneticLink } from "./MagneticLink";
+import { withDemo } from "./useEffects";
+import { featuredDemoSource } from "@/lib/featured-preview";
 import { useUsageCounts } from "@/lib/prompt-copies";
 import styles from "./EffectLibrary.module.css";
 
@@ -29,12 +28,12 @@ export function FeaturedEffects() {
   const featuredModules = useMemo(()=>(featured??defaults.map(m=>m.spec.slug)).flatMap(slug=>{
     const item=modules.find(m=>m.spec.slug===slug);
     if(!item)return [];
+    const builtin=defaults.find(m=>m.spec.slug===slug);
     const id=item.spec.catalog?.packageId??item.spec.previewPackage;
-    // Only load the full registry for a non-default, built-in pick.
-    const Demo = id?function Package(props:ComponentProps<EffectModule["Demo"]>){
-      return <Frame {...props} slug={slug} id={id!} admin={false}/>;
-    }:defaults.find(m=>m.spec.slug===slug)?.Demo??dynamic<ComponentProps<EffectModule["Demo"]>>(
-      ()=>import("@/content/effects/registry").then(m=>m.getEffectModule(slug)!.Demo));
+    const source=featuredDemoSource(item.spec.codeSource,id,Boolean(builtin));
+    // Official cards keep their statically imported demo. A user package,
+    // including one that replaces an official slug, stays in the sandbox.
+    const Demo=source==="static"?builtin!.Demo:withDemo(item).Demo;
     return [{...item,Demo}];
   }),[modules,featured]);
   const { counts, mcp } = useUsageCounts();

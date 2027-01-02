@@ -4,7 +4,7 @@ import { effectGuide } from "@/lib/effect-guide";
 import { EffectView } from "@/components/detail/EffectView";
 import { serverModules, getArtifact,catalogSnapshot } from "@/lib/catalog-server";
 import { livePromptModules } from "@/content/effects/prompt-modules";
-import { installedOfficialContent } from "@/content/effects/official-installed.generated";
+import { publicInstalledOfficialContent } from "@/content/effects/official-visibility";
 import { sourceDependencies } from "@/lib/source-dependencies";
 import { readEffectSource } from "@/lib/effect-source";
 import { PageSeo } from "@/components/site/PageSeo";
@@ -19,7 +19,7 @@ export const dynamicParams = true;
 export function generateStaticParams() {
   const native = livePromptModules.map((module) => module.spec);
   const nativeSlugs = new Set(native.map((spec) => spec.slug));
-  const installed = installedOfficialContent
+  const installed = publicInstalledOfficialContent
     .map((content) => content.spec)
     .filter((spec) => !nativeSlugs.has(spec.slug));
   return [...native, ...installed]
