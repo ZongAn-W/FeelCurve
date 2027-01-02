@@ -1,0 +1,340 @@
+{
+  "spec": {
+    "slug": "spring-tooltip",
+    "status": "live",
+    "category": "layout",
+    "name": {
+      "zh": "弹性跟随提示",
+      "en": "Spring Tooltip"
+    },
+    "tagline": {
+      "zh": "在三个图标按钮间移动指针或焦点，提示气泡带着箭头跟到当前按钮上方",
+      "en": "Hover or focus among three icon buttons and a tooltip with an arrow follows the active button"
+    },
+    "stageHint": {
+      "zh": "将指针从第一个图标移到第三个图标",
+      "en": "Move the pointer from the first icon to the third"
+    },
+    "description": {
+      "zh": "用于图标工具栏。气泡记录上一个锚点，移动时按 springMs 过渡位置和宽度，靠近舞台边缘时翻到按钮下方，焦点离开后隐藏。",
+      "en": "For icon toolbars. The bubble moves and resizes from its previous anchor within springMs, flips below the button near the stage edge, and hides when focus leaves the toolbar."
+    },
+    "tags": [
+      "tooltip",
+      "popover",
+      "hover",
+      "spring"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "offset",
+        "label": {
+          "zh": "气泡间距",
+          "en": "Tooltip offset"
+        },
+        "unit": "px",
+        "min": 6,
+        "max": 16,
+        "step": 2,
+        "default": 10
+      },
+      {
+        "kind": "number",
+        "key": "springMs",
+        "label": {
+          "zh": "移动时长",
+          "en": "Move duration"
+        },
+        "unit": "ms",
+        "min": 140,
+        "max": 420,
+        "step": 20,
+        "default": 240
+      },
+      {
+        "kind": "number",
+        "key": "arrow",
+        "label": {
+          "zh": "箭头尺寸",
+          "en": "Arrow size"
+        },
+        "unit": "px",
+        "min": 4,
+        "max": 10,
+        "step": 2,
+        "default": 6
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/SpringTooltip.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 SpringTooltip，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。每个图标按钮提供中英文可访问名称，Tab 聚焦时显示对应提示，左右方向键可在同一行按钮间移动焦点。指针离开工具栏后提示隐藏，键盘焦点仍在按钮时保持显示，按 Escape 立即隐藏。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export SpringTooltip with typed props.",
+            "Use state for interaction and refs for controls. Give each icon button an accessible name, show its tip on Tab focus, and move focus among the row with Left and Right. Leaving the toolbar hides the tip unless keyboard focus remains on a button, and Escape hides it immediately.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/SpringTooltip.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。每个图标按钮提供中英文可访问名称，Tab 聚焦时显示对应提示，左右方向键可在同一行按钮间移动焦点。指针离开工具栏后提示隐藏，键盘焦点仍在按钮时保持显示，按 Escape 立即隐藏。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Give each icon button an accessible name, show its tip on Tab focus, and move focus among the row with Left and Right. Leaving the toolbar hides the tip unless keyboard focus remains on a button, and Escape hides it immediately.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "spring-tooltip.js",
+          "spring-tooltip.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 springTooltip(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。每个图标按钮提供中英文可访问名称，Tab 聚焦时显示对应提示，左右方向键可在同一行按钮间移动焦点。指针离开工具栏后提示隐藏，键盘焦点仍在按钮时保持显示，按 Escape 立即隐藏。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export springTooltip(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Give each icon button an accessible name, show its tip on Tab focus, and move focus among the row with Left and Right. Leaving the toolbar hides the tip unless keyboard focus remains on a button, and Escape hides it immediately.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/SpringTooltip.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 SpringTooltip。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。每个图标按钮提供中英文可访问名称，Tab 聚焦时显示对应提示，左右方向键可在同一行按钮间移动焦点。指针离开工具栏后提示隐藏，键盘焦点仍在按钮时保持显示，按 Escape 立即隐藏。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export SpringTooltip. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Give each icon button an accessible name, show its tip on Tab focus, and move focus among the row with Left and Right. Leaving the toolbar hides the tip unless keyboard focus remains on a button, and Escape hides it immediately.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/SpringTooltip.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "将指针从第一个图标移到第三个图标，气泡带着箭头从第一个按钮上方平滑移到第三个按钮上方，宽度适配文字且不跳回第一个按钮。",
+        "指针离开工具栏后提示隐藏，键盘焦点仍在按钮时保持显示，按 Escape 立即隐藏。",
+        "每个图标按钮提供中英文可访问名称，Tab 聚焦时显示对应提示，左右方向键可在同一行按钮间移动焦点。",
+        "把 offset 设为 16px、arrow 设为 10px 时气泡不超出窄舞台左右边缘，靠近顶部会自动翻到下方，减少动态效果时直接出现。",
+        "将指针从第一个图标移到第三个图标后快速重复操作，以最后一次输入为准，画面不叠加残影，焦点保持可见。",
+        "开启 prefers-reduced-motion 后跳过多余动画，气泡带着箭头从第一个按钮上方平滑移到第三个按钮上方，宽度适配文字且不跳回第一个按钮。",
+        "切换浅色与深色主题并缩到窄屏，主体完整可见，文字按当前语言显示。"
+      ],
+      "en": [
+        "Move the pointer from the first icon to the third: the bubble and arrow glide from above the first button to above the third, resizing to the label without jumping back.",
+        "Leaving the toolbar hides the tip unless keyboard focus remains on a button, and Escape hides it immediately.",
+        "Give each icon button an accessible name, show its tip on Tab focus, and move focus among the row with Left and Right.",
+        "At 16px offset and a 10px arrow, the bubble stays within the compact stage sides, flips below near the top, and appears instantly with reduced motion.",
+        "Repeat the action quickly after move the pointer from the first icon to the third. The latest input wins, no artifacts stack up, and focus stays visible.",
+        "With prefers-reduced-motion, skip extra animation and the bubble and arrow glide from above the first button to above the third, resizing to the label without jumping back.",
+        "The subject stays visible in light and dark themes on a narrow screen, with text in the active language."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端代码或图片编辑器的图标工具栏，鼠标在三个图标按钮之间移动时说明气泡按弹性曲线跟随并调整宽度，靠近顶部边缘会自动翻到按钮下方。",
+        "en": "On a desktop code or image editor toolbar, let the hint bubble spring between three icon buttons and resize to its text, flipping below the button near the top edge."
+      },
+      {
+        "zh": "桌面端 SaaS 数据面板或图表工具的指标名称说明，鼠标或键盘焦点移到控制项时显示气泡，焦点离开工具栏后隐藏，帮助用户分辨相似的图标。",
+        "en": "Use it to explain metric or chart controls in a desktop SaaS dashboard, showing the bubble on pointer or keyboard focus and hiding it after focus leaves the toolbar."
+      },
+      {
+        "zh": "桌面端财务软件的报表工具栏，会计把指针移到三个图标按钮上时说明气泡沿弹性曲线跟随并随文字变宽，帮助分辨相似的报表图标。",
+        "en": "In the report toolbar of a desktop finance app, moving the pointer across three icon buttons lets the hint bubble follow on a spring curve and resize to its label, helping accountants tell similar icons apart."
+      },
+      {
+        "zh": "桌面端管理后台的订单操作栏，管理员用键盘 Tab 在三个图标按钮间切换焦点，气泡跟到当前按钮上方，焦点离开工具栏后隐藏，方便键盘操作时辨认图标。",
+        "en": "In a desktop admin console order toolbar, an administrator tabs through three icon buttons as the bubble springs above the focused one and hides after focus leaves the toolbar, keeping keyboard actions easy to identify."
+      },
+      {
+        "zh": "平板外接键盘的音频剪辑应用工具栏，用 Tab 键在三个按钮间移动焦点时提示气泡跟随，靠近栏位边缘时翻到按钮下方，适合外接键盘的剪辑工作流。",
+        "en": "With a keyboard attached to a tablet, the audio editing app moves focus across three toolbar buttons while the tooltip follows and flips below a button near the edge, which suits keyboard-driven editing."
+      }
+    ],
+    "limit": {
+      "zh": "示例只演示提示气泡，按钮不执行真实编辑操作。",
+      "en": "The demo shows tooltips only. The buttons perform no real editing."
+    },
+    "param": "offset",
+    "tip": {
+      "zh": "拖动气泡间距滑块，从最小值调到最大值，检查气泡带着箭头从第一个按钮上方平滑移到第三个按钮上方，宽度适配文字且不跳回第一个按钮。",
+      "en": "Move the Tooltip offset slider from minimum to maximum and check that the bubble and arrow glide from above the first button to above the third, resizing to the label without jumping back."
+    },
+    "notes": [
+      {
+        "zh": "三个 40×40px 图标按钮居中排成一行，气泡高 30px，箭头宽高由 arrow 决定，气泡在按钮上方 offset 像素，靠近舞台顶部时改为下方显示。",
+        "en": "Center three 40×40px icon buttons in a row. The bubble is 30px tall with an arrow sized by arrow, offset above the button. Near the stage top, flip it below."
+      },
+      {
+        "zh": "编辑器工具栏需要说明三个图标按钮",
+        "en": "an editor toolbar should label three icon buttons"
+      },
+      {
+        "zh": "示例只演示提示气泡，按钮不执行真实编辑操作。",
+        "en": "The demo shows tooltips only. The buttons perform no real editing."
+      }
+    ],
+    "related": [
+      {
+        "slug": "masonry-filter",
+        "reason": {
+          "zh": "筛选重排卡片墙提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Filtered Card Wall offers another pacing and hands-on feedback pattern to compare next."
+        }
+      },
+      {
+        "slug": "scroll-progress-line",
+        "reason": {
+          "zh": "滚动进度线提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Scroll Progress Line offers another pacing and hands-on feedback pattern to compare next."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "tight",
+      "label": {
+        "zh": "紧凑",
+        "en": "Tight"
+      },
+      "params": {
+        "offset": 6
+      }
+    },
+    {
+      "id": "loose",
+      "label": {
+        "zh": "舒展",
+        "en": "Loose"
+      },
+      "params": {
+        "offset": 16
+      }
+    }
+  ],
+  "search": [
+    "弹性跟随提示",
+    "Spring Tooltip",
+    "tooltip",
+    "popover"
+  ],
+  "seo": {
+    "zh": {
+      "title": "弹性跟随提示 动效演示与源码 | FeelCurve",
+      "description": "在三个图标按钮间移动指针或焦点，提示气泡带着箭头跟到当前按钮上方。调节气泡间距和移动时长，查看可交互演示、组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Spring Tooltip Demo and Source Code | FeelCurve",
+      "description": "Hover or focus among three icon buttons and a tooltip with an arrow follows the active button. Adjust tooltip offset and move duration, then inspect the live demo, source code, and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "三个 40×40px 图标按钮居中排成一行，气泡高 30px，箭头宽高由 arrow 决定，气泡在按钮上方 offset 像素，靠近舞台顶部时改为下方显示。",
+      "en": "Center three 40×40px icon buttons in a row. The bubble is 30px tall with an arrow sized by arrow, offset above the button. Near the stage top, flip it below."
+    },
+    "behavior": [
+      {
+        "zh": "指针离开工具栏后提示隐藏，键盘焦点仍在按钮时保持显示，按 Escape 立即隐藏。",
+        "en": "Leaving the toolbar hides the tip unless keyboard focus remains on a button, and Escape hides it immediately."
+      },
+      {
+        "zh": "每个图标按钮提供中英文可访问名称，Tab 聚焦时显示对应提示，左右方向键可在同一行按钮间移动焦点。",
+        "en": "Give each icon button an accessible name, show its tip on Tab focus, and move focus among the row with Left and Right."
+      },
+      {
+        "zh": "根据上面的参数设置缓动时长与位移幅度。开启减少动态效果时跳过动画，直接显示结果。",
+        "en": "Use the parameters above for timing and travel. Skip motion for reduced motion and show the result immediately."
+      }
+    ],
+    "avoid": {
+      "zh": "示例不把提示气泡渲染到会被裁切的父容器外，也不在切换时闪回原点。示例只演示提示气泡，按钮不执行真实编辑操作。",
+      "en": "The demo keeps the tooltip out of clipped ancestors and never flashes it back to the origin when switching. The demo shows tooltips only. The buttons perform no real editing."
+    }
+  }
+}

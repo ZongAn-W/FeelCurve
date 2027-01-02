@@ -92,6 +92,9 @@ function schema(draft: boolean) {
       .string()
       .regex(/^[a-z0-9]+$/)
       .nullable(),
+    // Set by the API from the stored package manifest on publish. Kept
+    // optional so content written for V1/V2 archives remains valid.
+    runtimeVersion: z.string().regex(/^[a-z0-9][a-z0-9.-]{0,63}$/).optional(),
     instructions: z.object({ geometry: both, behavior: z.array(both).min(1), avoid: both }).optional(),
   });
 }

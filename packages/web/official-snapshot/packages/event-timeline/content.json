@@ -1,0 +1,327 @@
+{
+  "spec": {
+    "slug": "event-timeline",
+    "category": "layout",
+    "name": {
+      "zh": "日程时间线",
+      "en": "Event Timeline"
+    },
+    "tagline": {
+      "zh": "点时间节点，进度线延伸到对应记录",
+      "en": "Pick a time to extend the line to that event"
+    },
+    "description": {
+      "zh": "切换揽收、运输和送达节点，配送车沿路线移动，接近目标时显示新状态。",
+      "en": "Select pickup, transit, or delivery. The van follows the route and the status appears as it arrives."
+    },
+    "tags": [
+      "list",
+      "timeline",
+      "events"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "size",
+        "label": {
+          "zh": "标记直径",
+          "en": "Marker diameter"
+        },
+        "unit": "px",
+        "min": 10,
+        "max": 24,
+        "step": 2,
+        "default": 16
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 320
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/EventTimeline.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/EventTimeline.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 EventTimeline，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。三个节点等距，进度分别为 0%、50% 和 100%。配送车与进度线共用缓动，返回时车头掉转，经过 duration 的 62% 后淡入状态。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export EventTimeline with typed props.",
+            "Use state for interaction and refs for controls. Place three stops at 0%, 50%, and 100%. Move the van and progress line with the same easing. Turn the van on reversal and fade in the status after 62% of duration.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/EventTimeline.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。三个节点等距，进度分别为 0%、50% 和 100%。配送车与进度线共用缓动，返回时车头掉转，经过 duration 的 62% 后淡入状态。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Place three stops at 0%, 50%, and 100%. Move the van and progress line with the same easing. Turn the van on reversal and fade in the status after 62% of duration.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "event-timeline.js",
+          "event-timeline.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 eventTimeline(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。三个节点等距，进度分别为 0%、50% 和 100%。配送车与进度线共用缓动，返回时车头掉转，经过 duration 的 62% 后淡入状态。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export eventTimeline(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Place three stops at 0%, 50%, and 100%. Move the van and progress line with the same easing. Turn the van on reversal and fade in the status after 62% of duration.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/EventTimeline.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 EventTimeline。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。三个节点等距，进度分别为 0%、50% 和 100%。配送车与进度线共用缓动，返回时车头掉转，经过 duration 的 62% 后淡入状态。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export EventTimeline. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Place three stops at 0%, 50%, and 100%. Move the van and progress line with the same easing. Turn the van on reversal and fade in the status after 62% of duration.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "点时间节点，进度线延伸到对应记录",
+      "en": "Pick a time to extend the line to that event"
+    },
+    "checklist": {
+      "zh": [
+        "点时间节点，进度线延伸到对应记录。",
+        "从末项返回中间，线长恢复到 50%。",
+        "标记直径取两端值（10px – 24px）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Pick a time to extend the line to that event.",
+        "Returning from the last event to the middle restores 50%.",
+        "The control works at both ends of the marker diameter range (10px – 24px).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端行业大会官网的日程时间线，把签到、主题演讲和闭幕安排在三个等距节点上，分别对应开始、过半和结束，方便参会者快速了解流程。",
+        "en": "On a desktop conference site, place check-in, keynote, and closing at three evenly spaced timeline nodes representing start, midpoint, and end for a quick event overview."
+      },
+      {
+        "zh": "移动端 H5 电商物流或家电维修的进度追踪，用三个等距节点显示已下单、运输中或维修中、已完成，适合用户随时查看订单走到哪一步。",
+        "en": "Use it in a mobile H5 shipment or appliance repair tracker with three evenly spaced nodes for ordered, in transit or repairing, and completed so customers can see progress at a glance."
+      },
+      {
+        "zh": "汽车工厂参观大厅的触摸屏，访客点按冲压、焊装、总装三个时间节点，进度线延伸到对应环节，了解厂区参观流程。",
+        "en": "On a touchscreen in an auto factory visitor center, guests tap the stamping, welding, and final assembly nodes and the progress line extends to the chosen stage for an overview of the tour."
+      },
+      {
+        "zh": "桌面网页版大学申请系统的进度页，申请人点按提交申请、材料审核、录取结果三个节点，进度线停在对应阶段，适合随时查看申请状态。",
+        "en": "On a desktop web university application tracker, an applicant taps the submit, review, and decision nodes and sees the progress line reach that stage to understand the status of the application."
+      },
+      {
+        "zh": "宠物美容小程序的订单追踪页，主人点按送达、洗护中、可取回三个节点，进度线延伸到对应位置，适合下班前判断何时去接猫。",
+        "en": "In a pet grooming mini program, an owner taps dropped off, grooming, and ready for pickup to extend the progress line to the current stage before planning the trip to collect a cat."
+      }
+    ],
+    "limit": {
+      "zh": "从末项返回中间，线长恢复到 50%。",
+      "en": "Returning from the last event to the middle restores 50%."
+    },
+    "param": "size",
+    "tip": {
+      "zh": "把标记直径从 10px 调到 24px，对比两次操作的变化。",
+      "en": "Compare the same action with marker diameter set to 10px and 24px."
+    },
+    "notes": [
+      {
+        "zh": "三个节点等距，进度分别为 0%、50% 和 100%。配送车与进度线共用缓动，返回时车头掉转，经过 duration 的 62% 后淡入状态。",
+        "en": "Place three stops at 0%, 50%, and 100%. Move the van and progress line with the same easing. Turn the van on reversal and fade in the status after 62% of duration."
+      },
+      {
+        "zh": "点时间节点，进度线延伸到对应记录。",
+        "en": "Pick a time to extend the line to that event."
+      }
+    ],
+    "related": [
+      {
+        "slug": "gantt-schedule",
+        "reason": {
+          "zh": "拖动任务条或点左右箭头改期，原位置留下淡影。",
+          "en": "Drag a task or use the arrows to shift dates and compare its previous slot."
+        }
+      },
+      {
+        "slug": "time-adjuster",
+        "reason": {
+          "zh": "点按箭头，时分数字分别滚动。",
+          "en": "Tap an arrow to roll hours or minutes independently."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100
+      }
+    },
+    {
+      "id": "relaxed",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 460
+      }
+    }
+  ],
+  "search": [
+    "时间与数据",
+    "Time and telemetry",
+    "活动日程",
+    "Event schedules",
+    "发货追踪",
+    "Shipment tracking",
+    "夏夏第四批",
+    "Xiaxia 4",
+    "单日记录时间线"
+  ],
+  "seo": {
+    "zh": {
+      "title": "日程时间线 动效演示与源码 | FeelCurve",
+      "description": "点时间节点，进度线延伸到对应记录。调节标记直径和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Event Timeline Demo and Source Code | FeelCurve",
+      "description": "Pick a time to extend the line to that event. Adjust marker diameter and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "三个节点等距，进度分别为 0%、50% 和 100%。配送车与进度线共用缓动，返回时车头掉转，经过 duration 的 62% 后淡入状态。",
+      "en": "Place three stops at 0%, 50%, and 100%. Move the van and progress line with the same easing. Turn the van on reversal and fade in the status after 62% of duration."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "en": "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "从末项返回中间，线长恢复到 50%。",
+      "en": "Returning from the last event to the middle restores 50%."
+    }
+  }
+}

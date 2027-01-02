@@ -52,6 +52,18 @@ export function inspectSource(entry: string, root = process.cwd()): SourceDepend
       }
 
       alias ||= isAlias;
+      if (id.endsWith(".css")) {
+        const candidate = isAlias
+          ? path.join(base, id.slice(2))
+          : path.resolve(path.dirname(file), id);
+        const assetName = relative(realpathSync(candidate));
+        if (!/^components\/.+\.css$/.test(assetName)) {
+          throw new Error(`Unsupported stylesheet dependency in ${entry}`);
+        }
+        if (file === main) direct.add(assetName);
+        seen.add(assetName);
+        continue;
+      }
       const resolved = ts.resolveModuleName(id, file, {
         moduleResolution: ts.ModuleResolutionKind.Bundler,
         baseUrl: base,

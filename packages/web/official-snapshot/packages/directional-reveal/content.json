@@ -1,0 +1,324 @@
+{
+  "spec": {
+    "slug": "directional-reveal",
+    "status": "live",
+    "category": "layout",
+    "name": {
+      "zh": "方向揭幕",
+      "en": "Directional Reveal"
+    },
+    "tagline": {
+      "zh": "从哪一侧移入，说明层就从哪一侧滑入",
+      "en": "Enter from any edge to slide the caption in from that side"
+    },
+    "description": {
+      "zh": "在摄影网格里查看作品说明。从哪一侧移入，说明层就从哪一侧滑入。",
+      "en": "Read captions in a photo grid. Enter from any edge to slide the caption in from that side."
+    },
+    "stageHint": {
+      "zh": "从不同方向移入移出，触屏点按切换",
+      "en": "Enter and leave from different edges, or tap to toggle"
+    },
+    "tags": [
+      "hover",
+      "mask",
+      "方向揭幕"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "travel",
+        "label": {
+          "zh": "遮罩行程",
+          "en": "Mask travel"
+        },
+        "unit": "%",
+        "min": 100,
+        "max": 140,
+        "step": 5,
+        "default": 110
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "过渡时长",
+          "en": "Transition duration"
+        },
+        "unit": "ms",
+        "min": 0,
+        "max": 600,
+        "step": 20,
+        "default": 240
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/DirectionalReveal.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 DirectionalReveal，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。触屏点按切换，反向移动时从当前遮罩位置继续。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export DirectionalReveal with typed props.",
+            "Use state for interaction and refs for controls. Tap to toggle. Reverse an active animation from its current position.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/DirectionalReveal.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。触屏点按切换，反向移动时从当前遮罩位置继续。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Tap to toggle. Reverse an active animation from its current position.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "directional-reveal.js",
+          "directional-reveal.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 directionalReveal(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。触屏点按切换，反向移动时从当前遮罩位置继续。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export directionalReveal(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Tap to toggle. Reverse an active animation from its current position.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/DirectionalReveal.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 DirectionalReveal。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。触屏点按切换，反向移动时从当前遮罩位置继续。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export DirectionalReveal. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Tap to toggle. Reverse an active animation from its current position.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/DirectionalReveal.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "从左移入、上方离开，遮罩先从左侧进入，再向上退出，连续做 2 次。",
+        "键盘聚焦显示说明，Escape 或失焦收起。",
+        "触屏点按切换，反向移动时从当前遮罩位置继续。",
+        "从右侧进入后从下方离开，遮罩从右移入并向下退出。",
+        "快速重复操作后以最后一次输入为准，焦点仍可见。",
+        "开启 prefers-reduced-motion 后跳过过渡，结果立即可见。",
+        "在窄屏切换深浅主题，控件不被裁切，操作不会打开详情。"
+      ],
+      "en": [
+        "Enter from the left and exit at the top twice. The overlay follows both edges each time.",
+        "Keyboard focus reveals the caption. Escape or blur hides it.",
+        "Tap to toggle. Reverse an active animation from its current position.",
+        "Enter on the right and exit at the bottom. The mask slides in from the right and out below.",
+        "Repeat the action quickly. The latest input wins and focus stays visible.",
+        "With prefers-reduced-motion the result appears without a transition.",
+        "Switch themes on a narrow screen. Controls stay visible and interacting with the card never opens the detail page."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端摄影作品网格的作品说明，鼠标从卡片哪一侧移入，标题与说明就从那一侧滑入，适合在作品集或图库中补充拍摄地点与项目背景。",
+        "en": "On a desktop photography grid, slide the caption in from whichever edge the pointer enters, adding shooting location and project notes without covering the whole image."
+      },
+      {
+        "zh": "桌面端独立设计师商店的商品缩略图，鼠标从不同方向经过时显示材质或尺寸小注，帮助买家在进入详情页前一目了然。",
+        "en": "Use it on desktop independent designer shop thumbnails, revealing a short material or size note from the entry edge so shoppers get context before opening the product page."
+      },
+      {
+        "zh": "桌面网页端在线课程目录的课程卡片，鼠标从左侧或右侧移入时，课时数与讲师说明从对应边缘滑入，移出后收起，学员浏览课程时能先看关键信息再决定报名。",
+        "en": "On a desktop web course catalog, lesson count and instructor notes slide in from whichever card edge the pointer enters, then retract on exit so students can preview key facts before enrolling."
+      },
+      {
+        "zh": "平板端 H5 艺术展互动导览的作品卡片，观众点按卡片展开创作年份与材质说明，再点一次收起，触屏上不用悬停也能读到作品背景。",
+        "en": "On a tablet H5 art exhibition guide, a visitor taps an artwork card to reveal its year and materials, and taps again to collapse the caption without relying on hover."
+      },
+      {
+        "zh": "触屏一体机商场楼层导览的店铺卡片，顾客点按卡片查看营业时间与楼层位置，再点按收起说明，返回导览网格时不会留下常驻浮层。",
+        "en": "On a shopping mall floor-directory touchscreen kiosk, a shopper taps a store card to toggle its hours and floor level, then taps again to clear the caption before browsing the grid."
+      }
+    ],
+    "limit": {
+      "zh": "关键信息应常驻卡面或提供可聚焦入口。",
+      "en": "Keep essential information visible or reachable by keyboard."
+    },
+    "param": "travel",
+    "tip": {
+      "zh": "把行程设为 100%，观察遮罩从边缘直接进入。",
+      "en": "Set travel to 100% so the mask starts at the edge."
+    },
+    "notes": [
+      {
+        "zh": "将指针位置归一化为 x、y，从 x、1−x、y、1−y 中找最小值确定左、右、上、下。遮罩沿对应轴移动 travel%，离开时重新计算。",
+        "en": "Normalize the pointer to x and y. Find the minimum of x, 1−x, y, and 1−y for left, right, top, and bottom. Move the mask by travel% and recompute the edge on exit."
+      },
+      {
+        "zh": "触屏点按切换，反向移动时从当前遮罩位置继续。",
+        "en": "Tap to toggle. Reverse an active animation from its current position."
+      }
+    ],
+    "related": [
+      {
+        "slug": "expandable-card",
+        "reason": {
+          "zh": "点按封面，卡片横向展开，标题移到简介上方。",
+          "en": "Press the cover to widen the card and move its title above the summary."
+        }
+      },
+      {
+        "slug": "spotlight-card",
+        "reason": {
+          "zh": "让局部光斑跟随指针。",
+          "en": "Track the pointer with a spotlight."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100
+      }
+    },
+    {
+      "id": "relaxed",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 460
+      }
+    }
+  ],
+  "search": [
+    "方向揭幕",
+    "悬停遮罩",
+    "图片说明",
+    "hover mask",
+    "夏夏第三批",
+    "Xiaxia 3"
+  ],
+  "seo": {
+    "zh": {
+      "title": "方向揭幕 · 交互演示与源码 | FeelCurve",
+      "description": "从哪一侧移入，说明层就从哪一侧滑入。调节遮罩行程和过渡时长，查看组件源码与提示词。"
+    },
+    "en": {
+      "title": "Directional Reveal Demo and Source Code | FeelCurve",
+      "description": "Enter from any edge to slide the caption in from that side. Adjust mask travel and transition duration, then inspect the code and prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "将指针位置归一化为 x、y，从 x、1−x、y、1−y 中找最小值确定左、右、上、下。遮罩沿对应轴移动 travel%，离开时重新计算。",
+      "en": "Normalize the pointer to x and y. Find the minimum of x, 1−x, y, and 1−y for left, right, top, and bottom. Move the mask by travel% and recompute the edge on exit."
+    },
+    "behavior": [
+      {
+        "zh": "键盘聚焦显示说明，Escape 或失焦收起。",
+        "en": "Keyboard focus reveals the caption. Escape or blur hides it."
+      },
+      {
+        "zh": "触屏点按切换，反向移动时从当前遮罩位置继续。",
+        "en": "Tap to toggle. Reverse an active animation from its current position."
+      },
+      {
+        "zh": "过渡使用 duration 毫秒，开启减少动态效果时跳过过渡。",
+        "en": "Use duration in milliseconds for transitions and skip them for reduced motion."
+      }
+    ],
+    "avoid": {
+      "zh": "关键信息应常驻卡面或提供可聚焦入口。",
+      "en": "Keep essential information visible or reachable by keyboard."
+    }
+  }
+}

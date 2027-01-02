@@ -1,0 +1,328 @@
+{
+  "spec": {
+    "slug": "radial-menu",
+    "status": "live",
+    "category": "layout",
+    "name": {
+      "zh": "径向菜单",
+      "en": "Radial Menu"
+    },
+    "tagline": {
+      "zh": "点开加号，四个素材入口沿圆周向外展开",
+      "en": "Press plus to spread four media choices around a circle"
+    },
+    "description": {
+      "zh": "在编辑器里集中放置插入素材的操作。点开加号，四个素材入口沿圆周向外展开。",
+      "en": "Group insertion tools in an editor. Press plus to spread four media choices around a circle."
+    },
+    "stageHint": {
+      "zh": "点按中央按钮，选择一种素材",
+      "en": "Press the center button and choose a media type"
+    },
+    "tags": [
+      "actions",
+      "launcher",
+      "环形散开"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "radius",
+        "label": {
+          "zh": "展开半径",
+          "en": "Menu radius"
+        },
+        "unit": "px",
+        "min": 52,
+        "max": 84,
+        "step": 4,
+        "default": 68
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "过渡时长",
+          "en": "Transition duration"
+        },
+        "unit": "ms",
+        "min": 0,
+        "max": 600,
+        "step": 20,
+        "default": 240
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/RadialMenu.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 RadialMenu，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。收起时选项不可聚焦，焦点移到组外时自动关闭。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export RadialMenu with typed props.",
+            "Use state for interaction and refs for controls. Make collapsed choices inert and close when focus leaves the group.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/RadialMenu.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。收起时选项不可聚焦，焦点移到组外时自动关闭。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Make collapsed choices inert and close when focus leaves the group.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "radial-menu.js",
+          "radial-menu.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 radialMenu(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。收起时选项不可聚焦，焦点移到组外时自动关闭。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export radialMenu(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Make collapsed choices inert and close when focus leaves the group.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/RadialMenu.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 RadialMenu。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。收起时选项不可聚焦，焦点移到组外时自动关闭。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export RadialMenu. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Make collapsed choices inert and close when focus leaves the group.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/RadialMenu.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "展开 4 个入口，选第 2 项后菜单收起，焦点回到主按钮。",
+        "Tab 进入选项，按 Enter 选择，Escape 关闭且保留原选择。",
+        "收起时选项不可聚焦，焦点移到组外时自动关闭。",
+        "半径设为 68px，四个选项的中心与主按钮中心相距 68px。",
+        "快速重复操作后以最后一次输入为准，焦点仍可见。",
+        "开启 prefers-reduced-motion 后跳过过渡，结果立即可见。",
+        "在窄屏切换深浅主题，控件不被裁切，操作不会打开详情。"
+      ],
+      "en": [
+        "Open four choices and pick the second. The menu closes and focus returns to the trigger.",
+        "Tab through choices. Enter selects. Escape closes without changing the selection.",
+        "Make collapsed choices inert and close when focus leaves the group.",
+        "At a radius of 68px, each option center sits 68px from the trigger center.",
+        "Repeat the action quickly. The latest input wins and focus stays visible.",
+        "With prefers-reduced-motion the result appears without a transition.",
+        "Switch themes on a narrow screen. Controls stay visible and interacting with the card never opens the detail page."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端在线绘图或视频剪辑编辑器的加号工具，点开后四个素材入口从圆周向外展开，插入图片、贴纸或片段后收起，给画布留出更多空间。",
+        "en": "In a desktop drawing or video editor, expand a plus button into four insertion shortcuts around a circle for images, stickers, or clips, then collapse them to keep the canvas clear."
+      },
+      {
+        "zh": "移动端 H5 手账或笔记应用的角落快捷入口，点按加号后四个创作动作沿圆周展开，适合在窄屏中集中放置插入素材、拍照和录音等低频操作。",
+        "en": "Use it in a mobile H5 journal or notes app, opening four creative actions around a corner plus button so insertion, photo, and audio tools stay folded until needed."
+      },
+      {
+        "zh": "桌面端地图制作应用的加号按钮，点击后标记、测距、区域和分享四个入口从圆周展开，选中一项后菜单收起回到原点，给地图画布留出更多视野。",
+        "en": "In a desktop map-making app, clicking the plus button fans out Mark, Measure, Area, and Share shortcuts around a circle, then collapses them to the origin after a choice so the map canvas stays clear."
+      },
+      {
+        "zh": "平板端 H5 仓储盘点应用的底部加号，仓管员点按后扫码入库、扫码出库、盘点和打印标签四个按钮依次弹出，焦点移出组外时菜单自动收起，适合单手点按常用操作。",
+        "en": "On a tablet H5 warehouse inventory app, tapping the bottom plus button reveals Scan In, Scan Out, Count, and Print Label around a circle, and the menu closes when focus moves outside the group."
+      },
+      {
+        "zh": "触屏一体机科技馆的展项控制屏，点按中央加号后四个演示模式按钮沿圆周展开，收起时选项不可聚焦，参观者点选模式后菜单回到中心，不遮挡展项画面。",
+        "en": "On a touchscreen kiosk controlling a science museum exhibit, tapping the center plus expands four demo-mode buttons around a circle, and the menu returns to the center after a mode is chosen so the exhibit view stays unobstructed."
+      }
+    ],
+    "limit": {
+      "zh": "长标签和更多选项适合纵向列表。",
+      "en": "Use a vertical list for longer labels or more choices."
+    },
+    "param": "radius",
+    "tip": {
+      "zh": "缩小半径时检查相邻按钮的点击区域。",
+      "en": "Reduce the radius and check neighboring hit targets."
+    },
+    "notes": [
+      {
+        "zh": "从上方起顺时针放置四个按钮，间隔 90°，中心距为 radius。每项延迟前一项 duration/6，收起时回到原点。",
+        "en": "Place four buttons clockwise from the top at 90° intervals and distance radius. Stagger by duration/6 and collapse back to the origin."
+      },
+      {
+        "zh": "收起时选项不可聚焦，焦点移到组外时自动关闭。",
+        "en": "Make collapsed choices inert and close when focus leaves the group."
+      }
+    ],
+    "related": [
+      {
+        "slug": "expandable-status-pill",
+        "reason": {
+          "zh": "点开未读胶囊，逐条查看消息，已读后数量递减。",
+          "en": "Expand the pill to read messages and lower the unread count."
+        }
+      },
+      {
+        "slug": "dock-magnification",
+        "reason": {
+          "zh": "把常用入口排成一行。",
+          "en": "Arrange shortcuts in a row."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100
+      }
+    },
+    {
+      "id": "relaxed",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 460
+      }
+    }
+  ],
+  "search": [
+    "环形散开",
+    "快捷操作",
+    "素材菜单",
+    "径向展开",
+    "圆形菜单",
+    "actions launcher",
+    "radial expand",
+    "circular menu",
+    "夏夏第三批",
+    "Xiaxia 3"
+  ],
+  "seo": {
+    "zh": {
+      "title": "径向菜单 · 交互演示与源码 | FeelCurve",
+      "description": "点开加号，四个素材入口沿圆周向外展开。调节展开半径和过渡时长，查看组件源码与提示词。"
+    },
+    "en": {
+      "title": "Radial Menu Demo and Source Code | FeelCurve",
+      "description": "Press plus to spread four media choices around a circle. Adjust menu radius and transition duration, then inspect the code and prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "从上方起顺时针放置四个按钮，间隔 90°，中心距为 radius。每项延迟前一项 duration/6，收起时回到原点。",
+      "en": "Place four buttons clockwise from the top at 90° intervals and distance radius. Stagger by duration/6 and collapse back to the origin."
+    },
+    "behavior": [
+      {
+        "zh": "Tab 进入选项，按 Enter 选择，Escape 关闭且保留原选择。",
+        "en": "Tab through choices. Enter selects. Escape closes without changing the selection."
+      },
+      {
+        "zh": "收起时选项不可聚焦，焦点移到组外时自动关闭。",
+        "en": "Make collapsed choices inert and close when focus leaves the group."
+      },
+      {
+        "zh": "过渡使用 duration 毫秒，开启减少动态效果时跳过过渡。",
+        "en": "Use duration in milliseconds for transitions and skip them for reduced motion."
+      }
+    ],
+    "avoid": {
+      "zh": "长标签和更多选项适合纵向列表。",
+      "en": "Use a vertical list for longer labels or more choices."
+    }
+  }
+}

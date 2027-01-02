@@ -1,0 +1,324 @@
+{
+  "spec": {
+    "slug": "month-picker",
+    "status": "live",
+    "category": "layout",
+    "name": {
+      "zh": "翻月日历",
+      "en": "Month Picker"
+    },
+    "tagline": {
+      "zh": "点箭头翻月，选中的日期在返回时重新亮起",
+      "en": "Page through months and return to the highlighted date"
+    },
+    "description": {
+      "zh": "预约日期时可以先浏览下个月的空档。点箭头翻月，选中的日期在返回时重新亮起。",
+      "en": "Browse next month before choosing an appointment date. Page through months and return to the highlighted date."
+    },
+    "stageHint": {
+      "zh": "点选日期，用左右箭头翻月",
+      "en": "Choose a date and use the buttons to change months"
+    },
+    "tags": [
+      "calendar",
+      "dates",
+      "月历"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "travel",
+        "label": {
+          "zh": "翻月距离",
+          "en": "Slide distance"
+        },
+        "unit": "px",
+        "min": 8,
+        "max": 48,
+        "step": 4,
+        "default": 24
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "过渡时长",
+          "en": "Transition duration"
+        },
+        "unit": "ms",
+        "min": 0,
+        "max": 600,
+        "step": 20,
+        "default": 240
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/MonthPicker.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 MonthPicker，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。12 月前进到次年 1 月，空白格不可聚焦，翻月不改选中日期。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export MonthPicker with typed props.",
+            "Use state for interaction and refs for controls. Advance from December to January of the next year. Skip empty cells and preserve the selection when paging.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/MonthPicker.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。12 月前进到次年 1 月，空白格不可聚焦，翻月不改选中日期。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Advance from December to January of the next year. Skip empty cells and preserve the selection when paging.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "month-picker.js",
+          "month-picker.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 monthPicker(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。12 月前进到次年 1 月，空白格不可聚焦，翻月不改选中日期。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export monthPicker(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Advance from December to January of the next year. Skip empty cells and preserve the selection when paging.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/MonthPicker.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 MonthPicker。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。12 月前进到次年 1 月，空白格不可聚焦，翻月不改选中日期。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export MonthPicker. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Advance from December to January of the next year. Skip empty cells and preserve the selection when paging.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/MonthPicker.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "从 2024 年 2 月 29 日前进 1 个月，再返回，闰日仍被选中。",
+        "Tab 只进入日期区一次。左右键移动一天，上下键移动一周，PageUp 和 PageDown 翻月，短月停在月末。按 Enter 选中，更新 aria-pressed。",
+        "12 月前进到次年 1 月，空白格不可聚焦，翻月不改选中日期。",
+        "2025 年 2 月只有 28 个可选日期，之后的空白格无法点击。",
+        "快速重复操作后以最后一次输入为准，焦点仍可见。",
+        "开启 prefers-reduced-motion 后跳过过渡，结果立即可见。",
+        "在窄屏切换深浅主题，控件不被裁切，操作不会打开详情。"
+      ],
+      "en": [
+        "Advance one month from February 29, 2024, and return. Leap day stays selected.",
+        "Keep one date in the Tab order. Left and Right move a day, Up and Down move a week, and PageUp and PageDown change months. Clamp to the last available day. Enter selects the date and updates aria-pressed.",
+        "Advance from December to January of the next year. Skip empty cells and preserve the selection when paging.",
+        "February 2025 has 28 selectable dates. Empty cells cannot be clicked.",
+        "Repeat the action quickly. The latest input wins and focus stays visible.",
+        "With prefers-reduced-motion the result appears without a transition.",
+        "Switch themes on a narrow screen. Controls stay visible and interacting with the card never opens the detail page."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "移动端 H5 酒店预订或诊所预约页的日历，先点箭头翻到下个月的空档，再返回时保留之前选中的日期并重新高亮，方便比较不同月份的预约。",
+        "en": "In a mobile H5 hotel booking or clinic appointment calendar, page to next month to check availability and return with the previously chosen date still highlighted for comparison."
+      },
+      {
+        "zh": "桌面端日记应用或内容团队排期后台的月份选择器，翻月时保留上次选中的日记或发布日，适合回顾旧记录和安排下月内容。",
+        "en": "Use it in a desktop journal app or content team scheduling dashboard, keeping the last chosen diary or publishing date highlighted while browsing months for review and planning."
+      },
+      {
+        "zh": "小程序宠物疫苗提醒页的日期选择，主人翻到下个月挑接种日，再返回时之前选中的日期仍然高亮，方便对照疫苗本安排时间。",
+        "en": "In a mini program pet vaccine reminder, an owner pages to next month to pick a booster date and sees the earlier selection stay highlighted when paging back."
+      },
+      {
+        "zh": "桌面端个人记账应用的账单日期选择器，翻月查看历史消费日并保留已选日期，从十二月翻到次年一月时年份自动递进，适合汇总年度报销。",
+        "en": "In a desktop personal finance app, a bill-date picker keeps the selected date while paging through months and rolls from December into January of the next year for organizing annual reimbursements."
+      },
+      {
+        "zh": "触屏一体机社区图书馆的到馆日期选择，读者点按箭头翻月并保留已选日期，空白日期格不会被选中，老年读者也不容易误点到相邻月份。",
+        "en": "On a community library touchscreen kiosk, a visitor pages months with the arrow buttons and keeps the chosen visit date, while blank calendar cells cannot be selected by mistake."
+      }
+    ],
+    "limit": {
+      "zh": "日历不含时区换算和预约库存。",
+      "en": "The calendar omits time zone conversion and availability checks."
+    },
+    "param": "travel",
+    "tip": {
+      "zh": "缩短位移，连续翻月时更容易看清日期。",
+      "en": "Reduce travel to keep dates readable during rapid paging."
+    },
+    "notes": [
+      {
+        "zh": "用 UTC 年月和月初星期排出 7 列 6 行。翻页时新月份沿对应方向移动 travel 像素，选中日期单独保存为 ISO 日期。",
+        "en": "Use UTC month boundaries and the first weekday for a 7-by-6 grid. Slide the incoming month by travel pixels in the paging direction. Store the selected ISO date separately."
+      },
+      {
+        "zh": "12 月前进到次年 1 月，空白格不可聚焦，翻月不改选中日期。",
+        "en": "Advance from December to January of the next year. Skip empty cells and preserve the selection when paging."
+      }
+    ],
+    "related": [
+      {
+        "slug": "ring-timer",
+        "reason": {
+          "zh": "转动外圈设定时长，按中央按钮开始或暂停。",
+          "en": "Turn the dial to set a timer and press the center to start or pause."
+        }
+      },
+      {
+        "slug": "trend-inspector",
+        "reason": {
+          "zh": "沿折线横拖，标记吸附到最近一天并显示读数。",
+          "en": "Drag across the line to inspect the nearest daily value."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100
+      }
+    },
+    {
+      "id": "relaxed",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 460
+      }
+    }
+  ],
+  "search": [
+    "月历",
+    "日期选择",
+    "闰年",
+    "calendar dates",
+    "夏夏第三批",
+    "Xiaxia 3"
+  ],
+  "seo": {
+    "zh": {
+      "title": "翻月日历 · 交互演示与源码 | FeelCurve",
+      "description": "点箭头翻月，选中的日期在返回时重新亮起。调节翻月距离和过渡时长，查看组件源码与提示词。"
+    },
+    "en": {
+      "title": "Month Picker Demo and Source Code | FeelCurve",
+      "description": "Page through months and return to the highlighted date. Adjust slide distance and transition duration, then inspect the code and prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "用靛蓝色月标题和圆形选中标记，周末文字使用次要颜色。用 UTC 年月和月初星期排出 7 列 6 行。翻页时新月份沿对应方向移动 travel 像素，选中日期单独保存为 ISO 日期。",
+      "en": "Use an indigo month header, a circular selection, and muted weekend numbers. Use UTC month boundaries and the first weekday for a 7-by-6 grid. Slide the incoming month by travel pixels in the paging direction. Store the selected ISO date separately."
+    },
+    "behavior": [
+      {
+        "zh": "Tab 只进入日期区一次。左右键移动一天，上下键移动一周，PageUp 和 PageDown 翻月，短月停在月末。按 Enter 选中，更新 aria-pressed。",
+        "en": "Keep one date in the Tab order. Left and Right move a day, Up and Down move a week, and PageUp and PageDown change months. Clamp to the last available day. Enter selects the date and updates aria-pressed."
+      },
+      {
+        "zh": "12 月前进到次年 1 月，空白格不可聚焦，翻月不改选中日期。",
+        "en": "Advance from December to January of the next year. Skip empty cells and preserve the selection when paging."
+      },
+      {
+        "zh": "过渡使用 duration 毫秒，开启减少动态效果时跳过过渡。",
+        "en": "Use duration in milliseconds for transitions and skip them for reduced motion."
+      }
+    ],
+    "avoid": {
+      "zh": "日历不含时区换算和预约库存。",
+      "en": "The calendar omits time zone conversion and availability checks."
+    }
+  }
+}

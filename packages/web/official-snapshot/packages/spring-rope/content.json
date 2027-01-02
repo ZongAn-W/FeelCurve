@@ -1,0 +1,322 @@
+{
+  "spec": {
+    "slug": "spring-rope",
+    "category": "pointer",
+    "name": {
+      "zh": "弹性绳索",
+      "en": "Spring Rope"
+    },
+    "tagline": {
+      "zh": "上下拉动绳结，松手后绳索往复振荡",
+      "en": "Pull the knot vertically and release it to set the string vibrating"
+    },
+    "description": {
+      "zh": "适用于拉弦反馈和弹性分隔线。固定两端，二次曲线控制点的偏移为绳结偏移的两倍。",
+      "en": "Use this for string gestures and interactive dividers. Pin both ends and offset the quadratic control point by twice the knot displacement."
+    },
+    "tags": [
+      "rope",
+      "drag",
+      "spring"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "stretch",
+        "label": {
+          "zh": "拉伸上限",
+          "en": "Stretch limit"
+        },
+        "unit": "px",
+        "min": 16,
+        "max": 60,
+        "step": 4,
+        "default": 40
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 640
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/SpringRope.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/SpringRope.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 SpringRope，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。固定两端，二次曲线控制点的偏移为绳结偏移的两倍。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export SpringRope with typed props.",
+            "Use state for interaction and refs for controls. Pin both ends and offset the quadratic control point by twice the knot displacement.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/SpringRope.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。固定两端，二次曲线控制点的偏移为绳结偏移的两倍。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Pin both ends and offset the quadratic control point by twice the knot displacement.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "spring-rope.js",
+          "spring-rope.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 springRope(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。固定两端，二次曲线控制点的偏移为绳结偏移的两倍。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export springRope(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Pin both ends and offset the quadratic control point by twice the knot displacement.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/SpringRope.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 SpringRope。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。固定两端，二次曲线控制点的偏移为绳结偏移的两倍。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export SpringRope. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Pin both ends and offset the quadratic control point by twice the knot displacement.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "上下拉动绳结，松手后绳索往复振荡",
+      "en": "Pull the knot vertically and release it to set the string vibrating"
+    },
+    "checklist": {
+      "zh": [
+        "上下拉动绳结，松手后绳索往复振荡。",
+        "再次拖动立即中止上次回弹，最终绳结回到中线。",
+        "拉伸上限取两端值（16px – 60px）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "用指针捕获跟踪拖动，取消或按 Escape 时复位。按钮保留键盘操作和焦点环。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Pull the knot vertically and release it to set the string vibrating.",
+        "Interrupt the rebound on a new drag and settle at the midpoint.",
+        "The control works at both ends of the stretch limit range (16px – 60px).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Capture the pointer during a drag and reset on cancellation or Escape. Keep the button keyboard accessible with a visible focus ring.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端音乐学习或吉他教学网页的拨弦练习区，拖动中间绳结感受两端固定的弹性反馈，适合展示弦的松紧与拨动幅度。",
+        "en": "Use it in a desktop music learning or guitar lesson page as a plucked-string exercise, letting learners drag the knot while both ends stay fixed."
+      },
+      {
+        "zh": "桌面端或平板创意品牌的互动专题页，用弹性绳索分隔两段内容或标记可拖动的连接线，触屏拖动时绳结跟随，松手后回弹。",
+        "en": "Use it on a desktop or tablet interactive brand story as an elastic divider or draggable connector, where the knot follows touch or pointer input and springs back on release."
+      },
+      {
+        "zh": "桌面端初中物理实验软件的弦振动演示区，学生上下拖动绳子中间的绳结，松手后绳子持续振动并逐渐衰减，理解张力与振幅的关系。",
+        "en": "In a desktop middle school physics lab, students drag the rope knot up and down and release it to watch the string vibrate and decay, exploring tension and amplitude."
+      },
+      {
+        "zh": "科技馆触控展台的弦乐器互动装置，观众用手指上下拨动绳结，松手后绳身振动，两端保持固定，直观看到驻波的样子。",
+        "en": "On a science museum touchscreen exhibit, visitors drag the knot on a string model and release it while both ends stay pinned, making standing waves visible."
+      },
+      {
+        "zh": "儿童科学启蒙小程序的互动课页，孩子上下拖动弹性绳索再松手，观察绳子振动慢慢停下，在拖动中认识弹力和振幅。",
+        "en": "In a children's science mini program, kids drag the elastic rope knot up and down and release to watch it vibrate and settle, learning about spring force and amplitude."
+      }
+    ],
+    "limit": {
+      "zh": "再次拖动立即中止上次回弹，最终绳结回到中线。",
+      "en": "Interrupt the rebound on a new drag and settle at the midpoint."
+    },
+    "param": "duration",
+    "tip": {
+      "zh": "调短时长，连续操作两次，观察过渡能否在下一次操作前结束。",
+      "en": "Shorten the duration and try two quick presses to see whether the transition finishes between them."
+    },
+    "notes": [
+      {
+        "zh": "固定两端，二次曲线控制点的偏移为绳结偏移的两倍。",
+        "en": "Pin both ends and offset the quadratic control point by twice the knot displacement."
+      },
+      {
+        "zh": "只在手势区域捕获指针，失焦或按 Escape 时取消拖动。",
+        "en": "Capture the pointer within the drag area and cancel on blur or Escape."
+      }
+    ],
+    "related": [
+      {
+        "slug": "jelly-toggle",
+        "reason": {
+          "zh": "拖动开关，松手后观察回弹。",
+          "en": "Drag the switch and release it to see the rebound."
+        }
+      },
+      {
+        "slug": "hanging-badge",
+        "reason": {
+          "zh": "横拖工牌再松手，工牌绕挂点来回摆动。",
+          "en": "Drag the badge sideways and release it to swing from the pin."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "short",
+      "label": {
+        "zh": "快速",
+        "en": "Quick"
+      },
+      "params": {
+        "duration": 160
+      }
+    },
+    {
+      "id": "long",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 960
+      }
+    }
+  ],
+  "search": [
+    "拉弦反馈",
+    "String gestures",
+    "弹性分隔线",
+    "Interactive dividers"
+  ],
+  "seo": {
+    "zh": {
+      "title": "弹性绳索 动效演示与源码 | FeelCurve",
+      "description": "上下拉动绳结，松手后绳索往复振荡。调节拉伸上限和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Spring Rope Demo and Source Code | FeelCurve",
+      "description": "Pull the knot vertically and release it to set the string vibrating. Adjust stretch limit and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "固定两端，二次曲线控制点的偏移为绳结偏移的两倍。",
+      "en": "Pin both ends and offset the quadratic control point by twice the knot displacement."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "用指针捕获跟踪拖动，取消或按 Escape 时复位。按钮保留键盘操作和焦点环。",
+        "en": "Capture the pointer during a drag and reset on cancellation or Escape. Keep the button keyboard accessible with a visible focus ring."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "再次拖动立即中止上次回弹，最终绳结回到中线。",
+      "en": "Interrupt the rebound on a new drag and settle at the midpoint."
+    }
+  }
+}

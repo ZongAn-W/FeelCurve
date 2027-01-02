@@ -1,0 +1,326 @@
+{
+  "spec": {
+    "slug": "tear-off-ticket",
+    "category": "pointer",
+    "name": {
+      "zh": "撕取票根",
+      "en": "Tear-Off Ticket"
+    },
+    "tagline": {
+      "zh": "向右拉动票根，沿齿孔撕开入场券",
+      "en": "Pull right to tear the stub along the perforations"
+    },
+    "description": {
+      "zh": "向右拉动票根，主票微微后倾。松手撕下票根，检票章随即落下。点按主票可复原。",
+      "en": "Pull right to tilt the ticket back. Release to tear off the stub and stamp the pass. Tap the ticket to reset."
+    },
+    "tags": [
+      "ticket",
+      "drag",
+      "perforation"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "threshold",
+        "label": {
+          "zh": "撕取距离",
+          "en": "Tear distance"
+        },
+        "unit": "px",
+        "min": 24,
+        "max": 80,
+        "step": 4,
+        "default": 48
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "过渡时长",
+          "en": "Transition duration"
+        },
+        "unit": "ms",
+        "min": 120,
+        "max": 720,
+        "step": 20,
+        "default": 360
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/TearOffTicket.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/TearOffTicket.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 TearOffTicket，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。齿孔对齐。水平位移除以 threshold，进度限制在 0 到 1。票根向右平移并绕左下角旋转至 14°，主票反向倾斜 2°。松手达标后票根飞出淡去，经过 duration 的 65% 再让印章缩小回弹。保留点按和键盘操作，忽略拖动后的点击。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export TearOffTicket with typed props.",
+            "Use state for interaction and refs for controls. Align the perforations. Divide horizontal travel by threshold and clamp to 0–1. Slide the stub right and rotate up to 14° around its lower left corner. Tilt the ticket back 2°. On a successful release, send the stub outward and fade it out. Start the stamp at 65% of duration and let it bounce into place. Support taps and keyboard activation. Suppress the click after a drag.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/TearOffTicket.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。齿孔对齐。水平位移除以 threshold，进度限制在 0 到 1。票根向右平移并绕左下角旋转至 14°，主票反向倾斜 2°。松手达标后票根飞出淡去，经过 duration 的 65% 再让印章缩小回弹。保留点按和键盘操作，忽略拖动后的点击。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Align the perforations. Divide horizontal travel by threshold and clamp to 0–1. Slide the stub right and rotate up to 14° around its lower left corner. Tilt the ticket back 2°. On a successful release, send the stub outward and fade it out. Start the stamp at 65% of duration and let it bounce into place. Support taps and keyboard activation. Suppress the click after a drag.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "tear-off-ticket.js",
+          "tear-off-ticket.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 tearOffTicket(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。齿孔对齐。水平位移除以 threshold，进度限制在 0 到 1。票根向右平移并绕左下角旋转至 14°，主票反向倾斜 2°。松手达标后票根飞出淡去，经过 duration 的 65% 再让印章缩小回弹。保留点按和键盘操作，忽略拖动后的点击。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export tearOffTicket(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Align the perforations. Divide horizontal travel by threshold and clamp to 0–1. Slide the stub right and rotate up to 14° around its lower left corner. Tilt the ticket back 2°. On a successful release, send the stub outward and fade it out. Start the stamp at 65% of duration and let it bounce into place. Support taps and keyboard activation. Suppress the click after a drag.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/TearOffTicket.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 TearOffTicket。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。齿孔对齐。水平位移除以 threshold，进度限制在 0 到 1。票根向右平移并绕左下角旋转至 14°，主票反向倾斜 2°。松手达标后票根飞出淡去，经过 duration 的 65% 再让印章缩小回弹。保留点按和键盘操作，忽略拖动后的点击。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export TearOffTicket. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Align the perforations. Divide horizontal travel by threshold and clamp to 0–1. Slide the stub right and rotate up to 14° around its lower left corner. Tilt the ticket back 2°. On a successful release, send the stub outward and fade it out. Start the stamp at 65% of duration and let it bounce into place. Support taps and keyboard activation. Suppress the click after a drag.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "向右拉动票根，沿齿孔撕开入场券",
+      "en": "Pull right to tear the stub along the perforations"
+    },
+    "checklist": {
+      "zh": [
+        "向右拉动票根，沿齿孔撕开入场券。",
+        "拖动后松手，达到 threshold 才撕下。拉回线内、失焦或取消时复原。再次点按可复原，aria-pressed 与检票状态一致。",
+        "撕取距离取两端值（24px – 80px）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "用指针捕获跟踪拖动，取消或按 Escape 时复位。按钮保留键盘操作和焦点环。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Pull right to tear the stub along the perforations.",
+        "Detach on drag release at or beyond threshold. Restore on retreat, blur, or cancellation. Tap again to reset and keep aria-pressed in sync.",
+        "The control works at both ends of the tear distance range (24px – 80px).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Capture the pointer during a drag and reset on cancellation or Escape. Keep the button keyboard accessible with a visible focus ring.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "移动端 H5 活动入场或影院取票页面，向右撕下票根，印章落下表示检票完成，松手保留撕开结果，再次点按可以复原。",
+        "en": "On a mobile H5 event check-in or cinema pickup page, pull the stub right to stamp the ticket. Tap again to reset."
+      },
+      {
+        "zh": "桌面端优惠券中心或会员权益页的核销演示，用鼠标拖动票根确认使用优惠，适合线下门店展示和活动页面中的防误触确认。",
+        "en": "Use it in a desktop coupon center or membership benefits page, where dragging the stub confirms redemption and gives offline stores and event pages a deliberate action."
+      },
+      {
+        "zh": "展会入口的平板核销台，工作人员拖动电子票的票根完成检票，松手后保持撕开状态，再次点按可以复原以便下一位观众。",
+        "en": "At an exhibition entrance tablet check-in desk, staff drag the ticket stub to redeem entry, the detached state stays after release, and a tap resets it for the next visitor."
+      },
+      {
+        "zh": "洗车店小程序的次卡核销页，店员拖动票根撕开确认使用一次洗车，撕开后保持状态，再次点按恢复以便核对剩余次数。",
+        "en": "In a car wash mini program pass page, staff drag the stub to redeem one wash, and the torn state stays until a tap resets it to check remaining uses."
+      },
+      {
+        "zh": "桌面端影院售票系统的会员券核销页，检票员用鼠标拖动票根完成核销，松手后保持撕开效果，方便现场确认优惠已使用。",
+        "en": "In a desktop cinema ticketing system, staff drag the coupon stub with the mouse to redeem it, with the detached state staying after release."
+      }
+    ],
+    "limit": {
+      "zh": "演示只在本地记录检票状态。",
+      "en": "The demo records admission locally."
+    },
+    "param": "threshold",
+    "tip": {
+      "zh": "从 48px 调到 72px，给手指留出更多拉回取消的空间。",
+      "en": "Raise the threshold from 48px to 72px for more room to pull back."
+    },
+    "notes": [
+      {
+        "zh": "让齿孔沿同一条线咬合，向右拖动时票根绕左下角偏转。",
+        "en": "Align the perforations and rotate the moving stub around its lower left corner."
+      },
+      {
+        "zh": "接入票务系统时，等服务端确认后再显示已检票。",
+        "en": "Wait for the server to confirm admission before marking a ticket as used."
+      }
+    ],
+    "related": [
+      {
+        "slug": "slide-to-confirm",
+        "reason": {
+          "zh": "在固定轨道内滑动确认。",
+          "en": "Confirm an action on a fixed track."
+        }
+      },
+      {
+        "slug": "corner-peel",
+        "reason": {
+          "zh": "从纸角掀开下一层。",
+          "en": "Peel a corner back to reveal another layer."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "short",
+      "label": {
+        "zh": "轻拉",
+        "en": "Light pull"
+      },
+      "params": {
+        "threshold": 28,
+        "duration": 200
+      }
+    },
+    {
+      "id": "long",
+      "label": {
+        "zh": "长拉",
+        "en": "Long pull"
+      },
+      "params": {
+        "threshold": 72,
+        "duration": 580
+      }
+    }
+  ],
+  "search": [
+    "Effect Atlas",
+    "入场检票",
+    "Event check-in",
+    "优惠券核销",
+    "Coupon redemption",
+    "撕票卡片"
+  ],
+  "seo": {
+    "zh": {
+      "title": "撕取票根 动效演示与源码 | FeelCurve",
+      "description": "向右拉动票根，沿齿孔撕开入场券。调节撕取距离和过渡时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Tear-Off Ticket Demo and Source Code | FeelCurve",
+      "description": "Pull right to tear the stub along the perforations. Adjust tear distance and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "齿孔对齐。水平位移除以 threshold，进度限制在 0 到 1。票根向右平移并绕左下角旋转至 14°，主票反向倾斜 2°。松手达标后票根飞出淡去，经过 duration 的 65% 再让印章缩小回弹。保留点按和键盘操作，忽略拖动后的点击。",
+      "en": "Align the perforations. Divide horizontal travel by threshold and clamp to 0–1. Slide the stub right and rotate up to 14° around its lower left corner. Tilt the ticket back 2°. On a successful release, send the stub outward and fade it out. Start the stamp at 65% of duration and let it bounce into place. Support taps and keyboard activation. Suppress the click after a drag."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "用指针捕获跟踪拖动，取消或按 Escape 时复位。按钮保留键盘操作和焦点环。",
+        "en": "Capture the pointer during a drag and reset on cancellation or Escape. Keep the button keyboard accessible with a visible focus ring."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "拖动后松手，达到 threshold 才撕下。拉回线内、失焦或取消时复原。再次点按可复原，aria-pressed 与检票状态一致。",
+      "en": "Detach on drag release at or beyond threshold. Restore on retreat, blur, or cancellation. Tap again to reset and keep aria-pressed in sync."
+    }
+  }
+}

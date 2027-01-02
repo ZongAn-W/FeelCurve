@@ -1,0 +1,10 @@
+{
+  "formatVersion": 2,
+  "slug": "auto-hide-nav",
+  "version": "1.0.0",
+  "runtime": "react",
+  "entry": "Demo.tsx",
+  "source": "src/components/effects/AutoHideNav.tsx",
+  "content": "content.json",
+  "imports": {}
+}

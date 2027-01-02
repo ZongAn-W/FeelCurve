@@ -1,0 +1,340 @@
+{
+  "spec": {
+    "slug": "text-sticker-highlight",
+    "status": "live",
+    "category": "text",
+    "name": {
+      "zh": "荧光笔高亮",
+      "en": "Marker Highlight"
+    },
+    "tagline": {
+      "zh": "悬停或聚焦短语时，半透明高亮色块从左到右刷过文字底部",
+      "en": "Hover or focus the phrase and a translucent marker sweep passes behind its lower half"
+    },
+    "stageHint": {
+      "zh": "把指针移到短语上或聚焦它",
+      "en": "Hover the phrase or focus it"
+    },
+    "description": {
+      "zh": "用于强调卖点和关键词。高亮层位于文字后方，略倾斜并盖住文字下半部，离开时收回，不影响字间距和行高。",
+      "en": "For emphasis on selling points and keywords. A tilted marker stroke sits behind the lower half of the text, retracts on leave, and leaves tracking and line height untouched."
+    },
+    "tags": [
+      "text",
+      "highlight",
+      "marker",
+      "background"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "刷过时长",
+          "en": "Reveal duration"
+        },
+        "unit": "ms",
+        "min": 200,
+        "max": 600,
+        "step": 20,
+        "default": 380
+      },
+      {
+        "kind": "number",
+        "key": "thickness",
+        "label": {
+          "zh": "高亮高度",
+          "en": "Marker height"
+        },
+        "unit": "%",
+        "min": 40,
+        "max": 100,
+        "step": 5,
+        "default": 65
+      },
+      {
+        "kind": "number",
+        "key": "skew",
+        "label": {
+          "zh": "倾斜角度",
+          "en": "Tilt angle"
+        },
+        "unit": "°",
+        "min": -4,
+        "max": 4,
+        "step": 1,
+        "default": -1
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/TextStickerHighlight.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 TextStickerHighlight，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。短语可聚焦，聚焦时高亮出现，移走焦点后收回，不拦截空格与 Enter 的默认行为，正文按完整短语朗读。移出且失去焦点时高亮沿原方向向左收回，再次进入从左侧重新开始，不留下半截色块。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export TextStickerHighlight with typed props.",
+            "Use state for interaction and refs for controls. Give the phrase focus to reveal the marker, retract it on blur, leave Space and Enter unclaimed, and keep the copy readable as one phrase. Leaving and losing focus retracts the marker leftward, re-entry starts from the left, and no partial stroke remains.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/TextStickerHighlight.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。短语可聚焦，聚焦时高亮出现，移走焦点后收回，不拦截空格与 Enter 的默认行为，正文按完整短语朗读。移出且失去焦点时高亮沿原方向向左收回，再次进入从左侧重新开始，不留下半截色块。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Give the phrase focus to reveal the marker, retract it on blur, leave Space and Enter unclaimed, and keep the copy readable as one phrase. Leaving and losing focus retracts the marker leftward, re-entry starts from the left, and no partial stroke remains.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "text-sticker-highlight.js",
+          "text-sticker-highlight.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 textStickerHighlight(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。短语可聚焦，聚焦时高亮出现，移走焦点后收回，不拦截空格与 Enter 的默认行为，正文按完整短语朗读。移出且失去焦点时高亮沿原方向向左收回，再次进入从左侧重新开始，不留下半截色块。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export textStickerHighlight(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Give the phrase focus to reveal the marker, retract it on blur, leave Space and Enter unclaimed, and keep the copy readable as one phrase. Leaving and losing focus retracts the marker leftward, re-entry starts from the left, and no partial stroke remains.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/TextStickerHighlight.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 TextStickerHighlight。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。短语可聚焦，聚焦时高亮出现，移走焦点后收回，不拦截空格与 Enter 的默认行为，正文按完整短语朗读。移出且失去焦点时高亮沿原方向向左收回，再次进入从左侧重新开始，不留下半截色块。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export TextStickerHighlight. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Give the phrase focus to reveal the marker, retract it on blur, leave Space and Enter unclaimed, and keep the copy readable as one phrase. Leaving and losing focus retracts the marker leftward, re-entry starts from the left, and no partial stroke remains.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/TextStickerHighlight.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "把指针移到短语上或聚焦它，高亮层在 duration 内从文字左侧展开到右侧，文字始终在高亮前方，整体宽度不跳动。",
+        "移出且失去焦点时高亮沿原方向向左收回，再次进入从左侧重新开始，不留下半截色块。",
+        "短语可聚焦，聚焦时高亮出现，移走焦点后收回，不拦截空格与 Enter 的默认行为，正文按完整短语朗读。",
+        "把 thickness 设为 100%、skew 设为 -4° 时高亮层不超出舞台上下边界，文字不换行，减少动态效果时直接切换高亮。",
+        "把指针移到短语上或聚焦它后快速重复操作，以最后一次输入为准，画面不叠加残影，焦点保持可见。",
+        "开启 prefers-reduced-motion 后跳过多余动画，高亮层在 duration 内从文字左侧展开到右侧，文字始终在高亮前方，整体宽度不跳动。",
+        "切换浅色与深色主题并缩到窄屏，主体完整可见，文字按当前语言显示。"
+      ],
+      "en": [
+        "Hover the phrase or focus it: the marker expands from left to right within duration, glyphs stay in front, and total width never jumps.",
+        "Leaving and losing focus retracts the marker leftward, re-entry starts from the left, and no partial stroke remains.",
+        "Give the phrase focus to reveal the marker, retract it on blur, leave Space and Enter unclaimed, and keep the copy readable as one phrase.",
+        "At full text height and a minus four degree tilt, the marker stays inside the stage, copy keeps one line, and reduced motion toggles the highlight directly.",
+        "Repeat the action quickly after hover the phrase or focus it. The latest input wins, no artifacts stack up, and focus stays visible.",
+        "With prefers-reduced-motion, skip extra animation and the marker expands from left to right within duration, glyphs stay in front, and total width never jumps.",
+        "The subject stays visible in light and dark themes on a narrow screen, with text in the active language."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端 SaaS 定价页的“免费试用”或折扣短语，鼠标悬停时标记笔高亮从文字后方扫出，下层字距和行高保持不动。",
+        "en": "On a desktop SaaS pricing page, sweep a marker highlight behind a free trial or discount phrase on hover without changing tracking or line height."
+      },
+      {
+        "zh": "移动端 H5 在线课程介绍或新品卖点页的关键词，进入视口时标出核心短语，适合一行短句中的重点提示。",
+        "en": "Use it for a keyword in a mobile H5 course intro or product feature page, marking the core phrase when it enters view to emphasize one point in a short line."
+      },
+      {
+        "zh": "桌面端销售报价应用的优惠说明，鼠标悬停“限时八折”时高亮从左刷过文字下方，字距和行高保持不动。",
+        "en": "In a desktop sales quote app, sweep a marker highlight behind the limited-time discount phrase on hover without shifting tracking or line height."
+      },
+      {
+        "zh": "平板端销售演示文稿的客户证言页，外接键盘按 Tab 聚焦关键词短语时触发高亮，讲解时标出重点且不推动版面。",
+        "en": "On a tablet sales deck with a keyboard connected, tab focus to a customer proof point so the marker highlight marks the phrase during the pitch."
+      },
+      {
+        "zh": "嵌入在银行官网里的理财产品说明卡，鼠标悬停“费率减免”时高亮色块从文字后方扫过，下方按钮位置不变。",
+        "en": "On an investment product card embedded in a bank's site, highlight the fee waiver phrase on hover so readers notice it while the button below stays put."
+      }
+    ],
+    "limit": {
+      "zh": "示例只高亮一个短语，不处理跨行选区。",
+      "en": "The demo highlights one phrase and does not handle multi-line selections."
+    },
+    "param": "duration",
+    "tip": {
+      "zh": "拖动刷过时长滑块，从最小值调到最大值，检查高亮层在 duration 内从文字左侧展开到右侧，文字始终在高亮前方，整体宽度不跳动。",
+      "en": "Move the Reveal duration slider from minimum to maximum and check that the marker expands from left to right within duration, glyphs stay in front, and total width never jumps."
+    },
+    "notes": [
+      {
+        "zh": "文字单行居中，高亮层高为文字高度的 thickness 百分比，底边对齐文字基线下方 4px，水平倾斜 skew 度，端帽圆角，位于文字层后。",
+        "en": "Center one line of text. The marker layer spans thickness percent of the text height, sits 4px below the baseline, tilts by skew degrees with rounded caps, and stays behind the glyphs."
+      },
+      {
+        "zh": "价格页需要突出免费试用短语",
+        "en": "a pricing page should emphasize the free trial phrase"
+      },
+      {
+        "zh": "示例只高亮一个短语，不处理跨行选区。",
+        "en": "The demo highlights one phrase and does not handle multi-line selections."
+      }
+    ],
+    "related": [
+      {
+        "slug": "spring-tooltip",
+        "reason": {
+          "zh": "弹性跟随提示提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Spring Tooltip offers another pacing and hands-on feedback pattern to compare next."
+        }
+      },
+      {
+        "slug": "masonry-filter",
+        "reason": {
+          "zh": "筛选重排卡片墙提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Filtered Card Wall offers another pacing and hands-on feedback pattern to compare next."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "tight",
+      "label": {
+        "zh": "紧凑",
+        "en": "Tight"
+      },
+      "params": {
+        "duration": 200
+      }
+    },
+    {
+      "id": "loose",
+      "label": {
+        "zh": "舒展",
+        "en": "Loose"
+      },
+      "params": {
+        "duration": 600
+      }
+    }
+  ],
+  "search": [
+    "荧光笔高亮",
+    "Marker Highlight",
+    "text",
+    "highlight"
+  ],
+  "seo": {
+    "zh": {
+      "title": "荧光笔高亮 动效演示与源码 | FeelCurve",
+      "description": "悬停或聚焦短语时，半透明高亮色块从左到右刷过文字底部。调节刷过时长和高亮高度，查看可交互演示、组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Marker Highlight Demo and Source Code | FeelCurve",
+      "description": "Hover or focus the phrase and a translucent marker sweep passes behind its lower half. Adjust reveal duration and marker height, then inspect the live demo, source code, and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "文字单行居中，高亮层高为文字高度的 thickness 百分比，底边对齐文字基线下方 4px，水平倾斜 skew 度，端帽圆角，位于文字层后。",
+      "en": "Center one line of text. The marker layer spans thickness percent of the text height, sits 4px below the baseline, tilts by skew degrees with rounded caps, and stays behind the glyphs."
+    },
+    "behavior": [
+      {
+        "zh": "移出且失去焦点时高亮沿原方向向左收回，再次进入从左侧重新开始，不留下半截色块。",
+        "en": "Leaving and losing focus retracts the marker leftward, re-entry starts from the left, and no partial stroke remains."
+      },
+      {
+        "zh": "短语可聚焦，聚焦时高亮出现，移走焦点后收回，不拦截空格与 Enter 的默认行为，正文按完整短语朗读。",
+        "en": "Give the phrase focus to reveal the marker, retract it on blur, leave Space and Enter unclaimed, and keep the copy readable as one phrase."
+      },
+      {
+        "zh": "根据上面的参数设置缓动时长与位移幅度。开启减少动态效果时跳过动画，直接显示结果。",
+        "en": "Use the parameters above for timing and travel. Skip motion for reduced motion and show the result immediately."
+      }
+    ],
+    "avoid": {
+      "zh": "示例不通过改文字颜色来模拟高亮，也不在悬停时替换文案。示例只高亮一个短语，不处理跨行选区。",
+      "en": "The demo does not change text color to fake emphasis and does not swap copy on hover. The demo highlights one phrase and does not handle multi-line selections."
+    }
+  }
+}

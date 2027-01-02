@@ -1,0 +1,340 @@
+{
+  "spec": {
+    "slug": "input-error-shake",
+    "status": "live",
+    "category": "text",
+    "name": {
+      "zh": "输入错误抖动",
+      "en": "Input Error Shake"
+    },
+    "tagline": {
+      "zh": "提交无效内容时输入框横向抖动，并保留原值和光标位置",
+      "en": "Submit invalid text to shake the field sideways while keeping its value and caret"
+    },
+    "stageHint": {
+      "zh": "在空输入或缺少 @ 的内容上提交表单",
+      "en": "Submit an empty field or text without an @"
+    },
+    "description": {
+      "zh": "用于邮箱或验证码表单校验。抖动只移动输入框外壳，错误文字保持可读，再次提交会重新开始短促的横向摆动。",
+      "en": "For email and code validation. Only the field shell shakes, the error message stays readable, and another invalid submit restarts the short horizontal motion."
+    },
+    "tags": [
+      "form",
+      "validation",
+      "shake",
+      "input"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "shakes",
+        "label": {
+          "zh": "抖动次数",
+          "en": "Shake swings"
+        },
+        "unit": "",
+        "min": 2,
+        "max": 6,
+        "step": 1,
+        "default": 3
+      },
+      {
+        "kind": "number",
+        "key": "amp",
+        "label": {
+          "zh": "抖动幅度",
+          "en": "Shake amplitude"
+        },
+        "unit": "px",
+        "min": 4,
+        "max": 20,
+        "step": 2,
+        "default": 10
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "抖动时长",
+          "en": "Shake duration"
+        },
+        "unit": "ms",
+        "min": 180,
+        "max": 700,
+        "step": 20,
+        "default": 420
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/InputErrorShake.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 InputErrorShake，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。按 Enter 提交，按 Escape 清除错误，错误提示通过 aria-describedby 关联。输入内容改变时立即停止抖动，保留已有字符和选区。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export InputErrorShake with typed props.",
+            "Use state for interaction and refs for controls. Enter submits, Escape clears the error, and aria-describedby links the field to the error text. Editing the field stops the shake immediately and keeps existing characters and selection.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/InputErrorShake.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。按 Enter 提交，按 Escape 清除错误，错误提示通过 aria-describedby 关联。输入内容改变时立即停止抖动，保留已有字符和选区。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Enter submits, Escape clears the error, and aria-describedby links the field to the error text. Editing the field stops the shake immediately and keeps existing characters and selection.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "input-error-shake.js",
+          "input-error-shake.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 inputErrorShake(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。按 Enter 提交，按 Escape 清除错误，错误提示通过 aria-describedby 关联。输入内容改变时立即停止抖动，保留已有字符和选区。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export inputErrorShake(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Enter submits, Escape clears the error, and aria-describedby links the field to the error text. Editing the field stops the shake immediately and keeps existing characters and selection.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/InputErrorShake.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 InputErrorShake。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。按 Enter 提交，按 Escape 清除错误，错误提示通过 aria-describedby 关联。输入内容改变时立即停止抖动，保留已有字符和选区。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export InputErrorShake. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Enter submits, Escape clears the error, and aria-describedby links the field to the error text. Editing the field stops the shake immediately and keeps existing characters and selection.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/InputErrorShake.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "在空输入或缺少 @ 的内容上提交表单，输入框横向摆动 shakes 次并逐渐收窄，错误文字同时出现。",
+        "输入内容改变时立即停止抖动，保留已有字符和选区。",
+        "按 Enter 提交，按 Escape 清除错误，错误提示通过 aria-describedby 关联。",
+        "把 amp 设为 20px 且 shakes 设为 6，输入框两端仍留在舞台内，错误文字不被位移。",
+        "在空输入或缺少 @ 的内容上提交表单后快速重复操作，以最后一次输入为准，画面不叠加残影，焦点保持可见。",
+        "开启 prefers-reduced-motion 后跳过多余动画，输入框横向摆动 shakes 次并逐渐收窄，错误文字同时出现。",
+        "切换浅色与深色主题并缩到窄屏，主体完整可见，文字按当前语言显示。"
+      ],
+      "en": [
+        "Submit an empty field or text without an @: the field swings sideways shakes times with fading amplitude while the error text appears.",
+        "Editing the field stops the shake immediately and keeps existing characters and selection.",
+        "Enter submits, Escape clears the error, and aria-describedby links the field to the error text.",
+        "At 20px amplitude and six swings, the field stays inside the stage and the error text does not move.",
+        "Repeat the action quickly after submit an empty field or text without an @. The latest input wins, no artifacts stack up, and focus stays visible.",
+        "With prefers-reduced-motion, skip extra animation and the field swings sideways shakes times with fading amplitude while the error text appears.",
+        "The subject stays visible in light and dark themes on a narrow screen, with text in the active language."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "移动端 H5 注册或找回密码表单的邮箱输入框，提交无效邮箱时只让输入框外壳短促抖动，下面的错误文字保持静止可读。",
+        "en": "In a mobile H5 signup or password recovery form, shake only the email field shell on an invalid submit while the error message underneath stays still and readable."
+      },
+      {
+        "zh": "桌面端 SaaS 登录或支付表单的验证码校验，再次提交错误时重新开始抖动，帮助用户快速定位需要修改的字段。",
+        "en": "Use it for code validation in a desktop SaaS login or payment form, restarting the short shake on another invalid submit so the field needing attention is easy to find."
+      },
+      {
+        "zh": "微信小程序医院挂号的手机号输入框，提交格式不对的号码时只抖动输入框外壳，下方提示保持静止，已填内容和光标位置都不丢。",
+        "en": "In a WeChat mini program for clinic appointments, shake only the phone number field shell when a malformed number is submitted so the hint below stays readable and the typed digits stay in place."
+      },
+      {
+        "zh": "酒店自助入住触摸屏的邮箱输入框，提交缺少 @ 的地址时输入框短促横向抖动，错误说明不动，赶时间的旅客能立刻改完再交。",
+        "en": "On a hotel self-check-in touchscreen, shake the email field when a submitted address lacks an @ sign while the error line stays steady for a traveler in a hurry."
+      },
+      {
+        "zh": "桌面端财务报销应用的税号输入框，再次提交无效税号时重新开始抖动，错误文字保持可读，方便会计定位要改的字段。",
+        "en": "In a desktop expense app, restart the short shake on the tax ID field after another invalid submit and keep the error message still so the accountant can see what to fix."
+      }
+    ],
+    "limit": {
+      "zh": "示例只校验非空和包含 @，真实规则由调用方提供。",
+      "en": "The demo checks only for content with an @ sign. The host app supplies production rules."
+    },
+    "param": "shakes",
+    "tip": {
+      "zh": "拖动抖动次数滑块，从最小值调到最大值，检查输入框横向摆动 shakes 次并逐渐收窄，错误文字同时出现。",
+      "en": "Move the Shake swings slider from minimum to maximum and check that the field swings sideways shakes times with fading amplitude while the error text appears."
+    },
+    "notes": [
+      {
+        "zh": "输入框高 44px，占据舞台宽度，错误文字放在输入框下方 8px 处，抖动只应用在输入框外壳上。",
+        "en": "The field is 44px tall across the stage. Place the error text 8px below it and apply the shake only to the field shell."
+      },
+      {
+        "zh": "邮箱输入框需要短促的错误反馈",
+        "en": "an email field needs brief feedback on invalid submit"
+      },
+      {
+        "zh": "示例只校验非空和包含 @，真实规则由调用方提供。",
+        "en": "The demo checks only for content with an @ sign. The host app supplies production rules."
+      }
+    ],
+    "related": [
+      {
+        "slug": "fly-to-cart",
+        "reason": {
+          "zh": "购物车飞入提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Fly to Cart offers another pacing and hands-on feedback pattern to compare next."
+        }
+      },
+      {
+        "slug": "gooey-menu",
+        "reason": {
+          "zh": "液态融合菜单提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Gooey Menu offers another pacing and hands-on feedback pattern to compare next."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "tight",
+      "label": {
+        "zh": "紧凑",
+        "en": "Tight"
+      },
+      "params": {
+        "shakes": 2
+      }
+    },
+    {
+      "id": "loose",
+      "label": {
+        "zh": "舒展",
+        "en": "Loose"
+      },
+      "params": {
+        "shakes": 6
+      }
+    }
+  ],
+  "search": [
+    "输入错误抖动",
+    "Input Error Shake",
+    "form",
+    "validation"
+  ],
+  "seo": {
+    "zh": {
+      "title": "输入错误抖动 动效演示与源码 | FeelCurve",
+      "description": "提交无效内容时输入框横向抖动，并保留原值和光标位置。调节抖动次数和抖动幅度，查看可交互演示、组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Input Error Shake Demo and Source Code | FeelCurve",
+      "description": "Submit invalid text to shake the field sideways while keeping its value and caret. Adjust shake swings and shake amplitude, then inspect the live demo, source code, and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "输入框高 56px，右侧放提交按钮。错误文字放在下方 8px 处，抖动只应用在输入框外壳上。",
+      "en": "Use a 56px field with the submit button on the right. Place the error message 8px below it and shake only the field shell."
+    },
+    "behavior": [
+      {
+        "zh": "输入内容改变时立即停止抖动，保留已有字符和选区。",
+        "en": "Editing the field stops the shake immediately and keeps existing characters and selection."
+      },
+      {
+        "zh": "按 Enter 提交，按 Escape 清除错误，错误提示通过 aria-describedby 关联。",
+        "en": "Enter submits, Escape clears the error, and aria-describedby links the field to the error text."
+      },
+      {
+        "zh": "根据上面的参数设置缓动时长与位移幅度。开启减少动态效果时跳过动画，直接显示结果。",
+        "en": "Use the parameters above for timing and travel. Skip motion for reduced motion and show the result immediately."
+      }
+    ],
+    "avoid": {
+      "zh": "示例不改写用户的输入，也不把错误提示放在抖动层内。示例只校验非空和包含 @，真实规则由调用方提供。",
+      "en": "The demo never rewrites user input or places the error text inside the shaking layer. The demo checks only for content with an @ sign. The host app supplies production rules."
+    }
+  }
+}

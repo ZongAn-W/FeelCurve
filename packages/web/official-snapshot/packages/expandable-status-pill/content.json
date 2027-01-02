@@ -1,0 +1,325 @@
+{
+  "spec": {
+    "slug": "expandable-status-pill",
+    "status": "live",
+    "category": "layout",
+    "name": {
+      "zh": "展开式通知胶囊",
+      "en": "Expandable Status Pill"
+    },
+    "tagline": {
+      "zh": "点开未读胶囊，逐条查看消息，已读后数量递减",
+      "en": "Expand the pill to read messages and lower the unread count"
+    },
+    "description": {
+      "zh": "在工具栏中快速浏览未读通知。点开未读胶囊，逐条查看消息，已读后数量递减。",
+      "en": "Preview unread notifications in a toolbar. Expand the pill to read messages and lower the unread count."
+    },
+    "stageHint": {
+      "zh": "展开胶囊，逐条标为已读",
+      "en": "Expand the pill and mark each message as read"
+    },
+    "tags": [
+      "inbox",
+      "island",
+      "流体通知岛",
+      "list"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "width",
+        "label": {
+          "zh": "展开宽度",
+          "en": "Open width"
+        },
+        "unit": "px",
+        "min": 204,
+        "max": 268,
+        "step": 8,
+        "default": 244
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "过渡时长",
+          "en": "Transition duration"
+        },
+        "unit": "ms",
+        "min": 0,
+        "max": 600,
+        "step": 20,
+        "default": 240
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/ExpandableStatusPill.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 ExpandableStatusPill，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。读到最后显示全部已读，收起时禁用内部焦点，重复收起不改计数。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export ExpandableStatusPill with typed props.",
+            "Use state for interaction and refs for controls. Show an empty state after the last message. Make closed content inert and preserve the count on collapse.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/ExpandableStatusPill.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。读到最后显示全部已读，收起时禁用内部焦点，重复收起不改计数。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Show an empty state after the last message. Make closed content inert and preserve the count on collapse.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "expandable-status-pill.js",
+          "expandable-status-pill.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 expandableStatusPill(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。读到最后显示全部已读，收起时禁用内部焦点，重复收起不改计数。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export expandableStatusPill(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Show an empty state after the last message. Make closed content inert and preserve the count on collapse.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/ExpandableStatusPill.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 ExpandableStatusPill。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。读到最后显示全部已读，收起时禁用内部焦点，重复收起不改计数。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export ExpandableStatusPill. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Show an empty state after the last message. Make closed content inert and preserve the count on collapse.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/ExpandableStatusPill.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "展开后读完第 1 条，未读数从 3 变 2，收起再展开仍为 2。",
+        "Enter 展开，Escape 收起并聚焦触发按钮。",
+        "读到最后显示全部已读，收起时禁用内部焦点，重复收起不改计数。",
+        "最后一条标记已读后显示 0，重新展开不会出现负数。",
+        "快速重复操作后以最后一次输入为准，焦点仍可见。",
+        "开启 prefers-reduced-motion 后跳过过渡，结果立即可见。",
+        "在窄屏切换深浅主题，控件不被裁切，操作不会打开详情。"
+      ],
+      "en": [
+        "Read the first message. The count drops from 3 to 2 and stays at 2 after reopening.",
+        "Enter expands. Escape closes and restores focus to the trigger.",
+        "Show an empty state after the last message. Make closed content inert and preserve the count on collapse.",
+        "Mark the last item as read. Reopening keeps the unread count at 0.",
+        "Repeat the action quickly. The latest input wins and focus stays visible.",
+        "With prefers-reduced-motion the result appears without a transition.",
+        "Switch themes on a narrow screen. Controls stay visible and interacting with the card never opens the detail page."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端 SaaS 后台工具栏的未读通知胶囊，点开后从 148px 宽展开，逐条查看消息并在已读后让数量递减，适合需要快速处理多条提醒的运营人员。",
+        "en": "In a desktop SaaS toolbar, expand the unread notification pill from its compact width to review messages one by one and lower the count as each is read."
+      },
+      {
+        "zh": "移动端 H5 协作工具或在线设计应用的顶部通知区，点按展开查看导出完成、审阅通过等消息，逐条确认后实时减少未读数。",
+        "en": "Use it in a mobile H5 collaboration or online design app header to expand export and review notifications, confirming them one at a time while the unread count decreases."
+      },
+      {
+        "zh": "桌面端管理后台的电商客服工作台，客服点开待回复提醒胶囊逐条查看买家消息，确认一条就减少未读数，读完最后一条显示全部已读，收起后回到紧凑宽度。",
+        "en": "In a desktop e-commerce customer service admin console, an agent expands the pending-reply pill to review buyer messages one by one, watches the count drop with each confirmation, sees an all-read state after the last item, and collapses back to the compact width."
+      },
+      {
+        "zh": "桌面端客服应用的离线留言提醒，坐席在侧栏点开胶囊逐条处理留言，已读数量按消息 ID 同步，收起时内部按钮不再接受键盘聚焦，避免误触。",
+        "en": "In a desktop support app, an agent opens the offline message pill in the sidebar to handle messages one at a time, read state syncs by message ID, and collapsed controls leave the tab order so they cannot be triggered accidentally."
+      },
+      {
+        "zh": "平板端 H5 酒店前台交班提醒区，前台点按展开胶囊查看未处理的交班事项，逐条确认后计数递减，读完后显示全部已读，适合忙碌时集中处理待办。",
+        "en": "On a tablet H5 hotel front desk handoff panel, staff tap to expand the pill and confirm each open handoff note while the count decreases, with an all-read message after the final item."
+      }
+    ],
+    "limit": {
+      "zh": "实时收件箱需要按消息 ID 同步已读状态。",
+      "en": "Sync read state by message ID for a live inbox."
+    },
+    "param": "width",
+    "tip": {
+      "zh": "用最长一条消息检查展开宽度，给操作按钮留出空间。",
+      "en": "Check the longest message at the chosen width and leave room for the action."
+    },
+    "notes": [
+      {
+        "zh": "从 148×48px 展开到 width × 142px。按消息索引展示下一条，未读数为消息总数减去已读数。",
+        "en": "Expand from 148×48px to width × 142px. Advance the message index and subtract it from the total for the unread count."
+      },
+      {
+        "zh": "读到最后显示全部已读，收起时禁用内部焦点，重复收起不改计数。",
+        "en": "Show an empty state after the last message. Make closed content inert and preserve the count on collapse."
+      }
+    ],
+    "related": [
+      {
+        "slug": "toast-exit",
+        "reason": {
+          "zh": "让通知自动退场。",
+          "en": "Dismiss a notice automatically."
+        }
+      },
+      {
+        "slug": "expandable-card",
+        "reason": {
+          "zh": "点按封面，卡片横向展开，标题移到简介上方。",
+          "en": "Press the cover to widen the card and move its title above the summary."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100
+      }
+    },
+    {
+      "id": "relaxed",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 460
+      }
+    }
+  ],
+  "search": [
+    "流体通知岛",
+    "未读消息",
+    "动态岛",
+    "inbox island",
+    "夏夏第三批",
+    "Xiaxia 3"
+  ],
+  "seo": {
+    "zh": {
+      "title": "展开式通知胶囊 · 交互演示与源码 | FeelCurve",
+      "description": "点开未读胶囊，逐条查看消息，已读后数量递减。调节展开宽度和过渡时长，查看组件源码与提示词。"
+    },
+    "en": {
+      "title": "Expandable Status Pill Demo and Source Code | FeelCurve",
+      "description": "Expand the pill to read messages and lower the unread count. Adjust open width and transition duration, then inspect the code and prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "从 148×48px 展开到 width × 142px。按消息索引展示下一条，未读数为消息总数减去已读数。",
+      "en": "Expand from 148×48px to width × 142px. Advance the message index and subtract it from the total for the unread count."
+    },
+    "behavior": [
+      {
+        "zh": "Enter 展开，Escape 收起并聚焦触发按钮。",
+        "en": "Enter expands. Escape closes and restores focus to the trigger."
+      },
+      {
+        "zh": "读到最后显示全部已读，收起时禁用内部焦点，重复收起不改计数。",
+        "en": "Show an empty state after the last message. Make closed content inert and preserve the count on collapse."
+      },
+      {
+        "zh": "过渡使用 duration 毫秒，开启减少动态效果时跳过过渡。",
+        "en": "Use duration in milliseconds for transitions and skip them for reduced motion."
+      }
+    ],
+    "avoid": {
+      "zh": "实时收件箱需要按消息 ID 同步已读状态。",
+      "en": "Sync read state by message ID for a live inbox."
+    }
+  }
+}

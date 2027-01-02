@@ -1,0 +1,322 @@
+{
+  "spec": {
+    "slug": "particle-vortex",
+    "category": "pointer",
+    "name": {
+      "zh": "交互粒子漩涡",
+      "en": "Particle Vortex"
+    },
+    "tagline": {
+      "zh": "移动指针改变漩涡中心，点按暂停旋转",
+      "en": "Move the pointer to steer the vortex and tap to pause rotation"
+    },
+    "description": {
+      "zh": "适用于星系演示和交互背景。粒子分成三条旋臂，半径越大相位越滞后。",
+      "en": "Use this for galaxy models and interactive backdrops. Arrange particles in three spiral arms with more phase lag at larger radii."
+    },
+    "tags": [
+      "vortex",
+      "particles",
+      "pointer"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "count",
+        "label": {
+          "zh": "粒子数量",
+          "en": "Particle count"
+        },
+        "unit": "",
+        "min": 40,
+        "max": 160,
+        "step": 10,
+        "default": 100
+      },
+      {
+        "kind": "number",
+        "key": "period",
+        "label": {
+          "zh": "单圈时长",
+          "en": "Cycle duration"
+        },
+        "unit": "ms",
+        "min": 1200,
+        "max": 12000,
+        "step": 200,
+        "default": 6000
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/ParticleVortex.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/ParticleVortex.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 ParticleVortex，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。粒子分成三条旋臂，半径越大相位越滞后。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export ParticleVortex with typed props.",
+            "Use state for interaction and refs for controls. Arrange particles in three spiral arms with more phase lag at larger radii.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/ParticleVortex.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。粒子分成三条旋臂，半径越大相位越滞后。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Arrange particles in three spiral arms with more phase lag at larger radii.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "particle-vortex.js",
+          "particle-vortex.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 particleVortex(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。粒子分成三条旋臂，半径越大相位越滞后。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export particleVortex(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Arrange particles in three spiral arms with more phase lag at larger radii.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/ParticleVortex.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 ParticleVortex。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。粒子分成三条旋臂，半径越大相位越滞后。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export ParticleVortex. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Arrange particles in three spiral arms with more phase lag at larger radii.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "移动指针改变漩涡中心，点按暂停旋转",
+      "en": "Move the pointer to steer the vortex and tap to pause rotation"
+    },
+    "checklist": {
+      "zh": [
+        "移动指针改变漩涡中心，点按暂停旋转。",
+        "指针离开时中心复位，粒子数量保持固定。",
+        "粒子数量取两端值（40 – 160）时，控件都能完成操作。",
+        "每个周期用时 period 毫秒，暂停期间不累计时间。",
+        "用带可访问名称的按钮切换播放，离开视口暂停计时，卸载时取消动画帧。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Move the pointer to steer the vortex and tap to pause rotation.",
+        "Recenter on pointer exit and keep the particle count fixed.",
+        "The control works at both ends of the particle count range (40 – 160).",
+        "Each cycle lasts period milliseconds. Exclude time spent paused.",
+        "Use a named playback button, pause the clock offscreen, and cancel the frame on unmount.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端天文科普网站或太空主题品牌官网的首屏背景，粒子组成三条旋臂随指针轻微转动，适合星系模型和沉浸式产品发布会页面。",
+        "en": "Use it as the hero backdrop of a desktop astronomy education site or space-themed brand page, where three particle arms rotate subtly with the pointer for a galaxy or launch presentation."
+      },
+      {
+        "zh": "展厅大屏或桌面端数据可视化页面的环境背景，粒子漩涡可以提示可交互区域，适合科技馆、能源企业展示和实时监控大屏。",
+        "en": "Use it as an ambient backdrop on an exhibition display or desktop data visualization dashboard, suggesting an interactive region in science museums, energy company exhibits, or monitoring walls."
+      },
+      {
+        "zh": "桌面端网页游戏的关卡选择背景，鼠标移动时三条旋涡粒子臂轻微转动，点按后暂停旋转，帮助玩家在选关界面辨认可交互区域。",
+        "en": "As the level select backdrop of a desktop web game, three spiral particle arms turn slightly with pointer movement and pause on tap, giving players a clear interactive cue."
+      },
+      {
+        "zh": "桌面端电子音乐制作软件的可视化窗口，鼠标移动时粒子旋涡跟随转向，点按画面可以暂停旋转，适合在混音时查看动态背景。",
+        "en": "In a desktop electronic music production app, the particle vortex follows pointer movement and pauses on tap, giving producers a controllable visual backdrop while mixing."
+      },
+      {
+        "zh": "科技馆黑洞展项的触控互动屏，观众拖动手指引导三条旋涡粒子臂旋转，点按屏幕暂停旋转，观察粒子在旋臂中的分布。",
+        "en": "On a science museum black hole touchscreen, visitors drag a finger to steer three spiral particle arms and tap to pause, watching particles spread along the arms."
+      }
+    ],
+    "limit": {
+      "zh": "指针离开时中心复位，粒子数量保持固定。",
+      "en": "Recenter on pointer exit and keep the particle count fixed."
+    },
+    "param": "period",
+    "tip": {
+      "zh": "拉长周期，比较每一轮的移动速度。",
+      "en": "Lengthen the cycle to slow the motion."
+    },
+    "notes": [
+      {
+        "zh": "粒子分成三条旋臂，半径越大相位越滞后。",
+        "en": "Arrange particles in three spiral arms with more phase lag at larger radii."
+      },
+      {
+        "zh": "离屏时暂停计时，回到视口后从当前进度继续。",
+        "en": "Pause the clock offscreen and resume at the same point on return."
+      }
+    ],
+    "related": [
+      {
+        "slug": "starfield-warp",
+        "reason": {
+          "zh": "星轨从中心向外加速，点按暂停或继续。",
+          "en": "Star trails accelerate outward until you tap to pause or resume."
+        }
+      },
+      {
+        "slug": "bubble-collisions",
+        "reason": {
+          "zh": "拖动中央气泡，周围气泡被挤开后再归位。",
+          "en": "Drag the center bubble to push nearby bubbles aside before they return."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "short",
+      "label": {
+        "zh": "快速",
+        "en": "Quick"
+      },
+      "params": {
+        "period": 1200
+      }
+    },
+    {
+      "id": "long",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "period": 12000
+      }
+    }
+  ],
+  "search": [
+    "星系演示",
+    "Galaxy models",
+    "交互背景",
+    "Interactive backdrops"
+  ],
+  "seo": {
+    "zh": {
+      "title": "交互粒子漩涡 动效演示与源码 | FeelCurve",
+      "description": "移动指针改变漩涡中心，点按暂停旋转。调节粒子数量和单圈时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Particle Vortex Demo and Source Code | FeelCurve",
+      "description": "Move the pointer to steer the vortex and tap to pause rotation. Adjust particle count and cycle duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "粒子分成三条旋臂，半径越大相位越滞后。",
+      "en": "Arrange particles in three spiral arms with more phase lag at larger radii."
+    },
+    "behavior": [
+      {
+        "zh": "每个周期用时 period 毫秒，暂停期间不累计时间。",
+        "en": "Each cycle lasts period milliseconds. Exclude time spent paused."
+      },
+      {
+        "zh": "用带可访问名称的按钮切换播放，离开视口暂停计时，卸载时取消动画帧。",
+        "en": "Use a named playback button, pause the clock offscreen, and cancel the frame on unmount."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "指针离开时中心复位，粒子数量保持固定。",
+      "en": "Recenter on pointer exit and keep the particle count fixed."
+    }
+  }
+}

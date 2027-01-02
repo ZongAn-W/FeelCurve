@@ -1,0 +1,355 @@
+{
+  "spec": {
+    "slug": "shortcut-recorder",
+    "category": "text",
+    "name": {
+      "zh": "快捷键录制",
+      "en": "Shortcut Recorder"
+    },
+    "tagline": {
+      "zh": "点录制后按组合键，或点试按查看键帽落下",
+      "en": "Record a shortcut or tap Try to see the keys land"
+    },
+    "description": {
+      "zh": "在编辑器设置里按住修饰键，再按字母。键帽按顺序落下，取消录制仍保留原来的组合。",
+      "en": "Hold a modifier and press a letter in the shortcut editor. Keys land in order, and canceling keeps the previous shortcut."
+    },
+    "tags": [
+      "text",
+      "shortcut",
+      "keyboard"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "travel",
+        "label": {
+          "zh": "移动距离",
+          "en": "Travel"
+        },
+        "unit": "px",
+        "min": 6,
+        "max": 30,
+        "step": 2,
+        "default": 16
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 320
+      },
+      {
+        "kind": "number",
+        "key": "stagger",
+        "label": {
+          "zh": "键帽间隔",
+          "en": "Key delay"
+        },
+        "unit": "ms",
+        "min": 0,
+        "max": 120,
+        "step": 10,
+        "default": 50
+      },
+      {
+        "kind": "number",
+        "key": "tilt",
+        "label": {
+          "zh": "键帽倾角",
+          "en": "Key tilt"
+        },
+        "unit": "°",
+        "min": 0,
+        "max": 24,
+        "step": 2,
+        "default": 12
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/ShortcutRecorder.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/ShortcutRecorder.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 ShortcutRecorder，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。只在录制按钮聚焦且已开始录制时接收修饰键加字母。按按下顺序显示键帽，按 stagger 错开，倾斜 tilt 度并落下 travel 像素。忽略重复，失焦或 Escape 保留旧组合。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export ShortcutRecorder with typed props.",
+            "Use state for interaction and refs for controls. Only capture modifiers plus a letter while the focused button is recording. Render keys in press order with stagger delays, tilt degrees of rotation, and travel pixels of drop. Ignore repeats and keep the previous chord on blur or Escape.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/ShortcutRecorder.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。只在录制按钮聚焦且已开始录制时接收修饰键加字母。按按下顺序显示键帽，按 stagger 错开，倾斜 tilt 度并落下 travel 像素。忽略重复，失焦或 Escape 保留旧组合。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Only capture modifiers plus a letter while the focused button is recording. Render keys in press order with stagger delays, tilt degrees of rotation, and travel pixels of drop. Ignore repeats and keep the previous chord on blur or Escape.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "shortcut-recorder.js",
+          "shortcut-recorder.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 shortcutRecorder(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。只在录制按钮聚焦且已开始录制时接收修饰键加字母。按按下顺序显示键帽，按 stagger 错开，倾斜 tilt 度并落下 travel 像素。忽略重复，失焦或 Escape 保留旧组合。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export shortcutRecorder(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Only capture modifiers plus a letter while the focused button is recording. Render keys in press order with stagger delays, tilt degrees of rotation, and travel pixels of drop. Ignore repeats and keep the previous chord on blur or Escape.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/ShortcutRecorder.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 ShortcutRecorder。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。只在录制按钮聚焦且已开始录制时接收修饰键加字母。按按下顺序显示键帽，按 stagger 错开，倾斜 tilt 度并落下 travel 像素。忽略重复，失焦或 Escape 保留旧组合。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export ShortcutRecorder. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Only capture modifiers plus a letter while the focused button is recording. Render keys in press order with stagger delays, tilt degrees of rotation, and travel pixels of drop. Ignore repeats and keep the previous chord on blur or Escape.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "点录制后按组合键，或点试按查看键帽落下",
+      "en": "Record a shortcut or tap Try to see the keys land"
+    },
+    "checklist": {
+      "zh": [
+        "点录制后按组合键，或点试按查看键帽落下。",
+        "单按 Shift 不录入，Escape 撤销本次录制。",
+        "移动距离取两端值（6px – 30px）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "控件有可访问名称和清晰的焦点环，Tab 可进入和离开，键盘输入后结果同步更新。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Record a shortcut or tap Try to see the keys land.",
+        "Shift alone records nothing and Escape cancels recording.",
+        "The control works at both ends of the travel range (6px – 30px).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Name each control, show its focus ring, allow Tab to enter and leave, and update results after keyboard input.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端代码编辑器或设计工具的键位设置页，用户按下修饰键加字母录入自定义快捷键，只接收有效组合并忽略自动重复。",
+        "en": "In a desktop code editor or design tool keymap settings, record a modified letter as a custom shortcut while accepting only valid combinations and ignoring key repeats."
+      },
+      {
+        "zh": "桌面端团队协作 SaaS 或浏览器扩展的快捷键偏好面板，录制组合键时暂停重复触发，再次点击即可重新绑定。",
+        "en": "Use it in a desktop collaboration SaaS or browser extension shortcut preferences panel, pausing repeat triggers during recording and allowing another click to rebind."
+      },
+      {
+        "zh": "桌面端视频剪辑应用的快捷键设置页，聚焦录制框后按下 Ctrl+Shift+L 显示键帽，按 Escape 可取消本次录制。",
+        "en": "In a desktop video editing app's shortcut settings, focus the recorder, press Ctrl+Shift+L to show the keycaps, and cancel recording with Escape."
+      },
+      {
+        "zh": "平板外接键盘的远程桌面应用键位面板，按下修饰键加字母才会录入，单按 Shift 不生成键帽。",
+        "en": "On a tablet with a keyboard attached, record a modified letter in a remote desktop app's keymap panel while pressing Shift alone records nothing."
+      },
+      {
+        "zh": "嵌入在企业门户里的知识库快捷操作设置，点录制框后按组合键显示键帽，长按产生的重复按键会被忽略。",
+        "en": "In a knowledge base's shortcut settings embedded in a company portal, focus the recorder, press a chord to reveal keycaps, and ignore key repeats."
+      }
+    ],
+    "limit": {
+      "zh": "单按 Shift 不录入，Escape 撤销本次录制。",
+      "en": "Shift alone records nothing and Escape cancels recording."
+    },
+    "param": "travel",
+    "tip": {
+      "zh": "把移动距离从 6px 调到 30px，对比两次操作的变化。",
+      "en": "Compare the same action with travel set to 6px and 30px."
+    },
+    "notes": [
+      {
+        "zh": "只在录制按钮聚焦且已开始录制时接收修饰键加字母。按按下顺序显示键帽，按 stagger 错开，倾斜 tilt 度并落下 travel 像素。忽略重复，失焦或 Escape 保留旧组合。",
+        "en": "Only capture modifiers plus a letter while the focused button is recording. Render keys in press order with stagger delays, tilt degrees of rotation, and travel pixels of drop. Ignore repeats and keep the previous chord on blur or Escape."
+      },
+      {
+        "zh": "点录制后按组合键，或点试按查看键帽落下。",
+        "en": "Record a shortcut or tap Try to see the keys land."
+      }
+    ],
+    "related": [
+      {
+        "slug": "command-palette",
+        "reason": {
+          "zh": "输入关键词筛选命令，用方向键移动高亮并回车执行。",
+          "en": "Filter commands and use arrow keys and Enter to run one."
+        }
+      },
+      {
+        "slug": "highlight-search",
+        "reason": {
+          "zh": "输入关键词，匹配文字逐处亮起。",
+          "en": "Type a query to illuminate matching phrases."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100,
+        "stagger": 10,
+        "tilt": 4
+      }
+    },
+    {
+      "id": "relaxed",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 460,
+        "stagger": 90,
+        "tilt": 20
+      }
+    }
+  ],
+  "search": [
+    "键位设置",
+    "Key bindings",
+    "编辑器偏好",
+    "Editor preferences",
+    "夏夏第四批",
+    "Xiaxia 4",
+    "快捷键录制框"
+  ],
+  "seo": {
+    "zh": {
+      "title": "快捷键录制 动效演示与源码 | FeelCurve",
+      "description": "聚焦录制框，按下组合键让键帽依次出现。调节移动距离和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Shortcut Recorder Demo and Source Code | FeelCurve",
+      "description": "Focus the recorder and press a chord to reveal keycaps. Adjust travel and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "只在录制按钮聚焦且已开始录制时接收修饰键加字母。按按下顺序显示键帽，按 stagger 错开，倾斜 tilt 度并落下 travel 像素。忽略重复，失焦或 Escape 保留旧组合。",
+      "en": "Only capture modifiers plus a letter while the focused button is recording. Render keys in press order with stagger delays, tilt degrees of rotation, and travel pixels of drop. Ignore repeats and keep the previous chord on blur or Escape."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "控件有可访问名称和清晰的焦点环，Tab 可进入和离开，键盘输入后结果同步更新。",
+        "en": "Name each control, show its focus ring, allow Tab to enter and leave, and update results after keyboard input."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "单按 Shift 不录入，Escape 撤销本次录制。",
+      "en": "Shift alone records nothing and Escape cancels recording."
+    }
+  }
+}

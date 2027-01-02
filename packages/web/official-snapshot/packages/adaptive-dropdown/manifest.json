@@ -1,0 +1,10 @@
+{
+  "formatVersion": 2,
+  "slug": "adaptive-dropdown",
+  "version": "1.0.0",
+  "runtime": "react",
+  "entry": "Demo.tsx",
+  "source": "src/components/effects/AdaptiveDropdown.tsx",
+  "content": "content.json",
+  "imports": {}
+}

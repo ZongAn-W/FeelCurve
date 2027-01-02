@@ -1,0 +1,322 @@
+{
+  "spec": {
+    "slug": "expandable-bento-grid",
+    "category": "layout",
+    "name": {
+      "zh": "Bento 网格展开",
+      "en": "Expandable Bento Grid"
+    },
+    "tagline": {
+      "zh": "点按区块放大所在行列，再点一次还原",
+      "en": "Tap a tile to enlarge its row and column, then tap again to reset"
+    },
+    "description": {
+      "zh": "适用于数据概览和作品网格。在两行两列网格中把选中行和列的权重从 1 调到 ratio。",
+      "en": "Use this for dashboard summaries and portfolio grids. Change the selected row and column from one fraction to ratio fractions in a two-by-two grid."
+    },
+    "tags": [
+      "grid",
+      "expand",
+      "tiles"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "ratio",
+        "label": {
+          "zh": "展开权重",
+          "en": "Expansion ratio"
+        },
+        "unit": "x",
+        "min": 2,
+        "max": 5,
+        "step": 1,
+        "default": 3
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 320
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/ExpandableBentoGrid.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/ExpandableBentoGrid.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 ExpandableBentoGrid，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。在两行两列网格中把选中行和列的权重从 1 调到 ratio。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export ExpandableBentoGrid with typed props.",
+            "Use state for interaction and refs for controls. Change the selected row and column from one fraction to ratio fractions in a two-by-two grid.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/ExpandableBentoGrid.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。在两行两列网格中把选中行和列的权重从 1 调到 ratio。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Change the selected row and column from one fraction to ratio fractions in a two-by-two grid.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "expandable-bento-grid.js",
+          "expandable-bento-grid.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 expandableBentoGrid(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。在两行两列网格中把选中行和列的权重从 1 调到 ratio。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export expandableBentoGrid(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Change the selected row and column from one fraction to ratio fractions in a two-by-two grid.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/ExpandableBentoGrid.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 ExpandableBentoGrid。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。在两行两列网格中把选中行和列的权重从 1 调到 ratio。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export ExpandableBentoGrid. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Change the selected row and column from one fraction to ratio fractions in a two-by-two grid.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "点按区块放大所在行列，再点一次还原",
+      "en": "Tap a tile to enlarge its row and column, then tap again to reset"
+    },
+    "checklist": {
+      "zh": [
+        "点按区块放大所在行列，再点一次还原。",
+        "只允许一个区块展开，其他区块仍可直接选择。",
+        "展开权重取两端值（2x – 5x）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Tap a tile to enlarge its row and column, then tap again to reset.",
+        "Expand only one tile and keep the others selectable.",
+        "The control works at both ends of the expansion ratio range (2x – 5x).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端 SaaS 数据概览页的两行两列 Bento 网格，鼠标选择某个指标格时对应行与列的权重从 1 放大，其他内容被压缩，适合在有限空间重点查看一项指标。",
+        "en": "On a desktop SaaS overview bento grid, expand the selected metric's row and column from one fraction to the configured ratio, compressing the others to focus on one number."
+      },
+      {
+        "zh": "桌面端或平板设计作品集的 2×2 项目网格，点按或键盘聚焦任意作品时该行列扩展，缩略图和标题获得更多展示面积，适合少量精选作品。",
+        "en": "Use it for a two-by-two project grid in a desktop or tablet portfolio, expanding the selected project's row and column on click or focus so its thumbnail and title get more space."
+      },
+      {
+        "zh": "桌面端管理后台的 2×2 运营指标网格，值班人员点按某个指标格后所在行列放大，其他格子压缩，再次点按还原，适合值班时聚焦一个指标。",
+        "en": "In a desktop admin console two-by-two metrics grid, the on-call operator taps a metric tile to enlarge its row and column, compresses the rest, and taps again to reset for focusing on one number."
+      },
+      {
+        "zh": "智能家居中控触摸屏的 2×2 场景面板，住户点按“回家、离家、睡眠、观影”任一格时行列扩展，再点一次恢复均分，适合墙上中控屏的常用场景。",
+        "en": "On a smart home control touchscreen, residents tap one of four scene tiles for home, away, sleep, or movie so its row and column expand, then tap again for an even grid of common scenes."
+      },
+      {
+        "zh": "移动端 H5 投资组合概览的 2×2 卡片，点按某只基金卡片放大其行列查看涨跌，再次点按回到等分网格，适合手机上快速查看单只基金。",
+        "en": "On a mobile H5 portfolio overview, tapping one of four fund tiles enlarges its row and column to inspect performance, and a second tap returns to equal shares for quick checks on a phone."
+      }
+    ],
+    "limit": {
+      "zh": "只允许一个区块展开，其他区块仍可直接选择。",
+      "en": "Expand only one tile and keep the others selectable."
+    },
+    "param": "duration",
+    "tip": {
+      "zh": "调短时长，连续操作两次，观察过渡能否在下一次操作前结束。",
+      "en": "Shorten the duration and try two quick presses to see whether the transition finishes between them."
+    },
+    "notes": [
+      {
+        "zh": "在两行两列网格中把选中行和列的权重从 1 调到 ratio。",
+        "en": "Change the selected row and column from one fraction to ratio fractions in a two-by-two grid."
+      },
+      {
+        "zh": "把操作绑定在原生按钮上，保留焦点环和空格键操作。",
+        "en": "Use native buttons and preserve focus rings and Space activation."
+      }
+    ],
+    "related": [
+      {
+        "slug": "shared-element-transition",
+        "reason": {
+          "zh": "点按缩略图，同一张图移动并放大为封面。",
+          "en": "Tap a thumbnail to move and enlarge it into the cover."
+        }
+      },
+      {
+        "slug": "collapsible-sidebar",
+        "reason": {
+          "zh": "点按侧栏开关，文字收起后只保留图标。",
+          "en": "Press the sidebar control to hide labels and leave the icons in place."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "short",
+      "label": {
+        "zh": "快速",
+        "en": "Quick"
+      },
+      "params": {
+        "duration": 160
+      }
+    },
+    {
+      "id": "long",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 960
+      }
+    }
+  ],
+  "search": [
+    "数据概览",
+    "Dashboard summaries",
+    "作品网格",
+    "Portfolio grids"
+  ],
+  "seo": {
+    "zh": {
+      "title": "Bento 网格展开 动效演示与源码 | FeelCurve",
+      "description": "点按区块放大所在行列，再点一次还原。调节展开权重和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Expandable Bento Grid Demo and Source Code | FeelCurve",
+      "description": "Tap a tile to enlarge its row and column, then tap again to reset. Adjust expansion ratio and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "在两行两列网格中把选中行和列的权重从 1 调到 ratio。",
+      "en": "Change the selected row and column from one fraction to ratio fractions in a two-by-two grid."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "en": "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "只允许一个区块展开，其他区块仍可直接选择。",
+      "en": "Expand only one tile and keep the others selectable."
+    }
+  }
+}

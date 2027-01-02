@@ -1,0 +1,325 @@
+{
+  "spec": {
+    "slug": "pull-cord-switch",
+    "status": "live",
+    "category": "pointer",
+    "name": {
+      "zh": "拉绳灯开关",
+      "en": "Pull Cord Switch"
+    },
+    "tagline": {
+      "zh": "向下拉灯绳，达到距离后松手切换灯光",
+      "en": "Pull down and release past the threshold to toggle the lamp"
+    },
+    "description": {
+      "zh": "斜拉灯绳，绳端随手指偏转。拉到触发距离后松手，灯绳摆回原位，灯泡和周围的光一起变化。",
+      "en": "The cord follows your hand sideways as you pull. Release at the threshold to switch the lamp and its glow as the cord swings back."
+    },
+    "stageHint": {
+      "zh": "下拉灯绳后松手，或聚焦灯绳按空格",
+      "en": "Pull the cord and release, or focus it and press Space"
+    },
+    "tags": [
+      "lamp",
+      "toggle",
+      "拉绳台灯开关",
+      "toggle"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "threshold",
+        "label": {
+          "zh": "触发距离",
+          "en": "Pull threshold"
+        },
+        "unit": "px",
+        "min": 16,
+        "max": 64,
+        "step": 4,
+        "default": 36
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "过渡时长",
+          "en": "Transition duration"
+        },
+        "unit": "ms",
+        "min": 0,
+        "max": 600,
+        "step": 20,
+        "default": 240
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/PullCordSwitch.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 PullCordSwitch，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。拖回阈值内、失焦或 Escape 时收绳，不切换。忽略松手后的合成点击。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export PullCordSwitch with typed props.",
+            "Use state for interaction and refs for controls. Retract without toggling on retreat, blur, or Escape. Ignore the pointer click after release.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/PullCordSwitch.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。拖回阈值内、失焦或 Escape 时收绳，不切换。忽略松手后的合成点击。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Retract without toggling on retreat, blur, or Escape. Ignore the pointer click after release.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "pull-cord-switch.js",
+          "pull-cord-switch.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 pullCordSwitch(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。拖回阈值内、失焦或 Escape 时收绳，不切换。忽略松手后的合成点击。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export pullCordSwitch(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Retract without toggling on retreat, blur, or Escape. Ignore the pointer click after release.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/PullCordSwitch.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 PullCordSwitch。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。拖回阈值内、失焦或 Escape 时收绳，不切换。忽略松手后的合成点击。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export PullCordSwitch. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Retract without toggling on retreat, blur, or Escape. Ignore the pointer click after release.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/PullCordSwitch.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "下拉 35px 松手灯不亮，36px 松手亮灯，再拉一次关闭。",
+        "按 Enter 或空格切换，按住 Enter 只切换一次。aria-checked 对应亮灭。",
+        "拖回阈值内、失焦或 Escape 时收绳，不切换。忽略松手后的合成点击。",
+        "触发距离设为 64px 后下拉 36px，松手保持原状态。",
+        "快速重复操作后以最后一次输入为准，焦点仍可见。",
+        "开启 prefers-reduced-motion 后跳过过渡，结果立即可见。",
+        "在窄屏切换深浅主题，控件不被裁切，操作不会打开详情。"
+      ],
+      "en": [
+        "Release at 35px to leave the lamp off, at 36px to turn it on, and pull again to turn it off.",
+        "Enter or Space toggles the lamp. Holding Enter toggles it once. Match aria-checked to the light.",
+        "Retract without toggling on retreat, blur, or Escape. Ignore the pointer click after release.",
+        "Raise the threshold to 64px. A 36px pull leaves the switch unchanged.",
+        "Repeat the action quickly. The latest input wins and focus stays visible.",
+        "With prefers-reduced-motion the result appears without a transition.",
+        "Switch themes on a narrow screen. Controls stay visible and interacting with the card never opens the detail page."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "移动端智能家居 App 的 H5 床头灯控制页，手指向下拉灯绳并越过阈值后松手切换灯光，模拟真实拉线开关的手感。",
+        "en": "In a mobile H5 control page for a smart bedside lamp, pull the cord down and release past the threshold to toggle the light, echoing a physical pull switch."
+      },
+      {
+        "zh": "桌面端灯具品牌官网或家居场景演示页，用鼠标或触屏拉下灯绳预览开关状态，适合展示床头灯、台灯等需要交互说明的产品。",
+        "en": "On a desktop lighting brand site or home scene demo, let visitors pull the cord with a mouse or touchscreen to preview the lamp state and understand the product interaction."
+      },
+      {
+        "zh": "桌面端智能家居控制中心里，用户向下拖动书房落地灯的灯绳，越过阈值后松手开灯或关灯，预览状态与实际灯具保持同步。",
+        "en": "In a desktop smart home control center, pull the floor lamp cord down in the study and release past the threshold to switch it on or off while the preview stays in sync."
+      },
+      {
+        "zh": "酒店客房的平板控制页把床头阅读灯做成拉线开关，住客向下拉灯绳后松手即可开灯或关灯，不用在黑暗中寻找实体开关。",
+        "en": "On a tablet control page in a hotel room, the bedside reading lamp uses a pull cord that toggles the light when released past the threshold, easy to find in the dark."
+      },
+      {
+        "zh": "灯具品牌小程序的壁灯商品页，顾客用手指下拉灯绳预览开关效果，松手后灯罩与背景同步变亮或变暗，了解产品的使用方式。",
+        "en": "In a lighting brand mini program product page, shoppers pull the wall lamp cord down and release to preview the on and off states before adding the fixture to their cart."
+      }
+    ],
+    "limit": {
+      "zh": "只在拉绳把手上接管纵向触摸。",
+      "en": "Capture vertical touches only on the handle."
+    },
+    "param": "threshold",
+    "tip": {
+      "zh": "增大触发距离，同样下拉 36px 时对比亮灭。",
+      "en": "Raise the threshold and compare the result of the same 36px pull."
+    },
+    "notes": [
+      {
+        "zh": "按下时记录起点，绳长增加 clamp(clientY − startY, 0, 70) 像素。松手时位移大于等于 threshold 才翻转灯光。",
+        "en": "Record the press origin. Extend by clamp(clientY − startY, 0, 70) pixels. Toggle only when the final displacement reaches threshold."
+      },
+      {
+        "zh": "拖回阈值内、失焦或 Escape 时收绳，不切换。忽略松手后的合成点击。",
+        "en": "Retract without toggling on retreat, blur, or Escape. Ignore the pointer click after release."
+      }
+    ],
+    "related": [
+      {
+        "slug": "jelly-toggle",
+        "reason": {
+          "zh": "用单个开关表示两种状态。",
+          "en": "Switch between two states."
+        }
+      },
+      {
+        "slug": "pull-to-refresh",
+        "reason": {
+          "zh": "在列表顶部用下拉距离判断刷新。",
+          "en": "Apply a pull threshold to list refreshes."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100
+      }
+    },
+    {
+      "id": "relaxed",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 460
+      }
+    }
+  ],
+  "search": [
+    "拉绳台灯开关",
+    "吊灯",
+    "拉线",
+    "lamp toggle",
+    "夏夏第三批",
+    "Xiaxia 3"
+  ],
+  "seo": {
+    "zh": {
+      "title": "拉绳灯开关 · 交互演示与源码 | FeelCurve",
+      "description": "向下拉灯绳，达到距离后松手切换灯光。调节触发距离和过渡时长，查看组件源码与提示词。"
+    },
+    "en": {
+      "title": "Pull Cord Switch Demo and Source Code | FeelCurve",
+      "description": "Pull down and release past the threshold to toggle the lamp. Adjust pull threshold and transition duration, then inspect the code and prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "灯罩用深绿色，边缘用黄铜色。开灯时灯泡和下方暖光一起亮起。按下时记录起点，将纵向位移除以预览缩放比例，限制在 0–70px。横向位移限制在 ±48px，固定顶端，用二次贝塞尔曲线连接把手。达到阈值时把手亮起，松手后绳端在两倍 duration 内摆回原位。松手时位移大于等于 threshold 才翻转灯光。",
+      "en": "Use a dark green shade with a brass rim. Light the bulb and the warm beam below it together. Record the press origin. Divide vertical travel by the preview scale and clamp to 0–70px. Limit sideways travel to ±48px. Fix the top of the cord and draw a quadratic curve to the handle. Highlight the handle at the threshold. Let the cord settle over twice the duration on release. Toggle only when the final displacement reaches threshold."
+    },
+    "behavior": [
+      {
+        "zh": "按 Enter 或空格切换，按住 Enter 只切换一次。aria-checked 对应亮灭。",
+        "en": "Enter or Space toggles the lamp. Holding Enter toggles it once. Match aria-checked to the light."
+      },
+      {
+        "zh": "拖回阈值内、失焦或 Escape 时收绳，不切换。忽略松手后的合成点击。",
+        "en": "Retract without toggling on retreat, blur, or Escape. Ignore the pointer click after release."
+      },
+      {
+        "zh": "过渡使用 duration 毫秒，开启减少动态效果时跳过过渡。",
+        "en": "Use duration in milliseconds for transitions and skip them for reduced motion."
+      }
+    ],
+    "avoid": {
+      "zh": "只在拉绳把手上接管纵向触摸。",
+      "en": "Capture vertical touches only on the handle."
+    }
+  }
+}

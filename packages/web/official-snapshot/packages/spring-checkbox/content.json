@@ -1,0 +1,325 @@
+{
+  "spec": {
+    "slug": "spring-checkbox",
+    "status": "live",
+    "category": "layout",
+    "name": {
+      "zh": "弹性复选框",
+      "en": "Spring Checkbox"
+    },
+    "tagline": {
+      "zh": "勾选任务时方框收缩回弹，对勾随笔画出现",
+      "en": "Check a task to bounce the box and draw the checkmark"
+    },
+    "description": {
+      "zh": "核对发布清单时随时查看完成数。勾选任务时方框收缩回弹，对勾随笔画出现。",
+      "en": "Track completion on a publishing checklist. Check a task to bounce the box and draw the checkmark."
+    },
+    "stageHint": {
+      "zh": "点按任务或聚焦后按空格勾选",
+      "en": "Click a task or press Space to check it"
+    },
+    "tags": [
+      "tasks",
+      "checklist",
+      "待办清单",
+      "list"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "shrink",
+        "label": {
+          "zh": "收缩幅度",
+          "en": "Compression"
+        },
+        "unit": "%",
+        "min": 5,
+        "max": 35,
+        "step": 5,
+        "default": 20
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "过渡时长",
+          "en": "Transition duration"
+        },
+        "unit": "ms",
+        "min": 0,
+        "max": 600,
+        "step": 20,
+        "default": 240
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/SpringCheckbox.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 SpringCheckbox，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。取消勾选后移除划线，完成数按已选行数重新计算。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export SpringCheckbox with typed props.",
+            "Use state for interaction and refs for controls. Remove the line on uncheck and recompute the count from checked rows.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/SpringCheckbox.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。取消勾选后移除划线，完成数按已选行数重新计算。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Remove the line on uncheck and recompute the count from checked rows.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "spring-checkbox.js",
+          "spring-checkbox.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 springCheckbox(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。取消勾选后移除划线，完成数按已选行数重新计算。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export springCheckbox(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Remove the line on uncheck and recompute the count from checked rows.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/SpringCheckbox.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 SpringCheckbox。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。取消勾选后移除划线，完成数按已选行数重新计算。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export SpringCheckbox. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Remove the line on uncheck and recompute the count from checked rows.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/SpringCheckbox.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "勾选第 2 行，完成数从 0 变 1，再按一次回到 0。",
+        "空格或 Enter 切换当前行，按住 Enter 只切换一次。勾选时划线从左向右展开，取消时收回，aria-checked 同步更新。",
+        "取消勾选后移除划线，完成数按已选行数重新计算。",
+        "先勾选两项，再取消第一项，只剩第二项有对勾。",
+        "快速重复操作后以最后一次输入为准，焦点仍可见。",
+        "开启 prefers-reduced-motion 后跳过过渡，结果立即可见。",
+        "在窄屏切换深浅主题，控件不被裁切，操作不会打开详情。"
+      ],
+      "en": [
+        "Check row 2 to change the completed count from 0 to 1. Toggle it again to return to 0.",
+        "Space or Enter toggles the focused row. Holding Enter toggles it once. Draw the line from left to right on check and retract it on uncheck. Keep aria-checked in sync.",
+        "Remove the line on uncheck and recompute the count from checked rows.",
+        "Check two tasks and clear the first. Only the second keeps its checkmark.",
+        "Repeat the action quickly. The latest input wins and focus stays visible.",
+        "With prefers-reduced-motion the result appears without a transition.",
+        "Switch themes on a narrow screen. Controls stay visible and interacting with the card never opens the detail page."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端 SaaS 发布清单或项目任务列表，勾选任务时方框收缩后回弹并描出对勾，完成数量实时更新，适合上线前逐项核对。",
+        "en": "In a desktop SaaS release checklist or project task list, let each checked task bounce its box and draw the checkmark while the completion count updates for pre-launch checks."
+      },
+      {
+        "zh": "移动端 H5 旅行打包清单或购物待办，点按每一行独立记录是否完成，方框弹性收缩让打勾反馈明确，适合手指逐项勾选。",
+        "en": "Use it for a mobile H5 packing list or shopping checklist, storing each row independently and giving a clear springy confirmation when a finger checks off an item."
+      },
+      {
+        "zh": "平板端 H5 餐厅的开档检查表，店长逐项点按设备检查项，方框回弹并画出对勾，顶部完成数量随勾选实时更新，开档前能快速核对遗漏。",
+        "en": "On a tablet H5 restaurant opening checklist, a manager taps each equipment check, the box bounces and draws its checkmark, and the completed count updates with every tap."
+      },
+      {
+        "zh": "桌面端管理后台的财务批量操作列表，会计勾选多张待核销发票后底部计数立即变化，方框的收缩回弹让每次选择都有明确反馈。",
+        "en": "In a desktop admin console for finance, an accountant checks multiple invoices and the selected count recalculates immediately, with each box's springy bounce confirming the row was selected."
+      },
+      {
+        "zh": "小程序家庭药箱清理清单，家人点按每行药品标记是否已检查，点按后独立记录该行状态，完成数量随已选行重新计算，适合全家分工整理。",
+        "en": "In a mini program family medicine cabinet checklist, family members tap rows to mark them checked, and the completed count recalculates from the independently stored rows during a shared cleanup."
+      }
+    ],
+    "limit": {
+      "zh": "动态排序时应按任务 ID 保存状态。",
+      "en": "Use stable task IDs when rows can move."
+    },
+    "param": "shrink",
+    "tip": {
+      "zh": "调大收缩幅度，观察方框回弹时文字是否保持原位。",
+      "en": "Increase compression and check that text stays still during the bounce."
+    },
+    "notes": [
+      {
+        "zh": "每行独立存储选中状态，勾选时缩放到 1 − shrink/100，再到 1.08 后复位。SVG 对勾路径从 0 绘到 1。",
+        "en": "Track rows independently. Scale to 1 − shrink/100, then 1.08, then 1. Draw the SVG check from path length 0 to 1."
+      },
+      {
+        "zh": "取消勾选后移除划线，完成数按已选行数重新计算。",
+        "en": "Remove the line on uncheck and recompute the count from checked rows."
+      }
+    ],
+    "related": [
+      {
+        "slug": "expandable-status-pill",
+        "reason": {
+          "zh": "点开未读胶囊，逐条查看消息，已读后数量递减。",
+          "en": "Expand the pill to read messages and lower the unread count."
+        }
+      },
+      {
+        "slug": "jelly-toggle",
+        "reason": {
+          "zh": "用单个开关表示两种状态。",
+          "en": "Switch between two states."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100
+      }
+    },
+    {
+      "id": "relaxed",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 460
+      }
+    }
+  ],
+  "search": [
+    "待办清单",
+    "任务勾选",
+    "待办事项",
+    "tasks checklist",
+    "夏夏第三批",
+    "Xiaxia 3"
+  ],
+  "seo": {
+    "zh": {
+      "title": "弹性复选框 · 交互演示与源码 | FeelCurve",
+      "description": "勾选任务时方框收缩回弹，对勾随笔画出现。调节收缩幅度和过渡时长，查看组件源码与提示词。"
+    },
+    "en": {
+      "title": "Spring Checkbox Demo and Source Code | FeelCurve",
+      "description": "Check a task to bounce the box and draw the checkmark. Adjust compression and transition duration, then inspect the code and prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "完成数旁的进度条按任务总数分段，依次填满与完成数相同的段数。每行独立存储选中状态，勾选时缩放到 1 − shrink/100，再到 1.08 后复位。SVG 对勾路径从 0 绘到 1。",
+      "en": "Show one progress segment per task beside the count and fill as many segments as there are completed tasks. Track rows independently. Scale to 1 − shrink/100, then 1.08, then 1. Draw the SVG check from path length 0 to 1."
+    },
+    "behavior": [
+      {
+        "zh": "空格或 Enter 切换当前行，按住 Enter 只切换一次。勾选时划线从左向右展开，取消时收回，aria-checked 同步更新。",
+        "en": "Space or Enter toggles the focused row. Holding Enter toggles it once. Draw the line from left to right on check and retract it on uncheck. Keep aria-checked in sync."
+      },
+      {
+        "zh": "取消勾选后移除划线，完成数按已选行数重新计算。",
+        "en": "Remove the line on uncheck and recompute the count from checked rows."
+      },
+      {
+        "zh": "过渡使用 duration 毫秒，开启减少动态效果时跳过过渡。",
+        "en": "Use duration in milliseconds for transitions and skip them for reduced motion."
+      }
+    ],
+    "avoid": {
+      "zh": "动态排序时应按任务 ID 保存状态。",
+      "en": "Use stable task IDs when rows can move."
+    }
+  }
+}

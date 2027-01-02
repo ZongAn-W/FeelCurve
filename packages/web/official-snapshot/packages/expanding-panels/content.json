@@ -1,0 +1,340 @@
+{
+  "spec": {
+    "slug": "expanding-panels",
+    "status": "live",
+    "category": "layout",
+    "name": {
+      "zh": "伸展图文面板",
+      "en": "Expanding Image Panels"
+    },
+    "tagline": {
+      "zh": "悬停或点按另一块面板时，它平滑变宽并在底部露出说明，其他面板收窄",
+      "en": "Hover or press a panel to widen it and reveal its caption along the bottom while the others narrow"
+    },
+    "stageHint": {
+      "zh": "点按或聚焦另一块面板",
+      "en": "Press or focus another panel"
+    },
+    "description": {
+      "zh": "用于旅行目的地和作品分栏。面板在同一行共享宽度，活动项占据主要空间并淡入标题，非活动项保留编号；焦点或指针切换时只过渡宽度权重。",
+      "en": "For destinations and split portfolios. Panels share one row. The active one gets most of the space and fades in its caption while inactive panels keep a short index. Only width weights transition."
+    },
+    "tags": [
+      "cards",
+      "expand",
+      "flex",
+      "caption"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "panels",
+        "label": {
+          "zh": "面板数量",
+          "en": "Panel count"
+        },
+        "unit": "",
+        "min": 3,
+        "max": 5,
+        "step": 1,
+        "default": 4
+      },
+      {
+        "kind": "number",
+        "key": "expandMs",
+        "label": {
+          "zh": "展开时长",
+          "en": "Expand duration"
+        },
+        "unit": "ms",
+        "min": 240,
+        "max": 600,
+        "step": 20,
+        "default": 420
+      },
+      {
+        "kind": "number",
+        "key": "inactive",
+        "label": {
+          "zh": "未选中占比",
+          "en": "Inactive share"
+        },
+        "unit": "%",
+        "min": 32,
+        "max": 58,
+        "step": 2,
+        "default": 42
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/ExpandingPanels.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 ExpandingPanels，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。面板使用按钮或 tab 语义可聚焦，左右方向键切换活动项，Enter 不拦截，aria-expanded 与标题同步。快速连续切换时以最新目标为准，中间面板不残留活动样式或半透明遮挡。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export ExpandingPanels with typed props.",
+            "Use state for interaction and refs for controls. Use button or tab semantics, activate panels with Left and Right, leave Enter unclaimed, and sync aria-expanded with the caption. Rapid switches settle on the latest target with no leftover active styles or translucent overlays.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/ExpandingPanels.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。面板使用按钮或 tab 语义可聚焦，左右方向键切换活动项，Enter 不拦截，aria-expanded 与标题同步。快速连续切换时以最新目标为准，中间面板不残留活动样式或半透明遮挡。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Use button or tab semantics, activate panels with Left and Right, leave Enter unclaimed, and sync aria-expanded with the caption. Rapid switches settle on the latest target with no leftover active styles or translucent overlays.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "expanding-panels.js",
+          "expanding-panels.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 expandingPanels(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。面板使用按钮或 tab 语义可聚焦，左右方向键切换活动项，Enter 不拦截，aria-expanded 与标题同步。快速连续切换时以最新目标为准，中间面板不残留活动样式或半透明遮挡。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export expandingPanels(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Use button or tab semantics, activate panels with Left and Right, leave Enter unclaimed, and sync aria-expanded with the caption. Rapid switches settle on the latest target with no leftover active styles or translucent overlays.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/ExpandingPanels.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 ExpandingPanels。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。面板使用按钮或 tab 语义可聚焦，左右方向键切换活动项，Enter 不拦截，aria-expanded 与标题同步。快速连续切换时以最新目标为准，中间面板不残留活动样式或半透明遮挡。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export ExpandingPanels. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Use button or tab semantics, activate panels with Left and Right, leave Enter unclaimed, and sync aria-expanded with the caption. Rapid switches settle on the latest target with no leftover active styles or translucent overlays.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/ExpandingPanels.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "点按或聚焦另一块面板，目标面板在 expandMs 内扩展到活动宽度并淡入说明，其他面板收窄到 inactive 占比，内容不溢出窄条。",
+        "快速连续切换时以最新目标为准，中间面板不残留活动样式或半透明遮挡。",
+        "面板使用按钮或 tab 语义可聚焦，左右方向键切换活动项，Enter 不拦截，aria-expanded 与标题同步。",
+        "把 panels 设为 5、inactive 设为 58% 时五个面板仍在舞台内，活动项标题完整可读，减少动态效果时直接切换宽度。",
+        "点按或聚焦另一块面板后快速重复操作，以最后一次输入为准，画面不叠加残影，焦点保持可见。",
+        "开启 prefers-reduced-motion 后跳过多余动画，目标面板在 expandMs 内扩展到活动宽度并淡入说明，其他面板收窄到 inactive 占比，内容不溢出窄条。",
+        "切换浅色与深色主题并缩到窄屏，主体完整可见，文字按当前语言显示。"
+      ],
+      "en": [
+        "Press or focus another panel: the target widens within expandMs and fades in its caption while others narrow to the inactive share without text overflow.",
+        "Rapid switches settle on the latest target with no leftover active styles or translucent overlays.",
+        "Use button or tab semantics, activate panels with Left and Right, leave Enter unclaimed, and sync aria-expanded with the caption.",
+        "At five panels and a 58% inactive share, all cards fit the stage, the active caption stays readable, and reduced motion changes widths instantly.",
+        "Repeat the action quickly after press or focus another panel. The latest input wins, no artifacts stack up, and focus stays visible.",
+        "With prefers-reduced-motion, skip extra animation and the target widens within expandMs and fades in its caption while others narrow to the inactive share without text overflow.",
+        "The subject stays visible in light and dark themes on a narrow screen, with text in the active language."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端旅游局或航空公司的目的地推荐页，四个目的地分栏共享一行，鼠标悬停或键盘聚焦的分栏展开并淡入标题，其他分栏收窄保留编号。",
+        "en": "On a desktop tourism or airline destination page, let one of four side-by-side panels expand and fade in its title on hover or focus while the others narrow to keep their index numbers."
+      },
+      {
+        "zh": "桌面端设计作品集或汽车品牌的项目对比区，四个分栏并列，切换当前项目时主要分栏占据更多空间，适合在不离开当前页的情况下比较案例。",
+        "en": "Use it for a desktop design portfolio or car brand comparison with four project panels, giving the active project more space so cases can be compared without leaving the page."
+      },
+      {
+        "zh": "商场触摸屏导览机的四层楼层分栏，顾客点按某一层后面板变宽并淡入楼层说明，其他分栏收窄只保留编号，适合导览机一次只看一层。",
+        "en": "On a mall touchscreen directory, visitors tap one of four floor panels so it widens and fades in its caption while the others narrow to show only their numbers, which suits one-floor-at-a-time browsing."
+      },
+      {
+        "zh": "平板端民宿预订应用的房型对比区，房客点按不同房型时选中分栏展开并占据主要空间，其余分栏保持短编号，方便比较不同房型说明。",
+        "en": "On a tablet homestay booking app, guests tap between room type panels so the active one expands to take most of the row while the rest keep short index numbers for comparing room details."
+      },
+      {
+        "zh": "嵌入式页面里的车展品牌展区导览，访客点按四款车型分栏查看说明，当前车型分栏变宽并在底部露出标题，方便逐款查看车型亮点。",
+        "en": "In an embedded page for an auto show brand zone, visitors tap one of four model panels to widen it and reveal its title along the bottom for browsing model highlights one by one."
+      }
+    ],
+    "limit": {
+      "zh": "示例使用本地渐变背景，不加载外部照片。",
+      "en": "The demo uses local gradient backgrounds and loads no external photos."
+    },
+    "param": "panels",
+    "tip": {
+      "zh": "拖动面板数量滑块，从最小值调到最大值，检查目标面板在 expandMs 内扩展到活动宽度并淡入说明，其他面板收窄到 inactive 占比，内容不溢出窄条。",
+      "en": "Move the Panel count slider from minimum to maximum and check that the target widens within expandMs and fades in its caption while others narrow to the inactive share without text overflow."
+    },
+    "notes": [
+      {
+        "zh": "面板一行占满舞台宽约 300px、高 170px，间隙 6px，共有 panels 块，活动项占据剩余宽度，非活动项宽为其均分宽度的 inactive 百分比，并显示编号或短标题。",
+        "en": "Fill about 300px of width and 170px of height with panels cards and 6px gaps. The active card takes leftover width while each inactive card keeps inactive percent of an equal share and shows an index or short title."
+      },
+      {
+        "zh": "旅行页需要四个目的地分栏展示",
+        "en": "a travel page should showcase four destinations in one row"
+      },
+      {
+        "zh": "示例使用本地渐变背景，不加载外部照片。",
+        "en": "The demo uses local gradient backgrounds and loads no external photos."
+      }
+    ],
+    "related": [
+      {
+        "slug": "floating-label-input",
+        "reason": {
+          "zh": "浮动标签输入框提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Floating Label Input offers another pacing and hands-on feedback pattern to compare next."
+        }
+      },
+      {
+        "slug": "spring-bottom-sheet",
+        "reason": {
+          "zh": "弹性底部抽屉提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Spring Bottom Sheet offers another pacing and hands-on feedback pattern to compare next."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "tight",
+      "label": {
+        "zh": "紧凑",
+        "en": "Tight"
+      },
+      "params": {
+        "panels": 3
+      }
+    },
+    {
+      "id": "loose",
+      "label": {
+        "zh": "舒展",
+        "en": "Loose"
+      },
+      "params": {
+        "panels": 5
+      }
+    }
+  ],
+  "search": [
+    "伸展图文面板",
+    "Expanding Image Panels",
+    "cards",
+    "expand"
+  ],
+  "seo": {
+    "zh": {
+      "title": "伸展图文面板 动效演示与源码 | FeelCurve",
+      "description": "悬停或点按另一块面板时，它平滑变宽并在底部露出说明，其他面板收窄。调节面板数量和展开时长，查看可交互演示、组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Expanding Image Panels Demo and Source Code | FeelCurve",
+      "description": "Hover or press a panel to widen it and reveal its caption along the bottom while the others narrow. Adjust panel count and expand duration, then inspect the live demo, source code, and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "面板一行占满舞台宽约 300px、高 170px，间隙 6px，共有 panels 块，活动项占据剩余宽度，非活动项宽为其均分宽度的 inactive 百分比，只在展开时显示标题。",
+      "en": "Use a 300×170px row with 6px gaps and set the panel count to panels. Each collapsed panel keeps inactive percent of an equal share. Give the expanded panel the remaining width and show its title."
+    },
+    "behavior": [
+      {
+        "zh": "快速连续切换时以最新目标为准，中间面板不残留活动样式或半透明遮挡。",
+        "en": "Rapid switches settle on the latest target with no leftover active styles or translucent overlays."
+      },
+      {
+        "zh": "面板使用按钮或 tab 语义可聚焦，左右方向键切换活动项，Enter 不拦截，aria-expanded 与标题同步。",
+        "en": "Use button or tab semantics, activate panels with Left and Right, leave Enter unclaimed, and sync aria-expanded with the caption."
+      },
+      {
+        "zh": "根据上面的参数设置缓动时长与位移幅度。开启减少动态效果时跳过动画，直接显示结果。",
+        "en": "Use the parameters above for timing and travel. Skip motion for reduced motion and show the result immediately."
+      }
+    ],
+    "avoid": {
+      "zh": "示例不靠改字号让文字适应窄面板，也不在切换时改变整行高度。示例使用本地渐变背景，不加载外部照片。",
+      "en": "The demo never shrinks type to force labels into narrow cards and never changes row height. The demo uses local gradient backgrounds and loads no external photos."
+    }
+  }
+}

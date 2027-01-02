@@ -1,0 +1,340 @@
+{
+  "spec": {
+    "slug": "masonry-filter",
+    "status": "live",
+    "category": "layout",
+    "name": {
+      "zh": "筛选重排卡片墙",
+      "en": "Filtered Card Wall"
+    },
+    "tagline": {
+      "zh": "点按分类后，保留的卡片平滑移到新位置，隐藏的卡片缩小淡出",
+      "en": "Press a category and matching cards glide to new slots while hidden cards shrink and fade"
+    },
+    "stageHint": {
+      "zh": "点按另一个分类标签",
+      "en": "Press a different category tab"
+    },
+    "description": {
+      "zh": "用于作品集和商品列表。卡片按分类过滤后使用位置过渡重新排布，容器高度跟随结果数量，移除的卡片退出后不再可聚焦。",
+      "en": "For portfolios and product lists. Filtered cards reposition with animated transforms, container height follows the new count, and removed cards leave the tab order after exiting."
+    },
+    "tags": [
+      "filter",
+      "grid",
+      "layout",
+      "flip"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "items",
+        "label": {
+          "zh": "卡片数量",
+          "en": "Card count"
+        },
+        "unit": "",
+        "min": 6,
+        "max": 12,
+        "step": 1,
+        "default": 8
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "重排时长",
+          "en": "Reorder duration"
+        },
+        "unit": "ms",
+        "min": 220,
+        "max": 600,
+        "step": 20,
+        "default": 360
+      },
+      {
+        "kind": "number",
+        "key": "gap",
+        "label": {
+          "zh": "卡片间距",
+          "en": "Card gap"
+        },
+        "unit": "px",
+        "min": 6,
+        "max": 14,
+        "step": 2,
+        "default": 8
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/MasonryFilter.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 MasonryFilter，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。分类标签使用按钮并标明选中状态，Tab 可聚焦全部标签，Enter 或空格触发筛选，卡片文案仍按顺序可读。快速连续切换分类时只保留最新分类的结果，离场卡片不重新出现或占用点击区域。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export MasonryFilter with typed props.",
+            "Use state for interaction and refs for controls. Use buttons with a selected state for categories, make all reachable by Tab, filter with Enter or Space, and keep card copy readable in order. With rapid category switches only the latest result remains, and exiting cards do not reappear or capture clicks.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/MasonryFilter.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。分类标签使用按钮并标明选中状态，Tab 可聚焦全部标签，Enter 或空格触发筛选，卡片文案仍按顺序可读。快速连续切换分类时只保留最新分类的结果，离场卡片不重新出现或占用点击区域。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Use buttons with a selected state for categories, make all reachable by Tab, filter with Enter or Space, and keep card copy readable in order. With rapid category switches only the latest result remains, and exiting cards do not reappear or capture clicks.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "masonry-filter.js",
+          "masonry-filter.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 masonryFilter(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。分类标签使用按钮并标明选中状态，Tab 可聚焦全部标签，Enter 或空格触发筛选，卡片文案仍按顺序可读。快速连续切换分类时只保留最新分类的结果，离场卡片不重新出现或占用点击区域。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export masonryFilter(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Use buttons with a selected state for categories, make all reachable by Tab, filter with Enter or Space, and keep card copy readable in order. With rapid category switches only the latest result remains, and exiting cards do not reappear or capture clicks.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/MasonryFilter.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 MasonryFilter。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。分类标签使用按钮并标明选中状态，Tab 可聚焦全部标签，Enter 或空格触发筛选，卡片文案仍按顺序可读。快速连续切换分类时只保留最新分类的结果，离场卡片不重新出现或占用点击区域。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export MasonryFilter. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Use buttons with a selected state for categories, make all reachable by Tab, filter with Enter or Space, and keep card copy readable in order. With rapid category switches only the latest result remains, and exiting cards do not reappear or capture clicks.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/MasonryFilter.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "点按另一个分类标签，匹配的卡片移动到新行列位置，不匹配的卡片缩小淡出，重排在 duration 内完成且没有卡片重叠。",
+        "快速连续切换分类时只保留最新分类的结果，离场卡片不重新出现或占用点击区域。",
+        "分类标签使用按钮并标明选中状态，Tab 可聚焦全部标签，Enter 或空格触发筛选，卡片文案仍按顺序可读。",
+        "把 items 设为 12、gap 设为 14px 时窄舞台内卡片不溢出，筛选后容器高度随结果数量变化，减少动态效果时直接重排。",
+        "点按另一个分类标签后快速重复操作，以最后一次输入为准，画面不叠加残影，焦点保持可见。",
+        "开启 prefers-reduced-motion 后跳过多余动画，匹配的卡片移动到新行列位置，不匹配的卡片缩小淡出，重排在 duration 内完成且没有卡片重叠。",
+        "切换浅色与深色主题并缩到窄屏，主体完整可见，文字按当前语言显示。"
+      ],
+      "en": [
+        "Press a different category tab: matching cards move to new row and column positions, others shrink and fade, and reflow finishes within duration without overlap.",
+        "With rapid category switches only the latest result remains, and exiting cards do not reappear or capture clicks.",
+        "Use buttons with a selected state for categories, make all reachable by Tab, filter with Enter or Space, and keep card copy readable in order.",
+        "At 12 items and 14px gaps, cards fit the compact stage, container height follows the result count after filtering, and reduced motion reflows instantly.",
+        "Repeat the action quickly after press a different category tab. The latest input wins, no artifacts stack up, and focus stays visible.",
+        "With prefers-reduced-motion, skip extra animation and matching cards move to new row and column positions, others shrink and fade, and reflow finishes within duration without overlap.",
+        "The subject stays visible in light and dark themes on a narrow screen, with text in the active language."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端设计作品集或建筑案例墙的八张项目卡片，点按分类后保留的项目用位置过渡重新排布，容器高度跟随结果数量，退出的卡片不再进入键盘焦点顺序。",
+        "en": "On a desktop portfolio or architecture case wall with eight project cards, filter by category so remaining cards reposition with transforms, container height follows the result count, and removed cards leave the tab order."
+      },
+      {
+        "zh": "移动端 H5 模板商店或家居商品目录的双列卡片墙，按“海报、社媒、演示”等类型切换，卡片在窄屏中平滑换位，适合快速挑选可用素材。",
+        "en": "Use it on a two-column card wall in a mobile H5 template shop or home catalog, switching between poster, social, and presentation types while cards move smoothly into new positions."
+      },
+      {
+        "zh": "平板端食谱收藏应用的卡片墙，点按“早餐、快手菜、汤羹”筛选后保留的菜谱卡片滑到新位置，容器高度随结果数量收缩，适合按食材类型收窄菜谱。",
+        "en": "On a tablet recipe collection app, filtering by breakfast, quick meals, or soups glides the remaining cards into new slots while the container height follows the result count for narrowing recipes by meal type."
+      },
+      {
+        "zh": "桌面端摄影素材管理软件的双列素材墙，按“人像、风景、街拍”筛选时缩略图平滑换位，隐去的卡片退出后不再进入键盘焦点顺序，适合素材量大时缩小范围。",
+        "en": "In a desktop photo asset manager, filtering a two-column wall by portrait, landscape, or street moves thumbnails smoothly, and hidden cards leave the tab order once they exit so large libraries are easier to narrow."
+      },
+      {
+        "zh": "嵌入式页面里的二手房源推荐组件，买家点按“两居、三居、复式”分类后卡片重新排布，容器高度跟随剩余房源数量变化，方便按户型快速浏览。",
+        "en": "In an embedded resale listing widget, buyers press two-bedroom, three-bedroom, or duplex filters so cards reposition and the container height tracks how many homes remain for quick browsing by layout."
+      }
+    ],
+    "limit": {
+      "zh": "示例卡片仅显示本地标题与编号，不请求远程缩略图。",
+      "en": "The demo cards show local titles and numbers only and request no remote thumbnails."
+    },
+    "param": "items",
+    "tip": {
+      "zh": "拖动卡片数量滑块，从最小值调到最大值，检查匹配的卡片移动到新行列位置，不匹配的卡片缩小淡出，重排在 duration 内完成且没有卡片重叠。",
+      "en": "Move the Card count slider from minimum to maximum and check that matching cards move to new row and column positions, others shrink and fade, and reflow finishes within duration without overlap."
+    },
+    "notes": [
+      {
+        "zh": "卡片两列排布，单卡高 58px，间隙 gap，最多 items 张卡片，分类标签在同一行，卡片宽按舞台减间隙后均分。",
+        "en": "Use two columns of 58px-tall cards with a gap between them and at most items cards. Keep category tabs on one row and split the stage width minus gap evenly."
+      },
+      {
+        "zh": "作品集需要按类别筛选八张项目卡",
+        "en": "a portfolio should filter eight project cards by type"
+      },
+      {
+        "zh": "示例卡片仅显示本地标题与编号，不请求远程缩略图。",
+        "en": "The demo cards show local titles and numbers only and request no remote thumbnails."
+      }
+    ],
+    "related": [
+      {
+        "slug": "scroll-progress-line",
+        "reason": {
+          "zh": "滚动进度线提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Scroll Progress Line offers another pacing and hands-on feedback pattern to compare next."
+        }
+      },
+      {
+        "slug": "scroll-velocity-skew",
+        "reason": {
+          "zh": "滚动速度倾斜提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Scroll Velocity Skew offers another pacing and hands-on feedback pattern to compare next."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "tight",
+      "label": {
+        "zh": "紧凑",
+        "en": "Tight"
+      },
+      "params": {
+        "items": 6
+      }
+    },
+    {
+      "id": "loose",
+      "label": {
+        "zh": "舒展",
+        "en": "Loose"
+      },
+      "params": {
+        "items": 12
+      }
+    }
+  ],
+  "search": [
+    "筛选重排卡片墙",
+    "Filtered Card Wall",
+    "filter",
+    "grid"
+  ],
+  "seo": {
+    "zh": {
+      "title": "筛选重排卡片墙 动效演示与源码 | FeelCurve",
+      "description": "点按分类后，保留的卡片平滑移到新位置，隐藏的卡片缩小淡出。调节卡片数量和重排时长，查看可交互演示、组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Filtered Card Wall Demo and Source Code | FeelCurve",
+      "description": "Press a category and matching cards glide to new slots while hidden cards shrink and fade. Adjust card count and reorder duration, then inspect the live demo, source code, and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "最多显示 items 张卡片，间距为 gap。九张以内分三列，超过九张分四列，卡片高低交错，分类标签始终在同一行。",
+      "en": "Use up to items cards with alternating heights and gap pixels between them. Use three columns for up to nine cards and four for larger sets. Keep the filters on one row."
+    },
+    "behavior": [
+      {
+        "zh": "快速连续切换分类时只保留最新分类的结果，离场卡片不重新出现或占用点击区域。",
+        "en": "With rapid category switches only the latest result remains, and exiting cards do not reappear or capture clicks."
+      },
+      {
+        "zh": "分类标签使用按钮并标明选中状态，Tab 可聚焦全部标签，Enter 或空格触发筛选，卡片文案仍按顺序可读。",
+        "en": "Use buttons with a selected state for categories, make all reachable by Tab, filter with Enter or Space, and keep card copy readable in order."
+      },
+      {
+        "zh": "根据上面的参数设置缓动时长与位移幅度。开启减少动态效果时跳过动画，直接显示结果。",
+        "en": "Use the parameters above for timing and travel. Skip motion for reduced motion and show the result immediately."
+      }
+    ],
+    "avoid": {
+      "zh": "示例不在重排时留下不可见的占位坑位，也不给离场卡片保留点击区域。示例卡片仅显示本地标题与编号，不请求远程缩略图。",
+      "en": "The demo leaves no invisible layout holes and keeps no hit area for exiting cards. The demo cards show local titles and numbers only and request no remote thumbnails."
+    }
+  }
+}

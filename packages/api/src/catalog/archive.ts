@@ -3,6 +3,11 @@ import { unzipSync, strFromU8 } from "fflate";
 export const MAX_ZIP = 4 * 1024 * 1024;
 export const MAX_UNPACKED = 8 * 1024 * 1024;
 export const runtimeModules = ["react", "react-dom", "react-dom/client", "react/jsx-runtime", "motion/react"];
+export const LEGACY_RUNTIME_VERSION = "legacy-1";
+export const supportedRuntimeVersions = [
+  LEGACY_RUNTIME_VERSION,
+  "react19.3.1-motion14.6.0-1",
+] as const;
 export const script = /\.(?:tsx?|jsx?|mjs)$/;
 export const asset =
   /\.(?:css|json|svg|png|webp|avif|jpe?g|gif|woff2?|ttf|glsl|wgsl|frag|vert|glb|gltf|bin|obj|csv|txt|webm|mp4)$/;
@@ -10,6 +15,8 @@ export type PackageInfo = {
   formatVersion: 1 | 2;
   runtime: "react" | "dom";
   version: string;
+  // Missing in V1/V2 archives written before runtime versioning existed.
+  runtimeVersion: string;
   entry: string;
   source: string;
   imports: Record<string, string>;
@@ -78,6 +85,12 @@ export function readArchive(bytes: Uint8Array) {
   if (runtime !== "react" && runtime !== "dom") throw Error("ZIP_MANIFEST runtime");
   if (typeof version !== "string" || !/^\d{1,6}\.\d{1,6}\.\d{1,6}(?:-[a-zA-Z0-9.-]{1,40})?$/.test(version))
     throw Error("ZIP_MANIFEST version");
+  const runtimeVersion = raw.runtimeVersion ?? LEGACY_RUNTIME_VERSION;
+  if (
+    typeof runtimeVersion !== "string" ||
+    !/^[a-z0-9][a-z0-9.-]{0,63}$/.test(runtimeVersion)
+  )
+    throw Error("ZIP_MANIFEST runtimeVersion");
   function file(name: unknown, field: string) {
     if (
       typeof name !== "string" ||
@@ -115,7 +128,7 @@ export function readArchive(bytes: Uint8Array) {
       (content.spec.slug && content.spec.slug !== raw.slug))
   )
     throw Error("ZIP_MANIFEST content");
-  const info: PackageInfo = { formatVersion, runtime, version, entry, source, imports };
+  const info: PackageInfo = { formatVersion, runtime, version, runtimeVersion, entry, source, imports };
   const manifest: Manifest = { ...info, slug: raw.slug, content, contentFile };
   return { manifest, entries, info };
 }

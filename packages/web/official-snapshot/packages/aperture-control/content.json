@@ -1,0 +1,325 @@
+{
+  "spec": {
+    "slug": "aperture-control",
+    "category": "pointer",
+    "name": {
+      "zh": "镜头光圈",
+      "en": "Lens Aperture"
+    },
+    "tagline": {
+      "zh": "拖动光圈刻度，叶片转动并改变进光孔径",
+      "en": "Slide the aperture scale to rotate blades and resize the opening"
+    },
+    "description": {
+      "zh": "拨动镜头刻度或拖动滑杆，观察八片叶片如何改变进光孔径。",
+      "en": "Turn the lens dial or drag the slider to see eight blades change the size of the opening."
+    },
+    "tags": [
+      "button",
+      "camera",
+      "iris"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "angle",
+        "label": {
+          "zh": "旋转角度",
+          "en": "Rotation"
+        },
+        "unit": "°",
+        "min": 10,
+        "max": 50,
+        "step": 5,
+        "default": 30
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 320
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/ApertureControl.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/ApertureControl.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 ApertureControl，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。把 f/2 到 f/8 的七个刻度等分在 −120° 到 120° 的弧上。指针相对圆心的角度决定刻度，滑杆与读数同步。八片叶片共用正八边形开口，半径从内盘直径的 34% 缩到 11%，整组旋转 angle 度。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export ApertureControl with typed props.",
+            "Use state for interaction and refs for controls. Place seven stops from f/2 to f/8 on a −120° to 120° arc. Map pointer angle to the closest stop and sync the slider and readout. Eight blades form an octagon whose radius shrinks from 34% to 11% of the inner dial diameter. Rotate the assembly by angle degrees.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/ApertureControl.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。把 f/2 到 f/8 的七个刻度等分在 −120° 到 120° 的弧上。指针相对圆心的角度决定刻度，滑杆与读数同步。八片叶片共用正八边形开口，半径从内盘直径的 34% 缩到 11%，整组旋转 angle 度。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Place seven stops from f/2 to f/8 on a −120° to 120° arc. Map pointer angle to the closest stop and sync the slider and readout. Eight blades form an octagon whose radius shrinks from 34% to 11% of the inner dial diameter. Rotate the assembly by angle degrees.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "aperture-control.js",
+          "aperture-control.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 apertureControl(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。把 f/2 到 f/8 的七个刻度等分在 −120° 到 120° 的弧上。指针相对圆心的角度决定刻度，滑杆与读数同步。八片叶片共用正八边形开口，半径从内盘直径的 34% 缩到 11%，整组旋转 angle 度。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export apertureControl(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Place seven stops from f/2 to f/8 on a −120° to 120° arc. Map pointer angle to the closest stop and sync the slider and readout. Eight blades form an octagon whose radius shrinks from 34% to 11% of the inner dial diameter. Rotate the assembly by angle degrees.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/ApertureControl.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 ApertureControl。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。把 f/2 到 f/8 的七个刻度等分在 −120° 到 120° 的弧上。指针相对圆心的角度决定刻度，滑杆与读数同步。八片叶片共用正八边形开口，半径从内盘直径的 34% 缩到 11%，整组旋转 angle 度。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export ApertureControl. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Place seven stops from f/2 to f/8 on a −120° to 120° arc. Map pointer angle to the closest stop and sync the slider and readout. Eight blades form an octagon whose radius shrinks from 34% to 11% of the inner dial diameter. Rotate the assembly by angle degrees.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "拖动光圈刻度，叶片转动并改变进光孔径",
+      "en": "Slide the aperture scale to rotate blades and resize the opening"
+    },
+    "checklist": {
+      "zh": [
+        "拖动光圈刻度，叶片转动并改变进光孔径。",
+        "从 f/2 调到 f/8 时中心孔径变小。",
+        "旋转角度取两端值（10° – 50°）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "滑杆有可访问名称，Tab 聚焦后用方向键微调，读屏可获取当前值。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Slide the aperture scale to rotate blades and resize the opening.",
+        "The opening narrows from f/2 to f/8.",
+        "The control works at both ends of the rotation range (10° – 50°).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Name the slider, support arrow keys after Tab focus, and expose the current value to screen readers.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端摄影学习网站或相机品牌官网上模拟光圈值的交互区，拖动滑杆改变 f 值，八片叶片同步收拢或张开，适合教学曝光知识。",
+        "en": "Use it in a desktop photography course or camera brand page, where dragging changes the f-number and eight blades open or close together to teach exposure."
+      },
+      {
+        "zh": "移动端或平板 H5 相机模拟器与镜头选购页，手指拖动光圈滑杆观察背景虚化和进光变化，帮助初学者直观理解大光圈与小光圈。",
+        "en": "Use it in a mobile or tablet H5 camera simulator or lens shopping page, where dragging the aperture shows how depth of field and light change for beginners."
+      },
+      {
+        "zh": "桌面端镜头设计教学软件的光圈演示区，学生拖动滑杆改变 f 值，八片叶片同步收拢或张开，理解光圈叶片如何控制进光量。",
+        "en": "In a desktop lens design course app, students drag the slider to change the f-number and eight blades open or close together to see how the iris controls light."
+      },
+      {
+        "zh": "相机博物馆的触控展台上，观众拖动光圈滑杆观察叶片收拢和张开的开孔变化，直观了解不同 f 值对应的开口大小。",
+        "en": "On a camera museum touchscreen, visitors drag the aperture slider and watch eight blades close and open to see how each f-number changes the opening."
+      },
+      {
+        "zh": "摄影入门小程序的曝光练习页，学员拖动光圈滑杆调整 f 值，叶片开合与画面明暗预览同步变化，帮助理解景深。",
+        "en": "In a beginner photography mini program, learners drag the aperture slider and see eight blades open or close with the preview to understand depth of field."
+      }
+    ],
+    "limit": {
+      "zh": "从 f/2 调到 f/8 时中心孔径变小。",
+      "en": "The opening narrows from f/2 to f/8."
+    },
+    "param": "angle",
+    "tip": {
+      "zh": "把旋转角度从 10° 调到 50°，对比两次操作的变化。",
+      "en": "Compare the same action with rotation set to 10° and 50°."
+    },
+    "notes": [
+      {
+        "zh": "八片叶片等角排列，光圈值增大时缩小中心孔。",
+        "en": "Space eight blades evenly and narrow the opening as the f-number rises."
+      },
+      {
+        "zh": "拖动光圈刻度，叶片转动并改变进光孔径。",
+        "en": "Slide the aperture scale to rotate blades and resize the opening."
+      }
+    ],
+    "related": [
+      {
+        "slug": "composition-grid",
+        "reason": {
+          "zh": "切换画幅和网格，辅助线滑到新的构图位置。",
+          "en": "Switch ratios and grids to slide guides into place."
+        }
+      },
+      {
+        "slug": "light-pad",
+        "reason": {
+          "zh": "在色盘上拖动，横向调色温，纵向调亮度。",
+          "en": "Drag across the pad for warmth and vertically for brightness."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100
+      }
+    },
+    {
+      "id": "relaxed",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 460
+      }
+    }
+  ],
+  "search": [
+    "相机参数",
+    "Camera settings",
+    "曝光模拟",
+    "Exposure previews",
+    "夏夏第四批",
+    "Xiaxia 4",
+    "光圈收放"
+  ],
+  "seo": {
+    "zh": {
+      "title": "镜头光圈 动效演示与源码 | FeelCurve",
+      "description": "拖动光圈刻度，叶片转动并改变进光孔径。调节旋转角度和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Lens Aperture Demo and Source Code | FeelCurve",
+      "description": "Slide the aperture scale to rotate blades and resize the opening. Adjust rotation and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "把 f/2 到 f/8 的七个刻度等分在 −120° 到 120° 的弧上。指针相对圆心的角度决定刻度，滑杆与读数同步。八片叶片共用正八边形开口，半径从内盘直径的 34% 缩到 11%，整组旋转 angle 度。",
+      "en": "Place seven stops from f/2 to f/8 on a −120° to 120° arc. Map pointer angle to the closest stop and sync the slider and readout. Eight blades form an octagon whose radius shrinks from 34% to 11% of the inner dial diameter. Rotate the assembly by angle degrees."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "滑杆有可访问名称，Tab 聚焦后用方向键微调，读屏可获取当前值。",
+        "en": "Name the slider, support arrow keys after Tab focus, and expose the current value to screen readers."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "从 f/2 调到 f/8 时中心孔径变小。",
+      "en": "The opening narrows from f/2 to f/8."
+    }
+  }
+}

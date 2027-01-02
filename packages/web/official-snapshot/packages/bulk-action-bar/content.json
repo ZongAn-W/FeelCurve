@@ -1,0 +1,322 @@
+{
+  "spec": {
+    "slug": "bulk-action-bar",
+    "category": "layout",
+    "name": {
+      "zh": "多选批量操作栏",
+      "en": "Bulk Action Bar"
+    },
+    "tagline": {
+      "zh": "选中条目后操作栏升起，清空选择后落下",
+      "en": "Select rows to raise an action bar and clear the selection to lower it"
+    },
+    "description": {
+      "zh": "适用于文件多选和相册整理。从选中项集合计算数量，数量从零变正时上移 lift 像素。",
+      "en": "Use this for file selection and album organization. Derive the count from selected IDs and rise by lift pixels when it first becomes positive."
+    },
+    "tags": [
+      "list",
+      "selection",
+      "toolbar"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "lift",
+        "label": {
+          "zh": "上浮距离",
+          "en": "Rise distance"
+        },
+        "unit": "px",
+        "min": 8,
+        "max": 36,
+        "step": 4,
+        "default": 20
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 320
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/BulkActionBar.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/BulkActionBar.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 BulkActionBar，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。从选中项集合计算数量，数量从零变正时上移 lift 像素。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export BulkActionBar with typed props.",
+            "Use state for interaction and refs for controls. Derive the count from selected IDs and rise by lift pixels when it first becomes positive.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/BulkActionBar.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。从选中项集合计算数量，数量从零变正时上移 lift 像素。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Derive the count from selected IDs and rise by lift pixels when it first becomes positive.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "bulk-action-bar.js",
+          "bulk-action-bar.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 bulkActionBar(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。从选中项集合计算数量，数量从零变正时上移 lift 像素。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export bulkActionBar(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Derive the count from selected IDs and rise by lift pixels when it first becomes positive.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/BulkActionBar.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 BulkActionBar。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。从选中项集合计算数量，数量从零变正时上移 lift 像素。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export BulkActionBar. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Derive the count from selected IDs and rise by lift pixels when it first becomes positive.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "选中条目后操作栏升起，清空选择后落下",
+      "en": "Select rows to raise an action bar and clear the selection to lower it"
+    },
+    "checklist": {
+      "zh": [
+        "选中条目后操作栏升起，清空选择后落下。",
+        "同一项只计一次，清空后焦点回到列表。",
+        "上浮距离取两端值（8px – 36px）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Select rows to raise an action bar and clear the selection to lower it.",
+        "Count each row once and return focus to the list after clearing.",
+        "The control works at both ends of the rise distance range (8px – 36px).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端云盘或数字资产管理器的文件多选，选中数量从零变正时底部批量操作栏上移出现，显示已选数量并提供移动、下载、删除等动作，取消选择后收回。",
+        "en": "In a desktop cloud drive or digital asset manager, rise the bulk action bar when selected files first become positive, showing the count plus move, download, and delete actions until selection clears."
+      },
+      {
+        "zh": "移动端 H5 相册整理或邮件列表的多选模式，手指勾选多张照片或多封邮件后，底部批量栏上移显示数量和分享、归档按钮，适合一次清理多条内容。",
+        "en": "Use it in a mobile H5 album organizer or mail list, raising a bottom bulk bar with the selected count and share or archive actions when several photos or messages are checked."
+      },
+      {
+        "zh": "平板端仓储收货应用里，收货员勾选多箱到货批次，底部批量栏上移并显示已选箱数，方便一次打印标签或标记已签收。",
+        "en": "On a tablet warehouse receiving app, a receiver checks several arriving cartons and the bottom bulk bar rises with the selected count so labels can be printed or receipts marked in one pass."
+      },
+      {
+        "zh": "桌面网页版课程管理后台的作业批改页，助教勾选多份待批作业，批量栏上移显示数量和导出、退回操作，清空勾选后收回，适合集中处理整班提交。",
+        "en": "In a desktop web course admin console, a teaching assistant selects several pending assignments and the bulk bar rises with the count plus export and return actions, then drops away when the selection clears."
+      },
+      {
+        "zh": "商场自助冲印机的触摸屏选片页，顾客点选多张照片后底部操作栏升起，显示张数并提供打印和删除按钮，退选后收回，适合一次冲印整组旅行照。",
+        "en": "On a mall self-service photo printing kiosk touchscreen, a customer selects several photos and a bottom bar rises with the count and print or delete buttons, ready for one batch order."
+      }
+    ],
+    "limit": {
+      "zh": "同一项只计一次，清空后焦点回到列表。",
+      "en": "Count each row once and return focus to the list after clearing."
+    },
+    "param": "duration",
+    "tip": {
+      "zh": "调短时长，连续操作两次，观察过渡能否在下一次操作前结束。",
+      "en": "Shorten the duration and try two quick presses to see whether the transition finishes between them."
+    },
+    "notes": [
+      {
+        "zh": "从选中项集合计算数量，数量从零变正时上移 lift 像素。",
+        "en": "Derive the count from selected IDs and rise by lift pixels when it first becomes positive."
+      },
+      {
+        "zh": "把操作绑定在原生按钮上，保留焦点环和空格键操作。",
+        "en": "Use native buttons and preserve focus rings and Space activation."
+      }
+    ],
+    "related": [
+      {
+        "slug": "floating-toolbar",
+        "reason": {
+          "zh": "点按选中图片，悬浮工具栏从下方升起。",
+          "en": "Select the picture to bring up a floating toolbar."
+        }
+      },
+      {
+        "slug": "undo-delete",
+        "reason": {
+          "zh": "删除时条目滑出收起，点按撤销后在原位恢复。",
+          "en": "Delete to slide out a row and collapse it, then undo to restore it in place."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "short",
+      "label": {
+        "zh": "快速",
+        "en": "Quick"
+      },
+      "params": {
+        "duration": 160
+      }
+    },
+    {
+      "id": "long",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 960
+      }
+    }
+  ],
+  "search": [
+    "文件多选",
+    "File selection",
+    "相册整理",
+    "Album organization"
+  ],
+  "seo": {
+    "zh": {
+      "title": "多选批量操作栏 动效演示与源码 | FeelCurve",
+      "description": "选中条目后操作栏升起，清空选择后落下。调节上浮距离和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Bulk Action Bar Demo and Source Code | FeelCurve",
+      "description": "Select rows to raise an action bar and clear the selection to lower it. Adjust rise distance and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "从选中项集合计算数量，数量从零变正时上移 lift 像素。",
+      "en": "Derive the count from selected IDs and rise by lift pixels when it first becomes positive."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "en": "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "同一项只计一次，清空后焦点回到列表。",
+      "en": "Count each row once and return focus to the list after clearing."
+    }
+  }
+}

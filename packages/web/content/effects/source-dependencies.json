@@ -3006,5 +3006,42 @@
     "theme": true,
     "stageLight": false,
     "localeType": false
+  },
+  "components/effects/official/native-switch/src/main.ts": {
+    "direct": [
+      "components/effects/official/native-switch/styles.css"
+    ],
+    "indirect": [],
+    "packages": [],
+    "alias": false,
+    "theme": false,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/official/prism-orbit/src/main.ts": {
+    "direct": [
+      "components/effects/official/prism-orbit/styles.css"
+    ],
+    "indirect": [],
+    "packages": [
+      "three"
+    ],
+    "alias": false,
+    "theme": false,
+    "stageLight": false,
+    "localeType": false
+  },
+  "components/effects/official/react-switch/Component.tsx": {
+    "direct": [
+      "components/effects/official/react-switch/styles.css"
+    ],
+    "indirect": [],
+    "packages": [
+      "react"
+    ],
+    "alias": false,
+    "theme": false,
+    "stageLight": false,
+    "localeType": false
   }
 }

@@ -1,0 +1,327 @@
+{
+  "spec": {
+    "slug": "image-comparison",
+    "status": "live",
+    "category": "layout",
+    "name": {
+      "zh": "图片对比滑块",
+      "en": "Image Comparison Slider"
+    },
+    "tagline": {
+      "zh": "拖动分界线，在彩色原图和黑白版本之间滑动对比",
+      "en": "Drag the divider to compare a color image with its grayscale version"
+    },
+    "description": {
+      "zh": "检查照片滤镜对同一处细节的影响。拖动分界线，在彩色原图和黑白版本之间滑动对比。",
+      "en": "Compare a photo detail before and after applying a filter. Drag the divider to compare a color image with its grayscale version."
+    },
+    "stageHint": {
+      "zh": "拖动分界线，或用方向键逐步对比",
+      "en": "Drag the divider or compare with arrow keys"
+    },
+    "tags": [
+      "before",
+      "after",
+      "wipe",
+      "前后对比滑杆"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "size",
+        "label": {
+          "zh": "手柄直径",
+          "en": "Handle diameter"
+        },
+        "unit": "px",
+        "min": 24,
+        "max": 48,
+        "step": 4,
+        "default": 36
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "过渡时长",
+          "en": "Transition duration"
+        },
+        "unit": "ms",
+        "min": 0,
+        "max": 600,
+        "step": 20,
+        "default": 240
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/ImageComparison.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 ImageComparison，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。横拖时允许纵向滚动，松手保留位置，Escape 和指针取消还原分界线。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export ImageComparison with typed props.",
+            "Use state for interaction and refs for controls. Allow vertical scrolling during horizontal drags. Release to keep the position or restore it on Escape or pointer cancellation.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/ImageComparison.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。横拖时允许纵向滚动，松手保留位置，Escape 和指针取消还原分界线。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Allow vertical scrolling during horizontal drags. Release to keep the position or restore it on Escape or pointer cancellation.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "image-comparison.js",
+          "image-comparison.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 imageComparison(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。横拖时允许纵向滚动，松手保留位置，Escape 和指针取消还原分界线。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export imageComparison(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Allow vertical scrolling during horizontal drags. Release to keep the position or restore it on Escape or pointer cancellation.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/ImageComparison.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 ImageComparison。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。横拖时允许纵向滚动，松手保留位置，Escape 和指针取消还原分界线。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export ImageComparison. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Allow vertical scrolling during horizontal drags. Release to keep the position or restore it on Escape or pointer cancellation.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/ImageComparison.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "分界线从 50% 拖到 75%，地平线位置不变，右图剩四分之一。",
+        "方向键每次移动 1%，Home 和 End 完整显示一侧。",
+        "横拖时允许纵向滚动，松手保留位置，Escape 和指针取消还原分界线。",
+        "手柄直径从 24px 调到 48px 时，分界线百分比保持不变。",
+        "快速重复操作后以最后一次输入为准，焦点仍可见。",
+        "开启 prefers-reduced-motion 后跳过过渡，结果立即可见。",
+        "在窄屏切换深浅主题，控件不被裁切，操作不会打开详情。"
+      ],
+      "en": [
+        "Drag from 50% to 75%. The horizon stays fixed with a quarter of the right image visible.",
+        "Arrows move 1%. Home and End fully reveal either side.",
+        "Allow vertical scrolling during horizontal drags. Release to keep the position or restore it on Escape or pointer cancellation.",
+        "Increase the handle from 24px to 48px without changing the percentage.",
+        "Repeat the action quickly. The latest input wins and focus stays visible.",
+        "With prefers-reduced-motion the result appears without a transition.",
+        "Switch themes on a narrow screen. Controls stay visible and interacting with the card never opens the detail page."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端摄影作品集或图片编辑网站的效果对比，拖动分界线在彩色原图与黑白版本之间滑动，检查同一处细节在滤镜前后的变化。",
+        "en": "On a desktop photography portfolio or image editor, drag the divider between a color original and a grayscale version to inspect the same detail before and after a filter."
+      },
+      {
+        "zh": "移动端 H5 家居或人像修图 App 的前后对照图，手指拖动分界线查看同一位置的修图效果，两层图像共用尺寸和位置，拖到哪里对照线就停在哪里。",
+        "en": "Use it in a mobile H5 home or portrait retouching app, dragging the divider over identical image coordinates to compare retouching while both layers stay aligned."
+      },
+      {
+        "zh": "平板端 H5 牙科诊所的治疗前后对比页，医生和患者一起拖动分界线查看同一位置的牙齿照片，两层图像预先对齐，松手后保留当前位置方便讲解。",
+        "en": "On a tablet H5 dental clinic page, a dentist and patient drag the divider over aligned before-and-after photos of the same teeth, and the position stays after release for explaining the treatment."
+      },
+      {
+        "zh": "触屏一体机汽车美容门店的镀晶前后对比屏，顾客用手指横向拖动分界线查看车漆细节，松手后保留当前对照位置，方便和店员确认效果。",
+        "en": "On a touchscreen kiosk at an auto detailing shop, a customer drags the divider sideways to compare coating before and after photos, and the chosen position stays for discussing the finish with staff."
+      },
+      {
+        "zh": "桌面网页端印刷包装校对工具，编辑拖动分界线在灰度打样与彩色设计稿之间对照同一处文字，松手后保留当前对照位置。",
+        "en": "On a desktop web print proofing tool, an editor drags the divider between the grayscale proof and the color artwork to inspect the same label text, and the position stays on release."
+      }
+    ],
+    "limit": {
+      "zh": "两张图片应事先对齐并使用相同裁切。",
+      "en": "Align and crop both source images identically first."
+    },
+    "param": "size",
+    "tip": {
+      "zh": "放大手柄，对比触屏下的可见范围。",
+      "en": "Enlarge the handle to check its footprint on touchscreens."
+    },
+    "notes": [
+      {
+        "zh": "两幅图共用位置和尺寸，底层去色，顶层按百分比裁切。标签靠近分界线时淡出。手柄直径为 size，到达端点时手柄留在图内，分界线仍能到达边缘。",
+        "en": "Align the two layers and desaturate the base. Clip the top layer by percentage and fade labels near the divider. Keep the size-diameter handle inside even when the divider reaches either edge."
+      },
+      {
+        "zh": "横拖时允许纵向滚动，松手保留位置，Escape 和指针取消还原分界线。",
+        "en": "Allow vertical scrolling during horizontal drags. Release to keep the position or restore it on Escape or pointer cancellation."
+      }
+    ],
+    "related": [
+      {
+        "slug": "image-magnifier",
+        "reason": {
+          "zh": "拖动圆形镜片，放大局部并读取中心色号。",
+          "en": "Drag a lens to magnify a detail and sample its center."
+        }
+      },
+      {
+        "slug": "elastic-slider",
+        "reason": {
+          "zh": "试试越过端点的弹性反馈。",
+          "en": "Try stretching past an endpoint."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100
+      }
+    },
+    {
+      "id": "relaxed",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 460
+      }
+    }
+  ],
+  "search": [
+    "影像与调色",
+    "Image-editing tools",
+    "前后对比滑杆",
+    "修图对比",
+    "黑白滤镜",
+    "before after wipe",
+    "夏夏第三批",
+    "Xiaxia 3"
+  ],
+  "seo": {
+    "zh": {
+      "title": "图片对比滑块 · 交互演示与源码 | FeelCurve",
+      "description": "拖动分界线，在彩色原图和黑白版本之间滑动对比。调节手柄直径和过渡时长，查看组件源码与提示词。"
+    },
+    "en": {
+      "title": "Image Comparison Slider Demo and Source Code | FeelCurve",
+      "description": "Drag the divider to compare a color image with its grayscale version. Adjust handle diameter and transition duration, then inspect the code and prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "两幅图共用位置和尺寸，底层去色，顶层按百分比裁切。标签靠近分界线时淡出。手柄直径为 size，到达端点时手柄留在图内，分界线仍能到达边缘。",
+      "en": "Align the two layers and desaturate the base. Clip the top layer by percentage and fade labels near the divider. Keep the size-diameter handle inside even when the divider reaches either edge."
+    },
+    "behavior": [
+      {
+        "zh": "方向键每次移动 1%，Home 和 End 完整显示一侧。",
+        "en": "Arrows move 1%. Home and End fully reveal either side."
+      },
+      {
+        "zh": "横拖时允许纵向滚动，松手保留位置，Escape 和指针取消还原分界线。",
+        "en": "Allow vertical scrolling during horizontal drags. Release to keep the position or restore it on Escape or pointer cancellation."
+      },
+      {
+        "zh": "过渡使用 duration 毫秒，开启减少动态效果时跳过过渡。",
+        "en": "Use duration in milliseconds for transitions and skip them for reduced motion."
+      }
+    ],
+    "avoid": {
+      "zh": "两张图片应事先对齐并使用相同裁切。",
+      "en": "Align and crop both source images identically first."
+    }
+  }
+}

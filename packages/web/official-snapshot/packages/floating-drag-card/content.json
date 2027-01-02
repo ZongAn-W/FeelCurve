@@ -1,0 +1,322 @@
+{
+  "spec": {
+    "slug": "floating-drag-card",
+    "category": "pointer",
+    "name": {
+      "zh": "卡片悬浮跟随",
+      "en": "Floating Drag Card"
+    },
+    "tagline": {
+      "zh": "拖动便签时卡片随方向倾斜，松手后回到中心",
+      "en": "Drag the note to tilt it in the direction of travel and release to recenter"
+    },
+    "description": {
+      "zh": "适用于便签拖动和画布选区。水平偏移限制在正负 60px 内，倾角与水平偏移成正比。",
+      "en": "Use this for sticky notes and canvas selections. Clamp horizontal travel to 60px on either side and scale tilt with displacement."
+    },
+    "tags": [
+      "drag",
+      "card",
+      "tilt"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "angle",
+        "label": {
+          "zh": "倾斜上限",
+          "en": "Tilt limit"
+        },
+        "unit": "°",
+        "min": 4,
+        "max": 24,
+        "step": 2,
+        "default": 12
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 320
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/FloatingDragCard.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/FloatingDragCard.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 FloatingDragCard，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。水平偏移限制在正负 60px 内，倾角与水平偏移成正比。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export FloatingDragCard with typed props.",
+            "Use state for interaction and refs for controls. Clamp horizontal travel to 60px on either side and scale tilt with displacement.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/FloatingDragCard.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。水平偏移限制在正负 60px 内，倾角与水平偏移成正比。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Clamp horizontal travel to 60px on either side and scale tilt with displacement.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "floating-drag-card.js",
+          "floating-drag-card.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 floatingDragCard(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。水平偏移限制在正负 60px 内，倾角与水平偏移成正比。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export floatingDragCard(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Clamp horizontal travel to 60px on either side and scale tilt with displacement.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/FloatingDragCard.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 FloatingDragCard。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。水平偏移限制在正负 60px 内，倾角与水平偏移成正比。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export FloatingDragCard. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Clamp horizontal travel to 60px on either side and scale tilt with displacement.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "拖动便签时卡片随方向倾斜，松手后回到中心",
+      "en": "Drag the note to tilt it in the direction of travel and release to recenter"
+    },
+    "checklist": {
+      "zh": [
+        "拖动便签时卡片随方向倾斜，松手后回到中心。",
+        "取消或失焦后清除偏移和旋转。",
+        "倾斜上限取两端值（4° – 24°）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "用指针捕获跟踪拖动，取消或按 Escape 时复位。按钮保留键盘操作和焦点环。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Drag the note to tilt it in the direction of travel and release to recenter.",
+        "Reset both translation and rotation on cancel or blur.",
+        "The control works at both ends of the tilt limit range (4° – 24°).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Capture the pointer during a drag and reset on cancellation or Escape. Keep the button keyboard accessible with a visible focus ring.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端在线白板、思维导图或协作便签网页的卡片，用鼠标拖到画布另一处时随水平偏移轻微倾斜，帮助区分正在移动的便签和静止背景。",
+        "en": "On a desktop online whiteboard, mind map, or collaborative sticky note page, tilt a card with horizontal pointer travel so the one being moved stands apart from the static canvas."
+      },
+      {
+        "zh": "平板端 H5 计划表、看板或演示文稿编辑器的卡片选区，手指拖动卡片并看到倾角变化，适合在会议或课堂上边讲边调整顺序。",
+        "en": "Use it for card selection in a tablet H5 planner, board, or presentation editor, where dragging tilts the card while arranging items during a meeting or lesson."
+      },
+      {
+        "zh": "桌面端小说写作应用的场景卡片，作者用鼠标把卡片拖到章节列表另一处时随水平位移轻微倾斜，松手后卡片回正，方便调整章节顺序。",
+        "en": "In a desktop novel writing app, authors drag scene cards across the chapter list and the card tilts with horizontal travel before recentering on release."
+      },
+      {
+        "zh": "餐厅前台触控屏的桌位安排页，领位员用手指拖动桌位卡片时卡片随移动方向倾斜，松手后回正，方便现场调整座位。",
+        "en": "On a restaurant host touchscreen, the host drags table cards to reshape the floor plan and each card tilts with travel before recentering on release."
+      },
+      {
+        "zh": "婚礼座位小程序的宾客卡片页，新人拖动宾客调整桌次时卡片倾斜，松手后回正，方便在手机上反复排座。",
+        "en": "In a wedding seating mini program, couples drag guest cards between tables and the card tilts with travel before recentering on release."
+      }
+    ],
+    "limit": {
+      "zh": "取消或失焦后清除偏移和旋转。",
+      "en": "Reset both translation and rotation on cancel or blur."
+    },
+    "param": "duration",
+    "tip": {
+      "zh": "调短时长，连续操作两次，观察过渡能否在下一次操作前结束。",
+      "en": "Shorten the duration and try two quick presses to see whether the transition finishes between them."
+    },
+    "notes": [
+      {
+        "zh": "水平偏移限制在正负 60px 内，倾角与水平偏移成正比。",
+        "en": "Clamp horizontal travel to 60px on either side and scale tilt with displacement."
+      },
+      {
+        "zh": "只在手势区域捕获指针，失焦或按 Escape 时取消拖动。",
+        "en": "Capture the pointer within the drag area and cancel on blur or Escape."
+      }
+    ],
+    "related": [
+      {
+        "slug": "hanging-badge",
+        "reason": {
+          "zh": "横拖工牌再松手，工牌绕挂点来回摆动。",
+          "en": "Drag the badge sideways and release it to swing from the pin."
+        }
+      },
+      {
+        "slug": "kanban-drag-drop",
+        "reason": {
+          "zh": "拖动任务跨过中线，松手后任务落入另一列。",
+          "en": "Drag a task past the midpoint and release to move it to the other column."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "short",
+      "label": {
+        "zh": "快速",
+        "en": "Quick"
+      },
+      "params": {
+        "duration": 160
+      }
+    },
+    {
+      "id": "long",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 960
+      }
+    }
+  ],
+  "search": [
+    "便签拖动",
+    "Sticky notes",
+    "画布选区",
+    "Canvas selections"
+  ],
+  "seo": {
+    "zh": {
+      "title": "卡片悬浮跟随 动效演示与源码 | FeelCurve",
+      "description": "拖动便签时卡片随方向倾斜，松手后回到中心。调节倾斜上限和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Floating Drag Card Demo and Source Code | FeelCurve",
+      "description": "Drag the note to tilt it in the direction of travel and release to recenter. Adjust tilt limit and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "水平偏移限制在正负 60px 内，倾角与水平偏移成正比。",
+      "en": "Clamp horizontal travel to 60px on either side and scale tilt with displacement."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "用指针捕获跟踪拖动，取消或按 Escape 时复位。按钮保留键盘操作和焦点环。",
+        "en": "Capture the pointer during a drag and reset on cancellation or Escape. Keep the button keyboard accessible with a visible focus ring."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "取消或失焦后清除偏移和旋转。",
+      "en": "Reset both translation and rotation on cancel or blur."
+    }
+  }
+}

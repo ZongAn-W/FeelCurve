@@ -1,0 +1,10 @@
+{
+  "formatVersion": 2,
+  "slug": "fractured-type",
+  "version": "1.0.0",
+  "runtime": "react",
+  "entry": "Demo.tsx",
+  "source": "src/components/effects/FracturedType.tsx",
+  "content": "content.json",
+  "imports": {}
+}

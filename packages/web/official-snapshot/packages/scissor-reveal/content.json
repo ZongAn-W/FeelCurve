@@ -1,0 +1,326 @@
+{
+  "spec": {
+    "slug": "scissor-reveal",
+    "category": "pointer",
+    "name": {
+      "zh": "剪纸揭幕",
+      "en": "Scissor Reveal"
+    },
+    "tagline": {
+      "zh": "向右拖动剪刀，剪开纸封露出花束",
+      "en": "Drag the scissors to the right to uncover a bouquet"
+    },
+    "description": {
+      "zh": "用于电子贺卡和礼物揭晓。纸缝从左侧跟着剪刀打开，松手时根据剪过的距离决定是否继续。",
+      "en": "Open a digital greeting card or reveal a gift. The slit follows the scissors from the left. The cut length at release determines whether the paper opens."
+    },
+    "tags": [
+      "scissors",
+      "paper",
+      "reveal"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "threshold",
+        "label": {
+          "zh": "剪开门槛",
+          "en": "Cut threshold"
+        },
+        "unit": "%",
+        "min": 40,
+        "max": 90,
+        "step": 5,
+        "default": 70
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "揭幕时长",
+          "en": "Reveal duration"
+        },
+        "unit": "ms",
+        "min": 600,
+        "max": 2000,
+        "step": 100,
+        "default": 1200
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/ScissorReveal.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/ScissorReveal.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 ScissorReveal，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。横向行程为容器宽度的 78%，进度限制在 0 到 100%。两片刀刃反向开合，按进度裁出上下纸片之间的缝。达到 threshold 后松手，用 duration 的前 72% 剪完，剩下 28% 移开纸片。点按、回车或空格可播放，揭开后再次激活复原。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export ScissorReveal with typed props.",
+            "Use state for interaction and refs for controls. Use 78% of the container width as the drag range and clamp progress to 0–100%. Rotate the blades in opposite directions and clip a slit between the paper halves. Release at threshold or above to finish cutting over 72% of duration and move the halves away over the last 28%. Tap, Enter, or Space plays the cut. Activate again to reset.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/ScissorReveal.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。横向行程为容器宽度的 78%，进度限制在 0 到 100%。两片刀刃反向开合，按进度裁出上下纸片之间的缝。达到 threshold 后松手，用 duration 的前 72% 剪完，剩下 28% 移开纸片。点按、回车或空格可播放，揭开后再次激活复原。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Use 78% of the container width as the drag range and clamp progress to 0–100%. Rotate the blades in opposite directions and clip a slit between the paper halves. Release at threshold or above to finish cutting over 72% of duration and move the halves away over the last 28%. Tap, Enter, or Space plays the cut. Activate again to reset.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "scissor-reveal.js",
+          "scissor-reveal.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 scissorReveal(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。横向行程为容器宽度的 78%，进度限制在 0 到 100%。两片刀刃反向开合，按进度裁出上下纸片之间的缝。达到 threshold 后松手，用 duration 的前 72% 剪完，剩下 28% 移开纸片。点按、回车或空格可播放，揭开后再次激活复原。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export scissorReveal(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Use 78% of the container width as the drag range and clamp progress to 0–100%. Rotate the blades in opposite directions and clip a slit between the paper halves. Release at threshold or above to finish cutting over 72% of duration and move the halves away over the last 28%. Tap, Enter, or Space plays the cut. Activate again to reset.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/ScissorReveal.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 ScissorReveal。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。横向行程为容器宽度的 78%，进度限制在 0 到 100%。两片刀刃反向开合，按进度裁出上下纸片之间的缝。达到 threshold 后松手，用 duration 的前 72% 剪完，剩下 28% 移开纸片。点按、回车或空格可播放，揭开后再次激活复原。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export ScissorReveal. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Use 78% of the container width as the drag range and clamp progress to 0–100%. Rotate the blades in opposite directions and clip a slit between the paper halves. Release at threshold or above to finish cutting over 72% of duration and move the halves away over the last 28%. Tap, Enter, or Space plays the cut. Activate again to reset.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "向右拖动剪刀，剪开纸封露出花束",
+      "en": "Drag the scissors to the right to uncover a bouquet"
+    },
+    "checklist": {
+      "zh": [
+        "向右拖动剪刀，剪开纸封露出花束。",
+        "拖回门槛内再松手时纸封合拢。按 Escape 或失焦时取消进行中的剪切，拖动后不会重复触发点击。",
+        "剪开门槛取两端值（40% – 90%）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "用指针捕获跟踪拖动，取消或按 Escape 时复位。按钮保留键盘操作和焦点环。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Drag the scissors to the right to uncover a bouquet.",
+        "Release below the threshold to reseal. Escape or blur cancels a cut in progress. Suppress the click after dragging.",
+        "The control works at both ends of the cut threshold range (40% – 90%).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Capture the pointer during a drag and reset on cancellation or Escape. Keep the button keyboard accessible with a visible focus ring.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "移动端 H5 电子贺卡或礼物电商的揭晓页，手指沿虚线向右剪开纸面，剪过一半才正式打开，适合生日、节日和伴手礼。",
+        "en": "On a mobile H5 greeting card or gift shop reveal, drag scissors along the line to cut the paper open, with the cut length deciding whether it stays open for birthdays and holidays."
+      },
+      {
+        "zh": "桌面端活动邀请函或品牌节日专题的创意揭幕，用鼠标或触屏剪开封面露出礼物与祝福，适合营销活动和线上展览入口。",
+        "en": "Use it for event invitations or a brand holiday feature, letting visitors cut open the cover with a mouse or touch to reveal a gift or greeting before entering."
+      },
+      {
+        "zh": "平板端 H5 在线花店的母亲节贺卡页，手指向右拖动剪刀剪开纸面，剪过一半才正式展开祝福，适合下单前给妈妈写句话。",
+        "en": "On a tablet H5 online florist page for Mother's Day cards, drag scissors to the right to cut open the cover, and the cut length at release decides whether the greeting opens."
+      },
+      {
+        "zh": "蛋糕店小程序的生日惊喜礼盒页，用户向右拖动剪刀沿虚线剪开包装，剪过一半后纸面展开露出惊喜内容。",
+        "en": "In a bakery mini program birthday surprise page, drag scissors to the right along the line and the cover opens to show the surprise if cut far enough."
+      },
+      {
+        "zh": "桌面端电子贺卡制作软件的预览窗口，作者用鼠标向右拖动剪刀剪开封面，剪过一半确认展开，提前松手则纸面保持闭合。",
+        "en": "In a desktop e-card maker preview, drag the scissors to the right to cut the cover open, and releasing past halfway opens the card while an earlier release keeps it closed."
+      }
+    ],
+    "limit": {
+      "zh": "横向拖动只作用于纸封，页面仍可上下滚动。",
+      "en": "Drag across the paper horizontally. Vertical gestures still scroll the page."
+    },
+    "param": "threshold",
+    "tip": {
+      "zh": "先试 45%，再试 85%，比较松手后能否自动剪完。",
+      "en": "Try 45% and 85% to compare how far you need to drag."
+    },
+    "notes": [
+      {
+        "zh": "让两片纸共用剪刀的位置，避免切口错位。",
+        "en": "Use the same blade position to clip both halves."
+      },
+      {
+        "zh": "剪完前保留取消操作，揭幕后允许重新封好。",
+        "en": "Allow cancellation during the cut and a reset after the reveal."
+      }
+    ],
+    "related": [
+      {
+        "slug": "tear-off-ticket",
+        "reason": {
+          "zh": "沿齿孔撕开票根。",
+          "en": "Pull a stub along its perforations."
+        }
+      },
+      {
+        "slug": "corner-peel",
+        "reason": {
+          "zh": "从一角掀开纸张。",
+          "en": "Peel a corner to reveal the next layer."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "easy",
+      "label": {
+        "zh": "轻剪",
+        "en": "Short cut"
+      },
+      "params": {
+        "threshold": 45,
+        "duration": 800
+      }
+    },
+    {
+      "id": "long",
+      "label": {
+        "zh": "长剪",
+        "en": "Long cut"
+      },
+      "params": {
+        "threshold": 85,
+        "duration": 1600
+      }
+    }
+  ],
+  "search": [
+    "Effect Atlas",
+    "电子贺卡",
+    "Greeting cards",
+    "礼物揭晓",
+    "Gift reveals",
+    "剪线入场"
+  ],
+  "seo": {
+    "zh": {
+      "title": "剪纸揭幕 动效演示与源码 | FeelCurve",
+      "description": "向右拖动剪刀，剪开纸封露出花束。调节剪开门槛和揭幕时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Scissor Reveal Demo and Source Code | FeelCurve",
+      "description": "Drag the scissors to the right to uncover a bouquet. Adjust cut threshold and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "横向行程为容器宽度的 78%，进度限制在 0 到 100%。两片刀刃反向开合，按进度裁出上下纸片之间的缝。达到 threshold 后松手，用 duration 的前 72% 剪完，剩下 28% 移开纸片。点按、回车或空格可播放，揭开后再次激活复原。",
+      "en": "Use 78% of the container width as the drag range and clamp progress to 0–100%. Rotate the blades in opposite directions and clip a slit between the paper halves. Release at threshold or above to finish cutting over 72% of duration and move the halves away over the last 28%. Tap, Enter, or Space plays the cut. Activate again to reset."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "用指针捕获跟踪拖动，取消或按 Escape 时复位。按钮保留键盘操作和焦点环。",
+        "en": "Capture the pointer during a drag and reset on cancellation or Escape. Keep the button keyboard accessible with a visible focus ring."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "拖回门槛内再松手时纸封合拢。按 Escape 或失焦时取消进行中的剪切，拖动后不会重复触发点击。",
+      "en": "Release below the threshold to reseal. Escape or blur cancels a cut in progress. Suppress the click after dragging."
+    }
+  }
+}

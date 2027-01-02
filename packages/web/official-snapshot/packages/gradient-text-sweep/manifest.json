@@ -1,0 +1,10 @@
+{
+  "formatVersion": 2,
+  "slug": "gradient-text-sweep",
+  "version": "1.0.0",
+  "runtime": "react",
+  "entry": "Demo.tsx",
+  "source": "src/components/effects/GradientTextSweep.tsx",
+  "content": "content.json",
+  "imports": {}
+}

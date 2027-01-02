@@ -1,0 +1,10 @@
+{
+  "formatVersion": 2,
+  "slug": "multi-select-menu",
+  "version": "1.0.0",
+  "runtime": "react",
+  "entry": "Demo.tsx",
+  "source": "src/components/effects/MultiSelectMenu.tsx",
+  "content": "content.json",
+  "imports": {}
+}

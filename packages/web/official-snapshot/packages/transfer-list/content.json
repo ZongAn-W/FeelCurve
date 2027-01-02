@@ -1,0 +1,370 @@
+{
+  "spec": {
+    "slug": "transfer-list",
+    "category": "layout",
+    "name": {
+      "zh": "双栏移选器",
+      "en": "Transfer List"
+    },
+    "tagline": {
+      "zh": "选中成员后点箭头，沿弧线移入另一栏",
+      "en": "Select members and use an arrow to move them along an arc"
+    },
+    "description": {
+      "zh": "在候选名单里勾选一人或多人，点箭头将他们移入团队。卡片沿弧线依次跨栏，其余成员自动补位。",
+      "en": "Select one or more people and move them to the team. Each card follows an arc as the other members close the gaps."
+    },
+    "tags": [
+      "layout",
+      "transfer",
+      "columns"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "gap",
+        "label": {
+          "zh": "栏间距",
+          "en": "Column gap"
+        },
+        "unit": "px",
+        "min": 4,
+        "max": 20,
+        "step": 2,
+        "default": 10
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 320
+      },
+      {
+        "kind": "number",
+        "key": "arc",
+        "label": {
+          "zh": "跨栏弧高",
+          "en": "Arc height"
+        },
+        "unit": "px",
+        "min": 0,
+        "max": 24,
+        "step": 2,
+        "default": 12
+      },
+      {
+        "kind": "number",
+        "key": "stagger",
+        "label": {
+          "zh": "逐项间隔",
+          "en": "Row delay"
+        },
+        "unit": "ms",
+        "min": 0,
+        "max": 120,
+        "step": 10,
+        "default": 40
+      },
+      {
+        "kind": "number",
+        "key": "tilt",
+        "label": {
+          "zh": "移动倾角",
+          "en": "Flight tilt"
+        },
+        "unit": "°",
+        "min": 0,
+        "max": 18,
+        "step": 2,
+        "default": 8
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/TransferList.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/TransferList.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 TransferList，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。用稳定 ID 保持成员节点，按 gap 留出栏距。按 stagger 逐项跨栏，途中抬高 arc 像素并倾斜 tilt 度。两侧依原序补位，移动后清除勾选。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export TransferList with typed props.",
+            "Use state for interaction and refs for controls. Keep stable member nodes and separate columns with gap. Stagger transfers by stagger, lifting each member by arc pixels and rotating by tilt degrees at the midpoint. Reflow both lists in original order and clear selection.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/TransferList.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。用稳定 ID 保持成员节点，按 gap 留出栏距。按 stagger 逐项跨栏，途中抬高 arc 像素并倾斜 tilt 度。两侧依原序补位，移动后清除勾选。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Keep stable member nodes and separate columns with gap. Stagger transfers by stagger, lifting each member by arc pixels and rotating by tilt degrees at the midpoint. Reflow both lists in original order and clear selection.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "transfer-list.js",
+          "transfer-list.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 transferList(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。用稳定 ID 保持成员节点，按 gap 留出栏距。按 stagger 逐项跨栏，途中抬高 arc 像素并倾斜 tilt 度。两侧依原序补位，移动后清除勾选。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export transferList(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Keep stable member nodes and separate columns with gap. Stagger transfers by stagger, lifting each member by arc pixels and rotating by tilt degrees at the midpoint. Reflow both lists in original order and clear selection.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/TransferList.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 TransferList。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。用稳定 ID 保持成员节点，按 gap 留出栏距。按 stagger 逐项跨栏，途中抬高 arc 像素并倾斜 tilt 度。两侧依原序补位，移动后清除勾选。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export TransferList. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Keep stable member nodes and separate columns with gap. Stagger transfers by stagger, lifting each member by arc pixels and rotating by tilt degrees at the midpoint. Reflow both lists in original order and clear selection.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "选中成员后点箭头，沿弧线移入另一栏",
+      "en": "Select members and use an arrow to move them along an arc"
+    },
+    "checklist": {
+      "zh": [
+        "选中成员后点箭头，沿弧线移入另一栏。",
+        "移出 2 项再退回 1 项，右侧只留 1 项。",
+        "栏间距取两端值（4px – 20px）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Select members and use an arrow to move them along an arc.",
+        "Send two and return one to leave one on the right.",
+        "The control works at both ends of the column gap range (4px – 20px).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端 SaaS 团队管理后台的成员分配，按编号把成员从“可选”移到“已加入”或移回，移动后清除勾选，适合配置项目成员和角色名单。",
+        "en": "In a desktop SaaS team admin, move members by ID between available and assigned lists, clearing checks after each transfer to configure project rosters and roles."
+      },
+      {
+        "zh": "移动端 H5 表单搭建或权限配置页的字段选择，从左侧可用字段勾选后移到右侧已选，适合把联系人字段或报表列分配给当前表单。",
+        "en": "Use it in a mobile H5 form builder or permissions page, selecting fields on the left and moving them to the chosen side before clearing checks for the current form or report."
+      },
+      {
+        "zh": "平板端宴会厅的排班应用里，领班在“可派人员”和“已排岗位”两栏间勾选服务员并用箭头移动，移动后清除勾选，适合开场前临时补位。",
+        "en": "On a tablet in a banquet hall staffing app, a captain checks servers in the available and assigned columns, moves them with the arrow, and clears the checks after each move when filling a gap before an event."
+      },
+      {
+        "zh": "桌面端快印店的生产管理软件，店长把待印订单从待排列表移到对应机台队列或退回，移动后勾选自动清空，适合按纸张和交期分派任务。",
+        "en": "In a desktop app for a print shop, the manager moves orders from the pending list into a press queue or back again, with checks clearing after each transfer to assign jobs by paper and deadline."
+      },
+      {
+        "zh": "社区合唱团小程序的曲目编排页，指挥从曲库里勾选歌曲移到演出曲目或移回，移动后清除勾选，适合排练前定下当晚顺序。",
+        "en": "In a community choir mini program's setlist editor, the conductor selects songs from the library and moves them into the program or back, clearing checks after each move before rehearsal."
+      }
+    ],
+    "limit": {
+      "zh": "移出 2 项再退回 1 项，右侧只留 1 项。",
+      "en": "Send two and return one to leave one on the right."
+    },
+    "param": "gap",
+    "tip": {
+      "zh": "把栏间距从 4px 调到 20px，对比两次操作的变化。",
+      "en": "Compare the same action with column gap set to 4px and 20px."
+    },
+    "notes": [
+      {
+        "zh": "用稳定 ID 保持成员节点，按 gap 留出栏距。按 stagger 逐项跨栏，途中抬高 arc 像素并倾斜 tilt 度。两侧依原序补位，移动后清除勾选。",
+        "en": "Keep stable member nodes and separate columns with gap. Stagger transfers by stagger, lifting each member by arc pixels and rotating by tilt degrees at the midpoint. Reflow both lists in original order and clear selection."
+      },
+      {
+        "zh": "选中成员后点箭头，沿弧线移入另一栏。",
+        "en": "Select members and use an arrow to move them along an arc."
+      }
+    ],
+    "related": [
+      {
+        "slug": "multi-select-menu",
+        "reason": {
+          "zh": "展开选单，勾选多项让汇总数字更新。",
+          "en": "Open the list and check several items to update the count."
+        }
+      },
+      {
+        "slug": "permission-matrix",
+        "reason": {
+          "zh": "点列名批量切换权限，或逐格勾选。",
+          "en": "Toggle a permission column or change one cell at a time."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100,
+        "arc": 4,
+        "stagger": 10,
+        "tilt": 2
+      }
+    },
+    {
+      "id": "relaxed",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 460,
+        "arc": 20,
+        "stagger": 90,
+        "tilt": 16
+      }
+    }
+  ],
+  "search": [
+    "分配成员",
+    "Member assignment",
+    "字段选择",
+    "Field selection",
+    "夏夏第四批",
+    "Xiaxia 4",
+    "双栏清单移选器"
+  ],
+  "seo": {
+    "zh": {
+      "title": "双栏移选器 动效演示与源码 | FeelCurve",
+      "description": "选中条目并点箭头，条目移到另一栏。调节栏间距和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Transfer List Demo and Source Code | FeelCurve",
+      "description": "Select rows and use the arrow to move them across. Adjust column gap and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "用稳定 ID 保持成员节点，按 gap 留出栏距。按 stagger 逐项跨栏，途中抬高 arc 像素并倾斜 tilt 度。两侧依原序补位，移动后清除勾选。",
+      "en": "Keep stable member nodes and separate columns with gap. Stagger transfers by stagger, lifting each member by arc pixels and rotating by tilt degrees at the midpoint. Reflow both lists in original order and clear selection."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "en": "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "移出 2 项再退回 1 项，右侧只留 1 项。",
+      "en": "Send two and return one to leave one on the right."
+    }
+  }
+}

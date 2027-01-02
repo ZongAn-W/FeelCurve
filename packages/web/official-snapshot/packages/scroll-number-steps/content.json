@@ -1,0 +1,340 @@
+{
+  "spec": {
+    "slug": "scroll-number-steps",
+    "status": "live",
+    "category": "scroll",
+    "name": {
+      "zh": "滚动数字步骤",
+      "en": "Scroll-Linked Numbered Steps"
+    },
+    "tagline": {
+      "zh": "滚动经过说明段时，侧边大数字在段落交界处翻到下一个序号",
+      "en": "Scroll through explanatory sections and a large side number rolls to the next index at each boundary"
+    },
+    "stageHint": {
+      "zh": "在右侧说明区向下滚动经过第一段阈值",
+      "en": "Scroll the right side past the first section's threshold"
+    },
+    "description": {
+      "zh": "用于流程介绍和特性说明。数字栏固定在面板一侧，每个说明段对应一个序号，滚动进度越过阈值时旧数字移出新数字进入，段落文本保持可滚动。",
+      "en": "For process intros and feature notes. A number column stays fixed beside scrollable sections. Crossing a section threshold swaps the old number for the next, and the text keeps scrolling."
+    },
+    "tags": [
+      "scroll",
+      "steps",
+      "numbers",
+      "sticky"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "steps",
+        "label": {
+          "zh": "步骤数量",
+          "en": "Step count"
+        },
+        "unit": "",
+        "min": 3,
+        "max": 5,
+        "step": 1,
+        "default": 3
+      },
+      {
+        "kind": "number",
+        "key": "threshold",
+        "label": {
+          "zh": "切换阈值",
+          "en": "Switch threshold"
+        },
+        "unit": "%",
+        "min": 30,
+        "max": 70,
+        "step": 5,
+        "default": 50
+      },
+      {
+        "kind": "number",
+        "key": "transition",
+        "label": {
+          "zh": "翻字时长",
+          "en": "Roll duration"
+        },
+        "unit": "ms",
+        "min": 160,
+        "max": 480,
+        "step": 20,
+        "default": 280
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/ScrollNumberSteps.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 ScrollNumberSteps，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。右侧滚动区可聚焦，PageDown 与 PageUp 逐步滚动，左侧序号变化通过 aria-current 标注当前步骤，并在状态区播报新增序号。向上滚回上一段时数字反向切换，快速来回滚动以当前段落为准，不跳过或重复切换。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export ScrollNumberSteps with typed props.",
+            "Use state for interaction and refs for controls. Make the right scroller focusable, scroll by section with PageDown and PageUp, mark the active step with aria-current, and announce number changes through a status region. Scrolling back swaps in reverse, and rapid back-and-forth settles on the current section without skipped or repeated changes.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/ScrollNumberSteps.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。右侧滚动区可聚焦，PageDown 与 PageUp 逐步滚动，左侧序号变化通过 aria-current 标注当前步骤，并在状态区播报新增序号。向上滚回上一段时数字反向切换，快速来回滚动以当前段落为准，不跳过或重复切换。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Make the right scroller focusable, scroll by section with PageDown and PageUp, mark the active step with aria-current, and announce number changes through a status region. Scrolling back swaps in reverse, and rapid back-and-forth settles on the current section without skipped or repeated changes.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "scroll-number-steps.js",
+          "scroll-number-steps.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 scrollNumberSteps(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。右侧滚动区可聚焦，PageDown 与 PageUp 逐步滚动，左侧序号变化通过 aria-current 标注当前步骤，并在状态区播报新增序号。向上滚回上一段时数字反向切换，快速来回滚动以当前段落为准，不跳过或重复切换。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export scrollNumberSteps(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Make the right scroller focusable, scroll by section with PageDown and PageUp, mark the active step with aria-current, and announce number changes through a status region. Scrolling back swaps in reverse, and rapid back-and-forth settles on the current section without skipped or repeated changes.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/ScrollNumberSteps.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 ScrollNumberSteps。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。右侧滚动区可聚焦，PageDown 与 PageUp 逐步滚动，左侧序号变化通过 aria-current 标注当前步骤，并在状态区播报新增序号。向上滚回上一段时数字反向切换，快速来回滚动以当前段落为准，不跳过或重复切换。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export ScrollNumberSteps. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Make the right scroller focusable, scroll by section with PageDown and PageUp, mark the active step with aria-current, and announce number changes through a status region. Scrolling back swaps in reverse, and rapid back-and-forth settles on the current section without skipped or repeated changes.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/ScrollNumberSteps.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "在右侧说明区向下滚动经过第一段阈值，左侧大数字在 transition 内向上滑出并换成下一个序号，右侧当前段落标题同步高亮。",
+        "向上滚回上一段时数字反向切换，快速来回滚动以当前段落为准，不跳过或重复切换。",
+        "右侧滚动区可聚焦，PageDown 与 PageUp 逐步滚动，左侧序号变化通过 aria-current 标注当前步骤，并在状态区播报新增序号。",
+        "把 steps 设为 5、threshold 设为 70% 时数字栏始终固定在面板内，最后一段到底显示第五个序号，减少动态效果时序号直接替换。",
+        "在右侧说明区向下滚动经过第一段阈值后快速重复操作，以最后一次输入为准，画面不叠加残影，焦点保持可见。",
+        "开启 prefers-reduced-motion 后跳过多余动画，左侧大数字在 transition 内向上滑出并换成下一个序号，右侧当前段落标题同步高亮。",
+        "切换浅色与深色主题并缩到窄屏，主体完整可见，文字按当前语言显示。"
+      ],
+      "en": [
+        "Scroll the right side past the first section's threshold: the large number exits upward and changes within transition while the current heading highlights.",
+        "Scrolling back swaps in reverse, and rapid back-and-forth settles on the current section without skipped or repeated changes.",
+        "Make the right scroller focusable, scroll by section with PageDown and PageUp, mark the active step with aria-current, and announce number changes through a status region.",
+        "At five steps and a 70% threshold, the number column stays fixed, the last section shows the fifth number, and reduced motion swaps numbers instantly.",
+        "Repeat the action quickly after scroll the right side past the first section's threshold. The latest input wins, no artifacts stack up, and focus stays visible.",
+        "With prefers-reduced-motion, skip extra animation and the large number exits upward and changes within transition while the current heading highlights.",
+        "The subject stays visible in light and dark themes on a narrow screen, with text in the active language."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端 SaaS 新手指引或产品功能导览页，左侧固定显示当前步骤序号，右侧三段说明文字滚动到阈值时数字随之切换。",
+        "en": "On a desktop SaaS onboarding or feature tour, pin the active step number on the left while three explanatory sections scroll on the right and swap the number at each threshold."
+      },
+      {
+        "zh": "移动端 H5 组装教程或食谱步骤页，序号栏保持可见，右侧文字依次滚动，适合边看边操作的窄屏场景。",
+        "en": "Use it in a mobile H5 assembly guide or recipe, keeping a number column visible beside scrollable instructions so people can follow along on a narrow screen."
+      },
+      {
+        "zh": "微信小程序净水器品牌的安装指引页，用户下滑查看拆箱、接管和冲洗三步说明时，左侧大号序号随滚动切换。",
+        "en": "In a water purifier brand's installation guide on WeChat mini program, the large step number on the left switches as users scroll through three sections for unboxing, connecting hoses, and flushing."
+      },
+      {
+        "zh": "平板端驾校的备考计划页，学员滑动查看三个阶段的学习任务时，左侧固定数字同步高亮当前阶段。",
+        "en": "On a driving school's study plan on a tablet, the pinned number on the left tracks the active stage as students scroll through three phases of lessons."
+      },
+      {
+        "zh": "银行网点触屏终端的开户流程介绍，客户滑动查看三个办理环节时，序号栏保持可见并随阈值换号。",
+        "en": "On a bank branch touchscreen kiosk's account opening guide, the number column stays visible and changes at each threshold as customers scroll through three steps."
+      }
+    ],
+    "limit": {
+      "zh": "示例在窄面板里只保留数字和短标题，不展示长段落。",
+      "en": "The demo keeps only a number and short heading in its compact panel, with no long paragraphs."
+    },
+    "param": "steps",
+    "tip": {
+      "zh": "拖动步骤数量滑块，从最小值调到最大值，检查左侧大数字在 transition 内向上滑出并换成下一个序号，右侧当前段落标题同步高亮。",
+      "en": "Move the Step count slider from minimum to maximum and check that the large number exits upward and changes within transition while the current heading highlights."
+    },
+    "notes": [
+      {
+        "zh": "面板约 320×180px，数字栏宽 72px 固定在左侧，右侧为可滚动的 steps 段，每段内容高 96px，阈值按每段高度的 threshold 百分比判定当前序号。",
+        "en": "Use a 320×180px panel with a fixed 72px number column. The right side scrolls through steps sections 96px tall each, switching at threshold percent of a section's height."
+      },
+      {
+        "zh": "功能说明要在三步流程中标注当前阶段",
+        "en": "a feature tour should label the active stage across three steps"
+      },
+      {
+        "zh": "示例在窄面板里只保留数字和短标题，不展示长段落。",
+        "en": "The demo keeps only a number and short heading in its compact panel, with no long paragraphs."
+      }
+    ],
+    "related": [
+      {
+        "slug": "scroll-squiggle-progress",
+        "reason": {
+          "zh": "波浪路径进度提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Squiggle Path Progress offers another pacing and hands-on feedback pattern to compare next."
+        }
+      },
+      {
+        "slug": "animated-plan-cards",
+        "reason": {
+          "zh": "套餐单选卡片提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Animated Plan Cards offers another pacing and hands-on feedback pattern to compare next."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "tight",
+      "label": {
+        "zh": "紧凑",
+        "en": "Tight"
+      },
+      "params": {
+        "threshold": 30
+      }
+    },
+    {
+      "id": "loose",
+      "label": {
+        "zh": "舒展",
+        "en": "Loose"
+      },
+      "params": {
+        "threshold": 70
+      }
+    }
+  ],
+  "search": [
+    "滚动数字步骤",
+    "Scroll-Linked Numbered Steps",
+    "scroll",
+    "steps"
+  ],
+  "seo": {
+    "zh": {
+      "title": "滚动数字步骤 动效演示与源码 | FeelCurve",
+      "description": "滚动经过说明段时，侧边大数字在段落交界处翻到下一个序号。调节步骤数量和切换阈值，查看可交互演示、组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Scroll-Linked Numbered Steps Demo and Source Code | FeelCurve",
+      "description": "Scroll through explanatory sections and a large side number rolls to the next index at each boundary. Adjust step count and switch threshold, then inspect the live demo, source code, and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "面板约 320×180px，数字栏宽 78px 固定在左侧，右侧为可滚动的 steps 段，每段内容高 96px，阈值按每段高度的 threshold 百分比判定当前序号。",
+      "en": "Use a 320×180px panel with a fixed 78px number column. The right side scrolls through steps sections 96px tall each, switching at threshold percent of a section's height."
+    },
+    "behavior": [
+      {
+        "zh": "向上滚回上一段时数字反向切换，快速来回滚动以当前段落为准，不跳过或重复切换。",
+        "en": "Scrolling back swaps in reverse, and rapid back-and-forth settles on the current section without skipped or repeated changes."
+      },
+      {
+        "zh": "右侧滚动区可聚焦，PageDown 与 PageUp 逐步滚动，左侧序号变化通过 aria-current 标注当前步骤，并在状态区播报新增序号。",
+        "en": "Make the right scroller focusable, scroll by section with PageDown and PageUp, mark the active step with aria-current, and announce number changes through a status region."
+      },
+      {
+        "zh": "根据上面的参数设置缓动时长与位移幅度。开启减少动态效果时跳过动画，直接显示结果。",
+        "en": "Use the parameters above for timing and travel. Skip motion for reduced motion and show the result immediately."
+      }
+    ],
+    "avoid": {
+      "zh": "示例不监听整页滚动，也不在数字切换时替换右侧已渲染的说明段。示例在窄面板里只保留数字和短标题，不展示长段落。",
+      "en": "The demo listens to its panel only and never replaces rendered sections when the number changes. The demo keeps only a number and short heading in its compact panel, with no long paragraphs."
+    }
+  }
+}

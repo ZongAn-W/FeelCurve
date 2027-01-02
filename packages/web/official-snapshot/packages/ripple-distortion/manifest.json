@@ -1,0 +1,10 @@
+{
+  "formatVersion": 2,
+  "slug": "ripple-distortion",
+  "version": "1.0.0",
+  "runtime": "react",
+  "entry": "Demo.tsx",
+  "source": "src/components/effects/RippleDistortion.tsx",
+  "content": "content.json",
+  "imports": {}
+}

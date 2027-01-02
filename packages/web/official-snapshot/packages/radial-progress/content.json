@@ -1,0 +1,340 @@
+{
+  "spec": {
+    "slug": "radial-progress",
+    "status": "live",
+    "category": "layout",
+    "name": {
+      "zh": "环形进度",
+      "en": "Radial Progress"
+    },
+    "tagline": {
+      "zh": "点按进度环推进一格，弧线沿圆周平滑增长，圆心数字同步更新",
+      "en": "Tap the ring to advance a step as the arc grows smoothly and the center number follows"
+    },
+    "stageHint": {
+      "zh": "反复点按圆环",
+      "en": "Tap the ring repeatedly"
+    },
+    "description": {
+      "zh": "适合完成度和单步指标。圆弧从顶部顺时针增长，超过上限后保持满环并停止计时，数字始终水平放在圆心。",
+      "en": "For completion and single-step metrics. The arc grows clockwise from the top. At the cap it stays full and timers stop, with the number always level in the center."
+    },
+    "tags": [
+      "progress",
+      "ring",
+      "circular",
+      "svg"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "size",
+        "label": {
+          "zh": "圆环直径",
+          "en": "Ring diameter"
+        },
+        "unit": "px",
+        "min": 72,
+        "max": 112,
+        "step": 8,
+        "default": 88
+      },
+      {
+        "kind": "number",
+        "key": "stroke",
+        "label": {
+          "zh": "描边宽度",
+          "en": "Stroke width"
+        },
+        "unit": "px",
+        "min": 4,
+        "max": 12,
+        "step": 2,
+        "default": 8
+      },
+      {
+        "kind": "number",
+        "key": "tickMs",
+        "label": {
+          "zh": "推进时长",
+          "en": "Step duration"
+        },
+        "unit": "ms",
+        "min": 240,
+        "max": 800,
+        "step": 20,
+        "default": 480
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/RadialProgress.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 RadialProgress，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。圆环可聚焦，左右方向键各调整 10%，Home 归零，End 到 100%，aria-valuenow 实时更新。连续快速点按合并到最新目标，超过 100% 后停止增加，组件卸载时取消计时器。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export RadialProgress with typed props.",
+            "Use state for interaction and refs for controls. Make the ring focusable, adjust by 10% with either arrow key, jump with Home and End, and keep aria-valuenow current. Rapid taps merge into the latest target, progress stops at 100%, and timers are cleared on unmount.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/RadialProgress.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。圆环可聚焦，左右方向键各调整 10%，Home 归零，End 到 100%，aria-valuenow 实时更新。连续快速点按合并到最新目标，超过 100% 后停止增加，组件卸载时取消计时器。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Make the ring focusable, adjust by 10% with either arrow key, jump with Home and End, and keep aria-valuenow current. Rapid taps merge into the latest target, progress stops at 100%, and timers are cleared on unmount.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "radial-progress.js",
+          "radial-progress.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 radialProgress(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。圆环可聚焦，左右方向键各调整 10%，Home 归零，End 到 100%，aria-valuenow 实时更新。连续快速点按合并到最新目标，超过 100% 后停止增加，组件卸载时取消计时器。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export radialProgress(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Make the ring focusable, adjust by 10% with either arrow key, jump with Home and End, and keep aria-valuenow current. Rapid taps merge into the latest target, progress stops at 100%, and timers are cleared on unmount.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/RadialProgress.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 RadialProgress。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。圆环可聚焦，左右方向键各调整 10%，Home 归零，End 到 100%，aria-valuenow 实时更新。连续快速点按合并到最新目标，超过 100% 后停止增加，组件卸载时取消计时器。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export RadialProgress. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Make the ring focusable, adjust by 10% with either arrow key, jump with Home and End, and keep aria-valuenow current. Rapid taps merge into the latest target, progress stops at 100%, and timers are cleared on unmount.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/RadialProgress.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "反复点按圆环，每次点按增加 25%，弧线在 tickMs 内平滑伸长，圆心百分比同步更新。",
+        "连续快速点按合并到最新目标，超过 100% 后停止增加，组件卸载时取消计时器。",
+        "圆环可聚焦，左右方向键各调整 10%，Home 归零，End 到 100%，aria-valuenow 实时更新。",
+        "把 size 设为 112px、stroke 设为 12px 时数字不被描边遮挡，100% 满环无缺口。",
+        "反复点按圆环后快速重复操作，以最后一次输入为准，画面不叠加残影，焦点保持可见。",
+        "开启 prefers-reduced-motion 后跳过多余动画，每次点按增加 25%，弧线在 tickMs 内平滑伸长，圆心百分比同步更新。",
+        "切换浅色与深色主题并缩到窄屏，主体完整可见，文字按当前语言显示。"
+      ],
+      "en": [
+        "Tap the ring repeatedly: each tap adds 25%, the arc grows within tickMs, and the center percentage updates.",
+        "Rapid taps merge into the latest target, progress stops at 100%, and timers are cleared on unmount.",
+        "Make the ring focusable, adjust by 10% with either arrow key, jump with Home and End, and keep aria-valuenow current.",
+        "At 112px and 12px stroke, the number clears the ring and a full circle has no gap.",
+        "Repeat the action quickly after tap the ring repeatedly. The latest input wins, no artifacts stack up, and focus stays visible.",
+        "With prefers-reduced-motion, skip extra animation and each tap adds 25%, the arc grows within tickMs, and the center percentage updates.",
+        "The subject stays visible in light and dark themes on a narrow screen, with text in the active language."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端 SaaS 新手设置或个人资料页的资料完整度，圆环从顶部顺时针增长到对应百分比，数字始终水平放在中心，帮助用户看到还缺哪些资料。",
+        "en": "On a desktop SaaS setup or profile page, grow a completion ring clockwise from the top with the percentage always level in the center so users see how much profile data is left."
+      },
+      {
+        "zh": "移动端 H5 健身打卡或学习目标页的单步进度，点按记录一次进度后圆环增加，超过上限保持满环并停止计时，适合每日目标和课程完成度。",
+        "en": "Use it for daily fitness check-ins or a learning goal in a mobile H5 app, advancing the ring on each tap and holding it full with the timer stopped once the cap is reached."
+      },
+      {
+        "zh": "小程序每日饮水记录页的完成环，用户点按圆环记录一杯水，弧线从顶部顺时针增长，达到目标后保持满环并停止计时，帮助用户看到每日饮水进度。",
+        "en": "On the daily water log page of a mini program, each tap on the ring logs a glass as the arc grows clockwise from the top, then holds full with the timer stopped at the goal so daily progress stays clear."
+      },
+      {
+        "zh": "平板端咖啡店会员的集章卡，店员每点按一次圆环就记上一杯，圆心数字保持水平，集满十杯后停在满环，方便确认集章进度。",
+        "en": "On a tablet loyalty card for a coffee shop, staff tap the ring once per cup and the number stays level in the center until the tenth stamp holds the ring full, making stamp progress easy to confirm."
+      },
+      {
+        "zh": "科技馆触摸屏答题展项的进度环，参观者点按圆环推进一题，弧线平滑增长且圆心数字同步变化，适合逐题推进的互动答题。",
+        "en": "On a science museum touchscreen quiz station, visitors tap the progress ring to advance one question while the arc grows smoothly and the center number updates in step for a quiz that advances one question at a time."
+      }
+    ],
+    "limit": {
+      "zh": "示例只维护百分比，不表示真实任务进度。",
+      "en": "The demo keeps a percentage only and reflects no real task state."
+    },
+    "param": "size",
+    "tip": {
+      "zh": "拖动圆环直径滑块，从最小值调到最大值，检查每次点按增加 25%，弧线在 tickMs 内平滑伸长，圆心百分比同步更新。",
+      "en": "Move the Ring diameter slider from minimum to maximum and check that each tap adds 25%, the arc grows within tickMs, and the center percentage updates."
+    },
+    "notes": [
+      {
+        "zh": "圆环直径 size，描边 stroke，半径取直径减描边后的一半，弧长按百分比映射，起点在 12 点方向，数字位于圆心且不随弧线旋转。",
+        "en": "Use a ring of size with stroke width. Its radius is half of size minus stroke. Map progress onto the circumference clockwise from 12 o'clock, keeping the number level at the center."
+      },
+      {
+        "zh": "个人资料页需要展示资料完整度",
+        "en": "a profile page should show completion progress"
+      },
+      {
+        "zh": "示例只维护百分比，不表示真实任务进度。",
+        "en": "The demo keeps a percentage only and reflects no real task state."
+      }
+    ],
+    "related": [
+      {
+        "slug": "corner-peel",
+        "reason": {
+          "zh": "贴纸卷角提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Corner Peel offers another pacing and hands-on feedback pattern to compare next."
+        }
+      },
+      {
+        "slug": "swipe-to-delete",
+        "reason": {
+          "zh": "左滑删除行提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Swipe to Delete Row offers another pacing and hands-on feedback pattern to compare next."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "tight",
+      "label": {
+        "zh": "紧凑",
+        "en": "Tight"
+      },
+      "params": {
+        "size": 72
+      }
+    },
+    {
+      "id": "loose",
+      "label": {
+        "zh": "舒展",
+        "en": "Loose"
+      },
+      "params": {
+        "size": 112
+      }
+    }
+  ],
+  "search": [
+    "环形进度",
+    "Radial Progress",
+    "progress",
+    "ring"
+  ],
+  "seo": {
+    "zh": {
+      "title": "环形进度 动效演示与源码 | FeelCurve",
+      "description": "点按进度环推进一格，弧线沿圆周平滑增长，圆心数字同步更新。调节圆环直径和描边宽度，查看可交互演示、组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Radial Progress Demo and Source Code | FeelCurve",
+      "description": "Tap the ring to advance a step as the arc grows smoothly and the center number follows. Adjust ring diameter and stroke width, then inspect the live demo, source code, and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "圆环直径 size，描边 stroke，半径取直径减描边后的一半，弧长按百分比映射，起点在 12 点方向，数字位于圆心且不随弧线旋转。",
+      "en": "Use a ring of size with stroke width. Its radius is half of size minus stroke. Map progress onto the circumference clockwise from 12 o'clock, keeping the number level at the center."
+    },
+    "behavior": [
+      {
+        "zh": "连续快速点按合并到最新目标，超过 100% 后停止增加，组件卸载时取消计时器。",
+        "en": "Rapid taps merge into the latest target, progress stops at 100%, and timers are cleared on unmount."
+      },
+      {
+        "zh": "圆环可聚焦，左右方向键各调整 10%，Home 归零，End 到 100%，aria-valuenow 实时更新。",
+        "en": "Make the ring focusable, adjust by 10% with either arrow key, jump with Home and End, and keep aria-valuenow current."
+      },
+      {
+        "zh": "根据上面的参数设置缓动时长与位移幅度。开启减少动态效果时跳过动画，直接显示结果。",
+        "en": "Use the parameters above for timing and travel. Skip motion for reduced motion and show the result immediately."
+      }
+    ],
+    "avoid": {
+      "zh": "示例不每帧读取布局，也不在满环后继续增加数值。示例只维护百分比，不表示真实任务进度。",
+      "en": "The demo does not measure layout each frame and stops adding value at full progress. The demo keeps a percentage only and reflects no real task state."
+    }
+  }
+}

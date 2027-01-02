@@ -1,0 +1,324 @@
+{
+  "spec": {
+    "slug": "character-counter",
+    "status": "live",
+    "category": "text",
+    "name": {
+      "zh": "多行字数反馈",
+      "en": "Character Counter"
+    },
+    "tagline": {
+      "zh": "输入文字时进度条增长，超过上限显示超出的字数",
+      "en": "Type to fill a meter and see how many characters exceed the limit"
+    },
+    "description": {
+      "zh": "写个人简介时预估还能输入多少字。输入文字时进度条增长，超过上限显示超出的字数。",
+      "en": "Check space while writing a profile bio. Type to fill a meter and see how many characters exceed the limit."
+    },
+    "stageHint": {
+      "zh": "输入一段文字，试试调低字数上限",
+      "en": "Type a note and try lowering the character limit"
+    },
+    "tags": [
+      "textarea",
+      "grapheme",
+      "多行输入与字数反馈"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "limit",
+        "label": {
+          "zh": "字数上限",
+          "en": "Character limit"
+        },
+        "unit": "",
+        "min": 20,
+        "max": 120,
+        "step": 10,
+        "default": 60
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "过渡时长",
+          "en": "Transition duration"
+        },
+        "unit": "ms",
+        "min": 0,
+        "max": 600,
+        "step": 20,
+        "default": 240
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/CharacterCounter.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 CharacterCounter，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。达到上限仍有效，多一个字符才提示，删回上限后清除错误。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export CharacterCounter with typed props.",
+            "Use state for interaction and refs for controls. Allow exactly the limit. Flag one extra character and clear the warning when back at the limit.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/CharacterCounter.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。达到上限仍有效，多一个字符才提示，删回上限后清除错误。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Allow exactly the limit. Flag one extra character and clear the warning when back at the limit.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "character-counter.js",
+          "character-counter.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 characterCounter(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。达到上限仍有效，多一个字符才提示，删回上限后清除错误。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export characterCounter(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Allow exactly the limit. Flag one extra character and clear the warning when back at the limit.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/CharacterCounter.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 CharacterCounter。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。达到上限仍有效，多一个字符才提示，删回上限后清除错误。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export CharacterCounter. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Allow exactly the limit. Flag one extra character and clear the warning when back at the limit.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/CharacterCounter.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "输入 1 个表情和 2 个字，显示 3，删除表情后剩 2。",
+        "支持键盘换行、撤销和粘贴，用 aria-describedby 关联字数。",
+        "达到上限仍有效，多一个字符才提示，删回上限后清除错误。",
+        "输入 21 个字后将上限从 60 调到 20，提示超出 1 字且内容不变。",
+        "快速重复操作后以最后一次输入为准，焦点仍可见。",
+        "开启 prefers-reduced-motion 后跳过过渡，结果立即可见。",
+        "在窄屏切换深浅主题，控件不被裁切，操作不会打开详情。"
+      ],
+      "en": [
+        "Type one emoji and two letters to see 3. Remove the emoji to get 2.",
+        "Support line breaks, undo, and paste. Associate the count using aria-describedby.",
+        "Allow exactly the limit. Flag one extra character and clear the warning when back at the limit.",
+        "Type 21 characters and lower the limit from 60 to 20. Keep the full text and report one over.",
+        "Repeat the action quickly. The latest input wins and focus stays visible.",
+        "With prefers-reduced-motion the result appears without a transition.",
+        "Switch themes on a narrow screen. Controls stay visible and interacting with the card never opens the detail page."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "移动端 H5 社交资料简介或商品评价输入框，边写边看剩余字数，超过上限时保留全文并标出超出数量，方便删减。",
+        "en": "In a mobile H5 profile bio or product review field, show remaining space as people type and mark how many characters exceed the limit while keeping the full text for editing."
+      },
+      {
+        "zh": "桌面端 SaaS 客服工单或社区发帖编辑器的短评字段，输入时进度条增长，适合工单摘要、帖子标题等有明确长度限制的内容。",
+        "en": "Use it for summary or comment fields in a desktop SaaS support ticket or community composer, where a progress meter helps writers stay within a clear limit."
+      },
+      {
+        "zh": "微信小程序二手书交易的卖家描述框，写书况时进度条随字数增长，超过上限标出超出字数，原文一直保留方便删改。",
+        "en": "In a WeChat mini program for a used book market, show sellers the remaining space as they describe a book's condition and mark any overage while keeping the full text for edits."
+      },
+      {
+        "zh": "桌面端字幕制作应用的片头文案栏，边写边看字数进度，超出上限时显示多出的字数，方便按平台限制删减。",
+        "en": "In a desktop subtitle editing app, meter title-card copy as writers type so they can trim it to the platform limit and see exactly how many characters are over."
+      },
+      {
+        "zh": "平板端民宿前台的欢迎卡留言栏，输入时进度条增长，超过上限后标出多出字数，前台可在打印前把祝福语改短。",
+        "en": "On a tablet check-in app at a guesthouse, track characters in a welcome card message and flag the overage past the limit so staff can shorten it before printing."
+      }
+    ],
+    "limit": {
+      "zh": "字符数与数据库占用的字节数不同。",
+      "en": "A character count cannot predict database storage in bytes."
+    },
+    "param": "limit",
+    "tip": {
+      "zh": "把上限降到已输入字数以下，检查超出提示。",
+      "en": "Lower the limit below the current count to check the warning."
+    },
+    "notes": [
+      {
+        "zh": "用 Intl.Segmenter 的 grapheme 模式计数，进度为 min(1, 字数 / limit)。超出后标记 aria-invalid，保留全文。",
+        "en": "Count graphemes with Intl.Segmenter and set progress to min(1, count / limit). Mark overflow with aria-invalid and preserve the full text."
+      },
+      {
+        "zh": "达到上限仍有效，多一个字符才提示，删回上限后清除错误。",
+        "en": "Allow exactly the limit. Flag one extra character and clear the warning when back at the limit."
+      }
+    ],
+    "related": [
+      {
+        "slug": "verification-code-input",
+        "reason": {
+          "zh": "输入数字时焦点框前移，第六位填满后依次上跳。",
+          "en": "Type digits to advance the highlight and lift all six on completion."
+        }
+      },
+      {
+        "slug": "expanding-search",
+        "reason": {
+          "zh": "点放大镜展开输入框，关闭后恢复为图标。",
+          "en": "Select the magnifier to expand a field and close it to restore the icon."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100
+      }
+    },
+    {
+      "id": "relaxed",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 460
+      }
+    }
+  ],
+  "search": [
+    "多行输入与字数反馈",
+    "字数限制",
+    "备注",
+    "textarea grapheme",
+    "夏夏第三批",
+    "Xiaxia 3"
+  ],
+  "seo": {
+    "zh": {
+      "title": "多行字数反馈 · 交互演示与源码 | FeelCurve",
+      "description": "输入文字时进度条增长，超过上限显示超出的字数。调节字数上限和过渡时长，查看组件源码与提示词。"
+    },
+    "en": {
+      "title": "Character Counter Demo and Source Code | FeelCurve",
+      "description": "Type to fill a meter and see how many characters exceed the limit. Adjust character limit and transition duration, then inspect the code and prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "用 Intl.Segmenter 的 grapheme 模式计数，进度为 min(1, 字数 / limit)。超出后标记 aria-invalid，保留全文。",
+      "en": "Count graphemes with Intl.Segmenter and set progress to min(1, count / limit). Mark overflow with aria-invalid and preserve the full text."
+    },
+    "behavior": [
+      {
+        "zh": "支持键盘换行、撤销和粘贴，用 aria-describedby 关联字数。",
+        "en": "Support line breaks, undo, and paste. Associate the count using aria-describedby."
+      },
+      {
+        "zh": "达到上限仍有效，多一个字符才提示，删回上限后清除错误。",
+        "en": "Allow exactly the limit. Flag one extra character and clear the warning when back at the limit."
+      },
+      {
+        "zh": "过渡使用 duration 毫秒，开启减少动态效果时跳过过渡。",
+        "en": "Use duration in milliseconds for transitions and skip them for reduced motion."
+      }
+    ],
+    "avoid": {
+      "zh": "字符数与数据库占用的字节数不同。",
+      "en": "A character count cannot predict database storage in bytes."
+    }
+  }
+}

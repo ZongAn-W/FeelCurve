@@ -1,0 +1,371 @@
+{
+  "spec": {
+    "slug": "dock-magnification",
+    "status": "live",
+    "category": "pointer",
+    "name": {
+      "zh": "Dock 图标放大",
+      "en": "Dock Magnification"
+    },
+    "tagline": {
+      "zh": "划过工具栏，靠近指针的图标依次放大，两侧图标随之让位",
+      "en": "Glide across the dock to magnify nearby icons and move their neighbors aside"
+    },
+    "description": {
+      "zh": "适合绘图工具栏或应用启动栏。图标离指针越近，放大幅度越大。调小影响半径可以只突出一项，调大后更多图标会一起起伏。",
+      "en": "For drawing tools and app launchers, use a small radius to emphasize one tool or a wider radius to bring nearby icons into the motion. Each icon grows from its bottom edge."
+    },
+    "stageHint": {
+      "zh": "划过图标或按 Tab 逐个聚焦，点击选中工具",
+      "en": "Slide across the icons or press Tab to focus each tool. Click to select."
+    },
+    "tags": [
+      "dock",
+      "magnify",
+      "icons",
+      "toolbar",
+      "spring",
+      "工具栏"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "size",
+        "label": {
+          "zh": "基础尺寸",
+          "en": "Base size"
+        },
+        "unit": "px",
+        "min": 28,
+        "max": 64,
+        "step": 2,
+        "default": 44
+      },
+      {
+        "kind": "number",
+        "key": "magnification",
+        "label": {
+          "zh": "最大倍率",
+          "en": "Max scale"
+        },
+        "unit": "×",
+        "min": 1,
+        "max": 3,
+        "step": 0.1,
+        "default": 1.8
+      },
+      {
+        "kind": "number",
+        "key": "radius",
+        "label": {
+          "zh": "影响半径",
+          "en": "Radius"
+        },
+        "unit": "px",
+        "min": 60,
+        "max": 280,
+        "step": 5,
+        "default": 140
+      },
+      {
+        "kind": "number",
+        "key": "stiffness",
+        "label": {
+          "zh": "弹簧刚度",
+          "en": "Stiffness"
+        },
+        "unit": "",
+        "min": 80,
+        "max": 600,
+        "step": 10,
+        "default": 300
+      },
+      {
+        "kind": "number",
+        "key": "damping",
+        "label": {
+          "zh": "阻尼",
+          "en": "Damping"
+        },
+        "unit": "",
+        "min": 8,
+        "max": 50,
+        "step": 1,
+        "default": 24
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/DockMagnification.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 DockMagnification，为参数声明类型。",
+            "每个工具用 motion.button，初次渲染关闭入场动画，目标 x 和 scale 共用弹簧配置。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export DockMagnification with typed props.",
+            "Use a motion.button for each tool. Disable the initial animation and share the spring settings for x and scale.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/DockMagnification.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 computed 计算布局，逐帧更新工具的平移和缩放，在卸载时断开 ResizeObserver。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Compute the layout with computed, step translation and scale each frame, and disconnect ResizeObserver on unmount.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "dock-magnification.js",
+          "dock-magnification.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 dockMagnification(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "监听容器宽度变化，逐帧推进每个按钮的弹簧。destroy() 关闭观察器和动画。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export dockMagnification(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Observe container width and integrate each button spring per frame. Stop observation and animation in destroy().",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/DockMagnification.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 DockMagnification。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "用 gsap.ticker 计算位置和倍率的弹簧，用 quickSetter 变换按钮。停止后移除回调。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export DockMagnification. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use gsap.ticker to integrate the position and scale springs, then quickSetter to transform each button. Remove the ticker when idle.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/DockMagnification.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "静止时图标等大，放大时底边仍对齐。",
+        "空间充足时，指针正下方的图标达到最大倍率。",
+        "距离相同的图标倍率相同，影响半径外的目标倍率为 1。",
+        "窄屏下首尾图标仍可操作，工具栏不撑宽页面。",
+        "Tab 逐项聚焦，按 Enter 或空格选中且只有一项 aria-pressed 为 true。",
+        "指针移出、触摸取消或焦点离开时图标恢复原尺寸。",
+        "开启 prefers-reduced-motion 后关闭放大和位移，仍能选择工具。"
+      ],
+      "en": [
+        "Icons are equal at rest and keep a common baseline as they grow.",
+        "With enough room, the icon directly under the pointer reaches the configured maximum.",
+        "Equidistant icons have equal scale. The target scale outside the radius is 1.",
+        "Both end icons remain usable on narrow screens without widening the page.",
+        "Tab visits each button. Enter or Space selects it with exactly one aria-pressed set to true.",
+        "Icons reset on pointer leave, touch cancellation, or blur.",
+        "With prefers-reduced-motion enabled, selection still works without magnification or movement."
+      ]
+    },
+    "previewWidth": 340,
+    "previewParams": {
+      "size": 36,
+      "radius": 95
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端在线绘图工具或设计软件的底部工具栏，放大指针附近的画笔和形状图标，帮助用户在一排相似工具中快速定位目标。",
+        "en": "In the bottom toolbar of a desktop drawing tool or design app, magnify nearby brush and shape icons so people can pick the right tool from a row of similar choices."
+      },
+      {
+        "zh": "桌面端效率应用的图标启动栏或浏览器新标签页快捷入口，图标越多越依赖邻近放大来扫视，底部对齐并预留向上放大的空间。",
+        "en": "Use it for an app launcher in a desktop productivity tool or a browser start page with many shortcuts, anchored to the bottom with room above for icons to grow."
+      },
+      {
+        "zh": "桌面端网页版电子表格应用的底部格式工具栏，鼠标移过对齐、边框和填充图标时邻近图标依次放大并向两侧让位，帮助用户在一排相似按钮中找准格式工具。",
+        "en": "In the bottom formatting toolbar of a desktop web spreadsheet, magnify alignment, border, and fill icons as the pointer passes so users can pick the right format control among similar buttons."
+      },
+      {
+        "zh": "桌面端三维建模应用的视图工具栏，鼠标滑过一排视角切换图标时它们从底部放大并推开邻近按钮，方便设计师快速切到前视图或等轴测视图。",
+        "en": "In a desktop 3D modeling app view toolbar, icons grow from their bottom edge and nudge neighbors aside as the pointer sweeps across, helping designers switch to front or isometric views."
+      },
+      {
+        "zh": "桌面端网页视频剪辑器的底部工具栏，轨道、剪刀和预览图标随指针经过放大，剪辑师不用停下手中的鼠标就能定位下一项操作。",
+        "en": "In the bottom toolbar of a desktop web video editor, track, cut, and preview icons magnify as the pointer passes so editors can find the next tool without stopping."
+      }
+    ],
+    "limit": {
+      "zh": "窄屏放不下最大图标时，改用固定大小并留足点按空间。",
+      "en": "Use fixed sizes and ample tap targets if the largest icons do not fit a narrow screen."
+    },
+    "param": "radius",
+    "tip": {
+      "zh": "扩大半径，观察中心图标两侧有多少邻居跟着放大。",
+      "en": "Increase the radius to bring more neighbors into the effect."
+    },
+    "notes": [
+      {
+        "zh": "为每个图标提供可读名称和选择回调。固定底边，给上方预留放大的空间。",
+        "en": "Give each icon an accessible name and a selection handler. Anchor the bottom edge and reserve room above."
+      },
+      {
+        "zh": "保留独立按钮和键盘焦点，检查放大后相邻按钮仍能点击。",
+        "en": "Keep individual buttons keyboard accessible and test that neighboring buttons remain clickable at full size."
+      }
+    ],
+    "related": [
+      {
+        "slug": "nav-indicator",
+        "reason": {
+          "zh": "文字导航需要标明当前页签时，试试滑动短线。",
+          "en": "Mark the active text tab with a sliding underline."
+        }
+      },
+      {
+        "slug": "magnetic-button",
+        "reason": {
+          "zh": "突出一个主要操作时，只让这个按钮靠近指针。",
+          "en": "Pull one primary action toward the pointer without moving its neighbors."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "subtle",
+      "label": {
+        "zh": "轻微",
+        "en": "Subtle"
+      },
+      "params": {
+        "magnification": 1.3,
+        "radius": 90
+      }
+    },
+    {
+      "id": "bold",
+      "label": {
+        "zh": "强烈",
+        "en": "Bold"
+      },
+      "params": {
+        "magnification": 2.3,
+        "radius": 185
+      }
+    }
+  ],
+  "search": [
+    "程序坞",
+    "图标缩放",
+    "快捷栏",
+    "靠近放大",
+    "图标跟随放大",
+    "app launcher",
+    "icon zoom",
+    "dock hover zoom"
+  ],
+  "seo": {
+    "zh": {
+      "title": "Dock 图标放大动画 · 鼠标滑过工具栏的波浪效果 | FeelCurve",
+      "description": "将鼠标沿工具栏移动，靠近指针的图标会依次放大。调整最大倍率和影响半径，比较只突出当前图标和带动相邻图标的效果。"
+    },
+    "en": {
+      "title": "Dock Magnification on Icon Hover | FeelCurve",
+      "description": "Move along the toolbar to enlarge nearby icons. Change the magnification and radius to highlight a single icon or include its neighbors."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "按静止中心测距 d，间距 8px。t = min(1, d / radius)，倍率 = 1 + (magnification − 1) × (1 + cos(πt)) / 2。按放大后的宽度依次排列，居中，再乘 min(1, 可用宽度 / 总宽度)。",
+      "en": "Measure d from each resting center with a 8px gap. Set t = min(1, d / radius) and scale = 1 + (magnification − 1) × (1 + cos(πt)) / 2. Center the row using cumulative scaled widths and gaps, then fit by min(1, available width / total width)."
+    },
+    "behavior": [
+      {
+        "zh": "按钮以底部中心为原点，用质量 1、stiffness 和 damping 驱动水平位移和缩放。监听容器尺寸变化。",
+        "en": "Set each button origin to bottom center. Animate x and scale with unit-mass springs using stiffness and damping. Observe container size changes."
+      },
+      {
+        "zh": "用带名称的按钮和 aria-pressed 标记选择。键盘聚焦等同指针到达图标中心。触摸结束、移出或失焦时复位。减少动态效果时仅切换选择。",
+        "en": "Use named buttons with aria-pressed. Treat keyboard focus as a pointer at the resting center. Reset on touch end, leave, or blur. Keep only selection changes for reduced motion."
+      }
+    ],
+    "avoid": {
+      "zh": "不要用动画中的位置重新测距，也不要在每帧修改布局宽度。",
+      "en": "Do not measure animated centers or animate layout widths on every frame."
+    }
+  }
+}

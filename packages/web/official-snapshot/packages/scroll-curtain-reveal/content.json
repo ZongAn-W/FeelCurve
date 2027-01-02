@@ -1,0 +1,340 @@
+{
+  "spec": {
+    "slug": "scroll-curtain-reveal",
+    "status": "live",
+    "category": "scroll",
+    "name": {
+      "zh": "滚动开幕帘",
+      "en": "Scroll Curtain Reveal"
+    },
+    "tagline": {
+      "zh": "向下滚动时左右两片幕帘向两侧分开，露出后面的图像与标题",
+      "en": "Scroll down and two curtain panels part sideways to reveal the image and title behind them"
+    },
+    "stageHint": {
+      "zh": "在面板内向下滚动到一半",
+      "en": "Scroll halfway down the panel"
+    },
+    "description": {
+      "zh": "用于产品揭幕章节。幕帘开合由滚动进度连续控制，中缝和倾角按进度插值，向上滚回时重新合拢，不使用独立播放计时器。",
+      "en": "For product reveal sections. Scroll progress continuously controls the gap and tilt of the curtain panels. Scrolling up closes them again, with no separate playback timer."
+    },
+    "tags": [
+      "scroll",
+      "curtain",
+      "reveal",
+      "mask"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "panels",
+        "label": {
+          "zh": "幕帘片数",
+          "en": "Curtain panels"
+        },
+        "unit": "",
+        "min": 2,
+        "max": 4,
+        "step": 1,
+        "default": 2
+      },
+      {
+        "kind": "number",
+        "key": "maxGap",
+        "label": {
+          "zh": "最大开缝",
+          "en": "Max opening"
+        },
+        "unit": "%",
+        "min": 40,
+        "max": 90,
+        "step": 5,
+        "default": 70
+      },
+      {
+        "kind": "number",
+        "key": "fold",
+        "label": {
+          "zh": "边缘倾斜",
+          "en": "Edge fold"
+        },
+        "unit": "°",
+        "min": 0,
+        "max": 8,
+        "step": 1,
+        "default": 3
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/ScrollCurtainReveal.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 ScrollCurtainReveal，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。滚动面板可聚焦，方向键与 PageDown 滚动，Home 与 End 到首尾，揭示后的标题可进入 Tab 顺序。向上滚回顶部时幕帘重新合拢并遮住图像，快速往返滚动时开合跟随当前进度，不留下撕裂缝隙。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export ScrollCurtainReveal with typed props.",
+            "Use state for interaction and refs for controls. Make the scroll panel focusable, scroll with arrow keys, PageDown, Home, and End, and let the revealed title enter the tab order. Scrolling back to the top closes the curtain over the image, and rapid reversing tracks current progress without torn gaps.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/ScrollCurtainReveal.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。滚动面板可聚焦，方向键与 PageDown 滚动，Home 与 End 到首尾，揭示后的标题可进入 Tab 顺序。向上滚回顶部时幕帘重新合拢并遮住图像，快速往返滚动时开合跟随当前进度，不留下撕裂缝隙。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Make the scroll panel focusable, scroll with arrow keys, PageDown, Home, and End, and let the revealed title enter the tab order. Scrolling back to the top closes the curtain over the image, and rapid reversing tracks current progress without torn gaps.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "scroll-curtain-reveal.js",
+          "scroll-curtain-reveal.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 scrollCurtainReveal(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。滚动面板可聚焦，方向键与 PageDown 滚动，Home 与 End 到首尾，揭示后的标题可进入 Tab 顺序。向上滚回顶部时幕帘重新合拢并遮住图像，快速往返滚动时开合跟随当前进度，不留下撕裂缝隙。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export scrollCurtainReveal(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Make the scroll panel focusable, scroll with arrow keys, PageDown, Home, and End, and let the revealed title enter the tab order. Scrolling back to the top closes the curtain over the image, and rapid reversing tracks current progress without torn gaps.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/ScrollCurtainReveal.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 ScrollCurtainReveal。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。滚动面板可聚焦，方向键与 PageDown 滚动，Home 与 End 到首尾，揭示后的标题可进入 Tab 顺序。向上滚回顶部时幕帘重新合拢并遮住图像，快速往返滚动时开合跟随当前进度，不留下撕裂缝隙。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export ScrollCurtainReveal. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Make the scroll panel focusable, scroll with arrow keys, PageDown, Home, and End, and let the revealed title enter the tab order. Scrolling back to the top closes the curtain over the image, and rapid reversing tracks current progress without torn gaps.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/ScrollCurtainReveal.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "在面板内向下滚动到一半，幕帘中缝打开到约 maxGap 的一半，后方图像逐渐露出，幕帘边缘不闪烁。",
+        "向上滚回顶部时幕帘重新合拢并遮住图像，快速往返滚动时开合跟随当前进度，不留下撕裂缝隙。",
+        "滚动面板可聚焦，方向键与 PageDown 滚动，Home 与 End 到首尾，揭示后的标题可进入 Tab 顺序。",
+        "把 maxGap 设为 90%、panels 设为 4 时幕帘完全打开后图像覆盖舞台且不溢出圆角，回到顶部完全遮住，减少动态效果时直接显示完整图像与标题。",
+        "在面板内向下滚动到一半后快速重复操作，以最后一次输入为准，画面不叠加残影，焦点保持可见。",
+        "开启 prefers-reduced-motion 后跳过多余动画，幕帘中缝打开到约 maxGap 的一半，后方图像逐渐露出，幕帘边缘不闪烁。",
+        "切换浅色与深色主题并缩到窄屏，主体完整可见，文字按当前语言显示。"
+      ],
+      "en": [
+        "Scroll halfway down the panel: the gap opens to about half of maxGap, the image behind shows through, and curtain edges do not flicker.",
+        "Scrolling back to the top closes the curtain over the image, and rapid reversing tracks current progress without torn gaps.",
+        "Make the scroll panel focusable, scroll with arrow keys, PageDown, Home, and End, and let the revealed title enter the tab order.",
+        "At 90% opening and four strips, the fully open curtain reveals the whole stage within its rounded clip, the top hides it again, and reduced motion shows the complete image and title.",
+        "Repeat the action quickly after scroll halfway down the panel. The latest input wins, no artifacts stack up, and focus stays visible.",
+        "With prefers-reduced-motion, skip extra animation and the gap opens to about half of maxGap, the image behind shows through, and curtain edges do not flicker.",
+        "The subject stays visible in light and dark themes on a narrow screen, with text in the active language."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端新品发布官网的揭幕章节，滚动进度连续打开竖幅幕帘并调整倾角，主视觉在中缝扩大后出现，向上滚回时幕帘重新合拢。",
+        "en": "On a desktop product launch site, let scroll progress open the vertical curtain panels and tilt them to reveal the hero visual, closing them again when visitors scroll back up."
+      },
+      {
+        "zh": "移动端 H5 时装画册或数字艺术展的专题封面，手指上下滚动控制幕帘开合，过渡到正文配图时不依赖单独的播放计时器。",
+        "en": "Use it for a feature cover in a mobile H5 fashion lookbook or digital art show, where scrolling controls the curtain gap and tilt before revealing the article image without a separate timer."
+      },
+      {
+        "zh": "平板端婚礼策划工作室的案例页，新人滚动阅读筹备故事时，竖幅幕帘向两侧打开露出婚礼现场照片，上滑时重新合拢。",
+        "en": "On a wedding planner's case page viewed on a tablet, the vertical curtain panels open with scroll progress to reveal the ceremony photo and close again on an upward scroll."
+      },
+      {
+        "zh": "微信小程序珠宝品牌的新品页，顾客上滑查看设计师手记时，幕帘从中缝分开并带有倾角，露出主石特写。",
+        "en": "In a jewelry brand's launch page on WeChat mini program, the curtain panels part along their center seam with a tilt as shoppers scroll up to reveal a close-up of the main stone."
+      },
+      {
+        "zh": "美术馆触屏导览机的特展封面，观众滑动时幕帘连续打开露出海报主视觉，回滑时幕帘合拢。",
+        "en": "On a museum touchscreen kiosk's special exhibition cover, scrolling opens the curtain panels to unveil the key art, and scrolling back closes them again."
+      }
+    ],
+    "limit": {
+      "zh": "示例只演示一扇内嵌幕帘，不覆盖页面其他内容。",
+      "en": "The demo presents one embedded curtain and covers no other page content."
+    },
+    "param": "panels",
+    "tip": {
+      "zh": "拖动幕帘片数滑块，从最小值调到最大值，检查幕帘中缝打开到约 maxGap 的一半，后方图像逐渐露出，幕帘边缘不闪烁。",
+      "en": "Move the Curtain panels slider from minimum to maximum and check that the gap opens to about half of maxGap, the image behind shows through, and curtain edges do not flicker."
+    },
+    "notes": [
+      {
+        "zh": "面板高约 190px，幕帘由 panels 条竖幅组成，滚动进度从 0 到 1 时中缝从 0 增至 maxGap% 舞台宽，每条幕帘增加最多 fold 度透视倾斜。",
+        "en": "The panel is about 190px tall. Split the curtain into panels strips. As scroll progress runs from 0 to 1, the gap opens from 0 to maxGap percent of the stage width and each strip gains up to fold degrees of perspective tilt."
+      },
+      {
+        "zh": "新品章节需要在滚动中揭开主视觉",
+        "en": "a launch chapter should unveil its hero visual while scrolling"
+      },
+      {
+        "zh": "示例只演示一扇内嵌幕帘，不覆盖页面其他内容。",
+        "en": "The demo presents one embedded curtain and covers no other page content."
+      }
+    ],
+    "related": [
+      {
+        "slug": "scroll-number-steps",
+        "reason": {
+          "zh": "滚动数字步骤提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Scroll-Linked Numbered Steps offers another pacing and hands-on feedback pattern to compare next."
+        }
+      },
+      {
+        "slug": "scroll-squiggle-progress",
+        "reason": {
+          "zh": "波浪路径进度提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Squiggle Path Progress offers another pacing and hands-on feedback pattern to compare next."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "tight",
+      "label": {
+        "zh": "紧凑",
+        "en": "Tight"
+      },
+      "params": {
+        "maxGap": 40
+      }
+    },
+    {
+      "id": "loose",
+      "label": {
+        "zh": "舒展",
+        "en": "Loose"
+      },
+      "params": {
+        "maxGap": 90
+      }
+    }
+  ],
+  "search": [
+    "滚动开幕帘",
+    "Scroll Curtain Reveal",
+    "scroll",
+    "curtain"
+  ],
+  "seo": {
+    "zh": {
+      "title": "滚动开幕帘 动效演示与源码 | FeelCurve",
+      "description": "向下滚动时左右两片幕帘向两侧分开，露出后面的图像与标题。调节幕帘片数和最大开缝，查看可交互演示、组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Scroll Curtain Reveal Demo and Source Code | FeelCurve",
+      "description": "Scroll down and two curtain panels part sideways to reveal the image and title behind them. Adjust curtain panels and max opening, then inspect the live demo, source code, and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "面板高约 190px，幕帘由 panels 条竖幅组成，滚动进度从 0 到 1 时中缝从 0 增至 maxGap% 舞台宽，每条幕帘增加最多 fold 度透视倾斜。",
+      "en": "The panel is about 190px tall. Split the curtain into panels strips. As scroll progress runs from 0 to 1, the gap opens from 0 to maxGap percent of the stage width and each strip gains up to fold degrees of perspective tilt."
+    },
+    "behavior": [
+      {
+        "zh": "向上滚回顶部时幕帘重新合拢并遮住图像，快速往返滚动时开合跟随当前进度，不留下撕裂缝隙。",
+        "en": "Scrolling back to the top closes the curtain over the image, and rapid reversing tracks current progress without torn gaps."
+      },
+      {
+        "zh": "滚动面板可聚焦，方向键与 PageDown 滚动，Home 与 End 到首尾，揭示后的标题可进入 Tab 顺序。",
+        "en": "Make the scroll panel focusable, scroll with arrow keys, PageDown, Home, and End, and let the revealed title enter the tab order."
+      },
+      {
+        "zh": "根据上面的参数设置缓动时长与位移幅度。开启减少动态效果时跳过动画，直接显示结果。",
+        "en": "Use the parameters above for timing and travel. Skip motion for reduced motion and show the result immediately."
+      }
+    ],
+    "avoid": {
+      "zh": "示例不在滚动事件里创建新图层，也不让幕帘在合拢时挡住滚动面板本身的焦点框。示例只演示一扇内嵌幕帘，不覆盖页面其他内容。",
+      "en": "The demo adds no layers during scroll events and keeps the curtain from covering the scroll panel's focus ring when closed. The demo presents one embedded curtain and covers no other page content."
+    }
+  }
+}

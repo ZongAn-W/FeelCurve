@@ -1,0 +1,10 @@
+{
+  "formatVersion": 2,
+  "slug": "elastic-slider",
+  "version": "1.0.0",
+  "runtime": "react",
+  "entry": "Demo.tsx",
+  "source": "src/components/effects/ElasticSlider.tsx",
+  "content": "content.json",
+  "imports": {}
+}

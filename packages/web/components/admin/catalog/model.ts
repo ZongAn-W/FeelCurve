@@ -6,6 +6,9 @@ export { rateEffect, dimensions, grades, type Rating } from "../../../../api/src
 export type Grade = ReturnType<typeof rateEffect>;
 export type Row = ReviewRow & {
   builtin: boolean;
+  origin?: "official" | "user";
+  codeSource?: "official" | "user";
+  contentCodeSource?: "official" | "user";
   revision: number;
   status: "draft" | "live" | "hidden" | "deleted";
   hasDraft: boolean;

@@ -23,6 +23,7 @@ import {
   type PlayedPreviewSet,
 } from "@/lib/use-preview-playback";
 import styles from "./EffectLibrary.module.css";
+import { LazyUserPreview } from "./LazyUserPreview";
 
 export type EffectCardCopy = {
   open: string;
@@ -60,6 +61,7 @@ export function EffectCard({
   searchContext?: SearchContext;
 }) {
   const { spec, Demo } = module;
+  const userCode = spec.codeSource === "user" && Boolean(spec.catalog?.packageId);
   const { theme } = useTheme();
   const href = cardPresetHref(`/effects/${spec.slug}`, spec);
   const onNavigate = searchContext && (() => rememberCatalog(spec.slug, searchContext.filters));
@@ -114,7 +116,19 @@ export function EffectCard({
             } as CSSProperties
           }
         >
-          {(ready || !deferDemo || preview.visible) && (
+          {userCode ? (
+            <LazyUserPreview
+              module={module}
+              locale={locale}
+              demoProps={{
+                params: cardPreviewParams(spec),
+                locale,
+                compact: true,
+                stageTheme: theme,
+                preview,
+              }}
+            />
+          ) : (ready || !deferDemo || preview.visible) ? (
             <Demo
               params={cardPreviewParams(spec)}
               locale={locale}
@@ -122,7 +136,7 @@ export function EffectCard({
               stageTheme={theme}
               preview={preview}
             />
-          )}
+          ) : null}
         </div>
         {canReplay && (
           <button

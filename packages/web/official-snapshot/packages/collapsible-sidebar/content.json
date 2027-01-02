@@ -1,0 +1,322 @@
+{
+  "spec": {
+    "slug": "collapsible-sidebar",
+    "category": "layout",
+    "name": {
+      "zh": "折叠侧边栏",
+      "en": "Collapsible Sidebar"
+    },
+    "tagline": {
+      "zh": "点按侧栏开关，文字收起后只保留图标",
+      "en": "Press the sidebar control to hide labels and leave the icons in place"
+    },
+    "description": {
+      "zh": "适用于文档目录和工作区导航。侧栏在 44px 与 width 之间过渡，右侧内容占满剩余空间。",
+      "en": "Use this for documentation menus and workspace navigation. Transition the rail between 44px and width and let the content fill the remainder."
+    },
+    "tags": [
+      "sidebar",
+      "navigation",
+      "collapse"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "width",
+        "label": {
+          "zh": "展开宽度",
+          "en": "Open width"
+        },
+        "unit": "px",
+        "min": 88,
+        "max": 140,
+        "step": 4,
+        "default": 116
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 320
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/CollapsibleSidebar.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/CollapsibleSidebar.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 CollapsibleSidebar，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。侧栏在 44px 与 width 之间过渡，右侧内容占满剩余空间。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export CollapsibleSidebar with typed props.",
+            "Use state for interaction and refs for controls. Transition the rail between 44px and width and let the content fill the remainder.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/CollapsibleSidebar.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。侧栏在 44px 与 width 之间过渡，右侧内容占满剩余空间。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Transition the rail between 44px and width and let the content fill the remainder.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "collapsible-sidebar.js",
+          "collapsible-sidebar.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 collapsibleSidebar(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。侧栏在 44px 与 width 之间过渡，右侧内容占满剩余空间。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export collapsibleSidebar(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Transition the rail between 44px and width and let the content fill the remainder.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/CollapsibleSidebar.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 CollapsibleSidebar。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。侧栏在 44px 与 width 之间过渡，右侧内容占满剩余空间。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export CollapsibleSidebar. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Transition the rail between 44px and width and let the content fill the remainder.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "点按侧栏开关，文字收起后只保留图标",
+      "en": "Press the sidebar control to hide labels and leave the icons in place"
+    },
+    "checklist": {
+      "zh": [
+        "点按侧栏开关，文字收起后只保留图标。",
+        "收起时保留可访问名称，主栏始终可见。",
+        "展开宽度取两端值（88px – 140px）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Press the sidebar control to hide labels and leave the icons in place.",
+        "Retain accessible names when collapsed and keep the main pane visible.",
+        "The control works at both ends of the open width range (88px – 140px).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端 SaaS 文档站的目录侧栏，在完整宽栏和 44px 图标栏之间收起展开，右侧正文占满剩余宽度，适合需要专注阅读长文时使用。",
+        "en": "On a desktop SaaS documentation site, collapse the table-of-contents sidebar between its full width and a 44px icon rail so the article fills the remaining space for focused reading."
+      },
+      {
+        "zh": "桌面端项目管理或笔记应用的工作区导航，收起侧栏后为看板或编辑器腾出空间，再次展开仍保留当前选中条目，适合在导航与内容间反复切换。",
+        "en": "Use it for workspace navigation in a desktop project or notes app, reclaiming space for the board or editor while keeping the selected item visible when reopened."
+      },
+      {
+        "zh": "桌面端管理后台的导航侧栏，编辑在完整菜单和 44px 图标栏之间收起展开，右侧文章列表随之占满剩余宽度，方便专注处理文章。",
+        "en": "In a desktop admin console, an editor collapses the navigation sidebar between the full menu and a 44px icon rail while the article list fills the remaining width for focused work."
+      },
+      {
+        "zh": "平板端邮件应用的文件夹侧栏，点按收起按钮后只留图标，读信区变宽，再次展开仍保留当前文件夹高亮，适合平板分屏处理邮件。",
+        "en": "In a tablet mail app, tapping the sidebar control leaves only icons, widens the reading pane, and keeps the current folder highlighted when the labels return for split-screen mail work."
+      },
+      {
+        "zh": "桌面端代码编辑器的资源管理器侧栏，开发者收起后为代码区腾出空间，展开后项目树的选中项保持可见，方便在导航和编辑间切换。",
+        "en": "In a desktop code editor, developers collapse the explorer rail to give the code area more room and keep the selected file visible in the tree when it reopens."
+      }
+    ],
+    "limit": {
+      "zh": "收起时保留可访问名称，主栏始终可见。",
+      "en": "Retain accessible names when collapsed and keep the main pane visible."
+    },
+    "param": "duration",
+    "tip": {
+      "zh": "调短时长，连续操作两次，观察过渡能否在下一次操作前结束。",
+      "en": "Shorten the duration and try two quick presses to see whether the transition finishes between them."
+    },
+    "notes": [
+      {
+        "zh": "侧栏在 44px 与 width 之间过渡，右侧内容占满剩余空间。",
+        "en": "Transition the rail between 44px and width and let the content fill the remainder."
+      },
+      {
+        "zh": "把操作绑定在原生按钮上，保留焦点环和空格键操作。",
+        "en": "Use native buttons and preserve focus rings and Space activation."
+      }
+    ],
+    "related": [
+      {
+        "slug": "raised-tab-bar",
+        "reason": {
+          "zh": "点按底部导航，选中的图标抬起并带动底色移动。",
+          "en": "Select a tab to lift its icon and move the highlight underneath."
+        }
+      },
+      {
+        "slug": "floating-toolbar",
+        "reason": {
+          "zh": "点按选中图片，悬浮工具栏从下方升起。",
+          "en": "Select the picture to bring up a floating toolbar."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "short",
+      "label": {
+        "zh": "快速",
+        "en": "Quick"
+      },
+      "params": {
+        "duration": 160
+      }
+    },
+    {
+      "id": "long",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 960
+      }
+    }
+  ],
+  "search": [
+    "文档目录",
+    "Documentation menus",
+    "工作区导航",
+    "Workspace navigation"
+  ],
+  "seo": {
+    "zh": {
+      "title": "折叠侧边栏 动效演示与源码 | FeelCurve",
+      "description": "点按侧栏开关，文字收起后只保留图标。调节展开宽度和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Collapsible Sidebar Demo and Source Code | FeelCurve",
+      "description": "Press the sidebar control to hide labels and leave the icons in place. Adjust open width and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "侧栏在 44px 与 width 之间过渡，右侧内容占满剩余空间。",
+      "en": "Transition the rail between 44px and width and let the content fill the remainder."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "en": "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "收起时保留可访问名称，主栏始终可见。",
+      "en": "Retain accessible names when collapsed and keep the main pane visible."
+    }
+  }
+}

@@ -1,0 +1,326 @@
+{
+  "spec": {
+    "slug": "prismatic-headline",
+    "category": "text",
+    "name": {
+      "zh": "棱镜流体标题",
+      "en": "Prismatic Headline"
+    },
+    "tagline": {
+      "zh": "划过标题，彩色流纹沿笔画铺开再褪去",
+      "en": "Sweep across the headline to fill the letters with fading ribbons of color"
+    },
+    "description": {
+      "zh": "适合展览标题和音乐节海报。颜色只在笔画内流动，划得越快，留下的彩带越长。",
+      "en": "Add a trail of color to a festival poster or exhibition title. Faster strokes leave longer ribbons inside the letters."
+    },
+    "tags": [
+      "text",
+      "ink",
+      "canvas"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "radius",
+        "label": {
+          "zh": "上色半径",
+          "en": "Color radius"
+        },
+        "unit": "px",
+        "min": 36,
+        "max": 120,
+        "step": 4,
+        "default": 72
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "渐隐时长",
+          "en": "Fade duration"
+        },
+        "unit": "ms",
+        "min": 400,
+        "max": 1800,
+        "step": 100,
+        "default": 900
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/PrismaticHeadline.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/PrismaticHeadline.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 PrismaticHeadline，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。保留文字轮廓和底部样色。把弯曲色带裁到笔画内，按指针位置叠加径向遮罩，半径为 radius 像素，每个落点在 duration 毫秒内渐隐。回车或空格从左到右扫过一次。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export PrismaticHeadline with typed props.",
+            "Use state for interaction and refs for controls. Keep the outline and a sample of color at the base. Clip curved bands to the glyphs. Add a radial mask of radius pixels at each pointer sample and fade each sample over duration milliseconds. Sweep once from left to right on Enter or Space.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/PrismaticHeadline.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。保留文字轮廓和底部样色。把弯曲色带裁到笔画内，按指针位置叠加径向遮罩，半径为 radius 像素，每个落点在 duration 毫秒内渐隐。回车或空格从左到右扫过一次。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Keep the outline and a sample of color at the base. Clip curved bands to the glyphs. Add a radial mask of radius pixels at each pointer sample and fade each sample over duration milliseconds. Sweep once from left to right on Enter or Space.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "prismatic-headline.js",
+          "prismatic-headline.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 prismaticHeadline(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。保留文字轮廓和底部样色。把弯曲色带裁到笔画内，按指针位置叠加径向遮罩，半径为 radius 像素，每个落点在 duration 毫秒内渐隐。回车或空格从左到右扫过一次。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export prismaticHeadline(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Keep the outline and a sample of color at the base. Clip curved bands to the glyphs. Add a radial mask of radius pixels at each pointer sample and fade each sample over duration milliseconds. Sweep once from left to right on Enter or Space.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/PrismaticHeadline.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 PrismaticHeadline。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。保留文字轮廓和底部样色。把弯曲色带裁到笔画内，按指针位置叠加径向遮罩，半径为 radius 像素，每个落点在 duration 毫秒内渐隐。回车或空格从左到右扫过一次。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export PrismaticHeadline. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Keep the outline and a sample of color at the base. Clip curved bands to the glyphs. Add a radial mask of radius pixels at each pointer sample and fade each sample over duration milliseconds. Sweep once from left to right on Enter or Space.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "划过标题，彩色流纹沿笔画铺开再褪去",
+      "en": "Sweep across the headline to fill the letters with fading ribbons of color"
+    },
+    "checklist": {
+      "zh": [
+        "划过标题，彩色流纹沿笔画铺开再褪去。",
+        "颜色不溢出笔画。按 Escape、失焦或离屏后清除轨迹，最后一笔淡出后停止绘制。",
+        "上色半径取两端值（36px – 120px）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Sweep across the headline to fill the letters with fading ribbons of color.",
+        "Keep color inside the glyphs. Clear the trail on Escape, blur, or exit from the viewport. Stop drawing after the last sample fades.",
+        "The control works at both ends of the color radius range (36px – 120px).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端音乐节官网或艺术展览专题页的首屏标题，鼠标划过时笔画内留下彩色轨迹，移动越快彩带越长，适合预览海报主题。",
+        "en": "On a desktop music festival or art exhibition hero, pointer strokes leave colored ribbons inside the letters, with faster movement drawing longer trails."
+      },
+      {
+        "zh": "移动端 H5 潮流品牌或数字艺术展的互动标题，手指在标题上滑动留下彩色流光，颜色限制在笔画内部并保持文字可读。",
+        "en": "Use it for an interactive title on a mobile H5 fashion brand or digital art show, where finger strokes leave flowing color inside the letterforms while keeping them readable."
+      },
+      {
+        "zh": "平板端数字艺术展的导览标题，手指在标题上滑动留下彩色流纹，颜色留在笔画内，观众可以边看边玩。",
+        "en": "On a tablet docent page at a digital art show, let visitors drag a finger across the title so colored ribbons spread inside the strokes and fade."
+      },
+      {
+        "zh": "商场美妆专柜的触控宣传屏，顾客划过新品发布标题时彩带沿笔画铺开再褪去，适合吸引路过顾客停留。",
+        "en": "On a cosmetics counter touchscreen, let shoppers sweep a finger over the launch title and leave ribbons of color inside the letterforms."
+      },
+      {
+        "zh": "桌面端网页的潮流杂志专题页封面标题，鼠标划过时彩色流纹留在笔画里，移动越快彩带越长。",
+        "en": "On a desktop web fashion magazine feature, sweep the pointer across the headline and let faster strokes draw longer ribbons inside the letters."
+      }
+    ],
+    "limit": {
+      "zh": "短标题能给笔画留出更多上色空间。",
+      "en": "Short headlines leave more room for color inside each letter."
+    },
+    "param": "radius",
+    "tip": {
+      "zh": "从 40px 调到 112px，比较单个笔画和整段文字的上色范围。",
+      "en": "Try 40px for one stroke or 112px for several letters at once."
+    },
+    "notes": [
+      {
+        "zh": "保留可读的标题，色带层对读屏隐藏。",
+        "en": "Keep the title accessible and hide the color layer from screen readers."
+      },
+      {
+        "zh": "字体加载后重新测量笔画，按画布比例换算触点。",
+        "en": "Measure the text after fonts load and scale pointer coordinates to the canvas."
+      }
+    ],
+    "related": [
+      {
+        "slug": "gradient-text-sweep",
+        "reason": {
+          "zh": "让高光自动扫过标题。",
+          "en": "Sweep a highlight across the headline."
+        }
+      },
+      {
+        "slug": "type-pressure",
+        "reason": {
+          "zh": "让指针附近的字形变矮。",
+          "en": "Compress letters near the pointer."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "fine",
+      "label": {
+        "zh": "细笔",
+        "en": "Fine tip"
+      },
+      "params": {
+        "radius": 40,
+        "duration": 500
+      }
+    },
+    {
+      "id": "broad",
+      "label": {
+        "zh": "宽笔",
+        "en": "Broad tip"
+      },
+      "params": {
+        "radius": 112,
+        "duration": 1500
+      }
+    }
+  ],
+  "search": [
+    "Effect Atlas",
+    "展览标题",
+    "Exhibition titles",
+    "音乐节海报",
+    "Festival posters",
+    "彩色流体遮罩"
+  ],
+  "seo": {
+    "zh": {
+      "title": "棱镜流体标题 动效演示与源码 | FeelCurve",
+      "description": "划过标题，彩色流纹沿笔画铺开再褪去。调节上色半径和渐隐时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Prismatic Headline Demo and Source Code | FeelCurve",
+      "description": "Sweep across the headline to fill the letters with fading ribbons of color. Adjust color radius and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "保留文字轮廓和底部样色。把弯曲色带裁到笔画内，按指针位置叠加径向遮罩，半径为 radius 像素，每个落点在 duration 毫秒内渐隐。回车或空格从左到右扫过一次。",
+      "en": "Keep the outline and a sample of color at the base. Clip curved bands to the glyphs. Add a radial mask of radius pixels at each pointer sample and fade each sample over duration milliseconds. Sweep once from left to right on Enter or Space."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "en": "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "颜色不溢出笔画。按 Escape、失焦或离屏后清除轨迹，最后一笔淡出后停止绘制。",
+      "en": "Keep color inside the glyphs. Clear the trail on Escape, blur, or exit from the viewport. Stop drawing after the last sample fades."
+    }
+  }
+}

@@ -1,0 +1,322 @@
+{
+  "spec": {
+    "slug": "bubble-collisions",
+    "category": "pointer",
+    "name": {
+      "zh": "物理碰撞气泡",
+      "en": "Bubble Collisions"
+    },
+    "tagline": {
+      "zh": "拖动中央气泡，周围气泡被挤开后再归位",
+      "en": "Drag the center bubble to push nearby bubbles aside before they return"
+    },
+    "description": {
+      "zh": "适用于联系人气泡和标签分布。圆心间距小于两倍半径时，沿连心线推开相邻气泡。",
+      "en": "Use this for contact clusters and tag clusters. Push neighbors along the line between centers when the distance falls below two radii."
+    },
+    "tags": [
+      "bubbles",
+      "collision",
+      "drag"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "radius",
+        "label": {
+          "zh": "气泡半径",
+          "en": "Bubble radius"
+        },
+        "unit": "px",
+        "min": 14,
+        "max": 22,
+        "step": 2,
+        "default": 18
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 320
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/BubbleCollisions.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/BubbleCollisions.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 BubbleCollisions，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。圆心间距小于两倍半径时，沿连心线推开相邻气泡。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export BubbleCollisions with typed props.",
+            "Use state for interaction and refs for controls. Push neighbors along the line between centers when the distance falls below two radii.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/BubbleCollisions.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。圆心间距小于两倍半径时，沿连心线推开相邻气泡。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Push neighbors along the line between centers when the distance falls below two radii.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "bubble-collisions.js",
+          "bubble-collisions.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 bubbleCollisions(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。圆心间距小于两倍半径时，沿连心线推开相邻气泡。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export bubbleCollisions(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Push neighbors along the line between centers when the distance falls below two radii.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/BubbleCollisions.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 BubbleCollisions。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。圆心间距小于两倍半径时，沿连心线推开相邻气泡。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export BubbleCollisions. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Push neighbors along the line between centers when the distance falls below two radii.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "拖动中央气泡，周围气泡被挤开后再归位",
+      "en": "Drag the center bubble to push nearby bubbles aside before they return"
+    },
+    "checklist": {
+      "zh": [
+        "拖动中央气泡，周围气泡被挤开后再归位。",
+        "限制圆心的移动范围，所有气泡都留在边框内。",
+        "气泡半径取两端值（14px – 22px）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "用指针捕获跟踪拖动，取消或按 Escape 时复位。按钮保留键盘操作和焦点环。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Drag the center bubble to push nearby bubbles aside before they return.",
+        "Constrain the centers so every bubble stays inside the frame.",
+        "The control works at both ends of the bubble radius range (14px – 22px).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Capture the pointer during a drag and reset on cancellation or Escape. Keep the button keyboard accessible with a visible focus ring.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端或移动端 H5 社交 App 的群聊成员、兴趣标签分布页，气泡互相靠近时沿圆心连线推开，适合把多位联系人或主题聚在一起展示。",
+        "en": "Use it for group members or interest tags in a desktop or mobile H5 social app, letting bubbles push apart along the line between centers when they get too close."
+      },
+      {
+        "zh": "桌面端内容平台的标签筛选区或创作者关系图谱，多个关键词气泡悬浮并自动避让，帮助用户发现相邻话题或同领域账号。",
+        "en": "Use it in a desktop content platform's tag filter or creator graph, where keyword bubbles float and avoid overlap so adjacent topics or accounts are easier to discover."
+      },
+      {
+        "zh": "平板端音乐节应用的阵容页把同一舞台的艺人做成气泡，手指拖开中心气泡时周围气泡沿圆心连线推开，松手后慢慢回到原位，方便查看艺人分布。",
+        "en": "In a tablet music festival app, artists on the same stage appear as bubbles, and dragging the center bubble pushes neighbors apart along the line between centers before they return on release."
+      },
+      {
+        "zh": "桌面端知识管理应用的笔记关联图谱，鼠标拖动中心主题气泡时周边关联笔记被挤开，松手后回到原位，帮助梳理主题群。",
+        "en": "In a desktop knowledge management app, dragging the center topic bubble pushes related note bubbles aside along the center line and lets them return on release."
+      },
+      {
+        "zh": "宠物社群小程序的成员地图页，管理员拖动中心头像气泡查看周围成员分布，靠近时气泡互相推开，松手后自动回到原位。",
+        "en": "In a pet community mini program member map, the admin drags the center avatar bubble so nearby members are pushed apart along the center line before drifting back."
+      }
+    ],
+    "limit": {
+      "zh": "限制圆心的移动范围，所有气泡都留在边框内。",
+      "en": "Constrain the centers so every bubble stays inside the frame."
+    },
+    "param": "duration",
+    "tip": {
+      "zh": "调短时长，连续操作两次，观察过渡能否在下一次操作前结束。",
+      "en": "Shorten the duration and try two quick presses to see whether the transition finishes between them."
+    },
+    "notes": [
+      {
+        "zh": "圆心间距小于两倍半径时，沿连心线推开相邻气泡。",
+        "en": "Push neighbors along the line between centers when the distance falls below two radii."
+      },
+      {
+        "zh": "只在手势区域捕获指针，失焦或按 Escape 时取消拖动。",
+        "en": "Capture the pointer within the drag area and cancel on blur or Escape."
+      }
+    ],
+    "related": [
+      {
+        "slug": "spring-rope",
+        "reason": {
+          "zh": "上下拉动绳结，松手后绳索往复振荡。",
+          "en": "Pull the knot vertically and release it to set the string vibrating."
+        }
+      },
+      {
+        "slug": "particle-vortex",
+        "reason": {
+          "zh": "移动指针改变漩涡中心，点按暂停旋转。",
+          "en": "Move the pointer to steer the vortex and tap to pause rotation."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "short",
+      "label": {
+        "zh": "快速",
+        "en": "Quick"
+      },
+      "params": {
+        "duration": 160
+      }
+    },
+    {
+      "id": "long",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 960
+      }
+    }
+  ],
+  "search": [
+    "联系人气泡",
+    "Contact clusters",
+    "标签分布",
+    "Tag clusters"
+  ],
+  "seo": {
+    "zh": {
+      "title": "物理碰撞气泡 动效演示与源码 | FeelCurve",
+      "description": "拖动中央气泡，周围气泡被挤开后再归位。调节气泡半径和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Bubble Collisions Demo and Source Code | FeelCurve",
+      "description": "Drag the center bubble to push nearby bubbles aside before they return. Adjust bubble radius and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "圆心间距小于两倍半径时，沿连心线推开相邻气泡。",
+      "en": "Push neighbors along the line between centers when the distance falls below two radii."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "用指针捕获跟踪拖动，取消或按 Escape 时复位。按钮保留键盘操作和焦点环。",
+        "en": "Capture the pointer during a drag and reset on cancellation or Escape. Keep the button keyboard accessible with a visible focus ring."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "限制圆心的移动范围，所有气泡都留在边框内。",
+      "en": "Constrain the centers so every bubble stays inside the frame."
+    }
+  }
+}

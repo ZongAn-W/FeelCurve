@@ -1,0 +1,322 @@
+{
+  "spec": {
+    "slug": "exploded-card",
+    "category": "layout",
+    "name": {
+      "zh": "卡片拆解",
+      "en": "Exploded Card"
+    },
+    "tagline": {
+      "zh": "点按卡片，底色、图案和边框沿斜轴分离",
+      "en": "Tap the card to separate its base, artwork, and frame along a diagonal"
+    },
+    "description": {
+      "zh": "适用于图层说明和印刷预览。让中层静止，另外两层沿相反方向各移动 gap 像素。",
+      "en": "Use this for layer diagrams and print previews. Hold the middle layer still and offset the other two by gap in opposite directions."
+    },
+    "tags": [
+      "layers",
+      "depth",
+      "card"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "gap",
+        "label": {
+          "zh": "分层距离",
+          "en": "Layer spacing"
+        },
+        "unit": "px",
+        "min": 12,
+        "max": 36,
+        "step": 4,
+        "default": 24
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 320
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/ExplodedCard.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/ExplodedCard.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 ExplodedCard，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。让中层静止，另外两层沿相反方向各移动 gap 像素。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export ExplodedCard with typed props.",
+            "Use state for interaction and refs for controls. Hold the middle layer still and offset the other two by gap in opposite directions.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/ExplodedCard.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。让中层静止，另外两层沿相反方向各移动 gap 像素。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Hold the middle layer still and offset the other two by gap in opposite directions.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "exploded-card.js",
+          "exploded-card.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 explodedCard(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。让中层静止，另外两层沿相反方向各移动 gap 像素。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export explodedCard(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Hold the middle layer still and offset the other two by gap in opposite directions.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/ExplodedCard.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 ExplodedCard。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。让中层静止，另外两层沿相反方向各移动 gap 像素。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export ExplodedCard. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Hold the middle layer still and offset the other two by gap in opposite directions.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "点按卡片，底色、图案和边框沿斜轴分离",
+      "en": "Tap the card to separate its base, artwork, and frame along a diagonal"
+    },
+    "checklist": {
+      "zh": [
+        "点按卡片，底色、图案和边框沿斜轴分离。",
+        "合并时三层四角重新对齐，顺序保持不变。",
+        "分层距离取两端值（12px – 36px）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Tap the card to separate its base, artwork, and frame along a diagonal.",
+        "Align all four corners again on collapse without reordering layers.",
+        "The control works at both ends of the layer spacing range (12px – 36px).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端工业设计或建筑事务所作品集的图层说明，展示产品结构时中层保持不动，上下两层沿相反方向分开设定间隙，适合解释外壳、电路与内胆的关系。",
+        "en": "In a desktop industrial design or architecture portfolio, hold the middle layer still and offset the other two in opposite directions by the gap to explain how a shell, circuit, and inner core relate."
+      },
+      {
+        "zh": "桌面端印刷服务或包装定制网站的印品预览，让纸张、印刷层与烫金层错开显示，客户能看清每层工艺如何叠加，适合下单前确认材质。",
+        "en": "Use it in a desktop printing or packaging customization preview, separating paper, ink, and foil layers so customers can understand each finish before ordering."
+      },
+      {
+        "zh": "平板端球星卡鉴定应用的卡面展示，收藏者点按卡片后底板、球员图案和边框沿斜轴分离，再点按合回，方便看清卡面三层细节。",
+        "en": "On a tablet trading card grading app, collectors tap a card so its base, player artwork, and frame separate along a diagonal, then tap again to close it back up for inspecting all three layers."
+      },
+      {
+        "zh": "博物馆文创店触摸屏的版画工艺介绍，游客点按作品卡片后纸基、画面和装裱边框分层错开，帮助理解版画的装裱结构。",
+        "en": "On a museum gift shop touchscreen, visitors tap a print card so the paper base, artwork, and frame offset in layers to explain how the print is mounted."
+      },
+      {
+        "zh": "桌面端在线贺卡定制页的预览，用户点按贺卡后底色、图案与边框分层展开，再次点按还原，帮助确认各层组合效果后再下单。",
+        "en": "On a desktop greeting card customization page, users tap the card to separate its background, artwork, and border, then tap again to restore the preview so they can check the layers before ordering."
+      }
+    ],
+    "limit": {
+      "zh": "合并时三层四角重新对齐，顺序保持不变。",
+      "en": "Align all four corners again on collapse without reordering layers."
+    },
+    "param": "duration",
+    "tip": {
+      "zh": "调短时长，连续操作两次，观察过渡能否在下一次操作前结束。",
+      "en": "Shorten the duration and try two quick presses to see whether the transition finishes between them."
+    },
+    "notes": [
+      {
+        "zh": "让中层静止，另外两层沿相反方向各移动 gap 像素。",
+        "en": "Hold the middle layer still and offset the other two by gap in opposite directions."
+      },
+      {
+        "zh": "把操作绑定在原生按钮上，保留焦点环和空格键操作。",
+        "en": "Use native buttons and preserve focus rings and Space activation."
+      }
+    ],
+    "related": [
+      {
+        "slug": "shared-element-transition",
+        "reason": {
+          "zh": "点按缩略图，同一张图移动并放大为封面。",
+          "en": "Tap a thumbnail to move and enlarge it into the cover."
+        }
+      },
+      {
+        "slug": "color-fan",
+        "reason": {
+          "zh": "切换扑克牌模式，展开或收拢手牌。",
+          "en": "Switch to playing cards to fan out or close the hand."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "short",
+      "label": {
+        "zh": "快速",
+        "en": "Quick"
+      },
+      "params": {
+        "duration": 160
+      }
+    },
+    {
+      "id": "long",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 960
+      }
+    }
+  ],
+  "search": [
+    "图层说明",
+    "Layer diagrams",
+    "印刷预览",
+    "Print previews"
+  ],
+  "seo": {
+    "zh": {
+      "title": "卡片拆解 动效演示与源码 | FeelCurve",
+      "description": "点按卡片，底色、图案和边框沿斜轴分离。调节分层距离和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Exploded Card Demo and Source Code | FeelCurve",
+      "description": "Tap the card to separate its base, artwork, and frame along a diagonal. Adjust layer spacing and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "让中层静止，另外两层沿相反方向各移动 gap 像素。",
+      "en": "Hold the middle layer still and offset the other two by gap in opposite directions."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "en": "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "合并时三层四角重新对齐，顺序保持不变。",
+      "en": "Align all four corners again on collapse without reordering layers."
+    }
+  }
+}

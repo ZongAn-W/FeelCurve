@@ -1,0 +1,348 @@
+{
+  "spec": {
+    "slug": "scroll-card-stack",
+    "status": "live",
+    "category": "scroll",
+    "name": {
+      "zh": "滚动卡片层叠",
+      "en": "Scroll Card Stack"
+    },
+    "tagline": {
+      "zh": "向下滚动，新卡片从下方盖上来，前一张逐渐缩小",
+      "en": "Scroll down to slide each card over the last as the earlier cards shrink"
+    },
+    "description": {
+      "zh": "适合分步介绍和作品集。调节层间距，让每张卡片的上沿露出来，再用缩放比例控制前后距离感。",
+      "en": "For walkthroughs and portfolios. Set the gap to expose the top edges and adjust the scale to change how deep the stack looks."
+    },
+    "stageHint": {
+      "zh": "在画面内上下滚动，或聚焦后按上下方向键",
+      "en": "Scroll inside the preview or focus it and press Up or Down"
+    },
+    "tags": [
+      "scroll",
+      "滚动",
+      "card",
+      "stack",
+      "sticky",
+      "作品集",
+      "叠放"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "gap",
+        "label": {
+          "zh": "层间距",
+          "en": "Layer gap"
+        },
+        "unit": "px",
+        "min": 4,
+        "max": 24,
+        "step": 1,
+        "default": 14
+      },
+      {
+        "kind": "number",
+        "key": "scale",
+        "label": {
+          "zh": "后层缩放",
+          "en": "Layer scale"
+        },
+        "unit": "×",
+        "min": 0.8,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.92
+      },
+      {
+        "kind": "number",
+        "key": "distance",
+        "label": {
+          "zh": "滚动行程",
+          "en": "Scroll distance"
+        },
+        "unit": "px",
+        "min": 300,
+        "max": 1500,
+        "step": 50,
+        "default": 700
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/ScrollCardStack.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 ScrollCardStack，为参数声明类型。",
+            "用 ref 定位滚动容器，onScroll 读取 currentTarget.scrollTop。用 MotionValue 派生样式，响应减少动态效果设置。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export ScrollCardStack with typed props.",
+            "Use a container ref, read currentTarget.scrollTop in onScroll, and derive styles from MotionValues. Honor reduced motion.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/ScrollCardStack.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "在滚动容器上使用 @scroll.passive，用 ref 保存滚动位置，computed 推导样式。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Use @scroll.passive on the container, store the offset in a ref, and derive styles with computed.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "scroll-card-stack.js",
+          "scroll-card-stack.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 scrollCardStack(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "监听容器的 scroll 事件，按 scrollTop 更新局部样式。用 matchMedia 监听减少动态效果设置，销毁时解绑。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export scrollCardStack(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Listen for scroll on the container and update local styles from scrollTop. Observe reduced motion with matchMedia and unsubscribe on destroy.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/ScrollCardStack.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 ScrollCardStack。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "监听滚动容器，按 scrollTop 计算目标值，用 gsap.quickSetter 更新样式，卸载时移除监听。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export ScrollCardStack. Scope animations with gsap.context() and call revert() on unmount.",
+            "Read scrollTop on container scroll and update styles with gsap.quickSetter. Remove the listener on cleanup.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/ScrollCardStack.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "起点只显示第一张卡片。",
+        "每段结束时新卡片的上沿比前一张低一个层间距。",
+        "后层按深度逐级缩放，最上层保持原尺寸。",
+        "最后一张完全进入，底边与视口对齐。",
+        "反向滚动依次还原，读屏顺序不变。",
+        "使用有名称、可聚焦的原生纵向滚动区。支持触摸和方向键，滚到边界后让页面继续滚动。",
+        "开启 prefers-reduced-motion 后改为普通纵向列表，每张都能读到。"
+      ],
+      "en": [
+        "Only the first card is visible at the start.",
+        "Each settled card starts one gap below its predecessor.",
+        "Deeper layers scale by depth and the top card stays full size.",
+        "The final card enters fully and aligns with the bottom edge.",
+        "Scrolling back restores cards in order without changing reading order.",
+        "Use a labeled, focusable native scroll region. Support touch and arrow keys, and allow page scrolling at either edge.",
+        "With prefers-reduced-motion, use a regular vertical list with every card accessible."
+      ]
+    },
+    "previewWidth": 300
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端在线课程或 SaaS 产品上新页的分步功能讲解，每张卡片展示一个步骤，下一张滚动上来时盖住上一张，同时露出上沿提示还有前文。",
+        "en": "On a desktop course or SaaS product launch page, stack one feature card per step so the next card covers the previous one while a sliver of the top edge hints at earlier steps."
+      },
+      {
+        "zh": "移动端 H5 设计作品集或活动议程页的案例卡片，按阅读顺序逐张层叠，上一张的上沿保留一条可见边，方便访客回滚复看。",
+        "en": "Use it for case studies in a mobile H5 design portfolio or event agenda, stacking cards in reading order and leaving the previous card's top edge visible for scrolling back."
+      },
+      {
+        "zh": "平板端少儿编程机构的课程体系页，家长逐张滑动查看入门、进阶和竞赛三个阶段的卡片，下一张盖住上一张时仍能看到上沿。",
+        "en": "On the course page of a kids' coding school viewed on a tablet, parents scroll through cards for the beginner, intermediate, and competition stages while each new card covers the last and leaves its top edge showing."
+      },
+      {
+        "zh": "家居卖场的触屏服务屏，顾客按顺序滑动查看上门测量、送货和安装三张流程卡片，后一张叠上来时前一张露出上沿。",
+        "en": "On a touchscreen service kiosk in a furniture store, customers scroll through three cards for measuring, delivery, and installation while each new card stacks over the previous one and leaves its top edge visible."
+      },
+      {
+        "zh": "桌面客户端设计软件的版本更新页，用户往下查看三项新功能卡片时，后一张依次盖住前一张并保留上沿作为进度提示。",
+        "en": "In the release notes page of a desktop design app, users scroll through three new feature cards while each card stacks over the previous one and keeps its top edge as a progress cue."
+      }
+    ],
+    "limit": {
+      "zh": "卡片正文太长会被遮住，需要完整阅读时改为普通列表。",
+      "en": "Use a regular list for long descriptions that would be obscured by overlapping cards."
+    },
+    "param": "gap",
+    "tip": {
+      "zh": "加大间距，观察后层露出的上沿和前层剩余高度。",
+      "en": "Increase the gap to expose more of each top edge and check the height left for content."
+    },
+    "notes": [
+      {
+        "zh": "按阅读顺序传入卡片，检查滚动区扣掉所有间距后仍能容纳最高的内容。",
+        "en": "Supply cards in reading order. Allow enough height for the tallest card after subtracting all gaps."
+      },
+      {
+        "zh": "反向滚动要逐层还原。减少动态效果时改用可滚动的有序列表。",
+        "en": "Unstack in reverse when scrolling back. Use a scrollable ordered list for reduced motion."
+      }
+    ],
+    "related": [
+      {
+        "slug": "swipe-stack",
+        "reason": {
+          "zh": "需要主动挑选下一张时，改用横向滑卡。",
+          "en": "Let people choose when to advance with a horizontal swipe."
+        }
+      },
+      {
+        "slug": "scroll-image-zoom",
+        "reason": {
+          "zh": "只展示一张主图时，用缩放引导视线靠近主体。",
+          "en": "Zoom into a single hero image to focus on its subject."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "subtle",
+      "label": {
+        "zh": "轻微",
+        "en": "Subtle"
+      },
+      "params": {
+        "gap": 8,
+        "scale": 0.97
+      }
+    },
+    {
+      "id": "bold",
+      "label": {
+        "zh": "强烈",
+        "en": "Bold"
+      },
+      "params": {
+        "gap": 22,
+        "scale": 0.86
+      }
+    }
+  ],
+  "search": [
+    "滚动卡片",
+    "卡片叠加",
+    "作品展示",
+    "卡片堆叠",
+    "滚动层叠",
+    "卡片覆盖",
+    "stacking cards",
+    "scroll stack",
+    "portfolio",
+    "scroll stacking"
+  ],
+  "seo": {
+    "zh": {
+      "title": "滚动卡片层叠动画 · 网页卡片依次覆盖效果 | FeelCurve",
+      "description": "向下滚动，让下一张卡片盖住上一张。调整卡片间距、后层缩放和滚动距离，预览作品集或分步介绍里的叠放效果。"
+    },
+    "en": {
+      "title": "Stacking Cards on Scroll | FeelCurve",
+      "description": "Scroll to layer each card over the previous one. Set the spacing, background scale, and scroll distance for a portfolio or a step-by-step guide."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "设视口高 H，n 张卡等高 H - (n - 1) × gap，阶段 s = p × (n - 1)。第 i 张从 0 计，顶边位置为 i × gap + clamp(i - s, 0, 1) × (H - i × gap)，缩放为 scale ^ max(0, s - i)。",
+      "en": "For viewport height H and n cards, use height H - (n - 1) × gap and phase s = p × (n - 1). For zero-based card i, set y = i × gap + clamp(i - s, 0, 1) × (H - i × gap) and scale by scale ^ max(0, s - i)."
+    },
+    "behavior": [
+      {
+        "zh": "用 sticky 固定画面，在下方留出 distance 像素的滚动距离。p = clamp(scrollTop / distance, 0, 1)，按当前位置计算，反向滚动时沿原路返回。",
+        "en": "Pin the scene with sticky positioning and add distance pixels of scroll space below it. Compute p = clamp(scrollTop / distance, 0, 1) from the current position so scrolling back retraces the same path."
+      },
+      {
+        "zh": "使用有名称、可聚焦的原生纵向滚动区。支持触摸和方向键，滚到边界后让页面继续滚动。",
+        "en": "Use a labeled, focusable native scroll region. Support touch and arrow keys, and allow page scrolling at either edge."
+      },
+      {
+        "zh": "卡片按原顺序叠放，以顶部中心为缩放原点。把卡片裁切在视口内，保留有序列表语义。",
+        "en": "Layer cards in list order, scale from the top center, clip to the viewport, and preserve ordered list semantics."
+      }
+    ],
+    "avoid": {
+      "zh": "不要按滚轮次数切换索引或重排卡片。",
+      "en": "Do not count wheel events or reorder cards."
+    }
+  }
+}

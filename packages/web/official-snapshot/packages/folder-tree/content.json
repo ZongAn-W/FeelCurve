@@ -1,0 +1,325 @@
+{
+  "spec": {
+    "slug": "folder-tree",
+    "category": "layout",
+    "name": {
+      "zh": "文件目录树",
+      "en": "Folder Tree"
+    },
+    "tagline": {
+      "zh": "展开目录，点选文件让高亮移到对应行",
+      "en": "Open a folder and select a file to move the highlight"
+    },
+    "description": {
+      "zh": "适用于素材目录和项目浏览。只在展开时开放子项焦点，保留选中文件。",
+      "en": "Use this for asset folders and project browsing. Expose child controls only while open and preserve the selection."
+    },
+    "tags": [
+      "layout",
+      "folder",
+      "tree"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "travel",
+        "label": {
+          "zh": "移动距离",
+          "en": "Travel"
+        },
+        "unit": "px",
+        "min": 6,
+        "max": 30,
+        "step": 2,
+        "default": 16
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 320
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/FolderTree.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/FolderTree.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 FolderTree，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。只在展开时开放子项焦点，保留选中文件。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export FolderTree with typed props.",
+            "Use state for interaction and refs for controls. Expose child controls only while open and preserve the selection.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/FolderTree.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。只在展开时开放子项焦点，保留选中文件。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Expose child controls only while open and preserve the selection.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "folder-tree.js",
+          "folder-tree.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 folderTree(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。只在展开时开放子项焦点，保留选中文件。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export folderTree(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Expose child controls only while open and preserve the selection.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/FolderTree.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 FolderTree。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。只在展开时开放子项焦点，保留选中文件。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export FolderTree. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Expose child controls only while open and preserve the selection.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "展开目录，点选文件让高亮移到对应行",
+      "en": "Open a folder and select a file to move the highlight"
+    },
+    "checklist": {
+      "zh": [
+        "展开目录，点选文件让高亮移到对应行。",
+        "选第 2 项后折叠再展开，选中状态保留。",
+        "移动距离取两端值（6px – 30px）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Open a folder and select a file to move the highlight.",
+        "The second file stays selected after closing and reopening.",
+        "The control works at both ends of the travel range (6px – 30px).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端设计工具的素材库或代码编辑器的文件目录树，展开文件夹后才把子项加入键盘焦点顺序，收起时保留当前选中的文件，适合整理多层素材。",
+        "en": "In a desktop design tool asset library or code editor file tree, expose child items to keyboard focus only while their folder is open and keep the selected file when collapsing."
+      },
+      {
+        "zh": "移动端 H5 云笔记或在线课程资料目录，点按文件夹展开子章节，收起后仍保留上次选中的资料，适合在手机上浏览课程附件。",
+        "en": "Use it in a mobile H5 cloud notebook or course materials folder tree, tapping to expand child lessons and keeping the previously selected file when a folder closes."
+      },
+      {
+        "zh": "桌面端电子书管理软件的目录树，读者展开作者文件夹查看书目，收起后仍保留当前选中的书，适合整理上千本藏书。",
+        "en": "In a desktop e-book manager's folder tree, a reader expands an author folder to see titles, and collapsing it keeps the selected book highlighted while organizing a large library."
+      },
+      {
+        "zh": "平板端律所的案卷应用里，律师展开客户文件夹查看合同与证据，收起文件夹时保留选中的文件，适合开庭前在座位上快速核对材料。",
+        "en": "On a tablet in a law firm's case archive, an attorney expands a client folder to review contracts and exhibits and keeps the selected document when the folder collapses before a hearing."
+      },
+      {
+        "zh": "连锁门店的设备维护小程序里，店员展开“冷柜、制冰机、烤箱”等节点查找手册，收起后选中条目仍在，适合打烊前按步骤检修。",
+        "en": "In a store equipment mini program, staff expand folders for freezers, ice machines, and ovens to reach maintenance manuals, and the selected file stays active when a folder closes during closing-time checks."
+      }
+    ],
+    "limit": {
+      "zh": "选第 2 项后折叠再展开，选中状态保留。",
+      "en": "The second file stays selected after closing and reopening."
+    },
+    "param": "travel",
+    "tip": {
+      "zh": "把移动距离从 6px 调到 30px，对比两次操作的变化。",
+      "en": "Compare the same action with travel set to 6px and 30px."
+    },
+    "notes": [
+      {
+        "zh": "只在展开时开放子项焦点，保留选中文件。",
+        "en": "Expose child controls only while open and preserve the selection."
+      },
+      {
+        "zh": "展开目录，点选文件让高亮移到对应行。",
+        "en": "Open a folder and select a file to move the highlight."
+      }
+    ],
+    "related": [
+      {
+        "slug": "folding-breadcrumb",
+        "reason": {
+          "zh": "点开省略号，选择上级目录让路径缩短。",
+          "en": "Expand the hidden path and choose a parent to shorten it."
+        }
+      },
+      {
+        "slug": "multi-select-menu",
+        "reason": {
+          "zh": "展开选单，勾选多项让汇总数字更新。",
+          "en": "Open the list and check several items to update the count."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100
+      }
+    },
+    {
+      "id": "relaxed",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 460
+      }
+    }
+  ],
+  "search": [
+    "素材目录",
+    "Asset folders",
+    "项目浏览",
+    "Project browsing",
+    "夏夏第四批",
+    "Xiaxia 4",
+    "空间档案目录树"
+  ],
+  "seo": {
+    "zh": {
+      "title": "文件目录树 动效演示与源码 | FeelCurve",
+      "description": "展开目录，点选文件让高亮移到对应行。调节移动距离和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Folder Tree Demo and Source Code | FeelCurve",
+      "description": "Open a folder and select a file to move the highlight. Adjust travel and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "只在展开时开放子项焦点，保留选中文件。",
+      "en": "Expose child controls only while open and preserve the selection."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "en": "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "选第 2 项后折叠再展开，选中状态保留。",
+      "en": "The second file stays selected after closing and reopening."
+    }
+  }
+}

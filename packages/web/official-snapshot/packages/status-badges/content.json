@@ -1,0 +1,355 @@
+{
+  "spec": {
+    "slug": "status-badges",
+    "category": "layout",
+    "name": {
+      "zh": "状态徽标切换",
+      "en": "Status Badges"
+    },
+    "tagline": {
+      "zh": "切换审核状态，标记沿进度线跳到下一步",
+      "en": "Choose a review stage to move its marker along the track"
+    },
+    "description": {
+      "zh": "稿件从草拟到送审再到通过，图标沿轨道移动，颜色和处理建议跟着改变。",
+      "en": "Follow a submission through three review stages. The icon changes color and suggests the next action at each stop."
+    },
+    "tags": [
+      "list",
+      "status",
+      "badge"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "size",
+        "label": {
+          "zh": "标记直径",
+          "en": "Marker diameter"
+        },
+        "unit": "px",
+        "min": 10,
+        "max": 24,
+        "step": 2,
+        "default": 16
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 320
+      },
+      {
+        "kind": "number",
+        "key": "lift",
+        "label": {
+          "zh": "图标跃起",
+          "en": "Icon lift"
+        },
+        "unit": "px",
+        "min": 0,
+        "max": 16,
+        "step": 2,
+        "default": 6
+      },
+      {
+        "kind": "number",
+        "key": "spread",
+        "label": {
+          "zh": "光圈扩散",
+          "en": "Halo spread"
+        },
+        "unit": "px",
+        "min": 0,
+        "max": 20,
+        "step": 2,
+        "default": 10
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/StatusBadges.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/StatusBadges.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 StatusBadges，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。三段轨道共用一个标记。按 size 设置图标大小，移动时抬升 lift 像素，用 spread 调节外圈，按阶段同步颜色、图标和建议。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export StatusBadges with typed props.",
+            "Use state for interaction and refs for controls. Move one marker along three stops. Size the icon with size, raise it by lift pixels, and set the halo with spread. Update the color, icon, and next action together.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/StatusBadges.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。三段轨道共用一个标记。按 size 设置图标大小，移动时抬升 lift 像素，用 spread 调节外圈，按阶段同步颜色、图标和建议。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Move one marker along three stops. Size the icon with size, raise it by lift pixels, and set the halo with spread. Update the color, icon, and next action together.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "status-badges.js",
+          "status-badges.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 statusBadges(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。三段轨道共用一个标记。按 size 设置图标大小，移动时抬升 lift 像素，用 spread 调节外圈，按阶段同步颜色、图标和建议。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export statusBadges(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Move one marker along three stops. Size the icon with size, raise it by lift pixels, and set the halo with spread. Update the color, icon, and next action together.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/StatusBadges.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 StatusBadges。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。三段轨道共用一个标记。按 size 设置图标大小，移动时抬升 lift 像素，用 spread 调节外圈，按阶段同步颜色、图标和建议。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export StatusBadges. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Move one marker along three stops. Size the icon with size, raise it by lift pixels, and set the halo with spread. Update the color, icon, and next action together.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "切换审核状态，标记沿进度线跳到下一步",
+      "en": "Choose a review stage to move its marker along the track"
+    },
+    "checklist": {
+      "zh": [
+        "切换审核状态，标记沿进度线跳到下一步。",
+        "连点第 2 项两次仍显示复核建议。",
+        "标记直径取两端值（10px – 24px）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Choose a review stage to move its marker along the track.",
+        "Selecting the second badge twice keeps the review advice.",
+        "The control works at both ends of the marker diameter range (10px – 24px).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端内容管理系统或媒体编辑部的稿件审核流，用同一个索引切换“草稿、待审、已排期、已发布”徽标颜色与处理建议，编辑能迅速判断下一步。",
+        "en": "In a desktop CMS or newsroom review workflow, use one index to switch draft, in review, scheduled, and published badge colors along with the suggested next action."
+      },
+      {
+        "zh": "移动端 H5 物业报修或客服工单 App 的状态进度，点按推进从“待受理”到“处理中”再到“已完成”，徽标色与处理建议同步变化，适合现场人员更新。",
+        "en": "Use it on a mobile H5 property repair or support ticket, advancing from received to in progress to resolved while the badge color and guidance update together for on-site staff."
+      },
+      {
+        "zh": "桌面网页版电商履约后台的订单列表，运营点选“待付款、待拣货、已打包、已发货”查看徽标颜色与下一步处理建议，适合大促期间快速安排发货。",
+        "en": "In a desktop web order fulfillment console, operations staff select pending payment, to pick, packed, or shipped to see the matching badge color and next-step advice during a sales rush."
+      },
+      {
+        "zh": "平板端社区诊所的分诊看板，护士点按“候诊、初检、就诊中、已离院”切换徽标色与建议动作，适合候诊区高峰时协调诊室。",
+        "en": "On a tablet triage board in a community clinic, a nurse taps waiting, vitals taken, in consultation, or departed to switch the badge color and suggested action while coordinating rooms at peak hours."
+      },
+      {
+        "zh": "汽车维修小程序里的工单页，服务顾问点选“已接车、检测中、待配件、可提车”查看徽标色和处理建议，适合车主在休息区询问进度时当面说明。",
+        "en": "In an auto repair mini program's work order, a service advisor selects checked in, inspecting, waiting for parts, or ready for pickup to see the badge color and next action while explaining progress to a waiting customer."
+      }
+    ],
+    "limit": {
+      "zh": "连点第 2 项两次仍显示复核建议。",
+      "en": "Selecting the second badge twice keeps the review advice."
+    },
+    "param": "size",
+    "tip": {
+      "zh": "把标记直径从 10px 调到 24px，对比两次操作的变化。",
+      "en": "Compare the same action with marker diameter set to 10px and 24px."
+    },
+    "notes": [
+      {
+        "zh": "三段轨道共用一个标记。按 size 设置图标大小，移动时抬升 lift 像素，用 spread 调节外圈，按阶段同步颜色、图标和建议。",
+        "en": "Move one marker along three stops. Size the icon with size, raise it by lift pixels, and set the halo with spread. Update the color, icon, and next action together."
+      },
+      {
+        "zh": "切换审核状态，标记沿进度线跳到下一步。",
+        "en": "Choose a review stage to move its marker along the track."
+      }
+    ],
+    "related": [
+      {
+        "slug": "event-timeline",
+        "reason": {
+          "zh": "点时间节点，进度线延伸到对应记录。",
+          "en": "Pick a time to extend the line to that event."
+        }
+      },
+      {
+        "slug": "gantt-schedule",
+        "reason": {
+          "zh": "拖动任务条或点左右箭头改期，原位置留下淡影。",
+          "en": "Drag a task or use the arrows to shift dates and compare its previous slot."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100,
+        "lift": 2,
+        "spread": 4
+      }
+    },
+    {
+      "id": "relaxed",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 460,
+        "lift": 12,
+        "spread": 16
+      }
+    }
+  ],
+  "search": [
+    "稿件审核",
+    "Editorial review",
+    "工单进度",
+    "Ticket tracking",
+    "夏夏第四批",
+    "Xiaxia 4",
+    "提案状态徽标"
+  ],
+  "seo": {
+    "zh": {
+      "title": "状态徽标切换 动效演示与源码 | FeelCurve",
+      "description": "点选徽标，状态点和下一步提示一起切换。调节标记直径和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Status Badges Demo and Source Code | FeelCurve",
+      "description": "Choose a badge to change the dot and next action. Adjust marker diameter and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "三段轨道共用一个标记。按 size 设置图标大小，移动时抬升 lift 像素，用 spread 调节外圈，按阶段同步颜色、图标和建议。",
+      "en": "Move one marker along three stops. Size the icon with size, raise it by lift pixels, and set the halo with spread. Update the color, icon, and next action together."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "en": "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "连点第 2 项两次仍显示复核建议。",
+      "en": "Selecting the second badge twice keeps the review advice."
+    }
+  }
+}

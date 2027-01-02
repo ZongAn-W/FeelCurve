@@ -1,0 +1,355 @@
+{
+  "spec": {
+    "slug": "unit-converter",
+    "category": "text",
+    "name": {
+      "zh": "双向单位换算",
+      "en": "Unit Converter"
+    },
+    "tagline": {
+      "zh": "编辑厘米或英寸，刻度跟随长度，停笔后提示换算结果",
+      "en": "Edit centimeters or inches to move the ruler and highlight the result after typing"
+    },
+    "description": {
+      "zh": "编辑厘米或英寸时，另一侧实时换算，下方标尺同步定位。停笔后结果轻轻抬起，连续输入时数字保持稳定。",
+      "en": "Edit either length to update its equivalent and the ruler immediately. The result lifts once you pause typing."
+    },
+    "tags": [
+      "text",
+      "length",
+      "units"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "lift",
+        "label": {
+          "zh": "上浮距离",
+          "en": "Lift"
+        },
+        "unit": "px",
+        "min": 4,
+        "max": 16,
+        "step": 2,
+        "default": 10
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 320
+      },
+      {
+        "kind": "number",
+        "key": "pause",
+        "label": {
+          "zh": "输入停顿",
+          "en": "Typing pause"
+        },
+        "unit": "ms",
+        "min": 80,
+        "max": 600,
+        "step": 20,
+        "default": 240
+      },
+      {
+        "kind": "number",
+        "key": "precision",
+        "label": {
+          "zh": "小数位上限",
+          "en": "Decimal places"
+        },
+        "unit": "",
+        "min": 1,
+        "max": 6,
+        "step": 1,
+        "default": 4
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/UnitConverter.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/UnitConverter.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 UnitConverter，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。保留输入原文，按 1 英寸等于 2.54 厘米即时换算，结果最多保留 precision 位小数。标尺只显示 0 至 30 厘米，超出后停在端点。停笔 pause 毫秒后仅抬升结果一侧，lift 控制幅度。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export UnitConverter with typed props.",
+            "Use state for interaction and refs for controls. Keep the typed value and convert immediately at 2.54 cm per inch with at most precision decimal places. Clamp only the ruler to 0–30 cm. After the configured pause, lift only the result by the configured amplitude.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/UnitConverter.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。保留输入原文，按 1 英寸等于 2.54 厘米即时换算，结果最多保留 precision 位小数。标尺只显示 0 至 30 厘米，超出后停在端点。停笔 pause 毫秒后仅抬升结果一侧，lift 控制幅度。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Keep the typed value and convert immediately at 2.54 cm per inch with at most precision decimal places. Clamp only the ruler to 0–30 cm. After the configured pause, lift only the result by the configured amplitude.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "unit-converter.js",
+          "unit-converter.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 unitConverter(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。保留输入原文，按 1 英寸等于 2.54 厘米即时换算，结果最多保留 precision 位小数。标尺只显示 0 至 30 厘米，超出后停在端点。停笔 pause 毫秒后仅抬升结果一侧，lift 控制幅度。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export unitConverter(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Keep the typed value and convert immediately at 2.54 cm per inch with at most precision decimal places. Clamp only the ruler to 0–30 cm. After the configured pause, lift only the result by the configured amplitude.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/UnitConverter.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 UnitConverter。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。保留输入原文，按 1 英寸等于 2.54 厘米即时换算，结果最多保留 precision 位小数。标尺只显示 0 至 30 厘米，超出后停在端点。停笔 pause 毫秒后仅抬升结果一侧，lift 控制幅度。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export UnitConverter. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Keep the typed value and convert immediately at 2.54 cm per inch with at most precision decimal places. Clamp only the ruler to 0–30 cm. After the configured pause, lift only the result by the configured amplitude.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "编辑厘米或英寸，刻度跟随长度，停笔后提示换算结果",
+      "en": "Edit centimeters or inches to move the ruler and highlight the result after typing"
+    },
+    "checklist": {
+      "zh": [
+        "编辑厘米或英寸，刻度跟随长度，停笔后提示换算结果。",
+        "输入 25.4 厘米显示 10 英寸，清空后两侧都空。",
+        "上浮距离取两端值（4px – 16px）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "控件有可访问名称和清晰的焦点环，Tab 可进入和离开，键盘输入后结果同步更新。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Edit centimeters or inches to move the ruler and highlight the result after typing.",
+        "Enter 25.4 cm for 10 inches and clear both by clearing one.",
+        "The control works at both ends of the lift range (4px – 16px).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Name each control, show its focus ring, allow Tab to enter and leave, and update results after keyboard input.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端家居电商或印刷服务网站的尺寸标注工具，编辑厘米或英寸一侧时另一侧即时换算，适合家具尺寸与纸张打印规格。",
+        "en": "On a desktop furniture store or print service site, edit either centimeters or inches and update the other side immediately for furniture dimensions and paper sizes."
+      },
+      {
+        "zh": "移动端 H5 缝纫教程或海淘购物助手页的尺寸换算面板，以正在编辑的一侧为准按每英寸 2.54 厘米换算，方便对照尺码表。",
+        "en": "In a mobile H5 sewing tutorial or overseas shopping helper, convert from the edited side at 2.54 centimeters per inch so measurements are easy to compare with size charts."
+      },
+      {
+        "zh": "平板端软装设计应用的窗帘尺寸面板，输入厘米后英寸即时跳出，方便对照进口面料的规格表。",
+        "en": "On a tablet interior design app's curtain panel, type a width in centimeters so inches update for comparison with imported fabric specs."
+      },
+      {
+        "zh": "桌面端激光切割排版应用的板材尺寸栏，编辑英寸或厘米一侧时另一侧随之换算，清空一侧后两边都清空。",
+        "en": "In a desktop laser cutting layout app, edit either inches or centimeters for the sheet size and let the edited side drive the other while clearing one empties both."
+      },
+      {
+        "zh": "微信小程序装修量房工具的窗台尺寸换算，以正在编辑的一侧为准按每英寸 2.54 厘米换算，方便记录墙面宽度。",
+        "en": "In a WeChat mini program for home renovation measuring, convert a windowsill width between centimeters and inches from whichever field is edited."
+      }
+    ],
+    "limit": {
+      "zh": "输入 25.4 厘米显示 10 英寸，清空后两侧都空。",
+      "en": "Enter 25.4 cm for 10 inches and clear both by clearing one."
+    },
+    "param": "lift",
+    "tip": {
+      "zh": "把上浮距离从 4px 调到 16px，对比两次操作的变化。",
+      "en": "Compare the same action with lift set to 4px and 16px."
+    },
+    "notes": [
+      {
+        "zh": "保留输入原文，按 1 英寸等于 2.54 厘米即时换算，结果最多保留 precision 位小数。标尺只显示 0 至 30 厘米，超出后停在端点。停笔 pause 毫秒后仅抬升结果一侧，lift 控制幅度。",
+        "en": "Keep the typed value and convert immediately at 2.54 cm per inch with at most precision decimal places. Clamp only the ruler to 0–30 cm. After the configured pause, lift only the result by the configured amplitude."
+      },
+      {
+        "zh": "编辑厘米或英寸，刻度跟随长度，停笔后提示换算结果。",
+        "en": "Edit centimeters or inches to move the ruler and highlight the result after typing."
+      }
+    ],
+    "related": [
+      {
+        "slug": "time-adjuster",
+        "reason": {
+          "zh": "点按箭头，时分数字分别滚动。",
+          "en": "Tap an arrow to roll hours or minutes independently."
+        }
+      },
+      {
+        "slug": "page-jump",
+        "reason": {
+          "zh": "点刻度或输入页码，缩略图按翻页方向滑入。",
+          "en": "Select a tick or enter a page to slide in the matching thumbnail."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100,
+        "pause": 120,
+        "precision": 2
+      }
+    },
+    {
+      "id": "relaxed",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 460,
+        "pause": 400,
+        "precision": 5
+      }
+    }
+  ],
+  "search": [
+    "尺寸标注",
+    "Dimension labels",
+    "打印换算",
+    "Print sizing",
+    "夏夏第四批",
+    "Xiaxia 4",
+    "双向单位换算"
+  ],
+  "seo": {
+    "zh": {
+      "title": "双向单位换算 动效演示与源码 | FeelCurve",
+      "description": "编辑任一侧长度，另一侧的结果随之跳动。调节上浮距离和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Unit Converter Demo and Source Code | FeelCurve",
+      "description": "Edit either length to animate the converted result. Adjust lift and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "保留输入原文，按 1 英寸等于 2.54 厘米即时换算，结果最多保留 precision 位小数。标尺只显示 0 至 30 厘米，超出后停在端点。停笔 pause 毫秒后仅抬升结果一侧，lift 控制幅度。",
+      "en": "Keep the typed value and convert immediately at 2.54 cm per inch with at most precision decimal places. Clamp only the ruler to 0–30 cm. After the configured pause, lift only the result by the configured amplitude."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "控件有可访问名称和清晰的焦点环，Tab 可进入和离开，键盘输入后结果同步更新。",
+        "en": "Name each control, show its focus ring, allow Tab to enter and leave, and update results after keyboard input."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "输入 25.4 厘米显示 10 英寸，清空后两侧都空。",
+      "en": "Enter 25.4 cm for 10 inches and clear both by clearing one."
+    }
+  }
+}

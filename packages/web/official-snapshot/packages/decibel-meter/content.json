@@ -1,0 +1,325 @@
+{
+  "spec": {
+    "slug": "decibel-meter",
+    "category": "pointer",
+    "name": {
+      "zh": "分贝指针表",
+      "en": "Decibel Meter"
+    },
+    "tagline": {
+      "zh": "拖动增益，指针摆入红区后亮起峰值灯",
+      "en": "Slide the gain to swing the needle and light the peak warning"
+    },
+    "description": {
+      "zh": "适用于增益监视和峰值提示。将负 60 至正 6 分贝线性映射到表盘角度。",
+      "en": "Use this for gain monitoring and peak warnings. Map minus 60 through plus 6 decibels linearly onto the dial arc."
+    },
+    "tags": [
+      "button",
+      "meter",
+      "gain"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "arc",
+        "label": {
+          "zh": "表盘角度",
+          "en": "Dial arc"
+        },
+        "unit": "°",
+        "min": 90,
+        "max": 150,
+        "step": 10,
+        "default": 120
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 320
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/DecibelMeter.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/DecibelMeter.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 DecibelMeter，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。将负 60 至正 6 分贝线性映射到表盘角度。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export DecibelMeter with typed props.",
+            "Use state for interaction and refs for controls. Map minus 60 through plus 6 decibels linearly onto the dial arc.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/DecibelMeter.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。将负 60 至正 6 分贝线性映射到表盘角度。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Map minus 60 through plus 6 decibels linearly onto the dial arc.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "decibel-meter.js",
+          "decibel-meter.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 decibelMeter(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。将负 60 至正 6 分贝线性映射到表盘角度。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export decibelMeter(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Map minus 60 through plus 6 decibels linearly onto the dial arc.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/DecibelMeter.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 DecibelMeter。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。将负 60 至正 6 分贝线性映射到表盘角度。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export DecibelMeter. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Map minus 60 through plus 6 decibels linearly onto the dial arc.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "拖动增益，指针摆入红区后亮起峰值灯",
+      "en": "Slide the gain to swing the needle and light the peak warning"
+    },
+    "checklist": {
+      "zh": [
+        "拖动增益，指针摆入红区后亮起峰值灯。",
+        "低于 0dB 熄灯，达到 0dB 亮灯。",
+        "表盘角度取两端值（90° – 150°）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "滑杆有可访问名称，Tab 聚焦后用方向键微调，读屏可获取当前值。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Slide the gain to swing the needle and light the peak warning.",
+        "The warning stays off below 0dB and lights at 0dB.",
+        "The control works at both ends of the dial arc range (90° – 150°).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Name the slider, support arrow keys after Tab focus, and expose the current value to screen readers.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端音频工作站或播客录制网页的增益监视表，输入电平升高时指针向峰值移动，适合录音、混音和直播时快速判断是否过载。",
+        "en": "Use it in a desktop audio workstation or podcast recording page as a gain meter, where the needle moves toward peak as levels rise for recording, mixing, or live checks."
+      },
+      {
+        "zh": "移动端 H5 分贝测试或听力筛查 App 的峰值提示表，屏幕上的指针随环境声变化，帮助用户判断当前空间是否过吵或麦克风是否爆音。",
+        "en": "Use it in a mobile H5 sound level or hearing screening app, where the needle tracks ambient sound and warns whether a space is too loud or the microphone is clipping."
+      },
+      {
+        "zh": "桌面端直播推流软件的麦克风增益表，主播调节滑杆时指针向峰值摆动，接近峰值会亮起预警，方便在开播前检查是否过载。",
+        "en": "In a desktop live streaming app, the microphone gain meter swings toward peak as the host moves the slider and lights a warning near clipping before going live."
+      },
+      {
+        "zh": "商场录音亭触控屏上的麦克风电平表，用户滑过滑杆调节增益，指针随电平摆动并在峰值处亮起警示，避免录进爆音。",
+        "en": "On a mall recording booth touchscreen, users slide the gain control and watch the needle swing toward peak with a warning light to avoid clipped recordings."
+      },
+      {
+        "zh": "平板端 H5 物理声学实验页，学生滑动增益滑杆，指针在表盘上随输入电平移动，用来比较不同材料的隔音效果。",
+        "en": "On a tablet H5 physics sound lab, students slide the gain and watch the needle move along the dial to compare how well different materials block sound."
+      }
+    ],
+    "limit": {
+      "zh": "低于 0dB 熄灯，达到 0dB 亮灯。",
+      "en": "The warning stays off below 0dB and lights at 0dB."
+    },
+    "param": "arc",
+    "tip": {
+      "zh": "把表盘角度从 90° 调到 150°，对比两次操作的变化。",
+      "en": "Compare the same action with dial arc set to 90° and 150°."
+    },
+    "notes": [
+      {
+        "zh": "将负 60 至正 6 分贝线性映射到表盘角度。",
+        "en": "Map minus 60 through plus 6 decibels linearly onto the dial arc."
+      },
+      {
+        "zh": "拖动增益，指针摆入红区后亮起峰值灯。",
+        "en": "Slide the gain to swing the needle and light the peak warning."
+      }
+    ],
+    "related": [
+      {
+        "slug": "mute-memory",
+        "reason": {
+          "zh": "静音时保留音量位置，点恢复让声波重新展开。",
+          "en": "Mute to keep a volume marker and restore to expand the waveform."
+        }
+      },
+      {
+        "slug": "waveform-seek",
+        "reason": {
+          "zh": "点播放让波形逐段亮起，拖动可跳转。",
+          "en": "Play to light the waveform in sequence or drag to seek."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100
+      }
+    },
+    {
+      "id": "relaxed",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 460
+      }
+    }
+  ],
+  "search": [
+    "增益监视",
+    "Gain monitoring",
+    "峰值提示",
+    "Peak warnings",
+    "夏夏第四批",
+    "Xiaxia 4",
+    "复古分贝针表音量"
+  ],
+  "seo": {
+    "zh": {
+      "title": "分贝指针表 动效演示与源码 | FeelCurve",
+      "description": "拖动增益，指针摆入红区后亮起峰值灯。调节表盘角度和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Decibel Meter Demo and Source Code | FeelCurve",
+      "description": "Slide the gain to swing the needle and light the peak warning. Adjust dial arc and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "将负 60 至正 6 分贝线性映射到表盘角度。",
+      "en": "Map minus 60 through plus 6 decibels linearly onto the dial arc."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "滑杆有可访问名称，Tab 聚焦后用方向键微调，读屏可获取当前值。",
+        "en": "Name the slider, support arrow keys after Tab focus, and expose the current value to screen readers."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "低于 0dB 熄灯，达到 0dB 亮灯。",
+      "en": "The warning stays off below 0dB and lights at 0dB."
+    }
+  }
+}

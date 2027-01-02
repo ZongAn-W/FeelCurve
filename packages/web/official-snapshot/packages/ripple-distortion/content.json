@@ -1,0 +1,345 @@
+{
+  "spec": {
+    "slug": "ripple-distortion",
+    "status": "live",
+    "category": "layout",
+    "name": {
+      "zh": "水波扰动背景",
+      "en": "Ripple Distortion Backdrop"
+    },
+    "tagline": {
+      "zh": "点按底图产生向外扩散的波纹，局部图像随之折射并衰减",
+      "en": "Tap the artwork to send ripples outward, bending slices of the image before calming again"
+    },
+    "stageHint": {
+      "zh": "点按画面任意位置",
+      "en": "Tap anywhere on the artwork"
+    },
+    "description": {
+      "zh": "用于封面或主视觉。点按位置生成一圈水波，画面按水平切片产生位移，振幅按 decay 衰减，波纹消失后恢复原图。",
+      "en": "For covers and hero art. A tap starts a ring that shifts horizontal slices of the picture. Amplitude decays by the decay setting and the artwork returns to rest."
+    },
+    "tags": [
+      "background",
+      "ripple",
+      "canvas",
+      "pointer"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "ripples",
+        "label": {
+          "zh": "同时波纹",
+          "en": "Active ripples"
+        },
+        "unit": "",
+        "min": 2,
+        "max": 6,
+        "step": 1,
+        "default": 4
+      },
+      {
+        "kind": "number",
+        "key": "amplitude",
+        "label": {
+          "zh": "最大振幅",
+          "en": "Peak amplitude"
+        },
+        "unit": "px",
+        "min": 4,
+        "max": 20,
+        "step": 2,
+        "default": 10
+      },
+      {
+        "kind": "number",
+        "key": "decay",
+        "label": {
+          "zh": "衰减速度",
+          "en": "Decay rate"
+        },
+        "unit": "",
+        "min": 0.4,
+        "max": 1.2,
+        "step": 0.1,
+        "default": 0.7
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/RippleDistortion.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 RippleDistortion，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。画布保持可读的图片说明，底图在无脚本时仍显示，键盘不依赖画布操作。快速连续点按只保留最新的 ripples 圈，卸载时停止帧循环并释放画布。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export RippleDistortion with typed props.",
+            "Use state for interaction and refs for controls. Give the canvas a readable image label, keep the still artwork visible without script, and do not rely on canvas keyboard input. Rapid taps keep only the newest ripples, and unmounting stops the loop and releases the canvas.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/RippleDistortion.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。画布保持可读的图片说明，底图在无脚本时仍显示，键盘不依赖画布操作。快速连续点按只保留最新的 ripples 圈，卸载时停止帧循环并释放画布。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Give the canvas a readable image label, keep the still artwork visible without script, and do not rely on canvas keyboard input. Rapid taps keep only the newest ripples, and unmounting stops the loop and releases the canvas.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "ripple-distortion.js",
+          "ripple-distortion.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 rippleDistortion(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。画布保持可读的图片说明，底图在无脚本时仍显示，键盘不依赖画布操作。快速连续点按只保留最新的 ripples 圈，卸载时停止帧循环并释放画布。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export rippleDistortion(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Give the canvas a readable image label, keep the still artwork visible without script, and do not rely on canvas keyboard input. Rapid taps keep only the newest ripples, and unmounting stops the loop and releases the canvas.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/RippleDistortion.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 RippleDistortion。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。画布保持可读的图片说明，底图在无脚本时仍显示，键盘不依赖画布操作。快速连续点按只保留最新的 ripples 圈，卸载时停止帧循环并释放画布。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export RippleDistortion. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Give the canvas a readable image label, keep the still artwork visible without script, and do not rely on canvas keyboard input. Rapid taps keep only the newest ripples, and unmounting stops the loop and releases the canvas.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/RippleDistortion.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "点按画面任意位置，点击处出现一圈波纹并向外扩散，画面切片随波形左右偏移后复原。",
+        "快速连续点按只保留最新的 ripples 圈，卸载时停止帧循环并释放画布。",
+        "画布保持可读的图片说明，底图在无脚本时仍显示，键盘不依赖画布操作。",
+        "把 amplitude 设为 20px 且 ripples 设为 6，波纹期间图片不越出圆角裁切，衰减后与原图重合。",
+        "点按画面任意位置后快速重复操作，以最后一次输入为准，画面不叠加残影，焦点保持可见。",
+        "开启 prefers-reduced-motion 后跳过多余动画，点击处出现一圈波纹并向外扩散，画面切片随波形左右偏移后复原。",
+        "切换浅色与深色主题并缩到窄屏，主体完整可见，文字按当前语言显示。"
+      ],
+      "en": [
+        "Tap anywhere on the artwork: a ring expands from the tap while picture slices shift sideways with the wave and return to rest.",
+        "Rapid taps keep only the newest ripples, and unmounting stops the loop and releases the canvas.",
+        "Give the canvas a readable image label, keep the still artwork visible without script, and do not rely on canvas keyboard input.",
+        "At 20px amplitude and six ripples, slices stay inside the rounded clip and realign exactly after decay.",
+        "Repeat the action quickly after tap anywhere on the artwork. The latest input wins, no artifacts stack up, and focus stays visible.",
+        "With prefers-reduced-motion, skip extra animation and a ring expands from the tap while picture slices shift sideways with the wave and return to rest.",
+        "The subject stays visible in light and dark themes on a narrow screen, with text in the active language."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端音乐人官网或专辑发布页的封面主视觉，点按封面任意位置生成一圈水波，水平切片随振幅位移并在约一秒内衰减还原，适合营造可互动的音乐氛围。",
+        "en": "On a desktop musician site or album release cover, let a click send a ripple through horizontal image slices with amplitude decaying back to the original artwork within about a second."
+      },
+      {
+        "zh": "移动端 H5 新品主视觉或互动活动海报，手指点按图片触发水波扰动，波纹消失后恢复原图，适合在窄屏上给图片增加轻量触摸反馈。",
+        "en": "Use it for a mobile H5 hero visual or interactive campaign poster, where tapping sends a water ripple through the image and returns it to rest when the effect fades."
+      },
+      {
+        "zh": "桌面网页端独立咖啡品牌的季节新品主视觉，访客点击杯身图片的任意位置，水波从点击处扩散并带动横向切片偏移，约一秒内恢复原图，适合在揭晓新口味前增加轻量互动。",
+        "en": "On a desktop web hero for an independent coffee brand's seasonal drink, clicking the cup image sends a ripple from the click through horizontal slices that settle back in about a second, adding light interaction before the flavor reveal."
+      },
+      {
+        "zh": "平板端 H5 数字艺术展的电子画册封面，观众点按画面任意位置触发一圈波纹，同时存在的波纹按上限保留，消退后回到原始封面，适合展厅外的延伸阅读。",
+        "en": "On a tablet H5 digital art exhibition catalog cover, a visitor taps anywhere on the artwork to send out a ripple, active ripples are capped, and each fades back to the original cover for reading beyond the gallery."
+      },
+      {
+        "zh": "触屏一体机上的主题乐园新项目海报屏，游客点按海报触发水波扰动，波纹从指尖向外扩散后恢复原图，适合排队区屏幕给游客一个即时的触摸反馈。",
+        "en": "On a touchscreen kiosk showing a theme park's new ride poster, a visitor taps the poster to send a water ripple out from the finger, and the picture returns to rest when the ripple fades for a quick touch response in the queue area."
+      }
+    ],
+    "limit": {
+      "zh": "示例只用二维切片模拟折射，不读取真实高度或流体数据。",
+      "en": "The demo simulates refraction with 2D slices and uses no real height or fluid data."
+    },
+    "param": "ripples",
+    "tip": {
+      "zh": "拖动同时波纹滑块，从最小值调到最大值，检查点击处出现一圈波纹并向外扩散，画面切片随波形左右偏移后复原。",
+      "en": "Move the Active ripples slider from minimum to maximum and check that a ring expands from the tap while picture slices shift sideways with the wave and return to rest."
+    },
+    "notes": [
+      {
+        "zh": "舞台尺寸约 320×200px，使用圆角裁切。波纹以点击坐标为圆心扩散，最多同时存在 ripples 圈，每圈在约 1 秒内衰减到零。",
+        "en": "Use a roughly 320×200px rounded stage. Ripples expand from the tap point, keep at most ripples active, and each fades to zero in about one second."
+      },
+      {
+        "zh": "音乐封面需要可点按的水波反馈",
+        "en": "album artwork needs a tap response like rippling water"
+      },
+      {
+        "zh": "示例只用二维切片模拟折射，不读取真实高度或流体数据。",
+        "en": "The demo simulates refraction with 2D slices and uses no real height or fluid data."
+      }
+    ],
+    "related": [
+      {
+        "slug": "slide-to-confirm",
+        "reason": {
+          "zh": "滑动确认按钮提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Slide to Confirm offers another pacing and hands-on feedback pattern to compare next."
+        }
+      },
+      {
+        "slug": "adaptive-dropdown",
+        "reason": {
+          "zh": "自适应导航下拉菜单提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Adaptive Dropdown Menu offers another pacing and hands-on feedback pattern to compare next."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "tight",
+      "label": {
+        "zh": "紧凑",
+        "en": "Tight"
+      },
+      "params": {
+        "ripples": 2
+      }
+    },
+    {
+      "id": "loose",
+      "label": {
+        "zh": "舒展",
+        "en": "Loose"
+      },
+      "params": {
+        "ripples": 6
+      }
+    }
+  ],
+  "search": [
+    "水波扰动背景",
+    "水波扭曲",
+    "涟漪扰动",
+    "波纹折射",
+    "Ripple Distortion Backdrop",
+    "background",
+    "ripple",
+    "water ripple",
+    "distortion wave"
+  ],
+  "seo": {
+    "zh": {
+      "title": "水波扰动背景 动效演示与源码 | FeelCurve",
+      "description": "点按底图产生向外扩散的波纹，局部图像随之折射并衰减。调节同时波纹和最大振幅，查看可交互演示、组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Ripple Distortion Backdrop Demo and Source Code | FeelCurve",
+      "description": "Tap the artwork to send ripples outward, bending slices of the image before calming again. Adjust active ripples and peak amplitude, then inspect the live demo, source code, and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "舞台尺寸约 320×200px，使用圆角裁切。波纹以点击坐标为圆心扩散，最多同时存在 ripples 圈，每圈在约 1 秒内衰减到零。",
+      "en": "Use a roughly 320×200px rounded stage. Ripples expand from the tap point, keep at most ripples active, and each fades to zero in about one second."
+    },
+    "behavior": [
+      {
+        "zh": "快速连续点按只保留最新的 ripples 圈，卸载时停止帧循环并释放画布。",
+        "en": "Rapid taps keep only the newest ripples, and unmounting stops the loop and releases the canvas."
+      },
+      {
+        "zh": "画布保持可读的图片说明，底图在无脚本时仍显示，键盘不依赖画布操作。",
+        "en": "Give the canvas a readable image label, keep the still artwork visible without script, and do not rely on canvas keyboard input."
+      },
+      {
+        "zh": "根据上面的参数设置缓动时长与位移幅度。开启减少动态效果时跳过动画，直接显示结果。",
+        "en": "Use the parameters above for timing and travel. Skip motion for reduced motion and show the result immediately."
+      }
+    ],
+    "avoid": {
+      "zh": "示例不创建 WebGL 上下文，二维绘制失败时显示静态封面。示例只用二维切片模拟折射，不读取真实高度或流体数据。",
+      "en": "The demo creates no WebGL context and falls back to a still cover if 2D drawing is unavailable. The demo simulates refraction with 2D slices and uses no real height or fluid data."
+    }
+  }
+}

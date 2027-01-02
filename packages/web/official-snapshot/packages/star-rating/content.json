@@ -1,0 +1,322 @@
+{
+  "spec": {
+    "slug": "star-rating",
+    "category": "layout",
+    "name": {
+      "zh": "星级评分",
+      "en": "Star Rating"
+    },
+    "tagline": {
+      "zh": "滑过星星预览半星分数，松手确认时选中的星星弹起",
+      "en": "Slide across the stars in half steps and release to make the chosen star pop"
+    },
+    "description": {
+      "zh": "支持半星和整星评分。滑动时预览分数，确认后星星弹起，光点向外散开。",
+      "en": "Preview a rating in half-star steps. Release to confirm with a quick bounce and a burst of sparks."
+    },
+    "tags": [
+      "reaction",
+      "rating",
+      "stars"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "stagger",
+        "label": {
+          "zh": "错落间隔",
+          "en": "Star delay"
+        },
+        "unit": "ms",
+        "min": 0,
+        "max": 100,
+        "step": 10,
+        "default": 40
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 320
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/StarRating.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/StarRating.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 StarRating，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。五颗 SVG 星星按左右半区取值，预览和已评分分别显示。按序号从 0 开始乘以 stagger 错开填色，滑动时直接跟手。松手仅确认一次，选中星先下压再弹起，八道光点向外消散。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export StarRating with typed props.",
+            "Use state for interaction and refs for controls. Split each of five SVG stars into two hit regions. Label previews and committed values separately. Stagger fills by the zero-based index times stagger, but track drags immediately. Commit once on release. Compress and lift the chosen star with eight fading rays.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/StarRating.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。五颗 SVG 星星按左右半区取值，预览和已评分分别显示。按序号从 0 开始乘以 stagger 错开填色，滑动时直接跟手。松手仅确认一次，选中星先下压再弹起，八道光点向外消散。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Split each of five SVG stars into two hit regions. Label previews and committed values separately. Stagger fills by the zero-based index times stagger, but track drags immediately. Commit once on release. Compress and lift the chosen star with eight fading rays.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "star-rating.js",
+          "star-rating.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 starRating(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。五颗 SVG 星星按左右半区取值，预览和已评分分别显示。按序号从 0 开始乘以 stagger 错开填色，滑动时直接跟手。松手仅确认一次，选中星先下压再弹起，八道光点向外消散。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export starRating(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Split each of five SVG stars into two hit regions. Label previews and committed values separately. Stagger fills by the zero-based index times stagger, but track drags immediately. Commit once on release. Compress and lift the chosen star with eight fading rays.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/StarRating.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 StarRating。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。五颗 SVG 星星按左右半区取值，预览和已评分分别显示。按序号从 0 开始乘以 stagger 错开填色，滑动时直接跟手。松手仅确认一次，选中星先下压再弹起，八道光点向外消散。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export StarRating. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Split each of five SVG stars into two hit regions. Label previews and committed values separately. Stagger fills by the zero-based index times stagger, but track drags immediately. Commit once on release. Compress and lift the chosen star with eight fading rays.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "滑过星星预览半星分数，松手确认时选中的星星弹起",
+      "en": "Slide across the stars in half steps and release to make the chosen star pop"
+    },
+    "checklist": {
+      "zh": [
+        "滑过星星预览半星分数，松手确认时选中的星星弹起。",
+        "移出预览或按 Escape 取消拖动时恢复已确认分数。空格选整星，左右键调整半星。",
+        "错落间隔取两端值（0ms – 100ms）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Slide across the stars in half steps and release to make the chosen star pop.",
+        "Restore the saved score on hover exit or drag cancellation with Escape. Space selects a whole star and the arrow keys adjust by half a star.",
+        "The control works at both ends of the star delay range (0ms – 100ms).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "外卖订单完成后，顾客横滑预览半星和整星分数，松手提交服务评价。",
+        "en": "After a delivery, customers slide across half-star and full-star ratings and release to confirm."
+      },
+      {
+        "zh": "课程评价表单中，学员悬停预览分数，点击时选中的星星弹起。",
+        "en": "Students preview a course rating on hover and see the selected star bounce on click."
+      },
+      {
+        "zh": "餐厅桌边平板结账时，顾客轻点星星左半边或右半边，给出半星或整星评价。",
+        "en": "On a restaurant checkout tablet, tap the left or right half of a star to give a half or full point."
+      },
+      {
+        "zh": "机场触屏满意度调查中，旅客松手后能核对刚提交的分数。",
+        "en": "Travelers can check the score they just selected on an airport feedback screen."
+      },
+      {
+        "zh": "线上研讨会结束后，参会者用左右键以半星为单位调整评分。",
+        "en": "After a webinar, attendees can adjust their score in half-star steps with the arrow keys."
+      }
+    ],
+    "limit": {
+      "zh": "移出时恢复已确认分数，五颗星都能用键盘选择。",
+      "en": "Restore the committed rating on exit and allow all five choices by keyboard."
+    },
+    "param": "duration",
+    "tip": {
+      "zh": "调短时长，连续操作两次，观察过渡能否在下一次操作前结束。",
+      "en": "Shorten the duration and try two quick presses to see whether the transition finishes between them."
+    },
+    "notes": [
+      {
+        "zh": "滑动时按半星预览，松手时只让选中的星星弹起。",
+        "en": "Preview half-star steps and pop just the chosen star on release."
+      },
+      {
+        "zh": "把操作绑定在原生按钮上，保留焦点环和空格键操作。",
+        "en": "Use native buttons and preserve focus rings and Space activation."
+      }
+    ],
+    "related": [
+      {
+        "slug": "number-stepper",
+        "reason": {
+          "zh": "点按加减号，数字按增减方向滚入。",
+          "en": "Press plus or minus to roll the next number in from the matching direction."
+        }
+      },
+      {
+        "slug": "bookmark-toggle",
+        "reason": {
+          "zh": "点按书签，图标向上弹起并切换填色。",
+          "en": "Tap the bookmark to pop it upward and toggle the fill."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "short",
+      "label": {
+        "zh": "快速",
+        "en": "Quick"
+      },
+      "params": {
+        "duration": 160
+      }
+    },
+    {
+      "id": "long",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 960
+      }
+    }
+  ],
+  "search": [
+    "服务评分",
+    "Service reviews",
+    "课程评价",
+    "Course ratings"
+  ],
+  "seo": {
+    "zh": {
+      "title": "星级评分 动效演示与源码 | FeelCurve",
+      "description": "划过星星预览分数，点按后星星逐颗亮起。调节错落间隔和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Star Rating Demo and Source Code | FeelCurve",
+      "description": "Hover to preview a rating and press to light up the stars in order. Adjust star delay and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "五颗 SVG 星星按左右半区取值，预览和已评分分别显示。按序号从 0 开始乘以 stagger 错开填色，滑动时直接跟手。松手仅确认一次，选中星先下压再弹起，八道光点向外消散。",
+      "en": "Split each of five SVG stars into two hit regions. Label previews and committed values separately. Stagger fills by the zero-based index times stagger, but track drags immediately. Commit once on release. Compress and lift the chosen star with eight fading rays."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "en": "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "移出预览或按 Escape 取消拖动时恢复已确认分数。空格选整星，左右键调整半星。",
+      "en": "Restore the saved score on hover exit or drag cancellation with Escape. Space selects a whole star and the arrow keys adjust by half a star."
+    }
+  }
+}

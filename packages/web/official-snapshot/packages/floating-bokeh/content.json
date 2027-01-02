@@ -1,0 +1,322 @@
+{
+  "spec": {
+    "slug": "floating-bokeh",
+    "category": "layout",
+    "name": {
+      "zh": "漂浮光斑",
+      "en": "Floating Bokeh"
+    },
+    "tagline": {
+      "zh": "光斑沿不同轨迹漂移，点按可定格",
+      "en": "Soft lights drift along distinct paths and freeze on tap"
+    },
+    "description": {
+      "zh": "适用于登录背景和封面衬底。用不同相位的正弦和余弦驱动八个半透明光斑。",
+      "en": "Use this for sign-in backgrounds and cover backgrounds. Move eight translucent disks with sine and cosine at different phases."
+    },
+    "tags": [
+      "bokeh",
+      "background",
+      "blur"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "blur",
+        "label": {
+          "zh": "柔焦半径",
+          "en": "Soft focus"
+        },
+        "unit": "px",
+        "min": 2,
+        "max": 18,
+        "step": 2,
+        "default": 8
+      },
+      {
+        "kind": "number",
+        "key": "period",
+        "label": {
+          "zh": "单圈时长",
+          "en": "Cycle duration"
+        },
+        "unit": "ms",
+        "min": 1200,
+        "max": 12000,
+        "step": 200,
+        "default": 8000
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/FloatingBokeh.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/FloatingBokeh.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 FloatingBokeh，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。用不同相位的正弦和余弦驱动八个半透明光斑。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export FloatingBokeh with typed props.",
+            "Use state for interaction and refs for controls. Move eight translucent disks with sine and cosine at different phases.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/FloatingBokeh.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。用不同相位的正弦和余弦驱动八个半透明光斑。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Move eight translucent disks with sine and cosine at different phases.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "floating-bokeh.js",
+          "floating-bokeh.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 floatingBokeh(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。用不同相位的正弦和余弦驱动八个半透明光斑。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export floatingBokeh(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Move eight translucent disks with sine and cosine at different phases.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/FloatingBokeh.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 FloatingBokeh。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。用不同相位的正弦和余弦驱动八个半透明光斑。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export FloatingBokeh. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Move eight translucent disks with sine and cosine at different phases.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "光斑沿不同轨迹漂移，点按可定格",
+      "en": "Soft lights drift along distinct paths and freeze on tap"
+    },
+    "checklist": {
+      "zh": [
+        "光斑沿不同轨迹漂移，点按可定格。",
+        "光斑始终裁切在背景范围内，不遮挡暂停控件。",
+        "柔焦半径取两端值（2px – 18px）时，控件都能完成操作。",
+        "每个周期用时 period 毫秒，暂停期间不累计时间。",
+        "用带可访问名称的按钮切换播放，离开视口暂停计时，卸载时取消动画帧。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Soft lights drift along distinct paths and freeze on tap.",
+        "Clip the disks inside the backdrop and keep the pause control clear.",
+        "The control works at both ends of the soft focus range (2px – 18px).",
+        "Each cycle lasts period milliseconds. Exclude time spent paused.",
+        "Use a named playback button, pause the clock offscreen, and cancel the frame on unmount.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端 AI 工具或设计服务网站的登录页背景，八个半透明光斑以不同相位缓慢漂浮，输入框置于清晰前景层，适合低干扰的深色入口。",
+        "en": "Behind a desktop AI tool or design service sign-in page, float eight translucent bokeh disks at different phases while the form stays on a clear foreground layer."
+      },
+      {
+        "zh": "移动端 H5 音乐节头图或精品酒店封面，柔和光斑在标题后方缓慢漂移，适合在窄屏上增加夜景氛围而不影响文字对比度。",
+        "en": "Use it behind a mobile H5 music festival header or boutique hotel cover, drifting soft disks behind the title for nightlife atmosphere without hurting text contrast."
+      },
+      {
+        "zh": "平板端精品酒店大堂的迎宾展示页，柔和光斑在欢迎语后方缓慢漂浮，访客点按屏幕可定格画面，适合放在前台循环展示。",
+        "en": "On a tablet welcome display in a boutique hotel lobby, soft bokeh disks drift behind the greeting and visitors can tap to freeze the motion for a looping front desk display."
+      },
+      {
+        "zh": "音乐节现场触摸屏点歌机的待机背景，半透明光斑在歌曲列表后方缓慢漂移，点按画面可定格，前景文字保持清晰。",
+        "en": "Behind the song list on a festival touchscreen jukebox, translucent bokeh disks drift slowly and a tap freezes them while the foreground text stays readable."
+      },
+      {
+        "zh": "桌面端冥想应用的计时页背景，八枚半透明光斑沿不同轨迹缓慢移动，鼠标点按可定格画面，计时文字保持清晰对比。",
+        "en": "Behind the timer in a desktop meditation app, eight translucent disks drift along separate paths, and a click freezes the scene while the timer text keeps clear contrast."
+      }
+    ],
+    "limit": {
+      "zh": "光斑始终裁切在背景范围内，不遮挡暂停控件。",
+      "en": "Clip the disks inside the backdrop and keep the pause control clear."
+    },
+    "param": "period",
+    "tip": {
+      "zh": "拉长周期，比较每一轮的移动速度。",
+      "en": "Lengthen the cycle to slow the motion."
+    },
+    "notes": [
+      {
+        "zh": "用不同相位的正弦和余弦驱动八个半透明光斑。",
+        "en": "Move eight translucent disks with sine and cosine at different phases."
+      },
+      {
+        "zh": "离屏时暂停计时，回到视口后从当前进度继续。",
+        "en": "Pause the clock offscreen and resume at the same point on return."
+      }
+    ],
+    "related": [
+      {
+        "slug": "animated-contours",
+        "reason": {
+          "zh": "多条等高线连续起伏，点按可停住画面。",
+          "en": "Contour lines undulate together and stop on tap."
+        }
+      },
+      {
+        "slug": "starfield-warp",
+        "reason": {
+          "zh": "星轨从中心向外加速，点按暂停或继续。",
+          "en": "Star trails accelerate outward until you tap to pause or resume."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "short",
+      "label": {
+        "zh": "快速",
+        "en": "Quick"
+      },
+      "params": {
+        "period": 1200
+      }
+    },
+    {
+      "id": "long",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "period": 12000
+      }
+    }
+  ],
+  "search": [
+    "登录背景",
+    "Sign-in backgrounds",
+    "封面衬底",
+    "Cover backgrounds"
+  ],
+  "seo": {
+    "zh": {
+      "title": "漂浮光斑 动效演示与源码 | FeelCurve",
+      "description": "光斑沿不同轨迹漂移，点按可定格。调节柔焦半径和单圈时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Floating Bokeh Demo and Source Code | FeelCurve",
+      "description": "Soft lights drift along distinct paths and freeze on tap. Adjust soft focus and cycle duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "用不同相位的正弦和余弦驱动八个半透明光斑。",
+      "en": "Move eight translucent disks with sine and cosine at different phases."
+    },
+    "behavior": [
+      {
+        "zh": "每个周期用时 period 毫秒，暂停期间不累计时间。",
+        "en": "Each cycle lasts period milliseconds. Exclude time spent paused."
+      },
+      {
+        "zh": "用带可访问名称的按钮切换播放，离开视口暂停计时，卸载时取消动画帧。",
+        "en": "Use a named playback button, pause the clock offscreen, and cancel the frame on unmount."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "光斑始终裁切在背景范围内，不遮挡暂停控件。",
+      "en": "Clip the disks inside the backdrop and keep the pause control clear."
+    }
+  }
+}

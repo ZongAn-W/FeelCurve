@@ -1,0 +1,341 @@
+{
+  "spec": {
+    "slug": "color-fan",
+    "status": "live",
+    "category": "layout",
+    "name": {
+      "zh": "纸扇色卡",
+      "en": "Swatch Fan"
+    },
+    "tagline": {
+      "zh": "点一张色卡，纸扇绕底部展开，选中的颜色抬起",
+      "en": "Pick a swatch to lift it above a fan of colors"
+    },
+    "description": {
+      "zh": "横滑或点按比较五种色阶，点色号复制，点铆钉收拢或展开。也可以切换成扑克牌。",
+      "en": "Swipe or tap to compare five swatches. Copy the hex code or tap the pin to fold and reopen the fan. Switch to playing cards for a different preview."
+    },
+    "stageHint": {
+      "zh": "横滑选色，点铆钉或手牌收放",
+      "en": "Swipe to choose a color. Tap the pin or deck to fold or open it."
+    },
+    "tags": [
+      "swatches",
+      "palette",
+      "纸扇色卡"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "spread",
+        "label": {
+          "zh": "展开角度",
+          "en": "Fan angle"
+        },
+        "unit": "°",
+        "min": 24,
+        "max": 128,
+        "step": 8,
+        "default": 104
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "过渡时长",
+          "en": "Transition duration"
+        },
+        "unit": "ms",
+        "min": 0,
+        "max": 1200,
+        "step": 20,
+        "default": 240
+      },
+      {
+        "key": "cards",
+        "kind": "boolean",
+        "label": {
+          "zh": "扑克牌模式",
+          "en": "Playing cards"
+        },
+        "default": false
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/ColorFan.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 ColorFan，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。切换时同步更新色号和层级，重复选中同一色卡不叠加位移。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export ColorFan with typed props.",
+            "Use state for interaction and refs for controls. Update the hex code and stacking order together. Repeated selection never adds displacement.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/ColorFan.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。切换时同步更新色号和层级，重复选中同一色卡不叠加位移。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Update the hex code and stacking order together. Repeated selection never adds displacement.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "color-fan.js",
+          "color-fan.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 colorFan(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。切换时同步更新色号和层级，重复选中同一色卡不叠加位移。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export colorFan(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Update the hex code and stacking order together. Repeated selection never adds displacement.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/ColorFan.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 ColorFan。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。切换时同步更新色号和层级，重复选中同一色卡不叠加位移。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export ColorFan. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Update the hex code and stacking order together. Repeated selection never adds displacement.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/ColorFan.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "选第 1 张再选第 5 张，只有最后一张抬起，色号同步。",
+        "Tab 逐张聚焦，按空格选色，一次只能选中一张。",
+        "切换时同步更新色号和层级，重复选中同一色卡不叠加位移。",
+        "将展开角度设为 80°，两端色卡分别旋转 −40° 和 40°。",
+        "开启扑克牌模式后，点按或按空格可展开和收拢五张牌。",
+        "开启 prefers-reduced-motion 后跳过过渡，结果立即可见。",
+        "在窄屏切换深浅主题，控件不被裁切，操作不会打开详情。"
+      ],
+      "en": [
+        "Select swatches 1 and 5 in turn. Only the fifth stays raised and its hex code appears.",
+        "Tab between swatches and select one with Space.",
+        "Update the hex code and stacking order together. Repeated selection never adds displacement.",
+        "Set the spread to 80°. The outer swatches rotate to −40° and 40°.",
+        "In cards mode, click or press Space to open and close the five-card hand.",
+        "With prefers-reduced-motion the result appears without a transition.",
+        "Switch themes on a narrow screen. Controls stay visible and interacting with the card never opens the detail page."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端品牌设计系统或主题编辑器的配色区，点按展开五张品牌色卡并比较实际颜色，选中色卡沿自身轴向上抬起，适合快速确定主色与辅助色。",
+        "en": "In a desktop design system or theme editor, fan out five brand swatches to compare real colors and lift the selected one along its axis for choosing primary and accent colors quickly."
+      },
+      {
+        "zh": "平板端或桌面端棋牌游戏的扑克牌手牌区，开启纸牌模式后围绕同一底部支点展开五张牌，点按选牌并保留展开顺序，适合轻量休闲对局。",
+        "en": "Use the card mode for a poker hand in a tablet or desktop casual game, fanning five cards around the same bottom pivot and lifting the chosen card while preserving the hand order."
+      },
+      {
+        "zh": "平板端 H5 家装选材应用的五款木饰面色卡，业主点按展开扇形并选中一款，色卡沿自身轴上抬并显示对应色号，方便和设计师确认柜门颜色。",
+        "en": "On a tablet H5 interior materials app, a homeowner opens five wood-veneer swatches, taps one to lift it along its axis, and reads the hex code to confirm a cabinet finish with the designer."
+      },
+      {
+        "zh": "触屏一体机化妆品专柜的试用色卡，五款当季色围绕底部支点展开，顾客点按试色后色卡上移并置顶，重复点按同一张不会继续漂移。",
+        "en": "On a cosmetics counter touchscreen kiosk, five seasonal shades fan out from a bottom pivot, and tapping one lifts and brings it forward while a second tap on the same shade does not add more displacement."
+      },
+      {
+        "zh": "桌面端像素画编辑器的五色调色板，画师点开色卡扇面挑颜色，选中色卡更新层级并显示色号，方便给角色细节统一配色。",
+        "en": "In a desktop pixel-art editor, an artist opens a five-color palette fan to pick a shade, and the selected swatch moves to the front while its hex code is shown for keeping character details consistent."
+      }
+    ],
+    "limit": {
+      "zh": "色卡固定为五张，更多颜色适合网格。",
+      "en": "The fan holds five colors. Use a grid for larger sets."
+    },
+    "param": "spread",
+    "tip": {
+      "zh": "增大角度，让最外侧两张更容易点到。",
+      "en": "Increase the angle to expose the two outer swatches."
+    },
+    "notes": [
+      {
+        "zh": "五个色块共用底部支点，第 i 张从 0 开始旋转 (i − 2) × spread / 4 度，选中后沿自身轴上移 16px。",
+        "en": "Pivot five swatches at the base. Rotate zero-based card i by (i − 2) × spread / 4 degrees and lift the selection 16px along its own axis."
+      },
+      {
+        "zh": "切换时同步更新色号和层级，重复选中同一色卡不叠加位移。",
+        "en": "Update the hex code and stacking order together. Repeated selection never adds displacement."
+      }
+    ],
+    "related": [
+      {
+        "slug": "hue-wheel",
+        "reason": {
+          "zh": "沿圆环拖动，中心色块和角度一起变化。",
+          "en": "Drag around the ring to change the center color and angle."
+        }
+      },
+      {
+        "slug": "rgb-mixer",
+        "reason": {
+          "zh": "拖动三条滑轨，色块和十六进制色号同步更新。",
+          "en": "Move three sliders to mix a color and update its hex code."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100
+      }
+    },
+    {
+      "id": "cards",
+      "label": {
+        "zh": "扑克牌",
+        "en": "Cards"
+      },
+      "params": {
+        "cards": true,
+        "spread": 48,
+        "duration": 320
+      }
+    }
+  ],
+  "search": [
+    "扇形扑克牌",
+    "手牌预览",
+    "扑克牌",
+    "card-fan",
+    "Card Fan",
+    "playing cards",
+    "纸扇色卡",
+    "选色",
+    "扇形调色板",
+    "swatches palette",
+    "夏夏第三批",
+    "Xiaxia 3"
+  ],
+  "seo": {
+    "zh": {
+      "title": "纸扇色卡 · 交互演示与源码 | FeelCurve",
+      "description": "点一张色卡，纸扇绕底部展开，选中的颜色抬起。调节展开角度和过渡时长，查看组件源码与提示词。"
+    },
+    "en": {
+      "title": "Swatch Fan Demo and Source Code | FeelCurve",
+      "description": "Pick a swatch to lift it above a fan of colors. Adjust fan angle and transition duration, then inspect the code and prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "cards 开启时用一枚按钮展开或收拢五张扑克牌，展开角度为 spread，收拢时相邻牌相差 2°，不显示色号。关闭时五个色块共用底部支点，第 i 张从 0 开始旋转 (i − 2) × spread / 4 度，选中后沿自身轴上移 16px。",
+      "en": "With cards on, toggle one button to fan out five playing cards across spread degrees or fold to 2° gaps. Hide the hex code. Otherwise pivot five swatches at the base. Rotate zero-based card i by (i − 2) × spread / 4 degrees and lift the selection 16px along its own axis."
+    },
+    "behavior": [
+      {
+        "zh": "横滑按相对铆钉的角度预览，松手选色。点铆钉收放，点色号复制。Tab 逐张聚焦，空格选色，aria-pressed 仅有一项为真。",
+        "en": "Use the angle around the pin to preview on swipe and commit on release. Tap the pin to fold or reopen and the hex code to copy. Tab between swatches and select with Space. Exactly one aria-pressed value is true."
+      },
+      {
+        "zh": "选色时同步更新色号和层级，重复选中同一色卡不叠加位移。",
+        "en": "For swatches, update the hex code and stacking order together. Repeated selection never adds displacement."
+      },
+      {
+        "zh": "过渡使用 duration 毫秒，开启减少动态效果时跳过过渡。",
+        "en": "Use duration in milliseconds for transitions and skip them for reduced motion."
+      }
+    ],
+    "avoid": {
+      "zh": "色卡固定为五张，更多颜色适合网格。",
+      "en": "The fan holds five colors. Use a grid for larger sets."
+    }
+  }
+}

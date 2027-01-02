@@ -1,0 +1,345 @@
+{
+  "spec": {
+    "slug": "text-scramble",
+    "status": "live",
+    "category": "text",
+    "name": {
+      "zh": "文字解码",
+      "en": "Text Scramble"
+    },
+    "tagline": {
+      "zh": "点击重播，跳动的字符从左到右还原成原文",
+      "en": "Press Replay to resolve a flicker of random characters into the original text from left to right"
+    },
+    "description": {
+      "zh": "用在短标题或片头。每个字保留原来的宽度，只在尚未解码的位置切换字符。频率决定变化有多快，时长决定多久能读到整句。",
+      "en": "For short headings and title sequences. Each character keeps its width while unresolved positions cycle through symbols. Frequency controls the flicker and duration sets when the full line becomes readable."
+    },
+    "stageHint": {
+      "zh": "点击文字或按空格重播",
+      "en": "Click the text or press Space to replay"
+    },
+    "tags": [
+      "text",
+      "scramble",
+      "decode",
+      "glitch",
+      "文字解密",
+      "乱码"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "解码时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 300,
+        "max": 3000,
+        "step": 50,
+        "default": 1200
+      },
+      {
+        "kind": "number",
+        "key": "frequency",
+        "label": {
+          "zh": "变化频率",
+          "en": "Frequency"
+        },
+        "unit": "Hz",
+        "min": 4,
+        "max": 30,
+        "step": 1,
+        "default": 18
+      },
+      {
+        "kind": "number",
+        "key": "density",
+        "label": {
+          "zh": "随机字符占比",
+          "en": "Scramble density"
+        },
+        "unit": "%",
+        "min": 0,
+        "max": 100,
+        "step": 5,
+        "default": 85
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/TextScramble.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 TextScramble，为参数声明类型。",
+            "用 useMemo 分段。参数或重播次数变化时在 useEffect 里重新计时，清理时取消上一帧请求。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export TextScramble with typed props.",
+            "Memoize segments with useMemo. Restart timing in useEffect when settings or the replay count change. Cancel the pending frame on cleanup.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/TextScramble.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 computed 分段，watch 监听重播和参数变化，用 onCleanup 取消旧的帧请求。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Use computed for segmentation. Watch replay and parameter changes and cancel the pending frame with onCleanup.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "text-scramble.js",
+          "text-scramble.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 textScramble(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "先读取原始文本，再用 textContent 更新各字符的覆盖层。保存帧请求编号。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export textScramble(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Read the original text first. Update the overlays via textContent and retain the frame request ID.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/TextScramble.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 TextScramble。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "用线性 gsap.to 推进 0 到 1 的进度。按频率限制 onUpdate 的字符替换，重播前 kill 旧动画。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export TextScramble. Scope animations with gsap.context() and call revert() on unmount.",
+            "Tween progress from 0 to 1 with a linear gsap.to. Throttle replacements in onUpdate and kill the old tween before replay.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/TextScramble.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "中文、组合重音和连写表情按完整字素显示。",
+        "保留原文空格和换行，动画前后文本宽高不变。",
+        "已还原的前缀不再变化，到达设定时长后逐字匹配原文。",
+        "随机字符占比为 0 时始终显示原文。",
+        "连续点击重播时只有最后一次继续运行，卸载后没有残留帧请求。",
+        "键盘可重播，读屏只读一次原文并忽略随机字符。",
+        "开启 prefers-reduced-motion 时立即显示原文。"
+      ],
+      "en": [
+        "Chinese characters, combining accents, and joined emoji stay intact.",
+        "Spaces and line breaks survive. Width and height stay constant.",
+        "The resolved prefix never changes again and the final text exactly matches the source.",
+        "At zero density, the source text stays visible.",
+        "Only the latest replay runs. No frame requests survive unmount.",
+        "Keyboard users can replay. Screen readers read the source once and skip random symbols.",
+        "With prefers-reduced-motion enabled, show the original text immediately."
+      ]
+    },
+    "previewWidth": 300
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端网络安全、开发者工具或新功能发布页的片头短标题，先用临时符号闪烁，再还原出产品名，适合科技感的开场。",
+        "en": "On a desktop cybersecurity, developer tool, or feature launch page, flicker through temporary symbols before resolving the product name for a technical opener."
+      },
+      {
+        "zh": "移动端 H5 游戏活动或互动展馆页的章节标题，进入时解码出主题词，屏幕阅读器只读最终原文，避免读出临时字符。",
+        "en": "Use it for chapter titles in a mobile H5 game event or interactive exhibition, decoding the theme word on entry while screen readers receive only the final copy."
+      },
+      {
+        "zh": "桌面端音频制作应用的启动画面，载入音色库时用跳动字符解码出软件版本名，临时符号不会撑宽标题。",
+        "en": "In a desktop audio production app, decode the version name from flickering characters during splash loading so the temporary symbols never widen the title."
+      },
+      {
+        "zh": "科技馆触摸屏查询机的展项入口，访客点按标题即可重播乱码还原过程，展项名称从左向右逐渐清晰。",
+        "en": "On a science museum touchscreen kiosk, let visitors tap the exhibit title to replay the scramble and watch the exhibit name resolve from left to right."
+      },
+      {
+        "zh": "平板端网络安全培训课件的章节封面，讲师点按重播后标题由乱码还原成原文，屏幕阅读器只读最终文字。",
+        "en": "In a tablet security training course, replay the chapter title as random characters on the presenter's tap while screen readers receive only the final line."
+      }
+    ],
+    "limit": {
+      "zh": "验证码和报错信息需要准确抄读，直接展示原文。",
+      "en": "Show verification codes and errors in full so they can be copied accurately."
+    },
+    "param": "density",
+    "tip": {
+      "zh": "调低占比，观察还原前有多少原字符已经可读。",
+      "en": "Lower the density to leave more original characters readable from the start."
+    },
+    "notes": [
+      {
+        "zh": "传入原文，按完整字形处理组合字符。读屏只获取原文，隐藏临时字符。",
+        "en": "Supply the original string and keep combined graphemes together. Hide substitutions from screen readers and expose the original once."
+      },
+      {
+        "zh": "重播前和卸载时取消旧动画帧。减少动态效果时立即显示原文。",
+        "en": "Cancel old frames on replay and unmount. Show the original immediately for reduced motion."
+      }
+    ],
+    "related": [
+      {
+        "slug": "staggered-text",
+        "reason": {
+          "zh": "不希望出现临时乱码时，可以按顺序淡入原字。",
+          "en": "Fade in the original letters in order without substitutions."
+        }
+      },
+      {
+        "slug": "digit-roller",
+        "reason": {
+          "zh": "内容主要是数字时，用滚轴展示每一位的变化。",
+          "en": "Use reels to show individual changes in a numeric readout."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "subtle",
+      "label": {
+        "zh": "轻微",
+        "en": "Subtle"
+      },
+      "params": {
+        "density": 40,
+        "frequency": 10,
+        "duration": 700
+      }
+    },
+    {
+      "id": "bold",
+      "label": {
+        "zh": "强烈",
+        "en": "Bold"
+      },
+      "params": {
+        "density": 100,
+        "frequency": 24,
+        "duration": 1600
+      }
+    }
+  ],
+  "search": [
+    "随机字符",
+    "乱码还原",
+    "故障文字",
+    "故障乱码",
+    "字符抖动",
+    "文字解码",
+    "glitch text",
+    "random letters",
+    "glitch decode",
+    "character scramble"
+  ],
+  "seo": {
+    "zh": {
+      "title": "文字解码动画 · 随机字符逐渐变成标题 | FeelCurve",
+      "description": "预览随机字符快速跳动、逐个还原成标题的效果。调整字符变化频率、随机字符占比和解码时长，控制整句话多久能读清。"
+    },
+    "en": {
+      "title": "Text Scramble and Decode Animation | FeelCurve",
+      "description": "Turn a string of changing symbols into a readable headline. Set how often characters change, how many scramble, and how long the reveal takes."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "用 Intl.Segmenter 按字素拆分为 N 项。每隔 1000 / frequency 毫秒刷新。经过 t 毫秒后锁定前 floor(N × min(t / duration, 1)) 项，其余非空白项以 density / 100 的概率从 ABCDEFHJKLMNPQRTUVWXYZ23456789#%+? 取一个字符。",
+      "en": "Split N graphemes with Intl.Segmenter. Refresh every 1000 / frequency milliseconds. At t milliseconds, lock the first floor(N × min(t / duration, 1)) units. For each remaining nonblank unit, substitute a character from ABCDEFHJKLMNPQRTUVWXYZ23456789#%+? with probability density / 100."
+    },
+    "behavior": [
+      {
+        "zh": "原字保留占位，随机字符绝对定位并居中。辅助技术只读原文，视觉层设 aria-hidden。原生按钮支持点击、Enter 和空格。",
+        "en": "Keep each original glyph in the layout and center the replacement in an absolute overlay. Expose the source text once and mark visual layers aria-hidden. Use a native replay button."
+      },
+      {
+        "zh": "参数变化或重播时取消旧任务。从首次交互就绪时开始计时，结束、卸载或切换到减少动态效果时停止。缺少字素分段支持时保留原文。",
+        "en": "Cancel old work before replay or parameter changes. Start when the component is ready. Stop on completion, unmount, or reduced motion. Keep the original if grapheme segmentation is unavailable."
+      }
+    ],
+    "avoid": {
+      "zh": "不要在服务端渲染时生成随机字符，也不要逐帧播报。",
+      "en": "Do not randomize server markup or announce individual animation frames."
+    }
+  }
+}

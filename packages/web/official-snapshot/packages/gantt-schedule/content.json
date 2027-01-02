@@ -1,0 +1,355 @@
+{
+  "spec": {
+    "slug": "gantt-schedule",
+    "category": "layout",
+    "name": {
+      "zh": "甘特排期图",
+      "en": "Gantt Schedule"
+    },
+    "tagline": {
+      "zh": "拖动任务条或点左右箭头改期，原位置留下淡影",
+      "en": "Drag a task or use the arrows to shift dates and compare its previous slot"
+    },
+    "description": {
+      "zh": "在五天的项目排期里平移任务条，日期跟着改变。原位置留下淡影，方便对照改期前后的差别。",
+      "en": "Move a task along a five-day schedule. A faint copy marks its previous dates without changing the task length."
+    },
+    "tags": [
+      "data",
+      "chart",
+      "schedule"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "radius",
+        "label": {
+          "zh": "圆角半径",
+          "en": "Corner radius"
+        },
+        "unit": "px",
+        "min": 2,
+        "max": 14,
+        "step": 2,
+        "default": 8
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 320
+      },
+      {
+        "kind": "number",
+        "key": "lift",
+        "label": {
+          "zh": "选中抬升",
+          "en": "Selected lift"
+        },
+        "unit": "px",
+        "min": 0,
+        "max": 6,
+        "step": 1,
+        "default": 3
+      },
+      {
+        "kind": "number",
+        "key": "trail",
+        "label": {
+          "zh": "原排期留影",
+          "en": "Previous slot opacity"
+        },
+        "unit": "%",
+        "min": 0,
+        "max": 60,
+        "step": 5,
+        "default": 25
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/GanttSchedule.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/GanttSchedule.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 GanttSchedule，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。五天等宽，三项任务初始为 1–2、2–4、4–5 日。按整天拖动或用方向键平移，保持工期，取消拖动恢复原位。radius 控制圆角，lift 控制抬升，trail 控制上次位置的透明度。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export GanttSchedule with typed props.",
+            "Use state for interaction and refs for controls. Start tasks on days 1–2, 2–4, and 4–5 of five equal columns. Drag or use arrows to shift by whole days. Preserve length and roll back canceled drags. Set rounding with radius, lift the selection by lift, and use trail for the old slot’s opacity.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/GanttSchedule.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。五天等宽，三项任务初始为 1–2、2–4、4–5 日。按整天拖动或用方向键平移，保持工期，取消拖动恢复原位。radius 控制圆角，lift 控制抬升，trail 控制上次位置的透明度。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Start tasks on days 1–2, 2–4, and 4–5 of five equal columns. Drag or use arrows to shift by whole days. Preserve length and roll back canceled drags. Set rounding with radius, lift the selection by lift, and use trail for the old slot’s opacity.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "gantt-schedule.js",
+          "gantt-schedule.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 ganttSchedule(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。五天等宽，三项任务初始为 1–2、2–4、4–5 日。按整天拖动或用方向键平移，保持工期，取消拖动恢复原位。radius 控制圆角，lift 控制抬升，trail 控制上次位置的透明度。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export ganttSchedule(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Start tasks on days 1–2, 2–4, and 4–5 of five equal columns. Drag or use arrows to shift by whole days. Preserve length and roll back canceled drags. Set rounding with radius, lift the selection by lift, and use trail for the old slot’s opacity.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/GanttSchedule.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 GanttSchedule。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。五天等宽，三项任务初始为 1–2、2–4、4–5 日。按整天拖动或用方向键平移，保持工期，取消拖动恢复原位。radius 控制圆角，lift 控制抬升，trail 控制上次位置的透明度。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export GanttSchedule. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Start tasks on days 1–2, 2–4, and 4–5 of five equal columns. Drag or use arrows to shift by whole days. Preserve length and roll back canceled drags. Set rounding with radius, lift the selection by lift, and use trail for the old slot’s opacity.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "拖动任务条或点左右箭头改期，原位置留下淡影",
+      "en": "Drag a task or use the arrows to shift dates and compare its previous slot"
+    },
+    "checklist": {
+      "zh": [
+        "拖动任务条或点左右箭头改期，原位置留下淡影。",
+        "初始第 2 项占第 2–4 天，右移一天后占第 3–5 天，宽度保持 60%。",
+        "圆角半径取两端值（2px – 14px）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "用指针捕获跟踪拖动，取消或按 Escape 时复位。按钮保留键盘操作和焦点环。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Drag a task or use the arrows to shift dates and compare its previous slot.",
+        "The second task moves from days 2–4 to 3–5 and stays 60% wide.",
+        "The control works at both ends of the corner radius range (2px – 14px).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Capture the pointer during a drag and reset on cancellation or Escape. Keep the button keyboard accessible with a visible focus ring.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端项目管理系统或活动执行后台的一周排期，五列等分工作日，任务条宽度包含首尾两天，方便核对上线、彩排和交付的工期。",
+        "en": "In a desktop project management or event operations schedule, divide a work week into five equal columns and size task bars to include both endpoints for launch or delivery planning."
+      },
+      {
+        "zh": "移动端 H5 装修施工或婚礼筹备时间表，把五天的任务排进五列甘特图，手指横向查看各工序起止，适合现场快速确认工期是否重叠。",
+        "en": "Use it in a mobile H5 renovation or wedding planning schedule, placing five days of tasks in five columns and checking start and end dates for overlapping work on site."
+      },
+      {
+        "zh": "平板端影视剧组的通告排期，制片主任把五天的拍摄任务排进五列甘特图，点按任务条展开起止日期，适合外景地现场核对演员档期。",
+        "en": "On a tablet call sheet for a film crew, the production coordinator places five shooting days across five columns and taps a task bar to reveal its start and end dates on location."
+      },
+      {
+        "zh": "桌面端实验室的周实验排期软件，研究员给五天的培养与检测任务设定起止，条形按含首尾的天数延伸，方便确认设备是否撞档。",
+        "en": "In a desktop app for lab scheduling, a researcher lays out five days of culture and testing tasks, with bars sized to include both endpoints so equipment conflicts are easy to spot."
+      },
+      {
+        "zh": "烘焙小程序里的节日礼盒生产计划，店主把五天的接单、烘烤、包装和配送排在五列时间轴上，手指点按任务条查看起止，适合备货前检查工序重叠。",
+        "en": "In a bakery mini program's holiday gift box plan, the owner maps order cutoff, baking, packing, and delivery across five columns and taps each bar to check its dates before production starts."
+      }
+    ],
+    "limit": {
+      "zh": "第 2 项从第 2 天排到第 4 天，占 60%。",
+      "en": "The second task spans days 2 through 4 and fills 60%."
+    },
+    "param": "radius",
+    "tip": {
+      "zh": "把圆角半径从 2px 调到 14px，对比两次操作的变化。",
+      "en": "Compare the same action with corner radius set to 2px and 14px."
+    },
+    "notes": [
+      {
+        "zh": "五天等宽，三项任务初始为 1–2、2–4、4–5 日。按整天拖动或用方向键平移，保持工期，取消拖动恢复原位。radius 控制圆角，lift 控制抬升，trail 控制上次位置的透明度。",
+        "en": "Start tasks on days 1–2, 2–4, and 4–5 of five equal columns. Drag or use arrows to shift by whole days. Preserve length and roll back canceled drags. Set rounding with radius, lift the selection by lift, and use trail for the old slot’s opacity."
+      },
+      {
+        "zh": "拖动任务条或点左右箭头改期，原位置留下淡影。",
+        "en": "Drag a task or use the arrows to shift dates and compare its previous slot."
+      }
+    ],
+    "related": [
+      {
+        "slug": "event-timeline",
+        "reason": {
+          "zh": "点时间节点，进度线延伸到对应记录。",
+          "en": "Pick a time to extend the line to that event."
+        }
+      },
+      {
+        "slug": "date-range-picker",
+        "reason": {
+          "zh": "依次点两个日期，色带连起首尾。",
+          "en": "Pick two dates to connect them with a band."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100,
+        "lift": 1,
+        "trail": 10
+      }
+    },
+    {
+      "id": "relaxed",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 460,
+        "lift": 5,
+        "trail": 50
+      }
+    }
+  ],
+  "search": [
+    "项目排期",
+    "Project schedules",
+    "工期核对",
+    "Duration checks",
+    "夏夏第四批",
+    "Xiaxia 4",
+    "五日计划甘特图"
+  ],
+  "seo": {
+    "zh": {
+      "title": "甘特排期图 动效演示与源码 | FeelCurve",
+      "description": "选择任务条，条形展开并显示起止日期。调节圆角半径和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Gantt Schedule Demo and Source Code | FeelCurve",
+      "description": "Pick a task bar to emphasize it and read its dates. Adjust corner radius and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "五天等宽，三项任务初始为 1–2、2–4、4–5 日。按整天拖动或用方向键平移，保持工期，取消拖动恢复原位。radius 控制圆角，lift 控制抬升，trail 控制上次位置的透明度。",
+      "en": "Start tasks on days 1–2, 2–4, and 4–5 of five equal columns. Drag or use arrows to shift by whole days. Preserve length and roll back canceled drags. Set rounding with radius, lift the selection by lift, and use trail for the old slot’s opacity."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "用指针捕获跟踪拖动，取消或按 Escape 时复位。按钮保留键盘操作和焦点环。",
+        "en": "Capture the pointer during a drag and reset on cancellation or Escape. Keep the button keyboard accessible with a visible focus ring."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "初始第 2 项占第 2–4 天，右移一天后占第 3–5 天，宽度保持 60%。",
+      "en": "The second task moves from days 2–4 to 3–5 and stays 60% wide."
+    }
+  }
+}

@@ -1,0 +1,340 @@
+{
+  "spec": {
+    "slug": "scroll-progress-line",
+    "status": "live",
+    "category": "scroll",
+    "name": {
+      "zh": "滚动进度线",
+      "en": "Scroll Progress Line"
+    },
+    "tagline": {
+      "zh": "在可滚动面板中向下滚动，顶部进度线按阅读比例从左向右填充",
+      "en": "Scroll a panel and a progress line along its top fills from left to right with reading position"
+    },
+    "stageHint": {
+      "zh": "在面板内向下滚动一半",
+      "en": "Scroll halfway down the panel"
+    },
+    "description": {
+      "zh": "用于长文和说明面板。进度按滚动距离除以可滚动总距离计算，以平滑插值显示在面板顶部，回到顶部时归零。",
+      "en": "For long copy and instruction panels. Progress is scroll distance divided by total scrollable distance, shown at the panel top through a smoothed value that returns to zero at the start."
+    },
+    "tags": [
+      "scroll",
+      "progress",
+      "indicator",
+      "bar"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "height",
+        "label": {
+          "zh": "进度线粗细",
+          "en": "Line height"
+        },
+        "unit": "px",
+        "min": 2,
+        "max": 6,
+        "step": 1,
+        "default": 3
+      },
+      {
+        "kind": "number",
+        "key": "smooth",
+        "label": {
+          "zh": "平滑系数",
+          "en": "Smoothing"
+        },
+        "unit": "",
+        "min": 0.08,
+        "max": 0.4,
+        "step": 0.04,
+        "default": 0.2
+      },
+      {
+        "kind": "number",
+        "key": "glow",
+        "label": {
+          "zh": "光晕强度",
+          "en": "Glow strength"
+        },
+        "unit": "",
+        "min": 0,
+        "max": 0.8,
+        "step": 0.1,
+        "default": 0.3
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/ScrollProgressLine.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 ScrollProgressLine，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。滚动面板可聚焦，PageDown 与 PageUp 滚动，Home 和 End 到首尾，进度值通过 aria-valuenow 或文本状态同步。滚回顶部时进度线回到 0，滚到末尾停在 100%，页面隐藏时暂停插值并在恢复后对齐真实位置。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export ScrollProgressLine with typed props.",
+            "Use state for interaction and refs for controls. Make the panel focusable, scroll with PageDown and PageUp, jump with Home and End, and expose progress through aria-valuenow or status text. At the top the line returns to 0, at the end it holds 100%, and hiding the page pauses smoothing until it realigns on return.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/ScrollProgressLine.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。滚动面板可聚焦，PageDown 与 PageUp 滚动，Home 和 End 到首尾，进度值通过 aria-valuenow 或文本状态同步。滚回顶部时进度线回到 0，滚到末尾停在 100%，页面隐藏时暂停插值并在恢复后对齐真实位置。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Make the panel focusable, scroll with PageDown and PageUp, jump with Home and End, and expose progress through aria-valuenow or status text. At the top the line returns to 0, at the end it holds 100%, and hiding the page pauses smoothing until it realigns on return.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "scroll-progress-line.js",
+          "scroll-progress-line.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 scrollProgressLine(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。滚动面板可聚焦，PageDown 与 PageUp 滚动，Home 和 End 到首尾，进度值通过 aria-valuenow 或文本状态同步。滚回顶部时进度线回到 0，滚到末尾停在 100%，页面隐藏时暂停插值并在恢复后对齐真实位置。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export scrollProgressLine(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Make the panel focusable, scroll with PageDown and PageUp, jump with Home and End, and expose progress through aria-valuenow or status text. At the top the line returns to 0, at the end it holds 100%, and hiding the page pauses smoothing until it realigns on return.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/ScrollProgressLine.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 ScrollProgressLine。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。滚动面板可聚焦，PageDown 与 PageUp 滚动，Home 和 End 到首尾，进度值通过 aria-valuenow 或文本状态同步。滚回顶部时进度线回到 0，滚到末尾停在 100%，页面隐藏时暂停插值并在恢复后对齐真实位置。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export ScrollProgressLine. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Make the panel focusable, scroll with PageDown and PageUp, jump with Home and End, and expose progress through aria-valuenow or status text. At the top the line returns to 0, at the end it holds 100%, and hiding the page pauses smoothing until it realigns on return.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/ScrollProgressLine.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "在面板内向下滚动一半，顶部进度线平滑增长到约 50% 宽，颜色在滚动停止后稳定，不来回抖动。",
+        "滚回顶部时进度线回到 0，滚到末尾停在 100%，页面隐藏时暂停插值并在恢复后对齐真实位置。",
+        "滚动面板可聚焦，PageDown 与 PageUp 滚动，Home 和 End 到首尾，进度值通过 aria-valuenow 或文本状态同步。",
+        "把 height 设为 6px、smooth 设为 0.4 时进度线不遮挡正文首行，窄舞台内容可滚动且 100% 时线宽等于面板内宽，减少动态效果时直接跳到目标比例。",
+        "在面板内向下滚动一半后快速重复操作，以最后一次输入为准，画面不叠加残影，焦点保持可见。",
+        "开启 prefers-reduced-motion 后跳过多余动画，顶部进度线平滑增长到约 50% 宽，颜色在滚动停止后稳定，不来回抖动。",
+        "切换浅色与深色主题并缩到窄屏，主体完整可见，文字按当前语言显示。"
+      ],
+      "en": [
+        "Scroll halfway down the panel: the line grows smoothly to about 50% width and settles without jitter once scrolling stops.",
+        "At the top the line returns to 0, at the end it holds 100%, and hiding the page pauses smoothing until it realigns on return.",
+        "Make the panel focusable, scroll with PageDown and PageUp, jump with Home and End, and expose progress through aria-valuenow or status text.",
+        "At 6px height and 0.4 smoothing, the line clears the first text line, the compact panel still scrolls, and at 100% its width matches the inner panel. Reduced motion jumps to the target.",
+        "Repeat the action quickly after scroll halfway down the panel. The latest input wins, no artifacts stack up, and focus stays visible.",
+        "With prefers-reduced-motion, skip extra animation and the line grows smoothly to about 50% width and settles without jitter once scrolling stops.",
+        "The subject stays visible in light and dark themes on a narrow screen, with text in the active language."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端在线帮助文档或课程讲义的长内容面板，顶部细线按滚动距离显示阅读进度，滚回顶部时进度归零，适合学生和读者定位章节。",
+        "en": "On a desktop help doc or course handout panel, show reading progress as a thin line along the top that returns to zero at the start so readers can locate their place."
+      },
+      {
+        "zh": "移动端 H5 服务条款、长篇攻略或使用说明面板，顶部进度线跟随滚动平滑前进，窄屏内也能清楚看到还剩多少内容。",
+        "en": "Use it in a mobile H5 terms page, long guide, or instruction panel, letting the top progress line advance smoothly with scroll so readers can judge how much remains on a small screen."
+      },
+      {
+        "zh": "桌面客户端电子书阅读器的附录面板，读者滚动词汇表时顶部细线随阅读距离前进，滚回开头时归零。",
+        "en": "In the appendix panel of a desktop e-book reader, a thin line along the top advances as readers scroll through the glossary and returns to zero at the start."
+      },
+      {
+        "zh": "微信小程序驾考学习页的法规条文面板，学员滑动查看长篇法条时，顶部进度线平滑前进，显示还剩多少内容。",
+        "en": "In the traffic law panel of a driving test study mini program, the progress line at the top advances smoothly as students scroll through long rules to show how much remains."
+      },
+      {
+        "zh": "政务大厅触屏办事终端的办事指南面板，市民滑动查看所需材料时，顶部细线显示当前读到的位置。",
+        "en": "On a government service kiosk's guide panel, the thin line at the top shows how far citizens have read as they scroll through the required documents."
+      }
+    ],
+    "limit": {
+      "zh": "示例只滚动内嵌面板，不记录整页滚动位置。",
+      "en": "The demo scrolls its embedded panel only and does not track page scroll."
+    },
+    "param": "height",
+    "tip": {
+      "zh": "拖动进度线粗细滑块，从最小值调到最大值，检查顶部进度线平滑增长到约 50% 宽，颜色在滚动停止后稳定，不来回抖动。",
+      "en": "Move the Line height slider from minimum to maximum and check that the line grows smoothly to about 50% width and settles without jitter once scrolling stops."
+    },
+    "notes": [
+      {
+        "zh": "滚动面板约 320×170px，内含约 520px 高的文本，进度线固定在面板顶部，高 height，宽度按滚动比例，每帧按 smooth 限制接近目标的比例，光晕强度为 glow。",
+        "en": "Use a 320×170px scroll panel with about 520px of text. Fix the line at the top, height pixels tall, width at the scroll ratio, approaching the target by smooth each frame with glow strength."
+      },
+      {
+        "zh": "说明面板需要在顶部显示阅读进度",
+        "en": "an instruction panel should show reading progress along the top"
+      },
+      {
+        "zh": "示例只滚动内嵌面板，不记录整页滚动位置。",
+        "en": "The demo scrolls its embedded panel only and does not track page scroll."
+      }
+    ],
+    "related": [
+      {
+        "slug": "scroll-velocity-skew",
+        "reason": {
+          "zh": "滚动速度倾斜提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Scroll Velocity Skew offers another pacing and hands-on feedback pattern to compare next."
+        }
+      },
+      {
+        "slug": "scroll-gallery-drift",
+        "reason": {
+          "zh": "滚动驱动横向画廊提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Scroll-Driven Gallery Drift offers another pacing and hands-on feedback pattern to compare next."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "tight",
+      "label": {
+        "zh": "紧凑",
+        "en": "Tight"
+      },
+      "params": {
+        "height": 2
+      }
+    },
+    {
+      "id": "loose",
+      "label": {
+        "zh": "舒展",
+        "en": "Loose"
+      },
+      "params": {
+        "height": 6
+      }
+    }
+  ],
+  "search": [
+    "滚动进度线",
+    "Scroll Progress Line",
+    "scroll",
+    "progress"
+  ],
+  "seo": {
+    "zh": {
+      "title": "滚动进度线 动效演示与源码 | FeelCurve",
+      "description": "在可滚动面板中向下滚动，顶部进度线按阅读比例从左向右填充。调节进度线粗细和平滑系数，查看可交互演示、组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Scroll Progress Line Demo and Source Code | FeelCurve",
+      "description": "Scroll a panel and a progress line along its top fills from left to right with reading position. Adjust line height and smoothing, then inspect the live demo, source code, and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "滚动面板约 320×170px，内含约 520px 高的文本，进度线固定在面板顶部，高 height，宽度按滚动比例，每帧按 smooth 限制接近目标的比例，光晕强度为 glow。",
+      "en": "Use a 320×170px scroll panel with about 520px of text. Fix the line at the top, height pixels tall, width at the scroll ratio, approaching the target by smooth each frame with glow strength."
+    },
+    "behavior": [
+      {
+        "zh": "滚回顶部时进度线回到 0，滚到末尾停在 100%，页面隐藏时暂停插值并在恢复后对齐真实位置。",
+        "en": "At the top the line returns to 0, at the end it holds 100%, and hiding the page pauses smoothing until it realigns on return."
+      },
+      {
+        "zh": "滚动面板可聚焦，PageDown 与 PageUp 滚动，Home 和 End 到首尾，进度值通过 aria-valuenow 或文本状态同步。",
+        "en": "Make the panel focusable, scroll with PageDown and PageUp, jump with Home and End, and expose progress through aria-valuenow or status text."
+      },
+      {
+        "zh": "根据上面的参数设置缓动时长与位移幅度。开启减少动态效果时跳过动画，直接显示结果。",
+        "en": "Use the parameters above for timing and travel. Skip motion for reduced motion and show the result immediately."
+      }
+    ],
+    "avoid": {
+      "zh": "示例不拦截滚轮，不固定整页滚动条，也不在每次滚动时读取高频布局。示例只滚动内嵌面板，不记录整页滚动位置。",
+      "en": "The demo never traps the wheel, never pins the page scrollbar, and avoids repeated layout reads during scroll. The demo scrolls its embedded panel only and does not track page scroll."
+    }
+  }
+}

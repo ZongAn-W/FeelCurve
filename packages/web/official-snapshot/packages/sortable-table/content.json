@@ -1,0 +1,325 @@
+{
+  "spec": {
+    "slug": "sortable-table",
+    "category": "layout",
+    "name": {
+      "zh": "表格排序换位",
+      "en": "Sortable Table"
+    },
+    "tagline": {
+      "zh": "点列表头，整行滑到新的排名",
+      "en": "Press a column heading to slide rows into rank order"
+    },
+    "description": {
+      "zh": "适用于库存排序和销量排行。按数值排序，用稳定的行标识计算纵向位移。",
+      "en": "Use this for inventory sorting and sales rankings. Sort numerically and compute vertical offsets by stable row ID."
+    },
+    "tags": [
+      "list",
+      "sort",
+      "table"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "radius",
+        "label": {
+          "zh": "圆角半径",
+          "en": "Corner radius"
+        },
+        "unit": "px",
+        "min": 2,
+        "max": 14,
+        "step": 2,
+        "default": 8
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 320
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/SortableTable.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/SortableTable.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 SortableTable，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。按数值排序，用稳定的行标识计算纵向位移。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export SortableTable with typed props.",
+            "Use state for interaction and refs for controls. Sort numerically and compute vertical offsets by stable row ID.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/SortableTable.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。按数值排序，用稳定的行标识计算纵向位移。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Sort numerically and compute vertical offsets by stable row ID.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "sortable-table.js",
+          "sortable-table.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 sortableTable(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。按数值排序，用稳定的行标识计算纵向位移。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export sortableTable(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Sort numerically and compute vertical offsets by stable row ID.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/SortableTable.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 SortableTable。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。按数值排序，用稳定的行标识计算纵向位移。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export SortableTable. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Sort numerically and compute vertical offsets by stable row ID.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "点列表头，整行滑到新的排名",
+      "en": "Press a column heading to slide rows into rank order"
+    },
+    "checklist": {
+      "zh": [
+        "点列表头，整行滑到新的排名。",
+        "同一表头点 2 次后顺序反转。",
+        "圆角半径取两端值（2px – 14px）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Press a column heading to slide rows into rank order.",
+        "Two presses on one heading reverse the order.",
+        "The control works at both ends of the corner radius range (2px – 14px).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端电商后台或仓储系统的库存表格，点按库存量或销量列排序，每行按稳定的行标识计算纵向位移，数据更新时行位置平滑换位而不跳到页面顶部。",
+        "en": "On a desktop e-commerce admin or warehouse inventory table, sort by stock or sales and move rows with stable ID-based offsets so values change position smoothly without jumping to the top."
+      },
+      {
+        "zh": "移动端 H5 销售排行榜或门店库存清单，手指点按表头按数量排序，商品行在窄屏中上下交换位置，适合快速找出最高销量或最低库存。",
+        "en": "Use it in a mobile H5 sales leaderboard or store stock list, tapping the header to sort by count while rows swap vertically to surface top sellers or low stock."
+      },
+      {
+        "zh": "桌面网页版采购管理后台的供应商报价表，采购员点按单价或交期列排序，各报价行平滑换位，适合在多家供应商之间比较成本与到货速度。",
+        "en": "In a desktop web procurement console, a buyer taps the unit price or lead time heading to reorder supplier quotes while rows slide into place, making cost and delivery comparisons easier."
+      },
+      {
+        "zh": "平板端高校实验室的仪器台账，管理员点按“剩余校准天数”列排序，设备行上下换位，方便安排下周的送检顺序。",
+        "en": "On a tablet in a university lab, the equipment manager sorts the instrument list by days remaining until calibration so rows swap in order and next week's checks are easy to schedule."
+      },
+      {
+        "zh": "音乐培训小程序里的学员成绩表，钢琴老师点按“练习次数”或“考级分数”列排序，学员行上下交换，方便课后挑出进度落后的孩子。",
+        "en": "In a music school mini program, a piano teacher sorts students by practice count or exam score, watching rows swap vertically to spot who needs extra help after class."
+      }
+    ],
+    "limit": {
+      "zh": "同一表头点 2 次后顺序反转。",
+      "en": "Two presses on one heading reverse the order."
+    },
+    "param": "radius",
+    "tip": {
+      "zh": "把圆角半径从 2px 调到 14px，对比两次操作的变化。",
+      "en": "Compare the same action with corner radius set to 2px and 14px."
+    },
+    "notes": [
+      {
+        "zh": "按数值排序，用稳定的行标识计算纵向位移。",
+        "en": "Sort numerically and compute vertical offsets by stable row ID."
+      },
+      {
+        "zh": "点列表头，整行滑到新的排名。",
+        "en": "Press a column heading to slide rows into rank order."
+      }
+    ],
+    "related": [
+      {
+        "slug": "period-bars",
+        "reason": {
+          "zh": "切换周期，柱高和合计一起更新。",
+          "en": "Switch periods to resize the bars and update the total."
+        }
+      },
+      {
+        "slug": "uptime-history",
+        "reason": {
+          "zh": "切换设备查看七日在线率，点柱子核对告警。",
+          "en": "Switch devices and select a day to check uptime alerts."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100
+      }
+    },
+    {
+      "id": "relaxed",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 460
+      }
+    }
+  ],
+  "search": [
+    "库存排序",
+    "Inventory sorting",
+    "销量排行",
+    "Sales rankings",
+    "夏夏第四批",
+    "Xiaxia 4",
+    "空间采样排序表"
+  ],
+  "seo": {
+    "zh": {
+      "title": "表格排序换位 动效演示与源码 | FeelCurve",
+      "description": "点列表头，整行滑到新的排名。调节圆角半径和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Sortable Table Demo and Source Code | FeelCurve",
+      "description": "Press a column heading to slide rows into rank order. Adjust corner radius and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "按数值排序，用稳定的行标识计算纵向位移。",
+      "en": "Sort numerically and compute vertical offsets by stable row ID."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "en": "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "同一表头点 2 次后顺序反转。",
+      "en": "Two presses on one heading reverse the order."
+    }
+  }
+}

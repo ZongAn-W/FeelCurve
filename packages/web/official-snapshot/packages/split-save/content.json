@@ -1,0 +1,325 @@
+{
+  "spec": {
+    "slug": "split-save",
+    "category": "pointer",
+    "name": {
+      "zh": "分区保存按钮",
+      "en": "Split Save Button"
+    },
+    "tagline": {
+      "zh": "点主键保存，展开箭头选择另存方式",
+      "en": "Save directly or open the arrow menu for other options"
+    },
+    "description": {
+      "zh": "适用于文档保存和版本另存。主操作和菜单触发器分开，选择后收起并归还焦点。",
+      "en": "Use this for document saving and version copies. Separate the primary action from the menu trigger and restore focus after selection."
+    },
+    "tags": [
+      "button",
+      "save",
+      "menu"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "travel",
+        "label": {
+          "zh": "移动距离",
+          "en": "Travel"
+        },
+        "unit": "px",
+        "min": 6,
+        "max": 30,
+        "step": 2,
+        "default": 16
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 320
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/SplitSave.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/SplitSave.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 SplitSave，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。主操作和菜单触发器分开，选择后收起并归还焦点。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export SplitSave with typed props.",
+            "Use state for interaction and refs for controls. Separate the primary action from the menu trigger and restore focus after selection.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/SplitSave.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。主操作和菜单触发器分开，选择后收起并归还焦点。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Separate the primary action from the menu trigger and restore focus after selection.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "split-save.js",
+          "split-save.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 splitSave(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。主操作和菜单触发器分开，选择后收起并归还焦点。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export splitSave(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Separate the primary action from the menu trigger and restore focus after selection.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/SplitSave.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 SplitSave。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。主操作和菜单触发器分开，选择后收起并归还焦点。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export SplitSave. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Separate the primary action from the menu trigger and restore focus after selection.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "点主键保存，展开箭头选择另存方式",
+      "en": "Save directly or open the arrow menu for other options"
+    },
+    "checklist": {
+      "zh": [
+        "点主键保存，展开箭头选择另存方式。",
+        "按 Escape 关闭菜单，保存次数不变。",
+        "移动距离取两端值（6px – 30px）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Save directly or open the arrow menu for other options.",
+        "Escape dismisses the choices without incrementing saves.",
+        "The control works at both ends of the travel range (6px – 30px).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端在线文档或协作编辑器的保存按钮，主区域直接保存当前版本，右侧箭头展开另存副本、导出等选项，选择后菜单收起并归还焦点。",
+        "en": "Use it in a desktop online document or collaborative editor, where the main area saves the current version and the arrow opens save a copy or export, then returns focus after selection."
+      },
+      {
+        "zh": "桌面端低代码平台或设计工具的保存与发布操作，主按钮保存当前草稿，下拉菜单提供发布、生成模板等次级动作，避免误触。",
+        "en": "Use it in a desktop low-code platform or design tool, where the primary button saves the draft and the menu offers publish or create template as secondary actions to avoid mistakes."
+      },
+      {
+        "zh": "桌面端矢量插画应用的保存按钮，主区域直接保存当前文件，右侧箭头展开“另存副本、导出 SVG”等选项，选择后菜单收起并把焦点还给按钮。",
+        "en": "In a desktop vector illustration app, the main Save area saves the file while the arrow opens Save a Copy and Export SVG, then closes and returns focus after selection."
+      },
+      {
+        "zh": "平板端笔记应用的保存操作，手指点按主区域保存笔记，点按箭头展开另存为模板或导出 PDF，菜单选择后焦点回到保存按钮。",
+        "en": "In a tablet notes app, tapping the main area saves the note and the arrow opens Save as Template or Export PDF, returning focus to the button after a choice."
+      },
+      {
+        "zh": "桌面端学校教务后台的通知编辑页，主按钮保存草稿，右侧箭头提供发布通知和创建模板，管理员选完后菜单收起，减少误发布。",
+        "en": "In a desktop school admin console notice editor, the primary button saves the draft and the arrow offers Publish Notice and Create Template, closing with focus restored so admins avoid accidental publishing."
+      }
+    ],
+    "limit": {
+      "zh": "按 Escape 关闭菜单，保存次数不变。",
+      "en": "Escape dismisses the choices without incrementing saves."
+    },
+    "param": "travel",
+    "tip": {
+      "zh": "把移动距离从 6px 调到 30px，对比两次操作的变化。",
+      "en": "Compare the same action with travel set to 6px and 30px."
+    },
+    "notes": [
+      {
+        "zh": "主操作和菜单触发器分开，选择后收起并归还焦点。",
+        "en": "Separate the primary action from the menu trigger and restore focus after selection."
+      },
+      {
+        "zh": "点主键保存，展开箭头选择另存方式。",
+        "en": "Save directly or open the arrow menu for other options."
+      }
+    ],
+    "related": [
+      {
+        "slug": "expanding-search",
+        "reason": {
+          "zh": "点图标展开输入框，关闭后收回。",
+          "en": "Expand an icon into a search field and close it again."
+        }
+      },
+      {
+        "slug": "file-dropzone",
+        "reason": {
+          "zh": "拖入文件或点按添加示例，文件名浮入列表。",
+          "en": "Drop a file or tap to add a sample and reveal its name."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100
+      }
+    },
+    {
+      "id": "relaxed",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 460
+      }
+    }
+  ],
+  "search": [
+    "文档保存",
+    "Document saving",
+    "版本另存",
+    "Version copies",
+    "夏夏第四批",
+    "Xiaxia 4",
+    "双区保存按钮"
+  ],
+  "seo": {
+    "zh": {
+      "title": "分区保存按钮 动效演示与源码 | FeelCurve",
+      "description": "点主键保存，展开箭头选择另存方式。调节移动距离和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Split Save Button Demo and Source Code | FeelCurve",
+      "description": "Save directly or open the arrow menu for other options. Adjust travel and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "主操作和菜单触发器分开，选择后收起并归还焦点。",
+      "en": "Separate the primary action from the menu trigger and restore focus after selection."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "en": "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "按 Escape 关闭菜单，保存次数不变。",
+      "en": "Escape dismisses the choices without incrementing saves."
+    }
+  }
+}

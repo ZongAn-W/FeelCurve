@@ -7,6 +7,7 @@ import { searchTerms } from "../content/effects/search-terms";
 import { presetOverrides } from "../content/effects/presets";
 import { effectCopy } from "../content/seo";
 import { parseReviews, rateEffect } from "../../api/src/catalog/ratings";
+import { installedOfficialContent } from "../content/effects/official-installed.generated";
 
 async function main() {
   const source = readFileSync(
@@ -53,6 +54,28 @@ async function main() {
         published: JSON.stringify({ name, score, action, note }),
       };
     });
+  const nativeSlugs = new Set(seed.map((item) => item.slug));
+  // Newly reviewed official packages come from the committed build snapshot.
+  // Allocate after every historical record, including retired numbers, so the
+  // original 201 live entries and 11 retired archives keep their identifiers.
+  const usedNumbers = new Set([...seed, ...retired].map((item) => item.number));
+  let nextNumber = Math.max(...usedNumbers) + 1;
+  const installed = installedOfficialContent
+    .filter(({ spec }) => !nativeSlugs.has(spec.slug))
+    .map((content) => {
+      while (usedNumbers.has(nextNumber)) nextNumber += 1;
+      const number = nextNumber;
+      usedNumbers.add(number);
+      nextNumber += 1;
+      return {
+        slug: content.spec.slug,
+        builtin: true,
+        number,
+        status: "live",
+        firstLive: new Date(number),
+        published: JSON.stringify(content),
+      };
+    });
   const lines = source.split("\n");
   const history = seed.map((r) => {
     const comparison = lines.find((line) =>
@@ -68,7 +91,7 @@ async function main() {
     };
   });
   const data = {
-    items: [...seed, ...retired],
+    items: [...seed, ...installed, ...retired],
     history,
     featured: [
       "magnetic-button",

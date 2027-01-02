@@ -15,8 +15,10 @@ test("migration validates the whole batch, preserves identity, ratings and draft
     await db.$disconnect();
     rmSync(root, { recursive: true, force: true });
   });
-  const sql = readFileSync(join(__dirname, "../prisma/changes/20270101_catalog.sql"), "utf8");
-  for (const s of sql.split(";")) if (s.trim()) await db.$executeRawUnsafe(s);
+  for (const name of ["20270101_catalog.sql", "20270102_effect_origin.sql"]) {
+    const sql = readFileSync(join(__dirname, "../prisma/changes", name), "utf8");
+    for (const s of sql.split(";")) if (s.trim()) await db.$executeRawUnsafe(s);
+  }
   const service = new CatalogService(db);
   const old = await service.publicResponse();
   const dir = join(root, "artifacts"),

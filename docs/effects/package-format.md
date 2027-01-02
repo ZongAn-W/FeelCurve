@@ -1,6 +1,6 @@
 # FeelCurve 动效包 V2
 
-[后台操作与部署](../admin/catalog.md) · [动效设计与验收](../design/motion-quality.md) · [许可与外部作品](importing-an-effect.md)
+[后台操作与部署](../admin/catalog.md) · [官方快照与缓存边界](official-snapshot.md) · [动效设计与验收](../design/motion-quality.md) · [许可与外部作品](importing-an-effect.md)
 
 ## 哪些内容放在哪里
 
@@ -56,6 +56,7 @@ ZIP 根目录的 `manifest.json` 例如
   "version": "1.0.0",
   "slug": "my-orbit",
   "runtime": "dom",
+  "runtimeVersion": "react19.3.1-motion14.6.0-1",
   "entry": "src/main.ts",
   "source": "src/main.ts",
   "content": "content.json",
@@ -64,12 +65,15 @@ ZIP 根目录的 `manifest.json` 例如
 ```
 
 - `formatVersion` 管理包格式，`version` 标记作者版本。数据库修订号独立管理，文件名和版本号不决定覆盖关系。
+- `runtimeVersion` 标记发布时约定的用户运行时。新上传的 V2 包由站点写入当前版本，例如 `react19.3.1-motion14.6.0-1`；没有该字段的旧 V2 包和 V1 包继续使用 `legacy-1`。网站升级 React、Next.js 或 motion 后不会改写旧包的这个声明，站点可以并行提供多个运行时。手动打包不会要求作者填写该字段。
 - `entry` 默认导出试玩组件或挂载函数，`source` 指向访客可复制的实现，省略时展示入口。`content` 可指定包内 JSON 路径、内联完整对象，或留空在后台补录。按示例填写，保持 `spec.slug` 一致。站点参数支持数值和布尔开关，至少两个参数，指南至少引用一个数值参数。保留两套侧边预设、五种使用场景、双语各七条验收项。
 - `imports` 将代码中的模块名映射到包内模块。运行环境提供 `react`、`react-dom`、`react-dom/client`、`react/jsx-runtime`、`motion/react`。其他库可在本地预打包，见下文。
 - 工具收集清单、入口、源码、许可、内容、根目录的 `styles.css` 与 `feelcurve.d.ts` 以及 `src/`、`assets/`、`vendor/` 中支持的文件。其他文件显式写入 `files` 字符串数组。不会自动打包 `node_modules`、`.env`、开发配置与 `out`。检查命令输出的文件清单。
 - ZIP 最大 4MB，解压后最大 8MB，最多 256 个条目。路径仅使用英文、数字、连字符、下划线、点和正斜线。拒绝绝对路径、路径回退、重复文件名、隐藏文件及链接。不要使用项目路径别名。
 - 支持 TS、TSX、JS、JSX、MJS、CSS 与 JSON。图像、SVG、字体、WebM、MP4、GLB、glTF、BIN 等通过相对路径导入为数据 URL，GLSL、WGSL、FRAG、VERT、OBJ、CSV、TXT 导入为文本。引用外部纹理的模型需改为单文件或自行映射。优先选单文件 GLB。
 - V1 继续识别没有 `formatVersion` 的 `manifest.json`、`Demo.tsx`、`Component.tsx` 和 `LICENSE`。导出当前编辑包时升级为 V2。
+
+运行时版本、静态文件地址和审核边界见[官方快照、渲染边界与缓存](official-snapshot.md)。用户包发布后的编译产物只写入内容寻址的公开静态文件；原有 V1、V2 包和上传流程继续可用。
 
 ## 运行接口
 

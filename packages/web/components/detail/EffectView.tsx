@@ -14,7 +14,7 @@ import { WorkbenchDirectory } from "@/components/site/WorkbenchDirectory";
 import { prepareLibraryReturn } from "@/components/site/catalogNavigation";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { useEffects,withDemo } from "@/components/site/useEffects";
-import {moduleFromContent,type Content} from "@/lib/catalog-runtime";
+import {moduleFromContent,type Content,type SnapshotItem} from "@/lib/catalog-runtime";
 import {
   defaultParams,
   STACKS,
@@ -58,9 +58,12 @@ type EffectViewProps = {
   guide: PageGuide | null;
 };
 
-export function EffectView({ slug,content, ...source }: EffectViewProps) {
+export function EffectView({ slug, content, runtime, ...source }: EffectViewProps & { runtime?: SnapshotItem }) {
   const listing=useEffects();
-  const module = useMemo(()=>content?withDemo(moduleFromContent(content)):listing.find(m=>m.spec.slug===slug),[content,listing,slug]);
+  const module = useMemo(
+    () => (content ? withDemo(moduleFromContent(content, runtime)) : listing.find((m) => m.spec.slug === slug)),
+    [content, listing, runtime, slug],
+  );
   if (!module) return null;
   return <EffectWorkbench key={slug} module={module} {...source} />;
 }

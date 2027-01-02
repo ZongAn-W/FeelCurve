@@ -1,0 +1,327 @@
+{
+  "spec": {
+    "slug": "waveform-seek",
+    "category": "pointer",
+    "name": {
+      "zh": "波形定位播放",
+      "en": "Waveform Seek"
+    },
+    "tagline": {
+      "zh": "点播放让波形逐段亮起，拖动可跳转",
+      "en": "Play to light the waveform in sequence or drag to seek"
+    },
+    "description": {
+      "zh": "适用于音频预览和播客定位。用可见播放时间驱动模拟进度，拖动修改播放起点。",
+      "en": "Use this for audio previews and podcast seeking. Drive simulated progress from visible playback time and seek by changing the offset."
+    },
+    "tags": [
+      "button",
+      "audio",
+      "waveform"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "height",
+        "label": {
+          "zh": "柱高上限",
+          "en": "Maximum height"
+        },
+        "unit": "px",
+        "min": 42,
+        "max": 80,
+        "step": 2,
+        "default": 60
+      },
+      {
+        "kind": "number",
+        "key": "period",
+        "label": {
+          "zh": "循环时长",
+          "en": "Cycle duration"
+        },
+        "unit": "ms",
+        "min": 1200,
+        "max": 9600,
+        "step": 200,
+        "default": 4200
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/WaveformSeek.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/WaveformSeek.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 WaveformSeek，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。用 56 根波形柱和游标显示进度。可见时每 period 毫秒循环一轮。拖动时暂停计时并放大游标附近的波形，松手从新位置继续，取消则恢复。减少动态效果时点按前进 10%。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export WaveformSeek with typed props.",
+            "Use state for interaction and refs for controls. Draw 56 bars and a playhead. Loop every period milliseconds while visible. Freeze the clock and magnify nearby bars while seeking. Resume from the selected position or restore it on cancellation. With reduced motion, advance 10% per press.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/WaveformSeek.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。用 56 根波形柱和游标显示进度。可见时每 period 毫秒循环一轮。拖动时暂停计时并放大游标附近的波形，松手从新位置继续，取消则恢复。减少动态效果时点按前进 10%。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Draw 56 bars and a playhead. Loop every period milliseconds while visible. Freeze the clock and magnify nearby bars while seeking. Resume from the selected position or restore it on cancellation. With reduced motion, advance 10% per press.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "waveform-seek.js",
+          "waveform-seek.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 waveformSeek(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。用 56 根波形柱和游标显示进度。可见时每 period 毫秒循环一轮。拖动时暂停计时并放大游标附近的波形，松手从新位置继续，取消则恢复。减少动态效果时点按前进 10%。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export waveformSeek(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Draw 56 bars and a playhead. Loop every period milliseconds while visible. Freeze the clock and magnify nearby bars while seeking. Resume from the selected position or restore it on cancellation. With reduced motion, advance 10% per press.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/WaveformSeek.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 WaveformSeek。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。用 56 根波形柱和游标显示进度。可见时每 period 毫秒循环一轮。拖动时暂停计时并放大游标附近的波形，松手从新位置继续，取消则恢复。减少动态效果时点按前进 10%。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export WaveformSeek. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Draw 56 bars and a playhead. Loop every period milliseconds while visible. Freeze the clock and magnify nearby bars while seeking. Resume from the selected position or restore it on cancellation. With reduced motion, advance 10% per press.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "点播放让波形逐段亮起，拖动可跳转",
+      "en": "Play to light the waveform in sequence or drag to seek"
+    },
+    "checklist": {
+      "zh": [
+        "点播放让波形逐段亮起，拖动可跳转。",
+        "暂停后拖到 50%，进度保持在中点。",
+        "柱高上限取两端值（42px – 80px）时，控件都能完成操作。",
+        "每个周期用时 period 毫秒，暂停期间不累计时间。",
+        "用带可访问名称的按钮切换播放，离开视口暂停计时，卸载时取消动画帧。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Play to light the waveform in sequence or drag to seek.",
+        "Seeking to 50% while paused holds the midpoint.",
+        "The control works at both ends of the maximum height range (42px – 80px).",
+        "Each cycle lasts period milliseconds. Exclude time spent paused.",
+        "Use a named playback button, pause the clock offscreen, and cancel the frame on unmount.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端播客网站或在线音频编辑器的播放进度区，显示声音波形并随播放时间推进，拖动波形可跳转到新的时间点。",
+        "en": "Use it on a desktop podcast site or online audio editor, where a waveform shows playback progress and dragging lets listeners jump to another point in the episode."
+      },
+      {
+        "zh": "移动端 H5 音乐试听或语音备忘录预览页，手指拖动波形定位播放起点，窄屏里也能看清段落起伏，适合样例试听和采访整理。",
+        "en": "In a mobile H5 music preview or voice memo page, drag the waveform to seek while the peaks remain readable on a narrow screen, useful for sample clips and interview review."
+      },
+      {
+        "zh": "桌面端访谈转写应用的录音回放条，转写员拖动波形定位被访者说话的段落，播放时波形按时间依次点亮，便于校对文字。",
+        "en": "In a desktop transcription app, editors drag the waveform to seek to a speaker's sentence while playback lights the waveform in sequence for proofreading."
+      },
+      {
+        "zh": "平板端 H5 英语听力练习页的音频进度条，学生拖动波形跳到对话关键句反复听，窄屏上也能看清段落起伏。",
+        "en": "On a tablet H5 English listening exercise, students drag the waveform to replay a key line in a conversation while peaks stay readable on the narrow screen."
+      },
+      {
+        "zh": "古琴教学小程序的示范音频页，学员拖动波形定位指法示范段落，点击播放后波形随时间推进点亮。",
+        "en": "In a guqin lesson mini program, students drag the waveform to find a fingering demonstration and press play to watch progress light up over time."
+      }
+    ],
+    "limit": {
+      "zh": "暂停后拖到 50%，进度保持在中点。",
+      "en": "Seeking to 50% while paused holds the midpoint."
+    },
+    "param": "height",
+    "tip": {
+      "zh": "把柱高上限从 42px 调到 80px，对比两次操作的变化。",
+      "en": "Compare the same action with maximum height set to 42px and 80px."
+    },
+    "notes": [
+      {
+        "zh": "用 56 根波形柱和游标显示进度。可见时每 period 毫秒循环一轮。拖动时暂停计时并放大游标附近的波形，松手从新位置继续，取消则恢复。减少动态效果时点按前进 10%。",
+        "en": "Draw 56 bars and a playhead. Loop every period milliseconds while visible. Freeze the clock and magnify nearby bars while seeking. Resume from the selected position or restore it on cancellation. With reduced motion, advance 10% per press."
+      },
+      {
+        "zh": "点播放让波形逐段亮起，拖动可跳转。",
+        "en": "Play to light the waveform in sequence or drag to seek."
+      }
+    ],
+    "related": [
+      {
+        "slug": "mute-memory",
+        "reason": {
+          "zh": "静音时保留音量位置，点恢复让声波重新展开。",
+          "en": "Mute to keep a volume marker and restore to expand the waveform."
+        }
+      },
+      {
+        "slug": "decibel-meter",
+        "reason": {
+          "zh": "拖动增益，指针摆入红区后亮起峰值灯。",
+          "en": "Slide the gain to swing the needle and light the peak warning."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "quick",
+      "label": {
+        "zh": "快速",
+        "en": "Quick"
+      },
+      "params": {
+        "period": 2400
+      }
+    },
+    {
+      "id": "slow",
+      "label": {
+        "zh": "缓慢",
+        "en": "Slow"
+      },
+      "params": {
+        "period": 8000
+      }
+    }
+  ],
+  "search": [
+    "操控与反馈",
+    "Tactile controls",
+    "音频预览",
+    "Audio previews",
+    "播客定位",
+    "Podcast seeking",
+    "夏夏第四批",
+    "Xiaxia 4",
+    "波形播放器示意"
+  ],
+  "seo": {
+    "zh": {
+      "title": "波形定位播放 动效演示与源码 | FeelCurve",
+      "description": "点播放让波形逐段亮起，拖动可跳转。调节柱高上限和循环时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Waveform Seek Demo and Source Code | FeelCurve",
+      "description": "Play to light the waveform in sequence or drag to seek. Adjust maximum height and cycle duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "用 56 根波形柱和游标显示进度。可见时每 period 毫秒循环一轮。拖动时暂停计时并放大游标附近的波形，松手从新位置继续，取消则恢复。减少动态效果时点按前进 10%。",
+      "en": "Draw 56 bars and a playhead. Loop every period milliseconds while visible. Freeze the clock and magnify nearby bars while seeking. Resume from the selected position or restore it on cancellation. With reduced motion, advance 10% per press."
+    },
+    "behavior": [
+      {
+        "zh": "每个周期用时 period 毫秒，暂停期间不累计时间。",
+        "en": "Each cycle lasts period milliseconds. Exclude time spent paused."
+      },
+      {
+        "zh": "用带可访问名称的按钮切换播放，离开视口暂停计时，卸载时取消动画帧。",
+        "en": "Use a named playback button, pause the clock offscreen, and cancel the frame on unmount."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "暂停后拖到 50%，进度保持在中点。",
+      "en": "Seeking to 50% while paused holds the midpoint."
+    }
+  }
+}

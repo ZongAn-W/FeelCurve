@@ -1,0 +1,345 @@
+{
+  "spec": {
+    "slug": "particle-text",
+    "status": "live",
+    "category": "text",
+    "name": {
+      "zh": "文字粒子聚散",
+      "en": "Particle Text"
+    },
+    "tagline": {
+      "zh": "粒子聚成文字，点按后向外散开，再在 gatherMs 内重新归位",
+      "en": "Particles form a word, scatter outward on tap, and regroup within gatherMs"
+    },
+    "stageHint": {
+      "zh": "点按粒子文字",
+      "en": "Tap the particle word"
+    },
+    "description": {
+      "zh": "用于标题强调。程序从隐藏文字采样目标点，粒子先扩散再收拢成字形，点按时再次散开，屏幕阅读器只读一次原文。",
+      "en": "For headline emphasis. Particles sample target points from hidden text, gather into the letterforms, and burst apart on tap. Screen readers hear the source word once."
+    },
+    "tags": [
+      "text",
+      "particles",
+      "canvas",
+      "gather"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "count",
+        "label": {
+          "zh": "粒子数量",
+          "en": "Particle count"
+        },
+        "unit": "",
+        "min": 60,
+        "max": 160,
+        "step": 10,
+        "default": 100
+      },
+      {
+        "kind": "number",
+        "key": "gatherMs",
+        "label": {
+          "zh": "聚合时长",
+          "en": "Gather duration"
+        },
+        "unit": "ms",
+        "min": 600,
+        "max": 1800,
+        "step": 100,
+        "default": 1000
+      },
+      {
+        "kind": "number",
+        "key": "scatter",
+        "label": {
+          "zh": "散开距离",
+          "en": "Scatter distance"
+        },
+        "unit": "px",
+        "min": 40,
+        "max": 120,
+        "step": 10,
+        "default": 80
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/ParticleText.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 ParticleText，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。舞台旁保留可读的原文，画布不进入 Tab 顺序，键盘不会丢失标题内容。聚合过程中再次点按会从当前坐标重新散开，不复制粒子或叠加目标点。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export ParticleText with typed props.",
+            "Use state for interaction and refs for controls. Keep the source word readable outside the canvas and out of the tab order so keyboard users keep the title text. Tapping during a gather scatters from current positions without duplicating particles or targets.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/ParticleText.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。舞台旁保留可读的原文，画布不进入 Tab 顺序，键盘不会丢失标题内容。聚合过程中再次点按会从当前坐标重新散开，不复制粒子或叠加目标点。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Keep the source word readable outside the canvas and out of the tab order so keyboard users keep the title text. Tapping during a gather scatters from current positions without duplicating particles or targets.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "particle-text.js",
+          "particle-text.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 particleText(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。舞台旁保留可读的原文，画布不进入 Tab 顺序，键盘不会丢失标题内容。聚合过程中再次点按会从当前坐标重新散开，不复制粒子或叠加目标点。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export particleText(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Keep the source word readable outside the canvas and out of the tab order so keyboard users keep the title text. Tapping during a gather scatters from current positions without duplicating particles or targets.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/ParticleText.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 ParticleText。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。舞台旁保留可读的原文，画布不进入 Tab 顺序，键盘不会丢失标题内容。聚合过程中再次点按会从当前坐标重新散开，不复制粒子或叠加目标点。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export ParticleText. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Keep the source word readable outside the canvas and out of the tab order so keyboard users keep the title text. Tapping during a gather scatters from current positions without duplicating particles or targets.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/ParticleText.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "点按粒子文字，粒子向外散开并减速，随后在 gatherMs 内重新聚成原文字。",
+        "聚合过程中再次点按会从当前坐标重新散开，不复制粒子或叠加目标点。",
+        "舞台旁保留可读的原文，画布不进入 Tab 顺序，键盘不会丢失标题内容。",
+        "把 count 设为 160、gatherMs 设为 1800 且 scatter 设为 120px，粒子在画布边界内聚合，完成后字形完整可辨。",
+        "点按粒子文字后快速重复操作，以最后一次输入为准，画面不叠加残影，焦点保持可见。",
+        "开启 prefers-reduced-motion 后跳过多余动画，粒子向外散开并减速，随后在 gatherMs 内重新聚成原文字。",
+        "切换浅色与深色主题并缩到窄屏，主体完整可见，文字按当前语言显示。"
+      ],
+      "en": [
+        "Tap the particle word: particles burst outward, slow down, and regroup into the original word within gatherMs.",
+        "Tapping during a gather scatters from current positions without duplicating particles or targets.",
+        "Keep the source word readable outside the canvas and out of the tab order so keyboard users keep the title text.",
+        "At 160 particles, 1800ms gather, and 120px scatter, particles stay inside the canvas and finish as a legible word.",
+        "Repeat the action quickly after tap the particle word. The latest input wins, no artifacts stack up, and focus stays visible.",
+        "With prefers-reduced-motion, skip extra animation and particles burst outward, slow down, and regroup into the original word within gatherMs.",
+        "The subject stays visible in light and dark themes on a narrow screen, with text in the active language."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端品牌活动官网或新品发布页的开场主标题，粒子先扩散再聚成产品名，屏幕阅读器只读完整原文，适合沉浸式首屏。",
+        "en": "On a desktop campaign or product launch hero, scatter particles before gathering them into the product name while screen readers receive the source word once."
+      },
+      {
+        "zh": "移动端 H5 互动展馆或音乐节页面的章节标题，点按后粒子散开再重新聚合，为每个章节提供一次清晰的入场强调。",
+        "en": "Use it for chapter titles in a mobile H5 interactive exhibition or music festival, where a tap scatters and regathers particles to mark each section."
+      },
+      {
+        "zh": "科技展厅的触摸屏入口，访客点按后粒子散开，再聚成展会的短主题词，引导观众进入主展区。",
+        "en": "On a science exhibition kiosk, let visitors tap to scatter the particles and regather them into a short expo theme word as a gateway to the main hall."
+      },
+      {
+        "zh": "桌面端游戏启动器的开幕画面，载入完成后粒子先扩散再聚成资料片名称，玩家点按可再散开重聚。",
+        "en": "In a desktop game launcher, scatter particles before they gather into the expansion title at startup and let players tap to scatter and regather it."
+      },
+      {
+        "zh": "嵌入在品牌营销落地页里的周年庆互动区，访客点按让粒子散开又聚成短纪念词，屏幕阅读器只读一次原文。",
+        "en": "On an anniversary section embedded in a brand campaign page, scatter and regather particles into a short slogan on tap while screen readers receive the source line once."
+      }
+    ],
+    "limit": {
+      "zh": "示例使用固定拉丁词，中文或更长文案需要调整字号与粒子数。",
+      "en": "The demo uses a fixed Latin word. Chinese or longer copy needs a different font size and particle count."
+    },
+    "param": "count",
+    "tip": {
+      "zh": "拖动粒子数量滑块，从最小值调到最大值，检查粒子向外散开并减速，随后在 gatherMs 内重新聚成原文字。",
+      "en": "Move the Particle count slider from minimum to maximum and check that particles burst outward, slow down, and regroup into the original word within gatherMs."
+    },
+    "notes": [
+      {
+        "zh": "画布约 320×180px，示例词居中，粒子半径 1.5px，目标点来自文字像素采样，散开距离限制为 scatter 像素。",
+        "en": "Use a 320×180px canvas with a centered sample word, 1.5px particles, targets sampled from text pixels, and burst offsets capped at scatter pixels."
+      },
+      {
+        "zh": "开场标题需要粒子聚成品牌词",
+        "en": "an opening title should assemble particles into a brand word"
+      },
+      {
+        "zh": "示例使用固定拉丁词，中文或更长文案需要调整字号与粒子数。",
+        "en": "The demo uses a fixed Latin word. Chinese or longer copy needs a different font size and particle count."
+      }
+    ],
+    "related": [
+      {
+        "slug": "variable-font-hover",
+        "reason": {
+          "zh": "可变字体跟随提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Variable Font Hover offers another pacing and hands-on feedback pattern to compare next."
+        }
+      },
+      {
+        "slug": "elastic-tabs",
+        "reason": {
+          "zh": "弹性标签指示条提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Elastic Tabs offers another pacing and hands-on feedback pattern to compare next."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "tight",
+      "label": {
+        "zh": "紧凑",
+        "en": "Tight"
+      },
+      "params": {
+        "count": 60
+      }
+    },
+    {
+      "id": "loose",
+      "label": {
+        "zh": "舒展",
+        "en": "Loose"
+      },
+      "params": {
+        "count": 160
+      }
+    }
+  ],
+  "search": [
+    "文字粒子聚散",
+    "粒子聚散",
+    "粒子文字",
+    "文字聚合",
+    "Particle Text",
+    "text",
+    "particles",
+    "particle assemble",
+    "particle text"
+  ],
+  "seo": {
+    "zh": {
+      "title": "文字粒子聚散 动效演示与源码 | FeelCurve",
+      "description": "粒子聚成文字，点按后向外散开，再在 gatherMs 内重新归位。调节粒子数量和聚合时长，查看可交互演示、组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Particle Text Demo and Source Code | FeelCurve",
+      "description": "Particles form a word, scatter outward on tap, and regroup within gatherMs. Adjust particle count and gather duration, then inspect the live demo, source code, and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "画布约 320×180px，示例词居中，粒子半径 2.2px，目标点来自文字像素采样，散开距离限制为 scatter 像素。",
+      "en": "Use a 320×180px canvas with a centered sample word, 2.2px particles, targets sampled from text pixels, and burst offsets capped at scatter pixels."
+    },
+    "behavior": [
+      {
+        "zh": "聚合过程中再次点按会从当前坐标重新散开，不复制粒子或叠加目标点。",
+        "en": "Tapping during a gather scatters from current positions without duplicating particles or targets."
+      },
+      {
+        "zh": "舞台旁保留可读的原文，画布不进入 Tab 顺序，键盘不会丢失标题内容。",
+        "en": "Keep the source word readable outside the canvas and out of the tab order so keyboard users keep the title text."
+      },
+      {
+        "zh": "根据上面的参数设置缓动时长与位移幅度。开启减少动态效果时跳过动画，直接显示结果。",
+        "en": "Use the parameters above for timing and travel. Skip motion for reduced motion and show the result immediately."
+      }
+    ],
+    "avoid": {
+      "zh": "示例不在每次重绘时重新采样文字，也不让画布重复朗读内容。示例使用固定拉丁词，中文或更长文案需要调整字号与粒子数。",
+      "en": "Do not resample the word on each frame or let the canvas duplicate the accessible text. The demo uses a fixed Latin word. Chinese or longer copy needs a different font size and particle count."
+    }
+  }
+}

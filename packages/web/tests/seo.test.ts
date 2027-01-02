@@ -3,6 +3,7 @@ import test from "node:test";
 import robots from "../app/robots";
 import sitemap from "../app/sitemap";
 import { liveModules } from "../content/effects/registry";
+import { officialModules } from "../lib/catalog-runtime";
 import { effectCopy } from "../content/seo";
 import { shareImage, SITE_URL } from "../lib/site-info";
 import {
@@ -12,6 +13,8 @@ import {
 
 const effects = liveModules.map(({ spec }) => effectPage(spec));
 const pages = [homePage, libraryPage, mcpPage, ...effects];
+const officialEffects = officialModules.map(({ spec }) => effectPage(spec));
+const officialPages = [homePage, libraryPage, mcpPage, ...officialEffects];
 
 test("each live effect has its own search copy in both languages", () => {
   assert.deepEqual(Object.keys(effectCopy).sort(), liveModules.map(({ spec }) => spec.slug).sort());
@@ -37,11 +40,11 @@ test("robots and sitemap lead to the same clean URLs as search and social metada
     SITE_URL + "/",
     SITE_URL + "/effects",
     SITE_URL + "/mcp/setup",
-    ...liveModules.map(({ spec }) => SITE_URL + "/effects/" + spec.slug),
+    ...officialModules.map(({ spec }) => SITE_URL + "/effects/" + spec.slug),
   ];
   assert.deepEqual((await sitemap()).map(({ url }) => url), expected);
-  assert.equal(new Set(expected).size, pages.length);
-  for (const [i, page] of pages.entries()) {
+  assert.equal(new Set(expected).size, officialPages.length);
+  for (const [i, page] of officialPages.entries()) {
     const meta = pageMetadata(page);
     assert.equal(meta.alternates?.canonical, expected[i]);
     assert.equal(meta.openGraph?.url, expected[i]);

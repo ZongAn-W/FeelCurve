@@ -1,0 +1,345 @@
+{
+  "spec": {
+    "slug": "aurora-background",
+    "status": "live",
+    "category": "layout",
+    "name": {
+      "zh": "极光背景",
+      "en": "Aurora Background"
+    },
+    "tagline": {
+      "zh": "几层半透明光带缓慢起伏，横向拖动可改变光带倾斜方向",
+      "en": "Layered translucent light bands ripple slowly. Drag sideways to tilt their direction"
+    },
+    "stageHint": {
+      "zh": "在画面上按住并左右拖动",
+      "en": "Drag horizontally across the panel"
+    },
+    "description": {
+      "zh": "用于深色头图或登录侧栏。光带沿平滑曲线上下起伏，拖动只改变倾斜角，离开指针后保持当前方向并继续流动。",
+      "en": "For dark hero sections and sign-in sidebars. Each band follows a smooth undulating curve. A horizontal drag tilts the whole field, which keeps its angle while flowing."
+    },
+    "tags": [
+      "background",
+      "aurora",
+      "gradient",
+      "canvas"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "speed",
+        "label": {
+          "zh": "流动周期",
+          "en": "Flow period"
+        },
+        "unit": "s",
+        "min": 6,
+        "max": 30,
+        "step": 2,
+        "default": 14
+      },
+      {
+        "kind": "number",
+        "key": "bands",
+        "label": {
+          "zh": "光带层数",
+          "en": "Band count"
+        },
+        "unit": "",
+        "min": 2,
+        "max": 5,
+        "step": 1,
+        "default": 3
+      },
+      {
+        "kind": "number",
+        "key": "height",
+        "label": {
+          "zh": "光带高度",
+          "en": "Band height"
+        },
+        "unit": "%",
+        "min": 30,
+        "max": 80,
+        "step": 5,
+        "default": 55
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/AuroraBackground.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 AuroraBackground，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。聚焦舞台后用左右方向键调整倾角，并在文字中显示当前角度。拖动中按 Escape 或触发 pointercancel 时，倾角回到拖动前的值。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export AuroraBackground with typed props.",
+            "Use state for interaction and refs for controls. Focus the stage and tilt it with the left and right arrow keys while showing the current angle. Escape or pointercancel during a drag restores the previous tilt.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/AuroraBackground.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。聚焦舞台后用左右方向键调整倾角，并在文字中显示当前角度。拖动中按 Escape 或触发 pointercancel 时，倾角回到拖动前的值。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Focus the stage and tilt it with the left and right arrow keys while showing the current angle. Escape or pointercancel during a drag restores the previous tilt.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "aurora-background.js",
+          "aurora-background.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 auroraBackground(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。聚焦舞台后用左右方向键调整倾角，并在文字中显示当前角度。拖动中按 Escape 或触发 pointercancel 时，倾角回到拖动前的值。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export auroraBackground(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Focus the stage and tilt it with the left and right arrow keys while showing the current angle. Escape or pointercancel during a drag restores the previous tilt.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/AuroraBackground.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 AuroraBackground。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。聚焦舞台后用左右方向键调整倾角，并在文字中显示当前角度。拖动中按 Escape 或触发 pointercancel 时，倾角回到拖动前的值。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export AuroraBackground. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Focus the stage and tilt it with the left and right arrow keys while showing the current angle. Escape or pointercancel during a drag restores the previous tilt.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/AuroraBackground.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "在画面上按住并左右拖动，所有光带一起倾斜，松手后保持新角度继续起伏。",
+        "拖动中按 Escape 或触发 pointercancel 时，倾角回到拖动前的值。",
+        "聚焦舞台后用左右方向键调整倾角，并在文字中显示当前角度。",
+        "把 bands 设为 5、height 设为 80% 并拖到最大倾角，光带覆盖舞台且圆角外没有残留。",
+        "在画面上按住并左右拖动后快速重复操作，以最后一次输入为准，画面不叠加残影，焦点保持可见。",
+        "开启 prefers-reduced-motion 后跳过多余动画，所有光带一起倾斜，松手后保持新角度继续起伏。",
+        "切换浅色与深色主题并缩到窄屏，主体完整可见，文字按当前语言显示。"
+      ],
+      "en": [
+        "Drag horizontally across the panel: every band tilts together and keeps flowing at the new angle after release.",
+        "Escape or pointercancel during a drag restores the previous tilt.",
+        "Focus the stage and tilt it with the left and right arrow keys while showing the current angle.",
+        "At five bands and 80% height with maximum tilt, the bands still cover the panel with nothing outside the rounded corners.",
+        "Repeat the action quickly after drag horizontally across the panel. The latest input wins, no artifacts stack up, and focus stays visible.",
+        "With prefers-reduced-motion, skip extra animation and every band tilts together and keeps flowing at the new angle after release.",
+        "The subject stays visible in light and dark themes on a narrow screen, with text in the active language."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端 AI 产品官网的深色首屏，极光光带在标题后缓慢起伏，横向拖动只调整整体倾角，指针离开后保持当前方向继续流动，适合科技品牌主视觉。",
+        "en": "Behind the dark hero of a desktop AI product site, let aurora bands undulate gently, tilt with horizontal dragging, and keep flowing from the last angle after the pointer leaves."
+      },
+      {
+        "zh": "移动端 H5 音乐节头图或登录侧栏的深色背景，光带按不同相位交错流动，手指拖动改变倾斜方向，适合营造夜晚氛围又不遮住主要按钮。",
+        "en": "Use it as a dark backdrop for a mobile H5 festival header or sign-in panel, with staggered light bands that tilt on horizontal drag without covering the main controls."
+      },
+      {
+        "zh": "桌面端游戏启动器的深色更新页顶部横幅，玩家横向拖动鼠标让光带整体倾斜，松手后保持当前角度继续起伏，适合在下载等待时给页面一点可玩的反馈。",
+        "en": "In a desktop game launcher's dark update header, a player drags horizontally to tilt the light bands together, and they keep flowing at the new angle after release while a download runs."
+      },
+      {
+        "zh": "平板端 H5 高端音响品牌产品页的深色首屏，访客用手指横向拖动改变极光带倾角，光带按不同相位交错流动，主标题和预约试听按钮保持清晰可见。",
+        "en": "On a tablet H5 premium audio brand page, a visitor drags sideways to tilt layered aurora bands that flow with staggered phases behind the headline and demo-booking button, keeping the controls easy to read."
+      },
+      {
+        "zh": "触屏一体机科技馆宇宙展区的暗色入口屏，观众横向拖动背景让多条光带一起倾斜，松手后保持该角度继续流动，前景的展区导览文字不受影响。",
+        "en": "On a dark entrance touchscreen kiosk for a science museum space exhibit, visitors drag sideways to tilt several aurora bands together, and the bands keep flowing at the chosen angle behind the gallery guide text."
+      }
+    ],
+    "limit": {
+      "zh": "示例不含前景标题，仅演示光带层。",
+      "en": "The demo shows the light layer only and includes no headline."
+    },
+    "param": "speed",
+    "tip": {
+      "zh": "拖动流动周期滑块，从最小值调到最大值，检查所有光带一起倾斜，松手后保持新角度继续起伏。",
+      "en": "Move the Flow period slider from minimum to maximum and check that every band tilts together and keeps flowing at the new angle after release."
+    },
+    "notes": [
+      {
+        "zh": "画布宽 100%、高约 200px，bands 条光带按高度百分比交错排布，每条使用不同相位，拖动角度限制在上下各 18°。",
+        "en": "The canvas spans the stage at about 200px tall. Stack bands using the height percentage with staggered phases, and clamp drag tilt to plus or minus 18 degrees."
+      },
+      {
+        "zh": "深色头图需要柔和的光带运动",
+        "en": "a dark hero needs soft moving bands of light"
+      },
+      {
+        "zh": "示例不含前景标题，仅演示光带层。",
+        "en": "The demo shows the light layer only and includes no headline."
+      }
+    ],
+    "related": [
+      {
+        "slug": "particle-network",
+        "reason": {
+          "zh": "粒子连线背景提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Particle Network offers another pacing and hands-on feedback pattern to compare next."
+        }
+      },
+      {
+        "slug": "spotlight-grid",
+        "reason": {
+          "zh": "鼠标聚光网格提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Spotlight Grid offers another pacing and hands-on feedback pattern to compare next."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "tight",
+      "label": {
+        "zh": "紧凑",
+        "en": "Tight"
+      },
+      "params": {
+        "speed": 6
+      }
+    },
+    {
+      "id": "loose",
+      "label": {
+        "zh": "舒展",
+        "en": "Loose"
+      },
+      "params": {
+        "speed": 30
+      }
+    }
+  ],
+  "search": [
+    "极光背景",
+    "极光流动",
+    "极光渐变",
+    "背景流动",
+    "Aurora Background",
+    "background",
+    "aurora",
+    "aurora flow",
+    "aurora background"
+  ],
+  "seo": {
+    "zh": {
+      "title": "极光背景 动效演示与源码 | FeelCurve",
+      "description": "几层半透明光带缓慢起伏，横向拖动可改变光带倾斜方向。调节流动周期和光带层数，查看可交互演示、组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Aurora Background Demo and Source Code | FeelCurve",
+      "description": "Layered translucent light bands ripple slowly. Drag sideways to tilt their direction. Adjust flow period and band count, then inspect the live demo, source code, and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "画布宽 100%、高约 200px，bands 条光带按高度百分比交错排布，每条使用不同相位，拖动角度限制在上下各 18°。",
+      "en": "The canvas spans the stage at about 200px tall. Stack bands using the height percentage with staggered phases, and clamp drag tilt to plus or minus 18 degrees."
+    },
+    "behavior": [
+      {
+        "zh": "拖动中按 Escape 或触发 pointercancel 时，倾角回到拖动前的值。",
+        "en": "Escape or pointercancel during a drag restores the previous tilt."
+      },
+      {
+        "zh": "聚焦舞台后用左右方向键调整倾角，并在文字中显示当前角度。",
+        "en": "Focus the stage and tilt it with the left and right arrow keys while showing the current angle."
+      },
+      {
+        "zh": "根据上面的参数设置缓动时长与位移幅度。开启减少动态效果时跳过动画，直接显示结果。",
+        "en": "Use the parameters above for timing and travel. Skip motion for reduced motion and show the result immediately."
+      }
+    ],
+    "avoid": {
+      "zh": "示例不重建画布纹理，只更新光带的相位与倾角。示例不含前景标题，仅演示光带层。",
+      "en": "The demo updates band phase and tilt without rebuilding canvas textures. The demo shows the light layer only and includes no headline."
+    }
+  }
+}

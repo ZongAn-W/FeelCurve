@@ -1,0 +1,326 @@
+{
+  "spec": {
+    "slug": "image-magnifier",
+    "status": "live",
+    "category": "layout",
+    "name": {
+      "zh": "图片放大镜",
+      "en": "Image Magnifier"
+    },
+    "tagline": {
+      "zh": "拖动圆形镜片，放大局部并读取中心色号",
+      "en": "Drag a lens to magnify a detail and sample its center"
+    },
+    "description": {
+      "zh": "从渐变背景中提取按钮配色。拖动圆形镜片，放大局部并读取中心色号。",
+      "en": "Sample button colors from a gradient. Drag a lens to magnify a detail and sample its center."
+    },
+    "stageHint": {
+      "zh": "拖动镜片或按方向键取色",
+      "en": "Drag the lens or move it with arrow keys"
+    },
+    "tags": [
+      "eyedropper",
+      "loupe",
+      "壁纸取色"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "zoom",
+        "label": {
+          "zh": "放大倍率",
+          "en": "Magnification"
+        },
+        "unit": "×",
+        "min": 2,
+        "max": 6,
+        "step": 1,
+        "default": 3
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "过渡时长",
+          "en": "Transition duration"
+        },
+        "unit": "ms",
+        "min": 0,
+        "max": 600,
+        "step": 20,
+        "default": 240
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/ImageMagnifier.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 ImageMagnifier，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。中心点取整到百分比，松手提交，Escape 或指针取消时还原取色位置。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export ImageMagnifier with typed props.",
+            "Use state for interaction and refs for controls. Round coordinates to whole percentages. Commit on release and restore the sample on Escape or pointer cancellation.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/ImageMagnifier.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。中心点取整到百分比，松手提交，Escape 或指针取消时还原取色位置。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Round coordinates to whole percentages. Commit on release and restore the sample on Escape or pointer cancellation.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "image-magnifier.js",
+          "image-magnifier.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 imageMagnifier(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。中心点取整到百分比，松手提交，Escape 或指针取消时还原取色位置。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export imageMagnifier(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Round coordinates to whole percentages. Commit on release and restore the sample on Escape or pointer cancellation.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/ImageMagnifier.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 ImageMagnifier。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。中心点取整到百分比，松手提交，Escape 或指针取消时还原取色位置。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export ImageMagnifier. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Round coordinates to whole percentages. Commit on release and restore the sample on Escape or pointer cancellation.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/ImageMagnifier.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "从中心向右移 10%，镜内外中心对齐，取色读数随位置变化。",
+        "方向键每次移动 5%，坐标限制在 0–100%。",
+        "中心点取整到百分比，松手提交，Escape 或指针取消时还原取色位置。",
+        "镜片移到左上角读出 #FFB440，移到底边读出 #000000。",
+        "快速重复操作后以最后一次输入为准，焦点仍可见。",
+        "开启 prefers-reduced-motion 后跳过过渡，结果立即可见。",
+        "在窄屏切换深浅主题，控件不被裁切，操作不会打开详情。"
+      ],
+      "en": [
+        "Move 10% right of center. The lens stays aligned with the sample and the color changes.",
+        "Arrow keys move 5% per press and stop at 0% and 100%.",
+        "Round coordinates to whole percentages. Commit on release and restore the sample on Escape or pointer cancellation.",
+        "Read #FFB440 at the top left and #000000 at the bottom edge.",
+        "Repeat the action quickly. The latest input wins and focus stays visible.",
+        "With prefers-reduced-motion the result appears without a transition.",
+        "Switch themes on a narrow screen. Controls stay visible and interacting with the card never opens the detail page."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端设计系统或营销网站的配色取色区，拖动圆形放大镜查看渐变背景的局部像素并读取镜片中心色号，适合确认按钮与标签使用的颜色。",
+        "en": "In a desktop design system or marketing site color picker, drag a round magnifier over a gradient to inspect pixels and read the center hex value for buttons and labels."
+      },
+      {
+        "zh": "桌面端或平板海报设计工具的局部取色场景，放大镜保留完整海报在背景中，只放大镜片覆盖的区域，方便在不离开整体构图的情况下核对印刷色调。",
+        "en": "Use it in a desktop or tablet poster design tool, keeping the whole poster visible while the lens enlarges only its own area so print colors can be checked without losing the composition."
+      },
+      {
+        "zh": "桌面网页端纺织品印花校对工具，质检员拖动圆形放大镜查看布料样张的局部像素和中心色号，不用离开整块画面就能核对批次色差。",
+        "en": "On a desktop web textile print proofing tool, a quality inspector drags the round magnifier across a fabric sample to read local pixels and the center hex value while keeping the whole pattern in view."
+      },
+      {
+        "zh": "平板端 H5 刺绣图纸应用里，手指按住放大镜滑过图案并读取中心色号，松手后保留当前取色位置，方便挑选接近的绣线。",
+        "en": "On a tablet H5 embroidery pattern app, a finger drags the magnifier over stitches to read the center hex value, and releasing keeps the chosen position for matching thread colors."
+      },
+      {
+        "zh": "触屏一体机涂料门店的调色服务屏，顾客拖动放大镜查看色板照片的局部颜色并读取中心色号，松手后保留取色位置供店员记录。",
+        "en": "On a paint store touchscreen kiosk, a customer drags the magnifier over a color board photo to read the center hex value, and releasing leaves the sampled spot for staff to record."
+      }
+    ],
+    "limit": {
+      "zh": "示例按渐变公式取色，换成照片后要读取原图像素。",
+      "en": "The demo samples a computed gradient. For photos, read the original pixels."
+    },
+    "param": "zoom",
+    "tip": {
+      "zh": "放大倍率越高，镜片里覆盖的原图范围越小。",
+      "en": "Higher magnification shows a smaller region in the lens."
+    },
+    "notes": [
+      {
+        "zh": "从同一份 501 × 301 纹理采样和绘制镜片。横纵整数百分比分别乘 5、3 得到像素坐标。以取色点为原点放大 zoom 倍。卡片和详情的镜片半径分别为 38px 和 54px。靠边时镜框留在图内，镜心仍对准取色点。",
+        "en": "Draw both views from the same 501 × 301 texture. Multiply the integer x and y percentages by 5 and 3 to get the pixel coordinates. Magnify by zoom around that sample. Use a 38px radius in cards and 54px in details. Keep the lens inside the frame and center it on the sampled pixel."
+      },
+      {
+        "zh": "中心点取整到百分比，松手提交，Escape 或指针取消时还原取色位置。",
+        "en": "Round coordinates to whole percentages. Commit on release and restore the sample on Escape or pointer cancellation."
+      }
+    ],
+    "related": [
+      {
+        "slug": "image-comparison",
+        "reason": {
+          "zh": "拖动分界线，在彩色原图和黑白版本之间滑动对比。",
+          "en": "Drag the divider to compare a color image with its grayscale version."
+        }
+      },
+      {
+        "slug": "hue-wheel",
+        "reason": {
+          "zh": "沿圆环拖动，中心色块和角度一起变化。",
+          "en": "Drag around the ring to change the center color and angle."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100
+      }
+    },
+    {
+      "id": "relaxed",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 460
+      }
+    }
+  ],
+  "search": [
+    "影像与调色",
+    "Image-editing tools",
+    "壁纸取色",
+    "选色",
+    "吸管",
+    "eyedropper loupe",
+    "夏夏第三批",
+    "Xiaxia 3"
+  ],
+  "seo": {
+    "zh": {
+      "title": "图片放大镜 · 交互演示与源码 | FeelCurve",
+      "description": "拖动圆形镜片，放大局部并读取中心色号。调节放大倍率和过渡时长，查看组件源码与提示词。"
+    },
+    "en": {
+      "title": "Image Magnifier Demo and Source Code | FeelCurve",
+      "description": "Drag a lens to magnify a detail and sample its center. Adjust magnification and transition duration, then inspect the code and prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "从同一份 501 × 301 纹理采样和绘制镜片。横纵整数百分比分别乘 5、3 得到像素坐标。以取色点为原点放大 zoom 倍。卡片和详情的镜片半径分别为 38px 和 54px。靠边时镜框留在图内，镜心仍对准取色点。",
+      "en": "Draw both views from the same 501 × 301 texture. Multiply the integer x and y percentages by 5 and 3 to get the pixel coordinates. Magnify by zoom around that sample. Use a 38px radius in cards and 54px in details. Keep the lens inside the frame and center it on the sampled pixel."
+    },
+    "behavior": [
+      {
+        "zh": "方向键每次移动 5%，坐标限制在 0–100%。",
+        "en": "Arrow keys move 5% per press and stop at 0% and 100%."
+      },
+      {
+        "zh": "中心点取整到百分比，松手提交，Escape 或指针取消时还原取色位置。",
+        "en": "Round coordinates to whole percentages. Commit on release and restore the sample on Escape or pointer cancellation."
+      },
+      {
+        "zh": "过渡使用 duration 毫秒，开启减少动态效果时跳过过渡。",
+        "en": "Use duration in milliseconds for transitions and skip them for reduced motion."
+      }
+    ],
+    "avoid": {
+      "zh": "示例按渐变公式取色，换成照片后要读取原图像素。",
+      "en": "The demo samples a computed gradient. For photos, read the original pixels."
+    }
+  }
+}

@@ -1,0 +1,326 @@
+{
+  "spec": {
+    "slug": "hanging-gallery",
+    "category": "pointer",
+    "name": {
+      "zh": "悬挂画廊",
+      "en": "Hanging Gallery"
+    },
+    "tagline": {
+      "zh": "左右拖动换画，松手后画片绕各自的挂点摆动",
+      "en": "Drag to change prints and release to let them swing from their pins"
+    },
+    "description": {
+      "zh": "适合浏览版画和明信片。整排挂点沿绳移动，画片随拖动方向倾斜，松手后逐渐摆正。",
+      "en": "Browse a collection of prints or postcards. The pins slide along the rail while the prints trail behind and swing back into place."
+    },
+    "tags": [
+      "carousel",
+      "pendulum",
+      "gallery"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "angle",
+        "label": {
+          "zh": "最大摆角",
+          "en": "Swing angle"
+        },
+        "unit": "°",
+        "min": 4,
+        "max": 28,
+        "step": 2,
+        "default": 16
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "回摆时长",
+          "en": "Swing duration"
+        },
+        "unit": "ms",
+        "min": 400,
+        "max": 1600,
+        "step": 40,
+        "default": 880
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/HangingGallery.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/HangingGallery.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 HangingGallery，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。五张画片循环排列，每格宽度为容器的 34%。每张图和吊线共用顶部旋转中心，摆角不超过 angle 度。松手后在 duration 毫秒内按正弦波摆动，振幅乘以 (1−t)²。点按或按回车看下一张，方向键前后切换。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export HangingGallery with typed props.",
+            "Use state for interaction and refs for controls. Loop five prints at 34% of the container width per slot. Rotate each string and print together about its pin, up to angle degrees. After release, damp a sinusoidal swing by (1−t)² over duration milliseconds. Tap or press Enter to advance and use the arrow keys in either direction.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/HangingGallery.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。五张画片循环排列，每格宽度为容器的 34%。每张图和吊线共用顶部旋转中心，摆角不超过 angle 度。松手后在 duration 毫秒内按正弦波摆动，振幅乘以 (1−t)²。点按或按回车看下一张，方向键前后切换。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Loop five prints at 34% of the container width per slot. Rotate each string and print together about its pin, up to angle degrees. After release, damp a sinusoidal swing by (1−t)² over duration milliseconds. Tap or press Enter to advance and use the arrow keys in either direction.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "hanging-gallery.js",
+          "hanging-gallery.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 hangingGallery(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。五张画片循环排列，每格宽度为容器的 34%。每张图和吊线共用顶部旋转中心，摆角不超过 angle 度。松手后在 duration 毫秒内按正弦波摆动，振幅乘以 (1−t)²。点按或按回车看下一张，方向键前后切换。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export hangingGallery(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Loop five prints at 34% of the container width per slot. Rotate each string and print together about its pin, up to angle degrees. After release, damp a sinusoidal swing by (1−t)² over duration milliseconds. Tap or press Enter to advance and use the arrow keys in either direction.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/HangingGallery.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 HangingGallery。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。五张画片循环排列，每格宽度为容器的 34%。每张图和吊线共用顶部旋转中心，摆角不超过 angle 度。松手后在 duration 毫秒内按正弦波摆动，振幅乘以 (1−t)²。点按或按回车看下一张，方向键前后切换。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export HangingGallery. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Loop five prints at 34% of the container width per slot. Rotate each string and print together about its pin, up to angle degrees. After release, damp a sinusoidal swing by (1−t)² over duration milliseconds. Tap or press Enter to advance and use the arrow keys in either direction.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "左右拖动换画，松手后画片绕各自的挂点摆动",
+      "en": "Drag to change prints and release to let them swing from their pins"
+    },
+    "checklist": {
+      "zh": [
+        "左右拖动换画，松手后画片绕各自的挂点摆动。",
+        "水平拖动不足 40px 时回位，达到 40px 后松手只切一张。取消、失焦或拉回时保留原图。",
+        "最大摆角取两端值（4° – 28°）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "用指针捕获跟踪拖动，取消或按 Escape 时复位。按钮保留键盘操作和焦点环。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Drag to change prints and release to let them swing from their pins.",
+        "Return to the same print below 40px. At or above 40px, change by one print on release. Keep the current print on cancellation, blur, or retreat.",
+        "The control works at both ends of the swing angle range (4° – 28°).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Capture the pointer during a drag and reset on cancellation or Escape. Keep the button keyboard accessible with a visible focus ring.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端版画商店或艺术画廊官网的展品墙，鼠标横向拖动整排挂画，画片随方向轻微倾斜，松手后逐渐摆正，适合浏览系列作品。",
+        "en": "On a desktop print shop or art gallery site, drag a row of framed works sideways so the prints lean with the motion and settle back on release."
+      },
+      {
+        "zh": "移动端或平板 H5 明信片店与线上展览，手指滑动浏览悬挂的摄影作品或插画，适合文创商店和艺术家个人主页。",
+        "en": "Use it in a mobile or tablet H5 postcard shop or online exhibition, where a swipe moves hanging photos or illustrations for stationery stores and artist portfolios."
+      },
+      {
+        "zh": "桌面端家居软装应用的挂画搭配墙，用户用鼠标横向拖动一排装饰画查看不同组合，画框随方向轻微倾斜，松手后慢慢摆正。",
+        "en": "In a desktop home decor app, users drag a row of framed prints sideways to try arrangements while the frames swing with the motion and settle on release."
+      },
+      {
+        "zh": "文创展馆的触控展示墙，观众用手指滑动一排明信片和版画，固定销沿轨道移动，画面轻轻摆动后回正，方便挑选喜欢的作品。",
+        "en": "On a cultural gift shop touchscreen display wall, visitors swipe a row of postcards and prints so the pins slide along the rail and the prints swing back into place."
+      },
+      {
+        "zh": "独立书店小程序的封面展示页，读者横向拖动一排新书封面，书封随方向轻微摆动，松手后摆正，便于浏览本周推荐。",
+        "en": "In an independent bookstore mini program, readers drag a row of new book covers sideways and watch them swing and settle to browse the weekly picks."
+      }
+    ],
+    "limit": {
+      "zh": "一次拖动最多换一张画。",
+      "en": "Each drag moves at most one print."
+    },
+    "param": "angle",
+    "tip": {
+      "zh": "先试 6°，再调到 26°，观察绳子和画片的摆幅。",
+      "en": "Compare the swing of the pins and prints at 6° and 26°."
+    },
+    "notes": [
+      {
+        "zh": "把吊线和画片放在同一个旋转容器里。",
+        "en": "Rotate the string and print together around the pin."
+      },
+      {
+        "zh": "等画片完全移出视口后，再从另一侧补入。",
+        "en": "Wrap a print to the opposite side only after it leaves the frame."
+      }
+    ],
+    "related": [
+      {
+        "slug": "hanging-badge",
+        "reason": {
+          "zh": "拖动一张工牌，观察单个挂点。",
+          "en": "Drag a badge to explore a single pivot."
+        }
+      },
+      {
+        "slug": "spring-carousel",
+        "reason": {
+          "zh": "让每张图沿水平方向回弹。",
+          "en": "Keep the rebound on a horizontal track."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "gentle",
+      "label": {
+        "zh": "轻摆",
+        "en": "Gentle"
+      },
+      "params": {
+        "angle": 6,
+        "duration": 520
+      }
+    },
+    {
+      "id": "sway",
+      "label": {
+        "zh": "大幅摆动",
+        "en": "Wide swing"
+      },
+      "params": {
+        "angle": 26,
+        "duration": 1360
+      }
+    }
+  ],
+  "search": [
+    "Effect Atlas",
+    "版画浏览",
+    "Print collections",
+    "明信片画廊",
+    "Postcard galleries",
+    "悬挂卡片轮播"
+  ],
+  "seo": {
+    "zh": {
+      "title": "悬挂画廊 动效演示与源码 | FeelCurve",
+      "description": "左右拖动换画，松手后画片绕各自的挂点摆动。调节最大摆角和回摆时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Hanging Gallery Demo and Source Code | FeelCurve",
+      "description": "Drag to change prints and release to let them swing from their pins. Adjust swing angle and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "五张画片循环排列，每格宽度为容器的 34%。每张图和吊线共用顶部旋转中心，摆角不超过 angle 度。松手后在 duration 毫秒内按正弦波摆动，振幅乘以 (1−t)²。点按或按回车看下一张，方向键前后切换。",
+      "en": "Loop five prints at 34% of the container width per slot. Rotate each string and print together about its pin, up to angle degrees. After release, damp a sinusoidal swing by (1−t)² over duration milliseconds. Tap or press Enter to advance and use the arrow keys in either direction."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "用指针捕获跟踪拖动，取消或按 Escape 时复位。按钮保留键盘操作和焦点环。",
+        "en": "Capture the pointer during a drag and reset on cancellation or Escape. Keep the button keyboard accessible with a visible focus ring."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "水平拖动不足 40px 时回位，达到 40px 后松手只切一张。取消、失焦或拉回时保留原图。",
+      "en": "Return to the same print below 40px. At or above 40px, change by one print on release. Keep the current print on cancellation, blur, or retreat."
+    }
+  }
+}

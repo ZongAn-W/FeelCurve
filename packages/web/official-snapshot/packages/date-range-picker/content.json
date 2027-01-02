@@ -1,0 +1,327 @@
+{
+  "spec": {
+    "slug": "date-range-picker",
+    "category": "layout",
+    "name": {
+      "zh": "日期区间选择",
+      "en": "Date Range Picker"
+    },
+    "tagline": {
+      "zh": "依次点两个日期，色带连起首尾",
+      "en": "Pick two dates to connect them with a band"
+    },
+    "description": {
+      "zh": "选择一段连续日期，支持跨周、跨月和反向选择。天数包含首尾两天。",
+      "en": "Select dates across weeks and months in either order. Count both endpoints."
+    },
+    "tags": [
+      "layout",
+      "calendar",
+      "interval"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "radius",
+        "label": {
+          "zh": "圆角半径",
+          "en": "Corner radius"
+        },
+        "unit": "px",
+        "min": 2,
+        "max": 14,
+        "step": 2,
+        "default": 8
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 320
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/DateRangePicker.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/DateRangePicker.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 DateRangePicker，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。示例按周一开始排列 1 月 25 日至 2 月 7 日。第一次点按设起点，悬停或用方向键预览，第二次点按按先后排序，分两行绘制选区。Escape 恢复上次选择。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export DateRangePicker with typed props.",
+            "Use state for interaction and refs for controls. Show January 25 through February 7 starting on Monday. Pick an anchor, preview with hover or arrow keys, and sort the endpoints on the second press. Draw a band per week. Escape restores the saved range.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/DateRangePicker.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。示例按周一开始排列 1 月 25 日至 2 月 7 日。第一次点按设起点，悬停或用方向键预览，第二次点按按先后排序，分两行绘制选区。Escape 恢复上次选择。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Show January 25 through February 7 starting on Monday. Pick an anchor, preview with hover or arrow keys, and sort the endpoints on the second press. Draw a band per week. Escape restores the saved range.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "date-range-picker.js",
+          "date-range-picker.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 dateRangePicker(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。示例按周一开始排列 1 月 25 日至 2 月 7 日。第一次点按设起点，悬停或用方向键预览，第二次点按按先后排序，分两行绘制选区。Escape 恢复上次选择。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export dateRangePicker(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Show January 25 through February 7 starting on Monday. Pick an anchor, preview with hover or arrow keys, and sort the endpoints on the second press. Draw a band per week. Escape restores the saved range.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/DateRangePicker.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 DateRangePicker。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。示例按周一开始排列 1 月 25 日至 2 月 7 日。第一次点按设起点，悬停或用方向键预览，第二次点按按先后排序，分两行绘制选区。Escape 恢复上次选择。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export DateRangePicker. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Show January 25 through February 7 starting on Monday. Pick an anchor, preview with hover or arrow keys, and sort the endpoints on the second press. Draw a band per week. Escape restores the saved range.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "依次点两个日期，色带连起首尾",
+      "en": "Pick two dates to connect them with a band"
+    },
+    "checklist": {
+      "zh": [
+        "依次点两个日期，色带连起首尾。",
+        "先点 7 日再点 3 日仍选中 5 天。",
+        "圆角半径取两端值（2px – 14px）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Pick two dates to connect them with a band.",
+        "Picking 7 then 3 selects five days.",
+        "The control works at both ends of the corner radius range (2px – 14px).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端酒店预订或民宿平台选择入住与退房日期，两个端点自动排序，显示包含首尾的日期天数，另算住宿晚数，适合比较不同日期的房价与空房。",
+        "en": "On a desktop hotel or homestay booking flow, pick check-in and check-out dates, sort the endpoints, and show the inclusive day count separately from nights booked for comparing rates and availability."
+      },
+      {
+        "zh": "移动端 H5 SaaS 报表或个人记账应用的日期区间筛选，手指点选起止日期后显示天数，适合导出周报、月报和旅行预算汇总。",
+        "en": "Use it in a mobile H5 SaaS report or personal budgeting filter, selecting start and end dates and showing the inclusive day count for weekly, monthly, or trip summaries."
+      },
+      {
+        "zh": "平板端房车租赁门店的预订台，店员点选取车和还车日期，两个端点自动排序并显示含首尾的租期天数，方便当面向顾客解释费用。",
+        "en": "On a tablet at a camper van rental counter, the clerk selects pick-up and return dates and the picker sorts the endpoints and shows the inclusive rental days so costs are easy to explain."
+      },
+      {
+        "zh": "桌面端财务软件的报销审核窗口，会计点选费用所属的起止日期，区间按日期自动排序并显示天数，方便核对差旅补贴是否覆盖完整行程。",
+        "en": "In a desktop accounting app's expense review window, an accountant selects the start and end of the expense period and sees the sorted range with its inclusive day count to verify travel allowances."
+      },
+      {
+        "zh": "宠物寄养小程序里的预约页，主人点选寄养开始和接回日期，自动排列先后并显示含首尾的天数，方便比较不同寄养套餐。",
+        "en": "In a pet boarding mini program, an owner taps drop-off and pick-up dates, and the picker orders the endpoints and shows the inclusive day count for comparing boarding packages."
+      }
+    ],
+    "limit": {
+      "zh": "先点 7 日再点 3 日仍选中 5 天。",
+      "en": "Picking 7 then 3 selects five days."
+    },
+    "param": "radius",
+    "tip": {
+      "zh": "把圆角半径从 2px 调到 14px，对比两次操作的变化。",
+      "en": "Compare the same action with corner radius set to 2px and 14px."
+    },
+    "notes": [
+      {
+        "zh": "示例按周一开始排列 1 月 25 日至 2 月 7 日。第一次点按设起点，悬停或用方向键预览，第二次点按按先后排序，分两行绘制选区。Escape 恢复上次选择。",
+        "en": "Show January 25 through February 7 starting on Monday. Pick an anchor, preview with hover or arrow keys, and sort the endpoints on the second press. Draw a band per week. Escape restores the saved range."
+      },
+      {
+        "zh": "依次点两个日期，色带连起首尾。",
+        "en": "Pick two dates to connect them with a band."
+      }
+    ],
+    "related": [
+      {
+        "slug": "time-adjuster",
+        "reason": {
+          "zh": "点按箭头，时分数字分别滚动。",
+          "en": "Tap an arrow to roll hours or minutes independently."
+        }
+      },
+      {
+        "slug": "gantt-schedule",
+        "reason": {
+          "zh": "拖动任务条或点左右箭头改期，原位置留下淡影。",
+          "en": "Drag a task or use the arrows to shift dates and compare its previous slot."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100
+      }
+    },
+    {
+      "id": "relaxed",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 460
+      }
+    }
+  ],
+  "search": [
+    "时间与数据",
+    "Time and telemetry",
+    "酒店预订",
+    "Hotel stays",
+    "报表日期",
+    "Report dates",
+    "夏夏第四批",
+    "Xiaxia 4",
+    "月历区间选择"
+  ],
+  "seo": {
+    "zh": {
+      "title": "日期区间选择 动效演示与源码 | FeelCurve",
+      "description": "依次点两个日期，色带连起首尾。调节圆角半径和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Date Range Picker Demo and Source Code | FeelCurve",
+      "description": "Pick two dates to connect them with a band. Adjust corner radius and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "示例按周一开始排列 1 月 25 日至 2 月 7 日。第一次点按设起点，悬停或用方向键预览，第二次点按按先后排序，分两行绘制选区。Escape 恢复上次选择。",
+      "en": "Show January 25 through February 7 starting on Monday. Pick an anchor, preview with hover or arrow keys, and sort the endpoints on the second press. Draw a band per week. Escape restores the saved range."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "en": "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "先点 7 日再点 3 日仍选中 5 天。",
+      "en": "Picking 7 then 3 selects five days."
+    }
+  }
+}

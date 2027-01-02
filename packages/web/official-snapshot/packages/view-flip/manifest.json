@@ -1,0 +1,10 @@
+{
+  "formatVersion": 2,
+  "slug": "view-flip",
+  "version": "1.0.0",
+  "runtime": "react",
+  "entry": "Demo.tsx",
+  "source": "src/components/effects/ViewFlip.tsx",
+  "content": "content.json",
+  "imports": {}
+}

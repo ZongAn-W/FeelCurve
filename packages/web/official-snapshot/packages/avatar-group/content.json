@@ -1,0 +1,325 @@
+{
+  "spec": {
+    "slug": "avatar-group",
+    "category": "layout",
+    "name": {
+      "zh": "协作头像组",
+      "en": "Avatar Group"
+    },
+    "tagline": {
+      "zh": "点头像或按方向键，当前成员浮起并显示分工",
+      "en": "Choose an avatar or use arrow keys to raise it and reveal the role"
+    },
+    "description": {
+      "zh": "适用于协作成员和值班安排。按索引提高层级并更新姓名与在线状态。",
+      "en": "Use this for team members and shift planning. Raise the selected layer by index and update the name and availability."
+    },
+    "tags": [
+      "layout",
+      "avatar",
+      "team"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "overlap",
+        "label": {
+          "zh": "重叠宽度",
+          "en": "Overlap"
+        },
+        "unit": "px",
+        "min": 2,
+        "max": 20,
+        "step": 2,
+        "default": 12
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 320
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/AvatarGroup.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/AvatarGroup.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 AvatarGroup，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。按索引提高层级并更新姓名与在线状态。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export AvatarGroup with typed props.",
+            "Use state for interaction and refs for controls. Raise the selected layer by index and update the name and availability.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/AvatarGroup.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。按索引提高层级并更新姓名与在线状态。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Raise the selected layer by index and update the name and availability.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "avatar-group.js",
+          "avatar-group.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 avatarGroup(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。按索引提高层级并更新姓名与在线状态。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export avatarGroup(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Raise the selected layer by index and update the name and availability.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/AvatarGroup.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 AvatarGroup。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。按索引提高层级并更新姓名与在线状态。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export AvatarGroup. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Raise the selected layer by index and update the name and availability.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "点头像或按方向键，当前成员浮起并显示分工",
+      "en": "Choose an avatar or use arrow keys to raise it and reveal the role"
+    },
+    "checklist": {
+      "zh": [
+        "点头像或按方向键，当前成员浮起并显示分工。",
+        "从第 1 人向左切到第 4 人。",
+        "重叠宽度取两端值（2px – 20px）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Choose an avatar or use arrow keys to raise it and reveal the role.",
+        "Left from member one wraps to member four.",
+        "The control works at both ends of the overlap range (2px – 20px).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端 SaaS 项目看板或文档顶部的协作成员头像组，悬停或聚焦某位成员时提高其层级并显示姓名与在线状态，适合快速找到当前在线的同事。",
+        "en": "In a desktop SaaS project board or document header, raise the hovered or focused avatar layer and show the member's name and online status to find available teammates quickly."
+      },
+      {
+        "zh": "移动端 H5 活动筹备或门店值班安排页的成员头像组，点按头像后更新姓名与到岗状态，适合负责人当场确认每个岗位由谁值守。",
+        "en": "Use it in a mobile H5 event prep or store shift roster, updating the name and availability when an avatar is tapped so leads can confirm who is covering each role."
+      },
+      {
+        "zh": "桌面端在线课堂软件的课中栏，老师把鼠标悬停在头像上或按方向键切换，当前学生浮起并显示姓名与在线状态，适合点名提问时确认谁在教室。",
+        "en": "In a desktop online classroom app, the teacher hovers over an avatar or uses arrow keys so the current student rises with name and online status, which makes roll call during class easier."
+      },
+      {
+        "zh": "平板端病房护士站的护理团队头像，护士点按头像查看当班医生和护师的姓名与在岗状态，适合交接班时快速找人。",
+        "en": "On a tablet at a hospital nurse station, a nurse taps team avatars to see each doctor's and nurse's name and on-duty status, speeding up handoffs."
+      },
+      {
+        "zh": "业余篮球队小程序的报名页，队长点按头像查看队员姓名和是否确认到场，适合周末约球前核对人数。",
+        "en": "In an amateur basketball team mini program, the captain taps avatars to see each player's name and whether they confirmed attendance before the weekend game."
+      }
+    ],
+    "limit": {
+      "zh": "从第 1 人向左切到第 4 人。",
+      "en": "Left from member one wraps to member four."
+    },
+    "param": "overlap",
+    "tip": {
+      "zh": "把重叠宽度从 2px 调到 20px，对比两次操作的变化。",
+      "en": "Compare the same action with overlap set to 2px and 20px."
+    },
+    "notes": [
+      {
+        "zh": "按索引提高层级并更新姓名与在线状态。",
+        "en": "Raise the selected layer by index and update the name and availability."
+      },
+      {
+        "zh": "点头像或按方向键，当前成员浮起并显示分工。",
+        "en": "Choose an avatar or use arrow keys to raise it and reveal the role."
+      }
+    ],
+    "related": [
+      {
+        "slug": "reply-thread",
+        "reason": {
+          "zh": "展开子回复，再输入文字把回复挂到原文下。",
+          "en": "Expand a thread and add a reply beneath its parent."
+        }
+      },
+      {
+        "slug": "permission-matrix",
+        "reason": {
+          "zh": "点列名批量切换权限，或逐格勾选。",
+          "en": "Toggle a permission column or change one cell at a time."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100
+      }
+    },
+    {
+      "id": "relaxed",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 460
+      }
+    }
+  ],
+  "search": [
+    "协作成员",
+    "Team members",
+    "值班安排",
+    "Shift planning",
+    "夏夏第四批",
+    "Xiaxia 4",
+    "协作成员头像组"
+  ],
+  "seo": {
+    "zh": {
+      "title": "协作头像组 动效演示与源码 | FeelCurve",
+      "description": "点头像或按方向键，当前成员浮起并显示分工。调节重叠宽度和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Avatar Group Demo and Source Code | FeelCurve",
+      "description": "Choose an avatar or use arrow keys to raise it and reveal the role. Adjust overlap and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "按索引提高层级并更新姓名与在线状态。",
+      "en": "Raise the selected layer by index and update the name and availability."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "en": "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "从第 1 人向左切到第 4 人。",
+      "en": "Left from member one wraps to member four."
+    }
+  }
+}

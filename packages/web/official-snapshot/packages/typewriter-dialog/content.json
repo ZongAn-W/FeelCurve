@@ -1,0 +1,340 @@
+{
+  "spec": {
+    "slug": "typewriter-dialog",
+    "status": "live",
+    "category": "text",
+    "name": {
+      "zh": "打字机对话",
+      "en": "Typewriter Dialog"
+    },
+    "tagline": {
+      "zh": "点按对话气泡先退格清空，再逐字打出下一句并保留闪烁光标",
+      "en": "Press the dialog bubble to erase the current line and type the next one beside a blinking caret"
+    },
+    "stageHint": {
+      "zh": "点按对话气泡",
+      "en": "Press the dialog bubble"
+    },
+    "description": {
+      "zh": "用于首页口号和客服示例。句子按队列轮换，点按时若正在打字就立刻写完整句，若已写完则进入下一句的退格和重打，减少动态效果时直接切句。",
+      "en": "For home page slogans and support examples. Phrases rotate in a queue. Pressing while typing completes the current phrase. Pressing after that erases and types the next one. Reduced motion switches phrases immediately."
+    },
+    "tags": [
+      "text",
+      "typewriter",
+      "caret",
+      "dialog"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "typeMs",
+        "label": {
+          "zh": "单字时长",
+          "en": "Type speed"
+        },
+        "unit": "ms",
+        "min": 40,
+        "max": 120,
+        "step": 10,
+        "default": 70
+      },
+      {
+        "kind": "number",
+        "key": "deleteMs",
+        "label": {
+          "zh": "退格时长",
+          "en": "Delete speed"
+        },
+        "unit": "ms",
+        "min": 20,
+        "max": 70,
+        "step": 10,
+        "default": 40
+      },
+      {
+        "kind": "number",
+        "key": "holdMs",
+        "label": {
+          "zh": "句间停顿",
+          "en": "Phrase pause"
+        },
+        "unit": "ms",
+        "min": 600,
+        "max": 2000,
+        "step": 100,
+        "default": 1200
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/TypewriterDialog.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 TypewriterDialog，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。气泡区域可聚焦，Enter 与空格触发下一步，闪烁光标标记 aria-hidden，状态区朗读完整句子。连续快速点按时只排队下一句，不在同一帧重复启动多个计时器，组件卸载时清空计时器。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export TypewriterDialog with typed props.",
+            "Use state for interaction and refs for controls. Make the bubble focusable, trigger with Enter and Space, mark the caret aria-hidden, and announce the full sentence through a status region. Rapid presses queue only one next phrase, never start duplicate timers in one frame, and clear timers on unmount.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/TypewriterDialog.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。气泡区域可聚焦，Enter 与空格触发下一步，闪烁光标标记 aria-hidden，状态区朗读完整句子。连续快速点按时只排队下一句，不在同一帧重复启动多个计时器，组件卸载时清空计时器。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Make the bubble focusable, trigger with Enter and Space, mark the caret aria-hidden, and announce the full sentence through a status region. Rapid presses queue only one next phrase, never start duplicate timers in one frame, and clear timers on unmount.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "typewriter-dialog.js",
+          "typewriter-dialog.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 typewriterDialog(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。气泡区域可聚焦，Enter 与空格触发下一步，闪烁光标标记 aria-hidden，状态区朗读完整句子。连续快速点按时只排队下一句，不在同一帧重复启动多个计时器，组件卸载时清空计时器。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export typewriterDialog(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Make the bubble focusable, trigger with Enter and Space, mark the caret aria-hidden, and announce the full sentence through a status region. Rapid presses queue only one next phrase, never start duplicate timers in one frame, and clear timers on unmount.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/TypewriterDialog.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 TypewriterDialog。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。气泡区域可聚焦，Enter 与空格触发下一步，闪烁光标标记 aria-hidden，状态区朗读完整句子。连续快速点按时只排队下一句，不在同一帧重复启动多个计时器，组件卸载时清空计时器。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export TypewriterDialog. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Make the bubble focusable, trigger with Enter and Space, mark the caret aria-hidden, and announce the full sentence through a status region. Rapid presses queue only one next phrase, never start duplicate timers in one frame, and clear timers on unmount.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/TypewriterDialog.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "点按对话气泡，正在打字时点按立即显示完整句子；已显示完整句时点按先逐字退格，停顿后在 typeMs 内逐字打出下一句。",
+        "连续快速点按时只排队下一句，不在同一帧重复启动多个计时器，组件卸载时清空计时器。",
+        "气泡区域可聚焦，Enter 与空格触发下一步，闪烁光标标记 aria-hidden，状态区朗读完整句子。",
+        "把 holdMs 设为 2000ms、typeMs 设为 120ms 时气泡不换行，最长句子不超出舞台，减少动态效果时直接显示整句。",
+        "点按对话气泡后快速重复操作，以最后一次输入为准，画面不叠加残影，焦点保持可见。",
+        "开启 prefers-reduced-motion 后跳过多余动画，正在打字时点按立即显示完整句子；已显示完整句时点按先逐字退格，停顿后在 typeMs 内逐字打出下一句。",
+        "切换浅色与深色主题并缩到窄屏，主体完整可见，文字按当前语言显示。"
+      ],
+      "en": [
+        "Press the dialog bubble: A press while typing completes the sentence. From a full sentence, a press erases it, pauses, then types the next sentence within typeMs per character.",
+        "Rapid presses queue only one next phrase, never start duplicate timers in one frame, and clear timers on unmount.",
+        "Make the bubble focusable, trigger with Enter and Space, mark the caret aria-hidden, and announce the full sentence through a status region.",
+        "At a 2000ms pause and 120ms per character, the bubble keeps one line, the longest phrase fits, and reduced motion shows the whole sentence.",
+        "Repeat the action quickly after press the dialog bubble. The latest input wins, no artifacts stack up, and focus stays visible.",
+        "With prefers-reduced-motion, skip extra animation and A press while typing completes the sentence. From a full sentence, a press erases it, pauses, then types the next sentence within typeMs per character.",
+        "The subject stays visible in light and dark themes on a narrow screen, with text in the active language."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端客服 SaaS 或 AI 助手产品页的对话气泡，轮流打出常见提问，点按正在输入的句子会立即补全，再点一下切换到下一条。",
+        "en": "On a desktop customer support or AI assistant page, rotate common questions in a chat bubble; a tap completes the current sentence, and another moves to the next."
+      },
+      {
+        "zh": "移动端 H5 个人作品集或活动介绍页的短句轮播，依次展示三项技能或口号，减少动态效果时直接切换整句。",
+        "en": "Use it for short rotating lines on a mobile H5 portfolio or event intro, cycling through three skills or slogans and switching whole lines for reduced motion."
+      },
+      {
+        "zh": "商场服务台触摸屏的问答入口，气泡逐字打出常见问题，顾客点一下补全当前句，再点切换到下一条，赶时间也能快速看全。",
+        "en": "On a mall service desk touchscreen, rotate common questions in a typewriter bubble where one tap completes the line and the next moves on so hurried visitors can read it fast."
+      },
+      {
+        "zh": "桌面端客服应用的快捷回复测试区，点击气泡可立即补全正在输入的句子，再点一下进入下一条预设回复，方便新人熟悉话术。",
+        "en": "In a desktop support agent's saved reply tester, click the bubble to finish the line being typed and click again to erase and type the next reply during training."
+      },
+      {
+        "zh": "微信小程序健身工作室的首页标语，气泡轮换打出短句，点按可立刻写完整句，减少动态效果时直接切换下一句。",
+        "en": "In a WeChat mini program for a fitness studio, rotate opening slogans in a chat bubble with a tap to complete the current line and instant switches for reduced motion."
+      }
+    ],
+    "limit": {
+      "zh": "示例只使用本地短句，不连接真实对话服务。",
+      "en": "The demo uses local phrases only and connects to no chat service."
+    },
+    "param": "typeMs",
+    "tip": {
+      "zh": "拖动单字时长滑块，从最小值调到最大值，检查正在打字时点按立即显示完整句子；已显示完整句时点按先逐字退格，停顿后在 typeMs 内逐字打出下一句。",
+      "en": "Move the Type speed slider from minimum to maximum and check that A press while typing completes the sentence. From a full sentence, a press erases it, pauses, then types the next sentence within typeMs per character."
+    },
+    "notes": [
+      {
+        "zh": "气泡约占舞台宽，高约 96px，文本单行最多 28 个字符，光标宽 2px 并跟随最后一个字符，气泡高度保持不变。",
+        "en": "Let the bubble span the stage at about 96px tall. Keep text on one line up to 28 characters. The 2px caret follows the last character while bubble height stays fixed."
+      },
+      {
+        "zh": "客服产品页需要气泡轮流展示常见提问",
+        "en": "a support product page should rotate common questions in a bubble"
+      },
+      {
+        "zh": "示例只使用本地短句，不连接真实对话服务。",
+        "en": "The demo uses local phrases only and connects to no chat service."
+      }
+    ],
+    "related": [
+      {
+        "slug": "split-flap-board",
+        "reason": {
+          "zh": "翻页字牌提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Split-Flap Board offers another pacing and hands-on feedback pattern to compare next."
+        }
+      },
+      {
+        "slug": "clip-reveal-headline",
+        "reason": {
+          "zh": "拖动分割标题提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Drag Clip Headline offers another pacing and hands-on feedback pattern to compare next."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "tight",
+      "label": {
+        "zh": "紧凑",
+        "en": "Tight"
+      },
+      "params": {
+        "typeMs": 40
+      }
+    },
+    {
+      "id": "loose",
+      "label": {
+        "zh": "舒展",
+        "en": "Loose"
+      },
+      "params": {
+        "typeMs": 120
+      }
+    }
+  ],
+  "search": [
+    "打字机对话",
+    "Typewriter Dialog",
+    "text",
+    "typewriter"
+  ],
+  "seo": {
+    "zh": {
+      "title": "打字机对话 动效演示与源码 | FeelCurve",
+      "description": "点按对话气泡先退格清空，再逐字打出下一句并保留闪烁光标。调节单字时长和退格时长，查看可交互演示、组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Typewriter Dialog Demo and Source Code | FeelCurve",
+      "description": "Press the dialog bubble to erase the current line and type the next one beside a blinking caret. Adjust type speed and delete speed, then inspect the live demo, source code, and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "气泡约占舞台宽，高约 76px，短句在窄屏下可换行，光标宽 2px 并跟随最后一个字符，气泡高度保持不变。",
+      "en": "Let the bubble span the stage at about 76px tall. Allow short messages to wrap on narrow screens. The 2px caret follows the last character while bubble height stays fixed."
+    },
+    "behavior": [
+      {
+        "zh": "连续快速点按时只排队下一句，不在同一帧重复启动多个计时器，组件卸载时清空计时器。",
+        "en": "Rapid presses queue only one next phrase, never start duplicate timers in one frame, and clear timers on unmount."
+      },
+      {
+        "zh": "气泡区域可聚焦，Enter 与空格触发下一步，闪烁光标标记 aria-hidden，状态区朗读完整句子。",
+        "en": "Make the bubble focusable, trigger with Enter and Space, mark the caret aria-hidden, and announce the full sentence through a status region."
+      },
+      {
+        "zh": "根据上面的参数设置缓动时长与位移幅度。开启减少动态效果时跳过动画，直接显示结果。",
+        "en": "Use the parameters above for timing and travel. Skip motion for reduced motion and show the result immediately."
+      }
+    ],
+    "avoid": {
+      "zh": "示例不使用字距变化模拟输入，也不在退格时改变容器宽度。示例只使用本地短句，不连接真实对话服务。",
+      "en": "The demo never fakes typing with letter spacing and never changes container width during deletion. The demo uses local phrases only and connects to no chat service."
+    }
+  }
+}

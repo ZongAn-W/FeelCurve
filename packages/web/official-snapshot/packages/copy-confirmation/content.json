@@ -1,0 +1,340 @@
+{
+  "spec": {
+    "slug": "copy-confirmation",
+    "status": "live",
+    "category": "pointer",
+    "name": {
+      "zh": "复制成功变形",
+      "en": "Copy Confirmation Button"
+    },
+    "tagline": {
+      "zh": "点按复制后图标变成对勾，短暂停留再回到复制图标",
+      "en": "Press copy to morph the icon into a check, hold briefly, then return to copy"
+    },
+    "stageHint": {
+      "zh": "点按复制按钮并允许剪贴板写入",
+      "en": "Press the copy button and allow clipboard access"
+    },
+    "description": {
+      "zh": "适合代码片段与邀请码按钮。复制成功后描边图标切换为对勾，重复点击会重置停留计时，失败时保持原图标。",
+      "en": "For code snippets and invite codes. A successful copy switches the outlined icon to a check, repeated clicks reset the hold timer, and failures keep the original icon."
+    },
+    "tags": [
+      "button",
+      "copy",
+      "success",
+      "feedback"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "holdMs",
+        "label": {
+          "zh": "对勾停留",
+          "en": "Check hold"
+        },
+        "unit": "ms",
+        "min": 600,
+        "max": 2400,
+        "step": 100,
+        "default": 1200
+      },
+      {
+        "kind": "number",
+        "key": "morphMs",
+        "label": {
+          "zh": "变形时长",
+          "en": "Morph duration"
+        },
+        "unit": "ms",
+        "min": 180,
+        "max": 500,
+        "step": 20,
+        "default": 280
+      },
+      {
+        "kind": "number",
+        "key": "iconSize",
+        "label": {
+          "zh": "图标尺寸",
+          "en": "Icon size"
+        },
+        "unit": "px",
+        "min": 16,
+        "max": 28,
+        "step": 2,
+        "default": 20
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/CopyConfirmation.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 CopyConfirmation，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。按钮可用 Enter 和空格触发，并在状态变化时更新 aria-label。剪贴板写入失败时立即恢复原图标，不进入成功状态。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export CopyConfirmation with typed props.",
+            "Use state for interaction and refs for controls. Trigger the button with Enter and Space, and update its aria-label when the state changes. If clipboard access fails, restore the original icon immediately without showing success.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/CopyConfirmation.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。按钮可用 Enter 和空格触发，并在状态变化时更新 aria-label。剪贴板写入失败时立即恢复原图标，不进入成功状态。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Trigger the button with Enter and Space, and update its aria-label when the state changes. If clipboard access fails, restore the original icon immediately without showing success.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "copy-confirmation.js",
+          "copy-confirmation.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 copyConfirmation(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。按钮可用 Enter 和空格触发，并在状态变化时更新 aria-label。剪贴板写入失败时立即恢复原图标，不进入成功状态。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export copyConfirmation(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Trigger the button with Enter and Space, and update its aria-label when the state changes. If clipboard access fails, restore the original icon immediately without showing success.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/CopyConfirmation.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 CopyConfirmation。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。按钮可用 Enter 和空格触发，并在状态变化时更新 aria-label。剪贴板写入失败时立即恢复原图标，不进入成功状态。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export CopyConfirmation. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Trigger the button with Enter and Space, and update its aria-label when the state changes. If clipboard access fails, restore the original icon immediately without showing success.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/CopyConfirmation.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "点按复制按钮并允许剪贴板写入，图标描边变成对勾，停留 holdMs 后恢复文字和复制图标。",
+        "剪贴板写入失败时立即恢复原图标，不进入成功状态。",
+        "按钮可用 Enter 和空格触发，并在状态变化时更新 aria-label。",
+        "连续按压五次且 holdMs 设为最大，最后一次点击后重新计时并只恢复一次。",
+        "点按复制按钮并允许剪贴板写入后快速重复操作，以最后一次输入为准，画面不叠加残影，焦点保持可见。",
+        "开启 prefers-reduced-motion 后跳过多余动画，图标描边变成对勾，停留 holdMs 后恢复文字和复制图标。",
+        "切换浅色与深色主题并缩到窄屏，主体完整可见，文字按当前语言显示。"
+      ],
+      "en": [
+        "Press the copy button and allow clipboard access: the icon morphs into a check, stays for holdMs, then returns to the label and copy icon.",
+        "If clipboard access fails, restore the original icon immediately without showing success.",
+        "Trigger the button with Enter and Space, and update its aria-label when the state changes.",
+        "With holdMs at its maximum, five rapid presses restart the timer from the final press and restore the icon once.",
+        "Repeat the action quickly after press the copy button and allow clipboard access. The latest input wins, no artifacts stack up, and focus stays visible.",
+        "With prefers-reduced-motion, skip extra animation and the icon morphs into a check, stays for holdMs, then returns to the label and copy icon.",
+        "The subject stays visible in light and dark themes on a narrow screen, with text in the active language."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端开发者文档或代码仓库网页的代码片段复制按钮，复制成功后图标短暂变成对勾，连续点击会重新计时，失败时保留原图标。",
+        "en": "Use it on a desktop developer docs or code repository page for snippet copy buttons: a successful copy swaps to a check, repeated clicks reset the timer, and failures keep the original icon."
+      },
+      {
+        "zh": "移动端 H5 邀请活动或推荐注册页的邀请码复制按钮，点按后原位显示成功对勾，按钮宽度不跳动，让用户确认号码已经进入剪贴板。",
+        "en": "On a mobile H5 referral or invite campaign page, use it beside an invite code so a tap shows a check in place without shifting the button while confirming the clipboard copy."
+      },
+      {
+        "zh": "桌面端密码管理器应用里，用户点击“复制密码”后按钮图标短暂变成对勾，连续点击会重新计时，确认凭据已进入剪贴板。",
+        "en": "In a desktop password manager, clicking Copy Password swaps the icon to a check for a moment, and repeated clicks reset the timer so users know the credential reached the clipboard."
+      },
+      {
+        "zh": "快递取件小程序的取件码卡片上，点按“复制取件码”后原位显示成功对勾，按钮宽度不变，方便用户到驿站快速出示取件码。",
+        "en": "In a parcel pickup mini program, tap Copy Pickup Code beside the number so a check appears in place without resizing the button while the code lands on the clipboard."
+      },
+      {
+        "zh": "平板端在线教学应用的会议号区域，老师点按复制按钮后图标短暂变为对勾，随后恢复原状，课堂链接分享更顺手。",
+        "en": "In a tablet teaching app, the teacher taps the copy button beside the meeting code and sees a brief check before it returns to the copy icon for sharing the class link."
+      }
+    ],
+    "limit": {
+      "zh": "示例演示剪贴板成功路径，权限失败时不会显示对勾。",
+      "en": "The demo shows the clipboard success path and never shows a check when permission fails."
+    },
+    "param": "holdMs",
+    "tip": {
+      "zh": "拖动对勾停留滑块，从最小值调到最大值，检查图标描边变成对勾，停留 holdMs 后恢复文字和复制图标。",
+      "en": "Move the Check hold slider from minimum to maximum and check that the icon morphs into a check, stays for holdMs, then returns to the label and copy icon."
+    },
+    "notes": [
+      {
+        "zh": "按钮为圆角胶囊，图标尺寸为 iconSize，文字与图标间距 8px，按钮高度固定不跳动。",
+        "en": "Use a rounded pill button with an iconSize icon, 8px between icon and label, and a fixed height."
+      },
+      {
+        "zh": "代码片段按钮要给一次明确的复制反馈",
+        "en": "a snippet button needs clear feedback after a copy"
+      },
+      {
+        "zh": "示例演示剪贴板成功路径，权限失败时不会显示对勾。",
+        "en": "The demo shows the clipboard success path and never shows a check when permission fails."
+      }
+    ],
+    "related": [
+      {
+        "slug": "upload-progress",
+        "reason": {
+          "zh": "文件上传进度提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Upload Progress Ring offers another pacing and hands-on feedback pattern to compare next."
+        }
+      },
+      {
+        "slug": "input-error-shake",
+        "reason": {
+          "zh": "输入错误抖动提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Input Error Shake offers another pacing and hands-on feedback pattern to compare next."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "tight",
+      "label": {
+        "zh": "紧凑",
+        "en": "Tight"
+      },
+      "params": {
+        "holdMs": 600
+      }
+    },
+    {
+      "id": "loose",
+      "label": {
+        "zh": "舒展",
+        "en": "Loose"
+      },
+      "params": {
+        "holdMs": 2400
+      }
+    }
+  ],
+  "search": [
+    "复制成功变形",
+    "Copy Confirmation Button",
+    "button",
+    "copy"
+  ],
+  "seo": {
+    "zh": {
+      "title": "复制成功变形 动效演示与源码 | FeelCurve",
+      "description": "点按复制后图标变成对勾，短暂停留再回到复制图标。调节对勾停留和变形时长，查看可交互演示、组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Copy Confirmation Button Demo and Source Code | FeelCurve",
+      "description": "Press copy to morph the icon into a check, hold briefly, then return to copy. Adjust check hold and morph duration, then inspect the live demo, source code, and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "按钮为圆角胶囊，图标尺寸为 iconSize，文字与图标间距 8px，按钮高度固定不跳动。",
+      "en": "Use a rounded pill button with an iconSize icon, 8px between icon and label, and a fixed height."
+    },
+    "behavior": [
+      {
+        "zh": "剪贴板写入失败时立即恢复原图标，不进入成功状态。",
+        "en": "If clipboard access fails, restore the original icon immediately without showing success."
+      },
+      {
+        "zh": "按钮可用 Enter 和空格触发，并在状态变化时更新 aria-label。",
+        "en": "Trigger the button with Enter and Space, and update its aria-label when the state changes."
+      },
+      {
+        "zh": "根据上面的参数设置缓动时长与位移幅度。开启减少动态效果时跳过动画，直接显示结果。",
+        "en": "Use the parameters above for timing and travel. Skip motion for reduced motion and show the result immediately."
+      }
+    ],
+    "avoid": {
+      "zh": "示例不依赖具体剪贴板库，也不在失败时伪装成功。示例演示剪贴板成功路径，权限失败时不会显示对勾。",
+      "en": "The demo needs no clipboard package and must not fake success when writing fails. The demo shows the clipboard success path and never shows a check when permission fails."
+    }
+  }
+}

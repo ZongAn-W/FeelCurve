@@ -1,0 +1,327 @@
+{
+  "spec": {
+    "slug": "radar-sweep",
+    "category": "layout",
+    "name": {
+      "zh": "雷达扫描",
+      "en": "Radar Sweep"
+    },
+    "tagline": {
+      "zh": "点按暂停扫描，光束经过目标时亮点增强",
+      "en": "Tap to pause the sweep that lights each target as it passes"
+    },
+    "description": {
+      "zh": "扫过目标时亮点向外扩散。点按暂停并保留方位角，再点一次从原处继续。",
+      "en": "Targets pulse as the beam passes. Pause to hold the bearing and press again to resume."
+    },
+    "tags": [
+      "timer",
+      "scan",
+      "loading"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "beam",
+        "label": {
+          "zh": "光束角度",
+          "en": "Beam angle"
+        },
+        "unit": "°",
+        "min": 20,
+        "max": 100,
+        "step": 10,
+        "default": 60
+      },
+      {
+        "kind": "number",
+        "key": "period",
+        "label": {
+          "zh": "循环时长",
+          "en": "Cycle duration"
+        },
+        "unit": "ms",
+        "min": 1200,
+        "max": 9600,
+        "step": 200,
+        "default": 4200
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/RadarSweep.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/RadarSweep.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 RadarSweep，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。一圈为 period 毫秒，按相邻帧的时间差累加角度。扫描过后按目标与光束的角差衰减亮度并扩大光圈。暂停和离屏时冻结角度，减少动态效果时每次前进 45°。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export RadarSweep with typed props.",
+            "Use state for interaction and refs for controls. Advance by frame delta with period milliseconds per revolution. Fade and expand each echo by angular distance behind the beam. Freeze offscreen or paused. Advance 45° per press with reduced motion.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/RadarSweep.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。一圈为 period 毫秒，按相邻帧的时间差累加角度。扫描过后按目标与光束的角差衰减亮度并扩大光圈。暂停和离屏时冻结角度，减少动态效果时每次前进 45°。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Advance by frame delta with period milliseconds per revolution. Fade and expand each echo by angular distance behind the beam. Freeze offscreen or paused. Advance 45° per press with reduced motion.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "radar-sweep.js",
+          "radar-sweep.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 radarSweep(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。一圈为 period 毫秒，按相邻帧的时间差累加角度。扫描过后按目标与光束的角差衰减亮度并扩大光圈。暂停和离屏时冻结角度，减少动态效果时每次前进 45°。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export radarSweep(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Advance by frame delta with period milliseconds per revolution. Fade and expand each echo by angular distance behind the beam. Freeze offscreen or paused. Advance 45° per press with reduced motion.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/RadarSweep.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 RadarSweep。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。一圈为 period 毫秒，按相邻帧的时间差累加角度。扫描过后按目标与光束的角差衰减亮度并扩大光圈。暂停和离屏时冻结角度，减少动态效果时每次前进 45°。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export RadarSweep. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Advance by frame delta with period milliseconds per revolution. Fade and expand each echo by angular distance behind the beam. Freeze offscreen or paused. Advance 45° per press with reduced motion.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "点按暂停扫描，光束经过目标时亮点增强",
+      "en": "Tap to pause the sweep that lights each target as it passes"
+    },
+    "checklist": {
+      "zh": [
+        "点按暂停扫描，光束经过目标时亮点增强。",
+        "每周期旋转 360°，暂停后角度不变。",
+        "光束角度取两端值（20° – 100°）时，控件都能完成操作。",
+        "每个周期用时 period 毫秒，暂停期间不累计时间。",
+        "用带可访问名称的按钮切换播放，离开视口暂停计时，卸载时取消动画帧。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Tap to pause the sweep that lights each target as it passes.",
+        "Each cycle turns 360° and pausing holds the angle.",
+        "The control works at both ends of the beam angle range (20° – 100°).",
+        "Each cycle lasts period milliseconds. Exclude time spent paused.",
+        "Use a named playback button, pause the clock offscreen, and cancel the frame on unmount.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端智能家居中枢或企业网络扫描面板的附近设备发现，扫描光束绕中心旋转，附近目标按角差衰减亮度，适合展示发现中的路由器、灯具或传感器。",
+        "en": "In a desktop smart home hub or network scanner, rotate a sweep beam around the center and fade nearby targets by angular distance as routers, lamps, or sensors are discovered."
+      },
+      {
+        "zh": "移动端 H5 展会室内地图或门店查找页的附近搜索，雷达光束扫过展位和商品位置，靠近光束的目标更亮，适合在陌生场馆里找附近展位。",
+        "en": "Use it in a mobile H5 venue map or store finder, sweeping a radar beam with brighter nearby booths or products so visitors can spot what is close."
+      },
+      {
+        "zh": "水族馆入口的触摸屏导览，雷达光束绕中心扫描，附近的喂食点和触摸池按角差亮起，观众点按可暂停扫描查看位置，适合馆内找路线。",
+        "en": "On a touchscreen guide at an aquarium entrance, a radar beam rotates around the center and nearby feeding stations and touch pools brighten by angular distance, with a tap to pause the sweep while finding a route."
+      },
+      {
+        "zh": "冷链仓库的平板巡检应用，仓管员查看周围蓝牙温湿度传感器的发现状态，光束扫过时靠近的传感器更亮，适合抽查冷库点位是否在线。",
+        "en": "On a tablet used for cold-chain warehouse checks, a worker watches nearby Bluetooth temperature sensors on the radar, with sensors brighter as the beam passes to confirm which cold-room points are online."
+      },
+      {
+        "zh": "桌面网页版的医院设备定位看板，工程师查看蓝牙标签标记的输液泵分布，扫描光束旋转并按角差衰减亮度，适合快速判断哪台设备在附近。",
+        "en": "On a desktop web equipment locator for a hospital, a technician views infusion pumps tagged with Bluetooth beacons on a rotating radar, with nearby pumps glowing brighter to see which units are close."
+      }
+    ],
+    "limit": {
+      "zh": "每周期旋转 360°，暂停后角度不变。",
+      "en": "Each cycle turns 360° and pausing holds the angle."
+    },
+    "param": "beam",
+    "tip": {
+      "zh": "把光束角度从 20° 调到 100°，对比两次操作的变化。",
+      "en": "Compare the same action with beam angle set to 20° and 100°."
+    },
+    "notes": [
+      {
+        "zh": "一圈为 period 毫秒，按相邻帧的时间差累加角度。扫描过后按目标与光束的角差衰减亮度并扩大光圈。暂停和离屏时冻结角度，减少动态效果时每次前进 45°。",
+        "en": "Advance by frame delta with period milliseconds per revolution. Fade and expand each echo by angular distance behind the beam. Freeze offscreen or paused. Advance 45° per press with reduced motion."
+      },
+      {
+        "zh": "点按暂停扫描，光束经过目标时亮点增强。",
+        "en": "Tap to pause the sweep that lights each target as it passes."
+      }
+    ],
+    "related": [
+      {
+        "slug": "ring-timer",
+        "reason": {
+          "zh": "用环形刻度显示剩余时间。",
+          "en": "Show time remaining on a dial."
+        }
+      },
+      {
+        "slug": "radar-profile",
+        "reason": {
+          "zh": "切换样本，四个顶点沿各自的轴移动。",
+          "en": "Change samples to move four vertices along their axes."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "quick",
+      "label": {
+        "zh": "快速",
+        "en": "Quick"
+      },
+      "params": {
+        "period": 2400
+      }
+    },
+    {
+      "id": "slow",
+      "label": {
+        "zh": "缓慢",
+        "en": "Slow"
+      },
+      "params": {
+        "period": 8000
+      }
+    }
+  ],
+  "search": [
+    "时间与数据",
+    "Time and telemetry",
+    "附近搜索",
+    "Nearby search",
+    "设备发现",
+    "Device discovery",
+    "夏夏第四批",
+    "Xiaxia 4",
+    "雷达扫描"
+  ],
+  "seo": {
+    "zh": {
+      "title": "雷达扫描 动效演示与源码 | FeelCurve",
+      "description": "点按暂停扫描，光束经过目标时亮点增强。调节光束角度和循环时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Radar Sweep Demo and Source Code | FeelCurve",
+      "description": "Tap to pause the sweep that lights each target as it passes. Adjust beam angle and cycle duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "一圈为 period 毫秒，按相邻帧的时间差累加角度。扫描过后按目标与光束的角差衰减亮度并扩大光圈。暂停和离屏时冻结角度，减少动态效果时每次前进 45°。",
+      "en": "Advance by frame delta with period milliseconds per revolution. Fade and expand each echo by angular distance behind the beam. Freeze offscreen or paused. Advance 45° per press with reduced motion."
+    },
+    "behavior": [
+      {
+        "zh": "每个周期用时 period 毫秒，暂停期间不累计时间。",
+        "en": "Each cycle lasts period milliseconds. Exclude time spent paused."
+      },
+      {
+        "zh": "用带可访问名称的按钮切换播放，离开视口暂停计时，卸载时取消动画帧。",
+        "en": "Use a named playback button, pause the clock offscreen, and cancel the frame on unmount."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "每周期旋转 360°，暂停后角度不变。",
+      "en": "Each cycle turns 360° and pausing holds the angle."
+    }
+  }
+}

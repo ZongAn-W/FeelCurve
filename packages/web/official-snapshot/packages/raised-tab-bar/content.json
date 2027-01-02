@@ -1,0 +1,322 @@
+{
+  "spec": {
+    "slug": "raised-tab-bar",
+    "category": "layout",
+    "name": {
+      "zh": "底部导航凸起",
+      "en": "Raised Tab Bar"
+    },
+    "tagline": {
+      "zh": "点按底部导航，选中的图标抬起并带动底色移动",
+      "en": "Select a tab to lift its icon and move the highlight underneath"
+    },
+    "description": {
+      "zh": "适用于手机导航和工具切换。三个等宽入口共用一个圆形底色，按序号移动整格。",
+      "en": "Use this for mobile navigation and tool switching. Use a single round highlight across three equal slots and move it one slot per index."
+    },
+    "tags": [
+      "navigation",
+      "tabs",
+      "mobile"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "lift",
+        "label": {
+          "zh": "抬升距离",
+          "en": "Lift distance"
+        },
+        "unit": "px",
+        "min": 6,
+        "max": 26,
+        "step": 2,
+        "default": 16
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 320
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/RaisedTabBar.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/RaisedTabBar.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 RaisedTabBar，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。三个等宽入口共用一个圆形底色，按序号移动整格。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export RaisedTabBar with typed props.",
+            "Use state for interaction and refs for controls. Use a single round highlight across three equal slots and move it one slot per index.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/RaisedTabBar.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。三个等宽入口共用一个圆形底色，按序号移动整格。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Use a single round highlight across three equal slots and move it one slot per index.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "raised-tab-bar.js",
+          "raised-tab-bar.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 raisedTabBar(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。三个等宽入口共用一个圆形底色，按序号移动整格。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export raisedTabBar(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Use a single round highlight across three equal slots and move it one slot per index.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/RaisedTabBar.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 RaisedTabBar。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。三个等宽入口共用一个圆形底色，按序号移动整格。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export RaisedTabBar. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Use a single round highlight across three equal slots and move it one slot per index.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "点按底部导航，选中的图标抬起并带动底色移动",
+      "en": "Select a tab to lift its icon and move the highlight underneath"
+    },
+    "checklist": {
+      "zh": [
+        "点按底部导航，选中的图标抬起并带动底色移动。",
+        "只抬起当前图标，切换时点击区域不移动。",
+        "抬升距离取两端值（6px – 26px）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Select a tab to lift its icon and move the highlight underneath.",
+        "Raise only the active icon and keep hit areas fixed.",
+        "The control works at both ends of the lift distance range (6px – 26px).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "移动端 H5 工具应用或内容社区的底部导航，首页、发现、我的三个等宽入口共用一个圆形高亮，点按后高亮移动一整格，适合单手切换主要分区。",
+        "en": "On a mobile H5 utility app or community, use three equal bottom tabs for home, discover, and profile with one round highlight that moves a full slot on tap for one-handed switching."
+      },
+      {
+        "zh": "移动端 H5 图片编辑器或记账 App 的底部工具栏，在三组工具间点按切换时，凸起的圆形底色强调当前组，适合窄屏下的高频操作。",
+        "en": "Use it for switching among three tool groups in a mobile H5 photo editor or bookkeeping app, with a raised circular highlight marking the active group for frequent narrow-screen use."
+      },
+      {
+        "zh": "微信小程序健康打卡应用的底部导航，首页、记录、我的三个入口共用一个圆形高亮，点按后图标抬起且高亮移动一整格，适合单手切换打卡分区。",
+        "en": "In a WeChat mini program health tracker, the bottom tabs for home, log, and profile share one round highlight that lifts the tapped icon and moves a full slot for one-handed switching."
+      },
+      {
+        "zh": "餐饮门店自助点餐触摸屏的底部导航，菜单、购物车、订单三个等宽入口共用一个圆形底色，顾客点按后高亮整格移动，适合点餐高峰时快速切换。",
+        "en": "On a restaurant self-order touchscreen, the menu, cart, and orders tabs share one circular base that shifts a full slot when a diner taps another section for fast switching during busy hours."
+      },
+      {
+        "zh": "平板端阅读应用的底部工具栏，书架、阅读、设置三个入口等宽排布，点按切换时凸起的圆形底色强调当前分区，适合横屏阅读时切换工具。",
+        "en": "On a tablet reading app, the shelf, reading, and settings tabs sit in equal slots at the bottom, and the raised round base marks the active section after a tap for landscape reading."
+      }
+    ],
+    "limit": {
+      "zh": "只抬起当前图标，切换时点击区域不移动。",
+      "en": "Raise only the active icon and keep hit areas fixed."
+    },
+    "param": "duration",
+    "tip": {
+      "zh": "调短时长，连续操作两次，观察过渡能否在下一次操作前结束。",
+      "en": "Shorten the duration and try two quick presses to see whether the transition finishes between them."
+    },
+    "notes": [
+      {
+        "zh": "三个等宽入口共用一个圆形底色，按序号移动整格。",
+        "en": "Use a single round highlight across three equal slots and move it one slot per index."
+      },
+      {
+        "zh": "把操作绑定在原生按钮上，保留焦点环和空格键操作。",
+        "en": "Use native buttons and preserve focus rings and Space activation."
+      }
+    ],
+    "related": [
+      {
+        "slug": "collapsible-sidebar",
+        "reason": {
+          "zh": "点按侧栏开关，文字收起后只保留图标。",
+          "en": "Press the sidebar control to hide labels and leave the icons in place."
+        }
+      },
+      {
+        "slug": "icon-morph",
+        "reason": {
+          "zh": "点按菜单图标，三条横线合成关闭符号。",
+          "en": "Tap the menu icon to fold three lines into a close symbol."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "short",
+      "label": {
+        "zh": "快速",
+        "en": "Quick"
+      },
+      "params": {
+        "duration": 160
+      }
+    },
+    {
+      "id": "long",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 960
+      }
+    }
+  ],
+  "search": [
+    "手机导航",
+    "Mobile navigation",
+    "工具切换",
+    "Tool switching"
+  ],
+  "seo": {
+    "zh": {
+      "title": "底部导航凸起 动效演示与源码 | FeelCurve",
+      "description": "点按底部导航，选中的图标抬起并带动底色移动。调节抬升距离和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Raised Tab Bar Demo and Source Code | FeelCurve",
+      "description": "Select a tab to lift its icon and move the highlight underneath. Adjust lift distance and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "三个等宽入口共用一个圆形底色，按序号移动整格。",
+      "en": "Use a single round highlight across three equal slots and move it one slot per index."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "en": "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "只抬起当前图标，切换时点击区域不移动。",
+      "en": "Raise only the active icon and keep hit areas fixed."
+    }
+  }
+}

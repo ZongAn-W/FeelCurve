@@ -3,18 +3,26 @@ import { useEffect, useRef, useState, type ComponentProps } from "react";
 import type { EffectModule } from "@/content/effects/types";
 import { frameDocument } from "@/lib/package-frame";
 import { packageData } from "@/lib/catalog-package";
+import { demoRuntimes } from "@/lib/demo-runtimes.generated";
+import { packageAssetUrl } from "@/lib/package-assets";
 
-let engine: Promise<string> | undefined;
-function runtime() {
-  return (engine ??= fetch("/demo-runtime/react.js")
+const engines = new Map<string, Promise<string>>();
+function runtime(version: string) {
+  let engine = engines.get(version);
+  if (engine) return engine;
+  const entry = demoRuntimes[version as keyof typeof demoRuntimes];
+  if (!entry) return Promise.reject(Error("RUNTIME_VERSION_UNAVAILABLE"));
+  engine = fetch(entry.url, { cache: "force-cache", credentials: "omit" })
     .then(async (r) => {
       if (!r.ok) throw Error("Runtime unavailable");
       return r.text();
     })
     .catch((error) => {
-      engine = undefined;
+      engines.delete(version);
       throw error;
-    }));
+    });
+  engines.set(version, engine);
+  return engine;
 }
 type Props = ComponentProps<EffectModule["Demo"]>;
 export function Frame({
@@ -28,7 +36,17 @@ export function Frame({
   preview,
   hold,
   onReplayClick,
-}: Props & { slug: string; id: string; admin: boolean }) {
+  runtimeVersion,
+  jsDigest,
+  cssDigest,
+}: Props & {
+  slug: string;
+  id: string;
+  admin: boolean;
+  runtimeVersion?: string;
+  jsDigest?: string | null;
+  cssDigest?: string | null;
+}) {
   const ref = useRef<HTMLIFrameElement>(null);
   const [html, setHTML] = useState("");
   const [error, fail] = useState(false);
@@ -43,8 +61,32 @@ export function Frame({
   });
   useEffect(() => {
     let disposed = false;
-    Promise.all([runtime(), packageData(slug, id, admin, "demo")])
-      .then(([react, artifact]) => {
+    const artifact: Promise<{ js: string; css: string; runtime?: string }> =
+      jsDigest && cssDigest && !admin
+        ? Promise.all([
+            fetch(packageAssetUrl(`${jsDigest}.js`), {
+              cache: "force-cache",
+              credentials: "omit",
+            }),
+            fetch(packageAssetUrl(`${cssDigest}.css`), {
+              cache: "force-cache",
+              credentials: "omit",
+            }),
+          ]).then(async ([js, css]) => {
+            if (!js.ok || !css.ok) throw Error("PACKAGE_UNAVAILABLE");
+            return { js: await js.text(), css: await css.text() };
+          })
+        : packageData(slug, id, admin).then((artifact) => ({
+            js: artifact.js ?? "",
+            css: artifact.css ?? "",
+            runtime: admin ? artifact.info?.runtimeVersion : undefined,
+          }));
+    artifact
+      .then(async (artifact) => {
+        // Admin previews can be opened before metadata reaches the catalog
+        // snapshot. The uploaded artifact's manifest is authoritative there.
+        const version = runtimeVersion ?? artifact.runtime ?? "legacy-1";
+        const react = await runtime(version);
         if (disposed) return;
         setHTML(frameDocument(react, artifact));
       })
@@ -55,7 +97,7 @@ export function Frame({
       disposed = true;
       port.current?.close();
     };
-  }, [slug, id, admin]);
+  }, [slug, id, admin, runtimeVersion, jsDigest, cssDigest]);
   if (error) return <span role="alert">{locale === "zh" ? "演示加载失败" : "Could not load the demo"}</span>;
   return html ? (
     <iframe

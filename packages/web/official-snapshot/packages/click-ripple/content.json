@@ -1,0 +1,322 @@
+{
+  "spec": {
+    "slug": "click-ripple",
+    "category": "pointer",
+    "name": {
+      "zh": "点击水波纹",
+      "en": "Click Ripple"
+    },
+    "tagline": {
+      "zh": "点按按钮，圆形波纹从落点向外扩散",
+      "en": "Tap to spread a circular ripple from the contact point"
+    },
+    "description": {
+      "zh": "适用于触屏按键和工具按钮。相对按钮边界计算落点，把圆从零放大到 size 像素后淡出。",
+      "en": "Use this for touch controls and tool buttons. Measure the hit within the button, expand the circle to size pixels, and fade it out."
+    },
+    "tags": [
+      "button",
+      "ripple",
+      "press"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "size",
+        "label": {
+          "zh": "波纹直径",
+          "en": "Ripple diameter"
+        },
+        "unit": "px",
+        "min": 120,
+        "max": 320,
+        "step": 20,
+        "default": 220
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 320
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/ClickRipple.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/ClickRipple.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 ClickRipple，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。相对按钮边界计算落点，把圆从零放大到 size 像素后淡出。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export ClickRipple with typed props.",
+            "Use state for interaction and refs for controls. Measure the hit within the button, expand the circle to size pixels, and fade it out.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/ClickRipple.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。相对按钮边界计算落点，把圆从零放大到 size 像素后淡出。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Measure the hit within the button, expand the circle to size pixels, and fade it out.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "click-ripple.js",
+          "click-ripple.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 clickRipple(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。相对按钮边界计算落点，把圆从零放大到 size 像素后淡出。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export clickRipple(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Measure the hit within the button, expand the circle to size pixels, and fade it out.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/ClickRipple.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 ClickRipple。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。相对按钮边界计算落点，把圆从零放大到 size 像素后淡出。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export ClickRipple. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Measure the hit within the button, expand the circle to size pixels, and fade it out.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "点按按钮，圆形波纹从落点向外扩散",
+      "en": "Tap to spread a circular ripple from the contact point"
+    },
+    "checklist": {
+      "zh": [
+        "点按按钮，圆形波纹从落点向外扩散。",
+        "键盘触发时从中心扩散，圆形始终裁切在按钮内。",
+        "波纹直径取两端值（120px – 320px）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Tap to spread a circular ripple from the contact point.",
+        "Center keyboard ripples and clip them to the button.",
+        "The control works at both ends of the ripple diameter range (120px – 320px).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "移动端 H5 计算器、收银键盘或智能家居遥控器的按键，手指点按时从落点扩散一圈水纹，帮助确认这次触屏点击命中了目标键。",
+        "en": "On a mobile H5 calculator, checkout keypad, or smart home remote, let a tap expand a ripple from the exact touch point so users can see which key was pressed."
+      },
+      {
+        "zh": "桌面端设计工具、表格编辑器或在线文档的工具栏按钮，鼠标点击时从指针落点扩散圆纹，适合高频操作但仍需清晰反馈的工具。",
+        "en": "Use it for toolbar buttons in a desktop design tool, spreadsheet editor, or online document, where a ripple from the pointer adds clear feedback during frequent clicks."
+      },
+      {
+        "zh": "平板端餐厅点餐应用的数字键盘，服务员点按菜品数量键时从落点扩散一圈水纹，确认触摸命中了正确的数字键。",
+        "en": "On a tablet restaurant ordering app keypad, each tap on a quantity key spreads a ripple from the touch point so servers can confirm the right number was hit."
+      },
+      {
+        "zh": "银行自助终端的金额输入键盘，客户点按数字时水纹从手指落点扩散，帮助确认输入没有被误触或漏按。",
+        "en": "On a bank self-service terminal touchscreen keypad, a ripple spreads from the touch point on each digit so customers can see their amount entry was registered."
+      },
+      {
+        "zh": "桌面端直播导播台的场景切换按钮，鼠标点击后从指针落点扩散圆纹，适合高频切换机位时确认当前按钮已经触发。",
+        "en": "On a desktop live production switcher, a ripple spreads from the pointer on each scene button so directors can confirm frequent camera cuts were triggered."
+      }
+    ],
+    "limit": {
+      "zh": "键盘触发时从中心扩散，圆形始终裁切在按钮内。",
+      "en": "Center keyboard ripples and clip them to the button."
+    },
+    "param": "duration",
+    "tip": {
+      "zh": "调短时长，连续操作两次，观察过渡能否在下一次操作前结束。",
+      "en": "Shorten the duration and try two quick presses to see whether the transition finishes between them."
+    },
+    "notes": [
+      {
+        "zh": "相对按钮边界计算落点，把圆从零放大到 size 像素后淡出。",
+        "en": "Measure the hit within the button, expand the circle to size pixels, and fade it out."
+      },
+      {
+        "zh": "把操作绑定在原生按钮上，保留焦点环和空格键操作。",
+        "en": "Use native buttons and preserve focus rings and Space activation."
+      }
+    ],
+    "related": [
+      {
+        "slug": "slide-to-confirm",
+        "reason": {
+          "zh": "拖动时填色显示确认进度。",
+          "en": "Drag to fill the track and confirm."
+        }
+      },
+      {
+        "slug": "jelly-toggle",
+        "reason": {
+          "zh": "拖动开关，松手后观察回弹。",
+          "en": "Drag the switch and release it to see the rebound."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "short",
+      "label": {
+        "zh": "快速",
+        "en": "Quick"
+      },
+      "params": {
+        "duration": 160
+      }
+    },
+    {
+      "id": "long",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 960
+      }
+    }
+  ],
+  "search": [
+    "触屏按键",
+    "Touch controls",
+    "工具按钮",
+    "Tool buttons"
+  ],
+  "seo": {
+    "zh": {
+      "title": "点击水波纹 动效演示与源码 | FeelCurve",
+      "description": "点按按钮，圆形波纹从落点向外扩散。调节波纹直径和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Click Ripple Demo and Source Code | FeelCurve",
+      "description": "Tap to spread a circular ripple from the contact point. Adjust ripple diameter and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "相对按钮边界计算落点，把圆从零放大到 size 像素后淡出。",
+      "en": "Measure the hit within the button, expand the circle to size pixels, and fade it out."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "en": "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "键盘触发时从中心扩散，圆形始终裁切在按钮内。",
+      "en": "Center keyboard ripples and clip them to the button."
+    }
+  }
+}

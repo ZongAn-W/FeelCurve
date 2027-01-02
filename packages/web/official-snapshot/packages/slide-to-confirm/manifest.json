@@ -1,0 +1,10 @@
+{
+  "formatVersion": 2,
+  "slug": "slide-to-confirm",
+  "version": "1.0.0",
+  "runtime": "react",
+  "entry": "Demo.tsx",
+  "source": "src/components/effects/SlideToConfirm.tsx",
+  "content": "content.json",
+  "imports": {}
+}

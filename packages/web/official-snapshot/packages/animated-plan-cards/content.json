@@ -1,0 +1,340 @@
+{
+  "spec": {
+    "slug": "animated-plan-cards",
+    "status": "live",
+    "category": "layout",
+    "name": {
+      "zh": "套餐单选卡片",
+      "en": "Animated Plan Cards"
+    },
+    "tagline": {
+      "zh": "点选套餐时选中卡片轻微上浮并展开权益，其他卡片回到未选中态",
+      "en": "Selecting a plan lifts its card and opens its benefits while the other cards settle back"
+    },
+    "stageHint": {
+      "zh": "点按另一张套餐卡片",
+      "en": "Press a different plan card"
+    },
+    "description": {
+      "zh": "用于定价页。卡片在同一行，选中项边框和背景过渡到强调态，权益列表展开，其他项恢复低对比，外层容器高度保持稳定。",
+      "en": "For pricing pages. Cards share one row. The selected card transitions its border and fill, opens a short benefit list, and lowers the contrast of others while the outer height stays fixed."
+    },
+    "tags": [
+      "radio",
+      "cards",
+      "selection",
+      "form"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "cards",
+        "label": {
+          "zh": "卡片数量",
+          "en": "Card count"
+        },
+        "unit": "",
+        "min": 2,
+        "max": 4,
+        "step": 1,
+        "default": 3
+      },
+      {
+        "kind": "number",
+        "key": "expandMs",
+        "label": {
+          "zh": "展开时长",
+          "en": "Expand duration"
+        },
+        "unit": "ms",
+        "min": 220,
+        "max": 600,
+        "step": 20,
+        "default": 360
+      },
+      {
+        "kind": "number",
+        "key": "lift",
+        "label": {
+          "zh": "上浮高度",
+          "en": "Lift"
+        },
+        "unit": "px",
+        "min": 2,
+        "max": 10,
+        "step": 2,
+        "default": 4
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/AnimatedPlanCards.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 AnimatedPlanCards，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。每张卡片使用原生单选项或带 role=radio 的可聚焦元素，方向键与空格切换，aria-checked 与名称同步。动画进行中连续点选不同卡片时以最后选择为准，不出现两张同时展开或高度叠加。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export AnimatedPlanCards with typed props.",
+            "Use state for interaction and refs for controls. Use native radios or focusable role=radio cards, switch with arrows and Space, and keep aria-checked synced with names. Rapid picks settle on the latest card with never two cards expanded or stacked heights.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/AnimatedPlanCards.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。每张卡片使用原生单选项或带 role=radio 的可聚焦元素，方向键与空格切换，aria-checked 与名称同步。动画进行中连续点选不同卡片时以最后选择为准，不出现两张同时展开或高度叠加。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Use native radios or focusable role=radio cards, switch with arrows and Space, and keep aria-checked synced with names. Rapid picks settle on the latest card with never two cards expanded or stacked heights.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "animated-plan-cards.js",
+          "animated-plan-cards.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 animatedPlanCards(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。每张卡片使用原生单选项或带 role=radio 的可聚焦元素，方向键与空格切换，aria-checked 与名称同步。动画进行中连续点选不同卡片时以最后选择为准，不出现两张同时展开或高度叠加。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export animatedPlanCards(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Use native radios or focusable role=radio cards, switch with arrows and Space, and keep aria-checked synced with names. Rapid picks settle on the latest card with never two cards expanded or stacked heights.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/AnimatedPlanCards.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 AnimatedPlanCards。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。每张卡片使用原生单选项或带 role=radio 的可聚焦元素，方向键与空格切换，aria-checked 与名称同步。动画进行中连续点选不同卡片时以最后选择为准，不出现两张同时展开或高度叠加。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export AnimatedPlanCards. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Use native radios or focusable role=radio cards, switch with arrows and Space, and keep aria-checked synced with names. Rapid picks settle on the latest card with never two cards expanded or stacked heights.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/AnimatedPlanCards.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "点按另一张套餐卡片，新卡片在 expandMs 内上浮、边框与底色切换并展开权益，旧卡片平滑回到未选中状态。",
+        "动画进行中连续点选不同卡片时以最后选择为准，不出现两张同时展开或高度叠加。",
+        "每张卡片使用原生单选项或带 role=radio 的可聚焦元素，方向键与空格切换，aria-checked 与名称同步。",
+        "把 cards 设为 4、lift 设为 10px 时四张卡片在窄舞台不溢出，展开权益不把容器撑出舞台，减少动态效果时直接切换选中态。",
+        "点按另一张套餐卡片后快速重复操作，以最后一次输入为准，画面不叠加残影，焦点保持可见。",
+        "开启 prefers-reduced-motion 后跳过多余动画，新卡片在 expandMs 内上浮、边框与底色切换并展开权益，旧卡片平滑回到未选中状态。",
+        "切换浅色与深色主题并缩到窄屏，主体完整可见，文字按当前语言显示。"
+      ],
+      "en": [
+        "Press a different plan card: the new card lifts, changes border and fill, and opens benefits within expandMs while the old one settles back.",
+        "Rapid picks settle on the latest card with never two cards expanded or stacked heights.",
+        "Use native radios or focusable role=radio cards, switch with arrows and Space, and keep aria-checked synced with names.",
+        "At four cards and 10px lift, all cards fit the compact stage, opened benefits stay inside, and reduced motion switches selection directly.",
+        "Repeat the action quickly after press a different plan card. The latest input wins, no artifacts stack up, and focus stays visible.",
+        "With prefers-reduced-motion, skip extra animation and the new card lifts, changes border and fill, and opens benefits within expandMs while the old one settles back.",
+        "The subject stays visible in light and dark themes on a narrow screen, with text in the active language."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端 SaaS 定价页的三档套餐卡片，选中方案时边框和底色过渡到强调态并展开权益清单，另外两档自动降低对比，外层容器高度保持稳定。",
+        "en": "On a desktop SaaS pricing page with three plans, selecting one transitions its border and fill, expands a short benefit list, and dims the others while the outer height stays fixed."
+      },
+      {
+        "zh": "移动端 H5 会员订阅或健身课程套餐页，手指点按选择月卡、季卡或年卡，选中项上移并展开权益，适合在窄屏中比较三个方案。",
+        "en": "Use it for monthly, quarterly, and annual plans in a mobile H5 membership or fitness course page, lifting the chosen plan and revealing its benefits for quick comparison on a small screen."
+      },
+      {
+        "zh": "平板端汽车保养门店的服务套餐页，车主点按“基础、标准、尊享”三档，选中卡片上浮并展开保养项目，其他两档降低对比，适合比较三档保养内容。",
+        "en": "On a tablet service plan page at an auto shop, owners select basic, standard, or premium so the chosen card lifts, opens its maintenance list, and dims the other two for comparing three tiers."
+      },
+      {
+        "zh": "健身房前台触摸屏的会员方案选择，顾客点按月卡或年卡时卡片边框和底色过渡到强调态，外层容器高度保持稳定，适合前台快速确认方案。",
+        "en": "On a gym front desk touchscreen, members tap a monthly or annual plan as the card border and fill transition to the highlighted state while the outer height stays fixed for quick front desk confirmation."
+      },
+      {
+        "zh": "嵌入式页面里的宠物保险投保组件，三档保障并排展示，用户点选一档后展开权益清单，另外两档回到未选中态，方便比较保障范围后下单。",
+        "en": "An embedded pet insurance widget compares three coverage tiers side by side, opening the benefit list of the selected tier and returning the other two to rest so shoppers can compare coverage before signing up."
+      }
+    ],
+    "limit": {
+      "zh": "示例只维护本地选中档位，不显示价格结算或发起支付。",
+      "en": "The demo tracks a local selected plan only and does not process payment."
+    },
+    "param": "cards",
+    "tip": {
+      "zh": "拖动卡片数量滑块，从最小值调到最大值，检查新卡片在 expandMs 内上浮、边框与底色切换并展开权益，旧卡片平滑回到未选中状态。",
+      "en": "Move the Card count slider from minimum to maximum and check that the new card lifts, changes border and fill, and opens benefits within expandMs while the old one settles back."
+    },
+    "notes": [
+      {
+        "zh": "卡片一行等分舞台宽度，间隙 8px，未选中卡高约 112px，选中项上移 lift 像素并展开最多三条权益，选中态由边框、底色和对勾共同表示。",
+        "en": "Split the stage width across cards with 8px gaps. Unselected cards are about 112px tall. Lift the active card by lift pixels and open up to three benefits, marking selection with border, fill, and check."
+      },
+      {
+        "zh": "定价页需要在三档套餐间单选",
+        "en": "a pricing page should pick one of three plans"
+      },
+      {
+        "zh": "示例只维护本地选中档位，不显示价格结算或发起支付。",
+        "en": "The demo tracks a local selected plan only and does not process payment."
+      }
+    ],
+    "related": [
+      {
+        "slug": "progressive-image-blur",
+        "reason": {
+          "zh": "渐进清晰图片提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Progressive Image Blur offers another pacing and hands-on feedback pattern to compare next."
+        }
+      },
+      {
+        "slug": "expanding-panels",
+        "reason": {
+          "zh": "伸展图文面板提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Expanding Image Panels offers another pacing and hands-on feedback pattern to compare next."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "tight",
+      "label": {
+        "zh": "紧凑",
+        "en": "Tight"
+      },
+      "params": {
+        "cards": 2
+      }
+    },
+    {
+      "id": "loose",
+      "label": {
+        "zh": "舒展",
+        "en": "Loose"
+      },
+      "params": {
+        "cards": 4
+      }
+    }
+  ],
+  "search": [
+    "套餐单选卡片",
+    "Animated Plan Cards",
+    "radio",
+    "cards"
+  ],
+  "seo": {
+    "zh": {
+      "title": "套餐单选卡片 动效演示与源码 | FeelCurve",
+      "description": "点选套餐时选中卡片轻微上浮并展开权益，其他卡片回到未选中态。调节卡片数量和展开时长，查看可交互演示、组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Animated Plan Cards Demo and Source Code | FeelCurve",
+      "description": "Selecting a plan lifts its card and opens its benefits while the other cards settle back. Adjust card count and expand duration, then inspect the live demo, source code, and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "套餐卡片排成一行，间距 6px。未选中时高 112px，选中后宽度权重从 1 增至 1.55，高度增至 154px，上移 lift 像素并显示对勾和三项权益。",
+      "en": "Place the plans in one row with 6px gaps. Increase the selected card’s flex-grow from 1 to 1.55 and its height from 112px to 154px. Lift it by lift pixels and reveal a check and three benefits."
+    },
+    "behavior": [
+      {
+        "zh": "动画进行中连续点选不同卡片时以最后选择为准，不出现两张同时展开或高度叠加。",
+        "en": "Rapid picks settle on the latest card with never two cards expanded or stacked heights."
+      },
+      {
+        "zh": "每张卡片使用原生单选项或带 role=radio 的可聚焦元素，方向键与空格切换，aria-checked 与名称同步。",
+        "en": "Use native radios or focusable role=radio cards, switch with arrows and Space, and keep aria-checked synced with names."
+      },
+      {
+        "zh": "根据上面的参数设置缓动时长与位移幅度。开启减少动态效果时跳过动画，直接显示结果。",
+        "en": "Use the parameters above for timing and travel. Skip motion for reduced motion and show the result immediately."
+      }
+    ],
+    "avoid": {
+      "zh": "示例不在切换选中时改变外层容器高度，也不让未选中的权益抢占焦点。示例只维护本地选中档位，不显示价格结算或发起支付。",
+      "en": "The demo never changes outer container height on selection and keeps hidden benefits out of the focus order. The demo tracks a local selected plan only and does not process payment."
+    }
+  }
+}

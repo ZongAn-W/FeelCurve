@@ -1,0 +1,340 @@
+{
+  "spec": {
+    "slug": "corner-peel",
+    "status": "live",
+    "category": "pointer",
+    "name": {
+      "zh": "贴纸卷角",
+      "en": "Corner Peel"
+    },
+    "tagline": {
+      "zh": "拖动右下角向内掀起卷角，松手后回弹或翻到背面",
+      "en": "Drag the lower right corner inward to peel it, then release to return or flip to the back"
+    },
+    "stageHint": {
+      "zh": "从右下角沿对角线向左上方拖动",
+      "en": "Drag diagonally up and left from the lower right corner"
+    },
+    "description": {
+      "zh": "用于图片卡片和票券。卷角跟随指针行程，超过一半后松手翻到背面，提前松手则弹回贴平。拖动时下方页面保持不动。",
+      "en": "For image cards and tickets. The peeled corner follows pointer travel. Releasing past halfway flips to the back, and releasing earlier returns it flat. The page underneath stays put."
+    },
+    "tags": [
+      "peel",
+      "corner",
+      "drag",
+      "sticker"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "corner",
+        "label": {
+          "zh": "卷角尺寸",
+          "en": "Corner size"
+        },
+        "unit": "px",
+        "min": 36,
+        "max": 72,
+        "step": 4,
+        "default": 52
+      },
+      {
+        "kind": "number",
+        "key": "peel",
+        "label": {
+          "zh": "翻面行程",
+          "en": "Peel travel"
+        },
+        "unit": "px",
+        "min": 80,
+        "max": 160,
+        "step": 10,
+        "default": 120
+      },
+      {
+        "kind": "number",
+        "key": "springMs",
+        "label": {
+          "zh": "回弹时长",
+          "en": "Return duration"
+        },
+        "unit": "ms",
+        "min": 180,
+        "max": 480,
+        "step": 20,
+        "default": 300
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/CornerPeel.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 CornerPeel，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。卡片可聚焦，按 Enter 或空格在正面和背面间切换，并读出当前面名称。未越线松手、按 Escape 或触发 pointercancel 时，卷角在 springMs 内贴回且卡片保持正面。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export CornerPeel with typed props.",
+            "Use state for interaction and refs for controls. Focus the card, flip with Enter or Space, and announce the current side. Releasing before halfway, Escape, or pointercancel lays the corner flat within springMs and keeps the front visible.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/CornerPeel.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。卡片可聚焦，按 Enter 或空格在正面和背面间切换，并读出当前面名称。未越线松手、按 Escape 或触发 pointercancel 时，卷角在 springMs 内贴回且卡片保持正面。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Focus the card, flip with Enter or Space, and announce the current side. Releasing before halfway, Escape, or pointercancel lays the corner flat within springMs and keeps the front visible.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "corner-peel.js",
+          "corner-peel.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 cornerPeel(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。卡片可聚焦，按 Enter 或空格在正面和背面间切换，并读出当前面名称。未越线松手、按 Escape 或触发 pointercancel 时，卷角在 springMs 内贴回且卡片保持正面。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export cornerPeel(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Focus the card, flip with Enter or Space, and announce the current side. Releasing before halfway, Escape, or pointercancel lays the corner flat within springMs and keeps the front visible.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/CornerPeel.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 CornerPeel。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。卡片可聚焦，按 Enter 或空格在正面和背面间切换，并读出当前面名称。未越线松手、按 Escape 或触发 pointercancel 时，卷角在 springMs 内贴回且卡片保持正面。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export CornerPeel. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Focus the card, flip with Enter or Space, and announce the current side. Releasing before halfway, Escape, or pointercancel lays the corner flat within springMs and keeps the front visible.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/CornerPeel.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "从右下角沿对角线向左上方拖动，卷角跟随指针掀起并露出背面，越过一半行程松手后翻面，否则弹回正面。",
+        "未越线松手、按 Escape 或触发 pointercancel 时，卷角在 springMs 内贴回且卡片保持正面。",
+        "卡片可聚焦，按 Enter 或空格在正面和背面间切换，并读出当前面名称。",
+        "把 corner 设为 72px、peel 设为 160px 时，卷角不超出卡片边界，翻面后正面内容不可聚焦。",
+        "从右下角沿对角线向左上方拖动后快速重复操作，以最后一次输入为准，画面不叠加残影，焦点保持可见。",
+        "开启 prefers-reduced-motion 后跳过多余动画，卷角跟随指针掀起并露出背面，越过一半行程松手后翻面，否则弹回正面。",
+        "切换浅色与深色主题并缩到窄屏，主体完整可见，文字按当前语言显示。"
+      ],
+      "en": [
+        "Drag diagonally up and left from the lower right corner: the corner lifts with the pointer to expose the back, then flips after release past halfway or returns to the front otherwise.",
+        "Releasing before halfway, Escape, or pointercancel lays the corner flat within springMs and keeps the front visible.",
+        "Focus the card, flip with Enter or Space, and announce the current side.",
+        "At a 72px corner and 160px travel, the fold stays inside the card and front controls leave the tab order when flipped.",
+        "Repeat the action quickly after drag diagonally up and left from the lower right corner. The latest input wins, no artifacts stack up, and focus stays visible.",
+        "With prefers-reduced-motion, skip extra animation and the corner lifts with the pointer to expose the back, then flips after release past halfway or returns to the front otherwise.",
+        "The subject stays visible in light and dark themes on a narrow screen, with text in the active language."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "移动端 H5 票务或优惠券页面的电子票卡片，手指从右下角揭开票面查看背面的入场说明，松手超过一半翻面，提前松手则贴回原位。",
+        "en": "On a mobile H5 event ticket or coupon card, peel the lower corner to reveal entry notes on the back; release past halfway to flip or earlier to settle flat."
+      },
+      {
+        "zh": "桌面端或平板摄影画册网站的图片卡片，用鼠标或触屏揭开标题、拍摄地点等说明，下面的页面保持不动，适合明信片和作品集浏览。",
+        "en": "Use it for photo cards in a desktop or tablet photo book site, where a mouse or touch peel reveals the caption or shooting location while the page underneath stays put."
+      },
+      {
+        "zh": "平板端酒店礼宾指南 H5 的欢迎卡，住客从右下角揭开卡片查看背面的餐厅营业时间，松手超过一半翻面，提前松手则贴回原位。",
+        "en": "On a tablet H5 hotel concierge guide, guests peel the welcome card from the lower right to read dining hours on the back, with a release past halfway flipping it and an earlier release settling flat."
+      },
+      {
+        "zh": "咖啡店会员小程序的会员卡页，顾客从右下角揭开卡面查看积分规则与权益说明，松手超过一半翻面，下面的卡片保持不动。",
+        "en": "In a coffee shop membership mini program, peel the member card corner to reveal points rules and benefits on the back, with the page underneath staying put."
+      },
+      {
+        "zh": "桌面端电子书阅读器的书籍封面卡片，读者用鼠标从右下角揭开封面查看封底简介，超过一半翻面，不足一半则贴回原位。",
+        "en": "In a desktop ebook reader, readers drag the lower right corner of a book cover to see the back blurb, flipping past halfway or settling flat before that."
+      }
+    ],
+    "limit": {
+      "zh": "示例只演示一张本地图卡，不请求远程图片。",
+      "en": "The demo uses one local card and requests no remote image."
+    },
+    "param": "corner",
+    "tip": {
+      "zh": "拖动卷角尺寸滑块，从最小值调到最大值，检查卷角跟随指针掀起并露出背面，越过一半行程松手后翻面，否则弹回正面。",
+      "en": "Move the Corner size slider from minimum to maximum and check that the corner lifts with the pointer to expose the back, then flips after release past halfway or returns to the front otherwise."
+    },
+    "notes": [
+      {
+        "zh": "卡片约 300×180px，右下角热点为 corner 像素见方，拖动投影到对角方向的行程限制为 peel，卷角用三角渐变表现并露出背面层。",
+        "en": "Use a roughly 300×180px card with a corner hotspot of corner pixels. Project drag travel onto the diagonal and cap it at peel, rendering a folded triangle over the back layer."
+      },
+      {
+        "zh": "票券卡片要隐藏背面使用说明",
+        "en": "a ticket card should hide instructions on its back"
+      },
+      {
+        "zh": "示例只演示一张本地图卡，不请求远程图片。",
+        "en": "The demo uses one local card and requests no remote image."
+      }
+    ],
+    "related": [
+      {
+        "slug": "swipe-to-delete",
+        "reason": {
+          "zh": "左滑删除行提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Swipe to Delete Row offers another pacing and hands-on feedback pattern to compare next."
+        }
+      },
+      {
+        "slug": "cursor-trail",
+        "reason": {
+          "zh": "指针拖尾提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Pointer Trail offers another pacing and hands-on feedback pattern to compare next."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "tight",
+      "label": {
+        "zh": "紧凑",
+        "en": "Tight"
+      },
+      "params": {
+        "corner": 36
+      }
+    },
+    {
+      "id": "loose",
+      "label": {
+        "zh": "舒展",
+        "en": "Loose"
+      },
+      "params": {
+        "corner": 72
+      }
+    }
+  ],
+  "search": [
+    "贴纸卷角",
+    "Corner Peel",
+    "peel",
+    "corner"
+  ],
+  "seo": {
+    "zh": {
+      "title": "贴纸卷角 动效演示与源码 | FeelCurve",
+      "description": "拖动右下角向内掀起卷角，松手后回弹或翻到背面。调节卷角尺寸和翻面行程，查看可交互演示、组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Corner Peel Demo and Source Code | FeelCurve",
+      "description": "Drag the lower right corner inward to peel it, then release to return or flip to the back. Adjust corner size and peel travel, then inspect the live demo, source code, and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "卡片约 300×180px，右下角热点为 corner 像素见方，拖动投影到对角方向的行程限制为 peel，卷角用三角渐变表现并露出背面层。",
+      "en": "Use a roughly 300×180px card with a corner hotspot of corner pixels. Project drag travel onto the diagonal and cap it at peel, rendering a folded triangle over the back layer."
+    },
+    "behavior": [
+      {
+        "zh": "未越线松手、按 Escape 或触发 pointercancel 时，卷角在 springMs 内贴回且卡片保持正面。",
+        "en": "Releasing before halfway, Escape, or pointercancel lays the corner flat within springMs and keeps the front visible."
+      },
+      {
+        "zh": "卡片可聚焦，按 Enter 或空格在正面和背面间切换，并读出当前面名称。",
+        "en": "Focus the card, flip with Enter or Space, and announce the current side."
+      },
+      {
+        "zh": "根据上面的参数设置缓动时长与位移幅度。开启减少动态效果时跳过动画，直接显示结果。",
+        "en": "Use the parameters above for timing and travel. Skip motion for reduced motion and show the result immediately."
+      }
+    ],
+    "avoid": {
+      "zh": "示例不在拖动时重排正文，也不请求额外的阴影图片。示例只演示一张本地图卡，不请求远程图片。",
+      "en": "The demo does not reflow its copy during a drag and loads no extra shadow image. The demo uses one local card and requests no remote image."
+    }
+  }
+}

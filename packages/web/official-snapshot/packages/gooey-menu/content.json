@@ -1,0 +1,345 @@
+{
+  "spec": {
+    "slug": "gooey-menu",
+    "status": "live",
+    "category": "pointer",
+    "name": {
+      "zh": "液态融合菜单",
+      "en": "Gooey Menu"
+    },
+    "tagline": {
+      "zh": "点按主按钮，子按钮从底形中拉丝分离并排开",
+      "en": "Press the main button to stretch and separate three sub-buttons from its base"
+    },
+    "stageHint": {
+      "zh": "点按主按钮展开菜单",
+      "en": "Press the main button to open the menu"
+    },
+    "description": {
+      "zh": "用于快捷操作入口。底层形状通过模糊与对比滤镜暂时粘连，子项展开时拉出连接，收起时先合并再隐藏，图标保持清晰。",
+      "en": "For quick action launchers. Blur and contrast connect the base shapes as items open, then merge before closing. Icons stay crisp above the filter layer."
+    },
+    "tags": [
+      "button",
+      "menu",
+      "gooey",
+      "filter"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "openMs",
+        "label": {
+          "zh": "展开时长",
+          "en": "Open duration"
+        },
+        "unit": "ms",
+        "min": 200,
+        "max": 600,
+        "step": 20,
+        "default": 360
+      },
+      {
+        "kind": "number",
+        "key": "blur",
+        "label": {
+          "zh": "融合模糊",
+          "en": "Gooey blur"
+        },
+        "unit": "px",
+        "min": 4,
+        "max": 18,
+        "step": 1,
+        "default": 10
+      },
+      {
+        "kind": "number",
+        "key": "spread",
+        "label": {
+          "zh": "展开距离",
+          "en": "Spread distance"
+        },
+        "unit": "px",
+        "min": 24,
+        "max": 80,
+        "step": 4,
+        "default": 48
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/GooeyMenu.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 GooeyMenu，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。用 Enter 或空格开合，Tab 只在展开后进入子项，按 Escape 收起并回到主按钮。展开动画中点按主按钮会反向收起，最后只保留主按钮。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export GooeyMenu with typed props.",
+            "Use state for interaction and refs for controls. Toggle with Enter or Space, include sub-items in Tab only while open, and return focus on Escape. Pressing the main button mid-open reverses into a collapse that leaves only the main button.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/GooeyMenu.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。用 Enter 或空格开合，Tab 只在展开后进入子项，按 Escape 收起并回到主按钮。展开动画中点按主按钮会反向收起，最后只保留主按钮。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Toggle with Enter or Space, include sub-items in Tab only while open, and return focus on Escape. Pressing the main button mid-open reverses into a collapse that leaves only the main button.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "gooey-menu.js",
+          "gooey-menu.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 gooeyMenu(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。用 Enter 或空格开合，Tab 只在展开后进入子项，按 Escape 收起并回到主按钮。展开动画中点按主按钮会反向收起，最后只保留主按钮。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export gooeyMenu(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Toggle with Enter or Space, include sub-items in Tab only while open, and return focus on Escape. Pressing the main button mid-open reverses into a collapse that leaves only the main button.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/GooeyMenu.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 GooeyMenu。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。用 Enter 或空格开合，Tab 只在展开后进入子项，按 Escape 收起并回到主按钮。展开动画中点按主按钮会反向收起，最后只保留主按钮。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export GooeyMenu. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Toggle with Enter or Space, include sub-items in Tab only while open, and return focus on Escape. Pressing the main button mid-open reverses into a collapse that leaves only the main button.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/GooeyMenu.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "点按主按钮展开菜单，三个子按钮从底形中拉出并排到各自位置，图标始终清晰。",
+        "展开动画中点按主按钮会反向收起，最后只保留主按钮。",
+        "用 Enter 或空格开合，Tab 只在展开后进入子项，按 Escape 收起并回到主按钮。",
+        "把 blur 设为最大且 spread 设为最大，子按钮不越出舞台，按钮仍可逐个点按。",
+        "点按主按钮展开菜单后快速重复操作，以最后一次输入为准，画面不叠加残影，焦点保持可见。",
+        "开启 prefers-reduced-motion 后跳过多余动画，三个子按钮从底形中拉出并排到各自位置，图标始终清晰。",
+        "切换浅色与深色主题并缩到窄屏，主体完整可见，文字按当前语言显示。"
+      ],
+      "en": [
+        "Press the main button to open the menu: three sub-buttons stretch out of the base into place while their icons stay sharp.",
+        "Pressing the main button mid-open reverses into a collapse that leaves only the main button.",
+        "Toggle with Enter or Space, include sub-items in Tab only while open, and return focus on Escape.",
+        "At maximum blur and spread, sub-buttons remain inside the stage and stay individually pressable.",
+        "Repeat the action quickly after press the main button to open the menu. The latest input wins, no artifacts stack up, and focus stays visible.",
+        "With prefers-reduced-motion, skip extra animation and three sub-buttons stretch out of the base into place while their icons stay sharp.",
+        "The subject stays visible in light and dark themes on a narrow screen, with text in the active language."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "移动端 H5 创作工具或社交 App 的随手记页面，把发布、存草稿和分享收进右下角的圆形主按钮，点开时子项从上方呈扇形拉出。",
+        "en": "In a mobile H5 creator tool or social app composer, group publish, save draft, and share behind one round button whose children fan upward when opened."
+      },
+      {
+        "zh": "桌面端或平板儿童教育网页的快捷入口，以及展会触控屏的更多操作菜单，用液态融合提示主次层级，图标保持清晰可点。",
+        "en": "Use it for quick actions in a desktop or tablet children's learning site, or on a touchscreen kiosk, where the gooey connection shows hierarchy while icons stay crisp and tappable."
+      },
+      {
+        "zh": "桌面端云端笔记应用的右下角新建按钮，点击后“新建文档、新建标签、导入文件”三个子按钮从主按钮上方拉伸分离，图标保持清晰。",
+        "en": "In a desktop cloud notes app, click the lower-right create button to stretch three sub-buttons for New Document, New Tag, and Import above it while the icons stay crisp."
+      },
+      {
+        "zh": "平板端医药代表拜访记录应用的快捷操作菜单，点开主按钮后新建拜访、拍照和提交三个入口呈扇形拉出，方便现场单手操作。",
+        "en": "On a tablet visit logging app for medical reps, one round button fans out New Visit, Photo, and Submit so field staff can work with one hand."
+      },
+      {
+        "zh": "社区团购小程序的店铺页把“发起团购、分享给邻居、联系团长”收进圆形主按钮，点开时子项融合拉出，层级一眼可辨。",
+        "en": "In a community group buying mini program, group Start Group Buy, Share, and Contact Leader behind one round button whose items merge out when opened."
+      }
+    ],
+    "limit": {
+      "zh": "示例提供三个子项，不承担路由跳转。",
+      "en": "The demo offers three sub-actions and performs no navigation."
+    },
+    "param": "openMs",
+    "tip": {
+      "zh": "拖动展开时长滑块，从最小值调到最大值，检查三个子按钮从底形中拉出并排到各自位置，图标始终清晰。",
+      "en": "Move the Open duration slider from minimum to maximum and check that three sub-buttons stretch out of the base into place while their icons stay sharp."
+    },
+    "notes": [
+      {
+        "zh": "主按钮直径 52px，固定在舞台下部居中，三个子按钮从主按钮向上呈扇形展开，最大位移 spread，彼此间距至少 8px。",
+        "en": "The main button is 52px wide at bottom center. Three sub-buttons fan upward to spread, with at least 8px between centers while overlapping the base during the transition."
+      },
+      {
+        "zh": "移动端工具条需要有趣的更多入口",
+        "en": "a mobile toolbar wants a playful more-actions entry"
+      },
+      {
+        "zh": "示例提供三个子项，不承担路由跳转。",
+        "en": "The demo offers three sub-actions and performs no navigation."
+      }
+    ],
+    "related": [
+      {
+        "slug": "moving-border-button",
+        "reason": {
+          "zh": "流光边框按钮提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Moving Border Button offers another pacing and hands-on feedback pattern to compare next."
+        }
+      },
+      {
+        "slug": "mesh-gradient",
+        "reason": {
+          "zh": "流体渐变背景提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Mesh Gradient Backdrop offers another pacing and hands-on feedback pattern to compare next."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "tight",
+      "label": {
+        "zh": "紧凑",
+        "en": "Tight"
+      },
+      "params": {
+        "openMs": 200
+      }
+    },
+    {
+      "id": "loose",
+      "label": {
+        "zh": "舒展",
+        "en": "Loose"
+      },
+      "params": {
+        "openMs": 600
+      }
+    }
+  ],
+  "search": [
+    "液态融合菜单",
+    "液态融合",
+    "黏连变形",
+    "融合展开",
+    "Gooey Menu",
+    "button",
+    "menu",
+    "gooey morph",
+    "liquid merge"
+  ],
+  "seo": {
+    "zh": {
+      "title": "液态融合菜单 动效演示与源码 | FeelCurve",
+      "description": "点按主按钮，子按钮从底形中拉丝分离并排开。调节展开时长和融合模糊，查看可交互演示、组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Gooey Menu Demo and Source Code | FeelCurve",
+      "description": "Press the main button to stretch and separate three sub-buttons from its base. Adjust open duration and gooey blur, then inspect the live demo, source code, and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "主按钮直径 52px，固定在舞台下部居中。三个直径 44px 的子按钮呈扇形展开。左右两项各向外移 34 + 0.6 × spread 像素，向上移 22 + 0.4 × spread 像素，中间一项向上移 44 + 0.62 × spread 像素。",
+      "en": "Anchor a 52px button near the bottom center. Fan out three 44px buttons. Move the outer buttons outward by 34 + 0.6 × spread pixels and up by 22 + 0.4 × spread pixels. Raise the middle one by 44 + 0.62 × spread pixels."
+    },
+    "behavior": [
+      {
+        "zh": "展开动画中点按主按钮会反向收起，最后只保留主按钮。",
+        "en": "Pressing the main button mid-open reverses into a collapse that leaves only the main button."
+      },
+      {
+        "zh": "用 Enter 或空格开合，Tab 只在展开后进入子项，按 Escape 收起并回到主按钮。",
+        "en": "Toggle with Enter or Space, include sub-items in Tab only while open, and return focus on Escape."
+      },
+      {
+        "zh": "根据上面的参数设置缓动时长与位移幅度。开启减少动态效果时跳过动画，直接显示结果。",
+        "en": "Use the parameters above for timing and travel. Skip motion for reduced motion and show the result immediately."
+      }
+    ],
+    "avoid": {
+      "zh": "示例不把图标放进滤镜层，收起后的子项不会进入 Tab 顺序。示例提供三个子项，不承担路由跳转。",
+      "en": "Keep icons outside the filtered layer and remove closed sub-buttons from the tab order. The demo offers three sub-actions and performs no navigation."
+    }
+  }
+}

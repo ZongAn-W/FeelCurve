@@ -1,0 +1,324 @@
+{
+  "spec": {
+    "slug": "expanding-search",
+    "status": "live",
+    "category": "text",
+    "name": {
+      "zh": "搜索框展开",
+      "en": "Expanding Search"
+    },
+    "tagline": {
+      "zh": "点放大镜展开输入框，关闭后恢复为图标",
+      "en": "Select the magnifier to expand a field and close it to restore the icon"
+    },
+    "description": {
+      "zh": "给空间有限的工具栏加入搜索。点放大镜展开输入框，关闭后恢复为图标。",
+      "en": "Add search to a compact toolbar. Select the magnifier to expand a field and close it to restore the icon."
+    },
+    "stageHint": {
+      "zh": "点放大镜输入关键词，按 Escape 收起",
+      "en": "Press the magnifier to type. Escape closes the field"
+    },
+    "tags": [
+      "search",
+      "field",
+      "分隔线擦开搜索框与逐字输入"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "width",
+        "label": {
+          "zh": "展开宽度",
+          "en": "Open width"
+        },
+        "unit": "px",
+        "min": 196,
+        "max": 276,
+        "step": 8,
+        "default": 236
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "过渡时长",
+          "en": "Transition duration"
+        },
+        "unit": "ms",
+        "min": 0,
+        "max": 600,
+        "step": 20,
+        "default": 240
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/ExpandingSearch.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 ExpandingSearch，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。关闭按钮和 Escape 清空文本，收起后输入框退出 Tab 顺序。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export ExpandingSearch with typed props.",
+            "Use state for interaction and refs for controls. The close button and Escape clear text. Remove the collapsed field from the tab order.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/ExpandingSearch.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。关闭按钮和 Escape 清空文本，收起后输入框退出 Tab 顺序。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. The close button and Escape clear text. Remove the collapsed field from the tab order.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "expanding-search.js",
+          "expanding-search.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 expandingSearch(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。关闭按钮和 Escape 清空文本，收起后输入框退出 Tab 顺序。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export expandingSearch(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. The close button and Escape clear text. Remove the collapsed field from the tab order.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/ExpandingSearch.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 ExpandingSearch。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。关闭按钮和 Escape 清空文本，收起后输入框退出 Tab 顺序。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export ExpandingSearch. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. The close button and Escape clear text. Remove the collapsed field from the tab order.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/ExpandingSearch.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "打开后输入 2 个字，按 Escape 清空收起，焦点回到放大镜。",
+        "Enter 通过回调提交关键词，输入法组字期间不提交。",
+        "关闭按钮和 Escape 清空文本，收起后输入框退出 Tab 顺序。",
+        "展开宽度设为 196px，输入长关键词后仍能点到关闭按钮。",
+        "快速重复操作后以最后一次输入为准，焦点仍可见。",
+        "开启 prefers-reduced-motion 后跳过过渡，结果立即可见。",
+        "在窄屏切换深浅主题，控件不被裁切，操作不会打开详情。"
+      ],
+      "en": [
+        "Open the field and type two letters. Escape clears the query, closes the field, and refocuses the magnifier.",
+        "Send the query through a callback on Enter. Skip submission during IME composition.",
+        "The close button and Escape clear text. Remove the collapsed field from the tab order.",
+        "At 196px open width, the close button stays reachable with a long query.",
+        "Repeat the action quickly. The latest input wins and focus stays visible.",
+        "With prefers-reduced-motion the result appears without a transition.",
+        "Switch themes on a narrow screen. Controls stay visible and interacting with the card never opens the detail page."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端 SaaS 后台或在线文档列表的紧凑工具栏，点放大镜展开搜索框，关闭后恢复图标，适合筛选按钮较多的页面。",
+        "en": "In a compact desktop SaaS toolbar or document list, expand the search field from a magnifier icon on click and collapse it back so filter buttons keep their space."
+      },
+      {
+        "zh": "移动端 H5 商城分类页或新闻 App 顶部栏的搜索入口，点按图标展开输入框并立即聚焦，节省窄屏首屏空间。",
+        "en": "Use it in a mobile H5 shop category page or news app header, expanding the field and focusing it immediately so the small screen keeps more room for content."
+      },
+      {
+        "zh": "平板端医院查房应用的病人列表页，点放大镜展开搜索框并立即聚焦，收起后恢复图标，给床位筛选按钮留出空间。",
+        "en": "In a tablet hospital rounding app, tap the magnifier on the patient list to expand a focused search field and close it again so bed filter buttons keep their room."
+      },
+      {
+        "zh": "嵌入在企业门户里的报销系统页眉，点放大镜展开搜索框，输入工单号后按 Escape 清空并收起，窄页眉不挤压审批按钮。",
+        "en": "On an expense reporting page embedded in a company portal, expand the header search on click and clear and collapse it with Escape so the slim header still fits approval buttons."
+      },
+      {
+        "zh": "桌面端数据库管理应用的窄工具栏，点放大镜展开表名搜索，关闭后恢复图标，旁边的筛选控件仍有位置。",
+        "en": "In a desktop database admin app, expand the table search from a magnifier icon in a narrow toolbar and close it back to an icon without crowding the filter controls."
+      }
+    ],
+    "limit": {
+      "zh": "示例只处理输入，结果列表由调用方提供。",
+      "en": "The demo handles input only. Supply search results in the host app."
+    },
+    "param": "width",
+    "tip": {
+      "zh": "用长关键词检查展开宽度和关闭按钮位置。",
+      "en": "Check the open width and close button with a long query."
+    },
+    "notes": [
+      {
+        "zh": "外壳从 56px 展开到 width，最大宽度受容器限制。保持同一个搜索输入节点，打开时立即聚焦。",
+        "en": "Expand from 56px to width within the container. Keep a single search input mounted and focus it as soon as it opens."
+      },
+      {
+        "zh": "关闭按钮和 Escape 清空文本，收起后输入框退出 Tab 顺序。",
+        "en": "The close button and Escape clear text. Remove the collapsed field from the tab order."
+      }
+    ],
+    "related": [
+      {
+        "slug": "character-counter",
+        "reason": {
+          "zh": "输入文字时进度条增长，超过上限显示超出的字数。",
+          "en": "Type to fill a meter and see how many characters exceed the limit."
+        }
+      },
+      {
+        "slug": "radial-menu",
+        "reason": {
+          "zh": "点开加号，四个素材入口沿圆周向外展开。",
+          "en": "Press plus to spread four media choices around a circle."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100
+      }
+    },
+    {
+      "id": "relaxed",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 460
+      }
+    }
+  ],
+  "search": [
+    "分隔线擦开搜索框与逐字输入",
+    "搜索栏",
+    "关键词",
+    "search field",
+    "夏夏第三批",
+    "Xiaxia 3"
+  ],
+  "seo": {
+    "zh": {
+      "title": "搜索框展开 · 交互演示与源码 | FeelCurve",
+      "description": "点放大镜展开输入框，关闭后恢复为图标。调节展开宽度和过渡时长，查看组件源码与提示词。"
+    },
+    "en": {
+      "title": "Expanding Search Demo and Source Code | FeelCurve",
+      "description": "Select the magnifier to expand a field and close it to restore the icon. Adjust open width and transition duration, then inspect the code and prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "外壳从 56px 展开到 width，最大宽度受容器限制。保持同一个搜索输入节点，打开时立即聚焦。",
+      "en": "Expand from 56px to width within the container. Keep a single search input mounted and focus it as soon as it opens."
+    },
+    "behavior": [
+      {
+        "zh": "Enter 通过回调提交关键词，输入法组字期间不提交。",
+        "en": "Send the query through a callback on Enter. Skip submission during IME composition."
+      },
+      {
+        "zh": "关闭按钮和 Escape 清空文本，收起后输入框退出 Tab 顺序。",
+        "en": "The close button and Escape clear text. Remove the collapsed field from the tab order."
+      },
+      {
+        "zh": "过渡使用 duration 毫秒，开启减少动态效果时跳过过渡。",
+        "en": "Use duration in milliseconds for transitions and skip them for reduced motion."
+      }
+    ],
+    "avoid": {
+      "zh": "示例只处理输入，结果列表由调用方提供。",
+      "en": "The demo handles input only. Supply search results in the host app."
+    }
+  }
+}

@@ -1,0 +1,327 @@
+{
+  "spec": {
+    "slug": "hold-to-like",
+    "category": "layout",
+    "name": {
+      "zh": "长按连赞",
+      "en": "Hold to Like"
+    },
+    "tagline": {
+      "zh": "按住爱心连续加赞，松手停在当前数",
+      "en": "Hold the heart to add likes and release to stop"
+    },
+    "description": {
+      "zh": "适用于直播互动和连续鼓掌。按下先加一，之后按 interval 毫秒递增，失焦和取消时停止。",
+      "en": "Use this for live reactions and repeated applause. Increment immediately and every interval milliseconds until blur or cancellation."
+    },
+    "tags": [
+      "reaction",
+      "repeat",
+      "likes"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "interval",
+        "label": {
+          "zh": "连赞间隔",
+          "en": "Repeat interval"
+        },
+        "unit": "ms",
+        "min": 80,
+        "max": 320,
+        "step": 20,
+        "default": 160
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 320
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/HoldToLike.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/HoldToLike.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 HoldToLike，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。按下先加一，每隔 interval 毫秒再加一。主爱心在一个间隔内回弹，每颗小爱心独立上浮 duration 毫秒，松手后让已出现的爱心飞完。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export HoldToLike with typed props.",
+            "Use state for interaction and refs for controls. Increment on press and every interval milliseconds. Finish each pulse within one interval. Let each small heart float independently for duration milliseconds and finish after release.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/HoldToLike.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。按下先加一，每隔 interval 毫秒再加一。主爱心在一个间隔内回弹，每颗小爱心独立上浮 duration 毫秒，松手后让已出现的爱心飞完。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Increment on press and every interval milliseconds. Finish each pulse within one interval. Let each small heart float independently for duration milliseconds and finish after release.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "hold-to-like.js",
+          "hold-to-like.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 holdToLike(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。按下先加一，每隔 interval 毫秒再加一。主爱心在一个间隔内回弹，每颗小爱心独立上浮 duration 毫秒，松手后让已出现的爱心飞完。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export holdToLike(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Increment on press and every interval milliseconds. Finish each pulse within one interval. Let each small heart float independently for duration milliseconds and finish after release.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/HoldToLike.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 HoldToLike。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。按下先加一，每隔 interval 毫秒再加一。主爱心在一个间隔内回弹，每颗小爱心独立上浮 duration 毫秒，松手后让已出现的爱心飞完。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export HoldToLike. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Increment on press and every interval milliseconds. Finish each pulse within one interval. Let each small heart float independently for duration milliseconds and finish after release.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "按住爱心连续加赞，松手停在当前数",
+      "en": "Hold the heart to add likes and release to stop"
+    },
+    "checklist": {
+      "zh": [
+        "按住爱心连续加赞，松手停在当前数。",
+        "松手后等待 2 个间隔，计数不再增加。",
+        "连赞间隔取两端值（80ms – 320ms）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "按住空格或回车连续累加，松开、失焦或按 Escape 都停止计时，卸载后清除定时器。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Hold the heart to add likes and release to stop.",
+        "The count stays fixed for two intervals after release.",
+        "The control works at both ends of the repeat interval range (80ms – 320ms).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Hold Space or Enter to repeat. Stop on release, blur, or Escape and clear the timer on unmount.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "移动端 H5 直播间或短视频互动区，手指按住点赞按钮先立即加一，继续按住则按间隔持续增加，松手或失焦停止，适合表达连续鼓掌和实时支持。",
+        "en": "In a mobile H5 livestream or short video reaction area, pressing and holding adds one immediately, then keeps incrementing at a set interval until release or blur for repeated applause."
+      },
+      {
+        "zh": "桌面端线上演唱会或直播课堂的鼓掌按钮，鼠标长按或键盘按住时数字持续递增，松开即停，适合观众在演出高潮时集中互动。",
+        "en": "Use it for a desktop online concert or live class applause button, incrementing immediately and at intervals while held and stopping on release or keyboard blur."
+      },
+      {
+        "zh": "平板端动感单车房的教练人气榜，学员在课间平板上按住鼓掌按钮，按下先加一，继续按住持续增加，松手停下，适合下课后表达支持。",
+        "en": "On a tablet in a spin studio, students hold the applause button after class to add one immediately and keep incrementing while held, stopping on release to cheer the instructor."
+      },
+      {
+        "zh": "电台小程序直播页里的应援按钮，听众按住按钮为正在播出的节目点赞，数字按设定间隔持续上涨，松手即停，适合通勤路上参与互动。",
+        "en": "In a radio station mini program's live page, listeners press and hold the cheer button to add likes at a set interval for the current show, stopping when they lift a thumb during the commute."
+      },
+      {
+        "zh": "桌面端企业内部的致谢墙，同事用鼠标按住鼓掌按钮或按住键盘按键为项目组加油，数字连续增加，松开就停，适合远程例会结束时集体致意。",
+        "en": "On a desktop app's internal recognition wall, colleagues hold the clap button with a mouse or hold a keyboard key to keep adding to a project team's count, stopping on release at the end of a remote all-hands."
+      }
+    ],
+    "limit": {
+      "zh": "松手后等待 2 个间隔，计数不再增加。",
+      "en": "The count stays fixed for two intervals after release."
+    },
+    "param": "interval",
+    "tip": {
+      "zh": "把连赞间隔从 80ms 调到 320ms，对比两次操作的变化。",
+      "en": "Compare the same action with repeat interval set to 80ms and 320ms."
+    },
+    "notes": [
+      {
+        "zh": "按下先加一，每隔 interval 毫秒再加一。主爱心在一个间隔内回弹，每颗小爱心独立上浮 duration 毫秒，松手后让已出现的爱心飞完。",
+        "en": "Increment on press and every interval milliseconds. Finish each pulse within one interval. Let each small heart float independently for duration milliseconds and finish after release."
+      },
+      {
+        "zh": "按住爱心连续加赞，松手停在当前数。",
+        "en": "Hold the heart to add likes and release to stop."
+      }
+    ],
+    "related": [
+      {
+        "slug": "like-burst",
+        "reason": {
+          "zh": "点按爱心，观察单次点赞反馈。",
+          "en": "Tap the heart for a single reaction."
+        }
+      },
+      {
+        "slug": "confetti-burst",
+        "reason": {
+          "zh": "在达成目标时喷出彩纸。",
+          "en": "Launch confetti when a goal is reached."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100
+      }
+    },
+    {
+      "id": "relaxed",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 460
+      }
+    }
+  ],
+  "search": [
+    "操控与反馈",
+    "Tactile controls",
+    "直播互动",
+    "Live reactions",
+    "连续鼓掌",
+    "Repeated applause",
+    "夏夏第四批",
+    "Xiaxia 4",
+    "长按连赞"
+  ],
+  "seo": {
+    "zh": {
+      "title": "长按连赞 动效演示与源码 | FeelCurve",
+      "description": "按住爱心连续加赞，松手停在当前数。调节连赞间隔和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Hold to Like Demo and Source Code | FeelCurve",
+      "description": "Hold the heart to add likes and release to stop. Adjust repeat interval and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "按下先加一，每隔 interval 毫秒再加一。主爱心在一个间隔内回弹，每颗小爱心独立上浮 duration 毫秒，松手后让已出现的爱心飞完。",
+      "en": "Increment on press and every interval milliseconds. Finish each pulse within one interval. Let each small heart float independently for duration milliseconds and finish after release."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "按住空格或回车连续累加，松开、失焦或按 Escape 都停止计时，卸载后清除定时器。",
+        "en": "Hold Space or Enter to repeat. Stop on release, blur, or Escape and clear the timer on unmount."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "松手后等待 2 个间隔，计数不再增加。",
+      "en": "The count stays fixed for two intervals after release."
+    }
+  }
+}

@@ -1,0 +1,322 @@
+{
+  "spec": {
+    "slug": "kanban-drag-drop",
+    "category": "pointer",
+    "name": {
+      "zh": "看板跨列拖拽",
+      "en": "Kanban Drag and Drop"
+    },
+    "tagline": {
+      "zh": "拖动任务跨过中线，松手后任务落入另一列",
+      "en": "Drag a task past the midpoint and release to move it to the other column"
+    },
+    "description": {
+      "zh": "适用于任务分派和审批看板。用任务中心判断目标列，拖动时预留虚线落点。",
+      "en": "Use this for task assignment and review boards. Use the task center to pick a column and mark the drop slot with a dashed outline."
+    },
+    "tags": [
+      "list",
+      "kanban",
+      "drag"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "lift",
+        "label": {
+          "zh": "抬升距离",
+          "en": "Lift distance"
+        },
+        "unit": "px",
+        "min": 2,
+        "max": 16,
+        "step": 2,
+        "default": 8
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 320
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/KanbanDragDrop.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/KanbanDragDrop.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 KanbanDragDrop，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。用任务中心判断目标列，拖动时预留虚线落点。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export KanbanDragDrop with typed props.",
+            "Use state for interaction and refs for controls. Use the task center to pick a column and mark the drop slot with a dashed outline.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/KanbanDragDrop.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。用任务中心判断目标列，拖动时预留虚线落点。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Use the task center to pick a column and mark the drop slot with a dashed outline.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "kanban-drag-drop.js",
+          "kanban-drag-drop.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 kanbanDragDrop(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。用任务中心判断目标列，拖动时预留虚线落点。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export kanbanDragDrop(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Use the task center to pick a column and mark the drop slot with a dashed outline.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/KanbanDragDrop.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 KanbanDragDrop。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。用任务中心判断目标列，拖动时预留虚线落点。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export KanbanDragDrop. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Use the task center to pick a column and mark the drop slot with a dashed outline.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "拖动任务跨过中线，松手后任务落入另一列",
+      "en": "Drag a task past the midpoint and release to move it to the other column"
+    },
+    "checklist": {
+      "zh": [
+        "拖动任务跨过中线，松手后任务落入另一列。",
+        "按 Escape 或取消指针时回原列，键盘可直接切换列。",
+        "抬升距离取两端值（2px – 16px）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "用指针捕获跟踪拖动，取消或按 Escape 时复位。按钮保留键盘操作和焦点环。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Drag a task past the midpoint and release to move it to the other column.",
+        "Restore the original column on Escape or pointer cancellation and allow keyboard moves.",
+        "The control works at both ends of the lift distance range (2px – 16px).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Capture the pointer during a drag and reset on cancellation or Escape. Keep the button keyboard accessible with a visible focus ring.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端 SaaS 项目管理或敏捷研发平台的看板，把任务卡从待处理拖到进行中或已完成，拖动时目标列出现虚线落点，减少放错列。",
+        "en": "On a desktop SaaS project or agile development board, drag a task from to do to in progress or done while a dashed slot marks the target column to prevent wrong drops."
+      },
+      {
+        "zh": "平板端或移动端 H5 管理者的审批、招聘候选人或工单分派看板，用触屏把卡片拖到下一阶段，列宽较窄时仍能看清落点。",
+        "en": "Use it on a tablet or mobile H5 board for approvals, candidates, or ticket assignment, where managers drag cards to the next stage and still see the drop slot on narrower columns."
+      },
+      {
+        "zh": "桌面端游戏开发团队的缺陷跟踪应用，测试人员把缺陷卡从“待修复”拖到“已修复”，目标列出现虚线落点，减少放错列。",
+        "en": "In a desktop game studio defect tracker, testers drag a bug card from Open to Fixed while a dashed slot marks the target column to prevent wrong drops."
+      },
+      {
+        "zh": "口腔诊所前台触控屏的接诊进度看板，护士把患者卡片从“候诊”拖到“治疗中”，卡片中心越过中线后落入目标列，现场调度更清楚。",
+        "en": "On a dental clinic front desk touchscreen, nurses drag patient cards from Waiting to In Treatment, and the card center decides the column while the dashed slot marks the move."
+      },
+      {
+        "zh": "婚礼筹备小程序的流程看板，新人把“订婚宴场地”任务卡从待定拖到已定，目标列显示虚线落点，手机端也能看清卡片去向。",
+        "en": "In a wedding planning mini program, couples drag the venue booking task from To Book to Booked while the target column shows a dashed slot on the phone screen."
+      }
+    ],
+    "limit": {
+      "zh": "按 Escape 或取消指针时回原列，键盘可直接切换列。",
+      "en": "Restore the original column on Escape or pointer cancellation and allow keyboard moves."
+    },
+    "param": "duration",
+    "tip": {
+      "zh": "调短时长，连续操作两次，观察过渡能否在下一次操作前结束。",
+      "en": "Shorten the duration and try two quick presses to see whether the transition finishes between them."
+    },
+    "notes": [
+      {
+        "zh": "用任务中心判断目标列，拖动时预留虚线落点。",
+        "en": "Use the task center to pick a column and mark the drop slot with a dashed outline."
+      },
+      {
+        "zh": "只在手势区域捕获指针，失焦或按 Escape 时取消拖动。",
+        "en": "Capture the pointer within the drag area and cancel on blur or Escape."
+      }
+    ],
+    "related": [
+      {
+        "slug": "bulk-action-bar",
+        "reason": {
+          "zh": "选中条目后操作栏升起，清空选择后落下。",
+          "en": "Select rows to raise an action bar and clear the selection to lower it."
+        }
+      },
+      {
+        "slug": "undo-delete",
+        "reason": {
+          "zh": "删除时条目滑出收起，点按撤销后在原位恢复。",
+          "en": "Delete to slide out a row and collapse it, then undo to restore it in place."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "short",
+      "label": {
+        "zh": "快速",
+        "en": "Quick"
+      },
+      "params": {
+        "duration": 160
+      }
+    },
+    {
+      "id": "long",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 960
+      }
+    }
+  ],
+  "search": [
+    "任务分派",
+    "Task assignment",
+    "审批看板",
+    "Review boards"
+  ],
+  "seo": {
+    "zh": {
+      "title": "看板跨列拖拽 动效演示与源码 | FeelCurve",
+      "description": "拖动任务跨过中线，松手后任务落入另一列。调节抬升距离和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Kanban Drag and Drop Demo and Source Code | FeelCurve",
+      "description": "Drag a task past the midpoint and release to move it to the other column. Adjust lift distance and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "用任务中心判断目标列，拖动时预留虚线落点。",
+      "en": "Use the task center to pick a column and mark the drop slot with a dashed outline."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "用指针捕获跟踪拖动，取消或按 Escape 时复位。按钮保留键盘操作和焦点环。",
+        "en": "Capture the pointer during a drag and reset on cancellation or Escape. Keep the button keyboard accessible with a visible focus ring."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "按 Escape 或取消指针时回原列，键盘可直接切换列。",
+      "en": "Restore the original column on Escape or pointer cancellation and allow keyboard moves."
+    }
+  }
+}

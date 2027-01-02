@@ -1,0 +1,325 @@
+{
+  "spec": {
+    "slug": "cart-updates",
+    "status": "live",
+    "category": "text",
+    "name": {
+      "zh": "购物车数量更新",
+      "en": "Cart Updates"
+    },
+    "tagline": {
+      "zh": "点按加减同步更新合计，数量归零时只留加号",
+      "en": "Adjust an item to update the total and collapse empty rows to a plus button"
+    },
+    "description": {
+      "zh": "咖啡店点单时可以随时补回刚移除的商品。点按加减同步更新合计，数量归零时只留加号。",
+      "en": "Let customers add a removed drink back to a café order. Adjust an item to update the total and collapse empty rows to a plus button."
+    },
+    "stageHint": {
+      "zh": "点按加减按钮，试试把数量减到零",
+      "en": "Use plus and minus to take a quantity down to zero"
+    },
+    "tags": [
+      "cart",
+      "quantity",
+      "subtotal",
+      "伸缩胶囊"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "width",
+        "label": {
+          "zh": "展开宽度",
+          "en": "Open width"
+        },
+        "unit": "px",
+        "min": 94,
+        "max": 126,
+        "step": 4,
+        "default": 110
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "过渡时长",
+          "en": "Transition duration"
+        },
+        "unit": "ms",
+        "min": 0,
+        "max": 600,
+        "step": 20,
+        "default": 240
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/CartUpdates.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 CartUpdates，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。归零前把焦点移到同一行加号，保留行和单价。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export CartUpdates with typed props.",
+            "Use state for interaction and refs for controls. Move focus to the same plus before hiding minus. Keep the row and unit price.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/CartUpdates.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。归零前把焦点移到同一行加号，保留行和单价。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Move focus to the same plus before hiding minus. Keep the row and unit price.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "cart-updates.js",
+          "cart-updates.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 cartUpdates(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。归零前把焦点移到同一行加号，保留行和单价。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export cartUpdates(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Move focus to the same plus before hiding minus. Keep the row and unit price.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/CartUpdates.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 CartUpdates。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。归零前把焦点移到同一行加号，保留行和单价。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export CartUpdates. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Move focus to the same plus before hiding minus. Keep the row and unit price.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/CartUpdates.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "商品数量从 1 减到 0，合计从 12 降到 0，焦点落在加号，再按一次恢复。",
+        "按 Enter 加一件，达到 9 时停用加号。",
+        "归零前把焦点移到同一行加号，保留行和单价。",
+        "第二行增加一件，第一行数量不变，合计增加 8。",
+        "快速重复操作后以最后一次输入为准，焦点仍可见。",
+        "开启 prefers-reduced-motion 后跳过过渡，结果立即可见。",
+        "在窄屏切换深浅主题，控件不被裁切，操作不会打开详情。"
+      ],
+      "en": [
+        "Start with one item. Remove it to drop the total from 12 to 0, focus plus, and add it back.",
+        "Press Enter to add one. Disable plus at 9.",
+        "Move focus to the same plus before hiding minus. Keep the row and unit price.",
+        "Add one item in row two. Row one stays unchanged and the total increases by 8.",
+        "Repeat the action quickly. The latest input wins and focus stays visible.",
+        "With prefers-reduced-motion the result appears without a transition.",
+        "Switch themes on a narrow screen. Controls stay visible and interacting with the card never opens the detail page."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "移动端 H5 咖啡店点单或餐饮外带页面，商品减到零后折叠成加号，顾客想再加回来时不用重新搜索，合计金额同步更新。",
+        "en": "On a mobile H5 coffee shop or takeout ordering page, collapse a removed item to a plus button so customers can add it back without searching again while the total stays in sync."
+      },
+      {
+        "zh": "平板端门店点单或桌面端咖啡品牌预订页的加购清单，把饮品与加料分成两行计价，数量增减后每行小计和订单合计一起更新。",
+        "en": "Use it for tablet in-store ordering or a desktop coffee brand reservation page, pricing drinks and add-ons as separate rows that update both line totals and the order total."
+      },
+      {
+        "zh": "微信小程序社区团购的购物车页，顾客点减号把水果减到零后该行只剩加号，订单合计同步更新，想补回时点一下即可加回。",
+        "en": "In a WeChat mini program for group grocery orders, collapse a fruit line to a plus button when its count reaches zero so shoppers can add it back with one tap while the total stays in sync."
+      },
+      {
+        "zh": "桌面端网页的烘焙店下午茶预订表单，点加号增加司康和红茶，两行小计与订单合计一起更新，减少数量后合计随之回落。",
+        "en": "On a desktop web bakery reservation page, add scones and tea one tap at a time so both row subtotals and the order total update together when quantities go up or down."
+      },
+      {
+        "zh": "影院大堂触控点单机的零食加购区，点加号增加爆米花，减到零时折叠成加号，临时改单时不用翻回上一页。",
+        "en": "On a touchscreen snack ordering kiosk in a cinema lobby, tap plus to add popcorn and collapse the line to a plus button at zero so customers can revise the order before paying."
+      }
+    ],
+    "limit": {
+      "zh": "库存和结算金额仍需服务端确认。",
+      "en": "Confirm inventory and payment totals on the server."
+    },
+    "param": "width",
+    "tip": {
+      "zh": "加宽胶囊，比较连点时两个按钮的间距。",
+      "en": "Widen the capsule to spread the controls apart for repeated taps."
+    },
+    "notes": [
+      {
+        "zh": "两行单价分别为 12 和 8，各限 0–9 件。合计为数量与单价乘积之和，胶囊在 40px 和 width 间切换。",
+        "en": "Price two rows at 12 and 8, with 0–9 units each. Sum price times count and switch each capsule between 40px and width."
+      },
+      {
+        "zh": "归零前把焦点移到同一行加号，保留行和单价。",
+        "en": "Move focus to the same plus before hiding minus. Keep the row and unit price."
+      }
+    ],
+    "related": [
+      {
+        "slug": "drag-stepper",
+        "reason": {
+          "zh": "横拖直接调整数量。",
+          "en": "Drag to change one quantity."
+        }
+      },
+      {
+        "slug": "digit-roller",
+        "reason": {
+          "zh": "让合计数字逐位滚动。",
+          "en": "Roll the digits of a total."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100
+      }
+    },
+    {
+      "id": "relaxed",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 460
+      }
+    }
+  ],
+  "search": [
+    "伸缩胶囊",
+    "点单",
+    "小计",
+    "cart quantity subtotal",
+    "夏夏第三批",
+    "Xiaxia 3"
+  ],
+  "seo": {
+    "zh": {
+      "title": "购物车数量更新 · 交互演示与源码 | FeelCurve",
+      "description": "点按加减同步更新合计，数量归零时只留加号。调节展开宽度和过渡时长，查看组件源码与提示词。"
+    },
+    "en": {
+      "title": "Cart Updates Demo and Source Code | FeelCurve",
+      "description": "Adjust an item to update the total and collapse empty rows to a plus button. Adjust open width and transition duration, then inspect the code and prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "两行单价分别为 12 和 8，各限 0–9 件。合计为数量与单价乘积之和，胶囊在 40px 和 width 间切换。",
+      "en": "Price two rows at 12 and 8, with 0–9 units each. Sum price times count and switch each capsule between 40px and width."
+    },
+    "behavior": [
+      {
+        "zh": "按 Enter 加一件，达到 9 时停用加号。",
+        "en": "Press Enter to add one. Disable plus at 9."
+      },
+      {
+        "zh": "归零前把焦点移到同一行加号，保留行和单价。",
+        "en": "Move focus to the same plus before hiding minus. Keep the row and unit price."
+      },
+      {
+        "zh": "过渡使用 duration 毫秒，开启减少动态效果时跳过过渡。",
+        "en": "Use duration in milliseconds for transitions and skip them for reduced motion."
+      }
+    ],
+    "avoid": {
+      "zh": "库存和结算金额仍需服务端确认。",
+      "en": "Confirm inventory and payment totals on the server."
+    }
+  }
+}

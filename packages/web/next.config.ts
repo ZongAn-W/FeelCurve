@@ -27,9 +27,16 @@ const nextConfig: NextConfig = {
       { key: "Cache-Control", value: "private, no-store, max-age=0" },
       { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
     ];
+    const immutableRuntimeHeaders = [
+      { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "Access-Control-Allow-Origin", value: "*" },
+      { key: "Cross-Origin-Resource-Policy", value: "cross-origin" },
+    ];
     return [
       { source: "/admin", headers: adminHeaders },
       { source: "/admin/:path*", headers: adminHeaders },
+      { source: "/demo-runtime/:path*", headers: immutableRuntimeHeaders },
     ];
   },
 };

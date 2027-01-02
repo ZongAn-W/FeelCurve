@@ -1,0 +1,390 @@
+{
+  "spec": {
+    "slug": "swipe-stack",
+    "status": "live",
+    "category": "layout",
+    "name": {
+      "zh": "堆叠卡片滑动",
+      "en": "Swipe Stack"
+    },
+    "tagline": {
+      "zh": "拖开顶卡，下一张随之补位，轻拖松手会弹回",
+      "en": "Drag the top card aside to bring the next one forward or release a short drag to spring back"
+    },
+    "description": {
+      "zh": "适合相册和作品浏览。调节卡片间距和缩放看清叠放关系，分别设置拖动距离和甩动速度，决定松手时是否翻到下一张。",
+      "en": "For albums and portfolios. Adjust spacing and scale to reveal the stack, then set separate distance and speed thresholds for long drags and quick flicks."
+    },
+    "stageHint": {
+      "zh": "左右滑动、点击卡片或按左右方向键切换",
+      "en": "Swipe, click, or press Left or Right for the next card"
+    },
+    "tags": [
+      "card",
+      "swipe",
+      "stack",
+      "drag",
+      "flick",
+      "手势",
+      "拖拽",
+      "弹簧"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "angle",
+        "label": {
+          "zh": "最大转角",
+          "en": "Max rotation"
+        },
+        "unit": "°",
+        "min": 0,
+        "max": 28,
+        "step": 1,
+        "default": 14
+      },
+      {
+        "kind": "number",
+        "key": "gap",
+        "label": {
+          "zh": "堆叠间距",
+          "en": "Layer gap"
+        },
+        "unit": "px",
+        "min": 4,
+        "max": 26,
+        "step": 1,
+        "default": 14
+      },
+      {
+        "kind": "number",
+        "key": "scale",
+        "label": {
+          "zh": "后层缩放",
+          "en": "Layer scale"
+        },
+        "unit": "×",
+        "min": 0.8,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.92
+      },
+      {
+        "kind": "number",
+        "key": "distance",
+        "label": {
+          "zh": "拖动距离阈值",
+          "en": "Drag threshold"
+        },
+        "unit": "px",
+        "min": 30,
+        "max": 160,
+        "step": 5,
+        "default": 90
+      },
+      {
+        "kind": "number",
+        "key": "velocity",
+        "label": {
+          "zh": "甩动速度阈值",
+          "en": "Flick threshold"
+        },
+        "unit": "px/s",
+        "min": 250,
+        "max": 1500,
+        "step": 50,
+        "default": 650
+      },
+      {
+        "kind": "number",
+        "key": "damping",
+        "label": {
+          "zh": "回弹阻尼",
+          "en": "Return damping"
+        },
+        "unit": "",
+        "min": 10,
+        "max": 48,
+        "step": 1,
+        "default": 24
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/SwipeStack.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 SwipeStack，为参数声明类型。",
+            "用 useMotionValue 存水平位移，useTransform 派生角度和后层位置，animate 结束后只轮转一次索引。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export SwipeStack with typed props.",
+            "Track x with useMotionValue, derive angles and layer positions with useTransform, and advance the index once when animate completes.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/SwipeStack.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存索引，computed 推导各层样式。清理未结束的逐帧动画。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Track the index in a ref, compute the layer styles, and cancel unfinished animation frames on cleanup.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "swipe-stack.js",
+          "swipe-stack.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 swipeStack(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在同一个按钮上捕获指针，用逐帧回调推进回弹，离场完成后更新卡面。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export swipeStack(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Capture the pointer on a stable button, step the return spring per frame, and rotate content after exit.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/SwipeStack.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 SwipeStack。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "用 quickSetter 更新拖动位置，gsap.ticker 计算回弹，gsap.to 完成离场。清理 ticker 和 tween。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export SwipeStack. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use quickSetter for dragging, gsap.ticker for spring physics, and gsap.to for exit. Clean up the ticker and tween.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/SwipeStack.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "静止时最多显示三张，后层逐级缩小并下移。",
+        "轻拖后停住再松手，顶卡回到中心，顺序不变。",
+        "拖动达到距离阈值或短距离快甩达标时只切换一张。",
+        "Escape、pointercancel 或意外丢失指针捕获会复位，不切换卡片。",
+        "拖动结束不会触发第二次点击，纵向滑动仍能滚动网页。",
+        "点击、Enter、空格或左右方向键都能换卡，读屏可获知当前卡片。",
+        "开启 prefers-reduced-motion 后仍可换卡，跳过旋转、回弹和飞出。"
+      ],
+      "en": [
+        "At most three cards appear. Each deeper layer moves down and scales relative to the one above it.",
+        "A short drag followed by a pause springs back without reordering.",
+        "A long drag or a qualifying short flick advances exactly one card.",
+        "Escape, pointercancel, or lost capture during a drag resets the card without advancing.",
+        "A drag never triggers a second advance via click. Vertical page scrolling remains available.",
+        "Click, Enter, Space, and arrow keys advance the stack. A status region announces the current card.",
+        "With prefers-reduced-motion enabled, switching works without rotation, spring motion, or flying cards."
+      ]
+    },
+    "previewWidth": 250,
+    "previewParams": {
+      "distance": 60,
+      "gap": 11
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "移动端 H5 招聘候选人推荐或交友应用的卡片流，手指拖动时卡片跟手旋转，拖过距离阈值或快速甩动才翻到下一张，松手不够则平稳归位。",
+        "en": "In a mobile H5 recruiting or dating card stack, rotate each card with the finger and advance only after the distance threshold or a quick flick, otherwise settling it back into place."
+      },
+      {
+        "zh": "平板端相册预览或桌面端创意作品集，拖动当前卡片查看下一张的边缘与叠放关系，适合逐张筛选照片或作品，不把下一张完全遮住。",
+        "en": "Use it in a tablet album preview or desktop creative portfolio, exposing the next card's edge as you drag so people can browse photos or projects one at a time without hiding what follows."
+      },
+      {
+        "zh": "触屏一体机汽车展厅的车型推荐屏，参观者左右拖动卡片比较不同配置，拖过阈值或快速甩动才切到下一款，松手不够则回到原位，适合展台排队时快速浏览。",
+        "en": "On a touchscreen kiosk at a car showroom, visitors drag recommendation cards left and right to compare trims, and a card advances only past the drag threshold or a quick flick before settling back otherwise."
+      },
+      {
+        "zh": "平板端 H5 在线题库的错题复习卡，学生拖动当前题目卡片查看下一题，也可点按上一题和下一题按钮，不方便拖动时仍能完成复习。",
+        "en": "On a tablet H5 review deck for wrong answers, students drag a card to move to the next question or tap the Previous and Next buttons when dragging is not convenient."
+      },
+      {
+        "zh": "桌面端背单词应用的单词复习卡片堆，学习者用鼠标拖动当前卡片翻到下一词，方向键也能切换，按 Esc 可取消当前拖动并留在原词。",
+        "en": "In a desktop vocabulary app, learners drag the top review card to move to the next word, switch with arrow keys, and press Escape to cancel an active drag and stay on the current word."
+      }
+    ],
+    "limit": {
+      "zh": "需要并排比较时，网格比互相遮盖的卡片更方便。",
+      "en": "Use a grid to compare several items side by side."
+    },
+    "param": "angle",
+    "tip": {
+      "zh": "增加角度，横拖同样距离时卡面转得更多。",
+      "en": "Increase the angle for more rotation over the same horizontal drag."
+    },
+    "notes": [
+      {
+        "zh": "提供卡片内容并在切换回调中同步索引。拖够距离或同向快速甩动才换卡，否则归位。",
+        "en": "Supply cards and sync the index on change. Advance on a long drag or fast flick in the drag direction. Otherwise, snap back."
+      },
+      {
+        "zh": "保留纵向滚动、左右方向键和 Esc 取消。为无法拖动的用户提供切换按钮。",
+        "en": "Keep vertical scrolling, arrow keys, and Escape cancellation. Provide buttons for people who cannot drag."
+      }
+    ],
+    "related": [
+      {
+        "slug": "scroll-card-stack",
+        "reason": {
+          "zh": "想让读者按顺序往下看时，用滚动逐张叠放。",
+          "en": "Stack cards as readers scroll through an ordered sequence."
+        }
+      },
+      {
+        "slug": "tilt-card",
+        "reason": {
+          "zh": "只想查看一张卡片的层次时，可以倾斜卡面而不换卡。",
+          "en": "Tilt one card to explore its depth without changing the selection."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "subtle",
+      "label": {
+        "zh": "轻微",
+        "en": "Subtle"
+      },
+      "params": {
+        "angle": 6,
+        "gap": 8,
+        "scale": 0.97
+      }
+    },
+    {
+      "id": "bold",
+      "label": {
+        "zh": "强烈",
+        "en": "Bold"
+      },
+      "params": {
+        "angle": 22,
+        "gap": 20,
+        "scale": 0.86
+      }
+    }
+  ],
+  "search": [
+    "左右滑卡",
+    "甩卡",
+    "卡片切换",
+    "惯性甩动",
+    "卡片滑动",
+    "滑动切换",
+    "swipe deck",
+    "dismiss card",
+    "swipe inertia",
+    "card swipe"
+  ],
+  "seo": {
+    "zh": {
+      "title": "堆叠卡片滑动动画 · 拖拽切换与松手回弹 | FeelCurve",
+      "description": "拖动顶层卡片，试试轻拖回弹与快速甩到下一张的区别。调整卡片间距、后层缩放、切换距离和速度，预览相册翻页效果。"
+    },
+    "en": {
+      "title": "Swipeable Card Stack with Spring Feedback | FeelCurve",
+      "description": "Drag the top card a short distance or flick it away. Adjust the spacing, scale, and swipe thresholds to customize a gallery."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "令 dx 为水平位移，p = min(1, |dx| / distance)。顶卡旋转 sign(dx) × p × angle。底边对齐，后层 i = 1, 2 从 (gap × i, scale^i) 随 p 线性过渡到上一层的位置和倍率。",
+      "en": "For horizontal displacement dx, let p = min(1, |dx| / distance). Rotate by sign(dx) × p × angle. Anchor at the bottom. Interpolate each rear layer i = 1, 2 from (gap × i, scale^i) to the previous layer as p goes from 0 to 1."
+    },
+    "behavior": [
+      {
+        "zh": "捕获主指针，保留 pan-y。取松手前 90ms 内首尾样本计算 px/s。|dx| ≥ distance，或 |dx| ≥ 8px 且同向速度 ≥ velocity 时，向拖动方向飞出 260ms，结束后循环补位。否则用刚度 340、质量 1 和 damping 回弹。",
+        "en": "Capture the primary pointer and preserve pan-y. Compute px/s from the first and last samples within 90ms of release. Exit in the drag direction over 260ms if |dx| ≥ distance or if |dx| ≥ 8px and speed in that direction reaches velocity. Cycle on completion. Otherwise return with stiffness 340, unit mass, and damping."
+      },
+      {
+        "zh": "横向移动达到 5px 后忽略随后的点击。取消或失焦只复位。换卡期间忽略重复输入。原生按钮支持点击和方向键，role=status 播报当前卡片。减少动态效果时直接换卡。",
+        "en": "Suppress the click after moving at least 5px. Cancel or blur resets the drag. Ignore input during exit. Provide a native button and arrow keys, and announce the card with role=status. Switch instantly for reduced motion."
+      }
+    ],
+    "avoid": {
+      "zh": "不要用整次拖动的平均速度，不要在离场完成前替换顶卡内容。",
+      "en": "Do not average speed over the entire gesture or swap the top content before exit completes."
+    }
+  }
+}

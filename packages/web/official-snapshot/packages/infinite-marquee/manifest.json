@@ -1,0 +1,10 @@
+{
+  "formatVersion": 2,
+  "slug": "infinite-marquee",
+  "version": "1.0.0",
+  "runtime": "react",
+  "entry": "Demo.tsx",
+  "source": "src/components/effects/InfiniteMarquee.tsx",
+  "content": "content.json",
+  "imports": {}
+}

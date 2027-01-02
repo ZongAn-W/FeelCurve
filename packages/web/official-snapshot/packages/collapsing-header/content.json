@@ -1,0 +1,323 @@
+{
+  "spec": {
+    "slug": "collapsing-header",
+    "category": "scroll",
+    "name": {
+      "zh": "滚动缩小标题栏",
+      "en": "Collapsing Header"
+    },
+    "tagline": {
+      "zh": "向下滚动时，大标题缩进顶栏，回滚时展开",
+      "en": "Scroll down to shrink a large heading into the top bar and back up to expand it"
+    },
+    "description": {
+      "zh": "适用于收件箱和文章列表。前半程把字号从 size 缩到 16px，后半程保持固定。",
+      "en": "Use this for inbox views and article lists. Reduce the heading from size to 16px over the first half and hold it there."
+    },
+    "tags": [
+      "scroll",
+      "header",
+      "title"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "size",
+        "label": {
+          "zh": "标题字号",
+          "en": "Heading size"
+        },
+        "unit": "px",
+        "min": 28,
+        "max": 48,
+        "step": 2,
+        "default": 38
+      },
+      {
+        "kind": "number",
+        "key": "distance",
+        "label": {
+          "zh": "滚动行程",
+          "en": "Scroll distance"
+        },
+        "unit": "px",
+        "min": 200,
+        "max": 1000,
+        "step": 50,
+        "default": 400
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/CollapsingHeader.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/CollapsingHeader.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 CollapsingHeader，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。前半程把字号从 size 缩到 16px，后半程保持固定。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export CollapsingHeader with typed props.",
+            "Use state for interaction and refs for controls. Reduce the heading from size to 16px over the first half and hold it there.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/CollapsingHeader.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。前半程把字号从 size 缩到 16px，后半程保持固定。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Reduce the heading from size to 16px over the first half and hold it there.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "collapsing-header.js",
+          "collapsing-header.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 collapsingHeader(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。前半程把字号从 size 缩到 16px，后半程保持固定。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export collapsingHeader(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Reduce the heading from size to 16px over the first half and hold it there.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/CollapsingHeader.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 CollapsingHeader。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。前半程把字号从 size 缩到 16px，后半程保持固定。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export CollapsingHeader. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Reduce the heading from size to 16px over the first half and hold it there.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "向下滚动时，大标题缩进顶栏，回滚时展开",
+      "en": "Scroll down to shrink a large heading into the top bar and back up to expand it"
+    },
+    "checklist": {
+      "zh": [
+        "向下滚动时，大标题缩进顶栏，回滚时展开。",
+        "列表从标题下方经过，不能盖住顶栏。",
+        "标题字号取两端值（28px – 48px）时，控件都能完成操作。",
+        "用滚动距离除以 distance 得到进度，限制在 0 到 1 之间。",
+        "滚动区可用 Tab 聚焦，方向键能滚动，到达边界时允许页面继续滚动。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Scroll down to shrink a large heading into the top bar and back up to expand it.",
+        "Keep the header above the passing rows.",
+        "The control works at both ends of the heading size range (28px – 48px).",
+        "Divide scroll distance by distance and clamp progress to the range from zero to one.",
+        "Give the scroll region a name and a tab stop. Allow arrow keys to scroll and let the page scroll at either boundary.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "移动端 H5 收件箱或新闻文章列表，页面滚动前半程把大标题从设定字号缩到 16px，之后固定在顶部，为列表内容腾出更多阅读空间。",
+        "en": "In a mobile H5 inbox or news article list, shrink the large heading from its starting size to 16px during the first half of scroll and hold it there to make room for content."
+      },
+      {
+        "zh": "桌面端 SaaS 帮助中心或项目列表页的顶部标题栏，向下浏览时逐步缩小字号但保留标题文字，适合内容较多且需要持续识别当前页面的后台。",
+        "en": "Use it in a desktop SaaS help center or project list header, reducing the title size while scrolling but keeping the text visible so users stay oriented in content-heavy admin pages."
+      },
+      {
+        "zh": "微信小程序社区图书馆的借阅记录页，读者向下翻阅时大标题在滚动前半程缩到 16px，之后固定在顶部。",
+        "en": "In a community library's borrowing history on WeChat mini program, the large heading shrinks to 16px during the first half of scroll and holds at the top."
+      },
+      {
+        "zh": "平板端连锁超市的电子价签管理页，店员滚动查看上百条商品记录时，顶部标题逐步缩小但始终可辨认。",
+        "en": "On a supermarket chain's electronic shelf label console on a tablet, the title shrinks as staff scroll through hundreds of product rows yet stays readable throughout."
+      },
+      {
+        "zh": "桌面客户端发票管理工具的项目列表页，财务人员向下滚动时项目标题缩小并停在列表上方。",
+        "en": "In the project list of a desktop invoice tool, the project title shrinks on downward scroll and stays pinned above the rows for finance staff."
+      }
+    ],
+    "limit": {
+      "zh": "列表从标题下方经过，不能盖住顶栏。",
+      "en": "Keep the header above the passing rows."
+    },
+    "param": "distance",
+    "tip": {
+      "zh": "缩短滚动行程，相同的滚动距离就能推进更多内容。",
+      "en": "Shorten the range to cover more of the scene with each scroll."
+    },
+    "notes": [
+      {
+        "zh": "前半程把字号从 size 缩到 16px，后半程保持固定。",
+        "en": "Reduce the heading from size to 16px over the first half and hold it there."
+      },
+      {
+        "zh": "使用单独的可聚焦滚动区，保留滚轮和方向键操作。",
+        "en": "Use a focusable region with native wheel and arrow key scrolling."
+      }
+    ],
+    "related": [
+      {
+        "slug": "reading-progress-ring",
+        "reason": {
+          "zh": "滚动时圆环逐渐闭合，中心显示阅读百分比。",
+          "en": "Scroll to fill a ring around the reading percentage."
+        }
+      },
+      {
+        "slug": "collapsible-sidebar",
+        "reason": {
+          "zh": "点按侧栏开关，文字收起后只保留图标。",
+          "en": "Press the sidebar control to hide labels and leave the icons in place."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "short",
+      "label": {
+        "zh": "短程",
+        "en": "Short"
+      },
+      "params": {
+        "distance": 200
+      }
+    },
+    {
+      "id": "long",
+      "label": {
+        "zh": "长程",
+        "en": "Long"
+      },
+      "params": {
+        "distance": 800
+      }
+    }
+  ],
+  "search": [
+    "收件箱",
+    "Inbox views",
+    "文章列表",
+    "Article lists",
+    "滚动"
+  ],
+  "seo": {
+    "zh": {
+      "title": "滚动缩小标题栏 动效演示与源码 | FeelCurve",
+      "description": "向下滚动时，大标题缩进顶栏，回滚时展开。调节标题字号和滚动行程，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Collapsing Header Demo and Source Code | FeelCurve",
+      "description": "Scroll down to shrink a large heading into the top bar and back up to expand it. Adjust heading size and scroll distance, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "前半程把字号从 size 缩到 16px，后半程保持固定。",
+      "en": "Reduce the heading from size to 16px over the first half and hold it there."
+    },
+    "behavior": [
+      {
+        "zh": "用滚动距离除以 distance 得到进度，限制在 0 到 1 之间。",
+        "en": "Divide scroll distance by distance and clamp progress to the range from zero to one."
+      },
+      {
+        "zh": "滚动区可用 Tab 聚焦，方向键能滚动，到达边界时允许页面继续滚动。",
+        "en": "Give the scroll region a name and a tab stop. Allow arrow keys to scroll and let the page scroll at either boundary."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "列表从标题下方经过，不能盖住顶栏。",
+      "en": "Keep the header above the passing rows."
+    }
+  }
+}

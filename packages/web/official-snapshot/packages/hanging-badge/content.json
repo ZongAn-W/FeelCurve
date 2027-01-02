@@ -1,0 +1,322 @@
+{
+  "spec": {
+    "slug": "hanging-badge",
+    "category": "pointer",
+    "name": {
+      "zh": "悬挂工牌",
+      "en": "Hanging Badge"
+    },
+    "tagline": {
+      "zh": "横拖工牌再松手，工牌绕挂点来回摆动",
+      "en": "Drag the badge sideways and release it to swing from the pin"
+    },
+    "description": {
+      "zh": "适用于参会证和团队名片。把水平位移换成角度，松手后用逐次减半的反向摆幅回正。",
+      "en": "Use this for conference passes and team profiles. Map horizontal travel to a capped angle and halve each return swing."
+    },
+    "tags": [
+      "badge",
+      "pendulum",
+      "drag"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "angle",
+        "label": {
+          "zh": "摆角上限",
+          "en": "Maximum swing"
+        },
+        "unit": "°",
+        "min": 20,
+        "max": 50,
+        "step": 5,
+        "default": 35
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 640
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/HangingBadge.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/HangingBadge.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 HangingBadge，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。把水平位移换成角度，松手后用逐次减半的反向摆幅回正。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export HangingBadge with typed props.",
+            "Use state for interaction and refs for controls. Map horizontal travel to a capped angle and halve each return swing.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/HangingBadge.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。把水平位移换成角度，松手后用逐次减半的反向摆幅回正。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Map horizontal travel to a capped angle and halve each return swing.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "hanging-badge.js",
+          "hanging-badge.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 hangingBadge(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。把水平位移换成角度，松手后用逐次减半的反向摆幅回正。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export hangingBadge(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Map horizontal travel to a capped angle and halve each return swing.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/HangingBadge.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 HangingBadge。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。把水平位移换成角度，松手后用逐次减半的反向摆幅回正。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export HangingBadge. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Map horizontal travel to a capped angle and halve each return swing.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "横拖工牌再松手，工牌绕挂点来回摆动",
+      "en": "Drag the badge sideways and release it to swing from the pin"
+    },
+    "checklist": {
+      "zh": [
+        "横拖工牌再松手，工牌绕挂点来回摆动。",
+        "挂点固定，摆动过程中绳长不变。",
+        "摆角上限取两端值（20° – 50°）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "用指针捕获跟踪拖动，取消或按 Escape 时复位。按钮保留键盘操作和焦点环。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Drag the badge sideways and release it to swing from the pin.",
+        "Keep the anchor still and the strap length constant.",
+        "The control works at both ends of the maximum swing range (20° – 50°).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Capture the pointer during a drag and reset on cancellation or Escape. Keep the button keyboard accessible with a visible focus ring.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端行业大会官网的嘉宾或团队名片页，鼠标拖动工牌产生倾斜摆动，松手后摆动逐渐减小，适合展示参会证和团队成员。",
+        "en": "On a desktop conference speaker or team page, let visitors drag a badge so it tilts and swings back with a diminishing arc, useful for event passes and staff profiles."
+      },
+      {
+        "zh": "移动端 H5 电子参会证或企业培训 App 的学员卡，手指拨动名片查看另一侧信息，轻度弹性反馈让证件浏览更接近实体物件。",
+        "en": "Use it for a mobile H5 event badge or corporate training learner card, where a finger flick bounces the profile around its pivot and makes credential browsing feel more tactile."
+      },
+      {
+        "zh": "桌面端网页的咖啡连锁品牌团队页，鼠标拖动咖啡师工牌向一侧摆动，松手后摆动逐渐减弱，帮助访客认识门店主理人。",
+        "en": "On a desktop web team page for a coffee chain, drag a barista badge sideways so it swings and settles with a diminishing arc, helping visitors meet the store leads."
+      },
+      {
+        "zh": "平板端酒店员工培训应用的学员证页面，手指拖动工牌使其绕挂点摆动，松手后慢慢停稳，方便培训现场核对身份。",
+        "en": "In a tablet hotel staff training app, finger drag swings the learner badge around its pin and settles it on release for on-site identity checks."
+      },
+      {
+        "zh": "行业峰会自助制证机的触控屏上，参会者拖动刚打印的工牌预览摆动效果，松手后摆动渐停，顺便确认姓名和二维码清晰可见。",
+        "en": "On a conference badge printing kiosk touchscreen, attendees drag the badge to see it swing and settle, checking that the name and QR code are clear."
+      }
+    ],
+    "limit": {
+      "zh": "挂点固定，摆动过程中绳长不变。",
+      "en": "Keep the anchor still and the strap length constant."
+    },
+    "param": "duration",
+    "tip": {
+      "zh": "调短时长，连续操作两次，观察过渡能否在下一次操作前结束。",
+      "en": "Shorten the duration and try two quick presses to see whether the transition finishes between them."
+    },
+    "notes": [
+      {
+        "zh": "把水平位移换成角度，松手后用逐次减半的反向摆幅回正。",
+        "en": "Map horizontal travel to a capped angle and halve each return swing."
+      },
+      {
+        "zh": "只在手势区域捕获指针，失焦或按 Escape 时取消拖动。",
+        "en": "Capture the pointer within the drag area and cancel on blur or Escape."
+      }
+    ],
+    "related": [
+      {
+        "slug": "spring-rope",
+        "reason": {
+          "zh": "上下拉动绳结，松手后绳索往复振荡。",
+          "en": "Pull the knot vertically and release it to set the string vibrating."
+        }
+      },
+      {
+        "slug": "floating-drag-card",
+        "reason": {
+          "zh": "拖动便签时卡片随方向倾斜，松手后回到中心。",
+          "en": "Drag the note to tilt it in the direction of travel and release to recenter."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "short",
+      "label": {
+        "zh": "快速",
+        "en": "Quick"
+      },
+      "params": {
+        "duration": 160
+      }
+    },
+    {
+      "id": "long",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 960
+      }
+    }
+  ],
+  "search": [
+    "参会证",
+    "Conference passes",
+    "团队名片",
+    "Team profiles"
+  ],
+  "seo": {
+    "zh": {
+      "title": "悬挂工牌 动效演示与源码 | FeelCurve",
+      "description": "横拖工牌再松手，工牌绕挂点来回摆动。调节摆角上限和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Hanging Badge Demo and Source Code | FeelCurve",
+      "description": "Drag the badge sideways and release it to swing from the pin. Adjust maximum swing and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "把水平位移换成角度，松手后用逐次减半的反向摆幅回正。",
+      "en": "Map horizontal travel to a capped angle and halve each return swing."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "用指针捕获跟踪拖动，取消或按 Escape 时复位。按钮保留键盘操作和焦点环。",
+        "en": "Capture the pointer during a drag and reset on cancellation or Escape. Keep the button keyboard accessible with a visible focus ring."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "挂点固定，摆动过程中绳长不变。",
+      "en": "Keep the anchor still and the strap length constant."
+    }
+  }
+}

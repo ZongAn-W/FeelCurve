@@ -1,0 +1,343 @@
+{
+  "spec": {
+    "slug": "confetti-burst",
+    "status": "live",
+    "category": "pointer",
+    "name": {
+      "zh": "彩纸爆发",
+      "en": "Confetti Burst"
+    },
+    "tagline": {
+      "zh": "点按按钮从舞台中心喷出彩纸，受重力下落并在落地前淡出",
+      "en": "Press the button to launch confetti from the stage center, then watch pieces fall and fade"
+    },
+    "stageHint": {
+      "zh": "点按带有庆祝文案的按钮",
+      "en": "Press the celebration button"
+    },
+    "description": {
+      "zh": "用于提交成功和庆祝时刻。每次点按生成一批带旋转的纸片，达到上限时回收最旧纸片，舞台画布裁切所有碎片。",
+      "en": "For successful submits and celebrations. Each press spawns rotating paper strips at a capped total, recycling the oldest, and the stage canvas clips every piece."
+    },
+    "tags": [
+      "confetti",
+      "particles",
+      "canvas",
+      "burst"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "count",
+        "label": {
+          "zh": "彩纸数量",
+          "en": "Piece count"
+        },
+        "unit": "",
+        "min": 20,
+        "max": 60,
+        "step": 2,
+        "default": 36
+      },
+      {
+        "kind": "number",
+        "key": "spread",
+        "label": {
+          "zh": "散开范围",
+          "en": "Spread"
+        },
+        "unit": "px",
+        "min": 80,
+        "max": 180,
+        "step": 10,
+        "default": 120
+      },
+      {
+        "kind": "number",
+        "key": "life",
+        "label": {
+          "zh": "存活时长",
+          "en": "Piece life"
+        },
+        "unit": "ms",
+        "min": 600,
+        "max": 1400,
+        "step": 100,
+        "default": 1000
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/ConfettiBurst.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 ConfettiBurst，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。按钮保持原生可聚焦，Enter 和空格都能触发，彩纸画布标记 aria-hidden 并由状态文字说明已发射。连续快速点按会合并发射批次，同时存活纸片不超过 count，卸载或离开视口时停止帧循环。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export ConfettiBurst with typed props.",
+            "Use state for interaction and refs for controls. Keep the button focusable with Enter and Space, mark the canvas aria-hidden, and confirm the burst through a status label. Rapid presses merge bursts, living pieces never exceed count, and the loop stops on unmount or when offscreen.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/ConfettiBurst.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。按钮保持原生可聚焦，Enter 和空格都能触发，彩纸画布标记 aria-hidden 并由状态文字说明已发射。连续快速点按会合并发射批次，同时存活纸片不超过 count，卸载或离开视口时停止帧循环。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Keep the button focusable with Enter and Space, mark the canvas aria-hidden, and confirm the burst through a status label. Rapid presses merge bursts, living pieces never exceed count, and the loop stops on unmount or when offscreen.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "confetti-burst.js",
+          "confetti-burst.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 confettiBurst(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。按钮保持原生可聚焦，Enter 和空格都能触发，彩纸画布标记 aria-hidden 并由状态文字说明已发射。连续快速点按会合并发射批次，同时存活纸片不超过 count，卸载或离开视口时停止帧循环。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export confettiBurst(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Keep the button focusable with Enter and Space, mark the canvas aria-hidden, and confirm the burst through a status label. Rapid presses merge bursts, living pieces never exceed count, and the loop stops on unmount or when offscreen.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/ConfettiBurst.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 ConfettiBurst。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。按钮保持原生可聚焦，Enter 和空格都能触发，彩纸画布标记 aria-hidden 并由状态文字说明已发射。连续快速点按会合并发射批次，同时存活纸片不超过 count，卸载或离开视口时停止帧循环。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export ConfettiBurst. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Keep the button focusable with Enter and Space, mark the canvas aria-hidden, and confirm the burst through a status label. Rapid presses merge bursts, living pieces never exceed count, and the loop stops on unmount or when offscreen.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/ConfettiBurst.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "点按带有庆祝文案的按钮，一批彩纸向上喷出后向两边散开并下落，在 life 内旋转淡出。",
+        "连续快速点按会合并发射批次，同时存活纸片不超过 count，卸载或离开视口时停止帧循环。",
+        "按钮保持原生可聚焦，Enter 和空格都能触发，彩纸画布标记 aria-hidden 并由状态文字说明已发射。",
+        "把 count 设为 60、spread 设为 180px、life 设为 1400ms 时，纸片不越出画布裁切，减少动态效果时不播放飞散动画。",
+        "点按带有庆祝文案的按钮后快速重复操作，以最后一次输入为准，画面不叠加残影，焦点保持可见。",
+        "开启 prefers-reduced-motion 后跳过多余动画，一批彩纸向上喷出后向两边散开并下落，在 life 内旋转淡出。",
+        "切换浅色与深色主题并缩到窄屏，主体完整可见，文字按当前语言显示。"
+      ],
+      "en": [
+        "Press the celebration button: a batch shoots up, fans outward, falls, and fades within life while rotating.",
+        "Rapid presses merge bursts, living pieces never exceed count, and the loop stops on unmount or when offscreen.",
+        "Keep the button focusable with Enter and Space, mark the canvas aria-hidden, and confirm the burst through a status label.",
+        "At 60 pieces, 180px spread, and 1400ms life, pieces stay inside the canvas clip, and reduced motion skips the flight.",
+        "Repeat the action quickly after press the celebration button. The latest input wins, no artifacts stack up, and focus stays visible.",
+        "With prefers-reduced-motion, skip extra animation and a batch shoots up, fans outward, falls, and fades within life while rotating.",
+        "The subject stays visible in light and dark themes on a narrow screen, with text in the active language."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "移动端习惯打卡、语言学习或健身 App 的 H5 完成页，点按打卡后纸片从按钮上方散开，给完成当日目标一个短促明确的庆祝。",
+        "en": "In a mobile H5 check-in, language learning, or fitness app, trigger a burst above the button when someone completes a daily goal for a brief, clear celebration."
+      },
+      {
+        "zh": "桌面端活动官网的抽奖按钮或表单提交成功页，点击后播放一次彩纸动画，适合营销落地页和在线课程结课场景，舞台边界会裁掉碎片。",
+        "en": "On a desktop campaign site raffle button or form success page, play one confetti burst for marketing landing pages and course completions, with pieces clipped to the stage."
+      },
+      {
+        "zh": "桌面端课堂答题应用在学生完成整套练习后显示“领取徽章”按钮，点击后纸片从舞台中心散开并受边界裁切，给通关一个明确庆祝。",
+        "en": "In a desktop classroom quiz app, a Claim Badge button after a full exercise set launches confetti from the stage center with pieces clipped to the stage as a clear celebration."
+      },
+      {
+        "zh": "儿童博物馆触控一体机的参观任务完成页，孩子点按“盖章完成”后彩纸从按钮上方散开，碎片只在展示区域内飘落。",
+        "en": "On a children's museum kiosk, tapping Stamp Complete on the visit task page sends confetti above the button with pieces falling inside the display area."
+      },
+      {
+        "zh": "婚礼请柬小程序的祝福提交页，宾客点按“送上祝福”后彩纸从舞台中心洒落，给线上送祝福增加一个短促的仪式感。",
+        "en": "In a wedding invitation mini program, guests press Send Wishes and watch confetti drop from the stage center for a brief moment of ceremony."
+      }
+    ],
+    "limit": {
+      "zh": "示例彩纸只出现在舞台画布内，不覆盖整个页面。",
+      "en": "The demo confines confetti to its stage canvas and does not cover the page."
+    },
+    "param": "count",
+    "tip": {
+      "zh": "拖动彩纸数量滑块，从最小值调到最大值，检查一批彩纸向上喷出后向两边散开并下落，在 life 内旋转淡出。",
+      "en": "Move the Piece count slider from minimum to maximum and check that a batch shoots up, fans outward, falls, and fades within life while rotating."
+    },
+    "notes": [
+      {
+        "zh": "画布约 320×180px，发射点在按钮上方中心，纸片宽 6px 高 10px，初速度范围受 spread 影响，重力约 420px/s²，纸片边旋转边淡出。",
+        "en": "Use a 320×180px canvas with launch at the center above the button. Pieces are 6×10px, initial horizontal speed scales with spread, gravity is about 420px/s², and pieces rotate while fading."
+      },
+      {
+        "zh": "完成清单后需要一次庆祝反馈",
+        "en": "finishing a checklist should earn a quick celebration"
+      },
+      {
+        "zh": "示例彩纸只出现在舞台画布内，不覆盖整个页面。",
+        "en": "The demo confines confetti to its stage canvas and does not cover the page."
+      }
+    ],
+    "related": [
+      {
+        "slug": "progress-steps",
+        "reason": {
+          "zh": "步骤条推进提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Progress Steps offers another pacing and hands-on feedback pattern to compare next."
+        }
+      },
+      {
+        "slug": "gradient-text-sweep",
+        "reason": {
+          "zh": "渐变扫光文字提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Gradient Text Sweep offers another pacing and hands-on feedback pattern to compare next."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "tight",
+      "label": {
+        "zh": "紧凑",
+        "en": "Tight"
+      },
+      "params": {
+        "count": 20
+      }
+    },
+    {
+      "id": "loose",
+      "label": {
+        "zh": "舒展",
+        "en": "Loose"
+      },
+      "params": {
+        "count": 60
+      }
+    }
+  ],
+  "search": [
+    "彩纸爆发",
+    "粒子迸发",
+    "庆祝爆发",
+    "Confetti Burst",
+    "confetti",
+    "particles",
+    "particle burst"
+  ],
+  "seo": {
+    "zh": {
+      "title": "彩纸爆发 动效演示与源码 | FeelCurve",
+      "description": "点按按钮从舞台中心喷出彩纸，受重力下落并在落地前淡出。调节彩纸数量和散开范围，查看可交互演示、组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Confetti Burst Demo and Source Code | FeelCurve",
+      "description": "Press the button to launch confetti from the stage center, then watch pieces fall and fade. Adjust piece count and spread, then inspect the live demo, source code, and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "画布约 320×180px，发射点在按钮上方中心，纸片宽 6px 高 10px，初速度范围受 spread 影响，重力约 420px/s²，纸片边旋转边淡出。",
+      "en": "Use a 320×180px canvas with launch at the center above the button. Pieces are 6×10px, initial horizontal speed scales with spread, gravity is about 420px/s², and pieces rotate while fading."
+    },
+    "behavior": [
+      {
+        "zh": "连续快速点按会合并发射批次，同时存活纸片不超过 count，卸载或离开视口时停止帧循环。",
+        "en": "Rapid presses merge bursts, living pieces never exceed count, and the loop stops on unmount or when offscreen."
+      },
+      {
+        "zh": "按钮保持原生可聚焦，Enter 和空格都能触发，彩纸画布标记 aria-hidden 并由状态文字说明已发射。",
+        "en": "Keep the button focusable with Enter and Space, mark the canvas aria-hidden, and confirm the burst through a status label."
+      },
+      {
+        "zh": "根据上面的参数设置缓动时长与位移幅度。开启减少动态效果时跳过动画，直接显示结果。",
+        "en": "Use the parameters above for timing and travel. Skip motion for reduced motion and show the result immediately."
+      }
+    ],
+    "avoid": {
+      "zh": "示例不引入物理引擎，也不在每帧创建新的离屏画布。示例彩纸只出现在舞台画布内，不覆盖整个页面。",
+      "en": "The demo adds no physics engine and creates no offscreen canvas per frame. The demo confines confetti to its stage canvas and does not cover the page."
+    }
+  }
+}

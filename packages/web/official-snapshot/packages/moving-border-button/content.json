@@ -1,0 +1,340 @@
+{
+  "spec": {
+    "slug": "moving-border-button",
+    "status": "live",
+    "category": "pointer",
+    "name": {
+      "zh": "流光边框按钮",
+      "en": "Moving Border Button"
+    },
+    "tagline": {
+      "zh": "悬停、聚焦或点按时，一束光沿按钮边框持续绕行",
+      "en": "Hover, focus, or press to send a beam of light continuously around the button border"
+    },
+    "stageHint": {
+      "zh": "把指针移到按钮上或让按钮获得焦点",
+      "en": "Hover over the button or focus it"
+    },
+    "description": {
+      "zh": "适合主行动按钮。内侧实心面板遮住中心，锥形渐变只从边框露出，不同宽高下光束保持完整一圈。",
+      "en": "For primary actions. A solid inner panel covers the center so only a conic gradient rim shows, and the beam completes one seamless loop at any button size."
+    },
+    "tags": [
+      "button",
+      "border",
+      "hover",
+      "gradient"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "speed",
+        "label": {
+          "zh": "绕行周期",
+          "en": "Orbit period"
+        },
+        "unit": "s",
+        "min": 1,
+        "max": 8,
+        "step": 0.5,
+        "default": 3
+      },
+      {
+        "kind": "number",
+        "key": "thickness",
+        "label": {
+          "zh": "边框厚度",
+          "en": "Border thickness"
+        },
+        "unit": "px",
+        "min": 2,
+        "max": 6,
+        "step": 1,
+        "default": 3
+      },
+      {
+        "kind": "number",
+        "key": "corner",
+        "label": {
+          "zh": "圆角半径",
+          "en": "Corner radius"
+        },
+        "unit": "px",
+        "min": 6,
+        "max": 20,
+        "step": 2,
+        "default": 12
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/MovingBorderButton.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 MovingBorderButton，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。按 Tab 聚焦后光束从焦点环外侧经过，按 Enter 可触发按钮。页面切到后台时暂停绕行，返回后从暂停角度继续。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export MovingBorderButton with typed props.",
+            "Use state for interaction and refs for controls. Tab focus shows the beam outside the focus ring and Enter activates the button. Pause the orbit while the page is hidden and resume from the same angle.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/MovingBorderButton.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。按 Tab 聚焦后光束从焦点环外侧经过，按 Enter 可触发按钮。页面切到后台时暂停绕行，返回后从暂停角度继续。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Tab focus shows the beam outside the focus ring and Enter activates the button. Pause the orbit while the page is hidden and resume from the same angle.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "moving-border-button.js",
+          "moving-border-button.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 movingBorderButton(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。按 Tab 聚焦后光束从焦点环外侧经过，按 Enter 可触发按钮。页面切到后台时暂停绕行，返回后从暂停角度继续。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export movingBorderButton(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Tab focus shows the beam outside the focus ring and Enter activates the button. Pause the orbit while the page is hidden and resume from the same angle.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/MovingBorderButton.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 MovingBorderButton。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。按 Tab 聚焦后光束从焦点环外侧经过，按 Enter 可触发按钮。页面切到后台时暂停绕行，返回后从暂停角度继续。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export MovingBorderButton. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Tab focus shows the beam outside the focus ring and Enter activates the button. Pause the orbit while the page is hidden and resume from the same angle.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/MovingBorderButton.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "把指针移到按钮上或让按钮获得焦点，一束亮光沿边框绕行，移开指针并失去焦点后平滑停下。",
+        "页面切到后台时暂停绕行，返回后从暂停角度继续。",
+        "按 Tab 聚焦后光束从焦点环外侧经过，按 Enter 可触发按钮。",
+        "把 thickness 设为 6px 且 corner 设为 6px，完整绕行一周后四个角都不露出渐变。",
+        "把指针移到按钮上或让按钮获得焦点后快速重复操作，以最后一次输入为准，画面不叠加残影，焦点保持可见。",
+        "开启 prefers-reduced-motion 后跳过多余动画，一束亮光沿边框绕行，移开指针并失去焦点后平滑停下。",
+        "切换浅色与深色主题并缩到窄屏，主体完整可见，文字按当前语言显示。"
+      ],
+      "en": [
+        "Hover over the button or focus it: a bright beam travels around the border and stops smoothly when hover and focus end.",
+        "Pause the orbit while the page is hidden and resume from the same angle.",
+        "Tab focus shows the beam outside the focus ring and Enter activates the button.",
+        "At 6px thickness and 6px corners, one full orbit leaves no gradient leaking through any corner.",
+        "Repeat the action quickly after hover over the button or focus it. The latest input wins, no artifacts stack up, and focus stays visible.",
+        "With prefers-reduced-motion, skip extra animation and a bright beam travels around the border and stops smoothly when hover and focus end.",
+        "The subject stays visible in light and dark themes on a narrow screen, with text in the active language."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端深色主题的 AI 工具官网或软件订阅页，把免费试用和升级方案的主按钮做成流动边框，悬停时比周围次级按钮更醒目。",
+        "en": "On a dark desktop AI tool site or software subscription page, give the primary free-trial or upgrade button a moving rim so it stands out from secondary actions on hover."
+      },
+      {
+        "zh": "移动端 H5 年度报告、会员续费或发布页的主行动按钮，在深色背景上保留完整的一圈光束，触屏点击时无需依赖悬停也能辨认主入口。",
+        "en": "Use it for the primary button on a mobile H5 annual report, membership renewal, or launch page, where the full looping rim stays visible on a dark background without relying on hover."
+      },
+      {
+        "zh": "博物馆会员中心的触控一体机上，深色背景里的“成为会员”按钮保留一圈连续流动的光束，手指按下也能看清主入口。",
+        "en": "On a museum membership touchscreen kiosk, keep a continuously moving rim around the Become a Member button on a dark background so the main action stays clear on tap."
+      },
+      {
+        "zh": "瑜伽馆小程序的课程页把“预约体验课”按钮放在深色海报上，边框光束持续环绕，点按后照样醒目，适合手机端挑选体验课。",
+        "en": "In a yoga studio mini program, the Book a Trial Class button sits on a dark poster with a looping border beam so the primary action stays visible after a tap."
+      },
+      {
+        "zh": "桌面端音乐制作应用的导出母带按钮采用流动边框，鼠标悬停、键盘聚焦和长按导出时边框光束持续环绕，方便辨认主操作。",
+        "en": "In a desktop music production app, the Export Master button carries a moving rim that stays active on hover, keyboard focus, or press so the primary action is easy to spot."
+      }
+    ],
+    "limit": {
+      "zh": "示例只演示视觉状态，不提交表单。",
+      "en": "The demo shows the visual state and submits no form."
+    },
+    "param": "speed",
+    "tip": {
+      "zh": "拖动绕行周期滑块，从最小值调到最大值，检查一束亮光沿边框绕行，移开指针并失去焦点后平滑停下。",
+      "en": "Move the Orbit period slider from minimum to maximum and check that a bright beam travels around the border and stops smoothly when hover and focus end."
+    },
+    "notes": [
+      {
+        "zh": "按钮占舞台宽度，圆角为 corner，边框厚度为 thickness，内层比外层小两个 thickness 并遮住中心。",
+        "en": "The button spans the stage with corner radius and a thickness border. Inset the inner panel by thickness on every side so it covers the center."
+      },
+      {
+        "zh": "定价页的主按钮需要持续的边框高光",
+        "en": "a pricing page primary action needs a moving rim highlight"
+      },
+      {
+        "zh": "示例只演示视觉状态，不提交表单。",
+        "en": "The demo shows the visual state and submits no form."
+      }
+    ],
+    "related": [
+      {
+        "slug": "mesh-gradient",
+        "reason": {
+          "zh": "流体渐变背景提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Mesh Gradient Backdrop offers another pacing and hands-on feedback pattern to compare next."
+        }
+      },
+      {
+        "slug": "aurora-background",
+        "reason": {
+          "zh": "极光背景提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Aurora Background offers another pacing and hands-on feedback pattern to compare next."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "tight",
+      "label": {
+        "zh": "紧凑",
+        "en": "Tight"
+      },
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "id": "loose",
+      "label": {
+        "zh": "舒展",
+        "en": "Loose"
+      },
+      "params": {
+        "speed": 8
+      }
+    }
+  ],
+  "search": [
+    "流光边框按钮",
+    "Moving Border Button",
+    "button",
+    "border"
+  ],
+  "seo": {
+    "zh": {
+      "title": "流光边框按钮 动效演示与源码 | FeelCurve",
+      "description": "悬停、聚焦或点按时，一束光沿按钮边框持续绕行。调节绕行周期和边框厚度，查看可交互演示、组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Moving Border Button Demo and Source Code | FeelCurve",
+      "description": "Hover, focus, or press to send a beam of light continuously around the button border. Adjust orbit period and border thickness, then inspect the live demo, source code, and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "按钮占舞台宽度，圆角为 corner，边框厚度为 thickness，内层比外层小两个 thickness 并遮住中心。",
+      "en": "The button spans the stage with corner radius and a thickness border. Inset the inner panel by thickness on every side so it covers the center."
+    },
+    "behavior": [
+      {
+        "zh": "页面切到后台时暂停绕行，返回后从暂停角度继续。",
+        "en": "Pause the orbit while the page is hidden and resume from the same angle."
+      },
+      {
+        "zh": "按 Tab 聚焦后光束从焦点环外侧经过，按 Enter 可触发按钮。",
+        "en": "Tab focus shows the beam outside the focus ring and Enter activates the button."
+      },
+      {
+        "zh": "根据上面的参数设置缓动时长与位移幅度。开启减少动态效果时跳过动画，直接显示结果。",
+        "en": "Use the parameters above for timing and travel. Skip motion for reduced motion and show the result immediately."
+      }
+    ],
+    "avoid": {
+      "zh": "示例不让渐变溢出圆角，也不在减少动态效果时继续绕行。示例只演示视觉状态，不提交表单。",
+      "en": "Never let the gradient spill past the rounded corners, and stop orbiting for reduced motion. The demo shows the visual state and submits no form."
+    }
+  }
+}

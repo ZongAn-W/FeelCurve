@@ -1,0 +1,344 @@
+{
+  "spec": {
+    "slug": "drag-stepper",
+    "status": "live",
+    "category": "text",
+    "name": {
+      "zh": "拖动加减",
+      "en": "Drag Stepper"
+    },
+    "tagline": {
+      "zh": "左右拖动数字，达到刻度后松手，数量就会减少或增加",
+      "en": "Drag the number left or right and release at a tick to change the quantity"
+    },
+    "description": {
+      "zh": "适合调整购物车数量或预约人数。拖到刻度时把手变绿，显示松手后的数量。想保留原值，松手前把它拖回中间即可。",
+      "en": "Adjust a cart quantity or party size. At the threshold, the handle turns green and previews the new count. Drag back to the center before releasing to keep the original value."
+    },
+    "stageHint": {
+      "zh": "左右拖动数字，或用加减按钮和方向键调整数量",
+      "en": "Drag the number, use the plus and minus buttons, or press an arrow key"
+    },
+    "tags": [
+      "drag",
+      "stepper",
+      "counter",
+      "quantity",
+      "计数器",
+      "步进器",
+      "拖拽"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "distance",
+        "label": {
+          "zh": "触发距离",
+          "en": "Drag threshold"
+        },
+        "unit": "px",
+        "min": 16,
+        "max": 64,
+        "step": 4,
+        "default": 32
+      },
+      {
+        "kind": "number",
+        "key": "returnMs",
+        "label": {
+          "zh": "回中时长",
+          "en": "Return duration"
+        },
+        "unit": "ms",
+        "min": 0,
+        "max": 400,
+        "step": 20,
+        "default": 180
+      },
+      {
+        "kind": "number",
+        "key": "step",
+        "label": {
+          "zh": "数值步长",
+          "en": "Step size"
+        },
+        "unit": "",
+        "min": 1,
+        "max": 5,
+        "step": 1,
+        "default": 1
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/DragStepper.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 DragStepper，为参数声明类型。",
+            "用受控属性 value 和 onChange 传递数量。用 ref 记录指针编号和起点，拖动时只更新预览。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export DragStepper with typed props.",
+            "Use controlled value and onChange props. Keep the pointer ID and origin in a ref and update only the preview while dragging.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/DragStepper.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 v-model 绑定数量，用 computed 计算预览值，松手达标时才更新绑定值。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Bind the count with v-model, compute the preview separately, and update the model only on a qualifying release.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "drag-stepper.js",
+          "drag-stepper.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 dragStepper(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "用实例内的变量保存指针和数量。更新文本时保留捕获指针的节点，销毁时移除失焦监听。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export dragStepper(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep the pointer and count local to the instance. Preserve the capture element when updating text and remove blur listeners on teardown.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/DragStepper.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 DragStepper。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "按下时停止旧的回中动画，用 quickSetter 跟随拖动，松手后用 gsap.to 回中。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export DragStepper. Scope animations with gsap.context() and call revert() on unmount.",
+            "Stop any return tween on press, track the drag with quickSetter, and return to center with gsap.to on release.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/DragStepper.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "以 5 开始，向右拖到触发距离时预览增加一个步长，向左则减少。少拖 1px 松手不改数。",
+        "拖回阈值内、按 Escape、失焦、收到 pointercancel 或丢失指针捕获都不改数。",
+        "每次松手最多改一次，回中时可再次拖动。结果限制在 0 到 99，达到边界时禁用对应按钮。",
+        "触屏横拖可改数，纵向滑动能滚动页面，操作卡片不会跳转。",
+        "加减按钮支持 Enter 和空格，聚焦数字后可用方向键。读屏能获取按钮名称和已确认的数量。",
+        "开启 prefers-reduced-motion 时立即回中。两种主题下从 9 变为 10 时按钮位置不变。",
+        "调整触发距离、回中时长和数值步长后，预览和松手结果都使用新设置。"
+      ],
+      "en": [
+        "Start at 5. Preview one step up at the right tick and one step down at the left tick. Release 1px short to keep the count.",
+        "Returning inside the threshold, Escape, blur, pointercancel, and lost capture preserve the count.",
+        "Each release commits at most once. A new drag interrupts the return. Clamp to 0–99 and disable the corresponding button at each limit.",
+        "Horizontal touch drags work, vertical swipes scroll the page, and using the card never opens a link.",
+        "Enter and Space activate the buttons. Arrow keys adjust the focused number. Screen readers get button names and the committed count.",
+        "With prefers-reduced-motion, the handle returns instantly. Changing 9 to 10 keeps both buttons in place in either theme.",
+        "The preview and release behavior reflect the latest threshold, return duration, and step size."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "移动端 H5 餐厅订座或酒店预订页的用餐人数、房间数选择，左右拖动一格预览松手后的数量，拖回中间就能放弃本次修改。",
+        "en": "In a mobile H5 restaurant or hotel booking page, drag one step to preview the party size or room count and slide back to the middle to keep the original value."
+      },
+      {
+        "zh": "桌面端或平板电商购物车与活动门票选购页的数量调整，鼠标或触屏短距离拖动即可加减，放在商品行旁能节省一排加减按钮。",
+        "en": "Use it beside an item row in a desktop or tablet cart or ticket picker, where a short mouse or touch drag adjusts quantity without taking space for separate plus and minus buttons."
+      },
+      {
+        "zh": "桌面端咖啡店收银应用的加料数量栏，用鼠标左右拖动数字预览杯数，松手最多提交一次，拖回中间则保留原数。",
+        "en": "In a desktop coffee shop POS app, drag the add-on count left or right with a mouse to preview the new quantity and commit it once on release, or slide back to the center to keep the original count."
+      },
+      {
+        "zh": "平板端健身房前台的团课名额调整，触屏横向拖动预订人数并回中可取消，纵向滑动仍能滚动名单。",
+        "en": "On a tablet gym front desk app, drag the party count for a group class to preview the new spots, slide back to cancel the change, and keep vertical swipes scrolling the roster."
+      },
+      {
+        "zh": "餐厅自助点餐机的套餐数量选择，触屏左右拖动预览增减，达到触发距离后松手生效，旁边的加减按钮仍可用于精确点按。",
+        "en": "On a restaurant self-order kiosk, drag the set meal count at checkout to preview one change and release at the tick to add it, with plus and minus buttons still available for precise taps."
+      }
+    ],
+    "limit": {
+      "zh": "大批量输入需要反复拖动，保留直接输入数量的入口。",
+      "en": "Offer numeric entry for large orders to avoid repeated drags."
+    },
+    "param": "returnMs",
+    "tip": {
+      "zh": "延长回中时间，松手后观察手柄多久回到中央。",
+      "en": "Increase the return time to keep the handle moving longer after release."
+    },
+    "notes": [
+      {
+        "zh": "传入当前数量和变更回调。拖动只预览，达到触发距离后松手最多提交一次，结果限制在 0 到 99。",
+        "en": "Supply the quantity and change handler. Preview during drag and commit once on release past the threshold. Clamp the result to 0 through 99."
+      },
+      {
+        "zh": "保留加减按钮、方向键和上下限。Esc、失焦或指针取消时丢弃预览。",
+        "en": "Keep the buttons, arrow controls, and bounds. Discard the preview on Escape, blur, or pointer cancellation."
+      }
+    ],
+    "related": [
+      {
+        "slug": "animated-number",
+        "reason": {
+          "zh": "数量由其他操作更新时，平滑显示新值即可。",
+          "en": "Tween the readout when another control supplies the quantity."
+        }
+      },
+      {
+        "slug": "range-slider",
+        "reason": {
+          "zh": "筛选需要同时指定上下限时，改用两个手柄。",
+          "en": "Choose two handles for filters with lower and upper bounds."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "fast-return",
+      "label": {
+        "zh": "快速回中",
+        "en": "Fast return"
+      },
+      "params": {
+        "returnMs": 80
+      }
+    },
+    {
+      "id": "slow-return",
+      "label": {
+        "zh": "缓慢回中",
+        "en": "Slow return"
+      },
+      "params": {
+        "returnMs": 340
+      }
+    }
+  ],
+  "search": [
+    "夏夏",
+    "xiaxia",
+    "购物车数量",
+    "数量选择器",
+    "加减按钮",
+    "拖动数字",
+    "拖动数值",
+    "加减调节",
+    "滑动计数",
+    "quantity selector",
+    "cart quantity",
+    "drag stepper",
+    "drag quantity"
+  ],
+  "seo": {
+    "zh": {
+      "title": "拖动加减计数器 · 预览并调整数量 | FeelCurve",
+      "description": "左右拖动数字预览新数量，松手确认，拖回中间撤销。试试不同的触发距离、回中时长和数值步长，复制适合购物车的交互提示词。"
+    },
+    "en": {
+      "title": "Drag Stepper for Quantity Controls | FeelCurve",
+      "description": "Drag to preview a quantity, release to confirm, or pull back to cancel. Tune the threshold, return duration, and step size for a shopping cart."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "在加减按钮之间放一条水平刻度轨道，中央是固定宽度的蓝色数字把手。用 dx = clientX - 起点计算位移。|dx| ≥ distance 时预览 clamp(value + sign(dx) × step, 0, 99)，否则显示原值。能改数时把手变绿。",
+      "en": "Place a fixed-width blue number handle on a horizontal scale between minus and plus buttons. Let dx = clientX minus the starting x. When |dx| ≥ distance, preview clamp(value + sign(dx) × step, 0, 99). Otherwise show the current count. Turn the handle green when the count would change."
+    },
+    "behavior": [
+      {
+        "zh": "捕获一个主指针，保留 touch-action: pan-y。在 pointerup 用最终位置重新计算并确认一次。取消时只复位，清除捕获状态后用 returnMs 毫秒回中，减少动态效果时跳过过渡。",
+        "en": "Capture one primary pointer with touch-action: pan-y. Recompute from the final pointerup position and commit once. Cancel without committing. Clear capture state and return over returnMs milliseconds, or immediately for reduced motion."
+      },
+      {
+        "zh": "用原生加减按钮和带 aria-valuenow、aria-valuemin、aria-valuemax 的 spinbutton。方向键调整一步，Home 和 End 跳到两端，辅助技术只播报已确认的数量。",
+        "en": "Use native buttons and a spinbutton with aria-valuenow, aria-valuemin, and aria-valuemax. Arrow keys change one step. Home and End jump to the limits. Announce only committed counts."
+      }
+    ],
+    "avoid": {
+      "zh": "不要累加移动事件，也不要在回中动画结束时再次改数。",
+      "en": "Never accumulate move events or change the count again when the return animation ends."
+    }
+  }
+}

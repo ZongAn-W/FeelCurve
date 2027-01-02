@@ -1,0 +1,325 @@
+{
+  "spec": {
+    "slug": "folding-breadcrumb",
+    "category": "layout",
+    "name": {
+      "zh": "折叠面包屑",
+      "en": "Folding Breadcrumb"
+    },
+    "tagline": {
+      "zh": "点开省略号，选择上级目录让路径缩短",
+      "en": "Expand the hidden path and choose a parent to shorten it"
+    },
+    "description": {
+      "zh": "适用于文件定位和层级回退。折叠中间两级，按所选索引截断路径。",
+      "en": "Use this for file navigation and parent navigation. Collapse the two middle levels and trim the path at the chosen index."
+    },
+    "tags": [
+      "layout",
+      "path",
+      "navigation"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "travel",
+        "label": {
+          "zh": "移动距离",
+          "en": "Travel"
+        },
+        "unit": "px",
+        "min": 6,
+        "max": 30,
+        "step": 2,
+        "default": 16
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 320
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/FoldingBreadcrumb.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/FoldingBreadcrumb.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 FoldingBreadcrumb，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。折叠中间两级，按所选索引截断路径。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export FoldingBreadcrumb with typed props.",
+            "Use state for interaction and refs for controls. Collapse the two middle levels and trim the path at the chosen index.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/FoldingBreadcrumb.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。折叠中间两级，按所选索引截断路径。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Collapse the two middle levels and trim the path at the chosen index.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "folding-breadcrumb.js",
+          "folding-breadcrumb.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 foldingBreadcrumb(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。折叠中间两级，按所选索引截断路径。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export foldingBreadcrumb(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Collapse the two middle levels and trim the path at the chosen index.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/FoldingBreadcrumb.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 FoldingBreadcrumb。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。折叠中间两级，按所选索引截断路径。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export FoldingBreadcrumb. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Collapse the two middle levels and trim the path at the chosen index.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "点开省略号，选择上级目录让路径缩短",
+      "en": "Expand the hidden path and choose a parent to shorten it"
+    },
+    "checklist": {
+      "zh": [
+        "点开省略号，选择上级目录让路径缩短。",
+        "展开后按 Escape 保留全部 4 级。",
+        "移动距离取两端值（6px – 30px）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Expand the hidden path and choose a parent to shorten it.",
+        "Escape keeps all four levels intact.",
+        "The control works at both ends of the travel range (6px – 30px).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端云盘或代码仓库的长路径导航，折叠中间两级只保留开头与当前目录，点击折叠标记可选择要回退的上级文件夹，适合目录层级较深的项目。",
+        "en": "On a desktop cloud drive or code repository breadcrumb, collapse the two middle levels to preserve the root and current folder, letting a click on the ellipsis jump back to an ancestor in deep paths."
+      },
+      {
+        "zh": "移动端 H5 电商分类或笔记文件夹页的层级路径，空间有限时收起中间分类，点按折叠项展开并截断到所选层级，方便在窄屏中返回上级。",
+        "en": "Use it for category or notebook paths in a mobile H5 shop or notes app, folding middle levels on a narrow screen and trimming the path to the chosen ancestor when expanded."
+      },
+      {
+        "zh": "桌面网页版企业知识库的文档导航，从“产品”进入三级子目录后中间两级折叠成省略号，点击可跳回任一层级，适合技术文档层级较深的团队。",
+        "en": "In a desktop web company wiki, a three-level documentation path folds its middle levels into an ellipsis that opens a list of ancestors, useful when the folder hierarchy runs deep."
+      },
+      {
+        "zh": "博物馆展厅的触摸屏藏品检索机，观众沿“馆藏、年代、材质、器物”逐级浏览时中间两级收起，点按折叠处直接切到上级分类，适合展项内快速换类目。",
+        "en": "On a museum gallery touchscreen catalog kiosk, visitors browsing collection, era, material, and object levels see the two middle levels folded, and tapping the ellipsis jumps to an ancestor category."
+      },
+      {
+        "zh": "微信小程序里的连锁药房商品分类页，顾客从感冒用药进入三级分类时中间两级折叠，点按省略号选择上级分类，适合长辈在手机上快速缩小范围。",
+        "en": "In a WeChat mini program for a pharmacy chain, a customer browsing cold medicine through nested categories sees the middle levels folded and can tap the ellipsis to trim the path to a higher category, which helps older shoppers narrow results on a phone."
+      }
+    ],
+    "limit": {
+      "zh": "展开后按 Escape 保留全部 4 级。",
+      "en": "Escape keeps all four levels intact."
+    },
+    "param": "travel",
+    "tip": {
+      "zh": "把移动距离从 6px 调到 30px，对比两次操作的变化。",
+      "en": "Compare the same action with travel set to 6px and 30px."
+    },
+    "notes": [
+      {
+        "zh": "折叠中间两级，按所选索引截断路径。",
+        "en": "Collapse the two middle levels and trim the path at the chosen index."
+      },
+      {
+        "zh": "点开省略号，选择上级目录让路径缩短。",
+        "en": "Expand the hidden path and choose a parent to shorten it."
+      }
+    ],
+    "related": [
+      {
+        "slug": "folder-tree",
+        "reason": {
+          "zh": "展开目录，点选文件让高亮移到对应行。",
+          "en": "Open a folder and select a file to move the highlight."
+        }
+      },
+      {
+        "slug": "command-palette",
+        "reason": {
+          "zh": "输入关键词筛选命令，用方向键移动高亮并回车执行。",
+          "en": "Filter commands and use arrow keys and Enter to run one."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100
+      }
+    },
+    {
+      "id": "relaxed",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 460
+      }
+    }
+  ],
+  "search": [
+    "文件定位",
+    "File navigation",
+    "层级回退",
+    "Parent navigation",
+    "夏夏第四批",
+    "Xiaxia 4",
+    "折叠路径导航"
+  ],
+  "seo": {
+    "zh": {
+      "title": "折叠面包屑 动效演示与源码 | FeelCurve",
+      "description": "点开省略号，选择上级目录让路径缩短。调节移动距离和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Folding Breadcrumb Demo and Source Code | FeelCurve",
+      "description": "Expand the hidden path and choose a parent to shorten it. Adjust travel and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "折叠中间两级，按所选索引截断路径。",
+      "en": "Collapse the two middle levels and trim the path at the chosen index."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "en": "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "展开后按 Escape 保留全部 4 级。",
+      "en": "Escape keeps all four levels intact."
+    }
+  }
+}

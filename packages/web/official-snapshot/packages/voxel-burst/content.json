@@ -1,0 +1,326 @@
+{
+  "spec": {
+    "slug": "voxel-burst",
+    "category": "pointer",
+    "name": {
+      "zh": "蓄力方块",
+      "en": "Voxel Burst"
+    },
+    "tagline": {
+      "zh": "按住方块蓄力，等小方块散开再聚回原位",
+      "en": "Hold the cube to scatter its pieces and watch them reassemble"
+    },
+    "description": {
+      "zh": "适合长按奖励和互动徽章。按住时方块收紧，进度环走满后，立方体沿各自的方向飞出，再拼回原来的形状。",
+      "en": "Use a hold gesture to unlock a reward or animate a badge. The cube contracts as the ring fills. Each block then flies outward and returns to its original position."
+    },
+    "tags": [
+      "hold",
+      "voxel",
+      "burst"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "holdMs",
+        "label": {
+          "zh": "蓄力时长",
+          "en": "Charge time"
+        },
+        "unit": "ms",
+        "min": 400,
+        "max": 1600,
+        "step": 100,
+        "default": 800
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "迸发时长",
+          "en": "Burst duration"
+        },
+        "unit": "ms",
+        "min": 600,
+        "max": 2000,
+        "step": 100,
+        "default": 1200
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/VoxelBurst.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/VoxelBurst.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 VoxelBurst，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。将 5 × 5 × 5 个立方体投影到画布，按深度从远到近绘制可见面。按住指针、空格或回车满 holdMs 毫秒再触发。按 sin²(πt) 计算径向位移，t 在 duration 毫秒内从 0 增至 1。减少动态效果时保留计时，只切换静态状态。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export VoxelBurst with typed props.",
+            "Use state for interaction and refs for controls. Project a 5 × 5 × 5 cube grid and draw visible faces from back to front. Hold the pointer, Space, or Enter for holdMs milliseconds. Scale radial displacement by sin²(πt) as t goes from 0 to 1 over duration milliseconds. Keep the timer and use static states for reduced motion.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/VoxelBurst.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。将 5 × 5 × 5 个立方体投影到画布，按深度从远到近绘制可见面。按住指针、空格或回车满 holdMs 毫秒再触发。按 sin²(πt) 计算径向位移，t 在 duration 毫秒内从 0 增至 1。减少动态效果时保留计时，只切换静态状态。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Project a 5 × 5 × 5 cube grid and draw visible faces from back to front. Hold the pointer, Space, or Enter for holdMs milliseconds. Scale radial displacement by sin²(πt) as t goes from 0 to 1 over duration milliseconds. Keep the timer and use static states for reduced motion.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "voxel-burst.js",
+          "voxel-burst.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 voxelBurst(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。将 5 × 5 × 5 个立方体投影到画布，按深度从远到近绘制可见面。按住指针、空格或回车满 holdMs 毫秒再触发。按 sin²(πt) 计算径向位移，t 在 duration 毫秒内从 0 增至 1。减少动态效果时保留计时，只切换静态状态。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export voxelBurst(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Project a 5 × 5 × 5 cube grid and draw visible faces from back to front. Hold the pointer, Space, or Enter for holdMs milliseconds. Scale radial displacement by sin²(πt) as t goes from 0 to 1 over duration milliseconds. Keep the timer and use static states for reduced motion.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/VoxelBurst.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 VoxelBurst。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。将 5 × 5 × 5 个立方体投影到画布，按深度从远到近绘制可见面。按住指针、空格或回车满 holdMs 毫秒再触发。按 sin²(πt) 计算径向位移，t 在 duration 毫秒内从 0 增至 1。减少动态效果时保留计时，只切换静态状态。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export VoxelBurst. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Project a 5 × 5 × 5 cube grid and draw visible faces from back to front. Hold the pointer, Space, or Enter for holdMs milliseconds. Scale radial displacement by sin²(πt) as t goes from 0 to 1 over duration milliseconds. Keep the timer and use static states for reduced motion.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "按住方块蓄力，等小方块散开再聚回原位",
+      "en": "Hold the cube to scatter its pieces and watch them reassemble"
+    },
+    "checklist": {
+      "zh": [
+        "按住方块蓄力，等小方块散开再聚回原位。",
+        "提前松开、取消、失焦或按 Escape 均中止蓄力。一次长按只触发一次，离屏和卸载后停止绘制。",
+        "蓄力时长取两端值（400ms – 1600ms）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Hold the cube to scatter its pieces and watch them reassemble.",
+        "Cancel charging on early release, cancellation, blur, or Escape. Trigger only once per hold. Stop drawing offscreen and on unmount.",
+        "The control works at both ends of the charge time range (400ms – 1600ms).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "移动端 H5 游戏或学习 App 的长按奖励徽章，按住后方块收紧、进度环走满再向外飞出并拼回，适合完成关卡或连续打卡后的解锁反馈。",
+        "en": "Use it for a hold-to-unlock reward badge in a mobile H5 game or learning app, where the cube contracts, flies apart, and reassembles after someone finishes a level or streak."
+      },
+      {
+        "zh": "桌面端品牌活动页或开发者社区的互动徽章，鼠标长按蓄力后释放方块，适合发布成就、活动抽奖和会员等级揭晓。",
+        "en": "Use it as an interactive achievement badge on a desktop campaign or developer community page, where a held press builds up and bursts to reveal a level or reward."
+      },
+      {
+        "zh": "桌面端解谜游戏的成就解锁按钮，玩家长按方块直到进度环走满，方块收紧后向外飞散并回位，给通关时刻一个完整反馈。",
+        "en": "In a desktop puzzle game, the player holds the cube until the ring fills, and the blocks contract, fly outward, and return to place for a full achievement reveal."
+      },
+      {
+        "zh": "平板端企业培训应用的课程通关徽章，学员长按后才解锁下一课，进度环走满时方块散开再拼回，确认课程已完成。",
+        "en": "In a tablet corporate training app, trainees hold the badge to unlock the next lesson and the blocks burst and reassemble when the ring fills."
+      },
+      {
+        "zh": "科技馆互动集章机的触控屏，观众长按徽章印面完成集章，方块收紧后向外散开再合拢，留下清晰的完成提示。",
+        "en": "On a science museum stamp kiosk touchscreen, visitors press and hold the badge face to collect a stamp, and the blocks contract and burst before reassembling."
+      }
+    ],
+    "limit": {
+      "zh": "小方块聚回原位后才能再次蓄力。",
+      "en": "Wait for the cube to reassemble before charging again."
+    },
+    "param": "holdMs",
+    "tip": {
+      "zh": "先试 400ms，再试 1400ms，留意松手取消的时间是否充足。",
+      "en": "Compare 400ms with 1400ms to leave enough time to cancel."
+    },
+    "notes": [
+      {
+        "zh": "按实际经过的时间判断蓄力是否完成。",
+        "en": "Measure elapsed time to determine when the charge completes."
+      },
+      {
+        "zh": "只在蓄满时发出一次完成通知，松手后才能开始下一轮。",
+        "en": "Signal completion once at full charge and require release before restarting."
+      }
+    ],
+    "related": [
+      {
+        "slug": "hold-to-delete",
+        "reason": {
+          "zh": "给需要确认的操作加上长按计时。",
+          "en": "Use a timed hold to confirm an action."
+        }
+      },
+      {
+        "slug": "confetti-burst",
+        "reason": {
+          "zh": "完成时从按钮周围撒出彩纸。",
+          "en": "Scatter confetti around the button on completion."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "quick",
+      "label": {
+        "zh": "快速",
+        "en": "Quick"
+      },
+      "params": {
+        "holdMs": 400,
+        "duration": 700
+      }
+    },
+    {
+      "id": "slow",
+      "label": {
+        "zh": "慢蓄力",
+        "en": "Slow charge"
+      },
+      "params": {
+        "holdMs": 1400,
+        "duration": 1800
+      }
+    }
+  ],
+  "search": [
+    "Effect Atlas",
+    "长按奖励",
+    "Hold rewards",
+    "互动徽章",
+    "Interactive badges",
+    "长按迸发"
+  ],
+  "seo": {
+    "zh": {
+      "title": "蓄力方块 动效演示与源码 | FeelCurve",
+      "description": "按住方块蓄力，等小方块散开再聚回原位。调节蓄力时长和迸发时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Voxel Burst Demo and Source Code | FeelCurve",
+      "description": "Hold the cube to scatter its pieces and watch them reassemble. Adjust charge time and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "将 5 × 5 × 5 个立方体投影到画布，按深度从远到近绘制可见面。按住指针、空格或回车满 holdMs 毫秒再触发。按 sin²(πt) 计算径向位移，t 在 duration 毫秒内从 0 增至 1。减少动态效果时保留计时，只切换静态状态。",
+      "en": "Project a 5 × 5 × 5 cube grid and draw visible faces from back to front. Hold the pointer, Space, or Enter for holdMs milliseconds. Scale radial displacement by sin²(πt) as t goes from 0 to 1 over duration milliseconds. Keep the timer and use static states for reduced motion."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "en": "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "提前松开、取消、失焦或按 Escape 均中止蓄力。一次长按只触发一次，离屏和卸载后停止绘制。",
+      "en": "Cancel charging on early release, cancellation, blur, or Escape. Trigger only once per hold. Stop drawing offscreen and on unmount."
+    }
+  }
+}

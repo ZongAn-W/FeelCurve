@@ -1,0 +1,348 @@
+{
+  "spec": {
+    "slug": "scroll-image-zoom",
+    "status": "live",
+    "category": "scroll",
+    "name": {
+      "zh": "滚动缩放图片",
+      "en": "Scroll Image Zoom"
+    },
+    "tagline": {
+      "zh": "向下滚动，圆角小图从中心放大，直到铺满画面",
+      "en": "Scroll down to expand a rounded image from the center until it fills the frame"
+    },
+    "description": {
+      "zh": "适合摄影作品和产品大图。调整起始比例和圆角，比较图片从缩略图放大到全幅的过程。",
+      "en": "For photography and product galleries. Adjust the starting scale and corners to see how a thumbnail grows into a full image."
+    },
+    "stageHint": {
+      "zh": "在画面内上下滚动，或聚焦后按上下方向键",
+      "en": "Scroll inside the preview or focus it and press Up or Down"
+    },
+    "tags": [
+      "scroll",
+      "滚动",
+      "image",
+      "zoom",
+      "scale",
+      "放大",
+      "圆角"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "start",
+        "label": {
+          "zh": "起始比例",
+          "en": "Starting scale"
+        },
+        "unit": "×",
+        "min": 0.3,
+        "max": 0.9,
+        "step": 0.05,
+        "default": 0.65
+      },
+      {
+        "kind": "number",
+        "key": "radius",
+        "label": {
+          "zh": "初始圆角",
+          "en": "Initial radius"
+        },
+        "unit": "px",
+        "min": 0,
+        "max": 90,
+        "step": 2,
+        "default": 36
+      },
+      {
+        "kind": "number",
+        "key": "distance",
+        "label": {
+          "zh": "滚动行程",
+          "en": "Scroll distance"
+        },
+        "unit": "px",
+        "min": 200,
+        "max": 1200,
+        "step": 50,
+        "default": 500
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/ScrollImageZoom.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 ScrollImageZoom，为参数声明类型。",
+            "用 ref 定位滚动容器，onScroll 读取 currentTarget.scrollTop。用 MotionValue 派生样式，响应减少动态效果设置。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export ScrollImageZoom with typed props.",
+            "Use a container ref, read currentTarget.scrollTop in onScroll, and derive styles from MotionValues. Honor reduced motion.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/ScrollImageZoom.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "在滚动容器上使用 @scroll.passive，用 ref 保存滚动位置，computed 推导样式。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Use @scroll.passive on the container, store the offset in a ref, and derive styles with computed.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "scroll-image-zoom.js",
+          "scroll-image-zoom.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 scrollImageZoom(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "监听容器的 scroll 事件，按 scrollTop 更新局部样式。用 matchMedia 监听减少动态效果设置，销毁时解绑。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export scrollImageZoom(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Listen for scroll on the container and update local styles from scrollTop. Observe reduced motion with matchMedia and unsubscribe on destroy.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/ScrollImageZoom.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 ScrollImageZoom。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "监听滚动容器，按 scrollTop 计算目标值，用 gsap.quickSetter 更新样式，卸载时移除监听。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export ScrollImageZoom. Scope animations with gsap.context() and call revert() on unmount.",
+            "Read scrollTop on container scroll and update styles with gsap.quickSetter. Remove the listener on cleanup.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/ScrollImageZoom.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "起点比例和圆角与参数一致。",
+        "放大时中心位置不变，图像不拉伸。",
+        "滚到一半时缩放比例为起始比例与 1 的平均值。",
+        "终点铺满画面，图片容器圆角为零。",
+        "反向滚动还原原图，替代文本不变。",
+        "使用有名称、可聚焦的原生纵向滚动区。支持触摸和方向键，滚到边界后让页面继续滚动。",
+        "开启 prefers-reduced-motion 时直接展示全幅图，去掉额外滚动距离。"
+      ],
+      "en": [
+        "Initial scale and radius match the controls.",
+        "The center stays fixed and the image never stretches.",
+        "At halfway the scale is the average of the starting scale and 1.",
+        "The image fills the frame with zero container radius at the end.",
+        "Scrolling back restores the thumbnail with unchanged alternative text.",
+        "Use a labeled, focusable native scroll region. Support touch and arrow keys, and allow page scrolling at either edge.",
+        "With prefers-reduced-motion, show the full image without extra scroll space."
+      ]
+    },
+    "previewWidth": 300
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端摄影作品集或博物馆线上影展的图文长页，照片从小幅画面随滚动放大到全幅，起始比例和圆角决定展开的节奏。",
+        "en": "On a desktop photography portfolio or museum online exhibition, grow each photo from a small frame to full width as it scrolls, using the starting scale and corner radius to shape the reveal."
+      },
+      {
+        "zh": "移动端 H5 家居品牌或服装电商的新品画册，留白中的案例封面滚动后铺满容器，裁切焦点始终落在家具或服装主体上。",
+        "en": "Use it in a mobile H5 furniture or fashion lookbook, expanding a cover from a margin into a full-width image while keeping the cropping focal point on the product."
+      },
+      {
+        "zh": "平板端美食杂志的食谱长页，读者滚动时成品照从圆角小图放大到整幅，步骤文字留在图片外保持可读。",
+        "en": "On a tablet food magazine's recipe page, the finished dish grows from a small rounded photo to full width as readers scroll, with the steps kept outside the image for legibility."
+      },
+      {
+        "zh": "房地产展厅触屏的户型画册，访客滑动时样板间照片从小窗铺满整幅屏幕，裁切焦点始终落在客厅中央。",
+        "en": "On a touchscreen floor plan gallery in a real estate showroom, visitors scroll and the model home photo expands from a small window to full width while the crop stays centered on the living room."
+      },
+      {
+        "zh": "微信小程序文创商店的新品画册，消费者上滑时徽章细节照由小图展开为整幅，裁切焦点对准徽章纹样。",
+        "en": "In a museum gift shop's new arrivals lookbook on WeChat mini program, shoppers scroll up and a close-up badge photo grows from a small frame to full width with the crop centered on its pattern."
+      }
+    ],
+    "limit": {
+      "zh": "图片里有小字时，初始缩放会影响阅读，说明文字应放在图外。",
+      "en": "Small labels shrink with the image. Keep captions outside the zoom."
+    },
+    "param": "start",
+    "tip": {
+      "zh": "调低起始比例，相同滚动距离内的放大幅度会更大。",
+      "en": "Lower the starting scale to zoom farther over the same scroll distance."
+    },
+    "notes": [
+      {
+        "zh": "先给图片预留尺寸和替代文本。按主体位置选择裁切焦点，检查起点和终点都看得到主体。",
+        "en": "Reserve image space and supply alt text. Set the crop around the subject and check both endpoints."
+      },
+      {
+        "zh": "反向滚动时同步还原圆角和大小。减少动态效果时直接显示最终尺寸。",
+        "en": "Restore size and corners on reverse scroll. Show the final size immediately for reduced motion."
+      }
+    ],
+    "related": [
+      {
+        "slug": "scroll-parallax",
+        "reason": {
+          "zh": "画面能拆成远近景时，可以让各层按不同速度移动。",
+          "en": "Move foreground and background at different speeds when layers are available."
+        }
+      },
+      {
+        "slug": "scroll-card-stack",
+        "reason": {
+          "zh": "连续介绍多个案例时，用层叠卡片保留前后顺序。",
+          "en": "Stack multiple case studies to keep their sequence visible."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "subtle",
+      "label": {
+        "zh": "轻微",
+        "en": "Subtle"
+      },
+      "params": {
+        "start": 0.8,
+        "radius": 16
+      }
+    },
+    {
+      "id": "bold",
+      "label": {
+        "zh": "强烈",
+        "en": "Bold"
+      },
+      "params": {
+        "start": 0.45,
+        "radius": 56
+      }
+    }
+  ],
+  "search": [
+    "图片放大",
+    "滚动全屏",
+    "封面展开",
+    "滚动放大",
+    "全屏展开",
+    "缩放揭示",
+    "zoom on scroll",
+    "hero image",
+    "scroll zoom",
+    "image expansion"
+  ],
+  "seo": {
+    "zh": {
+      "title": "滚动缩放图片动画 · 从圆角缩略图放大到全幅 | FeelCurve",
+      "description": "滚动时图片逐步放大，圆角随之收起。调整起始比例、圆角和滚动距离，比较产品大图或摄影作品从缩略图展开的过程。"
+    },
+    "en": {
+      "title": "Scroll to Zoom from a Thumbnail to a Full-Width Image | FeelCurve",
+      "description": "Expand a rounded thumbnail into a full-width image as you scroll. Tune the starting scale, corner radius, and scroll distance for a photo or product shot."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "缩放比例 = start + (1 - start) × p，容器圆角 = radius × (1 - p) px。以中心为原点缩放，终点铺满视口。",
+      "en": "Set scale = start + (1 - start) × p and container border radius = radius × (1 - p) px. Scale from the center to fill the viewport."
+    },
+    "behavior": [
+      {
+        "zh": "用 sticky 固定画面，在下方留出 distance 像素的滚动距离。p = clamp(scrollTop / distance, 0, 1)，按当前位置计算，反向滚动时沿原路返回。",
+        "en": "Pin the scene with sticky positioning and add distance pixels of scroll space below it. Compute p = clamp(scrollTop / distance, 0, 1) from the current position so scrolling back retraces the same path."
+      },
+      {
+        "zh": "使用有名称、可聚焦的原生纵向滚动区。支持触摸和方向键，滚到边界后让页面继续滚动。",
+        "en": "Use a labeled, focusable native scroll region. Support touch and arrow keys, and allow page scrolling at either edge."
+      },
+      {
+        "zh": "固定容器尺寸并裁切溢出，图片按 cover 等比填充，保留替代文本。",
+        "en": "Use a fixed frame with clipped overflow, preserve the image aspect ratio with cover sizing, and keep alternative text."
+      }
+    ],
+    "avoid": {
+      "zh": "不要逐帧更改布局宽高或反复加载图片。",
+      "en": "Avoid resizing the layout or reloading the image on each frame."
+    }
+  }
+}

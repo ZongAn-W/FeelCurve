@@ -1,0 +1,327 @@
+{
+  "spec": {
+    "slug": "rgb-mixer",
+    "status": "live",
+    "category": "pointer",
+    "name": {
+      "zh": "三色混合器",
+      "en": "RGB Mixer"
+    },
+    "tagline": {
+      "zh": "拖动三条滑轨，色块和十六进制色号同步更新",
+      "en": "Move three sliders to mix a color and update its hex code"
+    },
+    "description": {
+      "zh": "设计系统里可以逐个通道微调主题色。拖动三条滑轨，色块和十六进制色号同步更新。",
+      "en": "Fine-tune theme colors one channel at a time. Move three sliders to mix a color and update its hex code."
+    },
+    "stageHint": {
+      "zh": "拖动调色，聚焦滑轨后按方向键按步长调节",
+      "en": "Drag for precision or use arrow keys for larger steps"
+    },
+    "tags": [
+      "rgb",
+      "channels",
+      "三色推子",
+      "slider"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "step",
+        "label": {
+          "zh": "键盘步长",
+          "en": "Keyboard step"
+        },
+        "unit": "",
+        "min": 1,
+        "max": 17,
+        "step": 1,
+        "default": 5
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "过渡时长",
+          "en": "Transition duration"
+        },
+        "unit": "ms",
+        "min": 0,
+        "max": 600,
+        "step": 20,
+        "default": 240
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/RgbMixer.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 RgbMixer，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。拖动精确到 1，键盘越界时截断，其他两个通道保持原值。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export RgbMixer with typed props.",
+            "Use state for interaction and refs for controls. Drag in units of one. Clamp keyboard input and preserve the other channels.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/RgbMixer.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。拖动精确到 1，键盘越界时截断，其他两个通道保持原值。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Drag in units of one. Clamp keyboard input and preserve the other channels.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "rgb-mixer.js",
+          "rgb-mixer.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 rgbMixer(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。拖动精确到 1，键盘越界时截断，其他两个通道保持原值。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export rgbMixer(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Drag in units of one. Clamp keyboard input and preserve the other channels.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/RgbMixer.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 RgbMixer。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。拖动精确到 1，键盘越界时截断，其他两个通道保持原值。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export RgbMixer. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Drag in units of one. Clamp keyboard input and preserve the other channels.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/RgbMixer.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "红色从 100 调到 105，绿和蓝保持 150 和 200，色号为 #6996C8。",
+        "方向键按键盘步长调整当前通道，Home 和 End 到两端。",
+        "拖动精确到 1，键盘越界时截断，其他两个通道保持原值。",
+        "三条滑轨都设为 0 时色号为 #000000，都设为 255 时为 #FFFFFF。",
+        "快速重复操作后以最后一次输入为准，焦点仍可见。",
+        "开启 prefers-reduced-motion 后跳过过渡，结果立即可见。",
+        "在窄屏切换深浅主题，控件不被裁切，操作不会打开详情。"
+      ],
+      "en": [
+        "Raise red from 100 to 105. Green and blue remain 150 and 200. The result is #6996C8.",
+        "Arrow keys use the configured step. Home and End reach both limits.",
+        "Drag in units of one. Clamp keyboard input and preserve the other channels.",
+        "Set all channels to 0 for #000000 and to 255 for #FFFFFF.",
+        "Repeat the action quickly. The latest input wins and focus stays visible.",
+        "With prefers-reduced-motion the result appears without a transition.",
+        "Switch themes on a narrow screen. Controls stay visible and interacting with the card never opens the detail page."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端设计系统或品牌官网的配色工具，设计师逐条拖动红绿蓝滑轨微调主题色，十六进制色号与色块同步更新，便于复制到样式表。",
+        "en": "In a desktop design system or brand site color tool, tune red, green, and blue one slider at a time while the hex value and swatch update for copying into stylesheets."
+      },
+      {
+        "zh": "桌面端数据可视化或 LED 灯效配置网页，逐通道校准图表系列色或灯带颜色，拖动后立即看到色块和色号，减少来回切换取色器。",
+        "en": "Use it in a desktop data visualization or LED lighting configurator to calibrate chart series or strip colors channel by channel, checking the swatch and hex value as you drag."
+      },
+      {
+        "zh": "桌面端直播灯光控制应用里，主播逐条拖动红绿蓝滑轨给背景灯染色，十六进制色号与色块同步更新，方便保存常用配色。",
+        "en": "In a desktop live streaming light control app, streamers tune red, green, and blue sliders to color the backdrop while the hex code and swatch update for saving presets."
+      },
+      {
+        "zh": "平板端 H5 小学科学课的混光实验页，学生逐条调整红绿蓝滑轨，观察中心色块和色号变化，理解三原色叠加的结果。",
+        "en": "On a tablet H5 elementary science lesson, students adjust the red, green, and blue sliders one at a time and watch the center swatch and hex value change as colors add up."
+      },
+      {
+        "zh": "电竞馆包厢的触控控制终端上，店员拖动红绿蓝三条滑轨设定包厢灯带颜色，色块和色号同步显示，方便按客人要求调色。",
+        "en": "On the touchscreen control terminal of an esports lounge, staff mix red, green, and blue sliders to set booth lighting while the swatch and hex value update for custom requests."
+      }
+    ],
+    "limit": {
+      "zh": "这里只混合不透明颜色，不能调透明度。",
+      "en": "This mixer handles opaque colors only."
+    },
+    "param": "step",
+    "tip": {
+      "zh": "把步长设为 1，用方向键逐级比较相邻色值。",
+      "en": "Set the step to 1 to compare adjacent levels with the arrow keys."
+    },
+    "notes": [
+      {
+        "zh": "三个原生滑杆各控制 0 到 255 的一个通道。中央色块和可复制的十六进制色号立即更新，左右两侧按 25% 和 50% 混入白色和黑色。拖动时关闭色阶过渡。",
+        "en": "Use native sliders for the three channels from 0 to 255. Immediately update the center swatch and copyable hex code. Mix in white and black at 25% and 50% on either side. Disable shade transitions while dragging."
+      },
+      {
+        "zh": "拖动精确到 1，键盘越界时截断，其他两个通道保持原值。",
+        "en": "Drag in units of one. Clamp keyboard input and preserve the other channels."
+      }
+    ],
+    "related": [
+      {
+        "slug": "hue-wheel",
+        "reason": {
+          "zh": "沿圆环拖动，中心色块和角度一起变化。",
+          "en": "Drag around the ring to change the center color and angle."
+        }
+      },
+      {
+        "slug": "color-fan",
+        "reason": {
+          "zh": "点一张色卡，纸扇绕底部展开，选中的颜色抬起。",
+          "en": "Pick a swatch to lift it above a fan of colors."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100
+      }
+    },
+    {
+      "id": "relaxed",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 460
+      }
+    }
+  ],
+  "search": [
+    "影像与调色",
+    "Image-editing tools",
+    "三色推子",
+    "选色",
+    "混色",
+    "rgb channels",
+    "夏夏第三批",
+    "Xiaxia 3"
+  ],
+  "seo": {
+    "zh": {
+      "title": "三色混合器 · 交互演示与源码 | FeelCurve",
+      "description": "拖动三条滑轨，色块和十六进制色号同步更新。调节键盘步长和过渡时长，查看组件源码与提示词。"
+    },
+    "en": {
+      "title": "RGB Mixer Demo and Source Code | FeelCurve",
+      "description": "Move three sliders to mix a color and update its hex code. Adjust keyboard step and transition duration, then inspect the code and prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "三个原生滑杆各控制 0 到 255 的一个通道。中央色块和可复制的十六进制色号立即更新，左右两侧按 25% 和 50% 混入白色和黑色。拖动时关闭色阶过渡。",
+      "en": "Use native sliders for the three channels from 0 to 255. Immediately update the center swatch and copyable hex code. Mix in white and black at 25% and 50% on either side. Disable shade transitions while dragging."
+    },
+    "behavior": [
+      {
+        "zh": "方向键按 step 调整当前通道，Home 和 End 到两端。",
+        "en": "Use step for arrow keys. Home and End reach both limits."
+      },
+      {
+        "zh": "拖动精确到 1，键盘越界时截断，其他两个通道保持原值。",
+        "en": "Drag in units of one. Clamp keyboard input and preserve the other channels."
+      },
+      {
+        "zh": "过渡使用 duration 毫秒，开启减少动态效果时跳过过渡。",
+        "en": "Use duration in milliseconds for transitions and skip them for reduced motion."
+      }
+    ],
+    "avoid": {
+      "zh": "这里只混合不透明颜色，不能调透明度。",
+      "en": "This mixer handles opaque colors only."
+    }
+  }
+}

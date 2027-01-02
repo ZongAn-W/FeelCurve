@@ -1,0 +1,327 @@
+{
+  "spec": {
+    "slug": "scene-presets",
+    "category": "pointer",
+    "name": {
+      "zh": "场景联动开关",
+      "en": "Scene Presets"
+    },
+    "tagline": {
+      "zh": "选择场景联动开关，手动修改后显示自定义",
+      "en": "Choose a scene to change switches together and edit one to customize"
+    },
+    "description": {
+      "zh": "切换早晨和夜间，窗外天色、吊灯和风扇一起响应。单独调节设备会切到自定义。",
+      "en": "Switch between morning and night to change the sky, lamp, and fan. Adjust one device for a custom scene."
+    },
+    "tags": [
+      "button",
+      "toggle",
+      "scenes"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "travel",
+        "label": {
+          "zh": "移动距离",
+          "en": "Travel"
+        },
+        "unit": "px",
+        "min": 6,
+        "max": 30,
+        "step": 2,
+        "default": 16
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 320
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/ScenePresets.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/ScenePresets.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 ScenePresets，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。早晨同时打开灯和风扇，夜间同时关闭。手动调整时保留窗景，设备开关独立控制光晕和扇叶，滑块移动 travel 像素。离屏或减少动态效果时停止转动。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export ScenePresets with typed props.",
+            "Use state for interaction and refs for controls. Morning turns both devices on and night turns both off. Keep the sky on manual changes, move each thumb by travel pixels, and control the glow and blades separately. Stop rotation offscreen or with reduced motion.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/ScenePresets.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。早晨同时打开灯和风扇，夜间同时关闭。手动调整时保留窗景，设备开关独立控制光晕和扇叶，滑块移动 travel 像素。离屏或减少动态效果时停止转动。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Morning turns both devices on and night turns both off. Keep the sky on manual changes, move each thumb by travel pixels, and control the glow and blades separately. Stop rotation offscreen or with reduced motion.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "scene-presets.js",
+          "scene-presets.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 scenePresets(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。早晨同时打开灯和风扇，夜间同时关闭。手动调整时保留窗景，设备开关独立控制光晕和扇叶，滑块移动 travel 像素。离屏或减少动态效果时停止转动。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export scenePresets(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Morning turns both devices on and night turns both off. Keep the sky on manual changes, move each thumb by travel pixels, and control the glow and blades separately. Stop rotation offscreen or with reduced motion.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/ScenePresets.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 ScenePresets。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。早晨同时打开灯和风扇，夜间同时关闭。手动调整时保留窗景，设备开关独立控制光晕和扇叶，滑块移动 travel 像素。离屏或减少动态效果时停止转动。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export ScenePresets. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Morning turns both devices on and night turns both off. Keep the sky on manual changes, move each thumb by travel pixels, and control the glow and blades separately. Stop rotation offscreen or with reduced motion.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "选择场景联动开关，手动修改后显示自定义",
+      "en": "Choose a scene to change switches together and edit one to customize"
+    },
+    "checklist": {
+      "zh": [
+        "选择场景联动开关，手动修改后显示自定义。",
+        "切到夜间后开灯显示自定义，再选夜间关闭灯。",
+        "移动距离取两端值（6px – 30px）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Choose a scene to change switches together and edit one to customize.",
+        "Turning on the night light marks a custom scene and selecting night again turns it off.",
+        "The control works at both ends of the travel range (6px – 30px).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "移动端智能家居 App 的客厅场景页，一键切换会同时设置灯光与风扇，用户单独调整其中一个设备后，场景选中态自动清除。",
+        "en": "On a mobile smart home app living room page, switch a scene that sets lights and fan together; manually changing one device clears the selected scene."
+      },
+      {
+        "zh": "桌面端或平板智能办公会议室的 H5 控制面板，会议、演示、清洁等场景成组换设备状态，适合办公室和共享空间的设备联动。",
+        "en": "Use it in a desktop or tablet H5 control panel for smart meeting rooms, where meeting, presentation, and cleaning presets change device states together for shared offices."
+      },
+      {
+        "zh": "桌面端智能家居应用的主卧场景页，点击“睡前模式”会同时设置灯光和风扇，之后手动调整其中一个设备，当前场景选中态自动清除。",
+        "en": "In a desktop smart home app bedroom page, choosing Bedtime sets lights and fan together, and manually changing either device clears the selected preset."
+      },
+      {
+        "zh": "酒店客房墙面的平板控制面板，住客点选“欢迎、阅读、离房”场景时灯光和风扇成组切换，单独调灯后场景高亮随即消失。",
+        "en": "On a tablet wall panel in a hotel room, choosing Welcome, Reading, or Away changes lights and fan together, and adjusting one device clears the scene highlight."
+      },
+      {
+        "zh": "民宿管家小程序的房间控制页，管家点按“入住准备、清洁、退房”预设同时切换灯光与风扇，单独改风扇后场景选中自动取消。",
+        "en": "In a homestay manager mini program, choosing Check-In Prep, Cleaning, or Checkout switches lights and fan together, and a manual fan change clears the selected scene."
+      }
+    ],
+    "limit": {
+      "zh": "切到夜间后开灯显示自定义，再选夜间关闭灯。",
+      "en": "Turning on the night light marks a custom scene and selecting night again turns it off."
+    },
+    "param": "travel",
+    "tip": {
+      "zh": "把移动距离从 6px 调到 30px，对比两次操作的变化。",
+      "en": "Compare the same action with travel set to 6px and 30px."
+    },
+    "notes": [
+      {
+        "zh": "早晨同时打开灯和风扇，夜间同时关闭。手动调整时保留窗景，设备开关独立控制光晕和扇叶，滑块移动 travel 像素。离屏或减少动态效果时停止转动。",
+        "en": "Morning turns both devices on and night turns both off. Keep the sky on manual changes, move each thumb by travel pixels, and control the glow and blades separately. Stop rotation offscreen or with reduced motion."
+      },
+      {
+        "zh": "选择场景联动开关，手动修改后显示自定义。",
+        "en": "Choose a scene to change switches together and edit one to customize."
+      }
+    ],
+    "related": [
+      {
+        "slug": "light-pad",
+        "reason": {
+          "zh": "在色盘上拖动，横向调色温，纵向调亮度。",
+          "en": "Drag across the pad for warmth and vertically for brightness."
+        }
+      },
+      {
+        "slug": "multi-step-form",
+        "reason": {
+          "zh": "逐步选择偏好，前进和返回时内容反向滑动。",
+          "en": "Choose preferences and slide in opposite directions on forward and back."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100
+      }
+    },
+    {
+      "id": "relaxed",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 460
+      }
+    }
+  ],
+  "search": [
+    "时间与数据",
+    "Time and telemetry",
+    "房间照明",
+    "Room lighting",
+    "设备联动",
+    "Device groups",
+    "夏夏第四批",
+    "Xiaxia 4",
+    "居家场景预设"
+  ],
+  "seo": {
+    "zh": {
+      "title": "场景联动开关 动效演示与源码 | FeelCurve",
+      "description": "选择场景联动开关，手动修改后显示自定义。调节移动距离和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Scene Presets Demo and Source Code | FeelCurve",
+      "description": "Choose a scene to change switches together and edit one to customize. Adjust travel and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "早晨同时打开灯和风扇，夜间同时关闭。手动调整时保留窗景，设备开关独立控制光晕和扇叶，滑块移动 travel 像素。离屏或减少动态效果时停止转动。",
+      "en": "Morning turns both devices on and night turns both off. Keep the sky on manual changes, move each thumb by travel pixels, and control the glow and blades separately. Stop rotation offscreen or with reduced motion."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "en": "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "切到夜间后开灯显示自定义，再选夜间关闭灯。",
+      "en": "Turning on the night light marks a custom scene and selecting night again turns it off."
+    }
+  }
+}

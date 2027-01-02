@@ -1,0 +1,324 @@
+{
+  "spec": {
+    "slug": "verification-code-input",
+    "status": "live",
+    "category": "text",
+    "name": {
+      "zh": "验证码输入框",
+      "en": "Verification Code Input"
+    },
+    "tagline": {
+      "zh": "输入数字时焦点框前移，第六位填满后依次上跳",
+      "en": "Type digits to advance the highlight and lift all six on completion"
+    },
+    "description": {
+      "zh": "在登录表单中一次粘贴完整的六位数字。输入数字时焦点框前移，第六位填满后依次上跳。",
+      "en": "Paste six digits into a sign-in form in one step. Type digits to advance the highlight and lift all six on completion."
+    },
+    "stageHint": {
+      "zh": "输入或粘贴六位示例数字",
+      "en": "Enter or paste six sample digits"
+    },
+    "tags": [
+      "otp",
+      "pin",
+      "验证码"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "lift",
+        "label": {
+          "zh": "完成抬升",
+          "en": "Digit lift"
+        },
+        "unit": "px",
+        "min": 2,
+        "max": 12,
+        "step": 2,
+        "default": 6
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "过渡时长",
+          "en": "Transition duration"
+        },
+        "unit": "ms",
+        "min": 0,
+        "max": 600,
+        "step": 20,
+        "default": 240
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/VerificationCodeInput.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 VerificationCodeInput，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。使用数字键盘提示和可访问名称，退格后取消完成高亮。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export VerificationCodeInput with typed props.",
+            "Use state for interaction and refs for controls. Request a numeric keyboard and provide a label. Clear the completion highlight on backspace.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/VerificationCodeInput.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。使用数字键盘提示和可访问名称，退格后取消完成高亮。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Request a numeric keyboard and provide a label. Clear the completion highlight on backspace.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "verification-code-input.js",
+          "verification-code-input.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 verificationCodeInput(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。使用数字键盘提示和可访问名称，退格后取消完成高亮。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export verificationCodeInput(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Request a numeric keyboard and provide a label. Clear the completion highlight on backspace.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/VerificationCodeInput.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 VerificationCodeInput。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。使用数字键盘提示和可访问名称，退格后取消完成高亮。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export VerificationCodeInput. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Request a numeric keyboard and provide a label. Clear the completion highlight on backspace.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/VerificationCodeInput.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "粘贴 12a34567 只保留 123456，退格一次恢复到 5 位。",
+        "Tab 只停一次，退格和粘贴沿用原生编辑操作。",
+        "使用数字键盘提示和可访问名称，退格后取消完成高亮。",
+        "粘贴 000123 后保留开头的三个零，填满前不播放完成动画。",
+        "快速重复操作后以最后一次输入为准，焦点仍可见。",
+        "开启 prefers-reduced-motion 后跳过过渡，结果立即可见。",
+        "在窄屏切换深浅主题，控件不被裁切，操作不会打开详情。"
+      ],
+      "en": [
+        "Paste 12a34567 to keep 123456. Backspace leaves five digits.",
+        "Use a single tab stop and preserve native backspace and paste.",
+        "Request a numeric keyboard and provide a label. Clear the completion highlight on backspace.",
+        "Paste 000123 and preserve all three leading zeros. The bounce starts only when all cells are full.",
+        "Repeat the action quickly. The latest input wins and focus stays visible.",
+        "With prefers-reduced-motion the result appears without a transition.",
+        "Switch themes on a narrow screen. Controls stay visible and interacting with the card never opens the detail page."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "移动端 H5 短信登录或注册页，用户从短信里一次粘贴六位验证码，填入后焦点逐格前移，填满时数字依次上跳提示完成。",
+        "en": "On a mobile H5 SMS login or signup page, paste all six digits from a message, advance the focus cell by cell, and lift the digits together when the code is complete."
+      },
+      {
+        "zh": "桌面端 SaaS 账号安全验证或智能电视设备配对网页，输入六位配对码时高亮当前格，并明确提示还差几位需要补齐。",
+        "en": "Use it on a desktop SaaS security check or smart TV pairing page, highlighting the active cell and showing how many digits are still missing."
+      },
+      {
+        "zh": "微信小程序政务服务的短信验证页，用户从短信粘贴六位验证码后逐格填入，六格填满时数字依次上跳，验证结果仍由服务端返回。",
+        "en": "In a WeChat mini program for government services, paste the six-digit SMS code into the phone verification page and let the cells fill in order while the server validates it."
+      },
+      {
+        "zh": "平板端医院陪护登记应用的手机号验证页，输入六位验证码时当前格高亮，并提示还差几位，护士戴着手套也能看清。",
+        "en": "In a tablet hospital escort registration app, highlight the active cell during six-digit verification and tell nurses how many digits are still missing."
+      },
+      {
+        "zh": "桌面端远程桌面应用的二次验证弹窗，粘贴认证器里的六位数字后焦点逐格前移，填满时数字依次上跳提示长度已够。",
+        "en": "In a desktop remote desktop app, paste the six-digit two-factor code from an authenticator and let the six cells lift in sequence once the last digit lands."
+      }
+    ],
+    "limit": {
+      "zh": "填满只表示长度达标，验证结果由服务端返回。",
+      "en": "A full field only indicates length. Validate codes on the server."
+    },
+    "param": "lift",
+    "tip": {
+      "zh": "把抬升设低，检查填满时是否还看得清数字。",
+      "en": "Lower the lift to keep all six digits legible during completion."
+    },
+    "notes": [
+      {
+        "zh": "用一个文本输入接收数字，过滤非 ASCII 数字后保留前六位。用六个等宽格展示，填满后按 duration/5 的间隔依次上移 lift 像素并复位。",
+        "en": "Use one text input. Filter to ASCII digits and keep the first six. Render six equal cells and stagger a lift-pixel bounce by duration/5 on completion."
+      },
+      {
+        "zh": "使用数字键盘提示和可访问名称，退格后取消完成高亮。",
+        "en": "Request a numeric keyboard and provide a label. Clear the completion highlight on backspace."
+      }
+    ],
+    "related": [
+      {
+        "slug": "character-counter",
+        "reason": {
+          "zh": "输入文字时进度条增长，超过上限显示超出的字数。",
+          "en": "Type to fill a meter and see how many characters exceed the limit."
+        }
+      },
+      {
+        "slug": "expanding-search",
+        "reason": {
+          "zh": "点放大镜展开输入框，关闭后恢复为图标。",
+          "en": "Select the magnifier to expand a field and close it to restore the icon."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100
+      }
+    },
+    {
+      "id": "relaxed",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 460
+      }
+    }
+  ],
+  "search": [
+    "验证码",
+    "六位数字",
+    "一次性密码",
+    "otp pin",
+    "夏夏第三批",
+    "Xiaxia 3"
+  ],
+  "seo": {
+    "zh": {
+      "title": "验证码输入框 · 交互演示与源码 | FeelCurve",
+      "description": "输入数字时焦点框前移，第六位填满后依次上跳。调节完成抬升和过渡时长，查看组件源码与提示词。"
+    },
+    "en": {
+      "title": "Verification Code Input Demo and Source Code | FeelCurve",
+      "description": "Type digits to advance the highlight and lift all six on completion. Adjust digit lift and transition duration, then inspect the code and prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "用一个文本输入接收数字，过滤非 ASCII 数字后保留前六位。用六个等宽格展示，填满后按 duration/5 的间隔依次上移 lift 像素并复位。",
+      "en": "Use one text input. Filter to ASCII digits and keep the first six. Render six equal cells and stagger a lift-pixel bounce by duration/5 on completion."
+    },
+    "behavior": [
+      {
+        "zh": "Tab 只停一次，退格和粘贴沿用原生编辑操作。",
+        "en": "Use a single tab stop and preserve native backspace and paste."
+      },
+      {
+        "zh": "使用数字键盘提示和可访问名称，退格后取消完成高亮。",
+        "en": "Request a numeric keyboard and provide a label. Clear the completion highlight on backspace."
+      },
+      {
+        "zh": "过渡使用 duration 毫秒，开启减少动态效果时跳过过渡。",
+        "en": "Use duration in milliseconds for transitions and skip them for reduced motion."
+      }
+    ],
+    "avoid": {
+      "zh": "填满只表示长度达标，验证结果由服务端返回。",
+      "en": "A full field only indicates length. Validate codes on the server."
+    }
+  }
+}

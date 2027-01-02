@@ -125,11 +125,11 @@ try {
       await new Promise((resolve) => setTimeout(resolve, 125));
     assert.ok(existsSync(filename));
     await (await page.$('input[accept=".zip"]')).uploadFile(filename);
-    await page.waitForSelector(".cm-preview", { timeout: 60000 });
+    await page.waitForSelector(".cm-preview iframe", { timeout: 60000 });
     assert.equal((await fetch(base + "/effects/" + slug)).status, 404);
   } else {
     await app("/admin/catalog/" + slug);
-    await page.waitForSelector(".cm-preview");
+    await page.waitForSelector(".cm-preview iframe");
   }
   await preview("editor");
   if (!found || found.status !== "live") {

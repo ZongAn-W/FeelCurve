@@ -4,12 +4,28 @@ import { effectGuide } from "@/lib/effect-guide";
 import { EffectView } from "@/components/detail/EffectView";
 import { serverModules, getArtifact,catalogSnapshot } from "@/lib/catalog-server";
 import { livePromptModules } from "@/content/effects/prompt-modules";
+import { installedOfficialContent } from "@/content/effects/official-installed.generated";
 import { sourceDependencies } from "@/lib/source-dependencies";
 import { readEffectSource } from "@/lib/effect-source";
 import { PageSeo } from "@/components/site/PageSeo";
 import { effectPage, pageMetadata } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
+// Official pages are generated at build time and refreshed in the background.
+// A protected revalidation notification can refresh them immediately after a
+// publish. User-only slugs are rendered on demand and cached the same way.
+export const revalidate = 60;
+export const dynamicParams = true;
+
+export function generateStaticParams() {
+  const native = livePromptModules.map((module) => module.spec);
+  const nativeSlugs = new Set(native.map((spec) => spec.slug));
+  const installed = installedOfficialContent
+    .map((content) => content.spec)
+    .filter((spec) => !nativeSlugs.has(spec.slug));
+  return [...native, ...installed]
+    .filter((spec) => spec.status === "live")
+    .map((spec) => ({ slug: spec.slug }));
+}
 
 export async function generateMetadata({
   params,
@@ -38,10 +54,13 @@ export default async function EffectPage({
   // rejects absolute paths and any path escaping `components/`.
   const snapshot=await catalogSnapshot();
   const content=snapshot.initialized?snapshot.items.find(m=>m.slug===slug)?.content:null;
-  const id=module.spec.catalog?.packageId;
-  const artifact=id?await getArtifact(slug,id):null;
-  const spec=livePromptModules.find(m=>m.spec.slug===slug)?.spec;
-  const sourceCode=artifact?artifact.source:spec?await readEffectSource(spec.sourcePath):"";
+  const item = snapshot.initialized ? snapshot.items.find((entry) => entry.slug === slug) : undefined;
+  // Source downloads for official components are local to the site. Only a
+  // published user-code version reads the package source endpoint.
+  const id = item?.codeSource === "user" ? item.content?.packageId ?? module.spec.catalog?.packageId : undefined;
+  const artifact = id ? await getArtifact(slug, id) : null;
+  const spec = module.spec;
+  const sourceCode = artifact ? artifact.source : await readEffectSource(spec.sourcePath);
 
   return (
     <>
@@ -49,8 +68,9 @@ export default async function EffectPage({
       <EffectView
         slug={slug}
         content={content}
+        runtime={item}
         sourceCode={sourceCode}
-        dependencies={artifact||!spec?{packageInfo:artifact?.info,direct:[],indirect:[],packages:[...(artifact?.info?.runtime==="dom"?[]:["react"]),...Object.keys(artifact?.info?.imports??{})],alias:false,localeType:false,theme:false,stageLight:false}:sourceDependencies(spec)}
+        dependencies={artifact ? {packageInfo:artifact.info,direct:[],indirect:[],packages:[...(artifact.info.runtime==="dom"?[]:["react"]),...Object.keys(artifact.info.imports??{})],alias:false,localeType:false,theme:false,stageLight:false} : sourceDependencies(spec)}
         license={artifact?.license}
         guide={module.spec.status === "live" ? effectGuide(slug,modules) : null}
       />

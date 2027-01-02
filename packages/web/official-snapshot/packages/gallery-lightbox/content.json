@@ -1,0 +1,327 @@
+{
+  "spec": {
+    "slug": "gallery-lightbox",
+    "category": "layout",
+    "name": {
+      "zh": "相册灯箱",
+      "en": "Gallery Lightbox"
+    },
+    "tagline": {
+      "zh": "点缩略图打开灯箱，切换照片后再点图放大",
+      "en": "Open a thumbnail, browse the gallery, and tap to zoom"
+    },
+    "description": {
+      "zh": "适用于作品集预览和商品图册。点开缩略图，在独立灯箱中翻页或放大细节，关闭后回到原位。",
+      "en": "Use this for portfolio previews and product galleries. Open a lightbox to browse or zoom in, then close it to return to the thumbnail."
+    },
+    "tags": [
+      "layout",
+      "photo",
+      "zoom"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "zoom",
+        "label": {
+          "zh": "放大比例",
+          "en": "Zoom"
+        },
+        "unit": "%",
+        "min": 120,
+        "max": 200,
+        "step": 10,
+        "default": 150
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 320
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/GalleryLightbox.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/GalleryLightbox.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 GalleryLightbox，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。从叠放的缩略图放大到原生 dialog，点图按 zoom 百分比放大。用左右键或按钮循环切换三幅图，换图时重置缩放。关闭时缩回缩略图并还焦。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export GalleryLightbox with typed props.",
+            "Use state for interaction and refs for controls. Expand a stack of thumbnails into a native dialog. Tap the image to scale it to zoom percent. Cycle through three images with arrows or buttons, resetting zoom each time. Collapse back to the thumbnail and restore focus on close.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/GalleryLightbox.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。从叠放的缩略图放大到原生 dialog，点图按 zoom 百分比放大。用左右键或按钮循环切换三幅图，换图时重置缩放。关闭时缩回缩略图并还焦。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Expand a stack of thumbnails into a native dialog. Tap the image to scale it to zoom percent. Cycle through three images with arrows or buttons, resetting zoom each time. Collapse back to the thumbnail and restore focus on close.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "gallery-lightbox.js",
+          "gallery-lightbox.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 galleryLightbox(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。从叠放的缩略图放大到原生 dialog，点图按 zoom 百分比放大。用左右键或按钮循环切换三幅图，换图时重置缩放。关闭时缩回缩略图并还焦。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export galleryLightbox(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Expand a stack of thumbnails into a native dialog. Tap the image to scale it to zoom percent. Cycle through three images with arrows or buttons, resetting zoom each time. Collapse back to the thumbnail and restore focus on close.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/GalleryLightbox.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 GalleryLightbox。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。从叠放的缩略图放大到原生 dialog，点图按 zoom 百分比放大。用左右键或按钮循环切换三幅图，换图时重置缩放。关闭时缩回缩略图并还焦。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export GalleryLightbox. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Expand a stack of thumbnails into a native dialog. Tap the image to scale it to zoom percent. Cycle through three images with arrows or buttons, resetting zoom each time. Collapse back to the thumbnail and restore focus on close.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "点缩略图打开灯箱，切换照片后再点图放大",
+      "en": "Open a thumbnail, browse the gallery, and tap to zoom"
+    },
+    "checklist": {
+      "zh": [
+        "点缩略图打开灯箱，切换照片后再点图放大。",
+        "第 3 张向后翻回第 1 张，Escape 关闭。",
+        "放大比例取两端值（120% – 200%）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Open a thumbnail, browse the gallery, and tap to zoom.",
+        "Advancing from picture three returns to one and Escape closes the viewer.",
+        "The control works at both ends of the zoom range (120% – 200%).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端摄影作品集或建筑案例页的相册灯箱，从缩略图打开灯箱后切换三张图片，切换时自动清除上一张的缩放，适合展示同一项目的不同角度。",
+        "en": "On a desktop photography portfolio or architecture case page, open a lightbox with three images, browse the enlarged views, and reset zoom on each change to show one project from several angles."
+      },
+      {
+        "zh": "移动端 H5 酒店客房或家具商品图册，点按主图打开大图预览，在灯箱中切换照片时重置缩放，适合在手机上查看房间细节和产品材质。",
+        "en": "Use it for room or furniture galleries in a mobile H5 app, opening a large preview from the main image and resetting zoom as three photos are cycled."
+      },
+      {
+        "zh": "桌面网页版二手房房源页的室内照片灯箱，购房者点开三张客厅与户型图切换查看，点击图片放大后再换图会自动重置缩放，适合远程看房。",
+        "en": "On a desktop web home listing, a buyer opens a three-photo lightbox of the living room and floor plan, zooms in on one image, and sees zoom reset after switching to the next."
+      },
+      {
+        "zh": "珠宝门店的平板展示册，店员点开戒指的三个角度大图，用上一张和下一张按钮切换，换图时缩放自动重置，点按图片可放大查看镶口细节，适合柜台介绍。",
+        "en": "On a tablet presentation book in a jewelry boutique, staff open three angles of a ring, switch with the previous and next buttons while zoom resets each time, and tap the image to enlarge the setting at the counter."
+      },
+      {
+        "zh": "汽车展厅的触摸屏车型展示，顾客点开三张车身与内饰照片切换，点按图片放大，换图后自动恢复原始比例，适合试驾前了解车辆细节。",
+        "en": "On a car showroom touchscreen, a visitor opens three exterior and interior photos, taps to zoom, and sees the zoom reset when moving to the next image before a test drive."
+      }
+    ],
+    "limit": {
+      "zh": "第 3 张向后翻回第 1 张，Escape 关闭。",
+      "en": "Advancing from picture three returns to one and Escape closes the viewer."
+    },
+    "param": "zoom",
+    "tip": {
+      "zh": "把放大比例从 120% 调到 200%，对比两次操作的变化。",
+      "en": "Compare the same action with zoom set to 120% and 200%."
+    },
+    "notes": [
+      {
+        "zh": "从叠放的缩略图放大到原生 dialog，点图按 zoom 百分比放大。用左右键或按钮循环切换三幅图，换图时重置缩放。关闭时缩回缩略图并还焦。",
+        "en": "Expand a stack of thumbnails into a native dialog. Tap the image to scale it to zoom percent. Cycle through three images with arrows or buttons, resetting zoom each time. Collapse back to the thumbnail and restore focus on close."
+      },
+      {
+        "zh": "点缩略图打开灯箱，切换照片后再点图放大。",
+        "en": "Open a thumbnail, browse the gallery, and tap to zoom."
+      }
+    ],
+    "related": [
+      {
+        "slug": "composition-grid",
+        "reason": {
+          "zh": "切换画幅和网格，辅助线滑到新的构图位置。",
+          "en": "Switch ratios and grids to slide guides into place."
+        }
+      },
+      {
+        "slug": "view-flip",
+        "reason": {
+          "zh": "点翻面键，内容在列表和网格之间换位。",
+          "en": "Flip the control to rearrange a list into a grid."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100
+      }
+    },
+    {
+      "id": "relaxed",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 460
+      }
+    }
+  ],
+  "search": [
+    "影像与调色",
+    "Image-editing tools",
+    "作品集预览",
+    "Portfolio previews",
+    "商品图册",
+    "Product galleries",
+    "夏夏第四批",
+    "Xiaxia 4",
+    "建筑线稿灯箱"
+  ],
+  "seo": {
+    "zh": {
+      "title": "相册灯箱 动效演示与源码 | FeelCurve",
+      "description": "点缩略图打开灯箱，切换照片后再点图放大。调节放大比例和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Gallery Lightbox Demo and Source Code | FeelCurve",
+      "description": "Open a thumbnail, browse the gallery, and tap to zoom. Adjust zoom and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "从叠放的缩略图放大到原生 dialog，点图按 zoom 百分比放大。用左右键或按钮循环切换三幅图，换图时重置缩放。关闭时缩回缩略图并还焦。",
+      "en": "Expand a stack of thumbnails into a native dialog. Tap the image to scale it to zoom percent. Cycle through three images with arrows or buttons, resetting zoom each time. Collapse back to the thumbnail and restore focus on close."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "en": "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "第 3 张向后翻回第 1 张，Escape 关闭。",
+      "en": "Advancing from picture three returns to one and Escape closes the viewer."
+    }
+  }
+}

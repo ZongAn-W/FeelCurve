@@ -1,0 +1,370 @@
+{
+  "spec": {
+    "slug": "mute-memory",
+    "category": "pointer",
+    "name": {
+      "zh": "静音记忆滑杆",
+      "en": "Volume Memory"
+    },
+    "tagline": {
+      "zh": "静音时保留音量位置，点恢复让声波重新展开",
+      "en": "Mute to keep a volume marker and restore to expand the waveform"
+    },
+    "description": {
+      "zh": "播放器静音后声波收拢，轨道保留上次音量的位置和数值。点恢复或拖动滑块继续调节。",
+      "en": "Muting folds the waveform while keeping the last volume and position visible. Restore it or drag to set a new level."
+    },
+    "tags": [
+      "button",
+      "audio",
+      "mute"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "thickness",
+        "label": {
+          "zh": "线条粗细",
+          "en": "Line width"
+        },
+        "unit": "px",
+        "min": 1,
+        "max": 5,
+        "step": 1,
+        "default": 3
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 320
+      },
+      {
+        "kind": "number",
+        "key": "stagger",
+        "label": {
+          "zh": "声波间隔",
+          "en": "Wave delay"
+        },
+        "unit": "ms",
+        "min": 0,
+        "max": 120,
+        "step": 10,
+        "default": 40
+      },
+      {
+        "kind": "number",
+        "key": "amplitude",
+        "label": {
+          "zh": "声波高度",
+          "en": "Wave height"
+        },
+        "unit": "px",
+        "min": 10,
+        "max": 36,
+        "step": 2,
+        "default": 24
+      },
+      {
+        "kind": "number",
+        "key": "memory",
+        "label": {
+          "zh": "记忆轨道亮度",
+          "en": "Memory track opacity"
+        },
+        "unit": "%",
+        "min": 20,
+        "max": 80,
+        "step": 5,
+        "default": 45
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/MuteMemory.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/MuteMemory.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 MuteMemory，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。分开记录音量与静音。thickness 控制扬声器线宽，amplitude 控制波形高度，stagger 决定各段声波何时展开。静音保留亮度为 memory 的轨道和原位置，显示恢复值。拖动解除静音。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export MuteMemory with typed props.",
+            "Use state for interaction and refs for controls. Keep volume and mute separate. Use thickness for speaker strokes, amplitude for waveform height, and stagger for wave delays. While muted retain the track at memory percent opacity and show the restore level. Adjusting the volume unmutes it.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/MuteMemory.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。分开记录音量与静音。thickness 控制扬声器线宽，amplitude 控制波形高度，stagger 决定各段声波何时展开。静音保留亮度为 memory 的轨道和原位置，显示恢复值。拖动解除静音。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Keep volume and mute separate. Use thickness for speaker strokes, amplitude for waveform height, and stagger for wave delays. While muted retain the track at memory percent opacity and show the restore level. Adjusting the volume unmutes it.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "mute-memory.js",
+          "mute-memory.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 muteMemory(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。分开记录音量与静音。thickness 控制扬声器线宽，amplitude 控制波形高度，stagger 决定各段声波何时展开。静音保留亮度为 memory 的轨道和原位置，显示恢复值。拖动解除静音。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export muteMemory(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Keep volume and mute separate. Use thickness for speaker strokes, amplitude for waveform height, and stagger for wave delays. While muted retain the track at memory percent opacity and show the restore level. Adjusting the volume unmutes it.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/MuteMemory.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 MuteMemory。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。分开记录音量与静音。thickness 控制扬声器线宽，amplitude 控制波形高度，stagger 决定各段声波何时展开。静音保留亮度为 memory 的轨道和原位置，显示恢复值。拖动解除静音。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export MuteMemory. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Keep volume and mute separate. Use thickness for speaker strokes, amplitude for waveform height, and stagger for wave delays. While muted retain the track at memory percent opacity and show the restore level. Adjusting the volume unmutes it.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "静音时保留音量位置，点恢复让声波重新展开",
+      "en": "Mute to keep a volume marker and restore to expand the waveform"
+    },
+    "checklist": {
+      "zh": [
+        "静音时保留音量位置，点恢复让声波重新展开。",
+        "设为 60% 后静音，轨道保留 60% 的位置，恢复时回到 60%。",
+        "线条粗细取两端值（1px – 5px）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "滑杆有可访问名称，Tab 聚焦后用方向键微调，读屏可获取当前值。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Mute to keep a volume marker and restore to expand the waveform.",
+        "Muting and restoring 60% returns to 60%.",
+        "The control works at both ends of the line width range (1px – 5px).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Name the slider, support arrow keys after Tab focus, and expose the current value to screen readers.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端音乐或视频播放器的音量控件，用户静音后再次打开仍恢复之前的音量，波纹随当前有效音量变化，适合长时间播放页面。",
+        "en": "Use it in a desktop music or video player volume control, where unmuting returns to the previous volume and the waves reflect the audible level during long playback."
+      },
+      {
+        "zh": "移动端 H5 语音通话或音频 App 的通话设置，静音与音量分别保存，取消静音时不会突然跳到最大声，适合会议和客服场景。",
+        "en": "In a mobile H5 voice call or audio app, store mute and volume separately so unmuting does not jump to full volume, useful for meetings and customer support."
+      },
+      {
+        "zh": "桌面端视频会议应用的扬声器控制，参会者静音后再次点按恢复原来的音量，声波随有效音量变化，适合长时间会议。",
+        "en": "In a desktop video meeting app, muting the speaker and tapping again restores the previous volume while waves follow the audible level during long calls."
+      },
+      {
+        "zh": "平板端教室广播控制应用的音量开关，老师取消静音后回到之前的音量，波纹随当前音量变化，避免突然响声吓到学生。",
+        "en": "In a tablet classroom broadcast control app, the teacher unmutes to the earlier volume with waves matching the audible level so students are not startled."
+      },
+      {
+        "zh": "冥想小程序的背景音控制，用户静音后再次点按恢复原音量，声波随有效音量伸缩，适合睡前播放白噪音。",
+        "en": "In a meditation mini program, unmuting restores the previous background sound level and waves scale with the audible volume for bedtime white noise."
+      }
+    ],
+    "limit": {
+      "zh": "设为 60% 后静音，轨道保留 60% 的位置，恢复时回到 60%。",
+      "en": "Muting and restoring 60% returns to 60%."
+    },
+    "param": "thickness",
+    "tip": {
+      "zh": "把线条粗细从 1px 调到 5px，对比两次操作的变化。",
+      "en": "Compare the same action with line width set to 1px and 5px."
+    },
+    "notes": [
+      {
+        "zh": "分开记录音量与静音。thickness 控制扬声器线宽，amplitude 控制波形高度，stagger 决定各段声波何时展开。静音保留亮度为 memory 的轨道和原位置，显示恢复值。拖动解除静音。",
+        "en": "Keep volume and mute separate. Use thickness for speaker strokes, amplitude for waveform height, and stagger for wave delays. While muted retain the track at memory percent opacity and show the restore level. Adjusting the volume unmutes it."
+      },
+      {
+        "zh": "静音时保留音量位置，点恢复让声波重新展开。",
+        "en": "Mute to keep a volume marker and restore to expand the waveform."
+      }
+    ],
+    "related": [
+      {
+        "slug": "decibel-meter",
+        "reason": {
+          "zh": "拖动增益，指针摆入红区后亮起峰值灯。",
+          "en": "Slide the gain to swing the needle and light the peak warning."
+        }
+      },
+      {
+        "slug": "waveform-seek",
+        "reason": {
+          "zh": "点播放让波形逐段亮起，拖动可跳转。",
+          "en": "Play to light the waveform in sequence or drag to seek."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "snappy",
+      "label": {
+        "zh": "利落",
+        "en": "Snappy"
+      },
+      "params": {
+        "duration": 100,
+        "stagger": 10,
+        "amplitude": 14,
+        "memory": 25
+      }
+    },
+    {
+      "id": "relaxed",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 460,
+        "stagger": 90,
+        "amplitude": 32,
+        "memory": 70
+      }
+    }
+  ],
+  "search": [
+    "播放器音量",
+    "Player volume",
+    "通话设置",
+    "Call settings",
+    "夏夏第四批",
+    "Xiaxia 4",
+    "博朗静音键音量"
+  ],
+  "seo": {
+    "zh": {
+      "title": "静音记忆滑杆 动效演示与源码 | FeelCurve",
+      "description": "调节音量后静音，再点恢复上次音量。调节线条粗细和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Volume Memory Demo and Source Code | FeelCurve",
+      "description": "Set the volume, mute it, and tap again to restore it. Adjust line width and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "分开记录音量与静音。thickness 控制扬声器线宽，amplitude 控制波形高度，stagger 决定各段声波何时展开。静音保留亮度为 memory 的轨道和原位置，显示恢复值。拖动解除静音。",
+      "en": "Keep volume and mute separate. Use thickness for speaker strokes, amplitude for waveform height, and stagger for wave delays. While muted retain the track at memory percent opacity and show the restore level. Adjusting the volume unmutes it."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "滑杆有可访问名称，Tab 聚焦后用方向键微调，读屏可获取当前值。",
+        "en": "Name the slider, support arrow keys after Tab focus, and expose the current value to screen readers."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "设为 60% 后静音，轨道保留 60% 的位置，恢复时回到 60%。",
+      "en": "Muting and restoring 60% returns to 60%."
+    }
+  }
+}

@@ -1,0 +1,326 @@
+{
+  "spec": {
+    "slug": "fractured-type",
+    "category": "text",
+    "name": {
+      "zh": "裂纹标题",
+      "en": "Fractured Type"
+    },
+    "tagline": {
+      "zh": "划过标题让笔画沿裂纹分开，点按固定",
+      "en": "Hover to split the lettering along a jagged seam and tap to pin it"
+    },
+    "description": {
+      "zh": "用于活动标题和作品链接。指针控制裂纹的高度，分开的两半露出双色切面，固定后移出仍可查看。",
+      "en": "Use this for event headlines or portfolio links. Move the pointer to position the seam. Pin the split to keep the two colored edges visible."
+    },
+    "tags": [
+      "text",
+      "fracture",
+      "clip-path"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "gap",
+        "label": {
+          "zh": "裂纹宽度",
+          "en": "Split gap"
+        },
+        "unit": "px",
+        "min": 4,
+        "max": 28,
+        "step": 2,
+        "default": 14
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "过渡时长",
+          "en": "Transition duration"
+        },
+        "unit": "ms",
+        "min": 80,
+        "max": 720,
+        "step": 40,
+        "default": 280
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/FracturedType.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/FracturedType.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 FracturedType，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。两份文字共用一条锯齿折线，分别裁出上半和下半。把裂纹中心限制在字框高度的 32% 至 68%，上下各移动 gap 的一半，过渡用时 duration 毫秒。触屏、回车和空格可固定或合拢。读屏只读一次标题。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export FracturedType with typed props.",
+            "Use state for interaction and refs for controls. Use one jagged polyline to clip two copies of the title into complementary halves. Clamp the seam center to 32% through 68% of the box height. Shift each half by half the gap over duration milliseconds. Tap, Enter, or Space pins or closes the split. Announce the title once.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/FracturedType.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。两份文字共用一条锯齿折线，分别裁出上半和下半。把裂纹中心限制在字框高度的 32% 至 68%，上下各移动 gap 的一半，过渡用时 duration 毫秒。触屏、回车和空格可固定或合拢。读屏只读一次标题。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Use one jagged polyline to clip two copies of the title into complementary halves. Clamp the seam center to 32% through 68% of the box height. Shift each half by half the gap over duration milliseconds. Tap, Enter, or Space pins or closes the split. Announce the title once.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "fractured-type.js",
+          "fractured-type.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 fracturedType(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。两份文字共用一条锯齿折线，分别裁出上半和下半。把裂纹中心限制在字框高度的 32% 至 68%，上下各移动 gap 的一半，过渡用时 duration 毫秒。触屏、回车和空格可固定或合拢。读屏只读一次标题。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export fracturedType(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Use one jagged polyline to clip two copies of the title into complementary halves. Clamp the seam center to 32% through 68% of the box height. Shift each half by half the gap over duration milliseconds. Tap, Enter, or Space pins or closes the split. Announce the title once.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/FracturedType.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 FracturedType。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。两份文字共用一条锯齿折线，分别裁出上半和下半。把裂纹中心限制在字框高度的 32% 至 68%，上下各移动 gap 的一半，过渡用时 duration 毫秒。触屏、回车和空格可固定或合拢。读屏只读一次标题。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export FracturedType. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Use one jagged polyline to clip two copies of the title into complementary halves. Clamp the seam center to 32% through 68% of the box height. Shift each half by half the gap over duration milliseconds. Tap, Enter, or Space pins or closes the split. Announce the title once.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "划过标题让笔画沿裂纹分开，点按固定",
+      "en": "Hover to split the lettering along a jagged seam and tap to pin it"
+    },
+    "checklist": {
+      "zh": [
+        "划过标题让笔画沿裂纹分开，点按固定。",
+        "移出时只合拢未固定的标题。再次激活、失焦或按 Escape 后合拢，文字位置和周围布局不变。",
+        "裂纹宽度取两端值（4px – 28px）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Hover to split the lettering along a jagged seam and tap to pin it.",
+        "Close on pointer exit unless pinned. Close on repeated activation, blur, or Escape without shifting the layout.",
+        "The control works at both ends of the split gap range (4px – 28px).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端活动官网的章节标题或作品集项目链接，鼠标移动时控制裂纹高度，点按后固定分开的双色切面，移开后仍可查看。",
+        "en": "On a desktop event site or portfolio link, move the pointer to position a fracture and click to pin the two colored edges open after the pointer leaves."
+      },
+      {
+        "zh": "移动端 H5 音乐节主题页或新品发布海报的标题，手指拖动调整裂纹位置，点按固定切面，适合作为可探索的互动标题。",
+        "en": "Use it as an explorable title on a mobile H5 music festival or product launch poster, dragging to position the seam and tapping to pin the split colors."
+      },
+      {
+        "zh": "平板端密室逃脱预约页的活动标题，手指拖动裂纹位置，点按固定分开的双色切面，移开手指后仍能查看。",
+        "en": "On a tablet escape room booking page, drag a finger to position the seam in the event title and tap to pin the two colored edges open."
+      },
+      {
+        "zh": "剧院大堂的触摸屏演出季海报，观众拖动裂纹高度再点按锁定，分开的两半露出双色切面。",
+        "en": "On a theater lobby touchscreen, let visitors drag the fracture across the season poster title and tap to keep the split open after they lift a finger."
+      },
+      {
+        "zh": "桌面端海报设计应用的标题预览，鼠标移动控制裂纹高度，点击后固定分开的双色切面，方便核对配色。",
+        "en": "In a desktop poster design app, move the pointer to set the crack height on a title and click to pin the split for a closer color check."
+      }
+    ],
+    "limit": {
+      "zh": "细笔画或多行标题不易看清裂纹。",
+      "en": "Fine strokes and multiline titles make the split harder to see."
+    },
+    "param": "gap",
+    "tip": {
+      "zh": "从 6px 调到 24px，比较切面宽度和文字可读性。",
+      "en": "Compare gaps of 6px and 24px to keep the split readable."
+    },
+    "notes": [
+      {
+        "zh": "两层文字共用字体和行高，避免合拢时错位。",
+        "en": "Use the same font and line height for both halves."
+      },
+      {
+        "zh": "给触屏保留点按入口，只让读屏读取一份文字。",
+        "en": "Support taps on touchscreens and expose the title only once to screen readers."
+      }
+    ],
+    "related": [
+      {
+        "slug": "type-pressure",
+        "reason": {
+          "zh": "沿标题移动，改变附近字形的高度。",
+          "en": "Move across a title to compress nearby letters."
+        }
+      },
+      {
+        "slug": "prismatic-headline",
+        "reason": {
+          "zh": "把流动的颜色限制在笔画里。",
+          "en": "Keep flowing color inside the letters."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "narrow",
+      "label": {
+        "zh": "细裂",
+        "en": "Fine"
+      },
+      "params": {
+        "gap": 6,
+        "duration": 120
+      }
+    },
+    {
+      "id": "wide",
+      "label": {
+        "zh": "错开",
+        "en": "Wide"
+      },
+      "params": {
+        "gap": 24,
+        "duration": 560
+      }
+    }
+  ],
+  "search": [
+    "Effect Atlas",
+    "活动标题",
+    "Event headlines",
+    "作品链接",
+    "Portfolio links",
+    "裂字悬停"
+  ],
+  "seo": {
+    "zh": {
+      "title": "裂纹标题 动效演示与源码 | FeelCurve",
+      "description": "划过标题让笔画沿裂纹分开，点按固定。调节裂纹宽度和过渡时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Fractured Type Demo and Source Code | FeelCurve",
+      "description": "Hover to split the lettering along a jagged seam and tap to pin it. Adjust split gap and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "两份文字共用一条锯齿折线，分别裁出上半和下半。把裂纹中心限制在字框高度的 32% 至 68%，上下各移动 gap 的一半，过渡用时 duration 毫秒。触屏、回车和空格可固定或合拢。读屏只读一次标题。",
+      "en": "Use one jagged polyline to clip two copies of the title into complementary halves. Clamp the seam center to 32% through 68% of the box height. Shift each half by half the gap over duration milliseconds. Tap, Enter, or Space pins or closes the split. Announce the title once."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "en": "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "移出时只合拢未固定的标题。再次激活、失焦或按 Escape 后合拢，文字位置和周围布局不变。",
+      "en": "Close on pointer exit unless pinned. Close on repeated activation, blur, or Escape without shifting the layout."
+    }
+  }
+}

@@ -1,0 +1,322 @@
+{
+  "spec": {
+    "slug": "floating-toolbar",
+    "category": "layout",
+    "name": {
+      "zh": "悬浮操作栏",
+      "en": "Floating Toolbar"
+    },
+    "tagline": {
+      "zh": "点按选中图片，悬浮工具栏从下方升起",
+      "en": "Select the picture to bring up a floating toolbar"
+    },
+    "description": {
+      "zh": "适用于图片编辑和画布工具。工具栏从下方 20px 处淡入，工具之间留出 gap 像素。",
+      "en": "Use this for photo editing and canvas tools. Fade the bar in from 20px below and leave gap pixels between tools."
+    },
+    "tags": [
+      "toolbar",
+      "selection",
+      "tools"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "gap",
+        "label": {
+          "zh": "工具间距",
+          "en": "Tool gap"
+        },
+        "unit": "px",
+        "min": 4,
+        "max": 16,
+        "step": 2,
+        "default": 8
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": {
+          "zh": "动画时长",
+          "en": "Duration"
+        },
+        "unit": "ms",
+        "min": 100,
+        "max": 1200,
+        "step": 20,
+        "default": 320
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/FloatingToolbar.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/FloatingToolbar.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 FloatingToolbar，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。工具栏从下方 20px 处淡入，工具之间留出 gap 像素。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export FloatingToolbar with typed props.",
+            "Use state for interaction and refs for controls. Fade the bar in from 20px below and leave gap pixels between tools.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/FloatingToolbar.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。工具栏从下方 20px 处淡入，工具之间留出 gap 像素。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Fade the bar in from 20px below and leave gap pixels between tools.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "floating-toolbar.js",
+          "floating-toolbar.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 floatingToolbar(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。工具栏从下方 20px 处淡入，工具之间留出 gap 像素。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export floatingToolbar(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Fade the bar in from 20px below and leave gap pixels between tools.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/FloatingToolbar.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 FloatingToolbar。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。工具栏从下方 20px 处淡入，工具之间留出 gap 像素。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export FloatingToolbar. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Fade the bar in from 20px below and leave gap pixels between tools.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "点按选中图片，悬浮工具栏从下方升起",
+      "en": "Select the picture to bring up a floating toolbar"
+    },
+    "checklist": {
+      "zh": [
+        "点按选中图片，悬浮工具栏从下方升起。",
+        "取消选择后隐藏工具栏，隐藏的工具不能获得焦点。",
+        "工具间距取两端值（4px – 16px）时，控件都能完成操作。",
+        "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Select the picture to bring up a floating toolbar.",
+        "Hide the tools on deselection and remove them from keyboard navigation.",
+        "The control works at both ends of the tool gap range (4px – 16px).",
+        "Use duration milliseconds per transition and account for stagger delays separately.",
+        "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端图片编辑器或在线设计工具的浮动操作栏，选中元素后从下方 20px 处淡入，工具之间保持可调间距，适合画布上方的快捷操作。",
+        "en": "Use it as the floating action bar in a desktop photo editor or online design tool, fading in from 20px below a selected element with adjustable gaps between tools."
+      },
+      {
+        "zh": "平板端 H5 白板或手绘笔记应用的画布工具栏，点按笔迹后出现，工具图标清楚分开，适合触屏绘制时随时切换颜色与笔刷。",
+        "en": "On a tablet H5 whiteboard or sketching app, show the toolbar after tapping a stroke so color and brush tools stay easy to reach during touch drawing."
+      },
+      {
+        "zh": "桌面端文档编辑器的图片排版，选中图片后浮动工具栏从下方 20px 处淡入，各工具图标之间保持设定间距，方便临时调整图片。",
+        "en": "In a desktop document editor, selecting an image fades in a floating toolbar from 20px below it, with the configured gap between tool icons for quick image adjustments."
+      },
+      {
+        "zh": "嵌入式页面里的图片标注组件，点按选中插图后工具栏浮到图片下方，工具之间留出间距，适合嵌在在线作业平台里批注插图。",
+        "en": "In an embedded image annotation widget for an online homework platform, tapping an illustration brings up a floating toolbar below it with even spacing between tools."
+      },
+      {
+        "zh": "商场触摸屏的拍照打印一体机编辑页，顾客点按照片后从下方升起浮动工具栏，工具图标间距清楚，方便手指点按。",
+        "en": "On a mall touchscreen photo print station, customers tap their picture to raise a floating toolbar from below with clear spacing between icons for touch input."
+      }
+    ],
+    "limit": {
+      "zh": "取消选择后隐藏工具栏，隐藏的工具不能获得焦点。",
+      "en": "Hide the tools on deselection and remove them from keyboard navigation."
+    },
+    "param": "duration",
+    "tip": {
+      "zh": "调短时长，连续操作两次，观察过渡能否在下一次操作前结束。",
+      "en": "Shorten the duration and try two quick presses to see whether the transition finishes between them."
+    },
+    "notes": [
+      {
+        "zh": "工具栏从下方 20px 处淡入，工具之间留出 gap 像素。",
+        "en": "Fade the bar in from 20px below and leave gap pixels between tools."
+      },
+      {
+        "zh": "把操作绑定在原生按钮上，保留焦点环和空格键操作。",
+        "en": "Use native buttons and preserve focus rings and Space activation."
+      }
+    ],
+    "related": [
+      {
+        "slug": "bulk-action-bar",
+        "reason": {
+          "zh": "选中条目后操作栏升起，清空选择后落下。",
+          "en": "Select rows to raise an action bar and clear the selection to lower it."
+        }
+      },
+      {
+        "slug": "hover-zoom",
+        "reason": {
+          "zh": "移入图片放大整幅画面，焦点跟随指针。",
+          "en": "Hover to enlarge the full picture around the pointer."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "short",
+      "label": {
+        "zh": "快速",
+        "en": "Quick"
+      },
+      "params": {
+        "duration": 160
+      }
+    },
+    {
+      "id": "long",
+      "label": {
+        "zh": "舒缓",
+        "en": "Relaxed"
+      },
+      "params": {
+        "duration": 960
+      }
+    }
+  ],
+  "search": [
+    "图片编辑",
+    "Photo editing",
+    "画布工具",
+    "Canvas tools"
+  ],
+  "seo": {
+    "zh": {
+      "title": "悬浮操作栏 动效演示与源码 | FeelCurve",
+      "description": "点按选中图片，悬浮工具栏从下方升起。调节工具间距和动画时长，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Floating Toolbar Demo and Source Code | FeelCurve",
+      "description": "Select the picture to bring up a floating toolbar. Adjust tool gap and duration, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "工具栏从下方 20px 处淡入，工具之间留出 gap 像素。",
+      "en": "Fade the bar in from 20px below and leave gap pixels between tools."
+    },
+    "behavior": [
+      {
+        "zh": "单次过渡用时 duration 毫秒，分段延迟单独计算。",
+        "en": "Use duration milliseconds per transition and account for stagger delays separately."
+      },
+      {
+        "zh": "使用带可访问名称的原生按钮，Tab 聚焦后按 Enter 或空格可触发，焦点环清晰可见。",
+        "en": "Use named native buttons with visible focus. Tab to a button and activate it with Enter or Space."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "取消选择后隐藏工具栏，隐藏的工具不能获得焦点。",
+      "en": "Hide the tools on deselection and remove them from keyboard navigation."
+    }
+  }
+}

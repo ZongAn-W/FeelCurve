@@ -1,0 +1,340 @@
+{
+  "spec": {
+    "slug": "progress-steps",
+    "status": "live",
+    "category": "layout",
+    "name": {
+      "zh": "步骤条推进",
+      "en": "Progress Steps"
+    },
+    "tagline": {
+      "zh": "点按下一步，连接线从左向右画出，当前节点放大并显示勾号",
+      "en": "Press next to draw the connector rightward, enlarge the active node, and show a check"
+    },
+    "stageHint": {
+      "zh": "点按下一步推进一个步骤",
+      "en": "Press next to advance one step"
+    },
+    "description": {
+      "zh": "用于结账和引导流程。已完成节点显示对勾，当前节点高亮，尚未到达的节点保持低对比度，步骤内容在下方同步切换。",
+      "en": "For checkout and onboarding. Done steps show checks, the current step is highlighted, upcoming steps stay subdued, and the content below changes with the step."
+    },
+    "tags": [
+      "steps",
+      "progress",
+      "connector",
+      "navigation"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "steps",
+        "label": {
+          "zh": "步骤数量",
+          "en": "Step count"
+        },
+        "unit": "",
+        "min": 3,
+        "max": 5,
+        "step": 1,
+        "default": 4
+      },
+      {
+        "kind": "number",
+        "key": "lineMs",
+        "label": {
+          "zh": "连线时长",
+          "en": "Line duration"
+        },
+        "unit": "ms",
+        "min": 240,
+        "max": 600,
+        "step": 20,
+        "default": 380
+      },
+      {
+        "kind": "number",
+        "key": "nodeSize",
+        "label": {
+          "zh": "节点直径",
+          "en": "Node diameter"
+        },
+        "unit": "px",
+        "min": 24,
+        "max": 36,
+        "step": 4,
+        "default": 28
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/ProgressSteps.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 ProgressSteps，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。节点用文字标明当前与已完成状态，上一步与下一步按钮可用 Tab 聚焦并由 Enter 触发，aria-current 标在当前步骤。动画进行中连续点按上一步或下一步时，以最后一步为准，连线与节点状态保持一致且不回退过头。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export ProgressSteps with typed props.",
+            "Use state for interaction and refs for controls. Label current and completed steps in text, make the buttons reachable by Tab and Enter, and mark the active step with aria-current. Rapid presses of back or next settle on the latest step with connectors and nodes matching and no overshoot.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/ProgressSteps.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。节点用文字标明当前与已完成状态，上一步与下一步按钮可用 Tab 聚焦并由 Enter 触发，aria-current 标在当前步骤。动画进行中连续点按上一步或下一步时，以最后一步为准，连线与节点状态保持一致且不回退过头。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Label current and completed steps in text, make the buttons reachable by Tab and Enter, and mark the active step with aria-current. Rapid presses of back or next settle on the latest step with connectors and nodes matching and no overshoot.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "progress-steps.js",
+          "progress-steps.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 progressSteps(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。节点用文字标明当前与已完成状态，上一步与下一步按钮可用 Tab 聚焦并由 Enter 触发，aria-current 标在当前步骤。动画进行中连续点按上一步或下一步时，以最后一步为准，连线与节点状态保持一致且不回退过头。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export progressSteps(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Label current and completed steps in text, make the buttons reachable by Tab and Enter, and mark the active step with aria-current. Rapid presses of back or next settle on the latest step with connectors and nodes matching and no overshoot.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/ProgressSteps.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 ProgressSteps。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。节点用文字标明当前与已完成状态，上一步与下一步按钮可用 Tab 聚焦并由 Enter 触发，aria-current 标在当前步骤。动画进行中连续点按上一步或下一步时，以最后一步为准，连线与节点状态保持一致且不回退过头。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export ProgressSteps. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Label current and completed steps in text, make the buttons reachable by Tab and Enter, and mark the active step with aria-current. Rapid presses of back or next settle on the latest step with connectors and nodes matching and no overshoot.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/ProgressSteps.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "点按下一步推进一个步骤，当前节点放大并出现勾号，连接线在 lineMs 内从左向右画到新节点，下方内容同步切换。",
+        "动画进行中连续点按上一步或下一步时，以最后一步为准，连线与节点状态保持一致且不回退过头。",
+        "节点用文字标明当前与已完成状态，上一步与下一步按钮可用 Tab 聚焦并由 Enter 触发，aria-current 标在当前步骤。",
+        "把 steps 设为 5、nodeSize 设为 36px 时，窄舞台内节点与标签不重叠，最后一步的下一步按钮为禁用状态。",
+        "点按下一步推进一个步骤后快速重复操作，以最后一次输入为准，画面不叠加残影，焦点保持可见。",
+        "开启 prefers-reduced-motion 后跳过多余动画，当前节点放大并出现勾号，连接线在 lineMs 内从左向右画到新节点，下方内容同步切换。",
+        "切换浅色与深色主题并缩到窄屏，主体完整可见，文字按当前语言显示。"
+      ],
+      "en": [
+        "Press next to advance one step: the current node grows with a check, the connector draws to it within lineMs, and content below switches.",
+        "Rapid presses of back or next settle on the latest step with connectors and nodes matching and no overshoot.",
+        "Label current and completed steps in text, make the buttons reachable by Tab and Enter, and mark the active step with aria-current.",
+        "At five steps and 36px nodes, nodes and labels avoid overlap in the compact stage, and Next is disabled on the final step.",
+        "Repeat the action quickly after press next to advance one step. The latest input wins, no artifacts stack up, and focus stays visible.",
+        "With prefers-reduced-motion, skip extra animation and the current node grows with a check, the connector draws to it within lineMs, and content below switches.",
+        "The subject stays visible in light and dark themes on a narrow screen, with text in the active language."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端电商结账流程的“配送、支付、完成”三步，已完成节点显示对勾、当前节点高亮、后续步骤降低对比度，下方表单随步骤同步切换。",
+        "en": "Use it in a desktop checkout with delivery, payment, and done steps, marking completed nodes with checks, highlighting the current one, and switching the form below in sync."
+      },
+      {
+        "zh": "移动端 H5 银行开户或保险投保引导的三步流程，点按操作后从“资料”走到“核验”再到“完成”，顶部步骤条保持固定，底部按钮高度稳定不跳动。",
+        "en": "Use it in a mobile H5 bank signup or insurance onboarding flow, moving from details to verification to done with the step bar fixed and the bottom button staying at a consistent height."
+      },
+      {
+        "zh": "机场自助值机触摸屏的“选座、行李、登机牌”三步，旅客点按下一步后连接线向右画出，已完成节点显示对勾，让旅客清楚知道还剩几步。",
+        "en": "On an airport self check-in touchscreen, travelers press next through seat, baggage, and boarding pass steps as the connector draws rightward and completed nodes show checks, so the remaining steps stay obvious."
+      },
+      {
+        "zh": "平板端牙科诊所的初诊登记引导，按“症状、病史、确认”推进时当前节点放大高亮，下方表单内容同步切换，适合初诊信息较多的引导。",
+        "en": "On a tablet dental clinic intake form, moving through symptoms, history, and confirmation enlarges and highlights the current node while the form below updates in sync for longer intake flows."
+      },
+      {
+        "zh": "嵌入式页面里的租车预订组件，把“取车、车型、加购”收进三段步骤条，点按下一步后后续节点保持低对比且底部按钮高度稳定，让预订流程在嵌入页里清楚分段。",
+        "en": "An embedded car rental booking widget walks through pickup, vehicle, and extras in three steps, keeping upcoming nodes subdued and the bottom button at a steady height so the flow reads clearly inside a host page."
+      }
+    ],
+    "limit": {
+      "zh": "示例只提供本地步骤内容和上一步与下一步按钮，不校验表单。",
+      "en": "The demo supplies local step copy plus back and next buttons and validates no fields."
+    },
+    "param": "steps",
+    "tip": {
+      "zh": "拖动步骤数量滑块，从最小值调到最大值，检查当前节点放大并出现勾号，连接线在 lineMs 内从左向右画到新节点，下方内容同步切换。",
+      "en": "Move the Step count slider from minimum to maximum and check that the current node grows with a check, the connector draws to it within lineMs, and content below switches."
+    },
+    "notes": [
+      {
+        "zh": "步骤条水平排布，节点直径 nodeSize，连接线位于节点中心高度、粗 2px，最后一个节点右侧不留线，下方按钮保持固定高度。",
+        "en": "Lay steps out horizontally. Nodes are nodeSize wide, the 2px connector aligns with their center, and no line extends past the last node. Keep button height unchanged."
+      },
+      {
+        "zh": "结账流程需要展示配送、支付、完成三步",
+        "en": "a checkout flow should show delivery, payment, and done"
+      },
+      {
+        "zh": "示例只提供本地步骤内容和上一步与下一步按钮，不校验表单。",
+        "en": "The demo supplies local step copy plus back and next buttons and validates no fields."
+      }
+    ],
+    "related": [
+      {
+        "slug": "gradient-text-sweep",
+        "reason": {
+          "zh": "渐变扫光文字提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Gradient Text Sweep offers another pacing and hands-on feedback pattern to compare next."
+        }
+      },
+      {
+        "slug": "typewriter-dialog",
+        "reason": {
+          "zh": "打字机对话提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Typewriter Dialog offers another pacing and hands-on feedback pattern to compare next."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "tight",
+      "label": {
+        "zh": "紧凑",
+        "en": "Tight"
+      },
+      "params": {
+        "steps": 3
+      }
+    },
+    {
+      "id": "loose",
+      "label": {
+        "zh": "舒展",
+        "en": "Loose"
+      },
+      "params": {
+        "steps": 5
+      }
+    }
+  ],
+  "search": [
+    "步骤条推进",
+    "Progress Steps",
+    "steps",
+    "progress"
+  ],
+  "seo": {
+    "zh": {
+      "title": "步骤条推进 动效演示与源码 | FeelCurve",
+      "description": "点按下一步，连接线从左向右画出，当前节点放大并显示勾号。调节步骤数量和连线时长，查看可交互演示、组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Progress Steps Demo and Source Code | FeelCurve",
+      "description": "Press next to draw the connector rightward, enlarge the active node, and show a check. Adjust step count and line duration, then inspect the live demo, source code, and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "步骤条水平排布，节点直径 nodeSize，连接线位于节点中心高度、粗 2px，最后一个节点右侧不留线，下方按钮保持固定高度。",
+      "en": "Lay steps out horizontally. Nodes are nodeSize wide, the 2px connector aligns with their center, and no line extends past the last node. Keep button height unchanged."
+    },
+    "behavior": [
+      {
+        "zh": "动画进行中连续点按上一步或下一步时，以最后一步为准，连线与节点状态保持一致且不回退过头。",
+        "en": "Rapid presses of back or next settle on the latest step with connectors and nodes matching and no overshoot."
+      },
+      {
+        "zh": "节点用文字标明当前与已完成状态，上一步与下一步按钮可用 Tab 聚焦并由 Enter 触发，aria-current 标在当前步骤。",
+        "en": "Label current and completed steps in text, make the buttons reachable by Tab and Enter, and mark the active step with aria-current."
+      },
+      {
+        "zh": "根据上面的参数设置缓动时长与位移幅度。开启减少动态效果时跳过动画，直接显示结果。",
+        "en": "Use the parameters above for timing and travel. Skip motion for reduced motion and show the result immediately."
+      }
+    ],
+    "avoid": {
+      "zh": "示例不自动跳步，也不在连接线动画期间改变步骤条宽度。示例只提供本地步骤内容和上一步与下一步按钮，不校验表单。",
+      "en": "The demo never advances on its own and changes no step row width during connector motion. The demo supplies local step copy plus back and next buttons and validates no fields."
+    }
+  }
+}

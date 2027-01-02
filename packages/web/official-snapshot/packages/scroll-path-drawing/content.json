@@ -1,0 +1,323 @@
+{
+  "spec": {
+    "slug": "scroll-path-drawing",
+    "category": "scroll",
+    "name": {
+      "zh": "滚动路径绘制",
+      "en": "Scroll Path Drawing"
+    },
+    "tagline": {
+      "zh": "滚动时沿曲线描线，回滚时逐段擦除",
+      "en": "Scroll to trace the curve and reverse to erase it"
+    },
+    "description": {
+      "zh": "适用于路线回放和插画描线。把 SVG 路径长度归一化为 1，虚线偏移等于 1 减进度。",
+      "en": "Use this for route playback and illustration outlines. Normalize SVG pathLength to one and set strokeDashoffset to one minus progress."
+    },
+    "tags": [
+      "scroll",
+      "svg",
+      "stroke"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "width",
+        "label": {
+          "zh": "线宽",
+          "en": "Stroke width"
+        },
+        "unit": "px",
+        "min": 2,
+        "max": 10,
+        "step": 1,
+        "default": 5
+      },
+      {
+        "kind": "number",
+        "key": "distance",
+        "label": {
+          "zh": "滚动行程",
+          "en": "Scroll distance"
+        },
+        "unit": "px",
+        "min": 200,
+        "max": 1000,
+        "step": 50,
+        "default": 400
+      }
+    ],
+    "status": "live",
+    "sourcePath": "src/components/effects/ScrollPathDrawing.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/ScrollPathDrawing.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 ScrollPathDrawing，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。把 SVG 路径长度归一化为 1，虚线偏移等于 1 减进度。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export ScrollPathDrawing with typed props.",
+            "Use state for interaction and refs for controls. Normalize SVG pathLength to one and set strokeDashoffset to one minus progress.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/ScrollPathDrawing.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。把 SVG 路径长度归一化为 1，虚线偏移等于 1 减进度。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. Normalize SVG pathLength to one and set strokeDashoffset to one minus progress.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "scroll-path-drawing.js",
+          "scroll-path-drawing.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 scrollPathDrawing(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。把 SVG 路径长度归一化为 1，虚线偏移等于 1 减进度。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export scrollPathDrawing(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. Normalize SVG pathLength to one and set strokeDashoffset to one minus progress.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/ScrollPathDrawing.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 ScrollPathDrawing。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。把 SVG 路径长度归一化为 1，虚线偏移等于 1 减进度。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export ScrollPathDrawing. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. Normalize SVG pathLength to one and set strokeDashoffset to one minus progress.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "stageHint": {
+      "zh": "滚动时沿曲线描线，回滚时逐段擦除",
+      "en": "Scroll to trace the curve and reverse to erase it"
+    },
+    "checklist": {
+      "zh": [
+        "滚动时沿曲线描线，回滚时逐段擦除。",
+        "滚到一半时恰好描出半条路径。",
+        "线宽取两端值（2px – 10px）时，控件都能完成操作。",
+        "用滚动距离除以 distance 得到进度，限制在 0 到 1 之间。",
+        "滚动区可用 Tab 聚焦，方向键能滚动，到达边界时允许页面继续滚动。",
+        "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "在窄屏上切换深浅主题，控件仍可辨认，页面不出现横向滚动条。"
+      ],
+      "en": [
+        "Scroll to trace the curve and reverse to erase it.",
+        "Draw exactly half of the path at the midpoint.",
+        "The control works at both ends of the stroke width range (2px – 10px).",
+        "Divide scroll distance by distance and clamp progress to the range from zero to one.",
+        "Give the scroll region a name and a tab stop. Allow arrow keys to scroll and let the page scroll at either boundary.",
+        "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest.",
+        "Switch themes on a narrow screen. Controls stay legible and the page has no horizontal scrollbar."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端旅行路线故事或物流企业官网的配送地图，滚动时 SVG 路径从起点描到终点，适合展示多城市行程与站点顺序。",
+        "en": "On a desktop travel route story or logistics company map, draw the SVG path from start to finish as visitors scroll to show a multi-city itinerary or stop order."
+      },
+      {
+        "zh": "移动端 H5 博物馆导览或插画绘本的路线章节，手指下滑时路径轮廓逐步显现，让漫游路线与故事文字同步展开。",
+        "en": "Use it in a mobile H5 museum guide or illustrated storybook route chapter, where the path outline appears as readers scroll down and unfolds alongside the text."
+      },
+      {
+        "zh": "微信小程序马拉松赛事的赛道页，跑者滑动阅读时路线从起点沿补给站一路描到终点。",
+        "en": "In a marathon's course page on WeChat mini program, the route draws from the start through each aid station to the finish as runners scroll."
+      },
+      {
+        "zh": "平板端植物园的赏花路线导览，游客滚动查看五个园区介绍时，地图上的小径同步描出。",
+        "en": "On a botanical garden's bloom route guide on a tablet, the path on the map draws in step with visitors scrolling through five garden sections."
+      },
+      {
+        "zh": "科技馆触屏的航天器轨迹展项，观众滑动阅读任务阶段时，轨迹曲线从发射点延伸到着陆点。",
+        "en": "On a science museum touchscreen's spacecraft exhibit, the trajectory curve extends from launch to landing as visitors scroll through the mission stages."
+      }
+    ],
+    "limit": {
+      "zh": "滚到一半时恰好描出半条路径。",
+      "en": "Draw exactly half of the path at the midpoint."
+    },
+    "param": "distance",
+    "tip": {
+      "zh": "缩短滚动行程，相同的滚动距离就能推进更多内容。",
+      "en": "Shorten the range to cover more of the scene with each scroll."
+    },
+    "notes": [
+      {
+        "zh": "把 SVG 路径长度归一化为 1，虚线偏移等于 1 减进度。",
+        "en": "Normalize SVG pathLength to one and set strokeDashoffset to one minus progress."
+      },
+      {
+        "zh": "使用单独的可聚焦滚动区，保留滚轮和方向键操作。",
+        "en": "Use a focusable region with native wheel and arrow key scrolling."
+      }
+    ],
+    "related": [
+      {
+        "slug": "reading-progress-ring",
+        "reason": {
+          "zh": "滚动时圆环逐渐闭合，中心显示阅读百分比。",
+          "en": "Scroll to fill a ring around the reading percentage."
+        }
+      },
+      {
+        "slug": "animated-contours",
+        "reason": {
+          "zh": "多条等高线连续起伏，点按可停住画面。",
+          "en": "Contour lines undulate together and stop on tap."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "short",
+      "label": {
+        "zh": "短程",
+        "en": "Short"
+      },
+      "params": {
+        "distance": 200
+      }
+    },
+    {
+      "id": "long",
+      "label": {
+        "zh": "长程",
+        "en": "Long"
+      },
+      "params": {
+        "distance": 800
+      }
+    }
+  ],
+  "search": [
+    "路线回放",
+    "Route playback",
+    "插画描线",
+    "Illustration outlines",
+    "滚动"
+  ],
+  "seo": {
+    "zh": {
+      "title": "滚动路径绘制 动效演示与源码 | FeelCurve",
+      "description": "滚动时沿曲线描线，回滚时逐段擦除。调节线宽和滚动行程，查看组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Scroll Path Drawing Demo and Source Code | FeelCurve",
+      "description": "Scroll to trace the curve and reverse to erase it. Adjust stroke width and scroll distance, then explore the source code and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "把 SVG 路径长度归一化为 1，虚线偏移等于 1 减进度。",
+      "en": "Normalize SVG pathLength to one and set strokeDashoffset to one minus progress."
+    },
+    "behavior": [
+      {
+        "zh": "用滚动距离除以 distance 得到进度，限制在 0 到 1 之间。",
+        "en": "Divide scroll distance by distance and clamp progress to the range from zero to one."
+      },
+      {
+        "zh": "滚动区可用 Tab 聚焦，方向键能滚动，到达边界时允许页面继续滚动。",
+        "en": "Give the scroll region a name and a tab stop. Allow arrow keys to scroll and let the page scroll at either boundary."
+      },
+      {
+        "zh": "开启 prefers-reduced-motion 时跳过动画，静态画面仍能看清内容。",
+        "en": "With prefers-reduced-motion enabled, skip animation and keep the content readable at rest."
+      }
+    ],
+    "avoid": {
+      "zh": "滚到一半时恰好描出半条路径。",
+      "en": "Draw exactly half of the path at the midpoint."
+    }
+  }
+}

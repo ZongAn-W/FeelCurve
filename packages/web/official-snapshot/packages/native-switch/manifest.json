@@ -1,0 +1,10 @@
+{
+  "formatVersion": 2,
+  "version": "1.0.0",
+  "slug": "native-switch",
+  "runtime": "dom",
+  "entry": "src/main.ts",
+  "source": "src/main.ts",
+  "content": "content.json",
+  "imports": {}
+}

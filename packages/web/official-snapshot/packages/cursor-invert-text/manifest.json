@@ -1,0 +1,10 @@
+{
+  "formatVersion": 2,
+  "slug": "cursor-invert-text",
+  "version": "1.0.0",
+  "runtime": "react",
+  "entry": "Demo.tsx",
+  "source": "src/components/effects/CursorInvertText.tsx",
+  "content": "content.json",
+  "imports": {}
+}

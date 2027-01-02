@@ -1,0 +1,344 @@
+{
+  "spec": {
+    "slug": "spring-carousel",
+    "status": "live",
+    "category": "layout",
+    "name": {
+      "zh": "弹性轮播",
+      "en": "Spring Carousel"
+    },
+    "tagline": {
+      "zh": "横向拖动卡片，松手后带着惯性吸附到最近一张",
+      "en": "Drag cards sideways and release to glide with momentum into the nearest snap"
+    },
+    "stageHint": {
+      "zh": "横向拖动卡片后松手",
+      "en": "Drag the cards sideways and release"
+    },
+    "description": {
+      "zh": "适合图片故事与推荐卡。拖动时卡片跟手，快甩会多走几张，慢拖则回到最近锚点，边缘保留阻力。",
+      "en": "For image stories and recommendation cards. Cards track the pointer, a quick flick advances farther, a slow drag settles nearby, and edges add resistance."
+    },
+    "tags": [
+      "carousel",
+      "drag",
+      "spring",
+      "snap"
+    ],
+    "params": [
+      {
+        "kind": "number",
+        "key": "cardCount",
+        "label": {
+          "zh": "卡片数量",
+          "en": "Card count"
+        },
+        "unit": "",
+        "min": 3,
+        "max": 6,
+        "step": 1,
+        "default": 4
+      },
+      {
+        "kind": "number",
+        "key": "gap",
+        "label": {
+          "zh": "卡片间距",
+          "en": "Card gap"
+        },
+        "unit": "px",
+        "min": 8,
+        "max": 28,
+        "step": 2,
+        "default": 14
+      },
+      {
+        "kind": "number",
+        "key": "stiffness",
+        "label": {
+          "zh": "回弹刚度",
+          "en": "Snap stiffness"
+        },
+        "unit": "",
+        "min": 120,
+        "max": 420,
+        "step": 10,
+        "default": 260
+      }
+    ],
+    "stacks": {
+      "react": {
+        "label": "React + Tailwind + Motion",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 Motion v14",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and Motion v14"
+        },
+        "files": [
+          "components/effects/SpringCarousel.tsx"
+        ],
+        "deps": [
+          "motion@14"
+        ],
+        "depsNote": {
+          "zh": "从 motion/react 引入已有的 Motion v14。不要安装新依赖。",
+          "en": "Use the installed Motion v14 via motion/react. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "在文件顶部声明 'use client'。导出 SpringCarousel，为参数声明类型。",
+            "用 state 保存交互状态，用 ref 访问控件。左右方向键逐张切换，按钮焦点保持可见。拖动中按 Escape 或触发 pointercancel 时，回到拖动开始前的锚点。",
+            "仅在挂载后访问浏览器 API。卸载时取消动画，重复挂载不重复绑定事件。"
+          ],
+          "en": [
+            "Start with 'use client' and export SpringCarousel with typed props.",
+            "Use state for interaction and refs for controls. The left and right arrow keys step between cards and keep button focus visible. Escape or pointercancel mid-drag returns the row to the anchor it started from.",
+            "Access browser APIs after mount. Cancel animations on cleanup and avoid duplicate handlers on remount."
+          ]
+        }
+      },
+      "vue": {
+        "label": "Vue 3 + Tailwind",
+        "context": {
+          "zh": "Vue 3、TypeScript 和 Tailwind CSS v4",
+          "en": "Vue 3, TypeScript, and Tailwind CSS v4"
+        },
+        "files": [
+          "components/effects/SpringCarousel.vue"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "复用 Vue 和浏览器 API，不新增依赖。",
+          "en": "Use Vue and browser APIs without extra dependencies."
+        },
+        "notes": {
+          "zh": [
+            "使用 <script setup lang='ts'> 和局部样式，在 onUnmounted 中清理。",
+            "用 ref 保存状态，从 computed 派生显示值。左右方向键逐张切换，按钮焦点保持可见。拖动中按 Escape 或触发 pointercancel 时，回到拖动开始前的锚点。",
+            "在 onMounted 后读取元素，每个实例使用独立的模板引用。"
+          ],
+          "en": [
+            "Use <script setup lang='ts'>, scoped styles, and onUnmounted for cleanup.",
+            "Store state in refs and derive display values with computed. The left and right arrow keys step between cards and keep button focus visible. Escape or pointercancel mid-drag returns the row to the anchor it started from.",
+            "Read elements after onMounted and use template refs scoped to the component instance."
+          ]
+        }
+      },
+      "vanilla": {
+        "label": "Vanilla HTML/CSS/JS",
+        "context": {
+          "zh": "原生 HTML、CSS 和 JavaScript",
+          "en": "plain HTML, CSS, and JavaScript"
+        },
+        "files": [
+          "spring-carousel.js",
+          "spring-carousel.css"
+        ],
+        "deps": [],
+        "depsNote": {
+          "zh": "仅使用浏览器 API，无需构建。",
+          "en": "Use browser APIs only. No build step."
+        },
+        "notes": {
+          "zh": [
+            "导出 springCarousel(element, options)，返回带 destroy() 的对象以解绑事件并还原元素。",
+            "在实例闭包中保存状态，更新时保留焦点节点。左右方向键逐张切换，按钮焦点保持可见。拖动中按 Escape 或触发 pointercancel 时，回到拖动开始前的锚点。",
+            "所有样式和查询都限定在传入元素内，多个实例互不干扰。"
+          ],
+          "en": [
+            "Export springCarousel(element, options). Return an object with destroy() to unbind events and restore the element.",
+            "Keep state in the instance closure and preserve focused nodes on updates. The left and right arrow keys step between cards and keep button focus visible. Escape or pointercancel mid-drag returns the row to the anchor it started from.",
+            "Scope selectors and styles to the given element so instances stay independent."
+          ]
+        }
+      },
+      "gsap": {
+        "label": "React + GSAP 3",
+        "context": {
+          "zh": "React 19、TypeScript、Tailwind CSS v4 和 GSAP 3",
+          "en": "React 19, TypeScript, Tailwind CSS v4, and GSAP 3"
+        },
+        "files": [
+          "components/effects/SpringCarousel.tsx"
+        ],
+        "deps": [
+          "gsap@3"
+        ],
+        "depsNote": {
+          "zh": "复用项目中的 gsap@3，不新增依赖。",
+          "en": "Reuse gsap@3. No new packages."
+        },
+        "notes": {
+          "zh": [
+            "声明 'use client'，导出 SpringCarousel。用 gsap.context() 限定作用域，卸载时调用 revert()。",
+            "新输入打断旧动画时用 overwrite 替换过渡。左右方向键逐张切换，按钮焦点保持可见。拖动中按 Escape 或触发 pointercancel 时，回到拖动开始前的锚点。",
+            "把毫秒换算为秒。用 gsap.matchMedia() 响应减少动态效果的设置。"
+          ],
+          "en": [
+            "Start with 'use client' and export SpringCarousel. Scope animations with gsap.context() and call revert() on unmount.",
+            "Use overwrite when new input interrupts a tween. The left and right arrow keys step between cards and keep button focus visible. Escape or pointercancel mid-drag returns the row to the anchor it started from.",
+            "Convert milliseconds to seconds. Respond to reduced motion with gsap.matchMedia()."
+          ]
+        }
+      }
+    },
+    "sourcePath": "src/components/effects/SpringCarousel.tsx",
+    "verified": {
+      "status": "pending",
+      "note": {
+        "zh": "演示和提示词共用参数；尚未在真实 Cursor / Claude Code 项目里跑过验收。",
+        "en": "Demo and prompt share the same parameters; not yet tested in a real Cursor or Claude Code project."
+      }
+    },
+    "checklist": {
+      "zh": [
+        "横向拖动卡片后松手，卡片带着速度继续移动并吸附到最近锚点。",
+        "拖动中按 Escape 或触发 pointercancel 时，回到拖动开始前的锚点。",
+        "左右方向键逐张切换，按钮焦点保持可见。",
+        "快速连续甩动后停在有效索引，首尾卡片不露出空白区域。",
+        "横向拖动卡片后松手后快速重复操作，以最后一次输入为准，画面不叠加残影，焦点保持可见。",
+        "开启 prefers-reduced-motion 后跳过多余动画，卡片带着速度继续移动并吸附到最近锚点。",
+        "切换浅色与深色主题并缩到窄屏，主体完整可见，文字按当前语言显示。"
+      ],
+      "en": [
+        "Drag the cards sideways and release: the row glides with its release velocity and snaps to the nearest anchor.",
+        "Escape or pointercancel mid-drag returns the row to the anchor it started from.",
+        "The left and right arrow keys step between cards and keep button focus visible.",
+        "After rapid flicks the row stops on a valid index with no blank gap beyond the first or last card.",
+        "Repeat the action quickly after drag the cards sideways and release. The latest input wins, no artifacts stack up, and focus stays visible.",
+        "With prefers-reduced-motion, skip extra animation and the row glides with its release velocity and snaps to the nearest anchor.",
+        "The subject stays visible in light and dark themes on a narrow screen, with text in the active language."
+      ]
+    }
+  },
+  "guide": {
+    "scenarios": [
+      {
+        "zh": "桌面端设计作品集或电商推荐位的图片故事，拖动时卡片跟手，快速一甩能越过几张，慢拖则停在最近锚点，左右边缘带阻力防止滑出。",
+        "en": "On a desktop portfolio or shop recommendation carousel, cards follow a drag, a quick flick advances several, a slow drag settles nearby, and the edges resist over-scrolling."
+      },
+      {
+        "zh": "移动端 H5 旅行游记或新闻专题的横向卡片流，每次露出约八成当前卡片并让下一张边缘可见，适合在窄屏逐张浏览故事与推荐。",
+        "en": "Use it in a mobile H5 travel story or news feature, showing most of the current card with a hint of the next so narrow screens can browse one story at a time."
+      },
+      {
+        "zh": "平板端 H5 餐厅电子菜单的招牌菜横滑区，食客用手指拖动卡片浏览推荐菜，快速一甩越过几张，慢拖则停在最近一张，左边缘带阻力不会滑出空白。",
+        "en": "On a tablet H5 restaurant menu, diners drag a row of signature dish cards sideways, a quick flick skips several cards, a slow drag settles on the nearest one, and the left edge resists overscrolling."
+      },
+      {
+        "zh": "桌面端健身应用的新课推荐卡片，教练用鼠标拖动比较不同课程，松手后按速度滑行并吸附到最近锚点，单排卡片不会换行，适合一次浏览几门课。",
+        "en": "In a desktop fitness app, a coach drags a row of new class cards with the mouse to compare options, and release velocity carries the row to the nearest anchor without wrapping to a second line."
+      },
+      {
+        "zh": "触屏一体机汽车展厅的车型亮点卡片流，参观者用手指横向滑动查看外观、续航与座舱图片，每次露出大部分当前卡片和下一张边缘，翻到列表末端就会停住。",
+        "en": "On a touchscreen kiosk at a car showroom, visitors swipe sideways through exterior, range, and cabin highlight cards. Each card shows most of its face with a hint of the next, and the row stops at the finite list end."
+      }
+    ],
+    "limit": {
+      "zh": "示例只演示单排卡片，不处理无限数据加载。",
+      "en": "The demo covers one row of cards and no infinite loading."
+    },
+    "param": "cardCount",
+    "tip": {
+      "zh": "拖动卡片数量滑块，从最小值调到最大值，检查卡片带着速度继续移动并吸附到最近锚点。",
+      "en": "Move the Card count slider from minimum to maximum and check that the row glides with its release velocity and snaps to the nearest anchor."
+    },
+    "notes": [
+      {
+        "zh": "舞台宽度内每次露出约 82% 的当前卡片，卡片宽 220px，间距为 gap，超出容器部分裁切。",
+        "en": "Show about 82% of one card at a time inside the stage. Cards are 220px wide, separated by gap, and clipped by the container."
+      },
+      {
+        "zh": "图片故事需要横向浏览并自动对齐",
+        "en": "an image story should browse sideways and align automatically"
+      },
+      {
+        "zh": "示例只演示单排卡片，不处理无限数据加载。",
+        "en": "The demo covers one row of cards and no infinite loading."
+      }
+    ],
+    "related": [
+      {
+        "slug": "copy-confirmation",
+        "reason": {
+          "zh": "复制成功变形提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Copy Confirmation Button offers another pacing and hands-on feedback pattern to compare next."
+        }
+      },
+      {
+        "slug": "upload-progress",
+        "reason": {
+          "zh": "文件上传进度提供另一种节奏和动手反馈，可以接着比较。",
+          "en": "Upload Progress Ring offers another pacing and hands-on feedback pattern to compare next."
+        }
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "tight",
+      "label": {
+        "zh": "紧凑",
+        "en": "Tight"
+      },
+      "params": {
+        "cardCount": 3
+      }
+    },
+    {
+      "id": "loose",
+      "label": {
+        "zh": "舒展",
+        "en": "Loose"
+      },
+      "params": {
+        "cardCount": 6
+      }
+    }
+  ],
+  "search": [
+    "弹性轮播",
+    "Spring Carousel",
+    "惯性轮播",
+    "拖拽轮播",
+    "carousel",
+    "drag",
+    "inertia carousel",
+    "spring carousel"
+  ],
+  "seo": {
+    "zh": {
+      "title": "弹性轮播 动效演示与源码 | FeelCurve",
+      "description": "横向拖动卡片，松手后带着惯性吸附到最近一张。调节卡片数量和卡片间距，查看可交互演示、组件源码与 AI 提示词。"
+    },
+    "en": {
+      "title": "Spring Carousel Demo and Source Code | FeelCurve",
+      "description": "Drag cards sideways and release to glide with momentum into the nearest snap. Adjust card count and card gap, then inspect the live demo, source code, and AI prompt."
+    }
+  },
+  "packageId": null,
+  "templates": {},
+  "instructions": {
+    "geometry": {
+      "zh": "当前卡片占舞台宽度的约七成，卡片之间留出 gap，裁切超出容器的部分。只在当前卡片上显示标题。",
+      "en": "Size each card to about 70% of the stage width. Leave gap between cards, clip overflow, and show the title only on the active card."
+    },
+    "behavior": [
+      {
+        "zh": "拖动中按 Escape 或触发 pointercancel 时，回到拖动开始前的锚点。",
+        "en": "Escape or pointercancel mid-drag returns the row to the anchor it started from."
+      },
+      {
+        "zh": "左右方向键逐张切换，按钮焦点保持可见。",
+        "en": "The left and right arrow keys step between cards and keep button focus visible."
+      },
+      {
+        "zh": "根据上面的参数设置缓动时长与位移幅度。开启减少动态效果时跳过动画，直接显示结果。",
+        "en": "Use the parameters above for timing and travel. Skip motion for reduced motion and show the result immediately."
+      }
+    ],
+    "avoid": {
+      "zh": "示例不自动轮播，也不接管页面的纵向滚动。示例只演示单排卡片，不处理无限数据加载。",
+      "en": "The demo does not autoplay and never blocks vertical page scrolling. The demo covers one row of cards and no infinite loading."
+    }
+  }
+}

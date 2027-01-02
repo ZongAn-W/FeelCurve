@@ -1,0 +1,10 @@
+{
+  "formatVersion": 2,
+  "slug": "date-range-picker",
+  "version": "1.0.0",
+  "runtime": "react",
+  "entry": "Demo.tsx",
+  "source": "src/components/effects/DateRangePicker.tsx",
+  "content": "content.json",
+  "imports": {}
+}
