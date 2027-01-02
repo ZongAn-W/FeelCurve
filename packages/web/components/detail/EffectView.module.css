@@ -6,6 +6,225 @@
   --workbench-selection-shadow: inset 0 0 0 1px var(--workbench-rim), 0 1px 3px #0002;
 }
 
+/* M1 private preset controls */
+.restoreBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+  margin-bottom: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  padding: 10px 12px 10px 14px;
+  box-shadow: var(--shadow-xs);
+}
+
+.restoreMeta {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+
+.restoreBack {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.restoreBack:hover {
+  color: var(--ink);
+}
+
+.privateBadge {
+  border: 1px solid var(--accent-border);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  padding: 2px 8px;
+  color: var(--accent);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.restoreTitle {
+  overflow: hidden;
+  max-width: min(42vw, 360px);
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.restoreVersion {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.restoreActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.titleActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-top: 4px;
+}
+
+.assetActions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.assetButton,
+.assetButtonPrimary,
+.assetButtonDanger {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  padding: 0 12px;
+  color: var(--ink-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: background-color 140ms ease, border-color 140ms ease,
+    color 140ms ease;
+}
+
+.assetButton:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-subtle);
+  color: var(--ink);
+}
+
+.assetButtonPrimary {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-fg);
+}
+
+.assetButtonPrimary:hover {
+  border-color: var(--primary-hover);
+  background: var(--primary-hover);
+}
+
+.assetButtonDanger {
+  border-color: rgba(220, 38, 38, 0.24);
+  color: var(--danger);
+}
+
+.assetButtonDanger:hover {
+  background: var(--danger-soft);
+}
+
+.assetButton:disabled,
+.assetButtonPrimary:disabled,
+.assetButtonDanger:disabled {
+  cursor: not-allowed;
+  opacity: 0.48;
+}
+
+.assetButton:focus-visible,
+.assetButtonPrimary:focus-visible,
+.assetButtonDanger:focus-visible,
+.restoreBack:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.assetNotice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-top: 14px;
+  border: 1px solid rgba(21, 128, 61, 0.22);
+  border-radius: var(--radius-sm);
+  background: var(--success-soft);
+  padding: 9px 12px;
+  color: var(--success);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.assetNoticeActions {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.assetNoticeLink {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.assetNoticeClose {
+  display: inline-grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border-radius: 999px;
+  color: inherit;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.assetNoticeClose:hover {
+  background: rgba(21, 128, 61, 0.12);
+}
+
+@media (max-width: 640px) {
+  .restoreBar {
+    align-items: stretch;
+  }
+
+  .restoreMeta {
+    width: 100%;
+  }
+
+  .restoreTitle {
+    max-width: 60vw;
+  }
+
+  .restoreActions {
+    width: 100%;
+  }
+
+  .restoreActions > button {
+    flex: 1 1 auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .assetButton,
+  .assetButtonPrimary,
+  .assetButtonDanger {
+    transition: none;
+  }
+}
+
 :global([data-theme="dark"]) .page {
   --workbench-selected: #39393f;
   --workbench-rim: #ffffff20;

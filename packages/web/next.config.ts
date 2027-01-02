@@ -2,6 +2,7 @@ import { withSentryConfig } from "@sentry/nextjs/config";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  distDir: process.env.FEELCURVE_NEXT_DIST_DIR || ".next",
   reactStrictMode: true,
   turbopack: {
     resolveAlias: {
@@ -27,6 +28,12 @@ const nextConfig: NextConfig = {
       { key: "Cache-Control", value: "private, no-store, max-age=0" },
       { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
     ];
+    const privateAssetHeaders = [
+      { key: "Cache-Control", value: "private, no-store, max-age=0" },
+      { key: "Pragma", value: "no-cache" },
+      { key: "Vary", value: "Cookie" },
+      { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+    ];
     const immutableRuntimeHeaders = [
       { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
       { key: "X-Content-Type-Options", value: "nosniff" },
@@ -36,6 +43,13 @@ const nextConfig: NextConfig = {
     return [
       { source: "/admin", headers: adminHeaders },
       { source: "/admin/:path*", headers: adminHeaders },
+      { source: "/me", headers: privateAssetHeaders },
+      { source: "/me/:path*", headers: privateAssetHeaders },
+      { source: "/s", headers: [...privateAssetHeaders, { key: "Referrer-Policy", value: "no-referrer" }] },
+      { source: "/u/:path*", headers: privateAssetHeaders },
+      { source: "/p/:path*", headers: privateAssetHeaders },
+      { source: "/c/:path*", headers: privateAssetHeaders },
+      { source: "/community", headers: privateAssetHeaders },
       { source: "/demo-runtime/:path*", headers: immutableRuntimeHeaders },
     ];
   },

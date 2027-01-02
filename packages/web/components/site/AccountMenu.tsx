@@ -5,12 +5,14 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useLocale } from "@/components/providers/Providers";
+import { useAssetsFeature } from "@/components/assets/AssetsFeatureProvider";
 import type { AuthUser } from "@/lib/auth";
 import styles from "./AccountMenu.module.css";
 
 export function AccountMenu({ user }: { user: AuthUser }) {
   const { logout } = useAuth();
   const { t } = useLocale();
+  const { enabled: assetsEnabled, sharing, community } = useAssetsFeature();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
@@ -95,6 +97,33 @@ export function AccountMenu({ user }: { user: AuthUser }) {
             {user.github ? <p className={styles.github}>GITHUB / VERIFIED</p> : null}
           </div>
           <div className={styles.separator} />
+          {assetsEnabled ? (
+            <a
+              href="/me"
+              onClick={() => setOpen(false)}
+              className={styles.item}
+            >
+              {t.assets.space}
+            </a>
+          ) : null}
+          {sharing ? (
+            <Link
+              href="/me/profile"
+              onClick={() => setOpen(false)}
+              className={styles.item}
+            >
+              {t.community.profileSettings}
+            </Link>
+          ) : null}
+          {community ? (
+            <Link
+              href="/community"
+              onClick={() => setOpen(false)}
+              className={styles.item}
+            >
+              {t.community.nav}
+            </Link>
+          ) : null}
           <Link
             href="/account"
             onClick={() => setOpen(false)}

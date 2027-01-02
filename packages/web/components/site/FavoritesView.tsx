@@ -25,6 +25,7 @@ import {
 import { fetchMyFavoriteSlugs, fetchMyLikedSlugs } from "@/lib/reactions";
 import { EffectGrid } from "./EffectGrid";
 import { SiteFooter } from "./SiteFooter";
+import { BatchAddDialog } from "@/components/assets/BatchAddDialog";
 import styles from "./FavoritesView.module.css";
 
 const TABS: SavedReactionList[] = ["favorites", "likes"];
@@ -41,8 +42,13 @@ export function FavoritesView() {
   const [query, setQuery] = useState("");
   const [group, setGroup] = useState<EffectGroup>("all");
   const [sort, setSort] = useState<SavedSort>("recent");
+  const [organizing, setOrganizing] = useState(false);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [batchOpen, setBatchOpen] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const copy = t.favorites;
+  const assetsCopy = t.assets;
 
   useEffect(() => {
     if (authLoading) {
@@ -124,6 +130,22 @@ export function FavoritesView() {
     setQuery("");
     setGroup("all");
     setSort("recent");
+    setOrganizing(false);
+    setSelected(new Set());
+    setNotice(null);
+  }
+
+  function toggleSelected(slug: string) {
+    setSelected((current) => {
+      const next = new Set(current);
+      if (next.has(slug)) next.delete(slug);
+      else next.add(slug);
+      return next;
+    });
+  }
+
+  function selectAllVisible() {
+    setSelected(new Set(results.map((module) => module.spec.slug)));
   }
 
   function handleTabKey(event: KeyboardEvent<HTMLButtonElement>, index: number) {
@@ -163,11 +185,32 @@ export function FavoritesView() {
             <p className={styles.subtitle}>{copy.subtitle}</p>
           </div>
           {ready ? (
-            <p className={styles.count} role="status" aria-live="polite">
-              {countTemplate.replace("{count}", String(results.length))}
-            </p>
+            <div className={styles.headActions}>
+              <p className={styles.count} role="status" aria-live="polite">
+                {countTemplate.replace("{count}", String(results.length))}
+              </p>
+              {list === "favorites" && modules.length > 0 ? (
+                <button
+                  type="button"
+                  className={styles.organizeButton}
+                  aria-pressed={organizing}
+                  onClick={() => {
+                    setOrganizing((value) => !value);
+                    setSelected(new Set());
+                  }}
+                >
+                  {organizing ? assetsCopy.cancelSelection : assetsCopy.organize}
+                </button>
+              ) : null}
+            </div>
           ) : null}
         </header>
+
+        {notice ? (
+          <p className={styles.notice} role="status">
+            {notice}
+          </p>
+        ) : null}
 
         {showTabs ? (
           <div
@@ -344,6 +387,31 @@ export function FavoritesView() {
               </div>
 
               <div id="saved-effect-results" className={styles.results}>
+                {organizing && list === "favorites" ? (
+                  <div className={styles.selectionBar} role="group" aria-label={assetsCopy.organize}>
+                    <span>{assetsCopy.selectedCount.replace("{count}", String(selected.size))}</span>
+                    <div className={styles.selectionActions}>
+                      <button type="button" onClick={selectAllVisible}>
+                        {assetsCopy.selectAll}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setSelected(new Set())}
+                        disabled={selected.size === 0}
+                      >
+                        {assetsCopy.clearSelection}
+                      </button>
+                      <button
+                        type="button"
+                        className={styles.primary}
+                        disabled={selected.size === 0}
+                        onClick={() => setBatchOpen(true)}
+                      >
+                        {assetsCopy.addSelected}
+                      </button>
+                    </div>
+                  </div>
+                ) : null}
                 {results.length === 0 && hasFilters ? (
                   <section className={styles.state}>
                     <h2>{copy.noMatchTitle}</h2>
@@ -357,7 +425,12 @@ export function FavoritesView() {
                     </button>
                   </section>
                 ) : (
-                  <EffectGrid modules={results} />
+                  <EffectGrid
+                    modules={results}
+                    selectable={organizing && list === "favorites"}
+                    selectedSlugs={selected}
+                    onToggleSelect={toggleSelected}
+                  />
                 )}
               </div>
             </>
@@ -365,6 +438,26 @@ export function FavoritesView() {
         </div>
       </main>
       <SiteFooter />
+      <BatchAddDialog
+        open={batchOpen}
+        slugs={[...selected]}
+        onClose={() => setBatchOpen(false)}
+        onAdded={(added, skipped) => {
+          setBatchOpen(false);
+          setOrganizing(false);
+          setSelected(new Set());
+          setNotice(
+            [
+              assetsCopy.batchAdded.replace("{count}", String(added)),
+              skipped > 0
+                ? assetsCopy.batchSkipped.replace("{count}", String(skipped))
+                : "",
+            ]
+              .filter(Boolean)
+              .join(" "),
+          );
+        }}
+      />
     </div>
   );
 }

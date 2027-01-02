@@ -15,6 +15,7 @@ import {
   registerUser,
   type AuthUser,
 } from "@/lib/auth";
+import { clearPendingAssetAction } from "@/lib/asset-restore";
 
 type AuthContextValue = {
   user: AuthUser | null;
@@ -87,6 +88,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const logout = useCallback(async () => {
     await logoutUser();
+    clearPendingAssetAction();
     setUser(null);
   }, []);
 

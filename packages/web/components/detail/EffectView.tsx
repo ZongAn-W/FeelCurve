@@ -1,8 +1,16 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useLocale, useTheme } from "@/components/providers/Providers";
+import { useAuth } from "@/components/providers/AuthProvider";
+import { useAssetsFeature } from "@/components/assets/AssetsFeatureProvider";
+import { AddToCollectionDialog } from "@/components/assets/AddToCollectionDialog";
+import { DeleteWorkDialog } from "@/components/assets/DeleteWorkDialog";
+import { PresetSpecNotice } from "@/components/assets/PresetSpecNotice";
+import { SavePresetDialog, type PresetDraftMeta } from "@/components/assets/SavePresetDialog";
+import { VersionHistoryDialog } from "@/components/assets/VersionHistoryDialog";
 import { GuideNotes, RelatedEffects } from "./EffectGuide";
 import type { PageGuide } from "@/lib/effect-guide";
 import { ParamControls } from "@/components/detail/ParamControls";
@@ -41,6 +49,20 @@ import {
   buildEffectUrl,
   readEffectPageState,
 } from "@/lib/effect-url";
+import {
+  createPreset,
+  newAssetSubmissionKey,
+  type AssetSpecInfo,
+  type MutationResult,
+  type PresetSetting,
+  type PresetVersionSnapshot,
+  type PresetWork,
+} from "@/lib/assets";
+import {
+  assessPresetRestore,
+  savePendingAssetAction,
+  takePendingAssetAction,
+} from "@/lib/asset-restore";
 
 const CATEGORY_LABELS: Record<string, { zh: string; en: string }> = {
   pointer: { zh: "指针交互", en: "Pointer interaction" },
@@ -56,6 +78,12 @@ type EffectViewProps = {
   license?: string;
   dependencies: SourceDependencies;
   guide: PageGuide | null;
+  restore?: {
+    preset: PresetWork;
+    refresh: () => Promise<PresetWork | null>;
+    onCopyCreated: (id: string) => void;
+    onDeleted: () => void;
+  };
 };
 
 export function EffectView({ slug, content, runtime, ...source }: EffectViewProps & { runtime?: SnapshotItem }) {
@@ -83,10 +111,46 @@ function EffectWorkbench({
   license,
   guide,
   dependencies,
+  restore,
 }: Omit<EffectViewProps, "slug"> & { module: EffectModule }) {
   const { spec, Demo } = module;
   const { locale, t } = useLocale();
-  const [params, setParams] = useState<Params>(() => defaultParams(spec));
+  const router = useRouter();
+  const { user, loading: authLoading, refresh: refreshAuth } = useAuth();
+  const { enabled: assetsEnabled } = useAssetsFeature();
+  const restorePreset = restore?.preset ?? null;
+  const currentTarget = restorePreset?.currentTarget ?? null;
+  const currentSpecInfo = useMemo<AssetSpecInfo | null>(() => {
+    if (!currentTarget?.available || !currentTarget.specRef || !currentTarget.params) {
+      return null;
+    }
+    return {
+      slug: currentTarget.slug,
+      specRef: currentTarget.specRef,
+      runtimeRef: currentTarget.runtimeRef ?? "",
+      params: currentTarget.params,
+    };
+  }, [currentTarget]);
+  const [workingSourceSetting, setWorkingSourceSetting] = useState<PresetSetting | null>(
+    () => restorePreset?.currentVersion.setting ?? null,
+  );
+  const health = useMemo(
+    () =>
+      workingSourceSetting
+        ? assessPresetRestore(
+            workingSourceSetting,
+            currentSpecInfo,
+            currentTarget?.runtimeRef,
+          )
+        : null,
+    [workingSourceSetting, currentSpecInfo, currentTarget?.runtimeRef],
+  );
+  const [repairConfirmed, setRepairConfirmed] = useState(
+    () => !health?.needsRepair,
+  );
+  const [params, setParams] = useState<Params>(() =>
+    health?.available ? health.params : restorePreset ? ({ ...restorePreset.currentVersion.setting.params } as Params) : defaultParams(spec),
+  );
   const {
     params: demoParams,
     hold: holdDemo,
@@ -94,9 +158,15 @@ function EffectWorkbench({
     endDrag,
     commit: commitDemoParams,
   } = useMergedPreviewParams(spec.slug, params);
-  const [stack, setStack] = useState<PromptStack>("react");
-  const [variant, setVariant] = useState<Variant>("full");
-  const [promptLang, setPromptLang] = useState<PromptLang>(locale);
+  const [stack, setStack] = useState<PromptStack>(
+    restorePreset?.currentVersion.setting.stack ?? "react",
+  );
+  const [variant, setVariant] = useState<Variant>(
+    restorePreset?.currentVersion.setting.variant ?? "full",
+  );
+  const [promptLang, setPromptLang] = useState<PromptLang>(
+    restorePreset?.currentVersion.setting.promptLang ?? locale,
+  );
   const [existingSource, setExistingSource] = useState("");
   const [outputTab, setOutputTab] = useState<"prompt" | "source">("prompt");
   const { theme } = useTheme();
@@ -108,8 +178,17 @@ function EffectWorkbench({
   );
   const restoredRef = useRef(false);
   const interactedRef = useRef(false);
-  const explicitPromptLangRef = useRef(false);
+  const explicitPromptLangRef = useRef(Boolean(restore));
   const previewRef = useRef<HTMLDivElement>(null);
+  const [saveOpen, setSaveOpen] = useState(false);
+  const [addOpen, setAddOpen] = useState(false);
+  const [versionsOpen, setVersionsOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [draftMeta, setDraftMeta] = useState<PresetDraftMeta>({});
+  const [notice, setNotice] = useState<string | null>(null);
+  const [copying, setCopying] = useState(false);
+  const copyKeyRef = useRef<{ fingerprint: string; key: string } | null>(null);
+  const pendingHandledRef = useRef(false);
 
   useEffect(() => {
     completeSharedPreview(spec.slug, previewRef.current, "forward");
@@ -118,6 +197,10 @@ function EffectWorkbench({
   useEffect(() => {
     if (restoredRef.current) return;
     restoredRef.current = true;
+    if (restore) {
+      setReady(true);
+      return;
+    }
     const { state, explicitPromptLang } = readEffectPageState(
       window.location.search,
       spec,
@@ -130,7 +213,7 @@ function EffectWorkbench({
     setPromptLang(state.promptLang);
     explicitPromptLangRef.current = explicitPromptLang;
     setReady(true);
-  }, [spec, locale, commitDemoParams]);
+  }, [restore, spec, locale, commitDemoParams]);
 
   useEffect(() => {
     if (!ready || explicitPromptLangRef.current) return;
@@ -138,7 +221,7 @@ function EffectWorkbench({
   }, [locale, ready]);
 
   useEffect(() => {
-    if (!ready || !interactedRef.current) return;
+    if (restore || !ready || !interactedRef.current) return;
     const next = buildEffectPath(window.location.href, spec, {
       params,
       stack,
@@ -147,7 +230,7 @@ function EffectWorkbench({
     });
     const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
     if (next !== current) window.history.replaceState(null, "", next);
-  }, [params, promptLang, ready, spec, stack, variant]);
+  }, [restore, params, promptLang, ready, spec, stack, variant]);
 
   useEffect(() => {
     setShareStatus("idle");
@@ -161,6 +244,254 @@ function EffectWorkbench({
     );
     return () => window.clearTimeout(timer);
   }, [shareStatus]);
+
+  useEffect(() => {
+    if (
+      restore ||
+      !assetsEnabled ||
+      authLoading ||
+      !user ||
+      !ready ||
+      pendingHandledRef.current
+    ) {
+      return;
+    }
+    const pending = takePendingAssetAction(spec.slug);
+    if (!pending) return;
+    pendingHandledRef.current = true;
+    const nextParams = normalizeParams(spec, pending.params);
+    interactedRef.current = true;
+    explicitPromptLangRef.current = true;
+    setParams(nextParams);
+    commitDemoParams(nextParams);
+    setStack(pending.stack);
+    setVariant(pending.variant);
+    setPromptLang(pending.promptLang);
+    setDraftMeta({
+      title: pending.title,
+      description: pending.description,
+      tags: pending.tags,
+    });
+    if (pending.intent === "save") setSaveOpen(true);
+    else setAddOpen(true);
+  }, [
+    restore,
+    assetsEnabled,
+    authLoading,
+    user,
+    ready,
+    spec,
+    commitDemoParams,
+  ]);
+
+  function leaveForLogin(
+    intent: "save" | "add",
+    meta: PresetDraftMeta = {},
+  ) {
+    if (restore) {
+      window.location.assign(
+        `/login?next=${encodeURIComponent(window.location.pathname)}`,
+      );
+      return;
+    }
+    savePendingAssetAction({
+      intent,
+      slug: spec.slug,
+      params,
+      stack,
+      variant,
+      promptLang,
+      title: meta.title,
+      description: meta.description,
+      tags: meta.tags,
+    });
+    const nextPath = `${window.location.pathname}${window.location.search}`;
+    router.push(`/login?next=${encodeURIComponent(nextPath)}`);
+  }
+
+  function handleOpenSave() {
+    if (!assetsEnabled) return;
+    if (!user) {
+      leaveForLogin("save");
+      return;
+    }
+    if (restore) {
+      setDraftMeta({
+        title: draftMeta.title ?? restorePreset?.currentVersion.title,
+        description:
+          draftMeta.description ?? restorePreset?.currentVersion.description,
+        tags: draftMeta.tags ?? restorePreset?.currentVersion.tags,
+      });
+    } else {
+      setDraftMeta({});
+    }
+    setSaveOpen(true);
+  }
+
+  function handleOpenAdd() {
+    if (!assetsEnabled) return;
+    if (!user) {
+      leaveForLogin("add");
+      return;
+    }
+    setAddOpen(true);
+  }
+
+  function handleSavedCreate(result: MutationResult) {
+    void result;
+    setSaveOpen(false);
+    setDraftMeta({});
+    setNotice(t.assets.savedNotice);
+  }
+
+  async function handleVersionSaved(result: MutationResult) {
+    void result;
+    setSaveOpen(false);
+    setRepairConfirmed(true);
+    setDraftMeta({});
+    setNotice(t.assets.versionSavedNotice);
+    if (restore) {
+      if (currentSpecInfo) {
+        setWorkingSourceSetting({
+          target: {
+            kind: "catalog",
+            slug: spec.slug,
+            specRef: currentSpecInfo.specRef,
+            runtimeRef: currentSpecInfo.runtimeRef,
+          },
+          params: normalizeParams(spec, params),
+          stack,
+          variant,
+          promptLang,
+        });
+      }
+      try {
+        const next = await restore.refresh();
+        if (next) setWorkingSourceSetting(next.currentVersion.setting);
+      } catch {
+        // The saved version is already confirmed locally; a later refresh can retry.
+      }
+    }
+  }
+
+  async function handlePresetConflict() {
+    setSaveOpen(false);
+    if (!restore) return;
+    try {
+      await restore.refresh();
+    } catch {
+      // The dialog still shows the server's current revision after reload.
+    }
+    setVersionsOpen(true);
+  }
+
+  async function handleRestored(
+    result: MutationResult,
+    version: PresetVersionSnapshot,
+  ) {
+    void result;
+    const nextParams = normalizeParams(spec, version.setting.params as Params);
+    setParams(nextParams);
+    commitDemoParams(nextParams);
+    setStack(version.setting.stack);
+    setVariant(version.setting.variant);
+    setPromptLang(version.setting.promptLang);
+    explicitPromptLangRef.current = true;
+    setRepairConfirmed(true);
+    setWorkingSourceSetting(version.setting);
+    setVersionsOpen(false);
+    setNotice(t.assets.restoreDone);
+    if (restore) {
+      try {
+        const next = await restore.refresh();
+        if (next) setWorkingSourceSetting(next.currentVersion.setting);
+      } catch {
+        // Keep the restored local state; the version exists on the server.
+      }
+    }
+  }
+
+  function handleLoadVersion(version: PresetVersionSnapshot) {
+    const nextHealth = assessPresetRestore(
+      version.setting,
+      currentSpecInfo,
+      currentTarget?.runtimeRef,
+    );
+    const nextParams = nextHealth.available
+      ? nextHealth.params
+      : normalizeParams(spec, version.setting.params as Params);
+    setWorkingSourceSetting(version.setting);
+    setRepairConfirmed(!nextHealth.needsRepair);
+    setParams(nextParams);
+    commitDemoParams(nextParams);
+    setStack(version.setting.stack);
+    setVariant(version.setting.variant);
+    setPromptLang(version.setting.promptLang);
+    explicitPromptLangRef.current = true;
+    setDraftMeta({
+      title: version.title,
+      description: version.description,
+      tags: version.tags,
+    });
+    setVersionsOpen(false);
+    setNotice(
+      nextHealth.needsRepair
+        ? t.assets.restoreNeedsRepair
+        : t.assets.specChanged,
+    );
+  }
+
+  function handleConfirmRepair() {
+    const nextParams = normalizeParams(spec, params);
+    setParams(nextParams);
+    commitDemoParams(nextParams);
+    setRepairConfirmed(true);
+    setDraftMeta((current) => ({
+      title:
+        current.title ??
+        restorePreset?.currentVersion.title,
+      description:
+        current.description ??
+        restorePreset?.currentVersion.description,
+      tags: current.tags ?? restorePreset?.currentVersion.tags,
+    }));
+    setSaveOpen(true);
+  }
+
+  async function handleCopyPreset() {
+    if (!restore || !currentSpecInfo || copying) return;
+    if (health?.needsRepair && !repairConfirmed) return;
+    const baseTitle = restore.preset.title;
+    const suffix = locale === "zh" ? " · 副本" : " (copy)";
+    const title = `${baseTitle.slice(0, 60 - suffix.length)}${suffix}`;
+    const body = {
+      title,
+      description: restore.preset.description,
+      tags: restore.preset.tags,
+      target: {
+        kind: "catalog" as const,
+        slug: spec.slug,
+        specRef: currentSpecInfo.specRef,
+      },
+      params: normalizeParams(spec, params),
+      stack,
+      variant,
+      promptLang,
+    };
+    const fingerprint = JSON.stringify(body);
+    if (!copyKeyRef.current || copyKeyRef.current.fingerprint !== fingerprint) {
+      copyKeyRef.current = { fingerprint, key: newAssetSubmissionKey() };
+    }
+    setCopying(true);
+    try {
+      const result = await createPreset(body, copyKeyRef.current.key);
+      restore.onCopyCreated(result.id);
+    } catch {
+      setNotice(t.assets.errorGeneric);
+    } finally {
+      setCopying(false);
+    }
+  }
 
   const updateParams = useCallback(
     (patch: Params) => {
@@ -210,23 +541,26 @@ function EffectWorkbench({
 
   const handleShare = useCallback(async () => {
     interactedRef.current = true;
-    const shareUrl = buildEffectUrl(window.location.href, spec, {
+    const base = restore
+      ? new URL(`/effects/${spec.slug}`, window.location.origin).href
+      : window.location.href;
+    const shareUrl = buildEffectUrl(base, spec, {
       params,
       stack,
       variant,
       promptLang,
     });
-    const localUrl = buildEffectPath(window.location.href, spec, {
+    const localUrl = buildEffectPath(base, spec, {
       params,
       stack,
       variant,
       promptLang,
     });
-    window.history.replaceState(null, "", localUrl);
+    if (!restore) window.history.replaceState(null, "", localUrl);
     const ok = await writeTextToClipboard(shareUrl);
     if (ok) recordGrowth("copy_link", { method: "link", slug: spec.slug });
     setShareStatus(ok ? "shared" : "failed");
-  }, [params, promptLang, spec, stack, variant]);
+  }, [params, promptLang, restore, spec, stack, variant]);
 
   const prompt = useMemo(
     () =>
@@ -271,6 +605,10 @@ function EffectWorkbench({
     locale === "zh"
       ? { full: "完整版", compact: "精简版", retrofit: "改造版" }
       : { full: "Full", compact: "Compact", retrofit: "Retrofit" };
+  const lockedReason =
+    restore && health?.needsRepair && !repairConfirmed
+      ? t.assets.copyLocked
+      : undefined;
 
   const renderCopyAction = (surface: "effect_desktop" | "effect_mobile") => (
     <CopyButton
@@ -278,6 +616,8 @@ function EffectWorkbench({
       label={t.detail.copyPrompt}
       copiedLabel={t.detail.copied}
       failedLabel={t.toast.failed}
+      disabled={Boolean(lockedReason)}
+      disabledReason={lockedReason}
       className={styles.copyButton}
       analytics={{
         slug: spec.slug,
@@ -292,6 +632,48 @@ function EffectWorkbench({
   return (
     <div className={`min-h-screen ${styles.page}`}>
       <WorkbenchLayout slug={spec.slug}>
+        {restorePreset ? (
+          <div className={styles.restoreBar} data-private-preset={restorePreset.id}>
+            <div className={styles.restoreMeta}>
+              <a href="/me" className={styles.restoreBack}>
+                {t.assets.backToSpace}
+              </a>
+              <span className={styles.privateBadge}>{t.assets.privatePreset}</span>
+              <strong className={styles.restoreTitle}>{restorePreset.title}</strong>
+              <span className={styles.restoreVersion}>
+                {t.assets.versionLabel.replace(
+                  "{version}",
+                  String(restorePreset.currentVersion.number),
+                )}
+              </span>
+            </div>
+            <div className={styles.restoreActions}>
+              <button
+                type="button"
+                className={styles.assetButton}
+                onClick={() => setVersionsOpen(true)}
+              >
+                {t.assets.versionsTitle}
+              </button>
+              <button
+                type="button"
+                className={styles.assetButton}
+                disabled={copying || Boolean(lockedReason)}
+                title={lockedReason}
+                onClick={() => void handleCopyPreset()}
+              >
+                {t.assets.saveCopy}
+              </button>
+              <button
+                type="button"
+                className={styles.assetButtonDanger}
+                onClick={() => setDeleteOpen(true)}
+              >
+                {t.assets.delete}
+              </button>
+            </div>
+          </div>
+        ) : null}
         <nav
           className={styles.crumbs}
           aria-label={locale === "zh" ? "面包屑" : "Breadcrumb"}
@@ -322,7 +704,48 @@ function EffectWorkbench({
               </span>
             </div>
             <p className={styles.tagline}>{spec.tagline[locale]}</p>
-            <ReactionButtons slug={spec.slug} />
+            <div className={styles.titleActions}>
+              <ReactionButtons slug={spec.slug} />
+              {assetsEnabled && !authLoading ? (
+                <div className={styles.assetActions}>
+                  {restorePreset ? (
+                    <button
+                      type="button"
+                      className={styles.assetButtonPrimary}
+                      data-asset-action="save-version"
+                      disabled={Boolean(health?.needsRepair && !repairConfirmed)}
+                      title={
+                        health?.needsRepair && !repairConfirmed
+                          ? t.assets.copyLocked
+                          : undefined
+                      }
+                      onClick={handleOpenSave}
+                    >
+                      {t.assets.saveVersion}
+                    </button>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        className={styles.assetButtonPrimary}
+                        data-asset-action="save-preset"
+                        onClick={handleOpenSave}
+                      >
+                        {t.assets.savePreset}
+                      </button>
+                      <button
+                        type="button"
+                        className={styles.assetButton}
+                        data-asset-action="add-to-collection"
+                        onClick={handleOpenAdd}
+                      >
+                        {t.assets.addToCollection}
+                      </button>
+                    </>
+                  )}
+                </div>
+              ) : null}
+            </div>
           </div>
 
           <div
@@ -391,6 +814,38 @@ function EffectWorkbench({
             </div>
           </div>
         </header>
+
+        {notice ? (
+          <div className={styles.assetNotice} role="status">
+            <span>{notice}</span>
+            <div className={styles.assetNoticeActions}>
+              {notice === t.assets.savedNotice && !restore ? (
+                <a href="/me" className={styles.assetNoticeLink}>
+                  {t.assets.openSpace}
+                </a>
+              ) : null}
+              <button
+                type="button"
+                className={styles.assetNoticeClose}
+                onClick={() => setNotice(null)}
+                aria-label={t.assets.close}
+              >
+                ×
+              </button>
+            </div>
+          </div>
+        ) : null}
+
+        {restorePreset ? (
+          <PresetSpecNotice
+            spec={spec}
+            locale={locale}
+            copy={t.assets}
+            health={health}
+            repairConfirmed={repairConfirmed}
+            onConfirmRepair={handleConfirmRepair}
+          />
+        ) : null}
 
         <div className={styles.workbench}>
           <div className={styles.leftCol}>
@@ -497,6 +952,7 @@ function EffectWorkbench({
                 variant,
                 lang: promptLang,
               }}
+              lockedReason={lockedReason}
             />
           </div>
         </div>
@@ -562,6 +1018,114 @@ function EffectWorkbench({
         </div>
         {renderCopyAction("effect_mobile")}
       </div>
+
+      {assetsEnabled && !restore ? (
+        <SavePresetDialog
+          open={saveOpen}
+          mode="create"
+          spec={spec}
+          params={params}
+          stack={stack}
+          variant={variant}
+          promptLang={promptLang}
+          initialTitle={draftMeta.title}
+          initialDescription={draftMeta.description}
+          initialTags={draftMeta.tags}
+          onClose={() => setSaveOpen(false)}
+          onSaved={handleSavedCreate}
+          onRequireLogin={(draft) => leaveForLogin("save", draft)}
+        />
+      ) : null}
+
+      {assetsEnabled && restorePreset ? (
+        <>
+          <SavePresetDialog
+            open={saveOpen}
+            mode="version"
+            spec={spec}
+            params={params}
+            stack={stack}
+            variant={variant}
+            promptLang={promptLang}
+            presetId={restorePreset.id}
+            expectedRevision={restorePreset.revision}
+            initialTitle={
+              draftMeta.title ?? restorePreset.currentVersion.title
+            }
+            initialDescription={
+              draftMeta.description ?? restorePreset.currentVersion.description
+            }
+            initialTags={draftMeta.tags ?? restorePreset.currentVersion.tags}
+            onClose={() => setSaveOpen(false)}
+            onSaved={(result) => void handleVersionSaved(result)}
+            onConflict={() => void handlePresetConflict()}
+            onRequireLogin={(draft) => leaveForLogin("save", draft)}
+          />
+          <AddToCollectionDialog
+            open={addOpen}
+            spec={spec}
+            params={params}
+            stack={stack}
+            variant={variant}
+            promptLang={promptLang}
+            initialTitle={draftMeta.title}
+            onClose={() => setAddOpen(false)}
+            onSaved={() => {
+              setAddOpen(false);
+              setNotice(t.assets.savedNotice);
+            }}
+            onRequireLogin={(title) => leaveForLogin("add", { title })}
+          />
+          <VersionHistoryDialog
+            open={versionsOpen}
+            preset={restorePreset}
+            spec={spec}
+            current={{ params, stack, variant, promptLang }}
+            onClose={() => setVersionsOpen(false)}
+            onRestored={(result, version) =>
+              void handleRestored(result, version)
+            }
+            onLoadVersion={handleLoadVersion}
+            onRefresh={async () => {
+              await restore?.refresh();
+            }}
+          />
+          <DeleteWorkDialog
+            work={
+              deleteOpen
+                ? {
+                    id: restorePreset.id,
+                    kind: "preset",
+                    title: restorePreset.title,
+                  }
+                : null
+            }
+            onClose={() => setDeleteOpen(false)}
+            onDeleted={() => {
+              setDeleteOpen(false);
+              restore?.onDeleted();
+            }}
+          />
+        </>
+      ) : null}
+
+      {assetsEnabled && !restore ? (
+        <AddToCollectionDialog
+          open={addOpen}
+          spec={spec}
+          params={params}
+          stack={stack}
+          variant={variant}
+          promptLang={promptLang}
+          initialTitle={draftMeta.title}
+          onClose={() => setAddOpen(false)}
+          onSaved={() => {
+            setAddOpen(false);
+            setNotice(t.assets.savedNotice);
+          }}
+          onRequireLogin={(title) => leaveForLogin("add", { title })}
+        />
+      ) : null}
     </div>
   );
 }

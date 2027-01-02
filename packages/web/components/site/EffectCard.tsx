@@ -10,6 +10,7 @@ import {
   type EffectModule,
 } from "@/content/effects/types";
 import type { Locale } from "@/lib/i18n";
+import { getDict } from "@/lib/i18n";
 import { recordGrowth } from "@/lib/growth";
 import {
   beginSharedPreview,
@@ -49,6 +50,9 @@ export function EffectCard({
   position = 1,
   deferDemo = false,
   searchContext,
+  selectable = false,
+  selected = false,
+  onToggleSelect,
 }: {
   count?: number;
   mcp?: number;
@@ -59,6 +63,9 @@ export function EffectCard({
   position?: number;
   deferDemo?: boolean;
   searchContext?: SearchContext;
+  selectable?: boolean;
+  selected?: boolean;
+  onToggleSelect?: () => void;
 }) {
   const { spec, Demo } = module;
   const userCode = spec.codeSource === "user" && Boolean(spec.catalog?.packageId);
@@ -97,7 +104,7 @@ export function EffectCard({
       tabIndex={-1}
       data-effect-card={spec.slug}
       aria-labelledby={`effect-card-${spec.slug}`}
-      className={styles.card}
+      className={`${styles.card} ${selected ? styles.cardSelected : ""}`}
     >
       <div
         ref={previewRef}
@@ -107,6 +114,25 @@ export function EffectCard({
         data-stage-theme={theme}
         data-preview-name={spec.name[locale]}
       >
+        {selectable && onToggleSelect ? (
+          <label
+            className={styles.selectToggle}
+            title={getDict(locale).assets.selectItem.replace(
+              "{name}",
+              spec.name[locale],
+            )}
+          >
+            <input
+              type="checkbox"
+              checked={selected}
+              onChange={onToggleSelect}
+              aria-label={getDict(locale).assets.selectItem.replace(
+                "{name}",
+                spec.name[locale],
+              )}
+            />
+          </label>
+        ) : null}
         <div
           className={styles.demo}
           style={

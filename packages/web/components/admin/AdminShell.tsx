@@ -16,6 +16,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/admin/growth", icon: "growth", zh: "增长分析", en: "Growth" },
   { href: "/admin/effects", icon: "effects", zh: "组件分析", en: "Effects" },
   { href: "/admin/catalog", icon: "pages", zh: "动效管理", en: "Effect manager" },
+  { href: "/admin/community", icon: "users", zh: "社区治理", en: "Community" },
   { href: "/admin/recommendations", icon: "sort", zh: "推荐排序", en: "Recommended order" },
   { href: "/admin/usage", icon: "usage", zh: "使用记录", en: "Usage records" },
   { href: "/admin/pages", icon: "pages", zh: "页面分析", en: "Pages" },

@@ -22,10 +22,11 @@ function download(file: ReturnType<typeof exportFile>) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export function ExportMenu({ module, state, hasSource }: {
+export function ExportMenu({ module, state, hasSource, disabled = false }: {
   module: PromptModule;
   state: EffectPageState;
   hasSource: boolean;
+  disabled?: boolean;
 }) {
   const { t: { detail, toast } } = useLocale();
   const id = useId();
@@ -94,7 +95,12 @@ export function ExportMenu({ module, state, hasSource }: {
         aria-expanded={open}
         aria-controls={id}
         className={styles.export}
-        onClick={() => { setStatus(""); setOpen(!open); }}
+        disabled={disabled}
+        onClick={() => {
+          if (disabled) return;
+          setStatus("");
+          setOpen(!open);
+        }}
       >
         {detail.export}
         <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden>

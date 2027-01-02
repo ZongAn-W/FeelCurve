@@ -7,6 +7,8 @@ import { CopiesModule } from './copies/copies.module';
 import { AnalyticsModule } from './analytics/analytics.module';
 import { AdminModule } from './admin/admin.module';
 import { RecommendationsModule } from './recommendations/recommendations.module';
+import { AssetsModule } from './assets/assets.module';
+import { CommunityModule } from './community/community.module';
 import { HealthController } from './health/health.controller';
 
 @Module({
@@ -17,6 +19,8 @@ import { HealthController } from './health/health.controller';
     ReactionsModule,
     CopiesModule,
     RecommendationsModule,
+    AssetsModule,
+    CommunityModule,
     AnalyticsModule,
     AdminModule,
   ],

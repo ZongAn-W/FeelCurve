@@ -22,6 +22,7 @@ type PromptPanelProps = {
   tab: "prompt" | "source";
   onTabChange: (tab: "prompt" | "source") => void;
   analytics?: CopyAnalytics;
+  lockedReason?: string;
 };
 
 type Tab = "prompt" | "source";
@@ -148,6 +149,7 @@ export function PromptPanel({
   tab,
   onTabChange,
   analytics,
+  lockedReason,
 }: PromptPanelProps) {
   const { locale, t } = useLocale();
   const spec = module.spec;
@@ -205,7 +207,14 @@ export function PromptPanel({
         </div>
 
         <div className={styles.actions}>
-          {tab === "prompt" && <ExportMenu module={module} state={state} hasSource={hasExistingSource} />}
+          {tab === "prompt" && (
+            <ExportMenu
+              module={module}
+              state={state}
+              hasSource={hasExistingSource}
+              disabled={Boolean(lockedReason)}
+            />
+          )}
           <CopyButton
             key={tab}
             text={tab === "prompt" ? prompt : demoSourceCode}
@@ -215,6 +224,8 @@ export function PromptPanel({
             variant="ghost"
             className={styles.copyButton}
             analytics={tab === "prompt" ? analytics : undefined}
+            disabled={tab === "prompt" && Boolean(lockedReason)}
+            disabledReason={lockedReason}
           />
         </div>
       </header>

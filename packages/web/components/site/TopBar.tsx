@@ -15,6 +15,7 @@ import { GithubIcon } from "@/components/ui/GithubIcon";
 import { useCatalog } from "@/components/providers/CatalogProvider";
 import { REPO_URL } from "@/lib/site-info";
 import { recordGrowth } from "@/lib/growth";
+import { useAssetsFeature } from "@/components/assets/AssetsFeatureProvider";
 import { beginSharedPreview } from "@/lib/shared-preview-transition";
 import { SCROLL_POSITION_SYNC } from "@/lib/scroll-state";
 import { setupPath } from "@/lib/mcp/setup";
@@ -66,6 +67,7 @@ export function TopBar({
   const { locale, toggleLocale, t } = useLocale();
   const { theme, setTheme } = useTheme();
   const { user, loading } = useAuth();
+  const { community: communityEnabled } = useAssetsFeature();
   const pathname = usePathname();
   const SectionLink = pathname === "/" ? "a" : Link;
   const [scrolled, setScrolled] = useState(false);
@@ -172,6 +174,14 @@ export function TopBar({
                 recordGrowth("cta_click", { target: "nav_effects" });
               }}
             >{t.nav.effects}</Link>
+            {communityEnabled ? (
+              <Link
+                href="/community"
+                aria-current={pathname === "/community" ? "page" : undefined}
+              >
+                {t.community.nav}
+              </Link>
+            ) : null}
             <Link href={setupPath} className={styles.mcp} aria-label={t.nav.mcp}
               aria-current={pathname === setupPath ? "page" : undefined}
               onClick={() => recordGrowth("cta_click", { target: "nav_mcp" })}>

@@ -13,12 +13,15 @@ export type SearchContext = {
   method?: "query" | "category" | "filter" | "sort";
 };
 
-export function EffectGrid({ modules, counts, mcp, searchContext, gridRef }: {
+export function EffectGrid({ modules, counts, mcp, searchContext, gridRef, selectable, selectedSlugs, onToggleSelect }: {
   gridRef?: Ref<HTMLDivElement>;
   modules: readonly EffectModule[];
   mcp?: Readonly<Record<string, number>>;
   counts?: Readonly<Record<string, number>>;
   searchContext?: SearchContext;
+  selectable?: boolean;
+  selectedSlugs?: ReadonlySet<string>;
+  onToggleSelect?: (slug: string) => void;
 }) {
   const { locale, t } = useLocale();
   const playedRef = useRef(new Set<string>());
@@ -38,6 +41,11 @@ export function EffectGrid({ modules, counts, mcp, searchContext, gridRef }: {
           position={index + 1}
           deferDemo={!!searchContext && index >= 8}
           searchContext={searchContext}
+          selectable={selectable}
+          selected={Boolean(selectedSlugs?.has(module.spec.slug))}
+          onToggleSelect={
+            onToggleSelect ? () => onToggleSelect(module.spec.slug) : undefined
+          }
         />
       ))}
     </div>

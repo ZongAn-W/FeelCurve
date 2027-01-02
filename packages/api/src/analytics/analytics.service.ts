@@ -35,6 +35,7 @@ export interface PageviewContext { address: string; userAgent?: string; acceptLa
 
 export function isExcludedPath(path: string): boolean {
   if (path.startsWith("/admin") || path.startsWith("/api") || path.startsWith("/_next")) return true;
+  if (path === "/me" || path.startsWith("/me/")) return true;
   if (path === "/mcp" || path.startsWith("/mcp/") && !path.startsWith("/mcp/setup")) return true;
   if (path.startsWith("/health") || path.startsWith("/.well-known")) return true;
   if (path === "/robots.txt" || path === "/sitemap.xml" || path === "/favicon.ico" || path === "/opengraph-image") return true;

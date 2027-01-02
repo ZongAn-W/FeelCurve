@@ -17,6 +17,8 @@ type CopyButtonProps = {
   variant?: "primary" | "ghost";
   className?: string;
   analytics?: CopyAnalytics;
+  disabled?: boolean;
+  disabledReason?: string;
 };
 
 export function CopyButton({
@@ -27,6 +29,8 @@ export function CopyButton({
   variant = "primary",
   className = "",
   analytics,
+  disabled = false,
+  disabledReason,
 }: CopyButtonProps) {
   const [status, setStatus] = useState<CopyState>("idle");
 
@@ -45,22 +49,26 @@ export function CopyButton({
   }, [status]);
 
   const handleCopy = useCallback(async () => {
+    if (disabled) return;
     setStatus("idle");
     const ok = await writeTextToClipboard(text);
     setStatus(ok ? "copied" : "failed");
 
     if (ok && analytics) recordPromptCopy(analytics);
-  }, [analytics, text]);
+  }, [analytics, disabled, text]);
 
   return (
     <button
       type="button"
       onClick={handleCopy}
+      disabled={disabled}
       className={`${styles.button} ${styles[variant]} ${className}`}
       aria-live="polite"
       data-copy-status={status}
       title={
-        status === "failed"
+        disabled
+          ? disabledReason ?? label
+          : status === "failed"
           ? failedLabel
           : status === "copied"
             ? copiedLabel

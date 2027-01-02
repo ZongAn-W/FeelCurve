@@ -29,7 +29,7 @@ export function PrivacyView() {
             </h1>
             <p className={styles.updated}>
               {zh ? "最近更新：" : "Last updated: "}
-              <time dateTime="2026-12-31">2026-12-31</time>
+              <time dateTime="2027-01-02">2027-01-02</time>
             </p>
             <div className={styles.backlinks}>
               <Link href="/">{zh ? "回首页" : "Home"}</Link>
@@ -84,6 +84,27 @@ export function PrivacyView() {
               <section className={styles.section}>
                 <span className={styles.sectionNum}>02</span>
                 <div>
+                  <h2>私人预设、合集与备注</h2>
+                  <div className={styles.body}>
+                    <p>
+                      登录后可以保存私人预设、合集和备注；使用这些功能不需要开通公开主页。预设会保存名称、描述、标签、完整参数、技术栈、变体、提示词语言和动效标识；合集会保存名称、描述、标签、有序条目、引用关系和仅自己可见的备注。所有内容默认仅自己可见，不显示在公开页面、搜索、推荐或公共 MCP。
+                    </p>
+                    <p>
+                      服务器根据登录会话和账号归属校验读取、修改和删除请求，并按账号隔离。私人资产接口禁止共享缓存；/me 页面不加载第三方 Umami 统计，也不记录第一方页面访问。我们不会把参数值、备注、私有标题或完整私有路径写入访问统计、错误上报或公共计数。
+                    </p>
+                    <p>
+                      删除预设后，引用它的合集条目会保留不可用的占位，直到你移除或替换；其他合集、预设、收藏和点赞不受影响。删除合集不会删除其引用的预设或收藏。注销账号会一并删除该账号的私人预设、合集、版本、备注和短期幂等记录，其他账号的数据保持不变。
+                    </p>
+                    <p>
+                      登录前临时保存的动作只放在当前标签页的会话存储中，15 分钟内有效，使用、取消或过期后清除；不会保存改造版组件源码。参数链接仍会把参数写进地址栏，请只在需要时使用。
+                    </p>
+                  </div>
+                </div>
+              </section>
+
+              <section className={styles.section}>
+                <span className={styles.sectionNum}>03</span>
+                <div>
                   <h2>访问日志</h2>
                   <div className={styles.body}>
                     <p>
@@ -100,7 +121,7 @@ export function PrivacyView() {
               </section>
 
               <section className={styles.section}>
-                <span className={styles.sectionNum}>03</span>
+                <span className={styles.sectionNum}>04</span>
                 <div>
                   <h2>提示词使用与访问统计</h2>
                   <div className={styles.body}>
@@ -152,7 +173,7 @@ export function PrivacyView() {
               </section>
 
               <section className={styles.section}>
-                <span className={styles.sectionNum}>04</span>
+                <span className={styles.sectionNum}>05</span>
                 <div>
                   <h2>错误上报（当前未启用）</h2>
                   <div className={styles.body}>
@@ -180,7 +201,7 @@ export function PrivacyView() {
               </section>
 
               <section className={styles.section}>
-                <span className={styles.sectionNum}>05</span>
+                <span className={styles.sectionNum}>06</span>
                 <div>
                   <h2>主机与第三方服务</h2>
                   <div className={styles.body}>
@@ -196,7 +217,7 @@ export function PrivacyView() {
               </section>
 
               <section className={styles.section}>
-                <span className={styles.sectionNum}>06</span>
+                <span className={styles.sectionNum}>07</span>
                 <div>
                   <h2>联系</h2>
                   <div className={styles.body}>
@@ -212,6 +233,30 @@ export function PrivacyView() {
                     </p>
                     <p>
                       如果你主动发邮件，我们会收到你的邮箱地址和邮件内容，仅用于回复该问题。
+                    </p>
+                  </div>
+                </div>
+              </section>
+
+              <section className={styles.section}>
+                <span className={styles.sectionNum}>08</span>
+                <div>
+                  <h2>公开主页、分享、改编与治理</h2>
+                  <div className={styles.body}>
+                    <p>
+                      公开主页和公开作品都由你主动选择。开通主页时会保存并公开用户名、显示名、简介、头像、静态封面、外部链接和公开作品信息。选择使用账号头像时只复用头像地址；公开资料不包含邮箱、账号编号、登录方式、GitHub 绑定状态或管理员标记。关闭主页会停止展示主页、撤回公开作品并撤销仅链接分享；私人预设、合集、备注和收藏都会保留。重新开启不会自动发布作品或恢复旧链接。
+                    </p>
+                    <p>
+                      仅链接分享由服务器生成不可预测的令牌，只保存令牌的 SHA-256 摘要；令牌原文只在创建或轮换成功时返回一次，之后无法再次读取。链接持有人可以查看作者指定的固定版本，页面刷新会重新核对有效性。链接可能被转发，已经复制或保存的内容无法追回。默认有效期 7 天，可选 1 天或 30 天，作者可以轮换或撤销。仅链接页面不加载 Umami 或第一方访问统计，链接凭证不进入统计、登录回跳或第三方来源。浏览器只在当前标签页的会话存储中保留令牌，并在读取后从地址栏移除片段。仅链接合集可以按项授权作者本人的私密预设固定版本，访客不能打开预设详情，也读不到备注或更新版本。链接撤销或过期后只显示通用不可用说明。
+                    </p>
+                    <p>
+                      公开作品需要开通主页并由作者选择版本与许可。公开页只返回公开字段、当前公开版本、来源和许可信息。作者可以主动撤回；管理员隐藏或冻结作品后会立即停止公开访问并撤销相关分享。允许站内改编的公开预设可以由登录用户另存为私密副本，副本会记录来源作品、来源版本、原作者署名和许可。原作者更新作品不会改动副本；原作者撤回或注销后，副本仍可保留，来源位置显示为不可用。复制公开合集只复制公开说明、仍然有效的公开条目和来源引用，不包含作者私人备注。
+                    </p>
+                    <p>
+                      登录用户可以举报公开作品。举报会保存问题类型、补充说明、目标作品与版本、提交时间、受理编号和举报人账号编号；举报内容只用于治理复核，作者和其他访客看不到举报人身份，管理员队列不显示举报人邮箱或昵称。作者可以就受到限制的作品提交申诉，管理员处理后会记录理由与结果。举报与复核证据的最短必要保留期、争议材料范围和上线条件尚未最终确定，正式开放前会补充明确期限并更新本页；当前举报、申诉和处置日志随作品或账号删除而清理。
+                    </p>
+                    <p>
+                      公开作品页和作者主页可能记录匿名访问统计，默认不开放搜索引擎索引。仅链接页面不计入访问统计，也不加载第三方分析。功能开关关闭时，对应的公开主页、分享或社区接口和页面入口会停用，已有数据保留。
                     </p>
                   </div>
                 </div>
@@ -265,6 +310,27 @@ export function PrivacyView() {
               <section className={styles.section}>
                 <span className={styles.sectionNum}>02</span>
                 <div>
+                  <h2>Private presets, collections, and notes</h2>
+                  <div className={styles.body}>
+                    <p>
+                      After signing in, you can save private presets, collections, and notes. No public profile is required. A preset stores its name, description, tags, complete parameters, stack, variant, prompt language, and effect identifier. A collection stores its name, description, tags, ordered items, references, and notes visible only to you. Everything is private by default and never appears on public pages, search, recommendations, or public MCP.
+                    </p>
+                    <p>
+                      The server checks your session and account ownership for every read, update, and delete, and isolates records by account. Private asset responses disallow shared caching. The /me area neither loads third-party Umami analytics nor records first-party pageviews. Parameter values, notes, private titles, and full private paths are never written to analytics, error reporting, or public counters.
+                    </p>
+                    <p>
+                      When you delete a preset, collection items that referenced it keep an unavailable placeholder until you remove or replace them. Other collections, presets, favorites, and likes stay intact. Deleting a collection never deletes referenced presets or favorites. Deleting your account removes its private presets, collections, versions, notes, and short-lived idempotency records, while other accounts remain unchanged.
+                    </p>
+                    <p>
+                      A pending action saved before sign-in lives only in the current tab&apos;s session storage, expires after 15 minutes, and is cleared after use, cancelation, or expiry. It never stores retrofit component source. Parameter links still put values in the address bar, so use them only when needed.
+                    </p>
+                  </div>
+                </div>
+              </section>
+
+              <section className={styles.section}>
+                <span className={styles.sectionNum}>03</span>
+                <div>
                   <h2>Access Logs</h2>
                   <div className={styles.body}>
                     <p>
@@ -278,7 +344,7 @@ export function PrivacyView() {
               </section>
 
               <section className={styles.section}>
-                <span className={styles.sectionNum}>03</span>
+                <span className={styles.sectionNum}>04</span>
                 <div>
                   <h2>Prompt Usage and Site Analytics</h2>
                   <div className={styles.body}>
@@ -327,7 +393,7 @@ export function PrivacyView() {
               </section>
 
               <section className={styles.section}>
-                <span className={styles.sectionNum}>04</span>
+                <span className={styles.sectionNum}>05</span>
                 <div>
                   <h2>Error Reporting (disabled)</h2>
                   <div className={styles.body}>
@@ -351,7 +417,7 @@ export function PrivacyView() {
               </section>
 
               <section className={styles.section}>
-                <span className={styles.sectionNum}>05</span>
+                <span className={styles.sectionNum}>06</span>
                 <div>
                   <h2>Hosting &amp; Third-Party Services</h2>
                   <div className={styles.body}>
@@ -363,7 +429,7 @@ export function PrivacyView() {
               </section>
 
               <section className={styles.section}>
-                <span className={styles.sectionNum}>06</span>
+                <span className={styles.sectionNum}>07</span>
                 <div>
                   <h2>Contact</h2>
                   <div className={styles.body}>
@@ -379,6 +445,30 @@ export function PrivacyView() {
                     </p>
                     <p>
                       If you email us, we receive your email address and message content solely to reply to your inquiry.
+                    </p>
+                  </div>
+                </div>
+              </section>
+
+              <section className={styles.section}>
+                <span className={styles.sectionNum}>08</span>
+                <div>
+                  <h2>Public profiles, sharing, remixes, and moderation</h2>
+                  <div className={styles.body}>
+                    <p>
+                      Public profiles and public works are opt-in. Opening a profile stores and shows your handle, display name, bio, avatar, static cover, external links, and public work information. Choosing to use your account avatar only reuses its URL. Public details never include your email, account ID, sign-in methods, GitHub link status, or admin flag. Closing a profile stops showing the profile, withdraws public works, and revokes link-only shares. Private presets, collections, notes, and favorites stay in your account. Reopening does not publish works or restore old links automatically.
+                    </p>
+                    <p>
+                      For link-only shares, the server generates an unpredictable token and stores only its SHA-256 digest. The token is returned once when it is created or rotated and cannot be read again. People with the link can view the fixed version the author chose, and refreshing the page checks validity again. Links can be forwarded, and content already copied or saved cannot be taken back. Links expire after 7 days by default, with 1-day and 30-day choices, and the author can rotate or revoke them. Link-only pages do not load Umami or first-party page analytics, and the token never enters analytics, sign-in return paths, or third-party referrers. The browser keeps the token only in this tab's session storage and removes the URL fragment after reading it. A link-only collection may approve fixed versions of the author's own private presets one item at a time. Visitors cannot open preset details or read notes or newer versions. Revoked and expired links show a general unavailable message.
+                    </p>
+                    <p>
+                      Public works require an open profile and a version and license chosen by the author. Public pages return only public fields, the current published version, source details, and license. The author can withdraw a public work. When a moderator hides or freezes a work, public access stops immediately and related share links are revoked. A signed-in user can save a remix-licensed public preset as a private copy. The copy records the source work, source version, original author credit, and license. Updates to the original do not change the copy. If the original is withdrawn or the account is deleted, the copy can remain, and the source position shows as unavailable. Copying a public collection keeps its public notes, still-valid public items, and source references without the author's private notes.
+                    </p>
+                    <p>
+                      Signed-in users can report public works. Reports store the problem type, details, target work and version, submission time, receipt number, and reporter account ID. Reports are used only for moderation review. Authors and other visitors cannot see who reported them, and the admin queue does not show reporter emails or nicknames. Authors can appeal a restricted work, and moderators record the reason and outcome. The minimum necessary retention period for reports and review evidence, the scope of dispute materials, and launch conditions are not final. We will set explicit periods and update this page before opening these features broadly. Reports, appeals, and moderation logs are removed with the related work or account.
+                    </p>
+                    <p>
+                      Public work pages and author profiles may record anonymous page analytics and are excluded from search indexing by default. Link-only pages are not counted and do not load third-party analytics. When feature switches are off, the related profile, sharing, or community endpoints and page entries are disabled while existing data is kept.
                     </p>
                   </div>
                 </div>

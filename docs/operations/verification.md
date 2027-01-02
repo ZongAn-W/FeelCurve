@@ -185,6 +185,100 @@ node scripts/verify-admin.mjs
 
 脚本在 1440px 和 390px 宽度下访问 10 条后台路径（数据概览、增长、组件列表与详情、使用记录、页面、地域、MCP、用户、系统设置），验证登录后保留日期和筛选条件、未计入使用次数、组件搜索及导出、清空页面搜索、技术栈组合表格与 CSV 对账、设置页中英文切换。当前导航中的「动效管理」和「推荐排序」不在这个脚本的覆盖范围内，需要另行回归。脚本只允许访问回环地址，除了登录不发送写入请求；测试账号必须属于一次性数据库。
 
+## M1 私人资产生命周期验收
+
+M1 的 API 回归由三组可重复运行的测试覆盖：
+
+- `packages/api/tests/assets-migration.test.cjs`：在新库和带旧数据的库副本上执行 `20270102_user_assets.sql`，比较表结构、索引、外键动作，并核对旧用户、历史投稿、收藏、点赞和时间戳不变。
+- `packages/api/tests/assets.test.cjs`：启动真实 Nest 应用和临时 SQLite，覆盖创建、完整参数恢复、版本、恢复旧版、另存、合集、固定版本、重复条目、排序、备注、冲突、并发提交、越权、删除影响、注销级联、统计过滤和 `FEATURE_ASSETS` 开关。
+- `packages/api/tests/assets-catalog.test.cjs`：验证同 slug 规格变化、新增参数迁移、旧快照保留、下架后拒绝写入和恢复。
+
+动效参数或提示词规格变动后，先更新 API 使用的规格清单并运行相关检查：
+
+```sh
+npm run assets:specs --workspace @feelcurve/web
+npm run check:api
+```
+
+真实浏览器验收脚本 `packages/web/scripts/verify-m1-assets.mjs` 只连接回环地址和一次性数据库。它从游客调磁吸按钮开始，覆盖登录回跳后由用户确认保存、同账号第二个浏览器上下文精确恢复、切换界面英文后复制中文提示词、版本比较和恢复、合集创建与固定预设版本、键盘与指针排序、私有备注、升级预设版本、合集修订冲突与另存、收藏批量整理、账号隔离、删除影响和占位、桌面/移动端、深浅主题以及减少动态效果。准备两个临时测试账号，不要使用真实账号或生产库：
+
+```powershell
+# 1. 一次性数据库（示例：仓库 output/m1-acceptance/m1.db，已被 .gitignore 忽略）
+$env:DATABASE_URL = "file:../../../output/m1-acceptance/m1.db"
+node packages/api/node_modules/prisma/build/index.js db push --schema packages/api/prisma/schema.prisma --skip-generate
+
+# 2. 启动临时 API（3421）和独立构建的 Web（3422，不覆盖已有 .next 服务）
+$env:FEATURE_ASSETS = "true"
+$env:WEB_APP_URL = "http://127.0.0.1:3422"
+$env:CORS_ORIGIN = "http://127.0.0.1:3422,http://localhost:3422"
+$env:PORT = "3421"
+node packages/api/dist/main.js
+
+$env:FEELCURVE_NEXT_DIST_DIR = ".next-m1"
+$env:NEXT_PUBLIC_API_URL = "http://127.0.0.1:3421"
+npm run build --workspace @feelcurve/web
+# 另一个终端进入 packages/web 后执行（保留上面两个环境变量）：
+# npx next start -p 3422 -H 127.0.0.1
+
+# 3. 用临时测试账号运行真实浏览器验收
+$env:VERIFY_BASE = "http://127.0.0.1:3422"
+$env:VERIFY_API = "http://127.0.0.1:3421"
+$env:VERIFY_EMAIL = "<临时账号甲>"
+$env:VERIFY_PASSWORD = "<临时账号甲密码>"
+$env:VERIFY_OTHER_EMAIL = "<临时账号乙>"
+$env:VERIFY_OTHER_PASSWORD = "<临时账号乙密码>"
+$env:VERIFY_OUT = "D:\_projects\FeelCurve\aiprompt\output\m1-acceptance\screens"
+npm run verify:m1-assets --workspace @feelcurve/web
+```
+
+脚本输出的 `ok: true` 表示所有断言通过；截图保存在 `VERIFY_OUT`。真实 GitHub OAuth 需要外部 OAuth App 凭据，本地未配置时只核对登录页的显式 `next` 链接与 API 模拟回归，不把外部授权记为已实测。关闭开关可在另一个临时 API 进程设置 `FEATURE_ASSETS=false` 后重复 API 检查，不要在共享服务上切换。
+
+## M2 公开身份、分享与改编验收
+
+M2 的自动回归在 M1 回归之外新增两组：
+
+- `packages/api/tests/community-migration.test.cjs`：在 M1 结构副本上写入旧用户、作品、版本、合集条目、备注和收藏，移除 M2 结构后执行一次 `20270103_identity_sharing_community.sql`，核对旧行逐字段不变、旧作品仍为私密且 `moderation=ok`、没有自动生成主页、外键检查与完整性检查通过，并比较全部 M2 表、列、默认值、索引和外键动作与新库一致。
+- `packages/api/tests/community.test.cjs`：启动真实 Nest 应用和临时 SQLite，覆盖个人主页字段白名单与并发用户名唯一、保留名、修订冲突、关闭与重开；Q08 固定版本合集分享、私密项逐项授权、单项撤销、轮换、过期和撤销后回到私密；`AssetIdempotency` 不记录分享令牌；公开与草稿版本隔离、发布重放、撤回与重新发布；无改编许可、公开复制和再改编、来源链失效、复制合集过滤与删除作者后的占位；举报、管理员隐藏与连带冻结、作者申诉通过与驳回、手动恢复、驳回举报、审计日志、功能开关、两账号注销清理和旧收藏保留。
+
+真实浏览器验收脚本 `packages/web/scripts/verify-m2-community.mjs` 只连接回环地址和一次性数据库。它从两个旧账号默认没有公开主页开始，覆盖开通主页、封面/链接/头像访客预览、公开主页与 `/u/:handle`、私有预设通过发布面板公开、`/p/:id` 与 `/c/:id` 试玩和提示词复制、游客登录门槛、合集含私密项的发布阻断、仅链接分享令牌只显示一次、`/s#<token>` 读后移除地址片段且只留当前标签页会话存储、合集在 B v2 获授权后编辑出 v3 仍只显示 v2、撤销 B 项保留 A、轮换后旧链接失效、最后一条链接撤销后回到私密、第二账号改编并发布、原作者撤回后副本保留且来源显示不可用、原作者重新发布、游客举报与受理编号、管理员隐藏并冻结衍生、作者申诉通过、恢复后不自动重新公开、管理员驳回举报、双语隐私章节、桌面/移动端、深浅主题、减少动态效果与键盘打开/关闭弹窗。脚本要求四个一次性账号：两个普通创作者、一个第二账号和一个 `isAdmin=true` 的管理员；两个创作者在运行前不应有主页或作品，重复运行前要清理一次性数据库。
+
+```powershell
+# 1. 一次性数据库和四个测试账号（示例：仓库 output/m2-acceptance/m2.db，已被 .gitignore 忽略）
+$env:DATABASE_URL = "file:../../../output/m2-acceptance/m2.db"
+node packages/api/node_modules/prisma/build/index.js db push --schema packages/api/prisma/schema.prisma --skip-generate
+# 用 Prisma 或初始化脚本写入四个账号；密码使用临时值，管理员账号设 isAdmin=true。
+
+# 2. 启动临时 API（3431）和独立构建的 Web（3432，不覆盖已有 .next 服务）
+$env:FEATURE_ASSETS = "true"
+$env:FEATURE_SHARING = "true"
+$env:FEATURE_COMMUNITY = "true"
+$env:WEB_APP_URL = "http://127.0.0.1:3432"
+$env:API_PUBLIC_URL = "http://127.0.0.1:3431"
+$env:CORS_ORIGIN = "http://127.0.0.1:3432,http://localhost:3432"
+$env:PORT = "3431"
+node packages/api/dist/main.js
+
+$env:FEELCURVE_NEXT_DIST_DIR = ".next-m2"
+$env:NEXT_PUBLIC_API_URL = "http://127.0.0.1:3431"
+npm run build --workspace @feelcurve/web
+# 另一个终端进入 packages/web 后执行（保留上面两个环境变量）：
+# npx next start -p 3432 -H 127.0.0.1
+
+# 3. 运行真实浏览器验收
+$env:VERIFY_BASE = "http://127.0.0.1:3432"
+$env:VERIFY_API = "http://127.0.0.1:3431"
+$env:VERIFY_EMAIL = "<临时账号甲>"
+$env:VERIFY_PASSWORD = "<临时账号甲密码>"
+$env:VERIFY_OTHER_EMAIL = "<临时账号乙>"
+$env:VERIFY_OTHER_PASSWORD = "<临时账号乙密码>"
+$env:VERIFY_ADMIN_EMAIL = "<临时管理员>"
+$env:VERIFY_ADMIN_PASSWORD = "<临时管理员密码>"
+$env:VERIFY_OUT = "D:\_projects\FeelCurve\aiprompt\output\m2-acceptance\screens"
+npm run verify:m2-community --workspace @feelcurve/web
+```
+
+脚本输出 `ok: true` 表示所有断言通过，截图保存在 `VERIFY_OUT`。M2 本地验收使用临时账号和一次性数据库，没有操作生产库、真实用户或线上服务；真实外部 GitHub OAuth、真实手机设备和邮件投递没有在本次实测，移动端使用 Edge 390px 视口模拟。链接到期、账号注销和关闭服务器开关由 API 测试验证；仅链接页面的分析排除由浏览器请求监听和单元测试共同验证。个人 MCP 的独立授权（Q08 后半）待 M4，发现、搜索与推荐（Q09/Q10 后半）待 M3，上传包文件与清理（Q20 的文件清理子项）待 M5，均不计为本次已完成。
+
 ## 手动验收清单
 
 - **动效设计**　新增、引入或优化动效时，按[动效设计与验收标准](../design/motion-quality.md#交付与复评)在卡片和详情页逐项检查，记录默认画面、操作过程、完成和取消的表现。

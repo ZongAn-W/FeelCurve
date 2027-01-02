@@ -22,6 +22,12 @@ model User {
   effects         Effect[]
   effectFavorites EffectFavorite[]
   effectLikes     EffectLike[]
+  works           Work[]
+  privateNotes    PrivateNote[]
+  assetIdempotency AssetIdempotency[]
+  creatorProfile  CreatorProfile?
+  workAppeals     WorkAppeal[]
+  reports         Report[]
 }
 
 // 邮箱验证码：每个邮箱、用途只保留一条记录，验证成功后删除。
@@ -466,4 +472,274 @@ model CatalogLayout {
   id       Int @id
   featured String
   revision Int @default(1)
+}
+
+// Private user assets. A Work owns append-only versions; each version carries
+// either immutable preset settings or an immutable ordered collection snapshot.
+model Work {
+  id                 String          @id
+  ownerId            String
+  owner              User            @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  kind               String // preset | collection
+  visibility         String          @default("private")
+  revision           Int             @default(1)
+  draftVersionId     String?
+  publishedVersionId String?
+  moderation         String          @default("ok")
+  moderationReason   String?
+  moderationAt       DateTime?
+  moderationBy       String?
+  firstPublishedAt   DateTime?
+  deletedAt          DateTime?
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+  versions           WorkVersion[]
+  notes              PrivateNote[]
+  targetedEntries    CollectionEntry[] @relation("EntryTargetWork")
+  distributions      Distribution[]
+  shares             ShareGrant[]
+  reports            Report[]
+  appeals            WorkAppeal[]
+  moderationLogs     ModerationLog[]
+
+  @@index([ownerId, kind, updatedAt, id])
+  @@index([ownerId, updatedAt, id])
+  @@index([kind, visibility, updatedAt, id])
+  @@index([kind, visibility, moderation, firstPublishedAt, id])
+}
+
+model WorkVersion {
+  id                String            @id
+  workId            String
+  work              Work              @relation(fields: [workId], references: [id], onDelete: Cascade)
+  number            Int
+  title             String
+  description       String            @default("")
+  tags              String            @default("[]")
+  licenseRef        String?
+  sourceVersionId   String?
+  sourceLicenseRef  String?
+  rootRef           String?
+  changeNote        String?
+  createdAt         DateTime          @default(now())
+  preset            PresetSettings?
+  entries           CollectionEntry[]
+  targetedByEntries CollectionEntry[] @relation("EntryTargetVersion")
+  distributions     Distribution[]
+  shares            ShareGrant[]
+
+  @@unique([workId, number])
+  @@index([workId, number])
+}
+
+// Complete settings for one immutable preset version. The API resolves and
+// validates catalog slugs against the live catalog before writing.
+model PresetSettings {
+  versionId  String      @id
+  version    WorkVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  targetKind String      @default("catalog")
+  catalogSlug String
+  specRef    String
+  runtimeRef String?
+  params     String
+  stack      String
+  variant    String
+  promptLang String
+
+  @@index([catalogSlug])
+}
+
+// One ordered item in a collection version. targetKey is unique within the
+// version so repeated add operations cannot duplicate the same target version.
+// Deleting a preset nulls the live references but keeps the fixed snapshot so
+// collections can show an explicit unavailable placeholder.
+model CollectionEntry {
+  id                      String       @id
+  collectionVersionId     String
+  collectionVersion       WorkVersion  @relation(fields: [collectionVersionId], references: [id], onDelete: Cascade)
+  entryKey                String
+  position                Int
+  targetKind              String // effect | preset
+  catalogSlug             String?
+  targetWorkId            String?
+  targetWork              Work?        @relation("EntryTargetWork", fields: [targetWorkId], references: [id], onDelete: SetNull)
+  targetPresetVersionId   String?
+  targetPresetVersion     WorkVersion? @relation("EntryTargetVersion", fields: [targetPresetVersionId], references: [id], onDelete: SetNull)
+  targetVersionRef        String?
+  targetKey               String
+  targetTitle             String?
+  scene                   String       @default("")
+  settingsSnapshot        String
+  createdAt               DateTime     @default(now())
+
+  @@unique([collectionVersionId, entryKey])
+  @@unique([collectionVersionId, targetKey])
+  @@unique([collectionVersionId, position])
+  @@index([targetWorkId])
+  @@index([targetPresetVersionId])
+  @@index([catalogSlug])
+}
+
+// Private notes never enter public snapshots, copies or prompts. entryKey is
+// stable across collection versions so notes follow an item after reordering.
+model PrivateNote {
+  id        String   @id
+  ownerId   String
+  owner     User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  workId    String
+  work      Work     @relation(fields: [workId], references: [id], onDelete: Cascade)
+  entryKey  String
+  text      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([ownerId, workId, entryKey])
+  @@index([workId])
+}
+
+// Short-lived idempotency records scoped to an account and action. The stored
+// response lets retries replay the first result without creating another row.
+model AssetIdempotency {
+  id           String   @id
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  action       String
+  key          String
+  requestHash  String
+  statusCode   Int
+  responseJson String
+  resourceId   String?
+  createdAt    DateTime @default(now())
+  expiresAt    DateTime
+
+  @@unique([userId, action, key])
+  @@index([expiresAt])
+}
+
+// Public identity is opt-in. Existing accounts stay private until they claim a
+// handle and explicitly publish this profile.
+model CreatorProfile {
+  id          String    @id
+  userId      String    @unique
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  handle      String    @unique
+  displayName String?
+  bio         String    @default("")
+  avatarRef   String?
+  coverKey    String    @default("none")
+  githubUrl   String?
+  websiteUrl  String?
+  status      String    @default("active")
+  revision    Int       @default(1)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  closedAt    DateTime?
+
+  @@index([status, handle])
+}
+
+// Append-only public distribution history. Work.publishedVersionId points to
+// the currently readable version; an active row is required for public reads.
+model Distribution {
+  id          String      @id
+  workId      String
+  work        Work        @relation(fields: [workId], references: [id], onDelete: Cascade)
+  versionId   String
+  version     WorkVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  channel     String      @default("public")
+  active      Boolean     @default(true)
+  publishedAt DateTime    @default(now())
+  endedAt     DateTime?
+  createdBy   String?
+
+  @@index([workId, active, publishedAt])
+  @@index([versionId])
+}
+
+// Unlisted share capabilities. Only a SHA-256 digest of the token is stored.
+model ShareGrant {
+  id             String       @id
+  workId         String
+  work           Work         @relation(fields: [workId], references: [id], onDelete: Cascade)
+  versionId      String
+  version        WorkVersion  @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  createdBy      String
+  tokenDigest    String       @unique
+  expiresAt      DateTime
+  revokedAt      DateTime?
+  createdAt      DateTime     @default(now())
+  lastResolvedAt DateTime?
+  entries        ShareEntry[]
+
+  @@index([workId, revokedAt])
+  @@index([versionId])
+}
+
+// Explicit per-item approval for private preset entries inside an unlisted
+// collection share. Revoking one entry leaves the rest of the share intact.
+model ShareEntry {
+  id                String     @id
+  shareId           String
+  share             ShareGrant @relation(fields: [shareId], references: [id], onDelete: Cascade)
+  entryKey          String
+  approvedVersionId String?
+  revokedAt         DateTime?
+  createdAt         DateTime   @default(now())
+
+  @@unique([shareId, entryKey])
+}
+
+// Community reports are scoped to the target version at submission time. The
+// reporter identity is never returned in public or moderation queue responses.
+model Report {
+  id         String    @id
+  receiptNo  String    @unique
+  reporterId String
+  reporter   User      @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+  workId     String
+  work       Work      @relation(fields: [workId], references: [id], onDelete: Cascade)
+  versionId  String?
+  category   String
+  details    String    @default("")
+  status     String    @default("open")
+  resolution String?
+  resolvedAt DateTime?
+  resolvedBy String?
+  createdAt  DateTime  @default(now())
+
+  @@index([status, createdAt, id])
+  @@index([workId])
+}
+
+model WorkAppeal {
+  id             String    @id
+  workId         String
+  work           Work      @relation(fields: [workId], references: [id], onDelete: Cascade)
+  ownerId        String
+  owner          User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  message        String
+  status         String    @default("open")
+  resolutionNote String?
+  resolvedAt     DateTime?
+  resolvedBy     String?
+  createdAt      DateTime  @default(now())
+
+  @@index([status, createdAt, id])
+  @@index([workId, status])
+}
+
+model ModerationLog {
+  id        String   @id
+  workId    String
+  work      Work     @relation(fields: [workId], references: [id], onDelete: Cascade)
+  versionId String?
+  action    String
+  reason    String
+  actorId   String
+  reportId  String?
+  details   String   @default("{}")
+  createdAt DateTime @default(now())
+
+  @@index([workId, createdAt])
+  @@index([createdAt, id])
 }

@@ -71,10 +71,32 @@ type OAuthMode = "login" | "link";
 
 function sanitizeNext(next: unknown, fallback = "/"): string {
   if (typeof next !== "string") return fallback;
-  if (!next.startsWith("/") || next.startsWith("//") || next.includes("\\")) {
+  if (
+    !next.startsWith("/") ||
+    next.startsWith("//") ||
+    next.includes("\\") ||
+    /[\u0000-\u001f\u007f]/.test(next)
+  ) {
     return fallback;
   }
-  return next;
+  try {
+    const parsed = new URL(next, "https://feelcurve.invalid");
+    if (parsed.origin !== "https://feelcurve.invalid") return fallback;
+    const path = parsed.pathname;
+    if (
+      path === "/api" ||
+      path.startsWith("/api/") ||
+      path.startsWith("/auth/") ||
+      ["/login", "/register", "/forgot-password"].some(
+        (loop) => path === loop || path.startsWith(`${loop}/`),
+      )
+    ) {
+      return fallback;
+    }
+    return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+  } catch {
+    return fallback;
+  }
 }
 
 function readOAuthState(state: string | undefined): {
