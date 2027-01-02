@@ -32,7 +32,8 @@ async function verify() {
     "export const currentDemoRuntime = " + JSON.stringify(versions.current) + ";",
     "",
   ].join("\n");
-  if ((await readFile(generatedPath, "utf8").catch(() => "")) !== expected) {
+  const generated = (await readFile(generatedPath, "utf8").catch(() => "")).replaceAll("\r\n", "\n");
+  if (generated !== expected) {
     throw Error("RUNTIME_MAP_STALE");
   }
 }

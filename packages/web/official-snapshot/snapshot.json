@@ -8638,12 +8638,12 @@
       "content": "content.json",
       "source": "src/main.ts",
       "license": "LICENSE",
-      "licenseDigest": "ec64086bdac151b5535134361a7da2d953f957081282ee6e84ca898c882dbbb6",
+      "licenseDigest": "e2aa993dd6e9d68187342163633d72681cfa874fe48843ac4ad35f7a6b66d278",
       "files": [
         {
           "path": "content.json",
-          "sha256": "a53bc34da7e82139a8454b5dbb76b6f3b717aeb31fa1a6be238d647e42d003e1",
-          "size": 10040
+          "sha256": "11fa407a801ac41a23b76f3aef02989c10d429cf5798622e83c3a8a996993ce5",
+          "size": 9701
         },
         {
           "path": "feelcurve.d.ts",
@@ -8652,13 +8652,13 @@
         },
         {
           "path": "LICENSE",
-          "sha256": "ec64086bdac151b5535134361a7da2d953f957081282ee6e84ca898c882dbbb6",
-          "size": 1152
+          "sha256": "e2aa993dd6e9d68187342163633d72681cfa874fe48843ac4ad35f7a6b66d278",
+          "size": 1129
         },
         {
           "path": "manifest.json",
-          "sha256": "c29e227f452bc41c0203d4b593c1e017451884f64415c219d97589a9d356aa05",
-          "size": 229
+          "sha256": "1d9be3f44eb0b3077ab5cf4556cb744762a534ff5f82131bc67ac9d634bd88ea",
+          "size": 218
         },
         {
           "path": "package-lock.json",
@@ -8672,16 +8672,16 @@
         },
         {
           "path": "src/main.ts",
-          "sha256": "415525681c053ed0868f2d21565fee0cb911cc244d084848fa71a20f0b2003fd",
-          "size": 7618
+          "sha256": "f1b61de621bacf7a01e0b6f29bfe00a647efdc426c8ebedabf369a39e43446c6",
+          "size": 7617
         },
         {
           "path": "styles.css",
-          "sha256": "2fa5f01f82e18500dcd331da6aada72336c57b49d2783ac91e05b5e692ada4bd",
-          "size": 181
+          "sha256": "0f3011cee964bcd13736334dd868082094a2c0e9da024e4b380359aefe742e6a",
+          "size": 180
         }
       ],
-      "digest": "1be59a5cfe6e7e668a9f316cbea970288dfa062f8564aff15dafe7235991fe71"
+      "digest": "31cfc61014206de8782f58078357181b9472e12ff20381ce7e6f217d5a3ca444"
     },
     {
       "slug": "prismatic-headline",
@@ -15450,5 +15450,5 @@
       "digest": "cab68b9384b4a913b647e0f3cdd1d82289c50d51c3fcb10ea5153b6c79c4ee73"
     }
   ],
-  "digest": "fa74679d03a3413484e0f8f0f1d8d21c194c6257b505146f79ea61782a09eb1f"
+  "digest": "c0591c6cd59a1d6bb9c7363209f558d6c6b80345b9751ed075ac153ab99e542c"
 }

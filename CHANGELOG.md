@@ -14,6 +14,7 @@
 - 后台显示条目等级和当前代码来源，官方条目被上传包覆盖时提示并可从发布记录恢复。官方代码、参数结构、预设和运行时不能通过普通保存覆盖；文案、提示词、排序、上架、推荐和评分可即时维护，并通过受保护的通知刷新页面缓存。上传和编辑不能把用户条目设为官方或占用官方保留 slug。
 - 数据库新增来源、运行时版本、公开文件摘要、体积和封面状态字段，迁移文件为 `packages/api/prisma/changes/20270102_effect_origin.sql`。旧 V1/V2 包和迁移记录继续可读；回滚 SQL、隔离验收步骤和环境变量见[数据库维护](docs/backend/database.md)、[验收说明](docs/operations/verification.md)和[官方快照与缓存边界](docs/effects/official-snapshot.md)。
 - 验证：Prisma Client 生成、Web 类型检查与测试、Web 生产构建、API 测试与构建通过；在一次性 SQLite 和目录上通过 `verify-catalog.mjs` 与 `verify-architecture.mjs` 浏览器验收。
+- 修复 Linux 发布构建在 Windows 换行检出下误判官方快照和运行时映射、以及打包时漏带已提交运行时文件的问题；发布冒烟测试改为验证清单中的当前哈希运行时地址。
 
 ### 内置动效迁移
 

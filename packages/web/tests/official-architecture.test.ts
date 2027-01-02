@@ -14,7 +14,7 @@ import { dirname, join, resolve } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { scopeOfficialCss } from "../scripts/official-css.mjs";
-import { createSnapshot, verifySnapshot } from "../scripts/official-snapshot.mjs";
+import { createSnapshot, digestPackage, verifySnapshot } from "../scripts/official-snapshot.mjs";
 import { supportedRuntimeVersions } from "../../api/src/catalog/archive";
 import { demoRuntimes, currentDemoRuntime } from "../lib/demo-runtimes.generated";
 
@@ -69,6 +69,28 @@ test("official snapshot generation is deterministic and detects changed or tampe
 
     writeFileSync(join(work, "one", "packages", "demo-orbit", "src", "main.ts"), "tampered\n");
     await assert.rejects(verifySnapshot(join(work, "one")), /Snapshot digest/);
+  } finally {
+    rmSync(work, { recursive: true, force: true });
+  }
+});
+
+test("official snapshot digests ignore text checkout line endings but keep binary bytes", async () => {
+  const work = mkdtempSync(join(tmpdir(), "feelcurve-snapshot-eol-"));
+  const lf = join(work, "lf");
+  const crlf = join(work, "crlf");
+  mkdirSync(lf);
+  mkdirSync(crlf);
+  const textLf = "export const label = \"hello\";\n";
+  const textCrlf = textLf.replace("\n", "\r\n");
+  writeFileSync(join(lf, "Demo.tsx"), textLf);
+  writeFileSync(join(crlf, "Demo.tsx"), textCrlf);
+  writeFileSync(join(lf, "content.json"), "{\n  \"slug\": \"demo\"\n}\n");
+  writeFileSync(join(crlf, "content.json"), "{\r\n  \"slug\": \"demo\"\r\n}\r\n");
+  try {
+    assert.deepEqual(await digestPackage(crlf), await digestPackage(lf));
+    writeFileSync(join(lf, "cover.bin"), Buffer.from([0x89, 0x50, 0x0a, 0xff]));
+    writeFileSync(join(crlf, "cover.bin"), Buffer.from([0x89, 0x50, 0x0d, 0x0a, 0xff]));
+    assert.notDeepEqual(await digestPackage(crlf), await digestPackage(lf));
   } finally {
     rmSync(work, { recursive: true, force: true });
   }

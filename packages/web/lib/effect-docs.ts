@@ -33,7 +33,7 @@ function rootFile(file: string) {
 }
 
 function readRootFile(file: string) {
-  return readFileSync(rootFile(file), "utf8");
+  return readFileSync(rootFile(file), "utf8").replaceAll("\r\n", "\n");
 }
 
 function cell(value: string) {
@@ -202,7 +202,10 @@ export function checkEffectDocs() {
   return buildEffectDocs()
     .filter(({ file, content }) => {
       const target = rootFile(file);
-      return !existsSync(target) || readFileSync(target, "utf8") !== content;
+      return (
+        !existsSync(target) ||
+        readFileSync(target, "utf8").replaceAll("\r\n", "\n") !== content
+      );
     })
     .map(({ file }) => file);
 }
@@ -211,7 +214,11 @@ export function writeEffectDocs() {
   const changed: string[] = [];
   for (const { file, content } of buildEffectDocs()) {
     const target = rootFile(file);
-    if (existsSync(target) && readFileSync(target, "utf8") === content) continue;
+    if (
+      existsSync(target) &&
+      readFileSync(target, "utf8").replaceAll("\r\n", "\n") === content
+    )
+      continue;
     writeFileSync(target, content);
     changed.push(file);
   }
